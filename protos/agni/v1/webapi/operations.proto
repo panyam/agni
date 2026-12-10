@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "google/protobuf/timestamp.proto";
+
+// OperationService answers the server's long-running work on a design, an operation per write that
+// starts it (agni issue 2318). Say a customer drops forty boards into a container the server
+// ingests: each drop's operation says whether its design is still being prepared, is done, or
+// failed and why. A script that wrote a design waits on its operation rather than on the write.
+// Operations live in --store, so any replica answers for one, and a done one expires after a
+// retention period. The server makes them itself: a write that starts preparation returns its
+// operation's name, and the design's parts manifest names its latest.
+service OperationService {
+  // GetOperation answers one operation by name, "operations/{operation}". One expired or never made
+  // is NOT_FOUND.
+  rpc GetOperation(GetOperationRequest) returns (Operation);
+
+  // ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
+  // `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
+  // keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+  rpc ListOperations(ListOperationsRequest) returns (ListOperationsResponse);
+
+  // WaitOperation answers the operation once it is done or failed, or as it stands when timeout
+  // passes first, as AIP-151's Wait does. A timeout of 0 uses the server's limit, a minute.
+  rpc WaitOperation(WaitOperationRequest) returns (Operation);
+}
+
+// Operation is one piece of the server's long-running work on a design, today the preparation a
+// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+// is still queued share its next preparation, so each finishes with it.
+message Operation {
+  // name is "operations/{operation}", minted by the server. Output only.
+  string name = 1;
+  // design is the design the work is on, "designs/{design}".
+  string design = 2;
+  // kind says what the work is. "prepare" is the only kind today.
+  string kind = 3;
+  OperationState state = 4;
+  // producers_done and producers count the design's producers, such as the board and the sheets,
+  // that this preparation has finished, out of how many it runs.
+  int32 producers_done = 5;
+  int32 producers = 6;
+  // error says why a FAILED operation failed.
+  string error = 7;
+  // generation is the parts manifest's generation the work left, once it is DONE.
+  int64 generation = 8;
+  google.protobuf.Timestamp create_time = 9;
+  google.protobuf.Timestamp update_time = 10;
+  // done_time is when the operation finished, done or failed, and the clock its expiry runs from.
+  google.protobuf.Timestamp done_time = 11;
+}
+
+// OperationState is where an operation stands.
+enum OperationState {
+  OPERATION_STATE_UNSPECIFIED = 0;
+  // QUEUED: waiting for its design's turn.
+  OPERATION_STATE_QUEUED = 1;
+  OPERATION_STATE_RUNNING = 2;
+  OPERATION_STATE_DONE = 3;
+  OPERATION_STATE_FAILED = 4;
+}
+
+message GetOperationRequest {
+  string name = 1; // "operations/{operation}"
+}
+
+message ListOperationsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+  string filter = 3;
+}
+
+message ListOperationsResponse {
+  repeated Operation operations = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+message WaitOperationRequest {
+  string name = 1; // "operations/{operation}"
+  // timeout_ms is how long to wait at most. 0 uses the server's limit.
+  int64 timeout_ms = 2;
+}
