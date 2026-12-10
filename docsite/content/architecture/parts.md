@@ -317,5 +317,5 @@ live that the next run's peak counts.
 | restored from an answers store, peak | 611 to 614 MiB | 461 to 523 MiB |
 | restored, live after every rule | 333 MiB | 128 MiB |
 
-A restored server still sits above a cold one. It makes the board's parts again although they are on
-disk, and restores the parsed board to do so.
+A restored server restores the board's catalog and its parts and reads no board, yet its peak still
+sits above a cold one's. Agni issue 2317 tracks why.
