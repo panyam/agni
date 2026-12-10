@@ -28,9 +28,20 @@ import (
 // 2338, pagewise.go). A page that cannot be built yet stays in the tree, and the read builds it at
 // the end. The two give the same geometry.
 func ReadSchematic(r io.Reader, sourceFile string) (*geom.SchematicGeometry, error) {
-	rewind := rewinder(r)
-	if readWholeTree || rewind == nil {
+	if readWholeTree {
 		return readSchematicWhole(r, sourceFile)
+	}
+	rewind := rewinder(r)
+	if rewind == nil {
+		// An archive member or a mounted file system's file may not seek. Its bytes cost far less
+		// than its tree, so the read holds them and lends them to the parse, which can then start
+		// over for free.
+		b, err := io.ReadAll(r)
+		if err != nil {
+			return nil, err
+		}
+		r = sexpr.Borrow(b)
+		rewind = func() error { return nil }
 	}
 	g, ok, err := readSchematicPages(r, sourceFile)
 	if err != nil || ok {

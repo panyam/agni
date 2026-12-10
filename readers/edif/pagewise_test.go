@@ -2,6 +2,7 @@ package edif
 
 import (
 	"bytes"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -203,29 +204,32 @@ func TestASymbolTakingAPagesNotesRereadsTheWholeTree(t *testing.T) {
 	}
 }
 
-// onlyReader hides every method of a reader but Read.
-type onlyReader struct{ r *bytes.Reader }
+// onlyReader hides every method of a reader but Read, as an archive member's file does.
+type onlyReader struct{ io.Reader }
 
-func (o onlyReader) Read(p []byte) (int, error) { return o.r.Read(p) }
-
-// TestAReaderThatCannotRewindReadsTheWholeTree holds a stream with no way back to the whole-tree
-// read, since a wrong guess could not start over.
-func TestAReaderThatCannotRewindReadsTheWholeTree(t *testing.T) {
-	data := readFixture(t, "multisheet.eds")
-	called := false
-	observePageRead = func(pageReadStats) { called = true }
-	defer func() { observePageRead = nil }()
-	got, err := ReadSchematic(onlyReader{bytes.NewReader(data)}, "multisheet.eds")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if called {
-		t.Error("a stream that cannot rewind was read page by page")
-	}
-	readWholeTree = true
-	want, err := ReadSchematic(bytes.NewReader(data), "multisheet.eds")
-	readWholeTree = false
-	if err != nil || !proto.Equal(got, want) {
-		t.Errorf("a stream reads differently from the whole tree (err %v)", err)
+// TestAReaderThatCannotSeekIsReadPageByPage holds a stream that cannot seek to the page-by-page read,
+// through its bytes, and to the whole-tree read's geometry. A wrong guess still starts over.
+func TestAReaderThatCannotSeekIsReadPageByPage(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		reread bool
+	}{{"multisheet.eds", false}, {"renamed-after-page.eds", true}} {
+		data := readFixture(t, c.name)
+		var stats []pageReadStats
+		observePageRead = func(s pageReadStats) { stats = append(stats, s) }
+		got, err := ReadSchematic(onlyReader{bytes.NewReader(data)}, c.name)
+		observePageRead = nil
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(stats) != 1 || stats[0].built == 0 || stats[0].reread != c.reread {
+			t.Errorf("%s: page reads %+v, want one with pages built and reread %v", c.name, stats, c.reread)
+		}
+		readWholeTree = true
+		want, err := ReadSchematic(bytes.NewReader(data), c.name)
+		readWholeTree = false
+		if err != nil || !proto.Equal(got, want) {
+			t.Errorf("%s: a stream reads differently from the whole tree (err %v)", c.name, err)
+		}
 	}
 }
