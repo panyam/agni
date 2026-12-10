@@ -123,8 +123,10 @@ export class PropertiesPresenter {
   // the inventory when they arrive. served names the design whose engine answers were asked for.
   private design: Design | null = null;
   private servedKey = "";
-  // servedWanted says a search asked for the engine's answers before the design's lists arrived.
+  // servedWanted says a search asked for the engine's answers before the design's lists arrived, and
+  // servedDone settles once this design's answers are in, or once there are none to wait for.
   private servedWanted = false;
+  private servedDone = deferred();
   private focus: Focus = { level: "design" };
   private questions: EntityQueryItem[] = [];
   // located is where the selected entity is drawn, for the selection it was asked for, so an answer
@@ -170,6 +172,8 @@ export class PropertiesPresenter {
       this.design = null;
       this.servedKey = "";
       this.servedWanted = false;
+      this.servedDone.resolve();
+      this.servedDone = deferred();
       this.src.onInventory?.(null);
       this.designName = "";
       this.datasheet = null;
@@ -398,12 +402,14 @@ export class PropertiesPresenter {
       this.designName = resp.name;
       this.design = resp.design ?? null;
       this.inventory = this.design ? inventoryFromDesign(this.design) : null;
+      if (!this.design) this.servedDone.resolve();
     } catch {
       // A design whose IR cannot be read still has a drawing and findings to describe, so the panel
       // goes on without the inventory and says so per entity.
       if (this.inventoryKey !== key) return;
       this.design = null;
       this.inventory = null;
+      this.servedDone.resolve();
     }
     this.src.onInventory?.(this.inventory);
     this.push();
@@ -413,9 +419,12 @@ export class PropertiesPresenter {
 
   // askServed asks the engine for its answers about the open design, for a reader about to read them
   // outside this panel, as the find box's pin names are.
-  askServed(): void {
+  // It settles once the answers are in the inventory, or at once when the page asks no engine.
+  askServed(): Promise<void> {
     this.servedWanted = true;
+    if (!this.src.ask) this.servedDone.resolve();
     void this.loadServed();
+    return this.servedDone.promise;
   }
 
   // loadServed asks the engine for its answers about the open design, pin names and test points (agni
@@ -435,6 +444,7 @@ export class PropertiesPresenter {
     });
     this.src.onInventory?.(this.inventory);
     this.push();
+    this.servedDone.resolve();
   }
 
   private push(): void {
@@ -457,4 +467,11 @@ export class PropertiesPresenter {
       }),
     );
   }
+}
+
+// deferred is a promise with its resolve, settled once.
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve = () => {};
+  const promise = new Promise<void>((r) => (resolve = r));
+  return { promise, resolve };
 }

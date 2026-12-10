@@ -27,6 +27,45 @@ function setup() {
 
 describe("FindBox (agni issue 2035)", () => {
   // agni issue 2319: the page fetches the engine's pin names for a search only once someone searches.
+  it("holds Enter on a pattern until the page's pending entries arrive, then lights them all", async () => {
+    let done: () => void = () => {};
+    const pending = new Promise<void>((r) => (done = r));
+    const chooseAll = vi.fn(async (_ms: FindEntry[]): Promise<LitCount | null> => null);
+    const box = new FindBox({ choose: vi.fn(), chooseAll, opened: () => pending });
+    document.body.replaceChildren(box.element);
+    box.setEntries(entries.slice(0, 1));
+    box.focus();
+    const input = box.element.querySelector("input")!;
+    input.value = "*USB*";
+    input.dispatchEvent(new Event("input"));
+    expect(box.element.dataset.findPending).toBe("true");
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(chooseAll).not.toHaveBeenCalled();
+    box.setEntries(entries);
+    done();
+    await vi.waitFor(() => expect(chooseAll).toHaveBeenCalledTimes(1));
+    expect(chooseAll.mock.calls[0][0].length).toBe(entries.filter((e) => e.text.includes("USB")).length);
+    expect(box.element.dataset.findPending).toBeUndefined();
+  });
+
+  it("drops a held Enter on Escape", async () => {
+    let done: () => void = () => {};
+    const pending = new Promise<void>((r) => (done = r));
+    const chooseAll = vi.fn(async (_ms: FindEntry[]): Promise<LitCount | null> => null);
+    const box = new FindBox({ choose: vi.fn(), chooseAll, opened: () => pending });
+    document.body.replaceChildren(box.element);
+    box.setEntries(entries);
+    box.focus();
+    const input = box.element.querySelector("input")!;
+    input.value = "*USB*";
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    done();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(chooseAll).not.toHaveBeenCalled();
+  });
+
   it("tells the page when the field takes the focus", () => {
     const opened = vi.fn();
     const box = new FindBox({ choose: vi.fn(), chooseAll: vi.fn(async (): Promise<LitCount | null> => null), opened });

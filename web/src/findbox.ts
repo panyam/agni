@@ -19,8 +19,9 @@ export interface FindBoxHost {
   choose(entry: FindEntry): void;
   chooseAll(entries: FindEntry[]): Promise<LitCount | null>;
   // opened hears the field take the focus, so the page can fetch what a search reads only once
-  // someone searches, such as the engine's pin names (agni issue 2319).
-  opened?(): void;
+  // someone searches, such as the engine's pin names (agni issue 2319). A promise it returns settles
+  // once those entries are in, and until then the count says more may come and Enter waits.
+  opened?(): Promise<void> | void;
 }
 
 export class FindBox {
@@ -33,6 +34,10 @@ export class FindBox {
   private result: FindResult = { matches: [], pattern: false };
   private active = 0;
   private lit: LitCount | null = null;
+  // pending is the page's fetch of more entries, and queued says Enter was pressed while it ran, so
+  // the box goes once it settles. Escape, leaving the field or typing again drops the queued Enter.
+  private pending: Promise<void> | null = null;
+  private queued = false;
 
   constructor(
     private readonly host: FindBoxHost,
@@ -63,14 +68,18 @@ export class FindBox {
     this.list.hidden = true;
     this.element.append(this.opener, this.input, this.count, this.list);
     this.setOpen(false);
-    this.input.addEventListener("input", () => this.update());
+    this.input.addEventListener("input", () => {
+      this.queued = false;
+      this.update();
+    });
     this.input.addEventListener("keydown", (e) => this.key(e));
     this.input.addEventListener("focus", () => {
-      this.host.opened?.();
+      this.wait(this.host.opened?.());
       this.render();
     });
     // The list closes once the field loses focus. A press on a row keeps the focus, so its click lands.
     this.input.addEventListener("blur", () => {
+      this.queued = false;
       this.list.hidden = true;
       if (this.input.value.trim() === "") this.setOpen(false);
     });
@@ -81,6 +90,23 @@ export class FindBox {
   setEntries(entries: FindEntry[]): void {
     this.entries = entries;
     this.update();
+  }
+
+  // wait holds the count and Enter until p settles, and then goes if Enter was pressed meanwhile.
+  private wait(p: Promise<void> | void): void {
+    if (!p || this.pending === p) return;
+    this.pending = p;
+    void p
+      .catch(() => {})
+      .then(() => {
+        if (this.pending !== p) return;
+        this.pending = null;
+        this.render();
+        if (this.queued) {
+          this.queued = false;
+          this.go(this.result.pattern ? -1 : this.active);
+        }
+      });
   }
 
   // focus puts the cursor in the box and selects what it holds, for the / shortcut.
@@ -113,10 +139,14 @@ export class FindBox {
       this.render();
     } else if (e.key === "Enter") {
       e.preventDefault();
-      this.go(this.result.pattern ? -1 : this.active);
+      if (this.pending) {
+        this.queued = true;
+        this.render();
+      } else this.go(this.result.pattern ? -1 : this.active);
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
+      this.queued = false;
       this.input.value = "";
       this.update();
       this.input.blur();
@@ -142,9 +172,21 @@ export class FindBox {
     const { matches, pattern } = this.result;
     const typed = this.input.value.trim() !== "";
     this.element.dataset.findCount = String(typed ? matches.length : 0);
+    if (this.pending) this.element.dataset.findPending = "true";
+    else delete this.element.dataset.findPending;
     const n = matches.length;
-    const counted = `${n} ${n === 1 ? "match" : "matches"}`;
-    this.count.textContent = !typed ? "" : n === 0 ? "no match" : this.lit ? litLine(this.lit) : pattern ? `${counted}, Enter lights all` : counted;
+    const counted = `${n} ${n === 1 ? "match" : "matches"}${this.pending ? " so far, more on their way" : ""}`;
+    this.count.textContent = !typed
+      ? ""
+      : this.queued
+        ? `${counted}, going once they arrive`
+        : n === 0 && !this.pending
+          ? "no match"
+          : this.lit
+            ? litLine(this.lit)
+            : pattern
+              ? `${counted}, Enter lights all`
+              : counted;
     if (this.lit) this.element.dataset.findLit = `${this.lit.here}/${this.lit.elsewhere}/${this.lit.sheets}`;
     else delete this.element.dataset.findLit;
     this.list.replaceChildren(
