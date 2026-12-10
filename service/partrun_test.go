@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -105,8 +106,12 @@ func TestARunsEndReleasesItsPins(t *testing.T) {
 		run.keep(k, c.pin(k, boardPinKind))
 	}
 	run.keep("a", c.pin("a", boardPinKind)) // a raced second pin is let go at once
-	run.refuse(ErrResourceExhausted)
-	run.refuse(errors.New("later"))
+	run.fail(errors.New("a store that did not answer"))
+	run.fail(ErrResourceExhausted)
+	run.fail(fmt.Errorf("%w: later", ErrResourceExhausted))
+	if !run.readFailed() {
+		t.Error("a run with failed reads says none failed")
+	}
 	if err := done(); !errors.Is(err, ErrResourceExhausted) {
 		t.Errorf("done = %v, want the first refusal", err)
 	}

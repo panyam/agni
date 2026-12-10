@@ -153,6 +153,10 @@ func (s *ReviewService) reviewStore() (ReviewStore, error) {
 // writes. It holds the checklist SNAPSHOT rather than its name
 // (docsite/content/architecture/web-services.md).
 func (s *ReviewService) CreateReview(ctx context.Context, req *webapi.CreateReviewRequest) (*webapi.Review, error) {
+	return withPartRun(ctx, func(ctx context.Context) (*webapi.Review, error) { return s.createReview(ctx, req) })
+}
+
+func (s *ReviewService) createReview(ctx context.Context, req *webapi.CreateReviewRequest) (*webapi.Review, error) {
 	parent, err := reviewParent(req.GetParent())
 	if err != nil {
 		return nil, err
@@ -208,6 +212,10 @@ func (s *ReviewService) CreateReview(ctx context.Context, req *webapi.CreateRevi
 	rep, cat, m, err := s.runOne(query.NarrowBudget(ctx, req.GetWorkBudget()), loader, netlistURI, boardURI, boardPartsFor(s.boardParts, snap), man, req.GetRatifiedFloor(), ov, external)
 	if err != nil {
 		return nil, err
+	}
+	// A review whose parts could not fit is refused before it is stored (agni issue 2302).
+	if run := partRunOf(ctx); run != nil && run.refusal() != nil {
+		return nil, run.refusal()
 	}
 	unexpanded := m.UnexpandedHierarchy()
 	areas := reviewAreaProtos(rep)

@@ -143,6 +143,9 @@ func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, sn
 	if c == nil {
 		v, err := read(ctx)
 		if err != nil {
+			if run := partRunOf(ctx); run != nil {
+				run.fail(err)
+			}
 			return zero, err
 		}
 		return v.(T), nil
@@ -152,6 +155,9 @@ func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, sn
 	if run == nil || run.holds(key) {
 		v, err := c.getByContent(ctx, key, read)
 		if err != nil {
+			if run != nil {
+				run.fail(err)
+			}
 			return zero, err
 		}
 		return v.(T), nil
@@ -160,12 +166,13 @@ func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, sn
 	// budget, and a part that cannot fit is refused before it is decoded.
 	release, err := c.reservePin(key, boardPinKind, protoHeapFactor*ref.GetSize(), "the board's "+string(m.ProtoReflect().Descriptor().Name())+" part")
 	if err != nil {
-		run.refuse(err)
+		run.fail(err)
 		return zero, err
 	}
 	defer release()
 	v, err := c.getByContent(ctx, key, read)
 	if err != nil {
+		run.fail(err)
 		return zero, err
 	}
 	run.keep(key, c.pin(key, boardPinKind))

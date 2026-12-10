@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 )
@@ -16,6 +17,8 @@ type partRun struct {
 	mu      sync.Mutex
 	held    map[string]func()
 	refused error
+	// failed says a read in the run failed, refused or not, so what the run concluded is not kept.
+	failed bool
 }
 
 type partRunKey struct{}
@@ -59,12 +62,40 @@ func (r *partRun) keep(key string, unpin func()) {
 	r.held[key] = unpin
 }
 
-func (r *partRun) refuse(err error) {
+// fail records a read in the run that failed with err. A refusal for room is the run's answer.
+func (r *partRun) fail(err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.refused == nil {
+	r.failed = true
+	if r.refused == nil && errors.Is(err, ErrResourceExhausted) {
 		r.refused = err
 	}
+}
+
+// readFailed reports whether any read in the run failed.
+func (r *partRun) readFailed() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.failed
+}
+
+// refusal is the first refusal for room any read in the run met, or nil.
+func (r *partRun) refusal() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.refused
+}
+
+// withPartRun answers f inside a part run, and the run's refusal in place of f's answer, so a request
+// whose parts could not fit says so rather than answering "could not read the board".
+func withPartRun[T any](ctx context.Context, f func(context.Context) (T, error)) (T, error) {
+	ctx, done := beginPartRun(ctx)
+	v, err := f(ctx)
+	if refused := done(); refused != nil {
+		var zero T
+		return zero, refused
+	}
+	return v, err
 }
 
 // pinShareDiv divides the byte budget into each kind's share: a kind's pinned parts may hold at most
