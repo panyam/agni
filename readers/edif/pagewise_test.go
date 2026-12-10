@@ -233,3 +233,21 @@ func TestAReaderThatCannotSeekIsReadPageByPage(t *testing.T) {
 		}
 	}
 }
+
+// TestARereadIsCounted holds SchematicRereads to counting each read that started over, and nothing
+// else, so a server's diagnostics can report it.
+func TestARereadIsCounted(t *testing.T) {
+	before := SchematicRereads()
+	if _, err := ReadSchematic(bytes.NewReader(readFixture(t, "multisheet.eds")), "multisheet.eds"); err != nil {
+		t.Fatal(err)
+	}
+	if got := SchematicRereads() - before; got != 0 {
+		t.Errorf("a read built page by page counted %d rereads, want 0", got)
+	}
+	if _, err := ReadSchematic(bytes.NewReader(readFixture(t, "renamed-after-page.eds")), "renamed-after-page.eds"); err != nil {
+		t.Fatal(err)
+	}
+	if got := SchematicRereads() - before; got != 1 {
+		t.Errorf("a read that started over counted %d rereads, want 1", got)
+	}
+}

@@ -14,6 +14,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/memwatch"
+	"github.com/panyam/agni/readers/edif"
 	"github.com/panyam/agni/service"
 )
 
@@ -51,6 +52,7 @@ type Diagnostics struct {
 	watch    *memwatch.Watch
 	evicted  int64
 	refused  int64
+	rereads  int64 // edif.SchematicRereads at the end of the last interval
 	requests int
 	// snapshotDesign names the stored design a snapshot's definition reads, or "" for none (see
 	// NamesSnapshots).
@@ -99,6 +101,7 @@ func (d *Diagnostics) Start() {
 	d.cpu = memwatch.CPU()
 	d.watch = memwatch.Start()
 	d.evicted, d.refused = d.Cache.Evictions(), d.Cache.Refusals()
+	d.rereads = edif.SchematicRereads()
 	d.snapshots = map[string]string{}
 	d.reads = map[string]string{}
 	d.designs = map[string]*diagDesign{}
@@ -133,6 +136,7 @@ func (d *Diagnostics) Flush() {
 		held = d.Cache.Kept(nil).Bytes
 	}
 	evicted, refused := d.Cache.Evictions(), d.Cache.Refusals()
+	rereads := edif.SchematicRereads()
 	var parts int64
 	if d.Parts != nil {
 		parts = d.Parts.Held()
@@ -149,6 +153,7 @@ func (d *Diagnostics) Flush() {
 		CPU:       max(cpu-d.cpu, 0),
 		Evictions: evicted - d.evicted, Refusals: refused - d.refused,
 		Requests: d.requests, Designs: len(d.active),
+		SchematicRereads: rereads - d.rereads,
 	})
 	type pending struct {
 		line *feedback.DesignLine
@@ -173,7 +178,7 @@ func (d *Diagnostics) Flush() {
 		designs = append(designs, pending{line, uris})
 	}
 	d.last, d.requests, d.cpu = now, 0, cpu
-	d.evicted, d.refused = evicted, refused
+	d.evicted, d.refused, d.rereads = evicted, refused, rereads
 	d.active = map[string]*diagActivity{}
 	d.mu.Unlock()
 

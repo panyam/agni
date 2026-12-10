@@ -6,6 +6,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/geomath"
@@ -49,11 +50,20 @@ func ReadSchematic(r io.Reader, sourceFile string) (*geom.SchematicGeometry, err
 	}
 	// A guess made while a page closed turned out wrong once the whole file was read. The read
 	// starts over and parses the whole tree.
+	schematicRereads.Add(1)
 	if err := rewind(); err != nil {
 		return nil, err
 	}
 	return readSchematicWhole(r, sourceFile)
 }
+
+// schematicRereads counts the schematic reads that started over, see SchematicRereads.
+var schematicRereads atomic.Int64
+
+// SchematicRereads returns how many EDIF schematic reads in this process read their file twice,
+// since a guess made while a page closed turned out wrong (agni issue 2338). It only grows. A server
+// reports it per interval in its diagnostics, since each reread costs a whole-tree parse.
+func SchematicRereads() int64 { return schematicRereads.Load() }
 
 // readWholeTree makes ReadSchematic parse the whole file before it builds any sheet. A test sets it
 // to compare the two reads (agni issue 2338).
