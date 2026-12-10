@@ -44,14 +44,11 @@ Last pruned 2026-12-10, at `74d0d840`.
   its branch at `2aee117a` (2026-12-10) as two serve pods and one ingest pod, logged on #2124. Only
   #2145 (P3, OpenTelemetry) is left, so the mission can close once you've looked at the output, or
   move #2145 to Later.
-- **#1710, open any format** (33 of 36). `make exercise-formats` passed every row with an oracle at
-  `65246dca` on 2026-12-07. Next is #1355 (P3), then #2066 and #2255. #2103 (waiting) needs an EDIF
-  pair from one save, and the user may have an `.edn`/`.eds` pair. #2118, #2120 and #2171 wait too.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **30 PRs have merged since #1710's exercise last ran** (2026-12-07). Run it before picking its
-  next ticket.
-- This run: PR 2340, PR 2341 and PR 2345 merged, closing #2338, and PR 2347 made the IPC-2581 sweep compare the reader's two reads. Filed #2344 (P2), the netlist reads, and #2346 (P3), viewer-review's pour board memory row judged over three runs.
+- This run: closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
+  the waiting EDIF tickets moved to #1806, #2066 to #2191, and its Later lines split between them.
+  PR 2340, PR 2341 and PR 2345 merged, closing #2338, and PR 2347 made the IPC-2581 sweep compare the reader's two reads. Filed #2344 (P2), the netlist reads, and #2346 (P3), viewer-review's pour board memory row judged over three runs.
   Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
   2026-10-03; ask before dropping).
 
