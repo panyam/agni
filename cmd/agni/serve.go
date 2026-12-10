@@ -1544,10 +1544,10 @@ const (
 	storeSnapshotsDir = "snapshots"
 	// storeOperationsDir holds the server's operations (agni issue 2318).
 	storeOperationsDir = "operations"
-	storePacksDir     = "packs"
-	storeReportsDir   = "reports"
-	storeReviewsDir   = "reviews"
-	storeMountsDir    = mountset.RecordsDir
+	storePacksDir      = "packs"
+	storeReportsDir    = "reports"
+	storeReviewsDir    = "reviews"
+	storeMountsDir     = mountset.RecordsDir
 	// storeDevicesDir holds the device sign-ins agni login has started and not finished.
 	storeDevicesDir = "signins/devices"
 	// storeLeasesDir holds the leases replicas take turns through, such as the poll's.
