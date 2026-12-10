@@ -40,7 +40,8 @@ func newSheetTrees(open func(string) ([]byte, error)) *sheetTrees {
 }
 
 // open returns the file's bytes, read on the first call. An error is kept as well, so a missing
-// sheet is asked for once.
+// sheet is asked for once. Once parse has read a sheet, open returns no bytes for it, and parse
+// returns its tree.
 func (s *sheetTrees) open(name string) ([]byte, error) {
 	if o, ok := s.files[name]; ok {
 		return o.b, o.err
@@ -67,5 +68,10 @@ func (s *sheetTrees) parse(name string, content []byte) (*node, error) {
 		n, err = parse(sexpr.Borrow(content))
 	}
 	s.trees[name] = parsed{n, err}
+	// The tree keeps no part of the bytes, since the parse clones every atom, and a later parse of
+	// this sheet returns the tree. So the bytes go, and a later open returns none (agni issue 2349).
+	if o, ok := s.files[name]; ok && o.err == nil {
+		s.files[name] = opened{}
+	}
 	return n, err
 }

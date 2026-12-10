@@ -48,3 +48,23 @@ func TestAHierarchyReadOpensEachSheetOnce(t *testing.T) {
 		}
 	}
 }
+
+// A sheet's bytes go once its tree is parsed, and a later parse returns the same tree (agni issue
+// 2349). Jetson's walk held all 11 MB of its sheets until it ended.
+func TestSheetTreesLetGoOfAParsedSheetsBytes(t *testing.T) {
+	trees := newSheetTrees(hierOpen(t))
+	b, err := trees.open("hier_child.kicad_sch")
+	if err != nil || len(b) == 0 {
+		t.Fatalf("open: %d bytes, %v", len(b), err)
+	}
+	n, err := trees.parse("hier_child.kicad_sch", b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := trees.open("hier_child.kicad_sch"); err != nil || again != nil {
+		t.Errorf("open after the parse: %d bytes, %v; want none", len(again), err)
+	}
+	if again, err := trees.parse("hier_child.kicad_sch", nil); err != nil || again != n {
+		t.Errorf("a second parse returned another tree (%v)", err)
+	}
+}
