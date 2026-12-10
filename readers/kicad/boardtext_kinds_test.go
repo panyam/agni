@@ -33,37 +33,39 @@ const logoBoard = `(kicad_pcb (version 20221018) (generator pcbnew)
 // not draw, and one on a layer the board view does not draw stays out. Stroke-font text names its
 // font and pen, and text in a TrueType face names neither.
 func TestBoardReadsUserTextAndLogoArtwork(t *testing.T) {
-	g, err := ReadBoardGeometry(strings.NewReader(logoBoard), "b.kicad_pcb")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var texts []string
-	for _, tx := range g.Texts {
-		texts = append(texts, tx.RefDes+":"+tx.Kind+"="+tx.Text+"/"+tx.Font)
-	}
-	sort.Strings(texts)
-	want := ":gr=Title/ :user=open hardware/kicad_stroke R1:reference=R1/kicad_stroke R1:user=R1/kicad_stroke R1:value=10k/kicad_stroke"
-	if got := strings.Join(texts, " "); got != want {
-		t.Errorf("texts = %q, want %q", got, want)
-	}
-	for _, tx := range g.Texts {
-		if tx.Text == "open hardware" && tx.Thickness != 200_000 {
-			t.Errorf("open hardware pen = %d nm, want 200000", tx.Thickness)
+	bothBoardReads(t, func(t *testing.T) {
+		g, err := ReadBoardGeometry(strings.NewReader(logoBoard), "b.kicad_pcb")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	var logo, part int
-	for _, gr := range g.Graphics {
-		switch gr.RefDes {
-		case "":
-			logo++
-		case "R1":
-			part++
+		var texts []string
+		for _, tx := range g.Texts {
+			texts = append(texts, tx.RefDes+":"+tx.Kind+"="+tx.Text+"/"+tx.Font)
 		}
-	}
-	if logo != 1 || part != 1 {
-		t.Errorf("graphics: %d owned by no part and %d by R1, want the logo's polygon and R1's line", logo, part)
-	}
-	if len(g.Placements) != 1 || g.Placements[0].RefDes != "R1" {
-		t.Errorf("placements = %v, want R1 alone, since a logo is no part", g.Placements)
-	}
+		sort.Strings(texts)
+		want := ":gr=Title/ :user=open hardware/kicad_stroke R1:reference=R1/kicad_stroke R1:user=R1/kicad_stroke R1:value=10k/kicad_stroke"
+		if got := strings.Join(texts, " "); got != want {
+			t.Errorf("texts = %q, want %q", got, want)
+		}
+		for _, tx := range g.Texts {
+			if tx.Text == "open hardware" && tx.Thickness != 200_000 {
+				t.Errorf("open hardware pen = %d nm, want 200000", tx.Thickness)
+			}
+		}
+		var logo, part int
+		for _, gr := range g.Graphics {
+			switch gr.RefDes {
+			case "":
+				logo++
+			case "R1":
+				part++
+			}
+		}
+		if logo != 1 || part != 1 {
+			t.Errorf("graphics: %d owned by no part and %d by R1, want the logo's polygon and R1's line", logo, part)
+		}
+		if len(g.Placements) != 1 || g.Placements[0].RefDes != "R1" {
+			t.Errorf("placements = %v, want R1 alone, since a logo is no part", g.Placements)
+		}
+	})
 }

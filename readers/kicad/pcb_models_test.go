@@ -116,17 +116,19 @@ func TestModelHeightsFollowTheFootprintsTransform(t *testing.T) {
 }
 
 func TestUnreadModelsNameThePathAndReason(t *testing.T) {
-	src := `(kicad_pcb (version 20221018) (generator pcbnew)
+	bothBoardReads(t, func(t *testing.T) {
+		src := `(kicad_pcb (version 20221018) (generator pcbnew)
   (layers (0 "F.Cu" signal))
 ` + fp("A", `(model "missing.step")`) + fp("B", `(model "missing.step")`) + fp("C", `(model "bad.step")`) + "\n)\n"
-	g, err := ReadBoardGeometryWithModels(strings.NewReader(src), "t.kicad_pcb", modelFiles(map[string]string{"bad.step": "solid x"}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	u := g.GetUnreadModels()
-	if len(u) != 2 || u[0].GetPath() != "bad.step" || u[1].GetPath() != "missing.step" || u[1].GetParts() != 2 || u[1].GetReason() != "not found" {
-		t.Errorf("unread models = %v", u)
-	}
+		g, err := ReadBoardGeometryWithModels(strings.NewReader(src), "t.kicad_pcb", modelFiles(map[string]string{"bad.step": "solid x"}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		u := g.GetUnreadModels()
+		if len(u) != 2 || u[0].GetPath() != "bad.step" || u[1].GetPath() != "missing.step" || u[1].GetParts() != 2 || u[1].GetReason() != "not found" {
+			t.Errorf("unread models = %v", u)
+		}
+	})
 }
 
 func TestANilOpenerReadsNoModel(t *testing.T) {

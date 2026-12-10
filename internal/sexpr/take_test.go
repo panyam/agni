@@ -286,3 +286,36 @@ func TestDroppedListsAreFreed(t *testing.T) {
 		t.Errorf("the parse holds %d bytes with every item dropped and %d with every item kept, want under a third", dropped, kept)
 	}
 }
+
+// TestDistinctAtomsInDroppedListsAreFreed parses items that each write coordinates no other item
+// writes, and drops every item (agni issue 2338). The parse shares each distinct atom through a
+// table, and the table must not keep every dropped item's atoms until the parse ends.
+func TestDistinctAtomsInDroppedListsAreFreed(t *testing.T) {
+	var b strings.Builder
+	b.WriteString("(board")
+	const items = 60000
+	for i := range items {
+		fmt.Fprintf(&b, ` (seg (start %d.125 %d.25) (end %d.5 %d.75) (width 0.2))`, i, i+1, i+2, i+3)
+	}
+	b.WriteString(" (done))")
+	src := b.String()
+	runtime.GC()
+	var before, at runtime.MemStats
+	runtime.ReadMemStats(&before)
+	took := func(n *Node, _ []Open) bool {
+		if n.Head() == "done" {
+			runtime.GC()
+			runtime.ReadMemStats(&at)
+			return true
+		}
+		return false
+	}
+	if _, err := ParseWith(strings.NewReader(src), KiCadStrings, Skips{Take: []string{"seg", "done"}, Took: took}); err != nil {
+		t.Fatal(err)
+	}
+	held := at.HeapAlloc - min(at.HeapAlloc, before.HeapAlloc)
+	t.Logf("live as the parse ends, every item dropped: %d bytes for %d distinct atoms", held, 4*items)
+	if held > 4<<20 {
+		t.Errorf("the parse holds %d bytes with every item dropped, want under 4 MiB", held)
+	}
+}
