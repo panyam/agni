@@ -38,8 +38,15 @@ func ReadSchematicHierarchyNets(rootName string, rootContent []byte, open func(r
 	return ReadSchematicHierarchyNetsWithSymbols(rootName, rootContent, open, nil)
 }
 
-// schNetlistSkips lists the sheet lists the netlist walk never reads (agni issue 2349).
-var schNetlistSkips []string
+// schNetlistSkips lists the sheet lists the netlist walk never reads (agni issue 2349). They draw a
+// symbol's body and style its text, and on Jetson's sheets they are most of the lists. A field's
+// effects stay, since a hidden field leaves a lost placement's box (fieldHidden), and so does any
+// hide, since a hidden power pin names its net in a legacy file. TestSheetNetlistReadsMatch holds
+// the walk to the whole tree's.
+var schNetlistSkips = []string{
+	"font", "justify", "color", "stroke", "fill",
+	"polyline", "rectangle", "circle", "arc", "bezier", "text", "text_box",
+}
 
 // readSchNetlistWholeTree makes the netlist walk parse every list of every sheet. A test sets it to
 // run a netlist test against both reads.
