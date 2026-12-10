@@ -81,3 +81,30 @@ func TestParseSkippingSkipsOnlyAHead(t *testing.T) {
 		t.Errorf("board holds %d kids, want its head and the layer list", len(n.Kids))
 	}
 }
+
+// TestHeadsFoldLeavesOutEverySpellingOfAHead holds HeadsFold to leaving out a named list in any case,
+// through every reader and chunk size, so a cached spelling outlives the refill that read it (agni
+// issue 2344). Without HeadsFold only the exact spelling is left out.
+func TestHeadsFoldLeavesOutEverySpellingOfAHead(t *testing.T) {
+	src := `(root (PointList (pt 1 2)) (net (pointlist (pt 3 4)) (POINTLIST 5)) (pointLists 6) (pointList 7))`
+	for _, size := range []int{1, 3, 64, chunkSize} {
+		withChunk(size, func() {
+			for _, in := range inputReaders {
+				n, err := ParseWith(in.open([]byte(src)), EDIFStrings, Skips{Heads: []string{"pointList"}, HeadsFold: true})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, want := show(n), `(root (net) (pointLists 6))`; got != want {
+					t.Errorf("chunk %d, %s: HeadsFold left %s, want %s", size, in.name, got, want)
+				}
+			}
+		})
+	}
+	n, err := ParseWith(strings.NewReader(src), EDIFStrings, Skips{Heads: []string{"pointList"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := show(n), `(root (PointList (pt 1 2)) (net (pointlist (pt 3 4)) (POINTLIST 5)) (pointLists 6))`; got != want {
+		t.Errorf("an exact skip left %s, want %s", got, want)
+	}
+}
