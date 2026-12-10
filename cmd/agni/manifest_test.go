@@ -8,12 +8,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 
 	"connectrpc.com/connect"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/service"
 )
 
 // A design written to --store with wait_prepared is made into parts before the write answers, and
@@ -219,4 +221,68 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 		}
 	}
 	t.Logf("a trailing newline in the board changed %d of %d parts", changed, len(first))
+}
+
+// racingManifests stands in for another server preparing the same design: just before this
+// server's first write of a design's manifest, it writes one of its own.
+type racingManifests struct {
+	service.ManifestStore
+	raced atomic.Bool
+}
+
+func (r *racingManifests) Put(ctx context.Context, design string, m *webapi.PartsManifest, version string) (string, error) {
+	if r.raced.CompareAndSwap(false, true) {
+		other := &webapi.PartsManifest{Name: m.GetName(), Generation: 99}
+		if _, err := r.ManifestStore.Put(ctx, design, other, version); err != nil {
+			return "", err
+		}
+	}
+	return r.ManifestStore.Put(ctx, design, m, version)
+}
+
+// Two servers preparing one design both read its manifest, and only the first write lands (agni
+// issue 2265). The second finds the manifest moved, leaves the design to the first, and its write
+// still answers, since the design's files are stored. Here the other server writes first, so this
+// one's manifest never lands, and the other's stays as written.
+func TestAPrepareLeavesADesignToAServerThatWroteItsManifestFirst(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	race := &racingManifests{}
+	srv := serveAnswers(t, viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		answers: openAnswers(t, filepath.Join(root, "answers")), answersVersion: "test-1",
+		parts: true, partsURL: "file:///" + filepath.ToSlash(filepath.Join(root, "answers")),
+		wrapManifests: func(m service.ManifestStore) service.ManifestStore {
+			race.ManifestStore = m
+			return race
+		},
+	})
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.url)
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}})); err != nil {
+		t.Fatalf("the write answered %v; a prepare that lost its manifest's race still stores the design", err)
+	}
+	if !race.raced.Load() {
+		t.Fatal("the server never wrote a manifest, so nothing raced")
+	}
+	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Msg.GetGeneration() != 99 || len(m.Msg.GetEntries()) != 0 {
+		t.Errorf("the manifest is at generation %d with %d entries; want the other server's, at 99 with none", m.Msg.GetGeneration(), len(m.Msg.GetEntries()))
+	}
 }

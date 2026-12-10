@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -21,6 +22,9 @@ import (
 	"github.com/johannesboyne/gofakes3/backend/s3mem"
 	"github.com/panyam/goapplib/storage/blobs"
 	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
+	"github.com/panyam/goapplib/storage/mounts"
+
+	"github.com/panyam/agni/service"
 )
 
 // azuriteKey is Azurite's well-known account key, for its account devstoreaccount1.
@@ -240,5 +244,45 @@ func TestPartsRefuseAPartsCacheWithNoBucket(t *testing.T) {
 		if _, _, err := OpenParts(context.Background(), value, WithPartsCache(t.TempDir())); err == nil || !strings.Contains(err.Error(), "only a bucket") {
 			t.Errorf("OpenParts(%q) with a parts cache answered %v, want a refusal naming the bucket", value, err)
 		}
+	}
+}
+
+// A file:// answers store guards a write on the version a reader saw, across two stores opened on
+// one folder, as two servers would (agni issue 2265). The second writer of a version is refused.
+func TestAFolderAnswersStoreRefusesAStaleVersion(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	open := func() service.VersionedBlobStore {
+		a, err := OpenAnswers(ctx, "file:///"+filepath.ToSlash(dir))
+		if err != nil {
+			t.Fatal(err)
+		}
+		vs, ok := a.(service.VersionedBlobStore)
+		if !ok {
+			t.Fatalf("a file:// answers store is %T, which keeps no versions", a)
+		}
+		return vs
+	}
+	one, two := open(), open()
+	key := strings.Repeat("ab", 32)
+	v0, err := one.PutIfVersion(ctx, key, []byte("first"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := two.PutIfVersion(ctx, key, []byte("again"), ""); !errors.Is(err, mounts.ErrConflict) {
+		t.Errorf("a create over a key that exists = %v; want ErrConflict", err)
+	}
+	b, v, err := two.GetVersion(ctx, key)
+	if err != nil || string(b) != "first" || v != v0 {
+		t.Fatalf("GetVersion = %q, %q, %v; want first at %q", b, v, err, v0)
+	}
+	if _, err := one.PutIfVersion(ctx, key, []byte("one's"), v); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := two.PutIfVersion(ctx, key, []byte("two's"), v); !errors.Is(err, mounts.ErrConflict) {
+		t.Errorf("a write on the version another store already wrote past = %v; want ErrConflict", err)
+	}
+	if b, _, _ := one.GetVersion(ctx, key); string(b) != "one's" {
+		t.Errorf("the key holds %q; want the first writer's", b)
 	}
 }

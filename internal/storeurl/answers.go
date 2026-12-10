@@ -13,6 +13,7 @@ import (
 	gcsdrv "github.com/panyam/goapplib/storage/drivers/gcs"
 	s3drv "github.com/panyam/goapplib/storage/drivers/s3"
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/goapplib/storage/mounts/folder"
 	"golang.org/x/oauth2/google"
 )
 
@@ -59,7 +60,7 @@ func OpenAnswers(ctx context.Context, value string, opts ...Option) (Answers, er
 		if err := os.MkdirAll(dir, 0o750); err != nil {
 			return nil, fmt.Errorf("--answers-store %q: %w", value, err)
 		}
-		return answersDir(dir), nil
+		return answersDir{dir: dir, drv: folder.New(folder.WithLocks()), m: mounts.Mount{Name: "answers", Kind: mounts.KindFolder, Source: dir, Mode: mounts.ModeLive}}, nil
 	}
 	switch scheme {
 	case "s3":
@@ -109,15 +110,31 @@ func answerPath(key string) (string, error) {
 	return key[:2] + "/" + key, nil
 }
 
-// answersDir keeps the answers as files under a folder.
-type answersDir string
+// answersDir keeps the answers as files under a folder. Its guarded writes go through goapplib's
+// folder driver with WithLocks, so two servers over one folder can't both pass a version check
+// (agni issue 2265).
+type answersDir struct {
+	dir string
+	drv mounts.Writer
+	m   mounts.Mount
+}
 
 func (d answersDir) Get(_ context.Context, key string) ([]byte, error) {
 	p, err := answerPath(key)
 	if err != nil {
 		return nil, err
 	}
-	return os.ReadFile(filepath.Join(string(d), filepath.FromSlash(p))) // #nosec G304 -- answerPath allows only hex digits under the folder
+	return os.ReadFile(filepath.Join(d.dir, filepath.FromSlash(p))) // #nosec G304 -- answerPath allows only hex digits under the folder
+}
+
+// GetVersion implements service.VersionedBlobStore.
+func (d answersDir) GetVersion(ctx context.Context, key string) ([]byte, string, error) {
+	return getVersion(ctx, d.drv, d.m, nil, key, d.Get)
+}
+
+// PutIfVersion implements service.VersionedBlobStore.
+func (d answersDir) PutIfVersion(ctx context.Context, key string, b []byte, version string) (string, error) {
+	return putIfVersion(ctx, d.drv, d.m, nil, key, b, version)
 }
 
 // Put writes the entry to a temporary file beside it and renames it into place, so a reader never
@@ -127,7 +144,7 @@ func (d answersDir) Put(_ context.Context, key string, b []byte) error {
 	if err != nil {
 		return err
 	}
-	dst := filepath.Join(string(d), filepath.FromSlash(p))
+	dst := filepath.Join(d.dir, filepath.FromSlash(p))
 	if err := os.MkdirAll(filepath.Dir(dst), 0o750); err != nil {
 		return err
 	}
@@ -169,6 +186,61 @@ func (b *answersBucket) Get(ctx context.Context, key string) ([]byte, error) {
 		return nil, err
 	}
 	return fs.ReadFile(fsys, p)
+}
+
+// GetVersion implements service.VersionedBlobStore, with the object's ETag as its version.
+func (b *answersBucket) GetVersion(ctx context.Context, key string) ([]byte, string, error) {
+	return getVersion(ctx, b.drv, b.m, b.creds, key, b.Get)
+}
+
+// PutIfVersion implements service.VersionedBlobStore, through the bucket's own precondition on the
+// ETag.
+func (b *answersBucket) PutIfVersion(ctx context.Context, key string, data []byte, version string) (string, error) {
+	return putIfVersion(ctx, b.drv, b.m, b.creds, key, data, version)
+}
+
+// getVersion reads key and the version it was at. A write between the read and its version would
+// pair new bytes with an old version, so it reads the version on both sides of the bytes and tries
+// again until they agree.
+func getVersion(ctx context.Context, drv mounts.Writer, m mounts.Mount, creds mounts.Credentials, key string, read func(context.Context, string) ([]byte, error)) ([]byte, string, error) {
+	p, err := answerPath(key)
+	if err != nil {
+		return nil, "", err
+	}
+	for {
+		before, err := drv.Stat(ctx, m, creds, p)
+		if err != nil {
+			return nil, "", err
+		}
+		b, err := read(ctx, key)
+		if err != nil {
+			return nil, "", err
+		}
+		after, err := drv.Stat(ctx, m, creds, p)
+		if err != nil {
+			return nil, "", err
+		}
+		if before == after {
+			return b, string(after), nil
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, "", err
+		}
+	}
+}
+
+// putIfVersion writes key only while it is at version, "" meaning it doesn't exist yet. A key that
+// moved returns an error wrapping mounts.ErrConflict.
+func putIfVersion(ctx context.Context, drv mounts.Writer, m mounts.Mount, creds mounts.Credentials, key string, data []byte, version string) (string, error) {
+	p, err := answerPath(key)
+	if err != nil {
+		return "", err
+	}
+	res, err := drv.Put(ctx, m, creds, mounts.PutRequest{Path: p, Data: data, IfMatch: mounts.FileVersion(version)})
+	if err != nil {
+		return "", err
+	}
+	return string(res.File), nil
 }
 
 func (b *answersBucket) Put(ctx context.Context, key string, data []byte) error {

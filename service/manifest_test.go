@@ -3,6 +3,7 @@ package service
 import (
 	"bytes"
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -38,7 +39,7 @@ func TestThePartsSweepKeepsWhatAManifestNames(t *testing.T) {
 	manifests := NewMemoryManifests()
 	m := &webapi.PartsManifest{Name: manifestName("designs/d")}
 	manifestEntry(m, "board", "").Catalog = ref
-	if err := manifests.Put(ctx, "designs/d", m); err != nil {
+	if _, err := manifests.Put(ctx, "designs/d", m, ""); err != nil {
 		t.Fatal(err)
 	}
 	listed := []string{"designs/d"}
@@ -87,5 +88,29 @@ func TestAManifestsInputsFollowEachPacksContent(t *testing.T) {
 	}
 	if before == after {
 		t.Errorf("a pack whose content changed under the same name gives the same inputs %s; want new ones", before)
+	}
+}
+
+// A manifest in memory is written only on the version a writer read, as one in --answers-store is
+// (agni issue 2265).
+func TestMemoryManifestsRefuseAStaleVersion(t *testing.T) {
+	ctx := context.Background()
+	s := NewMemoryManifests()
+	v1, err := s.Put(ctx, "designs/d", &webapi.PartsManifest{Generation: 1}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Put(ctx, "designs/d", &webapi.PartsManifest{Generation: 1}, ""); !errors.Is(err, ErrConflict) {
+		t.Errorf("a second first write = %v; want ErrConflict", err)
+	}
+	if _, err := s.Put(ctx, "designs/d", &webapi.PartsManifest{Generation: 2}, v1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Put(ctx, "designs/d", &webapi.PartsManifest{Generation: 2}, v1); !errors.Is(err, ErrConflict) {
+		t.Errorf("a write on a version already written past = %v; want ErrConflict", err)
+	}
+	m, _, err := s.Get(ctx, "designs/d")
+	if err != nil || m.GetGeneration() != 2 {
+		t.Errorf("Get = %v, %v; want the second write's", m, err)
 	}
 }

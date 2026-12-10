@@ -9,6 +9,7 @@ import (
 	"io"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -24,48 +25,77 @@ import (
 // variant, the inputs and version its parts were made from, its state, and the catalog that names
 // them. A manifest is derived, like the parts, so a host keeps it beside the parts and may lose it,
 // and the Preparer makes it again on the design's next write.
+//
+// A manifest is written on the version a writer read (agni issue 2265). Two servers preparing one
+// design each read it, make their parts, and write it back, and only the first write lands. The
+// second sees ErrConflict and leaves the design to the first. A bucket keeps the version as the
+// object's ETag, and a folder as its contents' hash under goapplib's folder.WithLocks.
 type ManifestStore interface {
-	// Get returns the design's manifest, or nil when the store holds none. design is
-	// "designs/{design}".
-	Get(ctx context.Context, design string) (*webapi.PartsManifest, error)
-	// Put replaces the design's manifest.
-	Put(ctx context.Context, design string, m *webapi.PartsManifest) error
+	// Get returns the design's manifest and the version it was stored at, or nil and "" when the
+	// store holds none. design is "designs/{design}".
+	Get(ctx context.Context, design string) (*webapi.PartsManifest, string, error)
+	// Put writes the design's manifest only while the store still holds version, "" meaning it holds
+	// none, and returns the version it stored. A manifest written meanwhile is ErrConflict.
+	Put(ctx context.Context, design string, m *webapi.PartsManifest, version string) (string, error)
+}
+
+// VersionedBlobStore is a BlobStore whose writes can be guarded by the version a reader saw, as
+// --answers-store's are (agni issue 2265). A version is the store's own: an object's ETag in a
+// bucket, a file's contents' hash in a folder.
+type VersionedBlobStore interface {
+	BlobStore
+	// GetVersion returns key's bytes and their version, or an error a miss included.
+	GetVersion(ctx context.Context, key string) ([]byte, string, error)
+	// PutIfVersion writes b to key only while key is at version, "" meaning key holds nothing yet,
+	// and returns the new version. A key that moved meanwhile is an error wrapping ErrConflict.
+	PutIfVersion(ctx context.Context, key string, b []byte, version string) (string, error)
 }
 
 // manifestName is the resource name of design's manifest.
 func manifestName(design string) string { return design + "/partsManifest" }
 
-// MemoryManifests is a ManifestStore in memory, for a host that keeps no --answers-store.
+// MemoryManifests is a ManifestStore in memory, for a host that keeps no --answers-store. A
+// manifest's version is a count of its writes.
 type MemoryManifests struct {
 	mu sync.Mutex
-	m  map[string][]byte
+	m  map[string]memoryManifest
+}
+
+type memoryManifest struct {
+	b       []byte
+	version int
 }
 
 // NewMemoryManifests returns an empty MemoryManifests.
-func NewMemoryManifests() *MemoryManifests { return &MemoryManifests{m: map[string][]byte{}} }
+func NewMemoryManifests() *MemoryManifests { return &MemoryManifests{m: map[string]memoryManifest{}} }
 
 // Get implements ManifestStore. It answers a copy, so a caller may change it.
-func (s *MemoryManifests) Get(_ context.Context, design string) (*webapi.PartsManifest, error) {
+func (s *MemoryManifests) Get(_ context.Context, design string) (*webapi.PartsManifest, string, error) {
 	s.mu.Lock()
-	b, ok := s.m[design]
+	e, ok := s.m[design]
 	s.mu.Unlock()
 	if !ok {
-		return nil, nil
+		return nil, "", nil
 	}
 	m := &webapi.PartsManifest{}
-	return m, proto.Unmarshal(b, m)
+	return m, strconv.Itoa(e.version), proto.Unmarshal(e.b, m)
 }
 
 // Put implements ManifestStore.
-func (s *MemoryManifests) Put(_ context.Context, design string, m *webapi.PartsManifest) error {
+func (s *MemoryManifests) Put(_ context.Context, design string, m *webapi.PartsManifest, version string) (string, error) {
 	b, err := proto.Marshal(m)
 	if err != nil {
-		return err
+		return "", err
 	}
 	s.mu.Lock()
-	s.m[design] = b
-	s.mu.Unlock()
-	return nil
+	defer s.mu.Unlock()
+	e, ok := s.m[design]
+	if have := map[bool]string{true: strconv.Itoa(e.version), false: ""}[ok]; have != version {
+		return "", fmt.Errorf("%w: %s's parts manifest moved since it was read", ErrConflict, design)
+	}
+	e = memoryManifest{b: b, version: e.version + 1}
+	s.m[design] = e
+	return strconv.Itoa(e.version), nil
 }
 
 // ManifestsIn keeps manifests in store, the BlobStore a DesignCache's persistent tier uses, under a
@@ -80,24 +110,42 @@ func partsManifestKey(design string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func (s blobManifests) Get(ctx context.Context, design string) (*webapi.PartsManifest, error) {
-	b, err := s.store.Get(ctx, partsManifestKey(design))
+// Get answers no manifest for a key the store can't read, since the Preparer makes one again. A
+// manifest that doesn't decode keeps its version, so the next write replaces it.
+func (s blobManifests) Get(ctx context.Context, design string) (*webapi.PartsManifest, string, error) {
+	var b []byte
+	var version string
+	var err error
+	if vs, ok := s.store.(VersionedBlobStore); ok {
+		b, version, err = vs.GetVersion(ctx, partsManifestKey(design))
+	} else {
+		b, err = s.store.Get(ctx, partsManifestKey(design))
+	}
 	if err != nil {
-		return nil, nil
+		return nil, "", nil
 	}
 	m := &webapi.PartsManifest{}
 	if err := proto.Unmarshal(b, m); err != nil {
-		return nil, nil
+		return nil, version, nil
 	}
-	return m, nil
+	return m, version, nil
 }
 
-func (s blobManifests) Put(ctx context.Context, design string, m *webapi.PartsManifest) error {
+// Put writes on version where the store keeps versions, and replaces the manifest where it
+// doesn't.
+func (s blobManifests) Put(ctx context.Context, design string, m *webapi.PartsManifest, version string) (string, error) {
 	b, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
 	if err != nil {
-		return err
+		return "", err
 	}
-	return s.store.Put(ctx, partsManifestKey(design), b)
+	if vs, ok := s.store.(VersionedBlobStore); ok {
+		v, err := vs.PutIfVersion(ctx, partsManifestKey(design), b, version)
+		if errors.Is(err, mounts.ErrConflict) {
+			err = fmt.Errorf("%w: %s's parts manifest moved since it was read", ErrConflict, design)
+		}
+		return v, err
+	}
+	return "", s.store.Put(ctx, partsManifestKey(design), b)
 }
 
 // manifestEntry is m's entry for producer and variant, added in order when m has none.
@@ -192,7 +240,7 @@ func PartsReferrer(manifests ManifestStore, designs func(ctx context.Context) ([
 			return err
 		}
 		for _, name := range names {
-			m, err := manifests.Get(ctx, name)
+			m, _, err := manifests.Get(ctx, name)
 			if err != nil {
 				return err
 			}

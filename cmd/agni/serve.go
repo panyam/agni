@@ -547,6 +547,9 @@ type viewerOpts struct {
 	// the live heap once the stage holds no encoder, as a server's diagnostics line does (agni issue
 	// 2258).
 	onStage func(*compress.Stage)
+	// wrapManifests, set by a test, wraps the server's store of parts manifests, to stand in for
+	// another server writing one meanwhile (agni issue 2265).
+	wrapManifests func(service.ManifestStore) service.ManifestStore
 	// parts keeps a design's board layers and sheets as parts and answers from them (--parts, agni
 	// issues 2237 and 2240).
 	parts bool
@@ -1101,6 +1104,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		var manifests service.ManifestStore = service.NewMemoryManifests()
 		if o.answers != nil {
 			manifests = service.ManifestsIn(o.answers)
+		}
+		if o.wrapManifests != nil {
+			manifests = o.wrapManifests(manifests)
 		}
 		prep.WithManifests(manifests, designSvc.Stored)
 		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait).WithPartLinks(designView.PartTokens)

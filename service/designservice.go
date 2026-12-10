@@ -122,7 +122,7 @@ func (s *DesignService) GetPartsManifest(ctx context.Context, req *webapi.GetPar
 	if s.manifests == nil {
 		return nil, fmt.Errorf("%w: this server keeps no parts; start it with --parts", ErrFailedPrecondition)
 	}
-	m, err := s.manifests.Get(ctx, design)
+	m, _, err := s.manifests.Get(ctx, design)
 	if err != nil {
 		return nil, err
 	}
@@ -210,7 +210,7 @@ func (s *DesignService) partsOf(ctx context.Context, design string) (*webapi.Par
 	if s.manifests == nil {
 		return nil, fmt.Errorf("%w: this server keeps no parts; start it with --parts", ErrFailedPrecondition)
 	}
-	m, err := s.manifests.Get(ctx, design)
+	m, _, err := s.manifests.Get(ctx, design)
 	if err != nil {
 		return nil, err
 	}

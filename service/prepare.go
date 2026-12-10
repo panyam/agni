@@ -190,7 +190,7 @@ func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]
 	}
 	var queued []string
 	for _, name := range all {
-		m, err := p.manifests.Get(ctx, name)
+		m, _, err := p.manifests.Get(ctx, name)
 		if err != nil {
 			return queued, err
 		}
@@ -239,7 +239,11 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 		_, _ = p.snaps.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
 	}()
 	if p.manifests != nil {
-		if err := p.prepareParts(ctx, name, snap.GetName()); err != nil {
+		if err := p.prepareParts(ctx, name, snap.GetName()); errors.Is(err, ErrConflict) {
+			// Another server wrote the manifest while this one prepared, so it holds the design's
+			// parts, and this one leaves them to it.
+			p.log("prepare %s: another server prepared it meanwhile: %v", name, err)
+		} else if err != nil {
 			return err
 		}
 	} else if _, err := p.view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}); err != nil && !errors.Is(err, ErrNotFound) {
@@ -266,7 +270,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	if err != nil {
 		return err
 	}
-	m, err := p.manifests.Get(ctx, name)
+	m, version, err := p.manifests.Get(ctx, name)
 	if err != nil {
 		return err
 	}
@@ -274,9 +278,18 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 		m = &webapi.PartsManifest{}
 	}
 	m.Name = manifestName(name)
+	// Each write lands only on the version this Preparer last read or wrote, so another server that
+	// wrote the manifest meanwhile, preparing the same design, wins and this one stops (agni issue
+	// 2265). Its parts are already in the store under their hashes, so nothing is lost.
 	put := func() error {
 		m.UpdateTime = timestamppb.Now()
-		return p.manifests.Put(ctx, name, m)
+		m.Generation++
+		v, err := p.manifests.Put(ctx, name, m, version)
+		if err != nil {
+			return err
+		}
+		version = v
+		return nil
 	}
 	var errs []error
 	keep := map[[2]string]bool{}
