@@ -144,6 +144,16 @@ diagnostics:
   interval: 1m
   key: false
 
+# agni serve --otel (agni issue 2145). enabled exports what the diagnostics lines hold as OpenTelemetry
+# metrics, and each request as a trace, over OTLP/HTTP, every diagnostics.interval, with or without
+# diagnostics.enabled. endpoint is the collector's base URL, such as http://otel-collector:4318, set as
+# OTEL_EXPORTER_OTLP_ENDPOINT. Empty leaves the variable to env, or to the SDK's localhost:4318. Like
+# the lines, nothing exported names a design. The other standard OTEL_* variables, such as
+# OTEL_TRACES_SAMPLER, go in env.
+otel:
+  enabled: false
+  endpoint: ""
+
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in
 # your database, with the password in PGPASSWORD, set through env from a Secret.

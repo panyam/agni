@@ -1034,3 +1034,33 @@ func TestTheChartRefusesIngestOverOnePodsClaim(t *testing.T) {
 		t.Errorf("checked %d of 3 cases", checked)
 	}
 }
+
+// The chart's pods export no OpenTelemetry unless asked. otel.enabled turns on --otel, and
+// otel.endpoint names the collector in the standard variable (agni issue 2145).
+func TestTheChartExportsOTelWhenAsked(t *testing.T) {
+	endpointOf := func(ms []manifest) (string, bool) {
+		for _, e := range find(t, ms, "Deployment", "agni").Spec.Template.Spec.Containers[0].Env {
+			if e.Name == "OTEL_EXPORTER_OTLP_ENDPOINT" {
+				return e.Value, true
+			}
+		}
+		return "", false
+	}
+	def := mustRender(t)
+	if _, ok := argValue(flagsOf(t, def, "agni"), "--otel"); ok {
+		t.Error("the chart's default exports OpenTelemetry")
+	}
+	if _, ok := endpointOf(def); ok {
+		t.Error("the chart's default sets OTEL_EXPORTER_OTLP_ENDPOINT")
+	}
+	out := mustRender(t, "otel.enabled=true", "otel.endpoint=http://otel-collector:4318")
+	if v, ok := argValue(flagsOf(t, out, "agni"), "--otel"); !ok || v != "true" {
+		t.Errorf("--otel = %q (set %v); want true", v, ok)
+	}
+	if v, ok := endpointOf(out); !ok || v != "http://otel-collector:4318" {
+		t.Errorf("OTEL_EXPORTER_OTLP_ENDPOINT = %q (set %v); want the collector", v, ok)
+	}
+	if _, ok := endpointOf(mustRender(t, "otel.enabled=true")); ok {
+		t.Error("with no otel.endpoint the chart sets OTEL_EXPORTER_OTLP_ENDPOINT")
+	}
+}

@@ -61,6 +61,12 @@ spec:
               containerPort: 8080
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
+            {{- with (.Values.otel | default dict) }}
+            {{- if and .enabled .endpoint }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .endpoint | quote }}
+            {{- end }}
+            {{- end }}
             {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
