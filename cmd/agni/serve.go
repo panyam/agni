@@ -1103,7 +1103,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			manifests = service.ManifestsIn(o.answers)
 		}
 		prep.WithManifests(manifests, designSvc.Stored)
-		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait)
+		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait).WithPartLinks(designView.PartTokens)
 		// Parts no manifest names go once they are older than partsGrace, such as an earlier
 		// version's (agni issue 2240).
 		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)

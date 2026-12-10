@@ -419,6 +419,12 @@ func (s *DesignViewService) GetParts(ctx context.Context, req *webapi.GetPartsRe
 // partTokens mints a token for each of refs, or none under no WithPartTokens. The expiry is rounded
 // to half the TTL, so every call in one window mints the same token, a part's URL stays the same,
 // and the browser's cache answers a reload. A token lives between half the TTL and the whole of it.
+// PartTokens is partTokens for another service that hands out part links, such as DesignService's
+// ListParts (agni issue 2265).
+func (s *DesignViewService) PartTokens(refs []*webapi.PartRef) (map[string]string, error) {
+	return s.partTokens(refs)
+}
+
 func (s *DesignViewService) partTokens(refs []*webapi.PartRef) (map[string]string, error) {
 	if len(s.partTokenKey) == 0 {
 		return nil, nil

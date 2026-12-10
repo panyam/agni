@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -55,6 +57,8 @@ type DesignService struct {
 	manifests   ManifestStore
 	prepared    func(ctx context.Context, name string) error
 	prepareWait time.Duration
+	// partLinks mints the tokens a part's raw_uri carries (WithPartLinks).
+	partLinks func(refs []*webapi.PartRef) (map[string]string, error)
 }
 
 // WithPartsManifests has the service answer GetPartsManifest from manifests, and wait_prepared on a
@@ -127,6 +131,121 @@ func (s *DesignService) GetPartsManifest(ctx context.Context, req *webapi.GetPar
 	}
 	m.Name = manifestName(design)
 	return m, nil
+}
+
+// WithPartLinks has ListParts and GetPart give each part a raw_uri at "/parts/{hash}", with the
+// token links mints for its hash when it mints one (agni issue 2265). The token is the one GetParts
+// hands out, so a part's link opens the same bytes for the same callers. Without it, a part's
+// raw_uri names no token. It returns s.
+func (s *DesignService) WithPartLinks(links func(refs []*webapi.PartRef) (map[string]string, error)) *DesignService {
+	s.partLinks = links
+	return s
+}
+
+// partsPageSize is ListParts' page when the request names none, and its most.
+const partsPageSize = 500
+
+// ListParts lists a design's parts from its manifest, in the manifest's order: by producer,
+// variant and item (agni issue 2265). The page token is the index of the next part. A design the
+// server has not prepared lists none.
+func (s *DesignService) ListParts(ctx context.Context, req *webapi.ListPartsRequest) (*webapi.ListPartsResponse, error) {
+	design := req.GetParent()
+	m, err := s.partsOf(ctx, design)
+	if err != nil {
+		return nil, err
+	}
+	start := 0
+	if t := req.GetPageToken(); t != "" {
+		if start, err = strconv.Atoi(t); err != nil || start < 0 || start > len(m.GetParts()) {
+			return nil, fmt.Errorf("%w: page_token %q is not one ListParts gave", ErrInvalidArgument, t)
+		}
+	}
+	size := int(req.GetPageSize())
+	if size <= 0 || size > partsPageSize {
+		size = partsPageSize
+	}
+	end := min(start+size, len(m.GetParts()))
+	parts, err := s.partsAnswer(design, m.GetParts()[start:end])
+	if err != nil {
+		return nil, err
+	}
+	resp := &webapi.ListPartsResponse{Parts: parts}
+	if end < len(m.GetParts()) {
+		resp.NextPageToken = strconv.Itoa(end)
+	}
+	return resp, nil
+}
+
+// GetPart answers one of a design's parts by name, "designs/{design}/parts/{part}".
+func (s *DesignService) GetPart(ctx context.Context, req *webapi.GetPartRequest) (*webapi.Part, error) {
+	design, id, ok := strings.Cut(req.GetName(), "/parts/")
+	if !ok || id == "" || strings.Contains(id, "/") {
+		return nil, fmt.Errorf("%w: %q is not a part name, designs/{design}/parts/{part}", ErrInvalidArgument, req.GetName())
+	}
+	m, err := s.partsOf(ctx, design)
+	if err != nil {
+		return nil, err
+	}
+	for _, n := range m.GetParts() {
+		if n.GetPart() == id {
+			parts, err := s.partsAnswer(design, []*webapi.PartName{n})
+			if err != nil {
+				return nil, err
+			}
+			return parts[0], nil
+		}
+	}
+	return nil, fmt.Errorf("%w: %s has no part %q", ErrNotFound, design, id)
+}
+
+// partsOf is design's manifest, refusing a name that is no stored design's and a server that keeps
+// no parts. A design never prepared answers an empty manifest.
+func (s *DesignService) partsOf(ctx context.Context, design string) (*webapi.PartsManifest, error) {
+	if _, isDesign := StandaloneDesignID(design); !isDesign {
+		return nil, fmt.Errorf("%w: %q is not a design name, designs/{design}", ErrInvalidArgument, design)
+	}
+	if _, err := s.catalog.Design(ctx, design); err != nil {
+		return nil, err
+	}
+	if s.manifests == nil {
+		return nil, fmt.Errorf("%w: this server keeps no parts; start it with --parts", ErrFailedPrecondition)
+	}
+	m, err := s.manifests.Get(ctx, design)
+	if err != nil {
+		return nil, err
+	}
+	if m == nil {
+		m = &webapi.PartsManifest{}
+	}
+	return m, nil
+}
+
+// partsAnswer is the Part for each of names, under design.
+func (s *DesignService) partsAnswer(design string, names []*webapi.PartName) ([]*webapi.Part, error) {
+	var tokens map[string]string
+	if s.partLinks != nil {
+		refs := make([]*webapi.PartRef, 0, len(names))
+		for _, n := range names {
+			refs = append(refs, n.GetRef())
+		}
+		var err error
+		if tokens, err = s.partLinks(refs); err != nil {
+			return nil, err
+		}
+	}
+	out := make([]*webapi.Part, 0, len(names))
+	for _, n := range names {
+		hash := n.GetRef().GetHash()
+		raw := "/parts/" + hash
+		if t := tokens[hash]; t != "" {
+			raw += "?t=" + url.QueryEscape(t)
+		}
+		out = append(out, &webapi.Part{
+			Name: design + "/parts/" + n.GetPart(), Producer: n.GetProducer(), Variant: n.GetVariant(), Item: n.GetItem(),
+			Ref: n.GetRef(), RawUri: raw, Etag: hash, CreateTime: n.GetCreateTime(), UpdateTime: n.GetUpdateTime(),
+		})
+	}
+	return out, nil
 }
 
 // NewDesignService returns a DesignService over catalog, reading uploaded file contents from blobs.

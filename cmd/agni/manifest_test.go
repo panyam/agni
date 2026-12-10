@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -93,4 +94,129 @@ func TestAWrittenDesignIsMadeIntoPartsOnce(t *testing.T) {
 	if moved["sheets"].GetInputs() != first["sheets"].GetInputs() || !moved["sheets"].GetBuilt().AsTime().Equal(first["sheets"].GetBuilt().AsTime()) {
 		t.Error("a new board file made the sheets' parts again, want them left as they were")
 	}
+}
+
+// A design's parts are a resource (agni issue 2265). ListParts names every part the manifest's
+// catalogs count, GetPart answers each by name, and raw_uri fetches bytes of the part's hash. A
+// write that changes the board keeps every part's name, and moves the update time only of the
+// parts whose bytes changed.
+func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	srv := serveAnswers(t, viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		parts: true,
+	})
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.url)
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	fileOf := func(name string, b []byte) *webapi.SnapshotFile {
+		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+			t.Fatal(err)
+		}
+		sum := sha256.Sum256(b)
+		return &webapi.SnapshotFile{Path: name, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}
+	}
+	read := func(name string) []byte {
+		b, err := os.ReadFile(filepath.Join("../../examples/tutorial-project/boards/gateway", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	schematic, board := read("gateway.kicad_sch"), read("gateway.kicad_pcb")
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	write := func(board []byte) {
+		t.Helper()
+		if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/schematic", Files: []*webapi.SnapshotFile{fileOf("gateway.kicad_sch", schematic)}}, AllowMissing: true},
+			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{fileOf("gateway.kicad_pcb", board)}}, AllowMissing: true},
+		}})); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list := func() map[string]*webapi.Part {
+		t.Helper()
+		out := map[string]*webapi.Part{}
+		token := ""
+		for {
+			resp, err := designs.ListParts(ctx, connect.NewRequest(&webapi.ListPartsRequest{Parent: "designs/gateway", PageSize: 7, PageToken: token}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, p := range resp.Msg.GetParts() {
+				out[p.GetProducer()+"|"+p.GetItem()] = p
+			}
+			if token = resp.Msg.GetNextPageToken(); token == "" {
+				return out
+			}
+		}
+	}
+
+	write(board)
+	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	counted := 0
+	for _, e := range m.Msg.GetEntries() {
+		counted += int(e.GetParts())
+	}
+	first := list()
+	if counted == 0 || len(first) != counted {
+		t.Fatalf("ListParts names %d parts over pages of 7; the manifest's catalogs count %d", len(first), counted)
+	}
+	geometry := first["board|F.Cu/geometry"]
+	if geometry == nil {
+		t.Fatalf("no part for the board's F.Cu geometry among %d", len(first))
+	}
+	got, err := designs.GetPart(ctx, connect.NewRequest(&webapi.GetPartRequest{Name: geometry.GetName()}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Msg.GetEtag() != geometry.GetRef().GetHash() || got.Msg.GetName() != geometry.GetName() {
+		t.Errorf("GetPart = %v; want the part ListParts named", got.Msg)
+	}
+	resp, err := http.Get(srv.url + geometry.GetRawUri())
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	sum := sha256.Sum256(b)
+	if resp.StatusCode != http.StatusOK || "sha256:"+hex.EncodeToString(sum[:]) != geometry.GetRef().GetHash() {
+		t.Errorf("raw_uri %s answered %d with %d bytes; want the bytes of %s", geometry.GetRawUri(), resp.StatusCode, len(b), geometry.GetRef().GetHash())
+	}
+	if _, err := designs.GetPart(ctx, connect.NewRequest(&webapi.GetPartRequest{Name: "designs/gateway/parts/nosuchpart"})); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Errorf("GetPart of a part the design lacks = %v; want NOT_FOUND", err)
+	}
+
+	write(append(append([]byte{}, board...), '\n'))
+	rebuilt, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range rebuilt.Msg.GetEntries() {
+		for _, f := range m.Msg.GetEntries() {
+			if e.GetProducer() == "board" && f.GetProducer() == "board" && e.GetBuilt().AsTime().Equal(f.GetBuilt().AsTime()) {
+				t.Fatal("the new board file built no new board parts, so the names below were not checked across a build")
+			}
+		}
+	}
+	again := list()
+	changed := 0
+	for k, p := range first {
+		q := again[k]
+		if q == nil || q.GetName() != p.GetName() || !q.GetCreateTime().AsTime().Equal(p.GetCreateTime().AsTime()) {
+			t.Errorf("after a new board file, %s is %v; want its name %s and create time", k, q, p.GetName())
+			continue
+		}
+		if q.GetEtag() != p.GetEtag() {
+			changed++
+		} else if !q.GetUpdateTime().AsTime().Equal(p.GetUpdateTime().AsTime()) {
+			t.Errorf("%s kept its bytes and moved its update time", k)
+		}
+	}
+	t.Logf("a trailing newline in the board changed %d of %d parts", changed, len(first))
 }

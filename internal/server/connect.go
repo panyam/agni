@@ -762,6 +762,24 @@ func (a *Design) GetPartsManifest(ctx context.Context, req *connect.Request[weba
 	return connect.NewResponse(resp), nil
 }
 
+// ListParts lists a design's parts (agni issue 2265).
+func (a *Design) ListParts(ctx context.Context, req *connect.Request[webapi.ListPartsRequest]) (*connect.Response[webapi.ListPartsResponse], error) {
+	resp, err := a.svc.ListParts(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+// GetPart answers one of a design's parts (agni issue 2265).
+func (a *Design) GetPart(ctx context.Context, req *connect.Request[webapi.GetPartRequest]) (*connect.Response[webapi.Part], error) {
+	resp, err := a.svc.GetPart(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (a *Design) ImportDesignFiles(ctx context.Context, req *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error) {
 	resp, err := a.svc.ImportDesignFiles(ctx, req.Msg)
 	if err != nil {
