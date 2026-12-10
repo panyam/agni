@@ -48,6 +48,10 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.WorkspaceService/CreateMount
 - /agni.v1.webapi.WorkspaceService/DeleteMount
 - /agni.v1.webapi.WorkspaceService/CreateMountWebhook
+- /agni.v1.webapi.WorkspaceService/WriteMountFiles
+- /agni.v1.webapi.ConnectionService/CreateConnection
+- /agni.v1.webapi.ConnectionService/DeleteConnection
+- /agni.v1.webapi.ConnectionService/RotateConnection
 - /agni.v1.webapi.ProjectService/CreateProject
 - /agni.v1.webapi.ProjectService/UpdateProject
 - /agni.v1.webapi.ProjectService/DeleteProject

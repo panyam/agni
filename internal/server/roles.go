@@ -9,8 +9,10 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
 
-// WriteProcedures are the rpcs that change the store's designs, packs, mounts, projects and
-// snapshots, and the blob uploads a write reads (agni issue 2331). A deployment that runs agni serve's ingest and serve roles
+// WriteProcedures are the rpcs that change the store's designs, packs, mounts, connections, projects
+// and snapshots, or write into a mount's source, and the blob uploads a write reads (agni issue
+// 2331). Reports and reviews stay with the serve role: they store a check's answer and change no
+// design. A deployment that runs agni serve's ingest and serve roles
 // apart routes them to ingest, and a serve replica refuses them. The chart's ingress routes them by
 // these paths, which deploy/helm_test.go holds it to.
 var WriteProcedures = []string{
@@ -36,6 +38,10 @@ var WriteProcedures = []string{
 	webapiconnect.WorkspaceServiceCreateMountProcedure,
 	webapiconnect.WorkspaceServiceDeleteMountProcedure,
 	webapiconnect.WorkspaceServiceCreateMountWebhookProcedure,
+	webapiconnect.WorkspaceServiceWriteMountFilesProcedure,
+	webapiconnect.ConnectionServiceCreateConnectionProcedure,
+	webapiconnect.ConnectionServiceDeleteConnectionProcedure,
+	webapiconnect.ConnectionServiceRotateConnectionProcedure,
 	webapiconnect.ProjectServiceCreateProjectProcedure,
 	webapiconnect.ProjectServiceUpdateProjectProcedure,
 	webapiconnect.ProjectServiceDeleteProjectProcedure,
