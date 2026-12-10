@@ -1444,6 +1444,12 @@ the server counts the design's files on disk, with an archive's members at their
 Before a model, it counts the parsed design and board. Two large reads running at once each reserve
 their room, so the second is refused rather than both running.
 
+With `--parts`, a check, query or review reads the board's parts one at a time and holds each until
+it answers, so its rules decode a layer once (agni issue 2302). The parts one request holds may take
+half the budget at most. A request whose parts would take more is refused with `resource_exhausted`
+before it decodes the part that does not fit, and the server keeps none of its answer. Once the
+request answers, the server drops the parts.
+
 Say ten people open ten designs the morning after a restart. Each open misses the kept reads, and
 ten parses at once would hold ten designs' worth of memory together. `--cold-opens <n>` reads at
 most n designs at once on a miss, and the rest wait their turn (agni issue 1827). It defaults to 1,
