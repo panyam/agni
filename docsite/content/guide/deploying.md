@@ -256,7 +256,8 @@ drops (agni issue 2305).
    client secret, and a groups claim in the ID token. Put the secret in the chart's Secret as
    `oidc-client-secret`. An Entra work account carries no `email_verified`, so allow by
    `group:<object id>`, or set `signin.allowUnverifiedEmail: true` for a `domain:` rule on a
-   single-tenant app.
+   single-tenant app. Turn on "Allow public client flows" too, so `agni login --with oidc` can
+   sign in from a terminal through Entra's device flow.
 4. The Postgres role, as the next section shows.
 5. With `storage.eventSecret: true`, an Event Grid subscription on the storage account for
    `BlobCreated` and `BlobDeleted`, sending to `<publicURL>/hooks/azure?key=<secret>`, and the same
@@ -295,6 +296,35 @@ who may publish into a source through agni.
 
 The server guide's [Azure Blob Storage](../running-the-server/#azure-blob-storage) section covers
 mounts, Event Grid and publishing.
+
+#### Try the whole setup on a sandbox subscription
+
+`make exercise-azure` walks this setup on kind with stand-ins for Azure. `AZURE=live` walks the same
+six steps against a real subscription, so you can see a setup work before a customer's (agni issue
+2266). It expects the five things above made once in a sandbox, kubectl pointing at the AKS cluster,
+an `az login` with Storage Blob Data Contributor on the storage account, and `bin/agni` from `make
+agni`. Two test users in the tenant sign in by hand: one in the allowed group and one outside it.
+
+| Variable | What it names |
+|---|---|
+| `AZURE_TENANT` | the tenant, such as `contoso.onmicrosoft.com` |
+| `AZURE_IDENTITY_CLIENT_ID` | the managed identity, federated with the release's ServiceAccount |
+| `AZURE_STORAGE_ACCOUNT` | the storage account the run makes its two containers in |
+| `AZURE_PG_HOST`, `AZURE_PG_ROLE` | the Postgres server and the identity's role; `AZURE_PG_DATABASE` and `AZURE_PG_SCHEMA` default to `agni` |
+| `AZURE_SIGNIN_CLIENT_ID`, `AZURE_SIGNIN_SECRET` | the app registration and its secret |
+| `AZURE_GROUP` | the group's object id people must be in |
+| `AZURE_PUBLIC_URL`, `AZURE_TLS_CERT`, `AZURE_TLS_KEY` | the address the ingress serves, and its certificate and key files |
+| `AZURE_POD_CIDR` | the cluster's pod range, where the ingress controller runs |
+
+```bash
+make agni
+AZURE=live AGNI_IMAGE=ghcr.io/panyam/agni AGNI_VERSION=<release> make -C exercises azure
+```
+
+The run makes two containers, a namespace and a release, all named for the run, and removes them at
+the end, with the designs it made, unless `KEEP=1`. `DRY_RUN=1` checks the variables and renders the
+chart, and touches no Azure. Steps 3 and 6 print a device code: open the address in a private window
+and sign in as the user each step names. The first must sign in, and the second must be refused.
 
 #### A Postgres server that takes Entra ID sign-in only
 

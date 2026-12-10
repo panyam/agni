@@ -71,7 +71,8 @@ def cmd_put(a):
 
 
 def context(ca):
-    ctx = ssl.create_default_context(cafile=ca)
+    """Trusts ca's certificates, or the system's when ca is empty, as a live run's public ingress is."""
+    ctx = ssl.create_default_context(cafile=ca or None)
     ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
     return ctx
 
@@ -221,7 +222,7 @@ def main():
         s = sub.add_parser(name)
         s.add_argument("--base", required=True)
         s.add_argument("--token", required=True)
-        s.add_argument("--ca", required=True)
+        s.add_argument("--ca", default="")
         s.add_argument("--timeout", type=int, default=300)
         s.add_argument("designs", nargs="+")
         s.set_defaults(fn=fn)
