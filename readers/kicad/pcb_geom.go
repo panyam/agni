@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -79,75 +78,63 @@ func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 	}
 	g.Stackup = boardStackup(root, tableNames)
 
-	// Nets referenced by copper items carry a number; the top-level net table maps it to
-	// the name that the IR keys on. (The netlist reader skips this table because pads carry
-	// their names, but segments and vias reference by number only.)
+	b := newBoardBuild(g, src, root.Child("setup"))
+	for _, k := range root.Kids {
+		b.item(k)
+	}
+	b.finish(boardNetNames(root))
+	return g
+}
+
+// boardNetNames maps each net number in the board's top-level net table to its name. Copper items
+// carry a number, and the IR keys on the name. (The netlist reader skips this table because pads
+// carry their names, but segments and vias reference by number only.)
+func boardNetNames(root *node) map[string]string {
 	netName := map[string]string{}
 	for _, n := range root.Children("net") {
 		netName[atomOf(n.Arg(1))] = atomOf(n.Arg(2))
 	}
-
-	g.Outline = boardOutline(root)
-	stacks := newPadstacks(g)
-	boardMargins := marginsOf(root.Child("setup"), "pad_to_mask_clearance", "pad_to_paste_clearance", "pad_to_paste_clearance_ratio", false)
-	for _, fp := range root.Children("footprint") {
-		if p := boardPlacement(fp, src, stacks, boardMargins); p != nil {
-			g.Placements = append(g.Placements, p)
-		}
-	}
-	g.Nets = netCopper(root, netName, boardTenting(root.Child("setup")), boardMargins.mask)
-	for _, z := range root.Children("zone") {
-		g.Zones = append(g.Zones, zoneOutlines(z, netName)...)
-	}
-	g.Texts = boardTexts(root)
-	g.Graphics = boardGraphics(root)
-	return g
+	return netName
 }
 
 // graphicHeads are the KiCad graphic element base names, shared by the footprint (fp_*) and
 // free (gr_*) forms.
 var graphicHeads = []string{"line", "arc", "circle", "poly", "rect"}
 
-// boardGraphics collects the board's non-copper artwork: each footprint's silkscreen and fab
-// body graphics (fp_line/arc/circle/poly/rect, composed footprint-local -> board coordinates
-// so they sit on the part) and free gr_* graphics that are NOT the board edge. The board
-// edge (Edge.Cuts) is boardOutline's job and is excluded here; copper and zone fills are
-// their own artifacts. Layer is kept verbatim so the renderer classifies silk vs fab.
-func boardGraphics(root *node) []*geom.BoardGraphic {
+// footprintGraphics lists a footprint's silkscreen and fab body graphics (fp_line/arc/circle/poly/
+// rect), composed footprint-local -> board coordinates so they sit on the part. Layer is kept
+// verbatim so the renderer classifies silk vs fab. A footprint with no designator, such as a logo
+// whose reference is REF**, is no part, but KiCad still draws its artwork. Its graphics go out owned
+// by no part.
+func footprintGraphics(fp *node) []*geom.BoardGraphic {
 	var out []*geom.BoardGraphic
-	for _, fp := range root.Children("footprint") {
-		// A footprint with no designator, such as a logo whose reference is REF**, is no part, but
-		// KiCad still draws its artwork. Its graphics go out owned by no part.
-		ref := partRef(fp)
-		origin := pcbPoint(fp.Child("at"))
-		back := atomOf(fp.Child("layer").Arg(1)) == "B.Cu"
-		rot := placementAngle(fp.Child("at"), back)
-		place := func(p *geom.Point) *geom.Point {
-			return geomath.ComposePlacement(origin, rot, back, footprintLocal(p, back))
-		}
-		for _, base := range graphicHeads {
-			for _, n := range fp.Children("fp_" + base) {
-				if !footprintLayerDrawn(atomOf(n.Child("layer").Arg(1))) {
-					continue
-				}
-				if gr := boardGraphicOf(n, base, place, ref); gr != nil {
-					out = append(out, gr)
-				}
-			}
-		}
+	ref := partRef(fp)
+	origin := pcbPoint(fp.Child("at"))
+	back := atomOf(fp.Child("layer").Arg(1)) == "B.Cu"
+	rot := placementAngle(fp.Child("at"), back)
+	place := func(p *geom.Point) *geom.Point {
+		return geomath.ComposePlacement(origin, rot, back, footprintLocal(p, back))
 	}
-	identity := func(p *geom.Point) *geom.Point { return p }
 	for _, base := range graphicHeads {
-		for _, n := range root.Children("gr_" + base) {
-			if atomOf(n.Child("layer").Arg(1)) == "Edge.Cuts" {
-				continue // the board edge is BoardOutline, not a graphic
+		for _, n := range fp.Children("fp_" + base) {
+			if !footprintLayerDrawn(atomOf(n.Child("layer").Arg(1))) {
+				continue
 			}
-			if gr := boardGraphicOf(n, base, identity, ""); gr != nil {
+			if gr := boardGraphicOf(n, base, place, ref); gr != nil {
 				out = append(out, gr)
 			}
 		}
 	}
 	return out
+}
+
+// freeGraphic is a free gr_* graphic that is not the board edge, or nil. The board edge (Edge.Cuts)
+// is edgePath's job, and copper and zone fills are their own artifacts.
+func freeGraphic(n *node, base string) *geom.BoardGraphic {
+	if atomOf(n.Child("layer").Arg(1)) == "Edge.Cuts" {
+		return nil // the board edge is BoardOutline, not a graphic
+	}
+	return boardGraphicOf(n, base, func(p *geom.Point) *geom.Point { return p }, "")
 }
 
 // footprintLayerDrawn reports whether a footprint's graphic on layer belongs in the board drawing.
@@ -269,45 +256,38 @@ func graphicWidth(n *node) int64 {
 	return 0
 }
 
-// boardTexts collects the board's placed text: each footprint's ref-des and value, its user
-// text, and free graphic text (gr_text, including the title block, authored absolute). Footprint
-// text is composed from footprint-local to board coordinates so it pins to the pads. Hidden source
-// text is dropped. A footprint that is no part, such as a logo, gives no designator or value, and
-// its user text belongs to no part. Silk and fab graphics are boardGraphics' job.
-func boardTexts(root *node) []*geom.BoardText {
+// footprintTexts lists a footprint's placed text: its ref-des and value, and its user text,
+// composed from footprint-local to board coordinates so it pins to the pads. Hidden source text is
+// dropped. A footprint that is no part, such as a logo, gives no designator or value, and its user
+// text belongs to no part. Silk and fab graphics are footprintGraphics' job, and free graphic text
+// (gr_text, including the title block, authored absolute) is freeText's.
+func footprintTexts(fp *node) []*geom.BoardText {
 	var out []*geom.BoardText
-	for _, fp := range root.Children("footprint") {
-		ref := partRef(fp)
-		fpAt := fp.Child("at")
-		back := atomOf(fp.Child("layer").Arg(1)) == "B.Cu"
-		for _, u := range fp.Children("fp_text") {
-			if atomOf(u.Arg(1)) != "user" || !footprintLayerDrawn(atomOf(u.Child("layer").Arg(1))) {
-				continue
-			}
-			if t := footprintText(u, userText(fp, atomOf(u.Arg(2))), "user", ref, fpAt, back); t != nil {
-				out = append(out, t)
-			}
-		}
-		if ref == "" {
+	ref := partRef(fp)
+	fpAt := fp.Child("at")
+	back := atomOf(fp.Child("layer").Arg(1)) == "B.Cu"
+	for _, u := range fp.Children("fp_text") {
+		if atomOf(u.Arg(1)) != "user" || !footprintLayerDrawn(atomOf(u.Child("layer").Arg(1))) {
 			continue
 		}
-		for _, p := range fp.Children("property") {
-			var kind string
-			switch atomOf(p.Arg(1)) {
-			case "Reference":
-				kind = "reference"
-			case "Value":
-				kind = "value"
-			default:
-				continue
-			}
-			if t := footprintText(p, atomOf(p.Arg(2)), kind, ref, fpAt, back); t != nil {
-				out = append(out, t)
-			}
+		if t := footprintText(u, userText(fp, atomOf(u.Arg(2))), "user", ref, fpAt, back); t != nil {
+			out = append(out, t)
 		}
 	}
-	for _, g := range root.Children("gr_text") {
-		if t := freeText(g); t != nil {
+	if ref == "" {
+		return out
+	}
+	for _, p := range fp.Children("property") {
+		var kind string
+		switch atomOf(p.Arg(1)) {
+		case "Reference":
+			kind = "reference"
+		case "Value":
+			kind = "value"
+		default:
+			continue
+		}
+		if t := footprintText(p, atomOf(p.Arg(2)), kind, ref, fpAt, back); t != nil {
 			out = append(out, t)
 		}
 	}
@@ -545,37 +525,24 @@ func atoi(s string) int {
 	return v
 }
 
-// boardOutline collects the Edge.Cuts graphics: gr_line as a two-point path, gr_rect as
-// its four edges (one closed path), gr_arc approximated by arcPolyline. Paths are kept as
-// authored; stitching them into a closed polygon is the consumer's job.
-func boardOutline(root *node) *geom.BoardOutline {
-	out := &geom.BoardOutline{}
-	onEdge := func(n *node) bool { return atomOf(n.Child("layer").Arg(1)) == "Edge.Cuts" }
-	for _, l := range root.Children("gr_line") {
-		if onEdge(l) {
-			out.Paths = append(out.Paths, &geom.Polyline{Points: []*geom.Point{
-				pcbPoint(l.Child("start")), pcbPoint(l.Child("end")),
-			}})
-		}
-	}
-	for _, r := range root.Children("gr_rect") {
-		if onEdge(r) {
-			a, b := pcbPoint(r.Child("start")), pcbPoint(r.Child("end"))
-			out.Paths = append(out.Paths, &geom.Polyline{Points: []*geom.Point{
-				a, {X: b.X, Y: a.Y}, b, {X: a.X, Y: b.Y}, a,
-			}})
-		}
-	}
-	for _, a := range root.Children("gr_arc") {
-		if onEdge(a) {
-			out.Paths = append(out.Paths, arcPolyline(
-				pcbPoint(a.Child("start")), pcbPoint(a.Child("mid")), pcbPoint(a.Child("end"))))
-		}
-	}
-	if len(out.Paths) == 0 {
+// edgePath is an Edge.Cuts graphic as a board outline path, or nil for a graphic on another layer:
+// gr_line as a two-point path, gr_rect as its four edges (one closed path), gr_arc approximated by
+// arcPolyline. Paths are kept as authored; stitching them into a closed polygon is the consumer's
+// job.
+func edgePath(n *node, kind string) *geom.Polyline {
+	if atomOf(n.Child("layer").Arg(1)) != "Edge.Cuts" {
 		return nil
 	}
-	return out
+	switch kind {
+	case "gr_line":
+		return &geom.Polyline{Points: []*geom.Point{pcbPoint(n.Child("start")), pcbPoint(n.Child("end"))}}
+	case "gr_rect":
+		a, b := pcbPoint(n.Child("start")), pcbPoint(n.Child("end"))
+		return &geom.Polyline{Points: []*geom.Point{a, {X: b.X, Y: a.Y}, b, {X: a.X, Y: b.Y}, a}}
+	case "gr_arc":
+		return arcPolyline(pcbPoint(n.Child("start")), pcbPoint(n.Child("mid")), pcbPoint(n.Child("end")))
+	}
+	return nil
 }
 
 // arcPolyline approximates the circular arc through three points with a fixed-step
@@ -820,106 +787,92 @@ func onCopper(layers []string) bool {
 	return false
 }
 
-// netCopper groups the board's segments and vias by resolved net name, sorted by name
-// for a deterministic artifact. Items on net 0 / an unknown number ("no net") are
-// dropped. The IR has no key for that copper, so it cannot join.
-func netCopper(root *node, netName map[string]string, tent tenting, maskMargin int64) []*geom.NetCopper {
-	byNet := map[string]*geom.NetCopper{}
-	get := func(n *node) *geom.NetCopper {
-		name := copperNet(n.Child("net"), netName)
-		if name == "" {
-			return nil
-		}
-		nc := byNet[name]
-		if nc == nil {
-			nc = &geom.NetCopper{Net: name}
-			byNet[name] = nc
-		}
-		return nc
+// segmentOf is a straight track segment.
+func segmentOf(s *node) *geom.TrackSegment {
+	return &geom.TrackSegment{
+		A:     pcbPoint(s.Child("start")),
+		B:     pcbPoint(s.Child("end")),
+		Width: mmToNm(atomOf(s.Child("width").Arg(1))),
+		Layer: atomOf(s.Child("layer").Arg(1)),
 	}
-	for _, s := range root.Children("segment") {
-		nc := get(s)
-		if nc == nil {
-			continue
-		}
-		nc.Segments = append(nc.Segments, &geom.TrackSegment{
-			A:     pcbPoint(s.Child("start")),
-			B:     pcbPoint(s.Child("end")),
-			Width: mmToNm(atomOf(s.Child("width").Arg(1))),
-			Layer: atomOf(s.Child("layer").Arg(1)),
-		})
-	}
-	// An arc track is a curved run of copper, written as start, mid and end, which is how the
-	// contract spells an arc too (agni issue 1358). Until agni issue 1260 arcs were skipped, and the
-	// copper rules never saw a curved trace.
-	for _, a := range root.Children("arc") {
-		nc := get(a)
-		if nc == nil {
-			continue
-		}
-		nc.Segments = append(nc.Segments, &geom.TrackSegment{
-			A:     pcbPoint(a.Child("start")),
-			Mid:   pcbPoint(a.Child("mid")),
-			B:     pcbPoint(a.Child("end")),
-			Width: mmToNm(atomOf(a.Child("width").Arg(1))),
-			Layer: atomOf(a.Child("layer").Arg(1)),
-		})
-	}
-	for _, v := range root.Children("via") {
-		nc := get(v)
-		if nc == nil {
-			continue
-		}
-		via := &geom.Via{
-			At:    pcbPoint(v.Child("at")),
-			Size:  mmToNm(atomOf(v.Child("size").Arg(1))),
-			Drill: mmToNm(atomOf(v.Child("drill").Arg(1))),
-		}
-		if ls := v.Child("layers"); ls != nil {
-			via.LayerFrom, via.LayerTo = atomOf(ls.Arg(1)), atomOf(ls.Arg(2))
-		}
-		// A side the via reaches and the mask leaves open is a window, grown by the board's mask
-		// clearance as KiCad plots it (agni issue 2231).
-		vt := tent.over(v.Child("tenting"))
-		for _, side := range []struct {
-			cu, mask string
-			tented   bool
-		}{{"F.Cu", "F.Mask", vt.front}, {"B.Cu", "B.Mask", vt.back}} {
-			if !side.tented && (via.LayerFrom == side.cu || via.LayerTo == side.cu) {
-				via.MaskLayers = append(via.MaskLayers, side.mask)
-			}
-		}
-		if len(via.MaskLayers) > 0 && maskMargin != 0 {
-			via.MaskMargin = &maskMargin
-		}
-		nc.Vias = append(nc.Vias, via)
-	}
-	out := make([]*geom.NetCopper, 0, len(byNet))
-	for _, nc := range byNet {
-		out = append(out, nc)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Net < out[j].Net })
-	return out
 }
 
-// copperNet resolves a copper item's (net ...) reference to the net name that the IR keys on,
-// across the three source forms: (net N "name") carries the name directly; (net N) is the
-// pre-KiCad-10 numbered form resolved through the board's net table; (net "name") is the
-// KiCad 10 name-only form, recognizable because KiCad 10 also drops the table (and a name
-// is not all digits). "" means no net or unresolvable, and the caller drops the copper.
-func copperNet(ref *node, netName map[string]string) string {
+// arcOf is an arc track, a curved run of copper written as start, mid and end, which is how the
+// contract spells an arc too (agni issue 1358). Until agni issue 1260 arcs were skipped, and the
+// copper rules never saw a curved trace.
+func arcOf(a *node) *geom.TrackSegment {
+	return &geom.TrackSegment{
+		A:     pcbPoint(a.Child("start")),
+		Mid:   pcbPoint(a.Child("mid")),
+		B:     pcbPoint(a.Child("end")),
+		Width: mmToNm(atomOf(a.Child("width").Arg(1))),
+		Layer: atomOf(a.Child("layer").Arg(1)),
+	}
+}
+
+// viaOf is a via, with the mask windows its board's tenting leaves open.
+func viaOf(v *node, tent tenting, maskMargin int64) *geom.Via {
+	via := &geom.Via{
+		At:    pcbPoint(v.Child("at")),
+		Size:  mmToNm(atomOf(v.Child("size").Arg(1))),
+		Drill: mmToNm(atomOf(v.Child("drill").Arg(1))),
+	}
+	if ls := v.Child("layers"); ls != nil {
+		via.LayerFrom, via.LayerTo = atomOf(ls.Arg(1)), atomOf(ls.Arg(2))
+	}
+	// A side the via reaches and the mask leaves open is a window, grown by the board's mask
+	// clearance as KiCad plots it (agni issue 2231).
+	vt := tent.over(v.Child("tenting"))
+	for _, side := range []struct {
+		cu, mask string
+		tented   bool
+	}{{"F.Cu", "F.Mask", vt.front}, {"B.Cu", "B.Mask", vt.back}} {
+		if !side.tented && (via.LayerFrom == side.cu || via.LayerTo == side.cu) {
+			via.MaskLayers = append(via.MaskLayers, side.mask)
+		}
+	}
+	if len(via.MaskLayers) > 0 && maskMargin != 0 {
+		via.MaskMargin = &maskMargin
+	}
+	return via
+}
+
+// netRef is a copper item's (net ...) reference, read before the board's net table is known.
+type netRef struct {
+	present bool   // the item has a (net ...) with an argument
+	carries bool   // the reference is (net N "name"), which carries its name
+	named   string // the name a (net N "name") carries
+	key     string // the number or KiCad 10 name a (net N) or (net "name") carries
+}
+
+// netRefOf reads a copper item's (net ...) reference.
+func netRefOf(ref *node) netRef {
 	if ref == nil || ref.Arg(1) == nil {
-		return ""
+		return netRef{}
 	}
 	if len(ref.Kids) > 2 { // (net N "name") carries the name as its last argument
-		return atomOf(ref.Arg(len(ref.Kids) - 1))
+		return netRef{present: true, carries: true, named: atomOf(ref.Arg(len(ref.Kids) - 1))}
 	}
-	key := atomOf(ref.Arg(1))
-	if name, ok := netName[key]; ok {
+	return netRef{present: true, key: atomOf(ref.Arg(1))}
+}
+
+// resolve gives the net name that the IR keys on, across the three source forms: (net N "name")
+// carries the name directly; (net N) is the pre-KiCad-10 numbered form resolved through the board's
+// net table; (net "name") is the KiCad 10 name-only form, recognizable because KiCad 10 also drops
+// the table (and a name is not all digits). "" means no net or unresolvable, and the caller drops
+// the copper.
+func (r netRef) resolve(netName map[string]string) string {
+	switch {
+	case !r.present:
+		return ""
+	case r.carries:
+		return r.named
+	}
+	if name, ok := netName[r.key]; ok {
 		return name
 	}
-	if _, err := strconv.Atoi(key); err != nil || len(netName) == 0 {
-		return key // name-only form (KiCad 10)
+	if _, err := strconv.Atoi(r.key); err != nil || len(netName) == 0 {
+		return r.key // name-only form (KiCad 10)
 	}
 	return "" // a number the table does not know means no net
 }
@@ -928,20 +881,23 @@ func copperNet(ref *node, netName map[string]string) string {
 // sit on several copper layers at once, `(layers "In1.Cu" "In3.Cu")`, and each layer then gets
 // the same outline (agni 1357). A zone on no net (a keepout) keeps net="", since it is real
 // geometry even though it joins to nothing.
-func zoneOutlines(z *node, netName map[string]string) []*geom.Zone {
+//
+// A zone that names its net in (net_name ...) carries it. Otherwise ref is its (net ...) reference,
+// and the caller sets each zone's net once the board's net table is known.
+func zoneOutlines(z *node) (zones []*geom.Zone, ref netRef, named bool) {
 	poly := z.Child("polygon")
 	if poly == nil {
-		return nil
+		return nil, netRef{}, false
 	}
 	pts := poly.Child("pts")
 	if pts == nil {
-		return nil
+		return nil, netRef{}, false
 	}
 	var net string
 	if nn := z.Child("net_name"); nn != nil {
-		net = atomOf(nn.Arg(1))
+		net, named = atomOf(nn.Arg(1)), true
 	} else {
-		net = copperNet(z.Child("net"), netName)
+		ref = netRefOf(z.Child("net"))
 	}
 	var layers []string
 	if l := z.Child("layer"); l != nil {
@@ -958,11 +914,11 @@ func zoneOutlines(z *node, netName map[string]string) []*geom.Zone {
 	for _, xy := range pts.Children("xy") {
 		outline = append(outline, pcbPoint(xy))
 	}
-	out := make([]*geom.Zone, 0, len(layers))
+	zones = make([]*geom.Zone, 0, len(layers))
 	for _, ly := range layers {
-		out = append(out, &geom.Zone{Net: net, Layer: ly, Outline: &geom.Polyline{Points: outline}})
+		zones = append(zones, &geom.Zone{Net: net, Layer: ly, Outline: &geom.Polyline{Points: outline}})
 	}
-	return out
+	return zones, ref, named
 }
 
 // padstacks gathers the per-layer padstacks KiCad 9 pads declare (agni 1407). A pad's (padstack)

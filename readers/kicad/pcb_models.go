@@ -43,7 +43,11 @@ func ReadBoardGeometryWithModels(r io.Reader, sourceFile string, open ModelOpene
 	if err != nil || open == nil {
 		return g, err
 	}
-	modelHeights(root, g, open)
+	var fps []footprintModels
+	for _, fp := range root.Children("footprint") {
+		fps = append(fps, footprintModelsOf(fp))
+	}
+	modelHeights(fps, g, open)
 	return g, nil
 }
 
@@ -240,7 +244,7 @@ func scaleMatrix(s float64) []float64 { return []float64{s, 0, 0, 0, 0, s, 0, 0,
 
 // modelHeights sets each placement's height from its footprint's models, and records the models it
 // could not use. A file the board names many times is opened and read once.
-func modelHeights(root *node, g *geom.BoardGeometry, open ModelOpener) {
+func modelHeights(fps []footprintModels, g *geom.BoardGeometry, open ModelOpener) {
 	type read struct {
 		pts            [][3]float64
 		footprintFrame bool
@@ -282,23 +286,20 @@ func modelHeights(root *node, g *geom.BoardGeometry, open ModelOpener) {
 		byRef[p.GetRefDes()] = p
 	}
 	unread := map[[2]string]int32{}
-	for _, fp := range root.Children("footprint") {
-		p := byRef[partRef(fp)]
+	for _, fp := range fps {
+		p := byRef[fp.ref]
 		if p == nil {
 			continue
 		}
 		top, any := 0.0, false
-		for _, m := range fp.Children("model") {
-			if modelHidden(m) {
-				continue
-			}
-			raw := atomOf(m.Arg(1))
+		for _, m := range fp.models {
+			raw := m.raw
 			r := load(raw)
 			if r.reason != "" {
 				unread[[2]string{raw, r.reason}]++
 				continue
 			}
-			t := modelTransformOf(m)
+			t := m.t
 			inst := &geom.ModelInstance{Mesh: meshKey(r.file, r.footprintFrame), Transform: t.matrix()}
 			if r.footprintFrame {
 				// A glTF stand-in is in millimetres, and one a footprint names directly in metres.
@@ -336,6 +337,31 @@ func modelHeights(root *node, g *geom.BoardGeometry, open ModelOpener) {
 		}
 		return a.Reason < b.Reason
 	})
+}
+
+// footprintModels is what modelHeights reads of one footprint: its designator and the models it
+// draws, in order. A board read keeps it after the footprint's list is gone (agni issue 2338).
+type footprintModels struct {
+	ref    string
+	models []footprintModel
+}
+
+// footprintModel is one model a footprint draws: its path as written, and its transform.
+type footprintModel struct {
+	raw string
+	t   modelTransform
+}
+
+// footprintModelsOf reads a footprint's designator and the models it draws, leaving out a hidden
+// one.
+func footprintModelsOf(fp *node) footprintModels {
+	out := footprintModels{ref: partRef(fp)}
+	for _, m := range fp.Children("model") {
+		if !modelHidden(m) {
+			out.models = append(out.models, footprintModel{raw: atomOf(m.Arg(1)), t: modelTransformOf(m)})
+		}
+	}
+	return out
 }
 
 // modelHidden reports a model KiCad does not draw: `(hide yes)` from KiCad 8 on, or a bare `hide`

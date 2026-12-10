@@ -10,6 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -64,7 +65,7 @@ func frozenExtractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 	}
 	g.Nets = frozenNetCopper(root, netName, boardTenting(root.Child("setup")), boardMargins.mask)
 	for _, z := range root.Children("zone") {
-		g.Zones = append(g.Zones, zoneOutlines(z, netName)...)
+		g.Zones = append(g.Zones, frozenZoneOutlines(z, netName)...)
 	}
 	g.Texts = frozenBoardTexts(root)
 	g.Graphics = frozenBoardGraphics(root)
@@ -181,7 +182,7 @@ func frozenBoardOutline(root *node) *geom.BoardOutline {
 func frozenNetCopper(root *node, netName map[string]string, tent tenting, maskMargin int64) []*geom.NetCopper {
 	byNet := map[string]*geom.NetCopper{}
 	get := func(n *node) *geom.NetCopper {
-		name := copperNet(n.Child("net"), netName)
+		name := frozenCopperNet(n.Child("net"), netName)
 		if name == "" {
 			return nil
 		}
@@ -440,4 +441,58 @@ func TestBoardGeometryMatchesTheFrozenRead(t *testing.T) {
 		t.Errorf("compared %d boards, want at least 15", compared)
 	}
 	t.Logf("compared %d boards", compared)
+}
+
+func frozenZoneOutlines(z *node, netName map[string]string) []*geom.Zone {
+	poly := z.Child("polygon")
+	if poly == nil {
+		return nil
+	}
+	pts := poly.Child("pts")
+	if pts == nil {
+		return nil
+	}
+	var net string
+	if nn := z.Child("net_name"); nn != nil {
+		net = atomOf(nn.Arg(1))
+	} else {
+		net = frozenCopperNet(z.Child("net"), netName)
+	}
+	var layers []string
+	if l := z.Child("layer"); l != nil {
+		layers = append(layers, atomOf(l.Arg(1)))
+	} else if ls := z.Child("layers"); ls != nil {
+		for _, l := range ls.Kids[1:] { // Kids[0] is the "layers" head atom
+			layers = append(layers, atomOf(l))
+		}
+	}
+	if len(layers) == 0 {
+		layers = []string{""}
+	}
+	var outline []*geom.Point
+	for _, xy := range pts.Children("xy") {
+		outline = append(outline, pcbPoint(xy))
+	}
+	out := make([]*geom.Zone, 0, len(layers))
+	for _, ly := range layers {
+		out = append(out, &geom.Zone{Net: net, Layer: ly, Outline: &geom.Polyline{Points: outline}})
+	}
+	return out
+}
+
+func frozenCopperNet(ref *node, netName map[string]string) string {
+	if ref == nil || ref.Arg(1) == nil {
+		return ""
+	}
+	if len(ref.Kids) > 2 { // (net N "name") carries the name as its last argument
+		return atomOf(ref.Arg(len(ref.Kids) - 1))
+	}
+	key := atomOf(ref.Arg(1))
+	if name, ok := netName[key]; ok {
+		return name
+	}
+	if _, err := strconv.Atoi(key); err != nil || len(netName) == 0 {
+		return key // name-only form (KiCad 10)
+	}
+	return "" // a number the table does not know means no net
 }
