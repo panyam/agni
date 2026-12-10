@@ -63,36 +63,38 @@ const kicad7Board = `(kicad_pcb (version 20221018) (generator pcbnew)
 // both footprints as components on their nets, and the drawn texts to honour the bare hide. Before
 // upgrade the board had no components, and a .kicad_pro read took its nets from it (agni issue 1233).
 func TestKiCad7FootprintTextReadsAsReference(t *testing.T) {
-	d, err := Read(strings.NewReader(kicad7Board), "b.kicad_pcb")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := refsOf(d.Components); got != "R1 R2" {
-		t.Errorf("components = %q, want R1 R2", got)
-	}
-	if len(d.Nets) != 2 {
-		t.Errorf("nets = %d, want VCC and SIG", len(d.Nets))
-	}
-	for _, n := range d.Nets {
-		if len(n.Connections) != 2 {
-			t.Errorf("net %s has %d connections, want one pad of each resistor", n.Name, len(n.Connections))
+	bothBoardReads(t, func(t *testing.T) {
+		d, err := Read(strings.NewReader(kicad7Board), "b.kicad_pcb")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
+		if got := refsOf(d.Components); got != "R1 R2" {
+			t.Errorf("components = %q, want R1 R2", got)
+		}
+		if len(d.Nets) != 2 {
+			t.Errorf("nets = %d, want VCC and SIG", len(d.Nets))
+		}
+		for _, n := range d.Nets {
+			if len(n.Connections) != 2 {
+				t.Errorf("net %s has %d connections, want one pad of each resistor", n.Name, len(n.Connections))
+			}
+		}
 
-	g, err := ReadBoardGeometry(strings.NewReader(kicad7Board), "b.kicad_pcb")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var texts []string
-	for _, tx := range g.Texts {
-		texts = append(texts, tx.RefDes+":"+tx.Kind+"="+tx.Text)
-	}
-	sort.Strings(texts)
-	// R2's hidden reference is not drawn. R1's fab-layer fp_text user draws its ${REFERENCE} as R1,
-	// as KiCad draws the designator inside a part's outline.
-	if got, want := strings.Join(texts, " "), "R1:reference=R1 R1:user=R1 R1:value=10k R2:value=1k"; got != want {
-		t.Errorf("board texts = %q, want %q", got, want)
-	}
+		g, err := ReadBoardGeometry(strings.NewReader(kicad7Board), "b.kicad_pcb")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var texts []string
+		for _, tx := range g.Texts {
+			texts = append(texts, tx.RefDes+":"+tx.Kind+"="+tx.Text)
+		}
+		sort.Strings(texts)
+		// R2's hidden reference is not drawn. R1's fab-layer fp_text user draws its ${REFERENCE} as R1,
+		// as KiCad draws the designator inside a part's outline.
+		if got, want := strings.Join(texts, " "), "R1:reference=R1 R1:user=R1 R1:value=10k R2:value=1k"; got != want {
+			t.Errorf("board texts = %q, want %q", got, want)
+		}
+	})
 }
 
 func refsOf(comps []*ir.Component) string {

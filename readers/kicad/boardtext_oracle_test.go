@@ -54,66 +54,68 @@ var capsOnly = regexp.MustCompile(`^[A-PR-Z0-9.+*?#%~-]+$`)
 // KiCad. The fixture and gateway hold fields that give no size or layer, and Jetson holds every
 // field KiCad writes with its size and layer stated.
 func TestBoardTextAgainstKiCad(t *testing.T) {
-	for _, c := range []struct {
-		name, board string
-		atLeast     int
-	}{
-		{"board", "testdata/board.kicad_pcb", 3},
-		{"gateway", "../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb", 30},
-		{"jetson-agx-thor-baseboard", "../../tools/samples/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pcb", 1000},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			f, err := os.Open(c.board)
-			if err != nil {
-				t.Fatalf("%v (make samples-oracle fetches the boards)", err)
-			}
-			defer f.Close()
-			b, err := ReadBoardGeometry(f, c.name+".kicad_pcb")
-			if err != nil {
-				t.Fatal(err)
-			}
-			byText := map[string][]oracleText{}
-			for _, o := range readTextOracle(t, c.name) {
-				byText[o.text] = append(byText[o.text], o)
-			}
-			compared, wrongLayer, wrongHeight := 0, 0, 0
-			for _, txt := range b.GetTexts() {
-				if txt.GetKind() != "reference" && txt.GetKind() != "value" || !capsOnly.MatchString(txt.GetText()) {
-					continue
+	bothBoardReads(t, func(t *testing.T) {
+		for _, c := range []struct {
+			name, board string
+			atLeast     int
+		}{
+			{"board", "testdata/board.kicad_pcb", 3},
+			{"gateway", "../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb", 30},
+			{"jetson-agx-thor-baseboard", "../../tools/samples/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pcb", 1000},
+		} {
+			t.Run(c.name, func(t *testing.T) {
+				f, err := os.Open(c.board)
+				if err != nil {
+					t.Fatalf("%v (make samples-oracle fetches the boards)", err)
 				}
-				o, ok := nearest(byText[txt.GetText()], txt)
-				if !ok {
-					continue
+				defer f.Close()
+				b, err := ReadBoardGeometry(f, c.name+".kicad_pcb")
+				if err != nil {
+					t.Fatal(err)
 				}
-				compared++
-				if o.layer != txt.GetLayer() {
-					wrongLayer++
-					if wrongLayer <= 5 {
-						t.Errorf("%s %q: agni draws it on %q, KiCad on %q", txt.GetRefDes(), txt.GetText(), txt.GetLayer(), o.layer)
+				byText := map[string][]oracleText{}
+				for _, o := range readTextOracle(t, c.name) {
+					byText[o.text] = append(byText[o.text], o)
+				}
+				compared, wrongLayer, wrongHeight := 0, 0, 0
+				for _, txt := range b.GetTexts() {
+					if txt.GetKind() != "reference" && txt.GetKind() != "value" || !capsOnly.MatchString(txt.GetText()) {
+						continue
+					}
+					o, ok := nearest(byText[txt.GetText()], txt)
+					if !ok {
+						continue
+					}
+					compared++
+					if o.layer != txt.GetLayer() {
+						wrongLayer++
+						if wrongLayer <= 5 {
+							t.Errorf("%s %q: agni draws it on %q, KiCad on %q", txt.GetRefDes(), txt.GetText(), txt.GetLayer(), o.layer)
+						}
+					}
+					extent := o.y1 - o.y0
+					if r := math.Mod(math.Abs(txt.GetRotationDeg()), 180); math.Abs(r-90) < 1 {
+						extent = o.x1 - o.x0
+					} else if r > 1 && r < 179 {
+						compared--
+						continue
+					}
+					if got := float64(txt.GetHeight()) / 1e6; math.Abs(got-extent) > 0.05*extent {
+						wrongHeight++
+						if wrongHeight <= 5 {
+							t.Errorf("%s %q: agni's height %.3f mm, KiCad strokes it %.3f mm tall", txt.GetRefDes(), txt.GetText(), got, extent)
+						}
 					}
 				}
-				extent := o.y1 - o.y0
-				if r := math.Mod(math.Abs(txt.GetRotationDeg()), 180); math.Abs(r-90) < 1 {
-					extent = o.x1 - o.x0
-				} else if r > 1 && r < 179 {
-					compared--
-					continue
+				if compared < c.atLeast {
+					t.Fatalf("compared %d texts with KiCad's, want at least %d, so the test checks too little", compared, c.atLeast)
 				}
-				if got := float64(txt.GetHeight()) / 1e6; math.Abs(got-extent) > 0.05*extent {
-					wrongHeight++
-					if wrongHeight <= 5 {
-						t.Errorf("%s %q: agni's height %.3f mm, KiCad strokes it %.3f mm tall", txt.GetRefDes(), txt.GetText(), got, extent)
-					}
+				if wrongLayer+wrongHeight > 0 {
+					t.Errorf("%d of %d texts on a different layer, %d at a different height", wrongLayer, compared, wrongHeight)
 				}
-			}
-			if compared < c.atLeast {
-				t.Fatalf("compared %d texts with KiCad's, want at least %d, so the test checks too little", compared, c.atLeast)
-			}
-			if wrongLayer+wrongHeight > 0 {
-				t.Errorf("%d of %d texts on a different layer, %d at a different height", wrongLayer, compared, wrongHeight)
-			}
-		})
-	}
+			})
+		}
+	})
 }
 
 // nearest is the oracle row for a text of the same string whose box centre is nearest agni's anchor,

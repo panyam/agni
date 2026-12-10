@@ -197,3 +197,16 @@ func TestAnItemBeforeTheSetupIsReadWhole(t *testing.T) {
 		t.Errorf("the item read differs from the whole read (%v)", err)
 	}
 }
+
+// bothBoardReads runs a board test against the item read, as the "items" subtest, and against the
+// whole-tree read, as "whole" (agni issue 2338). A board with no layer table and setup before its
+// first item takes the whole-tree read in both.
+func bothBoardReads(t *testing.T, test func(t *testing.T)) {
+	t.Helper()
+	t.Run("items", test)
+	t.Run("whole", func(t *testing.T) {
+		readBoardWholeTree = true
+		defer func() { readBoardWholeTree = false }()
+		test(t)
+	})
+}
