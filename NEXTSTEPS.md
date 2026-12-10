@@ -22,14 +22,16 @@ Last pruned 2026-12-10, at `0aaa6649`.
   (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first), which needs your
   subscription. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
   list` and the library page show; #2335 (P3, waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
-- **#2191, inspect a board quickly with no more server memory** (43 of 51). `make -C exercises
+- **#2191, inspect a board quickly with no more server memory** (44 of 51). `make -C exercises
   viewer-review` passed every row headed at `c574c86f`: the cut peaked at 59.1 MB against 60.6, the
   pour board at 329.0 MB against 339.4. PR 2332 closed #2302 (a check pins its board parts until it
   answers, then drops them) and PR 2337 closed #2253 (the s-expression parser reads 64 KiB at a
   time, so Jetson's pack step peaks at 128 to 151 MiB against 221). Both rows are in the mission's
-  journey table. Next by the queue is #2180 (P2, stackup import), which moves no memory. #2334
-  (P2, a sheet index part, 19.6 MiB of drawing held after a check on Jetson) and #2338 (P2, boards
-  built as their files stream) are the next memory changes. The rest of the board side is on
+  journey table. PR 2336 closed #2334 at `ad9f43b0`: locating reads a sheet index part, so Jetson
+  holds no drawing after a check (live heap 73.9 to 63.2 MiB), and the cache flags moved into a
+  `cache:` section with the old names as aliases. The viewer-review exercise hasn't run since. Next
+  by the queue is #2180 (P2, stackup import), which moves no memory; #2338 (P2, boards built as
+  their files stream) is the next memory change. The rest of the board side is on
   #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2124, several replicas and pod sizing** (14 of 15). PR 2333 closed #2331: `agni serve --role
   ingest|serve` and the chart's `ingest.enabled`. `make exercise-multi-replica` passed every step on
@@ -43,8 +45,8 @@ Last pruned 2026-12-10, at `0aaa6649`.
   questions for the user, the transport first.
 - **30 PRs have merged since #1710's exercise last ran** (2026-12-07). Run it before picking its
   next ticket.
-- This run: PR 2337 merged and closed #2253, with its other parts filed as #2338. #2334 now plans a
-  sheet index part, with Jetson's baseline on the issue.
+- This run: PR 2336 merged and closed #2334. Filed #2339 (P3, waiting), the replicas poll test
+  that flaked twice on loaded runners.
   Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
   2026-10-03; ask before dropping).
 
