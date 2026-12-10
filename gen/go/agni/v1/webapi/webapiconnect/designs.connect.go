@@ -161,7 +161,9 @@ type DesignServiceClient interface {
 	// and the manifest says for each kind which version of the design's files its parts were made
 	// from, whether they are done, and the catalog that lists them. name is
 	// "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+	// parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+	// to the design's operations with agni issue 2318.
 	GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error)
 	// ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
 	// features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
@@ -603,7 +605,9 @@ type DesignServiceHandler interface {
 	// and the manifest says for each kind which version of the design's files its parts were made
 	// from, whether they are done, and the catalog that lists them. name is
 	// "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+	// parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+	// to the design's operations with agni issue 2318.
 	GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error)
 	// ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
 	// features, the stack, the outline and the footprints, and each schematic sheet's drawing, with

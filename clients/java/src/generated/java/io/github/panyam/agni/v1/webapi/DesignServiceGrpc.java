@@ -974,7 +974,9 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     default void getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request,
@@ -1353,7 +1355,9 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public void getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request,
@@ -1715,7 +1719,9 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.PartsManifest getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) throws io.grpc.StatusException {
@@ -2063,7 +2069,9 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.PartsManifest getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) {
@@ -2421,7 +2429,9 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.PartsManifest> getPartsManifest(
