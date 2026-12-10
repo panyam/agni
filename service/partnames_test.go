@@ -46,7 +46,7 @@ func TestABuildKeepsEachItemsPartName(t *testing.T) {
 	if n := after["board|F.Cu/geometry"]; n.GetPart() != ids["board|F.Cu/geometry"] || n.GetUpdateTime().AsTime() != t1.AsTime() {
 		t.Errorf("an item with the same bytes = %v; want its name and its first update time", n)
 	}
-	if n := after["board|B.Cu/geometry"]; n.GetPart() != ids["board|B.Cu/geometry"] || n.GetCreateTime().AsTime() != t1.AsTime() || n.GetUpdateTime().AsTime() != t2.AsTime() || n.GetHash() != "sha256:b2" {
+	if n := after["board|B.Cu/geometry"]; n.GetPart() != ids["board|B.Cu/geometry"] || n.GetCreateTime().AsTime() != t1.AsTime() || n.GetUpdateTime().AsTime() != t2.AsTime() || n.GetRef().GetHash() != "sha256:b2" {
 		t.Errorf("an item whose bytes changed = %v; want its name, its create time, and the second build's update time and hash", n)
 	}
 	if n, ok := after["board|stack"]; ok {

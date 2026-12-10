@@ -83,17 +83,17 @@ func nameParts(m *webapi.PartsManifest, producer, variant string, items []partIt
 	}
 	mine := make([]*webapi.PartName, 0, len(items))
 	for _, it := range items {
-		hash := it.ref.GetHash()
 		if n, ok := old[it.item]; ok {
-			if n.GetHash() != hash {
-				n.Hash, n.UpdateTime = hash, now
+			if n.GetRef().GetHash() != it.ref.GetHash() {
+				n.UpdateTime = now
 			}
+			n.Ref = it.ref
 			mine = append(mine, n)
 			continue
 		}
 		id := mintPartID(taken)
 		taken[id] = true
-		mine = append(mine, &webapi.PartName{Part: id, Producer: producer, Variant: variant, Item: it.item, CreateTime: now, UpdateTime: now, Hash: hash})
+		mine = append(mine, &webapi.PartName{Part: id, Producer: producer, Variant: variant, Item: it.item, CreateTime: now, UpdateTime: now, Ref: it.ref})
 	}
 	m.Parts = append(others, mine...)
 	sortPartNames(m.Parts)

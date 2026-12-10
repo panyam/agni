@@ -766,9 +766,10 @@ message PartName {
   // create_time is when a build first made the item, and update_time when its bytes last changed.
   google.protobuf.Timestamp create_time = 5;
   google.protobuf.Timestamp update_time = 6;
-  // hash is the part's bytes as the last build made them, so a build can tell an update from the
-  // same bytes again.
-  string hash = 7;
+  // ref is the part's bytes as the last build made them, so a build can tell an update from the
+  // same bytes again, and ListParts answers each part's hash, size and type without reading its
+  // catalog.
+  PartRef ref = 7;
 }
 
 message ListPartsRequest {
