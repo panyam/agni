@@ -8,6 +8,7 @@
 
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import type { ConversionReport, GetSummaryRequestSchema, GetSummaryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import type { Design } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import type { FindingsState, VerdictItem } from "./findings.js";
 import type { EntityQueryItem } from "./query.js";
 import {
@@ -118,6 +119,14 @@ export class PropertiesPresenter {
   // inventoryKey names the design that owns the inventory or the fetch in flight. A slow answer can
   // arrive after the reader has left its design, and the key keeps it off the new one.
   private inventoryKey = "";
+  // design is the open design as GetSummary read it, kept so the engine's answers can be folded into
+  // the inventory when they arrive. served names the design whose engine answers were asked for.
+  private design: Design | null = null;
+  private servedKey = "";
+  // servedWanted says a search asked for the engine's answers before the design's lists arrived, and
+  // servedDone settles once this design's answers are in, or once there are none to wait for.
+  private servedWanted = false;
+  private servedDone = deferred();
   private focus: Focus = { level: "design" };
   private questions: EntityQueryItem[] = [];
   // located is where the selected entity is drawn, for the selection it was asked for, so an answer
@@ -160,6 +169,11 @@ export class PropertiesPresenter {
       this.parts = null;
       this.footprint = null;
       this.inventory = null;
+      this.design = null;
+      this.servedKey = "";
+      this.servedWanted = false;
+      this.servedDone.resolve();
+      this.servedDone = deferred();
       this.src.onInventory?.(null);
       this.designName = "";
       this.datasheet = null;
@@ -176,6 +190,7 @@ export class PropertiesPresenter {
   // roles and a part's classes under the convention it names.
   reloadInventory(): void {
     this.checked = null;
+    this.servedKey = "";
     void this.loadInventory();
   }
 
@@ -217,6 +232,7 @@ export class PropertiesPresenter {
     this.push();
     this.src.onSelect?.(focus);
     if (focus.level === "entity") {
+      void this.loadServed();
       void this.locate(focus.sel);
       void this.check(focus.sel);
       void this.measureApart(focus.sel);
@@ -374,32 +390,61 @@ export class PropertiesPresenter {
     return this.focus.level === "entity" && sameSelection(this.focus.sel, sel);
   }
 
+  // loadInventory reads the design's own lists, which the find box, the trace pickers and the panel
+  // read. The engine's answers about it come later, when a selection first needs them (loadServed).
   private async loadInventory(): Promise<void> {
     if (!this.mount || !this.path) return;
     const key = artifactUri(this.mount, this.path);
     this.inventoryKey = key;
     try {
-      const asked = (q: string) => (this.src.ask ? this.src.ask(key, q).catch(() => [] as string[][]) : Promise.resolve([] as string[][]));
-      const [resp, names, tps] = await Promise.all([
-        this.src.getSummary(key, ["name", ...INVENTORY_PATHS]),
-        asked(SERVED_QUERIES.pinNames),
-        asked(SERVED_QUERIES.testPoints),
-      ]);
+      const resp = await this.src.getSummary(key, ["name", ...INVENTORY_PATHS]);
       if (this.inventoryKey !== key) return;
       this.designName = resp.name;
-      const served = {
-        pinNames: names.map((c) => [c[0] ?? "", c[1] ?? "", c[2] ?? ""] as [string, string, string]),
-        testPoints: tps.map((c) => c[0] ?? ""),
-      };
-      this.inventory = resp.design ? inventoryFromDesign(resp.design, served) : null;
+      this.design = resp.design ?? null;
+      this.inventory = this.design ? inventoryFromDesign(this.design) : null;
+      if (!this.design) this.servedDone.resolve();
     } catch {
       // A design whose IR cannot be read still has a drawing and findings to describe, so the panel
       // goes on without the inventory and says so per entity.
       if (this.inventoryKey !== key) return;
+      this.design = null;
       this.inventory = null;
+      this.servedDone.resolve();
     }
     this.src.onInventory?.(this.inventory);
     this.push();
+    // A selection or a search made before the design's lists arrived asks for the engine's answers now.
+    if (this.focus.level === "entity" || this.servedWanted) void this.loadServed();
+  }
+
+  // askServed asks the engine for its answers about the open design, for a reader about to read them
+  // outside this panel, as the find box's pin names are.
+  // It settles once the answers are in the inventory, or at once when the page asks no engine.
+  askServed(): Promise<void> {
+    this.servedWanted = true;
+    if (!this.src.ask) this.servedDone.resolve();
+    void this.loadServed();
+    return this.servedDone.promise;
+  }
+
+  // loadServed asks the engine for its answers about the open design, pin names and test points (agni
+  // issue 1045), once per open and only once a selection or a search reads them. Each question builds
+  // the engine's model on the server, about 16 MB on a large board, so an open that only looks at the
+  // drawing asks neither (agni issue 2319).
+  private async loadServed(): Promise<void> {
+    const key = this.inventoryKey;
+    if (!this.src.ask || !this.design || !key || this.servedKey === key) return;
+    this.servedKey = key;
+    const asked = (q: string) => this.src.ask!(key, q).catch(() => [] as string[][]);
+    const [names, tps] = await Promise.all([asked(SERVED_QUERIES.pinNames), asked(SERVED_QUERIES.testPoints)]);
+    if (this.inventoryKey !== key || !this.design) return;
+    this.inventory = inventoryFromDesign(this.design, {
+      pinNames: names.map((c) => [c[0] ?? "", c[1] ?? "", c[2] ?? ""] as [string, string, string]),
+      testPoints: tps.map((c) => c[0] ?? ""),
+    });
+    this.src.onInventory?.(this.inventory);
+    this.push();
+    this.servedDone.resolve();
   }
 
   private push(): void {
@@ -422,4 +467,11 @@ export class PropertiesPresenter {
       }),
     );
   }
+}
+
+// deferred is a promise with its resolve, settled once.
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve = () => {};
+  const promise = new Promise<void>((r) => (resolve = r));
+  return { promise, resolve };
 }
