@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -266,5 +267,24 @@ func TestADesignLineNamesTheLayersItsStepsBuilt(t *testing.T) {
 	st := ds[0].Steps[0]
 	if st.Built != 3 || st.Restored != 1 || !slices.Equal(st.BuiltLayers, []feedback.CacheKind{"parse", "design"}) {
 		t.Errorf("the step built %d, restored %d, and names %v; want 3, 1 and [parse design]", st.Built, st.Restored, st.BuiltLayers)
+	}
+}
+
+// An interval line splits what the cache holds by kind, as a profile names them, and leaves out a
+// kind that holds nothing (agni issue 2342).
+func TestCacheKindsGroupsTheHeldBytes(t *testing.T) {
+	got := cacheKinds([]service.KindHeld{
+		{Kind: "geometry", Entries: 1, Bytes: 100},
+		{Kind: "parse", Entries: 1, Bytes: 40},
+		{Kind: "somethingnew", Entries: 1, Bytes: 5},
+		{Kind: "othernew", Entries: 2, Bytes: 6},
+		{Kind: "design", Entries: 1, Bytes: 0},
+	})
+	want := map[feedback.CacheKind]int64{"geometry": 100, "parse": 40, feedback.CacheOther: 11}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("cacheKinds = %v; want %v", got, want)
+	}
+	if got := cacheKinds(nil); got != nil {
+		t.Errorf("an empty cache's kinds = %v; want none", got)
 	}
 }
