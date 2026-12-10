@@ -18,9 +18,12 @@
 //
 // The memory baseline is viewer-review-baseline.json beside this spec, written from a run at
 // v0.15.14 and moved down as a server stopped copying the board (agni issues 2195, 2207) and stopped
-// keeping a parsed board once its parts were written (agni issue 2297), on the board `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak more than BASELINE_SLACK over its baseline fails the
-// memory row. A run writes its own numbers to $(EXERCISE_OUT)/viewer-review-memory.json, so a
-// baseline is refreshed by copying that file here.
+// keeping a parsed board once its parts were written (agni issue 2297), on the board
+// `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak, quiet live heap or cache
+// held more than BASELINE_SLACK over its baseline fails the memory row. A run writes its own numbers to
+// $(EXERCISE_OUT)/viewer-review-memory.json. A baseline is the most each server reached over several
+// runs on an idle and a loaded machine, so a refresh takes the highest of those files, not one run's
+// (agni issue 2325).
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page, Request, Response } from "playwright-core";
@@ -43,8 +46,9 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const judge = process.env.JUDGE === "1";
 const closed = new Set((process.env.CLOSED_TICKETS ?? "").split(",").filter((t) => t !== "").map((t) => `#${t.replace(/^#/, "")}`));
 
-// BASELINE_SLACK is how far over its baseline a server's peak may run before the memory row fails.
-// Two runs of one build differ by a few MB in the runtime's own bookkeeping.
+// BASELINE_SLACK is how far over its baseline a server's numbers may run before the memory row fails.
+// Over twelve runs of one build the pour board's peak ran from 315 to 339 MB and its quiet live heap
+// from 30.1 to 30.2 MB (agni issue 2325).
 const BASELINE_SLACK = 1.1;
 // FRAME_MS is one frame at 60 Hz. Measure's readout keeps up when a move costs less.
 const FRAME_MS = 1000 / 60;
@@ -90,20 +94,26 @@ async function serve(name: string, mounts: string[]): Promise<Served> {
   return { name, server, diag };
 }
 
-// Memory is the most a server held through the run, from its --diagnostics interval lines.
+// Memory is what a server held through the run, from its --diagnostics interval lines. Peak and
+// cacheHeld are the most any interval saw. Live is the most any interval's collection left, and it
+// swings by up to 70% between runs of one build. Each interval line collects garbage first, and a
+// collection that lands mid-build catches the build's short-lived data. Quiet is the live heap of the
+// last interval with no request, what the server keeps between requests, and it barely moves.
 interface Memory {
   peak: number;
   live: number;
+  quiet: number;
   cacheHeld: number;
 }
 
 function memoryOf(diag: string): Memory {
-  const m: Memory = { peak: 0, live: 0, cacheHeld: 0 };
+  const m: Memory = { peak: 0, live: 0, quiet: 0, cacheHeld: 0 };
   if (!existsSync(diag)) return m;
   for (const line of readFileSync(diag, "utf8").split("\n")) {
     if (!line.trim()) continue;
-    const v = JSON.parse(line) as { kind?: string; peak_bytes?: number; live_bytes?: number; cache_held_bytes?: number };
+    const v = JSON.parse(line) as { kind?: string; peak_bytes?: number; live_bytes?: number; cache_held_bytes?: number; requests?: number };
     if (v.kind !== "interval") continue;
+    if (!v.requests) m.quiet = v.live_bytes ?? 0;
     m.peak = Math.max(m.peak, v.peak_bytes ?? 0);
     m.live = Math.max(m.live, v.live_bytes ?? 0);
     m.cacheHeld = Math.max(m.cacheHeld, v.cache_held_bytes ?? 0);
@@ -634,7 +644,7 @@ describe("the viewer improvements exercise", () => {
       measured[s.name] = m;
       const b = baseline[s.name];
       let status: Status = "ok";
-      let detail = `peak ${mb(m.peak)}, live ${mb(m.live)}, cache held ${mb(m.cacheHeld)}`;
+      let detail = `peak ${mb(m.peak)}, quiet live ${mb(m.quiet)}, most live ${mb(m.live)}, cache held ${mb(m.cacheHeld)}`;
       if (m.peak === 0) {
         status = "fail";
         detail = "the server wrote no --diagnostics interval line";
@@ -645,8 +655,8 @@ describe("the viewer improvements exercise", () => {
         status = "not judged";
         detail += "; no baseline for this server";
       } else {
-        detail += `; baseline peak ${mb(b.peak)}, cache held ${mb(b.cacheHeld)}`;
-        if (m.peak > b.peak * BASELINE_SLACK || m.cacheHeld > b.cacheHeld * BASELINE_SLACK) status = "fail";
+        detail += `; baseline peak ${mb(b.peak)}, quiet live ${mb(b.quiet)}, cache held ${mb(b.cacheHeld)}`;
+        if (m.peak > b.peak * BASELINE_SLACK || m.quiet > b.quiet * BASELINE_SLACK || m.cacheHeld > b.cacheHeld * BASELINE_SLACK) status = "fail";
       }
       rows.push({ step: `server memory`, design: s.name, status, detail });
     }
