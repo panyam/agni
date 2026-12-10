@@ -148,6 +148,31 @@ type Skips struct {
 	// read to its close by counting parentheses alone, so Implicit does not reach inside it.
 	Implicit []string
 	Opened   func(parent, keyword string)
+	// Take names lists the parse hands to Took as each one closes, wherever it sits, and Took says
+	// whether the list stays in its parent. A reader can then build what it wants from a list and
+	// let the list go, so the tree never holds every list at once (agni issue 2338). TakeFold
+	// matches a head to Take ignoring ASCII case, for a dialect whose keywords ignore case. A list
+	// that the parse leaves out is never parsed, so Took hears nothing inside it, and the top-level
+	// list is never handed over.
+	Take     []string
+	TakeFold bool
+	Took     func(n *Node, path []Open) (keep bool)
+}
+
+// Open is a list the parse has opened and not yet closed, as Skips.Took sees each of a taken list's
+// ancestors. List is the list's node, whose Kids the parse sets when the list closes. Kids holds the
+// children read so far, head first. Kids is valid only during the call.
+type Open struct {
+	List *Node
+	Kids []*Node
+}
+
+// Head returns the open list's leading symbol, or "" when it has none yet.
+func (o Open) Head() string {
+	if len(o.Kids) > 0 && !o.Kids[0].IsList {
+		return o.Kids[0].Atom
+	}
+	return ""
 }
 
 // SkipWhen leaves out a list whose head is Head when Drop returns true for the value of its child
@@ -203,6 +228,16 @@ func (t *tokenizer) parse(s Skips) (*Node, error) {
 			t.implicit[h] = true
 		}
 		t.opened = s.Opened
+	}
+	if len(s.Take) > 0 && s.Took != nil {
+		t.take = make(map[string]bool, len(s.Take))
+		for _, h := range s.Take {
+			t.take[h] = true
+		}
+		if s.TakeFold {
+			t.takeFold = map[string]bool{}
+		}
+		t.took = s.Took
 	}
 	tok, err := t.scan()
 	if err != nil {
@@ -359,6 +394,18 @@ type tokenizer struct {
 
 	implicit map[string]bool              // heads of the lists that open a list at a bare atom, see Skips
 	opened   func(parent, keyword string) // hears each list opened at a bare atom
+
+	take     map[string]bool                        // heads of the lists Took hears, see Skips
+	takeFold map[string]bool                        // under TakeFold, whether each head seen is taken
+	took     func(n *Node, path []Open) (keep bool) // hears each taken list as it closes, or nil
+	open     []openList                             // the lists still open, outermost first, when took is set
+	path     []Open                                 // the path handed to took, reused
+}
+
+// openList is a list still being read, and where its children start on the stack.
+type openList struct {
+	n    *Node
+	base int
 }
 
 // line is the 1-based line of the next unread byte. Parse's own errors point there. It is counted
@@ -576,6 +623,9 @@ func (t *tokenizer) parseList() (*Node, error) {
 	n := t.node()
 	n.IsList = true
 	base := len(t.stack)
+	if t.took != nil {
+		t.open = append(t.open, openList{n, base})
+	}
 	implicit := false // the head is in Skips.Implicit, so a bare atom after it opens a list
 	for {
 		tok, err := t.scan()
@@ -587,6 +637,9 @@ func (t *tokenizer) parseList() (*Node, error) {
 			return nil, fmt.Errorf("sexpr: unexpected EOF inside list")
 		case tokRParen:
 			n.Kids = t.closeList(base)
+			if t.took != nil {
+				t.open = t.open[:len(t.open)-1]
+			}
 			return n, nil
 		case tokLParen:
 			skipped, err := t.skipped()
@@ -600,6 +653,9 @@ func (t *tokenizer) parseList() (*Node, error) {
 			if err != nil {
 				return nil, err
 			}
+			if t.took != nil && !t.keep(child) {
+				continue
+			}
 			t.stack = append(t.stack, child)
 		case tokAtom, tokString:
 			if len(t.stack) == base {
@@ -609,7 +665,9 @@ func (t *tokenizer) parseList() (*Node, error) {
 				if err != nil {
 					return nil, err
 				}
-				t.stack = append(t.stack, child)
+				if t.took == nil || t.keep(child) {
+					t.stack = append(t.stack, child)
+				}
 				continue
 			}
 			t.stack = append(t.stack, t.atom(tok.text, tok.kind == tokString))
@@ -623,6 +681,9 @@ func (t *tokenizer) implicitList(parent, keyword string) (*Node, error) {
 	n := t.node()
 	n.IsList = true
 	base := len(t.stack)
+	if t.took != nil {
+		t.open = append(t.open, openList{n, base})
+	}
 	t.stack = append(t.stack, t.atom(keyword, false))
 	for {
 		tok, err := t.scan()
@@ -634,6 +695,9 @@ func (t *tokenizer) implicitList(parent, keyword string) (*Node, error) {
 			return nil, fmt.Errorf("sexpr: unexpected EOF inside list")
 		case tokRParen:
 			n.Kids = t.closeList(base)
+			if t.took != nil {
+				t.open = t.open[:len(t.open)-1]
+			}
 			if t.opened != nil {
 				t.opened(parent, keyword)
 			}
@@ -643,11 +707,47 @@ func (t *tokenizer) implicitList(parent, keyword string) (*Node, error) {
 			if err != nil {
 				return nil, err
 			}
-			t.stack = append(t.stack, child)
+			if t.took == nil || t.keep(child) {
+				t.stack = append(t.stack, child)
+			}
 		case tokAtom, tokString:
 			t.stack = append(t.stack, t.atom(tok.text, tok.kind == tokString))
 		}
 	}
+}
+
+// keep hands a list that just closed to Skips.Took when Skips.Take names its head, and reports
+// whether the list stays in its parent. A list Take does not name stays.
+func (t *tokenizer) keep(n *Node) bool {
+	h := n.Head()
+	if h == "" {
+		return true
+	}
+	taken := t.take[h]
+	if t.takeFold != nil && !taken {
+		var seen bool
+		if taken, seen = t.takeFold[h]; !seen {
+			for k := range t.take {
+				if strings.EqualFold(k, h) {
+					taken = true
+					break
+				}
+			}
+			t.takeFold[h] = taken // h is a parsed atom's text, a copy that outlives the input
+		}
+	}
+	if !taken {
+		return true
+	}
+	t.path = t.path[:0]
+	for i, o := range t.open {
+		end := len(t.stack)
+		if i+1 < len(t.open) {
+			end = t.open[i+1].base
+		}
+		t.path = append(t.path, Open{List: o.n, Kids: t.stack[o.base:end:end]})
+	}
+	return t.took(n, t.path)
 }
 
 // skipped reads past the list just opened when the parse leaves it out, by its head or by a SkipWhen
