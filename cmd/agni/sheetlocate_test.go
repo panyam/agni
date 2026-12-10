@@ -216,3 +216,72 @@ func firstDiff(a, b string) string {
 	}
 	return fmt.Sprintf("one answer is longer: %d lines against %d", len(al), len(bl))
 }
+
+// A server with parts that drew every sheet, then ran a check and located subjects, holds no drawing
+// and read none for them: it decoded the sheets' index part once (agni issue 2334). A server without
+// parts holds the drawing after the check, so the comparison counts something.
+func TestACheckOnPartsLocatesFromTheIndexPartAlone(t *testing.T) {
+	ctx := context.Background()
+	ms := samplesMount(t, "boards/jetson-agx-thor-baseboard")
+	const uri = "mount://s/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch"
+	for _, on := range []bool{true, false} {
+		s := serveAnswers(t, viewerOpts{extraMounts: ms, parts: on})
+		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
+		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
+		check := webapiconnect.NewCheckServiceClient(http.DefaultClient, s.url)
+		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sn := snap.Msg.GetName()
+		sum, err := view.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: sn}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sh := range sum.Msg.GetSheets() {
+			if sh.GetId() == "board" {
+				continue
+			}
+			if _, err := view.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: sn, Sheet: sh.GetId()})); err != nil {
+				t.Fatal(err)
+			}
+		}
+		built, restored := s.cache.Tally("geometry")
+		run, err := check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: sn}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		subjects, _, _ := locateSubjects(t, "../../tools/samples/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch")
+		if _, err := view.LocateSubjects(ctx, connect.NewRequest(&webapi.LocateSubjectsRequest{Snapshot: sn, Subjects: subjects})); err != nil {
+			t.Fatal(err)
+		}
+		placed := 0
+		for _, f := range run.Msg.GetFindings() {
+			if len(f.GetSheets()) > 0 {
+				placed++
+			}
+		}
+		if placed == 0 {
+			t.Fatalf("parts %v: the check placed none of its %d findings on a sheet", on, len(run.Msg.GetFindings()))
+		}
+		b2, r2 := s.cache.Tally("geometry")
+		held := 0
+		for _, k := range s.cache.HeldByKind() {
+			if k.Kind == "geometry" {
+				held = k.Entries
+			}
+		}
+		decoded, _ := s.cache.Tally("sheetindexpart")
+		if on {
+			if b2 != built || r2 != restored || held != 0 {
+				t.Errorf("with parts, the check and the locate read the drawing %d times, restored it %d, and %d drawings are held; want none", b2-built, r2-restored, held)
+			}
+			if decoded != 1 {
+				t.Errorf("with parts, the sheets' index part was decoded %d times; want once", decoded)
+			}
+		} else if held == 0 {
+			t.Error("without parts the server holds no drawing after the check, so this test counts nothing")
+		}
+		s.stop()
+	}
+}

@@ -268,17 +268,16 @@ func locateReasonProto(code string) checkspb.LocateReason {
 // the pass is a no-op, and findings keep empty sheets, which the viewer handles. A net-only channel,
 // with the design set and the geometry nil, still annotates net subjects.
 func AnnotateSheets(findings []*checkspb.Finding, g *geom.SchematicGeometry, m LocateSource) {
-	annotateSheets(findings, g, m, false, nil)
+	annotateSheets(findings, drawingSource(g, false), m, nil)
 }
 
 // annotateSheets is AnnotateSheets for a run that knows whether its schematic failed to read, and
 // that adds the board sheet from board when the run read one.
-func annotateSheets(findings []*checkspb.Finding, g *geom.SchematicGeometry, m LocateSource, unreadable bool, board *boardIndex) {
-	if !unreadable && g == nil && board == nil && (m == nil || len(m.Nets()) == 0) {
+func annotateSheets(findings []*checkspb.Finding, src sheetSource, m LocateSource, board *boardIndex) {
+	if !src.unreadable && !src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0) {
 		return
 	}
-	ix := indexSheets(g, m)
-	ix.unreadable = unreadable
+	ix := src.index(m)
 	ix.board = board
 	ix.annotateFindings(findings, m)
 }
@@ -287,15 +286,14 @@ func annotateSheets(findings []*checkspb.Finding, g *geom.SchematicGeometry, m L
 // verdict gets the sheets that draw its subjects, so a viewer opens one before drawing the proof. A
 // passing verdict has no finding to borrow them from, and it gets them too (agni issue 1151).
 func AnnotateRunSheets(resp *webapi.CheckDesignResponse, g *geom.SchematicGeometry, m LocateSource) {
-	annotateRunSheets(resp, g, m, false, nil)
+	annotateRunSheets(resp, drawingSource(g, false), m, nil)
 }
 
-func annotateRunSheets(resp *webapi.CheckDesignResponse, g *geom.SchematicGeometry, m LocateSource, unreadable bool, board *boardIndex) {
-	if !unreadable && g == nil && board == nil && (m == nil || len(m.Nets()) == 0) {
+func annotateRunSheets(resp *webapi.CheckDesignResponse, src sheetSource, m LocateSource, board *boardIndex) {
+	if !src.unreadable && !src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0) {
 		return
 	}
-	ix := indexSheets(g, m)
-	ix.unreadable = unreadable
+	ix := src.index(m)
 	ix.board = board
 	ix.annotateFindings(resp.GetFindings(), m)
 	for _, v := range resp.GetVerdicts() {
@@ -377,15 +375,16 @@ func (ix sheetIndex) reasonFor(s *checkspb.Subject, m LocateSource) checkspb.Loc
 // reader wants that picture once they learn the pins do not join. Empty sheet ids mean the
 // net is drawn nowhere, rather than that nobody looked.
 func AnnotateTraceSheets(t *webapi.Trace, g *geom.SchematicGeometry, m LocateSource) {
-	annotateTraceSheets(t, g, m, nil)
+	annotateTraceSheets(t, drawingSource(g, false), m, nil)
 }
 
 // annotateTraceSheets is AnnotateTraceSheets that also locates on board, when set.
-func annotateTraceSheets(t *webapi.Trace, g *geom.SchematicGeometry, m LocateSource, board *boardIndex) {
-	if t == nil || (g == nil && board == nil && (m == nil || len(m.Nets()) == 0)) {
+func annotateTraceSheets(t *webapi.Trace, src sheetSource, m LocateSource, board *boardIndex) {
+	if t == nil || (!src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0)) {
 		return
 	}
-	ix := indexSheets(g, m)
+	ix := src.index(m)
+	ix.unreadable = false
 	ix.board = board
 	netSheets := func(name string) []string {
 		if name == "" {
@@ -402,15 +401,16 @@ func annotateTraceSheets(t *webapi.Trace, g *geom.SchematicGeometry, m LocateSou
 // AnnotateWalkSheets fills a walk's per-net sheet ids and its start's, as AnnotateTraceSheets does
 // for a trace, and its goal's route nets and pin. A walk started from a part locates by the part.
 func AnnotateWalkSheets(w *webapi.Walk, g *geom.SchematicGeometry, m LocateSource) {
-	annotateWalkSheets(w, g, m, nil)
+	annotateWalkSheets(w, drawingSource(g, false), m, nil)
 }
 
 // annotateWalkSheets is AnnotateWalkSheets that also locates on board, when set.
-func annotateWalkSheets(w *webapi.Walk, g *geom.SchematicGeometry, m LocateSource, board *boardIndex) {
-	if w == nil || (g == nil && board == nil && (m == nil || len(m.Nets()) == 0)) {
+func annotateWalkSheets(w *webapi.Walk, src sheetSource, m LocateSource, board *boardIndex) {
+	if w == nil || (!src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0)) {
 		return
 	}
-	ix := indexSheets(g, m)
+	ix := src.index(m)
+	ix.unreadable = false
 	ix.board = board
 	netSheets := func(name string) []string {
 		if name == "" {

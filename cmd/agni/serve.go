@@ -1108,12 +1108,15 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).
 	snapshots := checkSvc.Snapshots().ReadsBoardAsParts(o.parts)
+	// They place their answers on sheets from the sheets' index part too, never restoring the
+	// drawing (agni issue 2334).
 	var boardParts service.BoardPartsReader
+	var sheetParts service.SheetPartsReader
 	if o.parts {
-		boardParts = designView
+		boardParts, sheetParts = designView, designView
 	}
-	checkSvc.WithBoardParts(boardParts)
-	reviewSvc.WithBoardParts(boardParts)
+	checkSvc.WithBoardParts(boardParts).WithSheetParts(sheetParts)
+	reviewSvc.WithBoardParts(boardParts).WithSheetParts(sheetParts)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
@@ -1276,8 +1279,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Operation:  operationSvc,
 		DesignView: designView,
 		Check:      checkSvc,
-		Diff:       service.NewDiffService(loader, projectResolver),
-		Query:      service.NewQueryService(loader, specs, projectResolver).WithBoardParts(boardParts),
+		Diff:       service.NewDiffService(loader, projectResolver).WithSheetParts(sheetParts),
+		Query:      service.NewQueryService(loader, specs, projectResolver).WithBoardParts(boardParts).WithSheetParts(sheetParts),
 		Review:     reviewSvc,
 		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag},
 		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),

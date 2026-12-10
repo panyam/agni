@@ -30,6 +30,9 @@ type QueryService struct {
 	// boardParts gives a snapshot's board as parts, nil when the host reads the board itself (agni
 	// issue 2302). See WithBoardParts.
 	boardParts BoardPartsReader
+	// sheetParts places answers on sheets from a snapshot's sheet index part, nil when the host
+	// reads the drawing (agni issue 2334). See WithSheetParts.
+	sheetParts SheetPartsReader
 	loader     Loader
 	eval       query.Evaluator
 	// specs is the datasheet provider. The param.* and component.device_class relations read it
@@ -51,6 +54,13 @@ func NewQueryService(loader Loader, specs param.ParamProvider, projects *Project
 // issue 2302), rather than restoring the parsed board. nil reads the board.
 func (s *QueryService) WithBoardParts(r BoardPartsReader) *QueryService {
 	s.boardParts = r
+	return s
+}
+
+// WithSheetParts has the service place its query cells on sheets from a snapshot's sheet index part when
+// r serves it (agni issue 2334), rather than restoring the drawing. nil reads the drawing.
+func (s *QueryService) WithSheetParts(r SheetPartsReader) *QueryService {
+	s.sheetParts = r
 	return s
 }
 
@@ -298,6 +308,8 @@ type designRead struct {
 	// parts gives the board's index from its parts, nil when the host reads the board (agni issue
 	// 2302).
 	parts BoardPartsReader
+	// sheetParts gives the sheet index part, nil when the host reads the drawing (agni issue 2334).
+	sheetParts SheetPartsReader
 
 	geomLoaded bool
 	ix         sheetIndex
@@ -331,7 +343,7 @@ func (s *QueryService) read(ctx context.Context, snap Snap, qs ...query.Query) (
 	if err != nil {
 		return nil, err
 	}
-	return &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap, parts: s.boardParts}, nil
+	return &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap, parts: s.boardParts, sheetParts: s.sheetParts}, nil
 }
 
 // boardTierFor returns ReadBoard when any of qs names a board.* relation or predicate. A query's own
@@ -354,15 +366,16 @@ func boardTierFor(reg *facts.Registry, qs ...query.Query) BoardTier {
 func (d *designRead) geometry(ctx context.Context, loader Loader) (sheetIndex, map[string]bool, map[string]bool) {
 	if !d.geomLoaded {
 		d.geomLoaded = true
-		g, unreadable := snapGeometry(ctx, loader, d.snap, d.ov.ReadOptions()...)
-		d.ix = indexSheets(g, d.model)
-		d.ix.unreadable = unreadable
+		src := sheetsOf(ctx, d.sheetParts, d.snap, func() (*geom.SchematicGeometry, bool) {
+			return snapGeometry(ctx, loader, d.snap, d.ov.ReadOptions()...)
+		})
+		d.ix = src.index(d.model)
 		// A board-only design's cells locate on its board, its only drawing (agni issue 1466).
 		if d.snap.BoardOnly() {
 			d.ix.board = locateBoard(ctx, loader, d.snap, nil, d.parts)
 		}
-		if g != nil {
-			d.drawnComps, d.drawnNets = drawnEntities(g)
+		if src.drawn() {
+			d.drawnComps, d.drawnNets = src.drawnEntities()
 		}
 	}
 	return d.ix, d.drawnComps, d.drawnNets

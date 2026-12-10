@@ -38,6 +38,16 @@ type DiffService struct {
 	// applies to the NETLIST reads too, since without the project's symbol libraries a changed
 	// connection through an unresolved part shows no change (agni issue 347).
 	projects *ProjectResolver
+	// sheetParts places a diff's components and nets on sheets from each side's index part (agni
+	// issue 2334). See WithSheetParts.
+	sheetParts SheetPartsReader
+}
+
+// WithSheetParts has the service place a diff on sheets from each side's sheet index part when r
+// serves it, rather than from the drawing (agni issue 2334). It returns s.
+func (s *DiffService) WithSheetParts(r SheetPartsReader) *DiffService {
+	s.sheetParts = r
+	return s
 }
 
 // NewDiffService returns a DiffService backed by the given loader. A nil projects resolver means
@@ -84,13 +94,17 @@ func (s *DiffService) DiffDesigns(ctx context.Context, req *webapi.DiffDesignsRe
 	if req.GetIncludeEqual() {
 		AppendEqualNets(resp, rep)
 	}
-	gA := BuildGeometry(actx, LoaderOr(as, s.loader), as.Geometry, aOpts...)
-	gB := BuildGeometry(bctx, LoaderOr(bs, s.loader), bs.Geometry, bOpts...)
+	sideA := sheetsOf(actx, s.sheetParts, as, func() (*geom.SchematicGeometry, bool) {
+		return BuildGeometry(actx, LoaderOr(as, s.loader), as.Geometry, aOpts...), false
+	})
+	sideB := sheetsOf(bctx, s.sheetParts, bs, func() (*geom.SchematicGeometry, bool) {
+		return BuildGeometry(bctx, LoaderOr(bs, s.loader), bs.Geometry, bOpts...), false
+	})
 	// Plain netlist models, NOT BuildModel. Diff runs no rules and annotateDiffSheets reads only
 	// Nets(), so the board and params tiers would be dead weight. No other exception to the WS9-048
 	// full-model rule is intended.
-	annotateDiffSheets(resp, check.NewModel(a), gA, check.NewModel(b), gB)
-	annotateSharedPlacements(resp, gA, gB)
+	annotateDiffSheets(resp, check.NewModel(a), sideA, check.NewModel(b), sideB)
+	annotateSharedPlacements(resp, sideA, sideB)
 	return resp, nil
 }
 
@@ -102,12 +116,12 @@ func (s *DiffService) DiffDesigns(ctx context.Context, req *webapi.DiffDesignsRe
 //
 // Each side passes its design as the NetSource so wireless sub-sheet nets get a sheet too
 // (WS9-027, WS9-028); see indexSheets.
-func annotateDiffSheets(resp *webapi.DiffDesignsResponse, mA NetSource, gA *geom.SchematicGeometry, mB NetSource, gB *geom.SchematicGeometry) {
-	side := func(m NetSource, g *geom.SchematicGeometry) (comps, nets map[string]*webapi.DiffDesignsResponse_SheetIds) {
-		if g == nil {
+func annotateDiffSheets(resp *webapi.DiffDesignsResponse, mA NetSource, a sheetSource, mB NetSource, b sheetSource) {
+	side := func(m NetSource, src sheetSource) (comps, nets map[string]*webapi.DiffDesignsResponse_SheetIds) {
+		if !src.drawn() {
 			return nil, nil
 		}
-		ix := indexSheets(g, m)
+		ix := src.index(m)
 		comps = map[string]*webapi.DiffDesignsResponse_SheetIds{}
 		for ref := range resp.GetComponentStatus() {
 			if ids := ix.comps[ref]; len(ids) > 0 {
@@ -122,8 +136,8 @@ func annotateDiffSheets(resp *webapi.DiffDesignsResponse, mA NetSource, gA *geom
 		}
 		return comps, nets
 	}
-	resp.ComponentSheetsA, resp.NetSheetsA = side(mA, gA)
-	resp.ComponentSheetsB, resp.NetSheetsB = side(mB, gB)
+	resp.ComponentSheetsA, resp.NetSheetsA = side(mA, a)
+	resp.ComponentSheetsB, resp.NetSheetsB = side(mB, b)
 }
 
 // annotateSharedPlacements fills the overlay-alignment sample (WS9-007) with the components placed
@@ -131,28 +145,11 @@ func annotateDiffSheets(resp *webapi.DiffDesignsResponse, mA NetSource, gA *geom
 // missing geometry on either side leaves the sample empty rather than half-filled, and the viewer
 // falls back to frame-size evidence. The viewer computes the verdict, because it owns sheet
 // pairing and so owns which placements are comparable.
-func annotateSharedPlacements(resp *webapi.DiffDesignsResponse, gA, gB *geom.SchematicGeometry) {
-	if gA == nil || gB == nil {
+func annotateSharedPlacements(resp *webapi.DiffDesignsResponse, a, b sheetSource) {
+	if !a.drawn() || !b.drawn() {
 		return
 	}
-	first := func(g *geom.SchematicGeometry) map[string]*webapi.DiffDesignsResponse_Placement {
-		m := map[string]*webapi.DiffDesignsResponse_Placement{}
-		for _, sh := range g.GetSheets() {
-			for _, pl := range sh.GetPlacements() {
-				ref := pl.GetRefDes()
-				if ref == "" {
-					continue
-				}
-				if _, ok := m[ref]; ok {
-					continue // first placement wins (multi-section parts place several times)
-				}
-				o := pl.GetTransform().GetOrigin()
-				m[ref] = &webapi.DiffDesignsResponse_Placement{Sheet: sh.GetId(), X: float64(o.GetX()), Y: float64(o.GetY())}
-			}
-		}
-		return m
-	}
-	pa, pb := first(gA), first(gB)
+	pa, pb := a.firstPlacements(), b.firstPlacements()
 	shared := make([]string, 0, len(pa))
 	for ref := range pa {
 		if _, ok := pb[ref]; ok {
@@ -319,7 +316,10 @@ func (s *DiffService) compareViews(ctx context.Context, name string) (*webapi.Di
 	v := diff.Views(sch, b)
 	resp := DiffResponseProto(v.Report)
 	resp.Views = viewAgreementProto(v)
-	annotateDiffSheets(resp, check.NewModel(sch), BuildGeometry(ctx, loader, snap.Geometry, opts...), nil, nil)
+	src := sheetsOf(ctx, s.sheetParts, snap, func() (*geom.SchematicGeometry, bool) {
+		return BuildGeometry(ctx, loader, snap.Geometry, opts...), false
+	})
+	annotateDiffSheets(resp, check.NewModel(sch), src, nil, sheetSource{})
 	return resp, nil
 }
 
@@ -332,4 +332,24 @@ func viewAgreementProto(v *diff.ViewReport) *webapi.ViewAgreement {
 		Compared: true, Parts: t(v.Parts), Pins: t(v.Pins), Nets: t(v.Nets),
 		SchematicOnlyPins: v.SchematicOnlyPins, BoardOnlyPins: v.BoardOnlyPins,
 	}
+}
+
+// firstPlacements is each ref-des's first placement in g, in sheet order: its sheet and origin. A
+// multi-section part places several times, and the first wins.
+func firstPlacements(g *geom.SchematicGeometry) map[string]*webapi.DiffDesignsResponse_Placement {
+	m := map[string]*webapi.DiffDesignsResponse_Placement{}
+	for _, sh := range g.GetSheets() {
+		for _, pl := range sh.GetPlacements() {
+			ref := pl.GetRefDes()
+			if ref == "" {
+				continue
+			}
+			if _, ok := m[ref]; ok {
+				continue
+			}
+			o := pl.GetTransform().GetOrigin()
+			m[ref] = &webapi.DiffDesignsResponse_Placement{Sheet: sh.GetId(), X: float64(o.GetX()), Y: float64(o.GetY())}
+		}
+	}
+	return m
 }

@@ -65,8 +65,10 @@ func (s *CheckService) GetCheckReport(ctx context.Context, req *webapi.GetCheckR
 		return nil, err
 	}
 	rep := CheckReportProto(u.String(), findings, rules)
-	g, unreadable := locateGeometry(ctx, LoaderOr(snap, s.loader), gu, ov.ReadOptions()...)
-	annotateReport(rep, g, m, unreadable, runBoardIndex(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
+	src := sheetsOf(ctx, s.sheetParts, snap, func() (*geom.SchematicGeometry, bool) {
+		return locateGeometry(ctx, LoaderOr(snap, s.loader), gu, ov.ReadOptions()...)
+	})
+	annotateReport(rep, src, m, runBoardIndex(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
 	return &webapi.GetCheckReportResponse{Report: rep}, nil
 }
 
@@ -77,15 +79,15 @@ func (s *CheckService) GetCheckReport(ctx context.Context, req *webapi.GetCheckR
 // copies of the walk. With both g and d nil it is a no-op and findings keep empty sheets, as with
 // AnnotateSheets. A net-only channel (design set, geometry nil) still annotates net subjects.
 func AnnotateReport(rep *checkspb.CheckReport, g *geom.SchematicGeometry, m LocateSource) {
-	annotateReport(rep, g, m, false, nil)
+	annotateReport(rep, drawingSource(g, false), m, nil)
 }
 
-func annotateReport(rep *checkspb.CheckReport, g *geom.SchematicGeometry, m LocateSource, unreadable bool, board *boardIndex) {
+func annotateReport(rep *checkspb.CheckReport, src sheetSource, m LocateSource, board *boardIndex) {
 	var all []*checkspb.Finding
 	for _, sec := range rep.GetSections() {
 		for _, rg := range sec.GetRules() {
 			all = append(all, rg.GetFindings()...)
 		}
 	}
-	annotateSheets(all, g, m, unreadable, board)
+	annotateSheets(all, src, m, board)
 }
