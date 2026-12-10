@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"time"
 
@@ -406,10 +407,10 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	for _, pr := range partProducers {
 		total += len(pr.prepare(snap))
 	}
-	p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, func(o *webapi.Operation) { o.Producers = int32(total) })
+	p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, func(o *webapi.Operation) { o.Producers = int32(min(total, math.MaxInt32)) }) // #nosec G115 -- clamped
 	progress := func() {
 		finishedProducers++
-		p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, func(o *webapi.Operation) { o.ProducersDone = int32(finishedProducers) })
+		p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, func(o *webapi.Operation) { o.ProducersDone = int32(min(finishedProducers, math.MaxInt32)) }) // #nosec G115 -- clamped
 	}
 	for _, pr := range partProducers {
 		for _, v := range pr.prepare(snap) {
