@@ -17,8 +17,8 @@ import (
 
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
-	"github.com/panyam/agni/internal/otelexport"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/telemetry"
 )
 
 // otlpReceiver is a collector's OTLP/HTTP receiver, keeping what it is sent.
@@ -137,7 +137,7 @@ func TestATapRelaysAServersTelemetry(t *testing.T) {
 	connected := make(chan struct{}, 1)
 	relayed := make(chan error, 1)
 	go func() {
-		relayed <- otelexport.Relay(ctx, "http://"+<-bound, collector.URL, nil, func() { connected <- struct{}{} }, nil)
+		relayed <- telemetry.Relay(ctx, "http://"+<-bound, collector.URL, nil, func() { connected <- struct{}{} }, nil)
 	}()
 	select {
 	case <-connected:

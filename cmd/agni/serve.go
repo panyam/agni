@@ -32,6 +32,7 @@ import (
 	"github.com/panyam/goapplib/immutable"
 	"github.com/panyam/goapplib/storage/connections"
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/goapplib/telemetry"
 	"golang.org/x/oauth2"
 
 	"connectrpc.com/connect"
@@ -1027,27 +1028,37 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	var observe func(feedback.IntervalLine, []feedback.DesignLine)
 	var exported func()
 	if o.otel || o.telemetry != "" {
-		out := otelexport.Outlets{Push: o.otel}
+		out := telemetry.Outlets{Push: o.otel}
 		if o.telemetry != "" {
-			out.Tap, out.TapInterval = otelexport.NewTap(), o.diagnostics.interval()
-			bound, err := serveTelemetry(life, o.telemetry, out.Tap, spawn, cmd.ErrOrStderr())
+			// The tap listens apart from the API's mux, as --pprof does (agni issue 2352).
+			out.Tap, out.TapInterval = telemetry.NewTap(), o.diagnostics.interval()
+			bound, wait, err := telemetry.Serve(life, o.telemetry, out.Tap)
 			if err != nil {
-				return err
+				return fmt.Errorf("--telemetry: %w", err)
 			}
-			fmt.Fprintf(cmd.ErrOrStderr(), "OpenTelemetry tap at http://%s%s\n", bound, otelexport.TapPath)
+			spawn(func() {
+				if err := wait(); err != nil {
+					fmt.Fprintf(cmd.ErrOrStderr(), "--telemetry: %v\n", err)
+				}
+			})
+			fmt.Fprintf(cmd.ErrOrStderr(), "OpenTelemetry tap at http://%s%s\n", bound, telemetry.TapPath)
 			if o.onTelemetry != nil {
 				o.onTelemetry(bound)
 			}
 		}
-		e, shutdown, err := otelexport.Start(life, version.Version(), out)
+		p, err := telemetry.Start(life, "agni-serve", version.Version(), out)
 		if err != nil {
 			return fmt.Errorf("OpenTelemetry: %w", err)
+		}
+		e, err := otelexport.New(p.Meter, p.Tracer)
+		if err != nil {
+			return errors.Join(fmt.Errorf("OpenTelemetry: %w", err), p.Shutdown(context.Background()))
 		}
 		exporter, observe = e, e.Observe
 		exported = func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
-			if err := shutdown(ctx); err != nil {
+			if err := p.Shutdown(ctx); err != nil {
 				fmt.Fprintf(cmd.ErrOrStderr(), "--otel: %v\n", err)
 			}
 		}

@@ -5,11 +5,12 @@ package otelexport
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/panyam/goapplib/telemetry/telemetrytest"
 
 	"connectrpc.com/connect"
 	"go.opentelemetry.io/otel/attribute"
@@ -73,6 +74,9 @@ func exported(t *testing.T) (metricdata.ResourceMetrics, []sdktrace.ReadOnlySpan
 	return rm, spans.Ended()
 }
 
+// allow is agni's allowlist: the attribute keys the exporter sets, and its fixed words.
+var allow = telemetrytest.Allow{Keys: AttributeKeys, Value: fixedWord}
+
 // fixedWord reports whether a string value comes from one of the exporter's fixed lists.
 func fixedWord(v string) bool {
 	if v == "connect_rpc" || v == "other" || v == "cache" || procedureWord(v) == v || stageWord(v) == v || tierWord(v) == v ||
@@ -90,87 +94,35 @@ func fixedWord(v string) bool {
 	return false
 }
 
-// nameFree lists what in a set of attributes, or a name, breaks the guarantee: a key outside
-// AttributeKeys, or a string value or name outside the fixed lists.
-func nameFree(where string, names []string, attrs []attribute.KeyValue) []string {
-	var bad []string
-	for _, n := range names {
-		if !fixedWord(n) {
-			bad = append(bad, fmt.Sprintf("%s: name %q", where, n))
-		}
-	}
-	for _, a := range attrs {
-		if !slices.Contains(AttributeKeys, a.Key) {
-			bad = append(bad, fmt.Sprintf("%s: key %q", where, a.Key))
-		}
-		if a.Value.Type() == attribute.STRING && !fixedWord(a.Value.AsString()) {
-			bad = append(bad, fmt.Sprintf("%s: %s = %q", where, a.Key, a.Value.AsString()))
-		}
-	}
-	return bad
-}
-
 // TestExportedAttributesNameNoDesign feeds the exporter design text everywhere the engine could put
 // it, a URI, a net name as a cache layer, a stage, a step, a rule, a query, an error and a
 // procedure, and walks every exported metric point, span and event (agni issue 2145). Each key must
 // be one of AttributeKeys, and each string value and span name a word from the fixed lists.
 func TestExportedAttributesNameNoDesign(t *testing.T) {
 	rm, spans := exported(t)
-	var bad []string
-	points := 0
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			var sets []attribute.Set
-			switch d := m.Data.(type) {
-			case metricdata.Gauge[int64]:
-				for _, p := range d.DataPoints {
-					sets = append(sets, p.Attributes)
-				}
-			case metricdata.Sum[int64]:
-				for _, p := range d.DataPoints {
-					sets = append(sets, p.Attributes)
-				}
-			case metricdata.Sum[float64]:
-				for _, p := range d.DataPoints {
-					sets = append(sets, p.Attributes)
-				}
-			default:
-				t.Errorf("metric %s has data of type %T, which the walk does not read", m.Name, m.Data)
-			}
-			for _, s := range sets {
-				points++
-				bad = append(bad, nameFree(m.Name, nil, s.ToSlice())...)
-			}
-		}
+	w := telemetrytest.Walk(telemetrytest.Exported{Metrics: rm, Spans: spans}, allow)
+	if w.Points < 20 || w.Spans < 5 || w.Events != 2 {
+		t.Fatalf("walked %d metric points, %d spans and %d events; want at least 20, 5 and 2", w.Points, w.Spans, w.Events)
 	}
-	events := 0
-	for _, s := range spans {
-		bad = append(bad, nameFree("span", []string{s.Name()}, s.Attributes())...)
-		if d := s.Status().Description; d != "" {
-			bad = append(bad, fmt.Sprintf("span %s: status %q", s.Name(), d))
-		}
-		for _, ev := range s.Events() {
-			events++
-			bad = append(bad, nameFree("event", []string{ev.Name}, ev.Attributes)...)
-		}
-	}
-	if points < 20 || len(spans) < 5 || events != 2 {
-		t.Fatalf("walked %d metric points, %d spans and %d events; want at least 20, 5 and 2", points, len(spans), events)
-	}
-	for _, b := range bad {
-		t.Error(b)
+	for _, p := range w.Problems {
+		t.Error(p)
 	}
 }
 
-// TestTheNameFreeWalkFindsDesignText is the walk's control: the same check, on a span attribute that
-// carries a design's URI under a key of its own, finds both.
+// TestTheNameFreeWalkFindsDesignText is the walk's control: the same allowlist, on a span named for
+// a design that carries its URI under a key of its own and a design word as a cache kind, finds the
+// name, the key, its value and the kind.
 func TestTheNameFreeWalkFindsDesignText(t *testing.T) {
-	bad := nameFree("span", []string{secret}, []attribute.KeyValue{
-		attribute.String("agni.uri", "file:///boards/"+secret+".kicad_pcb"),
-		keyCacheKind.String(secret),
-	})
-	if len(bad) != 4 {
-		t.Errorf("the walk found %d problems, want 4 (the name, the key, its value, the kind): %q", len(bad), bad)
+	span := tracetest.SpanStub{
+		Name: secret,
+		Attributes: []attribute.KeyValue{
+			attribute.String("agni.uri", "file:///boards/"+secret+".kicad_pcb"),
+			keyCacheKind.String(secret),
+		},
+	}.Snapshot()
+	w := telemetrytest.Walk(telemetrytest.Exported{Spans: []sdktrace.ReadOnlySpan{span}}, allow)
+	if len(w.Problems) != 4 {
+		t.Errorf("the walk found %d problems, want 4 (the name, the key, its value, the kind): %q", len(w.Problems), w.Problems)
 	}
 }
 
