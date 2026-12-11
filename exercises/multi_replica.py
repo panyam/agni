@@ -333,6 +333,31 @@ def cmd_agree(a):
     sys.exit(0 if ok else 1)
 
 
+def cmd_tap(a):
+    """Reads the hub's tap at a.base until every pod in a.pods has named itself in a metrics frame,
+    or a.timeout seconds pass (agni issue 2366). A frame is a kind byte, a big-endian four-byte
+    length and that many bytes of OTLP protobuf, and a pod's name sits in its resource's
+    k8s.pod.name as plain bytes."""
+    want = {p.removeprefix("pod/") for p in a.pods}
+    seen = set()
+    deadline = time.time() + a.timeout
+    with urllib.request.urlopen(a.base.rstrip("/") + "/otel/tap", timeout=a.timeout) as r:
+        if r.headers.get("Content-Type") != "application/x-otlp-frames":
+            print(f"{a.base} answered {r.headers.get('Content-Type')!r}, not a tap", file=sys.stderr)
+            sys.exit(1)
+        while seen != want and time.time() < deadline:
+            head = r.read(5)
+            if len(head) < 5:
+                break
+            body = r.read(int.from_bytes(head[1:], "big"))
+            if head[:1] == b"m":
+                seen |= {p for p in want if p.encode() in body}
+    if seen != want:
+        print(f"after {a.timeout}s the tap named {sorted(seen)} in metrics, want {sorted(want)}", file=sys.stderr)
+        sys.exit(1)
+    print(f"PASS one tap through the hub shows metrics from {len(want)} pods: {', '.join(sorted(want))}")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(required=True)
@@ -392,6 +417,12 @@ def main():
     s.add_argument("--profiles", required=True)
     s.add_argument("logs", nargs="+")
     s.set_defaults(run=cmd_agree)
+
+    s = sub.add_parser("tap")
+    s.add_argument("--base", required=True)
+    s.add_argument("--timeout", type=float, default=60)
+    s.add_argument("pods", nargs="+")
+    s.set_defaults(run=cmd_tap)
 
     a = p.parse_args()
     try:

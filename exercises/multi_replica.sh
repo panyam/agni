@@ -277,6 +277,8 @@ diagnostics:
   enabled: true
   interval: 5s
   key: true
+telemetryHub:
+  enabled: true
 serve:
   s3_endpoint: http://s3:8333
   answers_store: s3://agni/answers
@@ -400,6 +402,20 @@ VALUES
   else
     $check login-poll --base "http://127.0.0.1:$pb" --handle "$handle" --router "$url" --ca "$out/ca.pem" \
       --started "${first#pod/}" --polled "${second#pod/}" || no "the sign-in didn't finish on ${second#pod/}"
+  fi
+
+  step "one tap through the telemetry hub, on agni's own image, shows every pod"
+  local hubimg tp
+  hubimg=$(kube get deploy agni-telemetry -o jsonpath='{.spec.template.spec.containers[0].image} {.spec.template.spec.containers[0].command}')
+  case "$hubimg" in
+    "$image:$version "*agni*telemetry*hub*) ;;
+    *) no "the hub runs $hubimg; want $image:$version as agni telemetry hub" ;;
+  esac
+  if ! tp=$(forward svc/agni-telemetry 9464); then
+    no "no port-forward to the hub's tap"
+  else
+    # shellcheck disable=SC2046
+    $check tap --base "http://127.0.0.1:$tp" --timeout 60 $(agni_pods) $(ingest_pods) || no "the hub's tap missed a pod"
   fi
 
   step "every replica's diagnostics agree with step 1 within 20%"
