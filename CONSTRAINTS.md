@@ -1294,3 +1294,18 @@ read every workflow, composite action, `Dockerfile*`, the Makefile and every Gra
 and name each line or build that breaks the rule. Each fails outright when it reads too little, so a
 path change cannot make it pass by reading nothing. `hack/python_dist_smoke.sh` is outside the rule
 on purpose. It installs the built wheel the way a stranger would, resolving protobuf fresh.
+
+## C38: The browser engine links no server-only telemetry
+**Rule:** `cmd/agni-wasm` links no OpenTelemetry SDK, no OTLP exporter, none of the OTLP protobufs
+and not `internal/otelexport`. Every file in `internal/otelexport` carries `//go:build !js &&
+!wasip1`, so wasm-linked code that imports it fails to compile. The OpenTelemetry API packages are
+allowed, since a dependency of the engine already brings them and they are small.
+**Why:** every browser that opens a design on the browser engine downloads `agni.wasm`, and the SDK,
+its exporters and their protobufs would add size and start-up work for code that cannot run there.
+`internal/server` is linked by the engine and by `agni serve` alike, so one import from it of
+`--otel`'s exporter would reach every browser with no build failing (agni 2357).
+**Verify:** `TestC38TheBrowserEngineLinksNoTelemetrySDK` (root `deps_test.go`) lists the engine's
+dependencies for `GOOS=js GOARCH=wasm` and names each package that imports a server-only one. It
+fails outright when the list holds no `internal/wasmengine`, so a moved command cannot make it pass by
+listing nothing. The build tag fails a direct import at compile time, and the test catches the SDK
+arriving through another dependency.
