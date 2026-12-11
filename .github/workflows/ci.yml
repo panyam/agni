@@ -120,17 +120,32 @@ jobs:
 
       - run: make ci-dist
 
-  # The store tests on sqlite, postgres and Datastore (agni issue 1733). The script starts postgres and
-  # the Datastore emulator in Docker, each pinned by digest, so the job needs nothing but the runner's
-  # Docker.
+  # The store tests on sqlite, postgres and Datastore (agni issue 1733), one backend a job. The script
+  # starts postgres and the Datastore emulator in Docker, each pinned by digest, so the job needs
+  # nothing but the runner's Docker. A 4-core runner ran the three backends one after another, about
+  # 10 minutes in one job. `make ci-stores` on a machine of 12 cores or more still runs all three.
   testall-stores:
+    name: testall-stores (${{ matrix.backend }})
     if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [sqlite, postgres, datastore]
+    env:
+      BACKENDS: ${{ matrix.backend }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup
+
+      # Go's build cache from the newest main run of this backend's job, so the test binaries compile
+      # only the packages that changed. A key a backend, since the three jobs of one run would save
+      # under the same name otherwise.
+      - uses: panyam/ci-actions/go-build-cache@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
+        with:
+          key: stores-${{ matrix.backend }}
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

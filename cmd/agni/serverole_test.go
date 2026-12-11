@@ -13,8 +13,10 @@ import (
 	"testing"
 
 	"connectrpc.com/connect"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/internal/server"
+	"github.com/panyam/agni/service"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -121,5 +123,82 @@ func TestCheckRole(t *testing.T) {
 func TestHookPathsAreWhereServeTakesWebhooks(t *testing.T) {
 	if want := []string{githubHookPath, graphHookPath, azureHookPath}; !slices.Equal(server.HookPaths, want) {
 		t.Errorf("server.HookPaths = %v; want %v", server.HookPaths, want)
+	}
+}
+
+// staleInputs hands out each manifest with its entries' inputs changed, as a manifest written before
+// the design's last write would read.
+type staleInputs struct{ service.ManifestStore }
+
+func (s staleInputs) Get(ctx context.Context, design string) (*webapi.PartsManifest, string, error) {
+	m, v, err := s.ManifestStore.Get(ctx, design)
+	if m != nil {
+		m = proto.Clone(m).(*webapi.PartsManifest)
+		for _, e := range m.GetEntries() {
+			e.Inputs = "stale-" + e.GetInputs()
+		}
+	}
+	return m, v, err
+}
+
+// Imagine a deployment upgrades both roles to a new build whose board producer didn't change
+// (agni issue 2380). The answers store keys the cache by build, so the new serve role finds no
+// catalog there, and the ingest backfill sees a manifest already done. The serve role reads the
+// catalog the manifest names instead, from the parts store, and opens the board without building
+// it. A manifest made from an older version of the design still answers FAILED_PRECONDITION.
+func TestANewBuildsServeRoleReadsTheCatalogAnOlderIngestPrepared(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	start := func(role, build string, wrap func(service.ManifestStore) service.ManifestStore) *answersServer {
+		return serveAnswers(t, viewerOpts{
+			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+			answers: openAnswers(t, answersDir), answersVersion: build,
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role, wrapManifests: wrap,
+		})
+	}
+	ingest := start(roleIngest, "build-1", nil)
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		t.Fatal(err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000}))
+	if err != nil || op.Msg.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+		t.Fatalf("build-1's preparation = %v, %v; want it done", op, err)
+	}
+	ingest.stop()
+
+	gateway := &webapi.Snapshot{Design: "designs/gateway"}
+	next := start(roleServe, "build-2", nil)
+	key := next.openBoard(t, gateway)
+	layers, err := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, next.url).GetBoardLayers(ctx, connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: key, Layers: []string{"F.Cu"}}))
+	if err != nil || len(layers.Msg.GetLayerSheets()) == 0 {
+		t.Errorf("build-2's serve role GetBoardLayers = %v; want the layers from build-1's parts", err)
+	}
+	if built, _ := next.tallies(); built["parse"] != 0 {
+		t.Errorf("build-2's serve role parsed the board %d times; want the catalog read from the parts build-1 made", built["parse"])
+	}
+
+	stale := start(roleServe, "build-3", func(m service.ManifestStore) service.ManifestStore { return staleInputs{m} })
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, stale.url).Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+	if err == nil {
+		_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, stale.url).GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+	}
+	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("a serve role whose manifest was made from an older design = %v; want FAILED_PRECONDITION, not that manifest's catalog", err)
 	}
 }
