@@ -154,6 +154,15 @@ otel:
   enabled: false
   endpoint: ""
 
+# agni serve --telemetry (agni issue 2352). enabled serves the OpenTelemetry tap at /otel/tap on port,
+# a container port of its own, not on the Service or the ingress. Reach one pod's with
+# kubectl port-forward deploy/<release> 9464, then agni otel tap --server http://localhost:9464
+# relays its metrics and traces into a collector on your machine. With otel or telemetry on, each
+# pod's telemetry carries its name as k8s.pod.name and service.instance.id.
+telemetry:
+  enabled: false
+  port: 9464
+
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in
 # your database, with the password in PGPASSWORD, set through env from a Secret.

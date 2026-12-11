@@ -78,11 +78,17 @@ type podSpec struct {
 		Name  string   `yaml:"name"`
 		Args  []string `yaml:"args"`
 		Ports []struct {
-			ContainerPort int `yaml:"containerPort"`
+			Name          string `yaml:"name"`
+			ContainerPort int    `yaml:"containerPort"`
 		} `yaml:"ports"`
 		Env []struct {
-			Name  string `yaml:"name"`
-			Value string `yaml:"value"`
+			Name      string `yaml:"name"`
+			Value     string `yaml:"value"`
+			ValueFrom *struct {
+				FieldRef *struct {
+					FieldPath string `yaml:"fieldPath"`
+				} `yaml:"fieldRef"`
+			} `yaml:"valueFrom"`
 		} `yaml:"env"`
 		ReadinessProbe probe `yaml:"readinessProbe"`
 		LivenessProbe  probe `yaml:"livenessProbe"`
@@ -1062,5 +1068,49 @@ func TestTheChartExportsOTelWhenAsked(t *testing.T) {
 	}
 	if _, ok := endpointOf(mustRender(t, "otel.enabled=true")); ok {
 		t.Error("with no otel.endpoint the chart sets OTEL_EXPORTER_OTLP_ENDPOINT")
+	}
+}
+
+// The chart's pods serve no tap unless asked. telemetry.enabled turns on --telemetry on its own port,
+// and either export names each pod in its telemetry (agni issue 2352).
+func TestTheChartServesTheTapWhenAsked(t *testing.T) {
+	envOf := func(ms []manifest) map[string]string {
+		out := map[string]string{}
+		for _, e := range find(t, ms, "Deployment", "agni").Spec.Template.Spec.Containers[0].Env {
+			out[e.Name] = e.Value
+			if e.ValueFrom != nil && e.ValueFrom.FieldRef != nil {
+				out[e.Name] = "field:" + e.ValueFrom.FieldRef.FieldPath
+			}
+		}
+		return out
+	}
+	portOf := func(ms []manifest) int {
+		for _, p := range find(t, ms, "Deployment", "agni").Spec.Template.Spec.Containers[0].Ports {
+			if p.Name == "telemetry" {
+				return p.ContainerPort
+			}
+		}
+		return 0
+	}
+	def := mustRender(t)
+	if _, ok := argValue(flagsOf(t, def, "agni"), "--telemetry"); ok || portOf(def) != 0 {
+		t.Error("the chart's default serves a tap")
+	}
+	if _, ok := envOf(def)["OTEL_RESOURCE_ATTRIBUTES"]; ok {
+		t.Error("the chart's default sets OTEL_RESOURCE_ATTRIBUTES")
+	}
+	out := mustRender(t, "telemetry.enabled=true")
+	if v, _ := argValue(flagsOf(t, out, "agni"), "--telemetry"); v != ":9464" || portOf(out) != 9464 {
+		t.Errorf("--telemetry = %q on port %d; want :9464 on 9464", v, portOf(out))
+	}
+	env := envOf(out)
+	if env["POD_NAME"] != "field:metadata.name" || env["OTEL_RESOURCE_ATTRIBUTES"] != "k8s.pod.name=$(POD_NAME),service.instance.id=$(POD_NAME)" {
+		t.Errorf("env %v; want the pod's name in OTEL_RESOURCE_ATTRIBUTES", env)
+	}
+	if v, _ := argValue(flagsOf(t, mustRender(t, "telemetry.enabled=true", "telemetry.port=9500"), "agni"), "--telemetry"); v != ":9500" {
+		t.Errorf("with telemetry.port=9500, --telemetry = %q", v)
+	}
+	if _, ok := envOf(mustRender(t, "otel.enabled=true"))["OTEL_RESOURCE_ATTRIBUTES"]; !ok {
+		t.Error("with otel.enabled alone the pods' telemetry names no pod")
 	}
 }
