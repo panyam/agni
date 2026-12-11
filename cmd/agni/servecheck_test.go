@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -156,5 +157,40 @@ func TestServeCheckNamesAnS3MountItCannotList(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("--check printed\n%s\nwant a line with %q", out, want)
 		}
+	}
+}
+
+// --check names each deprecated key a config uses with its replacement, and each key --role serve
+// skips, and --strict fails on them, so a pipeline can check a config before a rollout (agni issue
+// 2376).
+func TestServeCheckWarnsOfDeprecatedAndSkippedKeys(t *testing.T) {
+	t.Setenv("AGNI_CONFIG_DIR", t.TempDir())
+	dir := t.TempDir()
+	slash := strings.TrimPrefix(filepath.ToSlash(dir), "/")
+	path := filepath.Join(dir, "serve.yaml")
+	yml := "store: sqlite:///" + slash + "/agni.db\nuploads: file:///" + slash + "/files\nanswers_store: file:///" + slash + "/answers\nuploads_cache: /" + slash + "/cache\npoll: 5m\n"
+	if err := os.WriteFile(path, []byte(yml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	run := func(args ...string) (string, error) {
+		var out strings.Builder
+		cmd := rootCmd()
+		cmd.SetOut(&out)
+		cmd.SetErr(io.Discard)
+		cmd.SetArgs(append([]string{"serve", "--check", "--role", "serve", "--config", path}, args...))
+		err := cmd.Execute()
+		return out.String(), err
+	}
+	out, err := run()
+	if err != nil {
+		t.Fatalf("serve --check = %v; want warnings without failing\n%s", err, out)
+	}
+	for _, want := range []string{"WARN", "--uploads-cache", "--cache-uploads-dir", "poll"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("serve --check printed\n%s\nwant it to name %s", out, want)
+		}
+	}
+	if out, err := run("--strict"); err == nil || !strings.Contains(err.Error(), "--strict") {
+		t.Errorf("serve --check --strict = %v; want it to fail on the warnings\n%s", err, out)
 	}
 }

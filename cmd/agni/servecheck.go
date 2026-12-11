@@ -12,6 +12,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 
@@ -27,6 +30,25 @@ type serveCheck struct {
 	issuer                  string
 	opts                    []storeurl.Option
 	client                  *http.Client
+	// warnings are what the settings themselves say, such as a deprecated key, ahead of the checks
+	// (agni issue 2376). strict fails the check on any.
+	warnings []string
+	strict   bool
+}
+
+// configWarnings names each deprecated flag set, by the command line or the --config file, with its
+// replacement, and each key the --config file set that the role skips (agni issue 2376).
+func configWarnings(cmd *cobra.Command, skipped []string) []string {
+	var out []string
+	cmd.Flags().VisitAll(func(f *pflag.Flag) {
+		if f.Changed && f.Deprecated != "" {
+			out = append(out, fmt.Sprintf("--%s is deprecated: %s", f.Name, f.Deprecated))
+		}
+	})
+	for _, k := range skipped {
+		out = append(out, fmt.Sprintf("--role serve skips %s from --config; it belongs on the ingest role", k))
+	}
+	return out
 }
 
 // checkTimeout bounds each check, so an unreachable host fails its line rather than hanging.
@@ -91,6 +113,9 @@ func (c serveCheck) run(ctx context.Context, w io.Writer) error {
 			return err
 		}})
 	}
+	for _, msg := range c.warnings {
+		fmt.Fprintf(w, "WARN  %s\n", msg)
+	}
 	failed := 0
 	for _, ch := range checks {
 		cctx, cancel := context.WithTimeout(ctx, checkTimeout)
@@ -108,6 +133,9 @@ func (c serveCheck) run(ctx context.Context, w io.Writer) error {
 	}
 	if failed > 0 {
 		return fmt.Errorf("--check: %d of %d checks failed", failed, len(checks))
+	}
+	if c.strict && len(c.warnings) > 0 {
+		return fmt.Errorf("--check --strict: the settings gave %d warnings", len(c.warnings))
 	}
 	fmt.Fprintf(w, "--check: all %d checks passed\n", len(checks))
 	return nil
