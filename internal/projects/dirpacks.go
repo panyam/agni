@@ -42,7 +42,10 @@ type DirPacks struct {
 	views string   // the uploads mount's root, "" when the server keeps no files
 	mount string
 	mu    sync.Mutex
-	now   func() time.Time
+	// viewMu serialises building a missing view on a read. It is apart from mu, since Sweep holds mu
+	// while it lists the packs.
+	viewMu sync.Mutex
+	now    func() time.Time
 }
 
 var _ service.PackStore = (*DirPacks)(nil)
@@ -77,9 +80,33 @@ func (r *DirPacks) key(id string) (string, error) {
 	return id + ".json", nil
 }
 
-// Pack reads one pack, or answers ErrNotFound.
+// Pack reads one pack, or answers ErrNotFound. It builds the pack's view when this server's uploads
+// folder lacks it, since another replica over the same records and bucket may have written the pack
+// after this one started, so RebuildViews never saw it (agni issue 2390). The blobs come from the
+// bucket on demand, as a design's do (agni issue 1827).
 func (r *DirPacks) Pack(ctx context.Context, id string) (*webapi.Pack, error) {
-	return r.load(ctx, id)
+	p, err := r.load(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := r.ensureView(id, p); err != nil {
+		return nil, fmt.Errorf("building the view of %s: %w", p.GetName(), err)
+	}
+	return p, nil
+}
+
+// ensureView builds p's view when it has files and this server lacks the view.
+func (r *DirPacks) ensureView(id string, p *webapi.Pack) error {
+	if r.blobs == nil || r.views == "" || len(p.GetFiles()) == 0 {
+		return nil
+	}
+	rev := strings.TrimPrefix(p.GetHash(), "sha256:")[:12]
+	if _, err := os.Stat(filepath.Join(r.views, packViewsDir, id, rev)); err == nil {
+		return nil
+	}
+	r.viewMu.Lock()
+	defer r.viewMu.Unlock()
+	return r.buildView(id, rev, p.GetFiles())
 }
 
 func (r *DirPacks) load(ctx context.Context, id string) (*webapi.Pack, error) {

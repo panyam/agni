@@ -255,3 +255,34 @@ func TestThePackSweepKeepsOnlyCurrentViews(t *testing.T) {
 		t.Errorf("the current view's file = %q, %v; want it kept", b, err)
 	}
 }
+
+// A pod that started before another pod pushed a pack lacks the pack's view, as a pod over the same
+// records and bucket does. Reading the pack, alone or in the list, builds the view, so a design
+// that reads the pack finds its files (agni issue 2390).
+func TestAReadBuildsAPackViewThisPodLacks(t *testing.T) {
+	ctx := context.Background()
+	ps, _, l := dirPacks(t)
+	u := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
+	p, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: u.files}, u.source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := filepath.Join(ViewsRoot(l.uploads), filepath.FromSlash(strings.TrimPrefix(p.GetUri(), "mount://uploads/")))
+	for _, read := range []struct {
+		name string
+		run  func() error
+	}{
+		{"Pack", func() error { _, err := ps.Pack(ctx, "house"); return err }},
+		{"Packs", func() error { _, err := ps.Packs(ctx); return err }},
+	} {
+		if err := os.RemoveAll(filepath.Join(ViewsRoot(l.uploads), packViewsDir)); err != nil {
+			t.Fatal(err)
+		}
+		if err := read.run(); err != nil {
+			t.Fatalf("%s after the view was lost: %v", read.name, err)
+		}
+		if b, err := os.ReadFile(filepath.Join(view, "profiles", "can.yaml")); err != nil || string(b) != "name: can\n" {
+			t.Errorf("after %s, the view's profiles/can.yaml = %q, %v; want the pack's file", read.name, b, err)
+		}
+	}
+}
