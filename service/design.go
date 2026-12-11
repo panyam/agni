@@ -215,6 +215,10 @@ type DesignViewService struct {
 	fromParts bool
 	// noBuild answers only from parts already made (see BuildsNoParts).
 	noBuild bool
+	// manifests and stored find a stored design's prepared catalog by its manifest (see
+	// WithManifests).
+	manifests ManifestStore
+	stored    func(ctx context.Context, name string) (*webapi.Design, []*webapi.Artifact, error)
 	// copies writes the parts' brotli copies (see WithCompressStage). Nil makes a stage of one
 	// worker on first use.
 	copies *compress.Stage

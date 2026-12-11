@@ -70,6 +70,15 @@ func (s *DesignViewService) BuildsNoParts(on bool) *DesignViewService {
 	return s
 }
 
+// WithManifests gives the service the parts manifests ingest writes, and stored, which answers a
+// stored design's record and artifacts. Under BuildsNoParts, a catalog the cache's persisted tier
+// lacks is then read from the parts store when the design's manifest names one made from the design
+// as it stands, as after an upgrade to a build that keys the tier anew (agni issue 2380).
+func (s *DesignViewService) WithManifests(m ManifestStore, stored func(ctx context.Context, name string) (*webapi.Design, []*webapi.Artifact, error)) *DesignViewService {
+	s.manifests, s.stored = m, stored
+	return s
+}
+
 // mayBuild refuses a build of p's parts for snap under BuildsNoParts.
 func (s *DesignViewService) mayBuild(snap Snap, p partProducer) error {
 	if !s.noBuild {
