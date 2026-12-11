@@ -149,19 +149,11 @@ diagnostics:
 # diagnostics.enabled. endpoint is the collector's base URL, such as http://otel-collector:4318, set as
 # OTEL_EXPORTER_OTLP_ENDPOINT. Empty leaves the variable to env, or to the SDK's localhost:4318. Like
 # the lines, nothing exported names a design. The other standard OTEL_* variables, such as
-# OTEL_TRACES_SAMPLER, go in env.
+# OTEL_TRACES_SAMPLER, go in env. Each pod's telemetry carries its name as k8s.pod.name and
+# service.instance.id, so several pods split by pod (agni issue 2352).
 otel:
   enabled: false
   endpoint: ""
-
-# agni serve --telemetry (agni issue 2352). enabled serves the OpenTelemetry tap at /otel/tap on port,
-# a container port of its own, not on the Service or the ingress. Reach one pod's with
-# kubectl port-forward deploy/<release> 9464, then agni telemetry tap --server http://localhost:9464
-# relays its metrics and traces into a collector on your machine. With otel or telemetry on, each
-# pod's telemetry carries its name as k8s.pod.name and service.instance.id.
-telemetry:
-  enabled: false
-  port: 9464
 
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in

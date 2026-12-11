@@ -59,12 +59,6 @@ spec:
           ports:
             - name: http
               containerPort: 8080
-            {{- with (.Values.telemetry | default dict) }}
-            {{- if .enabled }}
-            - name: telemetry
-              containerPort: {{ .port | default 9464 }}
-            {{- end }}
-            {{- end }}
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
             {{- with (.Values.otel | default dict) }}
@@ -73,7 +67,7 @@ spec:
               value: {{ .endpoint | quote }}
             {{- end }}
             {{- end }}
-            {{- if or (.Values.otel | default dict).enabled (.Values.telemetry | default dict).enabled }}
+            {{- if (.Values.otel | default dict).enabled }}
             {{- /* Each pod's telemetry carries its name, so several pods' split by pod (agni issue 2352). */}}
             - name: POD_NAME
               valueFrom:
