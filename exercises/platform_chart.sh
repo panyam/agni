@@ -146,24 +146,21 @@ env:
 VALUES
 }
 
-# render writes agni's ingest and hub pieces at image tag $1 to $out/agni-pieces.yaml, and the serve
-# role's serve.yaml, the one a platform keeps for its own pods, to $out/serve-config.yaml.
+# render writes agni's ingest and hub pieces at image tag $1 to $out/agni-pieces.yaml. They hold the
+# one serve.yaml, agni-serve, that the platform's serve pods read too (agni issue 2374).
 render() {
   agni_values "$1"
   helm template agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/agni-values.yaml" \
-    --set 'render.only={ingest,hub}' >"$out/agni-pieces.yaml" 2>"$out/render.err" || return 1
-  helm template agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/agni-values.yaml" \
-    --set 'render.only={serve}' --show-only templates/serve-config.yaml >"$out/serve-config.yaml" 2>>"$out/render.err"
+    --set 'render.only={ingest,hub}' >"$out/agni-pieces.yaml" 2>"$out/render.err"
 }
 
 # platform installs or upgrades the platform's release, web, running agni's serve role at image
 # tag $1, with agni's pieces pasted in.
 platform() {
   render "$1" || return 1
-  kube apply -f "$out/serve-config.yaml" >>"$out/kube-apply.log"
   helm upgrade --install web "$root/exercises/platform-chart" -n "$namespace" --wait --timeout 6m \
     --set image="$image:$1" \
-    --set-json 'args=["serve","--config=/etc/app/serve.yaml"]' \
+    --set-json 'args=["serve","--config=/etc/app/serve.yaml","--role=serve"]' \
     --set configMap=agni-serve \
     --set 'secretMounts[0].name=agni' --set 'secretMounts[0].path=/run/secrets/agni' \
     --set 'secretMounts[1].name=agni-ca' --set 'secretMounts[1].path=/etc/agni/ca' \
@@ -187,7 +184,7 @@ cluster() {
     no "helm template refused render.only={ingest,hub}: $(cat "$out/render.err")"
     return 1
   fi
-  local got want="ConfigMap/agni-ingest-serve Deployment/agni-ingest Deployment/agni-telemetry Service/agni-ingest Service/agni-telemetry"
+  local got want="ConfigMap/agni-serve Deployment/agni-ingest Deployment/agni-telemetry Service/agni-ingest Service/agni-telemetry"
   got=$(awk '/^kind:/{k=$2} /^  name:/&&k{print k"/"$2; k=""}' "$out/agni-pieces.yaml" | sort | xargs)
   if [ "$got" = "$want" ]; then
     pass "render.only={ingest,hub} renders $got"

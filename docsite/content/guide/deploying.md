@@ -161,9 +161,10 @@ a namespace the platform already set up:
 - `config.existing` points `--config` at a `serve.yaml` the image or a volume carries, and the
   chart writes no ConfigMap.
 
-Your platform's serve pods run `agni serve --config <file>` with the serve role's settings. `helm
-template ... --set 'render.only={serve}' --show-only templates/serve-config.yaml` prints them. Three
-things the platform chart has to set, which agni's own chart sets for you:
+Your platform's serve pods run `agni serve --config /etc/agni/serve.yaml --role=serve`, with the
+`agni-serve` ConfigMap from `agni-pieces.yaml` mounted there. The ingest pods read the same file, and
+`--role serve` skips its ingest-only keys, such as `poll` and `bootstrap`, with one note (agni issue
+2374). Three things the platform chart has to set, which agni's own chart sets for you:
 
 - The route hashes on the `X-Agni-Design` header, such as ingress-nginx's
   `nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"`, so one design's requests
