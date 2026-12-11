@@ -1,0 +1,19 @@
+# A platform chart runs one Deployment per app, behind one Service and one route for every path,
+# and pastes extraManifests into the release as written. It knows nothing about the app beyond
+# these values.
+image: ""
+args: []
+# env is a map, and the chart writes it sorted by name, as many platform charts do.
+env: {}
+# configMap is mounted at /etc/app, for an app that reads its settings from a file.
+configMap: ""
+# secretMounts mounts each named Secret at its path.
+secretMounts: []
+port: 8080
+readyPath: /readyz
+replicas: 2
+host: localhost
+tlsSecret: ""
+# extraManifests is pasted into the release verbatim, such as the output of another chart's helm
+# template.
+extraManifests: ""
