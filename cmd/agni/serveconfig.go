@@ -13,6 +13,7 @@ import (
 	"github.com/panyam/agni/internal/azurecfg"
 	"github.com/panyam/agni/internal/flagfile"
 	"github.com/panyam/agni/internal/grants"
+	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
 )
 
@@ -126,17 +127,13 @@ func withMounts(plan *service.BootstrapPlan, mounts []service.BootstrapMount) (*
 	return plan, nil
 }
 
-// ingestOnly are serve's flags that start writes: following, ingesting, bootstrapping and the
-// webhooks. --role serve takes none of them (agni issue 2331).
-var ingestOnly = []string{"ingest-mount", "poll", "bootstrap", "github-webhook-secret", "msgraph-client-state", "azure-event-secret"}
-
 // skipIngestKeys puts back each ingest-only flag the file set, skipping one typed on the command
 // line, and returns the keys it put back in file order. The file's inline bootstrap and its azure:
 // design containers go with them, since the caller drops the plan.
 func skipIngestKeys(local *pflag.FlagSet, entries []flagfile.Entry, typed map[string]bool) ([]string, error) {
 	var skipped []string
 	for _, e := range entries {
-		if !slices.Contains(ingestOnly, e.Flag) || typed[e.Flag] {
+		if !slices.Contains(server.IngestOnlyFlags, e.Flag) || typed[e.Flag] {
 			continue
 		}
 		f := local.Lookup(e.Flag)
