@@ -1,6 +1,19 @@
-{{- /* goapplib's telemetry hub, from the vendored telemetry-hub library chart (agni issue 2356). */}}
+{{- /* goapplib's telemetry hub, from the vendored telemetry-hub library chart (agni issues 2356 and
+2366). It runs from agni's own image as agni telemetry hub, so a registry that approves images one
+at a time takes one image. telemetryHub.image.repository set by hand runs that image instead, such
+as ghcr.io/panyam/goapplib-otelhub, with telemetryHub's values passed through as they are. */}}
 {{- if (.Values.telemetryHub | default dict).enabled }}
-{{ include "telemetry-hub.deployment" . }}
+{{- $hub := deepCopy (.Values.telemetryHub | default dict) }}
+{{- if not (($hub.image | default dict).repository) }}
+{{- $_ := set $hub "image" (dict "repository" .Values.image.repository "tag" (.Values.image.tag | default .Chart.AppVersion)) }}
+{{- $_ := set $hub "command" (list "agni" "telemetry" "hub") }}
+{{- if not $hub.podSecurityContext }}
+{{- /* agni's image runs as USER agni, uid 10001, as agni's own pods do. */}}
+{{- $_ := set $hub "podSecurityContext" (dict "runAsNonRoot" true "runAsUser" 10001 "runAsGroup" 10001) }}
+{{- end }}
+{{- end }}
+{{- $ctx := dict "Values" (dict "telemetryHub" $hub) "Release" .Release "Chart" .Chart }}
+{{ include "telemetry-hub.deployment" $ctx }}
 ---
-{{ include "telemetry-hub.service" . }}
+{{ include "telemetry-hub.service" $ctx }}
 {{- end }}
