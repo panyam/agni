@@ -78,11 +78,17 @@ type podSpec struct {
 		Name  string   `yaml:"name"`
 		Args  []string `yaml:"args"`
 		Ports []struct {
-			ContainerPort int `yaml:"containerPort"`
+			Name          string `yaml:"name"`
+			ContainerPort int    `yaml:"containerPort"`
 		} `yaml:"ports"`
 		Env []struct {
-			Name  string `yaml:"name"`
-			Value string `yaml:"value"`
+			Name      string `yaml:"name"`
+			Value     string `yaml:"value"`
+			ValueFrom *struct {
+				FieldRef *struct {
+					FieldPath string `yaml:"fieldPath"`
+				} `yaml:"fieldRef"`
+			} `yaml:"valueFrom"`
 		} `yaml:"env"`
 		ReadinessProbe probe `yaml:"readinessProbe"`
 		LivenessProbe  probe `yaml:"livenessProbe"`
@@ -1062,5 +1068,32 @@ func TestTheChartExportsOTelWhenAsked(t *testing.T) {
 	}
 	if _, ok := endpointOf(mustRender(t, "otel.enabled=true")); ok {
 		t.Error("with no otel.endpoint the chart sets OTEL_EXPORTER_OTLP_ENDPOINT")
+	}
+}
+
+// With otel.enabled each pod names itself in its telemetry, through the downward API, so several
+// pods' split by pod. The chart serves no tap on a pod: one tap for a deployment is the hub's (agni
+// issues 2352, 2354).
+func TestTheChartNamesEachPodInItsTelemetry(t *testing.T) {
+	envOf := func(ms []manifest) map[string]string {
+		out := map[string]string{}
+		for _, e := range find(t, ms, "Deployment", "agni").Spec.Template.Spec.Containers[0].Env {
+			out[e.Name] = e.Value
+			if e.ValueFrom != nil && e.ValueFrom.FieldRef != nil {
+				out[e.Name] = "field:" + e.ValueFrom.FieldRef.FieldPath
+			}
+		}
+		return out
+	}
+	if _, ok := envOf(mustRender(t))["OTEL_RESOURCE_ATTRIBUTES"]; ok {
+		t.Error("the chart's default sets OTEL_RESOURCE_ATTRIBUTES")
+	}
+	out := mustRender(t, "otel.enabled=true")
+	env := envOf(out)
+	if env["POD_NAME"] != "field:metadata.name" || env["OTEL_RESOURCE_ATTRIBUTES"] != "k8s.pod.name=$(POD_NAME),service.instance.id=$(POD_NAME)" {
+		t.Errorf("env %v; want the pod's name in OTEL_RESOURCE_ATTRIBUTES", env)
+	}
+	if _, ok := argValue(flagsOf(t, out, "agni"), "--telemetry"); ok {
+		t.Error("the chart serves a tap on a pod")
 	}
 }

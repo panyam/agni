@@ -791,6 +791,8 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 | `--diagnostics <file>` | append JSON lines to this file at every `--diagnostics-interval`: one for the server's memory and design cache, and one for each design a request touched; every field is a number or a word from a fixed list, and `-` writes to standard output (see [Watch a running server](../sizing-a-server/#watch-a-running-server), agni issue 2123) |
 | `--diagnostics-interval <duration>` | how often `--diagnostics` writes its lines (default 1m) |
 | `--diagnostics-key-file <file>` | a file whose bytes key the number `--diagnostics` gives each design, which is also the routing key the server issues for it, so replicas given one key number a design alike and a router sends its requests to one of them; it also signs part tokens, so replicas accept each other's; works without `--diagnostics`; empty draws a key for this process alone (see [Several replicas](../running-the-server/#several-replicas)) |
+| `--otel` | export what the `--diagnostics` lines hold as OpenTelemetry metrics, and each request as a trace, over OTLP/HTTP to where `OTEL_EXPORTER_OTLP_ENDPOINT` says (default `localhost:4318`); nothing exported names a design; works with or without `--diagnostics` (see [Send the numbers to a collector](../sizing-a-server/#send-the-numbers-to-a-collector), agni issue 2145) |
+| `--telemetry <addr>` | serve an OpenTelemetry tap at `/otel/tap` on this address, on a listener of its own, which `agni telemetry tap` relays into a local collector; metrics go every `--diagnostics-interval`; nothing streamed names a design (see [Tap a server from your own machine](../sizing-a-server/#tap-a-server-from-your-own-machine), agni issue 2352) |
 | `--cold-opens <n>` | how many designs the server reads at once when they are not in its kept reads; a read past that waits, and viewers of one design share its read (default 1; 0 reads any number at once; see [Kept reads](../running-the-server/#kept-reads)) |
 | `--design-files-max-bytes <n>` | the most a design's files may add up to, an archive's members counted unpacked (default 256 MB); a design over it opens on the server engine and cannot be sent by `check --remote` (see [Analysing in the visitor's browser](../running-the-server/#analysing-in-the-visitors-browser)) |
 | `--brand-name <name>` | what the web pages, the sign-in page and the downloaded check report call this server, in place of Agni; the binary and the CLI keep agni's name (see [Your server's own name](../running-the-server/#your-servers-own-name)) |
@@ -808,6 +810,17 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 ### `mcp`
 
 Serve the same MCP tools as `serve --mcp` on stdin and stdout, for a client that starts the server itself. It reads the mounts as `serve` does, and takes `--params`, `--params-url`, `--profile-path`, `--conventions` and `--query-budget` as `serve` does. `--server <url>` names a running `agni serve` that mounts the same names, so each answer can link there; without it every answer says why it carries no link (see [Asking through an LLM](../asking-with-an-llm/)).
+
+### `telemetry tap`
+
+Relays a server's OpenTelemetry tap, which `agni serve --telemetry` serves, into an OTLP/HTTP
+collector on this machine, such as `grafana/otel-lgtm` (agni issue 2352). It reconnects when the
+server restarts, and runs until interrupted.
+
+| Flag | Effect |
+|---|---|
+| `--server <url>` | the tap's base URL, such as `http://localhost:9464` |
+| `--to <url>` | the collector's base URL; each export goes to `/v1/metrics` or `/v1/traces` under it (default `http://localhost:4318`) |
 
 ### `healthcheck`
 

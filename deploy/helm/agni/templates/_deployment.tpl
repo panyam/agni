@@ -67,6 +67,15 @@ spec:
               value: {{ .endpoint | quote }}
             {{- end }}
             {{- end }}
+            {{- if (.Values.otel | default dict).enabled }}
+            {{- /* Each pod's telemetry carries its name, so several pods' split by pod (agni issue 2352). */}}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "k8s.pod.name=$(POD_NAME),service.instance.id=$(POD_NAME)"
+            {{- end }}
             {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
