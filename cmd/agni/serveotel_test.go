@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	collogs "go.opentelemetry.io/proto/otlp/collector/logs/v1"
+
 	colmetrics "go.opentelemetry.io/proto/otlp/collector/metrics/v1"
 	coltrace "go.opentelemetry.io/proto/otlp/collector/trace/v1"
 	"google.golang.org/protobuf/encoding/prototext"
@@ -26,6 +28,7 @@ type otlpReceiver struct {
 	mu      sync.Mutex
 	metrics []*colmetrics.ExportMetricsServiceRequest
 	traces  []*coltrace.ExportTraceServiceRequest
+	logs    []*collogs.ExportLogsServiceRequest
 }
 
 func (r *otlpReceiver) ServeHTTP(w http.ResponseWriter, req *http.Request) {
@@ -43,6 +46,11 @@ func (r *otlpReceiver) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		if proto.Unmarshal(b, m) == nil {
 			r.traces = append(r.traces, m)
 		}
+	case "/v1/logs":
+		m := &collogs.ExportLogsServiceRequest{}
+		if proto.Unmarshal(b, m) == nil {
+			r.logs = append(r.logs, m)
+		}
 	}
 	w.Header().Set("Content-Type", "application/x-protobuf")
 }
@@ -59,6 +67,16 @@ func (r *otlpReceiver) seen() (names map[string]bool, spans map[string]int, all 
 			for _, sm := range rm.GetScopeMetrics() {
 				for _, m := range sm.GetMetrics() {
 					names[m.GetName()] = true
+				}
+			}
+		}
+	}
+	for _, req := range r.logs {
+		b.WriteString(prototext.Format(req))
+		for _, rl := range req.GetResourceLogs() {
+			for _, sl := range rl.GetScopeLogs() {
+				for _, lr := range sl.GetLogRecords() {
+					names["log: "+lr.GetBody().GetStringValue()] = true
 				}
 			}
 		}
@@ -87,7 +105,7 @@ func TestServeOTelExportsAViewersRequests(t *testing.T) {
 	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.URL)
 
 	m, src := gatewayMount(t)
-	srv, err := startServing(m, viewerOpts{otel: true, diagnostics: &diagnosticsConfig{every: time.Hour, keys: service.NewDesignKeys([]byte("k"))}})
+	srv, err := startServing(m, viewerOpts{otel: true, slowRequest: time.Nanosecond, diagnostics: &diagnosticsConfig{every: time.Hour, keys: service.NewDesignKeys([]byte("k"))}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +118,7 @@ func TestServeOTelExportsAViewersRequests(t *testing.T) {
 	srv.stop()
 
 	names, spans, all := recv.seen()
-	for _, want := range []string{"agni.server.requests", "agni.server.heap.live", "agni.design.requests", "agni.design.held"} {
+	for _, want := range []string{"agni.server.requests", "agni.server.heap.live", "agni.design.requests", "agni.design.held", "log: slow request"} {
 		if !names[want] {
 			t.Errorf("the collector got no %s; it got %v", want, names)
 		}

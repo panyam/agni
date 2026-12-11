@@ -1054,6 +1054,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if err != nil {
 			return errors.Join(fmt.Errorf("OpenTelemetry: %w", err), p.Shutdown(context.Background()))
 		}
+		// A failed or slow request also goes out as a log record of fixed words (agni issue 2360).
+		e.LogTo(p.Slog("agni-serve"), o.slowRequest)
 		exporter, observe = e, e.Observe
 		exported = func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
