@@ -13,7 +13,7 @@ set -euo pipefail
 postgres_image=postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
 emulator_image=gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators@sha256:c138242bdb2a18afe7433fad5f30aba7b296c3f3ed3a3f587d9176ff38237ecf
 azurite_image=mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
-pkgs=(./internal/records/... ./internal/projects/... ./internal/authgate/... ./internal/storeurl/... ./cmd/agni/...)
+pkgs=(./internal/records/... ./internal/sqlschema/... ./internal/projects/... ./internal/authgate/... ./internal/storeurl/... ./cmd/agni/...)
 backends=("${@:-sqlite postgres datastore}")
 backends=(${backends[*]})
 go=${GO:-go}

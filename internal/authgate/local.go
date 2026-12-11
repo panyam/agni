@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/datastore"
+	"github.com/panyam/agni/internal/sqlschema"
 	"github.com/panyam/oneauth/accounts"
 	"github.com/panyam/oneauth/core"
 	"github.com/panyam/oneauth/localauth"
@@ -50,7 +51,7 @@ func AccountsStore(storeDir string) Accounts {
 // SQLAccounts is the store of the server's local accounts in db, creating oneauth's channels table
 // if absent.
 func SQLAccounts(db *gorm.DB) (Accounts, error) {
-	if err := db.AutoMigrate(&oagorm.ChannelModel{}); err != nil {
+	if err := sqlschema.Migrate(db, &oagorm.ChannelModel{}); err != nil {
 		return nil, fmt.Errorf("accounts: %w", err)
 	}
 	return oagorm.NewChannelStore(db), nil

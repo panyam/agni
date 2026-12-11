@@ -16,6 +16,7 @@ import (
 	"gorm.io/gorm/clause"
 
 	"github.com/panyam/agni/internal/records"
+	"github.com/panyam/agni/internal/sqlschema"
 )
 
 // row is one record in the agni_records table. Its column names are the schema, so renaming a Go
@@ -40,9 +41,10 @@ type SQL struct {
 	now func() time.Time
 }
 
-// NewSQL returns a Store over db, creating its table if absent.
+// NewSQL returns a Store over db, creating its table if absent. It creates it under
+// sqlschema.Lock, so several servers starting at once on one database don't race.
 func NewSQL(db *gorm.DB) (*SQL, error) {
-	if err := db.AutoMigrate(&row{}); err != nil {
+	if err := sqlschema.Migrate(db, &row{}); err != nil {
 		return nil, fmt.Errorf("records: %w", err)
 	}
 	return &SQL{db: db, now: time.Now}, nil

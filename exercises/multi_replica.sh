@@ -49,8 +49,23 @@ no() { echo "FAIL: $*" >&2; fail=1; }
 
 pids=()
 kube() { kubectl -n "$namespace" "$@"; }
+# restarts writes each agni pod's restart count and last exit to $out/restarts.log, and the log of
+# each restarted container's previous run to $out/previous/<pod>.log (agni issue 2369). It prints
+# the pods that restarted.
+restarts() {
+  mkdir -p "$out/previous"
+  kube get pods -l app.kubernetes.io/name=agni -o jsonpath='{range .items[*]}{.metadata.name}{" restarts="}{.status.containerStatuses[0].restartCount}{" last="}{.status.containerStatuses[0].lastState.terminated.reason}{" exit="}{.status.containerStatuses[0].lastState.terminated.exitCode}{"\n"}{end}' \
+    >"$out/restarts.log" 2>&1 || return 0
+  local pod n
+  while read -r pod n _; do
+    [ "${n#restarts=}" != 0 ] || continue
+    kube logs "pod/$pod" --previous >"$out/previous/$pod.log" 2>&1 || true
+    echo "$pod"
+  done <"$out/restarts.log"
+}
 cleanup() {
   if [ -n "${made_namespace:-}" ]; then
+    restarts >/dev/null || true
     kube logs -l app.kubernetes.io/name=agni --prefix --tail=-1 >"$out/serve.log" 2>&1 || true
     kube logs deploy/s3 --tail=-1 >"$out/s3.log" 2>&1 || true
     kube logs deploy/postgres --tail=-1 >"$out/postgres.log" 2>&1 || true
@@ -305,6 +320,13 @@ VALUES
     pass "2 serve pods and 1 ingest pod share one store and one bucket behind the ingress"
   else
     no "$pods serve and $ingests ingest pods are running, want 2 and 1; see $out/helm.log"
+  fi
+  local restarted
+  restarted=$(restarts)
+  if [ -z "$restarted" ]; then
+    pass "no agni pod restarted while the chart installed"
+  else
+    no "agni pods restarted while the chart installed: ${restarted//$'\n'/ }; see $out/restarts.log and $out/previous/"
   fi
   kube exec deploy/agni -- agni token create admin --store "$store_url" >"$out/admin.token" 2>>"$out/helm.log" ||
     { no "no admin token; see $out/helm.log"; return 1; }

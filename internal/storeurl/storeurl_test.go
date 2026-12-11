@@ -258,3 +258,50 @@ func mcpAuthRoundTrip(t *testing.T, u string) {
 		t.Error("a token revoked through one Open passes through another")
 	}
 }
+
+// Six servers starting together on one fresh postgres database each open the store and make every
+// table a server makes, and none fails (agni issue 2369). Before the schema lock, most of them
+// exited with SQLSTATE 23505 and Kubernetes restarted them.
+func TestServersStartingTogetherOnAFreshPostgres(t *testing.T) {
+	if os.Getenv(recordstest.PostgresEnv) == "" {
+		t.Skip("no postgres; make test-stores runs this")
+	}
+	t.Setenv(recordstest.BackendEnv, "postgres")
+	url := recordstest.StoreURL(t, t.TempDir())
+	const servers = 6
+	start := make(chan struct{})
+	errs := make(chan error, servers)
+	for range servers {
+		go func() {
+			<-start
+			errs <- startServer(url)
+		}()
+	}
+	close(start)
+	for range servers {
+		if err := <-errs; err != nil {
+			t.Error(err)
+		}
+	}
+}
+
+// startServer makes the tables agni serve makes at start: the records, the table's stores, the
+// tokens, the accounts and the MCP auth stores.
+func startServer(url string) error {
+	st, _, err := Open(url, "")
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	if _, err := st.TableStores(); err != nil {
+		return err
+	}
+	if _, err := st.Tokens(); err != nil {
+		return err
+	}
+	if _, err := st.Accounts(); err != nil {
+		return err
+	}
+	_, err = st.MCPAuth()
+	return err
+}

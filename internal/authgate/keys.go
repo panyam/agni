@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"cloud.google.com/go/datastore"
+	"github.com/panyam/agni/internal/sqlschema"
 	"github.com/panyam/oneauth/core"
 	oagae "github.com/panyam/oneauth/stores/gae"
 	oagorm "github.com/panyam/oneauth/stores/gorm"
@@ -21,7 +22,7 @@ type Keys interface {
 
 // SQLStore is the store of the server's tokens in db, creating oneauth's api_keys table if absent.
 func SQLStore(db *gorm.DB) (Keys, error) {
-	if err := db.AutoMigrate(&oagorm.APIKeyModel{}); err != nil {
+	if err := sqlschema.Migrate(db, &oagorm.APIKeyModel{}); err != nil {
 		return nil, fmt.Errorf("tokens: %w", err)
 	}
 	return oagorm.NewAPIKeyStore(db), nil
