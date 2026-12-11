@@ -167,6 +167,21 @@ otel:
 telemetryHub:
   enabled: false
   upstream: ""
+  # A route to the hub's tap at https://<ingress.host>/otel/tap, for a local or test cluster, so
+  # agni telemetry tap needs no port-forward (agni issue 2379). A tap only reads, but it shows every
+  # pod's numbers, traces and log records, so annotations can put auth in front of it, such as
+  # ingress-nginx's basic auth. The hub's OTLP port takes pushes and never gets a route.
+  ingress:
+    enabled: false
+    host: ""
+    annotations: {}
+
+# Which pieces of the deployment the chart renders: serve (the serve pods, their Service and the
+# Ingress), ingest, hub and datasheets. Empty renders them all. A platform that deploys every app
+# through its own chart runs the serve pods itself, and takes [ingest, hub] from this chart into its
+# extra objects (agni issue 2375). Each piece it names must be enabled.
+render:
+  only: []
 
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in

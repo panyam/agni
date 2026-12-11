@@ -54,6 +54,10 @@ type manifest struct {
 					Backend  struct {
 						Service struct {
 							Name string `yaml:"name"`
+							Port struct {
+								Name   string `yaml:"name"`
+								Number int    `yaml:"number"`
+							} `yaml:"port"`
 						} `yaml:"service"`
 					} `yaml:"backend"`
 				} `yaml:"paths"`
@@ -1179,5 +1183,76 @@ func TestTheTelemetryHubRunsFromAgnisImage(t *testing.T) {
 	}
 	if _, ok := other.SecurityContext["runAsUser"]; ok {
 		t.Errorf("with the otelhub image the pod still sets agni's uid: %v", other.SecurityContext)
+	}
+}
+
+// rolesSets are the values a deployment with ingest pods and a hub sets, for the render.only tests.
+var rolesSets = []string{"ingest.enabled=true", "telemetryHub.enabled=true", "store=postgres://agni@db/agni",
+	"uploads=s3://bucket/agni", "serve.answers_store=s3://bucket/answers"}
+
+// names lists each manifest as Kind/name, sorted.
+func names(ms []manifest) []string {
+	var out []string
+	for _, m := range ms {
+		out = append(out, m.Kind+"/"+m.Metadata.Name)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// A platform that deploys through its own chart runs the serve pods itself and takes only the
+// ingest and hub pods from this one, pasted into its extra objects (agni issue 2375).
+func TestTheChartRendersOnlyTheRolesAskedFor(t *testing.T) {
+	got := names(mustRender(t, append(slices.Clone(rolesSets), "render.only={ingest,hub}")...))
+	want := []string{"ConfigMap/agni-ingest-serve", "Deployment/agni-ingest", "Deployment/agni-telemetry",
+		"Service/agni-ingest", "Service/agni-telemetry"}
+	if !slices.Equal(got, want) {
+		t.Errorf("render.only={ingest,hub} renders %v; want %v", got, want)
+	}
+	all := names(mustRender(t, rolesSets...))
+	for _, n := range []string{"Deployment/agni", "Service/agni", "Ingress/agni", "ConfigMap/agni-serve"} {
+		if !slices.Contains(all, n) {
+			t.Errorf("with no render.only the chart renders no %s", n)
+		}
+	}
+	if got := names(mustRender(t, append(slices.Clone(rolesSets), "render.only={serve}")...)); slices.Contains(got, "Deployment/agni-ingest") || !slices.Contains(got, "Ingress/agni") {
+		t.Errorf("render.only={serve} renders %v; want the serve pods and the Ingress without the ingest pods", got)
+	}
+}
+
+func TestTheChartRefusesARenderOnlyItCantRender(t *testing.T) {
+	for set, want := range map[string]string{
+		"render.only={workers}": "render.only takes serve, ingest, hub and datasheets",
+		"render.only={hub}":     "render.only names hub, so set telemetryHub.enabled",
+	} {
+		sets := append(slices.Clone(required), "store=postgres://agni@db/agni", "uploads=s3://bucket/agni", set)
+		if _, err := render(t, sets...); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: helm template said %v; want an error naming %q", set, err, want)
+		}
+	}
+}
+
+// telemetryHub.ingress routes the hub's tap and nothing else, for a local or test cluster. The
+// OTLP port takes pushes, so a route to it would let anyone write numbers into every dashboard.
+func TestTheHubsTapGetsARouteOnlyWhenAsked(t *testing.T) {
+	for _, m := range mustRender(t, rolesSets...) {
+		if m.Kind == "Ingress" && m.Metadata.Name != "agni" {
+			t.Errorf("the chart routes %s without telemetryHub.ingress.enabled", m.Metadata.Name)
+		}
+	}
+	ms := mustRender(t, append(slices.Clone(rolesSets), "render.only={hub}", "telemetryHub.ingress.enabled=true",
+		"telemetryHub.ingress.annotations.nginx\\.ingress\\.kubernetes\\.io/auth-type=basic")...)
+	ing := find(t, ms, "Ingress", "agni-telemetry")
+	var paths []string
+	for _, r := range ing.Spec.Rules {
+		for _, p := range r.HTTP.Paths {
+			paths = append(paths, p.PathType+" "+p.Path+" -> "+p.Backend.Service.Name+":"+p.Backend.Service.Port.Name)
+		}
+	}
+	if want := []string{"Exact /otel/tap -> agni-telemetry:tap"}; !slices.Equal(paths, want) {
+		t.Errorf("the hub's Ingress routes %v; want %v", paths, want)
+	}
+	if ing.Metadata.Annotations["nginx.ingress.kubernetes.io/auth-type"] != "basic" {
+		t.Errorf("the hub's Ingress dropped telemetryHub.ingress.annotations: %v", ing.Metadata.Annotations)
 	}
 }

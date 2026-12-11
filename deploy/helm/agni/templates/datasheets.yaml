@@ -1,4 +1,4 @@
-{{- if .Values.datasheets.enabled }}
+{{- if and .Values.datasheets.enabled (include "agni.renders" (merge (dict "Piece" "datasheets") $)) }}
 {{- $onClaim := and .Values.persistence.enabled (or (hasPrefix "file://" (include "agni.store" .)) (hasPrefix "file://" (include "agni.uploads" .))) -}}
 apiVersion: apps/v1
 kind: Deployment
