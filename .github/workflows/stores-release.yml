@@ -1,0 +1,69 @@
+# The store tests on sqlite and Datastore (agni issue 1733). ci.yml's testall-stores runs postgres on
+# every push, the store multi-replica deployments use. sqlite shares its gorm code, and Datastore
+# has code of its own, so these two run when a release is published, by hand (devci's Heavy checks
+# button dispatches it on a branch), and on a push or PR that changes the store code.
+name: stores
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - internal/records/**
+      - internal/sqlschema/**
+      - internal/storeurl/**
+      - hack/test_stores.sh
+      - go.mod
+      - go.sum
+      - .github/workflows/stores-release.yml
+  pull_request:
+    paths:
+      - internal/records/**
+      - internal/sqlschema/**
+      - internal/storeurl/**
+      - hack/test_stores.sh
+      - go.mod
+      - go.sum
+      - .github/workflows/stores-release.yml
+
+permissions:
+  contents: read
+
+# Two releases published close together run one at a time, in order. A PR pushed again cancels its
+# run before, as ci.yml's do.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'release' && 'release' || github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testall-stores:
+    name: testall-stores (${{ matrix.backend }})
+    # A release or a dispatch runs here in either CI mode. A push or PR follows the local-mode guard.
+    if: (github.event_name != 'release' || !github.event.release.prerelease) && (github.event_name == 'release' || github.event_name == 'workflow_dispatch' || vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [sqlite, datastore]
+    env:
+      BACKENDS: ${{ matrix.backend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+
+      # Go's build cache from the newest main run of this backend's job. A key a backend, since the
+      # two jobs of one run would save under the same name otherwise.
+      - uses: panyam/ci-actions/go-build-cache@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
+        with:
+          key: stores-${{ matrix.backend }}
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/agni/samples
+          key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+
+      - run: make ci-stores
