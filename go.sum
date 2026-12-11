@@ -260,8 +260,8 @@ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
-github.com/panyam/goapplib v0.8.29 h1:gCNBrSqg44YnDH87AIdWghYR9DDR+bIzryWdZeyoUIw=
-github.com/panyam/goapplib v0.8.29/go.mod h1:gq341kOeOWqvfuKXPtUuQaDpzLU2Gs7ZzJw+ge9kxKI=
+github.com/panyam/goapplib v0.8.31 h1:YbCnfNjA+U9bPPswSQ97ur6GdakCsMTiQXLLgqHxrPU=
+github.com/panyam/goapplib v0.8.31/go.mod h1:gq341kOeOWqvfuKXPtUuQaDpzLU2Gs7ZzJw+ge9kxKI=
 github.com/panyam/goapplib/dsmigrate v0.8.17 h1:HeYlt7Jds18/1tWQzu/aZPJU2q/7jmoinRaxibAP+e0=
 github.com/panyam/goapplib/dsmigrate v0.8.17/go.mod h1:8ZTsd6nwJnDW34KKzZOu/RWG+nTFbGDQ9dwTeadwSaA=
 github.com/panyam/goapplib/storage v0.8.25 h1:6FJop20hLqLLjHV0z+PV6lGNMHqGwZj7hXf5YpFWslA=
@@ -278,8 +278,8 @@ github.com/panyam/goapplib/storage/drivers/msgraph v0.8.25 h1:XW1zKzpkrs1Zu0QlKg
 github.com/panyam/goapplib/storage/drivers/msgraph v0.8.25/go.mod h1:pLwMKPnzfurSdPUF8vcDlBi91OGGfHEWac+2p0CG1ks=
 github.com/panyam/goapplib/storage/drivers/s3 v0.8.25 h1:IoUNcCBMo3huU8xeC21tEVl9quRB7D6eUzkjlD/vCE0=
 github.com/panyam/goapplib/storage/drivers/s3 v0.8.25/go.mod h1:2cnCD39UesE2VIF87xWzCDlusEstNFv1OxcSMPt2eRQ=
-github.com/panyam/goapplib/telemetry v0.8.29 h1:oRStFTrgRVG0XEPU3nXhSWpj4qa1xevhCjGoAB8OFlQ=
-github.com/panyam/goapplib/telemetry v0.8.29/go.mod h1:aq/Y4dip4h8DagcKR8r1AGRllneIrhCa2upRlM4SRkc=
+github.com/panyam/goapplib/telemetry v0.8.31 h1:heTmZP8+jZwlrhTnNsclK3EvVRStM53gIkedbHVvMdA=
+github.com/panyam/goapplib/telemetry v0.8.31/go.mod h1:aq/Y4dip4h8DagcKR8r1AGRllneIrhCa2upRlM4SRkc=
 github.com/panyam/gocurrent v0.1.5 h1:vTS/D8XWq3+tK8fo6ljufbXeiF+9bSMWS8VuIDUqT8c=
 github.com/panyam/gocurrent v0.1.5/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA=

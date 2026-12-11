@@ -160,7 +160,10 @@ otel:
 # whole deployment: kubectl port-forward svc/<release>-telemetry 9464, then agni telemetry tap
 # --server http://localhost:9464. upstream forwards every body to a collector too, such as a
 # customer's; upstreamHeaders, or upstreamHeadersSecret's name and key, carry its API key. The
-# vendored telemetry-hub chart's README lists the rest.
+# hub runs from agni's own image as agni telemetry hub, so a registry that approves images one at a
+# time takes one (agni issue 2366). image.repository set here runs that image instead, such as
+# ghcr.io/panyam/goapplib-otelhub, with its own entrypoint. The vendored telemetry-hub chart's
+# README lists the rest.
 telemetryHub:
   enabled: false
   upstream: ""

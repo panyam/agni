@@ -74,10 +74,13 @@ type podSpec struct {
 	Affinity           *struct {
 		PodAffinity any `yaml:"podAffinity"`
 	} `yaml:"affinity"`
-	Containers []struct {
-		Name  string   `yaml:"name"`
-		Args  []string `yaml:"args"`
-		Ports []struct {
+	SecurityContext map[string]any `yaml:"securityContext"`
+	Containers      []struct {
+		Name    string   `yaml:"name"`
+		Image   string   `yaml:"image"`
+		Command []string `yaml:"command"`
+		Args    []string `yaml:"args"`
+		Ports   []struct {
 			Name          string `yaml:"name"`
 			ContainerPort int    `yaml:"containerPort"`
 		} `yaml:"ports"`
@@ -1132,5 +1135,49 @@ func TestTheChartRunsTheTelemetryHubWhenAsked(t *testing.T) {
 	}
 	if _, err := render(t, append(slices.Clone(required), "telemetryHub.enabled=true", "otel.endpoint=http://elsewhere:4318")...); err == nil {
 		t.Error("telemetryHub.enabled with otel.endpoint rendered")
+	}
+}
+
+// The hub runs from agni's own image as agni telemetry hub, as uid 10001, so a registry that approves
+// images one at a time takes one image. Naming another image runs it with its own entrypoint, such
+// as goapplib's otelhub (agni issue 2366).
+func TestTheTelemetryHubRunsFromAgnisImage(t *testing.T) {
+	hubOf := func(ms []manifest) podSpec {
+		t.Helper()
+		for _, m := range ms {
+			if m.Kind == "Deployment" && strings.HasSuffix(m.Metadata.Name, "-telemetry") {
+				return m.Spec.Template.Spec
+			}
+		}
+		t.Fatal("no hub Deployment")
+		return podSpec{}
+	}
+	agni := find(t, mustRender(t, "telemetryHub.enabled=true"), "Deployment", "agni").Spec.Template.Spec.Containers[0].Image
+	hub := hubOf(mustRender(t, "telemetryHub.enabled=true"))
+	c := hub.Containers[0]
+	if c.Image != agni {
+		t.Errorf("the hub runs %q; want agni's own image %q", c.Image, agni)
+	}
+	if strings.Join(c.Command, " ") != "agni telemetry hub" {
+		t.Errorf("the hub's command is %q; want agni telemetry hub", c.Command)
+	}
+	if strings.Join(c.Args, " ") != "--listen=:4318 --tap=:9464" {
+		t.Errorf("the hub's args are %q", c.Args)
+	}
+	if hub.SecurityContext["runAsUser"] != 10001 || hub.SecurityContext["runAsNonRoot"] != true {
+		t.Errorf("the hub's pod runs as %v; want runAsNonRoot as uid 10001", hub.SecurityContext)
+	}
+
+	tagged := hubOf(mustRender(t, "telemetryHub.enabled=true", "image.tag=v9.9.9")).Containers[0]
+	if !strings.HasSuffix(tagged.Image, ":v9.9.9") {
+		t.Errorf("with image.tag v9.9.9 the hub runs %q", tagged.Image)
+	}
+
+	other := hubOf(mustRender(t, "telemetryHub.enabled=true", "telemetryHub.image.repository=ghcr.io/panyam/goapplib-otelhub"))
+	if c := other.Containers[0]; !strings.HasPrefix(c.Image, "ghcr.io/panyam/goapplib-otelhub:v") || c.Command != nil {
+		t.Errorf("with the otelhub image the hub runs %q with command %q; want its entrypoint", c.Image, c.Command)
+	}
+	if _, ok := other.SecurityContext["runAsUser"]; ok {
+		t.Errorf("with the otelhub image the pod still sets agni's uid: %v", other.SecurityContext)
 	}
 }
