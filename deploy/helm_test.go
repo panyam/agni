@@ -207,7 +207,13 @@ func flagsOf(t *testing.T, ms []manifest, name string) []string {
 	if _, ok := argValue(args, "--config"); !ok {
 		return args
 	}
-	entries, err := flagfile.Parse([]byte(find(t, ms, "ConfigMap", name+"-serve").Data["serve.yaml"]), "bootstrap", "access", "azure")
+	config := ""
+	for _, v := range find(t, ms, "Deployment", name).Spec.Template.Spec.Volumes {
+		if v.Name == "serve-config" && v.ConfigMap != nil {
+			config = v.ConfigMap.Name
+		}
+	}
+	entries, err := flagfile.Parse([]byte(find(t, ms, "ConfigMap", config).Data["serve.yaml"]), "bootstrap", "access", "azure")
 	if err != nil {
 		t.Fatalf("%s's serve.yaml: %v", name, err)
 	}
@@ -218,8 +224,12 @@ func flagsOf(t *testing.T, ms []manifest, name string) []string {
 	for _, m := range mounts {
 		args = append(args, "--azure-mount="+m.ID+"="+m.Source)
 	}
+	// A serve pod skips the ingest-only keys of its file, as agni serve --role serve does (agni issue
+	// 2374), so these are the flags the process runs with.
+	role, _ := argValue(args, "--role")
 	for _, e := range entries {
 		switch {
+		case role == "serve" && slices.Contains(server.IngestOnlyFlags, e.Flag):
 		case e.Raw != nil && e.Raw.Kind == yaml.ScalarNode:
 			args = append(args, "--"+e.Flag+"="+e.Raw.Value)
 		case e.Raw != nil:
@@ -1206,7 +1216,7 @@ func names(ms []manifest) []string {
 // ingest and hub pods from this one, pasted into its extra objects (agni issue 2375).
 func TestTheChartRendersOnlyTheRolesAskedFor(t *testing.T) {
 	got := names(mustRender(t, append(slices.Clone(rolesSets), "render.only={ingest,hub}")...))
-	want := []string{"ConfigMap/agni-ingest-serve", "Deployment/agni-ingest", "Deployment/agni-telemetry",
+	want := []string{"ConfigMap/agni-serve", "Deployment/agni-ingest", "Deployment/agni-telemetry",
 		"Service/agni-ingest", "Service/agni-telemetry"}
 	if !slices.Equal(got, want) {
 		t.Errorf("render.only={ingest,hub} renders %v; want %v", got, want)
@@ -1323,5 +1333,42 @@ func TestTheChartMakesNoServiceAccountForOneThePlatformHas(t *testing.T) {
 	}
 	if sa := find(t, ms, "Deployment", "agni").Spec.Template.Spec.ServiceAccountName; sa != "platform-sa" {
 		t.Errorf("the pods run as %q; want platform-sa", sa)
+	}
+}
+
+// Both roles read one serve.yaml, and each Deployment passes its role as an argument, so a platform
+// keeps one config for every pod (agni issue 2374).
+func TestTheChartHandsBothRolesOneServeYAML(t *testing.T) {
+	ms := mustRender(t, "ingest.enabled=true", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni",
+		"serve.answers_store=s3://bucket/answers", "serve.poll=5m")
+	for name, role := range map[string]string{"agni": "serve", "agni-ingest": "ingest"} {
+		d := find(t, ms, "Deployment", name).Spec.Template.Spec
+		if v, _ := argValue(d.Containers[0].Args, "--role"); v != role {
+			t.Errorf("%s's args %v pass --role=%q; want %s", name, d.Containers[0].Args, v, role)
+		}
+		config := ""
+		for _, v := range d.Volumes {
+			if v.Name == "serve-config" && v.ConfigMap != nil {
+				config = v.ConfigMap.Name
+			}
+		}
+		if config != "agni-serve" {
+			t.Errorf("%s reads serve.yaml from %q; want agni-serve, the one both roles share", name, config)
+		}
+	}
+	for _, m := range ms {
+		if m.Kind == "ConfigMap" && m.Metadata.Name != "agni-serve" {
+			t.Errorf("the chart writes a second config, %s", m.Metadata.Name)
+		}
+	}
+	var doc map[string]any
+	if err := yaml.Unmarshal([]byte(find(t, ms, "ConfigMap", "agni-serve").Data["serve.yaml"]), &doc); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := doc["role"]; ok {
+		t.Errorf("serve.yaml names role %v; want each Deployment to pass its own", doc["role"])
+	}
+	if doc["poll"] != "5m" {
+		t.Errorf("serve.yaml's poll = %v; want 5m, which the serve pods skip", doc["poll"])
 	}
 }

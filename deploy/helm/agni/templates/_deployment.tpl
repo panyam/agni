@@ -66,6 +66,9 @@ spec:
           args:
             - serve
             - --config={{ $existing | default "/etc/agni/serve.yaml" }}
+            {{- with .Role }}
+            - --role={{ . }}
+            {{- end }}
           ports:
             - name: http
               containerPort: 8080
@@ -198,7 +201,7 @@ spec:
         {{- if not $existing }}
         - name: serve-config
           configMap:
-            name: {{ .Name }}-serve
+            name: {{ include "agni.name" . }}-serve
         {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
