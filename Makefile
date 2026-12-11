@@ -496,12 +496,14 @@ web-test:
 browser-test: ui wasm samples-oracle
 	cd web && HEADED=$(HEADED) SLOWMO=$(SLOWMO) pnpm run test:browser $(if $(SHARD),--shard=$(SHARD))
 
-# hooks installs an opt-in pre-push hook that runs the browser suite before a push (hack/pre-push.sh).
-# CI runs the suite on every push anyway. The full suite takes about five minutes locally, which is
-# why the hook is opt-in. `git push --no-verify` skips it.
+# hooks installs local-ci's pre-push hook. It runs make ci when the repo's CI_MODE is local, and make
+# prepush otherwise. prepush is the browser suite, about five minutes locally, which is why the hook
+# is opt-in. `git push --no-verify` skips it once, AGNI_SKIP_PREPUSH=1 for a while.
 hooks:
-	ln -sf ../../hack/pre-push.sh "$$(git rev-parse --git-common-dir)/hooks/pre-push"
-	@echo "installed $$(git rev-parse --git-common-dir)/hooks/pre-push"
+	scripts/local-ci install-hook
+
+prepush:
+	@hack/pre-push.sh
 
 # Records clients/wirefixtures/fixtures.json again, the calls every client replays (agni issue 1633).
 # Run it after a change that alters what the server answers on purpose, and read the diff, since the
