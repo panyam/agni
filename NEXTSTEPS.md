@@ -13,12 +13,12 @@ Last pruned 2026-12-11, at `860f7bd42`.
 
 ## At a glance
 
-- **#2378, agni's roles on a platform's own chart, upgraded without an outage** (4 of 10). PR 2381
-  added `make -C exercises platform-chart` (`make image kind-up` first). PR 2383 closed #2374 (one
-  `serve.yaml`, step 1 passes). PR 2384 closed #2380: after an upgrade the serve role reads the
-  catalog a manifest names, so step 6 passed 117 of 117 opens on its branch. PR 2387 (#2385, P1, in
-  review) makes a stored design's file link read it by name, so its packs apply. Still waiting: #2372
-  (write proxy), #2373, #2377, #2382, #2376. #2388 (waiting) is a sign-in test's cleanup race.
+- **#2378, agni's roles on a platform's own chart, upgraded without an outage** (7 of 12).
+  `make -C exercises platform-chart` (`make image kind-up` first) exits 0 at `6a796e493`. Every step
+  passes but 4 (WAIT #2372, the write proxy) and 7 (WAIT #2377, pod names and roles in the tap).
+  PRs 2381, 2383, 2384, 2387 and 2391 closed #2379, #2375, #2374, #2380, #2385, #2388, #2390 and
+  #2392. Next: #2373 (P1), then #2372 and #2382 (P2). A PR push that only touches `exercises/` now
+  runs `scan` alone (`scripts/ci_changes.sh`).
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
