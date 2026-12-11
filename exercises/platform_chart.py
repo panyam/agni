@@ -99,6 +99,24 @@ def cmd_tap_roles(a):
     print(f"each of {len(want)} pods named itself and its role: " + ", ".join(f"{p}={r}" for p, r in sorted(want.items())))
 
 
+def cmd_split_open(a):
+    """Opens a.id's board as a route with no design affinity could send it: the catalog from the
+    serve pod at a.first, the layers and keys from the one at a.second (agni issue 2382)."""
+    first, second = Server(a.first, a.token), Server(a.second, a.token)
+    name = f"designs/{a.id}"
+    key = first.call("DesignService/GetDesign", {"name": name}).get("routingKey", "")
+    snap = first.call("SnapshotService/Ingest", {"snapshot": {"design": name}, "snapshotId": "split", "readBoard": True}, key)["name"]
+    cat = first.call("DesignViewService/GetBoardCatalog", {"snapshot": snap}, key)
+    layers = [l["name"] for l in cat.get("boardLayers", [])][:2]
+    try:
+        second.call("DesignViewService/GetBoardLayers", {"geometryKey": cat["geometryKey"], "layers": layers})
+        second.call("DesignViewService/GetBoardKeys", {"keysKey": cat["keysKey"], "layers": layers})
+    except CallError as e:
+        print(f"the second serve pod: {e}", file=sys.stderr)
+        sys.exit(1)
+    print(f"{name}'s catalog came from one serve pod, and its layers and keys from the other")
+
+
 def cmd_file_link(a):
     """Opens a stored design's entry file by its bare link, /mounts/<mount>/<path>/view, as the home
     page once linked it. The server has to redirect it to name the design, and the design read by
@@ -149,6 +167,13 @@ def main():
     s.add_argument("--settle", type=float, default=120)
     s.add_argument("--every", type=float, default=1)
     s.set_defaults(run=cmd_loop)
+
+    s = sub.add_parser("split-open")
+    s.add_argument("--first", required=True)
+    s.add_argument("--second", required=True)
+    s.add_argument("--token")
+    s.add_argument("--id", required=True)
+    s.set_defaults(run=cmd_split_open)
 
     s = sub.add_parser("file-link")
     s.add_argument("--base", required=True)
