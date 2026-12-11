@@ -1,0 +1,54 @@
+# local-ci: github-only. Windows coverage; this Mac can't run it, so it runs on GitHub in every mode.
+name: windows
+
+# The same triggers as ci.yml. A change to the files under paths-ignore alone skips it.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - README.md
+      - CHANGELOG.md
+      - NEXTSTEPS.md
+      - CODE_OF_CONDUCT.md
+      - SECURITY.md
+      - RELEASES/**
+  pull_request:
+    paths-ignore:
+      - README.md
+      - CHANGELOG.md
+      - NEXTSTEPS.md
+      - CODE_OF_CONDUCT.md
+      - SECURITY.md
+      - RELEASES/**
+
+# A PR pushed again cancels the run for the push before it. Runs on main are never cancelled.
+concurrency:
+  group: windows-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Windows (agni issue 1595). It is no part of `make testall`, which runs on Linux and macOS. It runs
+  # the Go tests on a Windows runner, so a path or line-ending assumption shows on the PR, then smoke
+  # tests a built agni.exe in a browser (scripts/ci.sh windows). Git is told to keep line endings as
+  # committed, since a parser's fixtures are byte-exact. That has to happen before the checkout, so it
+  # stays a step here. A test that cannot pass on Windows skips there and says why.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/agni/samples
+          key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+
+      - run: make ci-windows
