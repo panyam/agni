@@ -369,8 +369,8 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 		if err != nil {
 			return nil, err
 		}
-		s.layerKeys.put("geometry:"+cat.GetGeometryKey(), req.GetSnapshot())
-		s.layerKeys.put("keys:"+cat.GetKeysKey(), req.GetSnapshot())
+		s.rememberKey(ctx, "geometry", cat.GetGeometryKey(), req.GetSnapshot())
+		s.rememberKey(ctx, "keys", cat.GetKeysKey(), req.GetSnapshot())
 		return boardCatalogFromParts(cat), nil
 	}
 	rows, err := s.packedBoardRowsRead(ctx, snap)
@@ -385,8 +385,8 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 	if err != nil {
 		return nil, err
 	}
-	s.layerKeys.put("geometry:"+read.GetGeometryKey(), req.GetSnapshot())
-	s.layerKeys.put("keys:"+keys.GetKeysKey(), req.GetSnapshot())
+	s.rememberKey(ctx, "geometry", read.GetGeometryKey(), req.GetSnapshot())
+	s.rememberKey(ctx, "keys", keys.GetKeysKey(), req.GetSnapshot())
 	stats := map[string]*geom.PayloadStats{}
 	for _, c := range read.GetLayerSheets() {
 		stats[c.GetLayer()] = render.PayloadStatsOf(withoutKeys(c))
@@ -399,6 +399,12 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 func (s *DesignViewService) heldSnapshot(ctx context.Context, kind, key string) (context.Context, Snap, error) {
 	snapshot, ok := s.layerKeys.get(kind + ":" + key)
 	if !ok {
+		// Another replica handed the key out. It left the snapshot's definition under the key's own
+		// name, so this one reads the board from the same snapshot (agni issue 2382).
+		if ctx, snap, err := s.projects.Snapshot(ctx, keySnapshotName(kind, key)); err == nil && s.projects.SnapshotsPersist() {
+			s.layerKeys.put(kind+":"+key, keySnapshotName(kind, key))
+			return ctx, snap, nil
+		}
 		return ctx, Snap{}, fmt.Errorf("%w: this host holds no board %s under %q; ask GetBoardCatalog again", ErrNotFound, kind, key)
 	}
 	ctx, snap, err := s.projects.Snapshot(ctx, snapshot)
@@ -409,6 +415,30 @@ func (s *DesignViewService) heldSnapshot(ctx context.Context, kind, key string) 
 	}
 	return ctx, snap, nil
 }
+
+// rememberKey notes that GetBoardCatalog handed out key, of kind "geometry" or "keys", from the
+// snapshot named snapshot. With snapshot definitions that outlive the process, as a shared --store
+// keeps them, it also stores the snapshot's definition under keySnapshotName, so another replica
+// that never saw the key answers it from the same snapshot, and a route needs no design affinity
+// (agni issue 2382). It writes once a key on each host. A failed write leaves the key on this host
+// alone, as before.
+func (s *DesignViewService) rememberKey(ctx context.Context, kind, key, snapshot string) {
+	if key == "" {
+		return
+	}
+	if held, ok := s.layerKeys.get(kind + ":" + key); ok && held == snapshot {
+		return
+	}
+	s.layerKeys.put(kind+":"+key, snapshot)
+	if s.projects == nil || !s.projects.SnapshotsPersist() {
+		return
+	}
+	_ = s.projects.KeepSnapshotAs(ctx, snapshot, keySnapshotName(kind, key))
+}
+
+// keySnapshotName is the snapshot name a board key's snapshot is kept under for other replicas.
+// The key is a content hash, so the name never moves to another board.
+func keySnapshotName(kind, key string) string { return "snapshots/k-" + kind + "-" + key }
 
 // stale is the refusal for a key whose board changed since GetBoardCatalog handed it out.
 func (s *DesignViewService) stale(kind, asked, now string) error {

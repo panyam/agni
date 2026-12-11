@@ -344,3 +344,59 @@ func TestTheServeRoleIsReadyOnceItsBuildsPartsExist(t *testing.T) {
 		}
 	}
 }
+
+// Two serve replicas over one store answer one viewer, and a route with no design affinity sends its
+// catalog to one and its layers and keys to the other. The second finds the snapshot the key came
+// from in the store, so the viewer needs no affinity to open the board (agni issue 2382).
+func TestAnyServeReplicaAnswersABoardKeyAnotherHandedOut(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	start := func(role string) *answersServer {
+		return serveAnswers(t, viewerOpts{
+			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+			answers: openAnswers(t, answersDir), answersVersion: "test-1",
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role,
+		})
+	}
+	ingest := start(roleIngest)
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		t.Fatal(err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000})); err != nil {
+		t.Fatal(err)
+	}
+
+	a, b2 := start(roleServe), start(roleServe)
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, a.url).Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: "designs/gateway"}, ReadBoard: true}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cat, err := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, a.url).GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, b2.url)
+	layers, err := view.GetBoardLayers(ctx, connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.Msg.GetGeometryKey(), Layers: []string{"F.Cu"}}))
+	if err != nil || len(layers.Msg.GetLayerSheets()) == 0 {
+		t.Errorf("the second replica's GetBoardLayers for the first's geometry key = %v; want the layers", err)
+	}
+	if _, err := view.GetBoardKeys(ctx, connect.NewRequest(&webapi.GetBoardKeysRequest{KeysKey: cat.Msg.GetKeysKey(), Layers: []string{"F.Cu"}})); err != nil {
+		t.Errorf("the second replica's GetBoardKeys for the first's keys key = %v; want the keys", err)
+	}
+}

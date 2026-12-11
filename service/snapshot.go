@@ -319,6 +319,20 @@ func (r *ProjectResolver) SnapshotDesign(ctx context.Context, name string) strin
 	return def.GetDesign()
 }
 
+// KeepSnapshotAs stores the definition of the snapshot named name under alias too, so a replica
+// that never saw name resolves alias to the same snapshot (agni issue 2382). A snapshot this
+// resolver can't read is ErrNotFound.
+func (r *ProjectResolver) KeepSnapshotAs(ctx context.Context, name, alias string) error {
+	if r == nil {
+		return fmt.Errorf("%w: no snapshot %s", ErrNotFound, name)
+	}
+	def, err := r.snapshotStore().Get(ctx, name)
+	if err != nil {
+		return err
+	}
+	return r.snapshotStore().Put(ctx, alias, def)
+}
+
 // SnapshotsPersist reports whether this resolver's snapshot definitions outlive the process.
 func (r *ProjectResolver) SnapshotsPersist() bool {
 	return r != nil && r.snapshotStore().Persistent()
