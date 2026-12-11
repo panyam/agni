@@ -1,6 +1,6 @@
 dependencies:
 - name: telemetry-hub
   repository: oci://ghcr.io/panyam/charts
-  version: 0.8.29
-digest: sha256:98e679883b39a138492e6f67328ae0ff827acf8144bddf0d2e369f2618a75439
-generated: "2026-12-10T20:12:15.696832-08:00"
+  version: 0.8.31
+digest: sha256:e8aeedc03ce5869a8063e2c40208102f65da64c93e4d23dcd2df6d01f3d52651
+generated: "2026-12-11T00:11:57.447503-08:00"
