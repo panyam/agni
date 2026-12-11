@@ -1,0 +1,13 @@
+# old command -> where it went, or why it's gone
+make testall-web testall-docs -> scripts/ci.sh web-docs, steps testall-web and testall-docs
+make browser-test SHARD=${{ matrix.shard }}/5 -> scripts/ci.sh browser-test, make browser-test SHARD=$SHARD, with SHARD set from the matrix on the make ci-browser-test step
+git config --global core.autocrlf false -> .github/workflows/windows.yml (github-only), still a step before the checkout
+go test -v ./... > go-test.log 2>&1 || true -> scripts/ci.sh windows_go_test, the same go test into $log_dir/windows/go-test.log
+go build -tags embedweb -o agni.exe ./cmd/agni -> scripts/ci.sh windows_smoke, the same build into a temp dir, so the tree stays clean
+node browser/smoke.mjs ../agni.exe "$(cygpath -w "$GITHUB_WORKSPACE/examples/tutorial-project")" boards/gateway -> scripts/ci.sh windows_smoke, the same smoke test with the temp dir's agni.exe and the checkout's tutorial project
+sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources -> hack/setup_cpp_deps.sh, on a GitHub runner without gRPC for C++
+sudo apt-get update -> hack/setup_cpp_deps.sh, on a GitHub runner without gRPC for C++
+sudo apt-get install -y --no-install-recommends pkg-config libgrpc++-dev libprotobuf-dev protobuf-compiler protobuf-compiler-grpc -> hack/setup_cpp_deps.sh, the same packages, on a GitHub runner without them
+go build -o "$RUNNER_TEMP/agni" ./cmd/agni -> scripts/ci.sh build_agni, the same build into a temp dir
+cmake -S clients/cpp -B clients/cpp/build -DAGNI_BINARY="$RUNNER_TEMP/agni" -> scripts/ci.sh cpp_client, with the temp dir's agni
+cmake --build clients/cpp/build -j "$(nproc)" -> scripts/ci.sh cpp_client, -j "$(cores)", since macOS has no nproc

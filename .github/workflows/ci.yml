@@ -2,9 +2,13 @@
 # the examples, the web bundle, the Python client and the store backends: testall-go, testall-dist and
 # testall-stores run as jobs, and testall-web shares a job with testall-docs. `make testall-scan` runs
 # the static scanners. `make testall-docs` regenerates the docsite's captures and images. `make browser-test` is the browser
-# layout suite, split into ten shards. Together they are exactly `make testall`. Keep this in lockstep with the Makefile; a step
-# added to one of those targets runs here for free. The split is only about wall time, since the gate
-# takes as long as its slowest job (agni issue 1147).
+# layout suite, split into five shards. Together they are exactly `make testall`. The split is only about
+# wall time, since the gate takes as long as its slowest job (agni issue 1147).
+#
+# Each job sets up tools and runs one `make ci-<group>` from scripts/ci.sh (panyam/ci-actions
+# local-ci). `make ci` runs every group on a laptop, and `scripts/local-ci check-workflows`, run by the
+# scan group, fails if a step here runs anything else. Jobs skip when the repo's CI_MODE variable is
+# local, except for a pull request from a fork. The Windows job is in windows.yml.
 name: ci
 
 # A change to the files under paths-ignore alone skips the gate. No test reads them, and a README or
@@ -43,6 +47,7 @@ concurrency:
 jobs:
   # The Go engine and the generated-tree checks.
   testall-go:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -71,13 +76,13 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - name: make testall-go
-        run: make testall-go
+      - run: make ci-go
 
   # The wasm engine and the web packages' unit suites, then the docsite's captures and images. The two
   # targets share the samples and the bundle build, and together they take less time than
   # testall-stores.
   testall-web-docs:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -90,11 +95,11 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - name: make testall-web testall-docs
-        run: make testall-web testall-docs
+      - run: make ci-web-docs
 
   # The examples, the Python client and the release archives.
   testall-dist:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -113,13 +118,13 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - name: make testall-dist
-        run: make testall-dist
+      - run: make ci-dist
 
   # The store tests on sqlite, postgres and Datastore (agni issue 1733). The script starts postgres and
   # the Datastore emulator in Docker, each pinned by digest, so the job needs nothing but the runner's
   # Docker.
   testall-stores:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -132,11 +137,13 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - name: make testall-stores
-        run: make testall-stores
+      - run: make ci-stores
 
-  # The scanners read source alone, so this job needs Go and nothing the other jobs build.
+  # The scanners read source alone, so this job needs Go and nothing the other jobs build. It also runs
+  # scripts/local-ci check-workflows, which compares the Node, pnpm and Go versions the workflows set
+  # up with this runner's, so it keeps the shared setup.
   scan:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -148,54 +155,7 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: make testall-scan
-        run: make testall-scan
-
-  # Windows (agni issue 1595). It is no part of `make testall`, which runs on Linux and macOS. It runs
-  # the Go tests on a Windows runner, so a path or line-ending assumption shows on the PR, then smoke
-  # tests a built agni.exe in a browser. Git is told to keep line endings as committed, since a
-  # parser's fixtures are byte-exact. A test that cannot pass on Windows skips there and says why.
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Keep line endings as committed
-        run: git config --global core.autocrlf false
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: ./.github/actions/setup
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/agni/samples
-          key: remote-boards-${{ hashFiles('hack/samples.pin') }}
-
-      - name: Fetch the samples the tests read
-        run: ./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards
-
-      - name: Build the viewer bundle the server tests serve
-        run: cd web && pnpm build
-
-      # It lists every skipped test with its reason, so a test that quietly stops running on Windows
-      # shows in the log.
-      - name: go test
-        run: |
-          go test -v ./... > go-test.log 2>&1 || true
-          echo "Skipped on Windows:"; grep -E -B2 "^\s*--- SKIP" go-test.log || echo "  none"
-          grep -E "^(--- FAIL|FAIL|panic)" go-test.log > failures.log || true
-          # A failure's messages come just before its --- FAIL line.
-          grep -E -B30 "^\s*--- FAIL" go-test.log || true
-          cat failures.log; test ! -s failures.log
-
-      - name: Smoke test agni.exe in a browser, on a drive-letter mount
-        run: |
-          go build -tags embedweb -o agni.exe ./cmd/agni
-          cd web && pnpm exec playwright-core install chromium
-          node browser/smoke.mjs ../agni.exe "$(cygpath -w "$GITHUB_WORKSPACE/examples/tutorial-project")" boards/gateway
+      - run: make ci-scan
 
   # The browser suite runs its spec files one at a time, so one runner took about eight minutes and set
   # the gate's wall time. Five shards run on five runners. Each shard starts its own server and
@@ -204,6 +164,7 @@ jobs:
 
   browser-test:
     name: browser-test (${{ matrix.shard }}/5)
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -241,8 +202,10 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - name: make browser-test SHARD=${{ matrix.shard }}/5
-        run: make browser-test SHARD=${{ matrix.shard }}/5
+      # scripts/ci.sh passes SHARD on to make browser-test.
+      - env:
+          SHARD: ${{ matrix.shard }}/5
+        run: make ci-browser-test
 
   # The clients and the enterprise exercise, one after another on one runner. None of them is part of
   # `make testall`, so a machine without Rust, a JDK or gRPC C++ still runs the gate. Each takes one to
@@ -261,6 +224,7 @@ jobs:
   # through a GitHub App against a fake GitHub Enterprise Server, so it needs no network. A step that
   # waits on an open ticket doesn't fail it, and any other failing step does.
   clients:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -288,55 +252,12 @@ jobs:
       # Gradle's published ones before it runs.
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      # packages.microsoft.com answered 403 for a while one evening, failing apt-get update over a
-      # repository nothing here uses. Dropping it first leaves the Ubuntu archive.
-      - name: Install protobuf and gRPC for C++
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends pkg-config libgrpc++-dev libprotobuf-dev protobuf-compiler protobuf-compiler-grpc
-
-      - name: Build agni
-        run: go build -o "$RUNNER_TEMP/agni" ./cmd/agni
-
-      - name: make ts-client-test
-        if: ${{ !cancelled() }}
-        run: make ts-client-test
-
-      - name: Lint the Rust client
-        if: ${{ !cancelled() }}
-        working-directory: clients/rust
-        run: |
-          cargo fmt --all --check
-          cargo clippy --workspace --all-targets --locked -- -D warnings
-
-      - name: Test the Rust client
-        if: ${{ !cancelled() }}
-        working-directory: clients/rust
-        run: cargo test --workspace --locked
-        env:
-          AGNI_BIN: ${{ runner.temp }}/agni
-
-      - name: Build the C++ client and replay the wire fixtures
-        if: ${{ !cancelled() }}
-        run: |
-          cmake -S clients/cpp -B clients/cpp/build -DAGNI_BINARY="$RUNNER_TEMP/agni"
-          cmake --build clients/cpp/build -j "$(nproc)"
-          ctest --test-dir clients/cpp/build --output-on-failure
-
-      - name: gradle build
-        if: ${{ !cancelled() }}
-        working-directory: clients/java
-        env:
-          AGNI_BIN: ${{ runner.temp }}/agni
-        run: ./gradlew build
-
-      - name: make exercise-enterprise
-        if: ${{ !cancelled() }}
-        env:
-          EXERCISE_ALLOW_WAITS: "1"
+      # scripts/ci.sh clients builds agni, then runs each client's tests against it and the enterprise
+      # exercise. hack/setup_cpp_deps.sh installs Ubuntu's protobuf and gRPC packages first. A failed
+      # step doesn't stop the ones after it.
+      - env:
           EXERCISE_OUT: ${{ runner.temp }}/exercise
-        run: make exercise-enterprise
+        run: make ci-clients
 
       - name: Keep the exercise's logs
         if: failure()

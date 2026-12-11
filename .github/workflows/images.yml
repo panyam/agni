@@ -1,3 +1,5 @@
+# local-ci: github-only. It builds the images and runs them on Docker and kind for each release.
+#
 # Builds the agni container image and smoke-tests it, the compose bundles and the Helm chart,
 # without pushing anything.
 #
@@ -13,6 +15,12 @@ on:
 
 permissions:
   contents: read
+
+# Two releases published close together run one at a time, in order. v0.18.0's runs finished after
+# v0.18.1's when this had no group.
+concurrency:
+  group: ${{ github.workflow }}-release
+  cancel-in-progress: false
 
 jobs:
   build:

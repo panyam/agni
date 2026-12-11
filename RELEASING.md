@@ -49,8 +49,10 @@ From a green `main`:
    the notes that is rejected, say because main moved, leaves HEAD off main, and `make tag-push` tags it
    anyway.  v0.6.13 was tagged that way and needed a merge to bring the tag into main's history.
 
-5. **Watch the release workflow.**  Pushing a `v[0-9]+.[0-9]+.[0-9]+` tag fires
-   `.github/workflows/release.yml`.  It builds the image for amd64 and arm64 and pushes it to GHCR as
+5. **The release workflow.**  Publishing the GitHub Release in step 6 fires
+   `.github/workflows/release.yml`.  The pushed tag alone fires nothing, and a prerelease or a tag
+   with a suffix such as `-b1` publishes nothing.  Two releases published close together run one at
+   a time, in order.  It builds the image for amd64 and arm64 and pushes it to GHCR as
    both `:vX.Y.Z` and `:latest`.  Then it verifies that the published image reports the tag and can
    actually run a check.  A dispatch re-run takes the tag as an input so it can never publish an
    image built from an untagged `main`.  The same run builds the CLI's release binaries (`make dist`)
@@ -87,9 +89,9 @@ From a green `main`:
    The workflow's `binaries` job attaches the CLI's archives, the viewer bundle and `checksums.txt`
    (`make dist`, WS16-003) through the same script.  macOS and Linux get tarballs, and Windows gets
    `agni.exe` in a zip (agni issue 1595).  The script creates the release as a draft when
-   no release exists yet, so this step attaches and edits rather than creating, and works in either
-   order.  Publish only once the job has attached them.  A `go install` binary downloads its viewer
-   from the published release, and `agni open` on one fails until the bundle is there.
+   no release exists yet, so this step attaches and then publishes it with the edit.  The job runs
+   once the release is published.  A `go install` binary downloads its viewer from the published
+   release, and `agni open` on one fails until the job has attached the bundle.
 
    Add `--prerelease` to the edit for a `-bN` tag.
 

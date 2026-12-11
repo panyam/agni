@@ -33,3 +33,6 @@ static/wasm_exec.js
 # The brotli and gzip copies tools/precompress writes beside each built asset (agni issue 2040).
 static/*.br
 static/*.gz
+
+# The empty page a popped-out panel opens in, which build.mjs writes beside the bundles.
+static/popout.html

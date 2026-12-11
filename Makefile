@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: exercises-check test-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: ci prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -496,12 +496,14 @@ web-test:
 browser-test: ui wasm samples-oracle
 	cd web && HEADED=$(HEADED) SLOWMO=$(SLOWMO) pnpm run test:browser $(if $(SHARD),--shard=$(SHARD))
 
-# hooks installs an opt-in pre-push hook that runs the browser suite before a push (hack/pre-push.sh).
-# CI runs the suite on every push anyway. The full suite takes about five minutes locally, which is
-# why the hook is opt-in. `git push --no-verify` skips it.
+# hooks installs local-ci's pre-push hook. It runs make ci when the repo's CI_MODE is local, and make
+# prepush otherwise. prepush is the browser suite, about five minutes locally, which is why the hook
+# is opt-in. `git push --no-verify` skips it once, AGNI_SKIP_PREPUSH=1 for a while.
 hooks:
-	ln -sf ../../hack/pre-push.sh "$$(git rev-parse --git-common-dir)/hooks/pre-push"
-	@echo "installed $$(git rev-parse --git-common-dir)/hooks/pre-push"
+	scripts/local-ci install-hook
+
+prepush:
+	@hack/pre-push.sh
 
 # Records clients/wirefixtures/fixtures.json again, the calls every client replays (agni issue 1633).
 # Run it after a change that alters what the server answers on purpose, and read the diff, since the
@@ -680,6 +682,16 @@ catalog-docs-check: catalog-docs
 # took it out said to do. It was worth re-timing rather than trusting that note: the reason given was
 # "minutes per run", and it is 17s for 12 assertions on top of a `ui` build the gate already does.
 testall: testall-core browser-test
+
+# CI's groups (scripts/ci.sh, panyam/ci-actions local-ci). Each job in .github/workflows/ci.yml sets up
+# tools and runs one make ci-<group>. make ci runs every group but windows, which windows.yml runs.
+CI_GROUPS = scan go web-docs dist stores browser-test clients windows
+.PHONY: $(addprefix ci-,$(CI_GROUPS))
+ci:
+	@bash scripts/ci.sh all
+
+$(addprefix ci-,$(CI_GROUPS)):
+	@bash scripts/ci.sh $(@:ci-%=%)
 
 # testall-core is the gate without the browser suite. CI runs testall-test as four jobs and puts
 # them beside testall-scan, testall-docs and five browser-test shards, so the gate takes as long as
@@ -1060,6 +1072,12 @@ compose-smoke:
 tag-push:
 	@$(MAKE) tag V=$(V)
 	git push origin $(TAG_REFS)
+
+# devci runs this after a green run on the default branch, in a worktree detached at that
+# commit. It tags the next patch version without a GitHub release; `dagbump publish` makes the
+# release later. The flags are in dagbump's README, "Staged releases".
+tag-next:
+	go run github.com/panyam/devloop/cmd/dagbump@v0.8.8 release --next-patch --no-github-release --allow-lagging --branch $(LOCAL_CI_BRANCH)
 
 # Force-regenerate every tutorial command capture, ignoring the input stamps, and report what moved.
 # Commit whatever it changes, after reading it.

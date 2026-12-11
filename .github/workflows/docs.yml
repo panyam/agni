@@ -1,3 +1,4 @@
+# local-ci: github-only. It deploys the docsite to GitHub Pages.
 name: docs
 
 # Build the s3gen documentation site from docsite/, with the static demo (agni issue 856) at
@@ -15,6 +16,12 @@ permissions:
   contents: read
   pages: write
   id-token: write
+
+# Two releases published close together run one at a time, in order. v0.18.0's runs finished after
+# v0.18.1's when this had no group. The deploy job keeps its own pages group.
+concurrency:
+  group: ${{ github.workflow }}-release
+  cancel-in-progress: false
 
 jobs:
   build:
