@@ -80,6 +80,9 @@ or a connection. Never add a free-text field to it.
 - `make build`, `make test`, `make agni`, `make install`. `make agni` writes `bin/agni` and does NOT
   update the `agni` on PATH, which `make install` writes. Verify a CLI fix with the right one.
 - `make testall` is the full gate and CI runs exactly it. From a worktree run `make -k testall`.
+- CI lives in `scripts/ci.sh`. `make ci` runs every group locally, and `make ci-<group>` runs one.
+  Workflows only set up tools and call `make ci-<group>`, and `scripts/local-ci check-workflows`
+  fails any other `run:` step. `make hooks` installs the pre-push hook (panyam/ci-actions local-ci).
 - After any proto change run `make proto`, `make proto-web`, `make proto-py`, `make proto-java` and
   `make proto-rust` (`protos/CLAUDE.md`).
 - A stray `agni serve` can answer instead of yours. `pgrep -af "agni serve"` before trusting a
