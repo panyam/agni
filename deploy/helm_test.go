@@ -1097,3 +1097,40 @@ func TestTheChartNamesEachPodInItsTelemetry(t *testing.T) {
 		t.Error("the chart serves a tap on a pod")
 	}
 }
+
+// telemetryHub.enabled runs goapplib's telemetry hub beside agni, turns on --otel, and points the
+// pods at the hub; otel.endpoint with it is refused (agni issue 2356).
+func TestTheChartRunsTheTelemetryHubWhenAsked(t *testing.T) {
+	endpointOf := func(ms []manifest) string {
+		for _, e := range find(t, ms, "Deployment", "agni").Spec.Template.Spec.Containers[0].Env {
+			if e.Name == "OTEL_EXPORTER_OTLP_ENDPOINT" {
+				return e.Value
+			}
+		}
+		return ""
+	}
+	hasHub := func(ms []manifest) bool {
+		for _, m := range ms {
+			if m.Kind == "Deployment" && strings.HasSuffix(m.Metadata.Name, "-telemetry") {
+				return true
+			}
+		}
+		return false
+	}
+	if hasHub(mustRender(t)) {
+		t.Error("the chart's default runs a telemetry hub")
+	}
+	out := mustRender(t, "telemetryHub.enabled=true")
+	if !hasHub(out) {
+		t.Fatal("telemetryHub.enabled runs no hub Deployment")
+	}
+	if v, _ := argValue(flagsOf(t, out, "agni"), "--otel"); v != "true" {
+		t.Errorf("with the hub, --otel = %q; want true", v)
+	}
+	if e := endpointOf(out); !strings.HasPrefix(e, "http://") || !strings.HasSuffix(e, "-telemetry:4318") {
+		t.Errorf("with the hub, OTEL_EXPORTER_OTLP_ENDPOINT = %q; want the hub's Service on 4318", e)
+	}
+	if _, err := render(t, append(slices.Clone(required), "telemetryHub.enabled=true", "otel.endpoint=http://elsewhere:4318")...); err == nil {
+		t.Error("telemetryHub.enabled with otel.endpoint rendered")
+	}
+}

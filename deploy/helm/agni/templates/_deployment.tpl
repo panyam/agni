@@ -61,13 +61,19 @@ spec:
               containerPort: 8080
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
+            {{- if (.Values.telemetryHub | default dict).enabled }}
+            {{- /* Every pod pushes to goapplib's telemetry hub, which serves one tap for all of them (agni issue 2356). */}}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ include "telemetry-hub.endpoint" . | quote }}
+            {{- else }}
             {{- with (.Values.otel | default dict) }}
             {{- if and .enabled .endpoint }}
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: {{ .endpoint | quote }}
             {{- end }}
             {{- end }}
-            {{- if (.Values.otel | default dict).enabled }}
+            {{- end }}
+            {{- if include "agni.otelOn" . }}
             {{- /* Each pod's telemetry carries its name, so several pods' split by pod (agni issue 2352). */}}
             - name: POD_NAME
               valueFrom:

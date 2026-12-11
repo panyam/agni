@@ -155,6 +155,16 @@ otel:
   enabled: false
   endpoint: ""
 
+# goapplib's telemetry hub (agni issue 2356). enabled runs one hub pod behind a Service named
+# <release>-telemetry, turns on --otel, and points every agni pod at the hub, so one tap shows the
+# whole deployment: kubectl port-forward svc/<release>-telemetry 9464, then agni telemetry tap
+# --server http://localhost:9464. upstream forwards every body to a collector too, such as a
+# customer's; upstreamHeaders, or upstreamHeadersSecret's name and key, carry its API key. The
+# vendored telemetry-hub chart's README lists the rest.
+telemetryHub:
+  enabled: false
+  upstream: ""
+
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in
 # your database, with the password in PGPASSWORD, set through env from a Secret.
