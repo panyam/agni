@@ -219,10 +219,10 @@ On your machine, start a collector and relay the tap into it:
 
 ```bash
 docker run -p 3000:3000 -p 4318:4318 grafana/otel-lgtm
-agni otel tap --server http://localhost:9464 --to http://localhost:4318
+agni telemetry tap --server http://localhost:9464 --to http://localhost:4318
 ```
 
-`agni otel tap` connects to the tap and posts each metric export and span batch to the collector, as
+`agni telemetry tap` connects to the tap and posts each metric export and span batch to the collector, as
 a server with `--otel` would, so Grafana at localhost:3000 shows them under the service `agni-serve`.
 It reconnects when the server restarts, and runs until you stop it. The tap sends metrics every
 `--diagnostics-interval`, so pass a short one, such as `10s`, for a demo.

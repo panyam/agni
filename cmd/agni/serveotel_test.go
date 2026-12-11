@@ -116,7 +116,7 @@ func TestServeOTelExportsAViewersRequests(t *testing.T) {
 }
 
 // TestATapRelaysAServersTelemetry serves the tutorial gateway with --telemetry and no --otel, relays
-// its tap into a fake collector with agni otel tap's Relay, and walks one viewer (agni issue 2352).
+// its tap into a fake collector with agni telemetry tap's Relay, and walks one viewer (agni issue 2352).
 // The collector gets the interval's metrics and the viewer's spans, as --otel would have sent them,
 // and nothing that names the design.
 func TestATapRelaysAServersTelemetry(t *testing.T) {

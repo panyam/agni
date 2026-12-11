@@ -11,17 +11,17 @@ import (
 	"github.com/panyam/agni/internal/otelexport"
 )
 
-// otelCmd is `agni otel`, for a server's OpenTelemetry output (agni issue 2352).
-func otelCmd() *cobra.Command {
+// telemetryCmd is `agni telemetry`, for a server's OpenTelemetry output (agni issue 2352).
+func telemetryCmd() *cobra.Command {
 	c := &cobra.Command{
-		Use:   "otel",
+		Use:   "telemetry",
 		Short: "Work with a server's OpenTelemetry output",
 	}
-	c.AddCommand(otelTapCmd())
+	c.AddCommand(telemetryTapCmd())
 	return c
 }
 
-func otelTapCmd() *cobra.Command {
+func telemetryTapCmd() *cobra.Command {
 	var server, to string
 	c := &cobra.Command{
 		Use:   "tap",
@@ -31,8 +31,7 @@ and span batch it streams to the OTLP/HTTP collector --to names, as a server wit
 beside a collector the server cannot reach, such as grafana/otel-lgtm on a laptop. It reconnects when
 the server restarts, and runs until interrupted. Nothing streamed names a design.`,
 		Example: `  docker run -p 3000:3000 -p 4318:4318 grafana/otel-lgtm
-  kubectl port-forward deploy/agni 9464
-  agni otel tap --server http://localhost:9464 --to http://localhost:4318`,
+  agni telemetry tap --server http://localhost:9464 --to http://localhost:4318`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if server == "" {
