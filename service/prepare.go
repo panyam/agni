@@ -307,6 +307,28 @@ func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]
 	return queued, nil
 }
 
+// PartsSettled reports whether this build has nothing left to do for m's design: each entry is done
+// by this build's producer, or its preparation failed, so waiting longer brings nothing. A serve
+// role's /readyz waits for every stored design to settle (agni issue 2373). No manifest is not
+// settled.
+func PartsSettled(m *webapi.PartsManifest) bool {
+	if m == nil {
+		return false
+	}
+	for _, e := range m.GetEntries() {
+		i := slices.IndexFunc(partProducers, func(pr partProducer) bool { return pr.name() == e.GetProducer() })
+		if i < 0 {
+			continue
+		}
+		done := e.GetState() == webapi.PartsState_PARTS_STATE_DONE && e.GetVersion() == partProducers[i].version()
+		failed := e.GetState() == webapi.PartsState_PARTS_STATE_FAILED || e.GetBuilding().GetState() == webapi.PartsState_PARTS_STATE_FAILED
+		if !done && !failed {
+			return false
+		}
+	}
+	return true
+}
+
 // manifestCurrent reports whether m records each of its parts done by this build's producers. An
 // entry for a producer this build no longer runs is passed over, since the next prepare drops it.
 func manifestCurrent(m *webapi.PartsManifest) bool {

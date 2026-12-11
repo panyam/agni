@@ -2,6 +2,8 @@ package server
 
 import (
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -61,19 +63,47 @@ var HookPaths = []string{"/hooks/github", "/hooks/msgraph", "/hooks/azure"}
 // chart's tests read the same list.
 var IngestOnlyFlags = []string{"ingest-mount", "poll", "bootstrap", "github-webhook-secret", "msgraph-client-state", "azure-event-secret"}
 
-// ServeOnly refuses every write in WriteProcedures with FAILED_PRECONDITION, through Connect's own
-// error writer so every protocol reads it, and passes everything else to next. A replica run as
-// --role serve sits behind it: a write it took would start preparation it never runs.
-func ServeOnly(next http.Handler) http.Handler {
+// ServeOnly sits in front of a replica run as --role serve, which takes no writes: a write it took
+// would start preparation it never runs. With ingest nil it refuses every write in WriteProcedures
+// with FAILED_PRECONDITION, through Connect's own error writer so every protocol reads it. With
+// ingest set (--ingest-url, agni issue 2372) it passes each write and each webhook in HookPaths on
+// to that URL instead, streaming the body both ways, so a route that sends every path to the serve
+// replicas still lands writes on ingest. Everything else goes to next.
+func ServeOnly(next http.Handler, ingest *url.URL) http.Handler {
 	errs := connect.NewErrorWriter()
 	refused := connect.NewError(connect.CodeFailedPrecondition, errServeOnly)
+	var proxy http.Handler
+	if ingest != nil {
+		proxy = ingestProxy(ingest)
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if slices.Contains(WriteProcedures, r.URL.Path) && errs.IsSupported(r) {
+		write := slices.Contains(WriteProcedures, r.URL.Path)
+		switch {
+		case proxy != nil && (write || slices.Contains(HookPaths, r.URL.Path)):
+			proxy.ServeHTTP(w, r)
+		case write && errs.IsSupported(r):
 			_ = errs.Write(w, r, refused)
-			return
+		default:
+			next.ServeHTTP(w, r)
 		}
-		next.ServeHTTP(w, r)
 	})
+}
+
+// ingestProxy passes a request on to ingest as it came, with its headers, cookies and body, and sets
+// X-Forwarded-For, X-Forwarded-Host and X-Forwarded-Proto, so the ingest role checks the caller as
+// it would have had the request reached it directly. FlushInterval -1 streams the answer back as it
+// comes, and the request body streams through without being held, so an upload costs the serve
+// replica no memory. It sets no timeout of its own, so a write that waits on its preparation waits as
+// long as ingest lets it.
+func ingestProxy(ingest *url.URL) http.Handler {
+	return &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(ingest)
+			pr.Out.Host = pr.In.Host
+			pr.SetXForwarded()
+		},
+		FlushInterval: -1,
+	}
 }
 
 type serveOnlyError struct{}

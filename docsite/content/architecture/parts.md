@@ -314,6 +314,13 @@ note, so one `serve.yaml` starts every role and only `--role` differs between th
 issue 2374). Reports and reviews stay on the serve role, since they store a check's answer and
 change no design.
 
+A serve process given `--ingest-url` passes each write and webhook on to the ingest role through a
+reverse proxy, rather than refuse it, so a route that sends every path to the serve replicas still
+lands writes (agni issue 2372). The body streams through. Its `/readyz` answers 503 until every
+stored design is settled for its build, each manifest entry done by this build's producer or failed,
+so a rolling upgrade keeps the old replicas serving while ingest prepares. A design with no files
+doesn't hold it, and `--ready-wait`, 10 minutes by default, bounds it (agni issue 2373).
+
 A serve process reads a catalog from the cache's persisted tier, which the answers store keys by
 build. After an upgrade the new build finds nothing there, so it reads the catalog the design's
 manifest names from the parts store, when the manifest's entry is done at the producer's current

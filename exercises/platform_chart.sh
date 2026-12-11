@@ -163,7 +163,7 @@ platform() {
   render "$1" || return 1
   helm upgrade --install web "$root/exercises/platform-chart" -n "$namespace" --wait --timeout 6m \
     --set image="$image:$1" \
-    --set-json 'args=["serve","--config=/etc/app/serve.yaml","--role=serve"]' \
+    --set-json 'args=["serve","--config=/etc/app/serve.yaml","--role=serve","--ingest-url=http://agni-ingest:80"]' \
     --set configMap=agni-serve \
     --set 'secretMounts[0].name=agni' --set 'secretMounts[0].path=/run/secrets/agni' \
     --set 'secretMounts[1].name=agni-ca' --set 'secretMounts[1].path=/etc/agni/ca' \

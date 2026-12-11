@@ -1372,3 +1372,18 @@ func TestTheChartHandsBothRolesOneServeYAML(t *testing.T) {
 		t.Errorf("serve.yaml's poll = %v; want 5m, which the serve pods skip", doc["poll"])
 	}
 }
+
+// The serve pods pass a write that reaches them on to the ingest Service, so a route that sends every
+// path to them still lands writes (agni issue 2372). The ingest pods take writes themselves.
+func TestTheChartsServePodsPassWritesOnToIngest(t *testing.T) {
+	ms := mustRender(t, "ingest.enabled=true", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni", "serve.answers_store=s3://bucket/answers")
+	if v, _ := argValue(find(t, ms, "Deployment", "agni").Spec.Template.Spec.Containers[0].Args, "--ingest-url"); v != "http://agni-ingest:80" {
+		t.Errorf("the serve pods' --ingest-url = %q; want the agni-ingest Service", v)
+	}
+	if v, ok := argValue(find(t, ms, "Deployment", "agni-ingest").Spec.Template.Spec.Containers[0].Args, "--ingest-url"); ok {
+		t.Errorf("the ingest pods pass --ingest-url=%s; want none", v)
+	}
+	if _, ok := argValue(find(t, mustRender(t), "Deployment", "agni").Spec.Template.Spec.Containers[0].Args, "--ingest-url"); ok {
+		t.Error("a single pod with ingest off passes --ingest-url")
+	}
+}
