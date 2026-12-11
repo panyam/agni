@@ -79,6 +79,46 @@ func (s *DesignViewService) WithManifests(m ManifestStore, stored func(ctx conte
 	return s
 }
 
+// manifestCatalog reads p's catalog for snap from the parts store, when the stored design's manifest
+// names one made by this producer version from the design as it stands. It answers nil, with no
+// error, when there's none to read, so the caller goes on as without a manifest. partCatalog keeps
+// what it returns in the persisted tier under this build's key, so the next open hits there.
+func (s *DesignViewService) manifestCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (proto.Message, error) {
+	if s.manifests == nil || s.stored == nil || s.parts == nil || snap.Name == "" {
+		return nil, nil
+	}
+	name := s.projects.SnapshotDesign(ctx, snap.Name)
+	if name == "" {
+		return nil, nil
+	}
+	m, _, err := s.manifests.Get(ctx, name)
+	if err != nil || m == nil {
+		return nil, err
+	}
+	var e *webapi.PartsEntry
+	for _, x := range m.GetEntries() {
+		if x.GetProducer() == p.name() && x.GetVariant() == variant {
+			e = x
+		}
+	}
+	if e.GetState() != webapi.PartsState_PARTS_STATE_DONE || e.GetVersion() != p.version() || e.GetCatalog() == nil {
+		return nil, nil
+	}
+	rec, arts, err := s.stored(ctx, name)
+	if err != nil {
+		return nil, err
+	}
+	if e.GetInputs() != partInputs(s, snap, p, variant, rec, arts) {
+		return nil, nil
+	}
+	cat, err := readCatalog(ctx, s.parts, e.GetCatalog(), p)
+	if err != nil || proto.Size(cat) == 0 {
+		// A catalog the store lost reads as empty, and the design waits for ingest as without one.
+		return nil, err
+	}
+	return cat, nil
+}
+
 // mayBuild refuses a build of p's parts for snap under BuildsNoParts.
 func (s *DesignViewService) mayBuild(snap Snap, p partProducer) error {
 	if !s.noBuild {
@@ -182,6 +222,11 @@ const (
 func (s *DesignViewService) partCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (proto.Message, error) {
 	built := false
 	build := func(ctx context.Context) (any, error) {
+		if s.noBuild {
+			if cat, err := s.manifestCatalog(ctx, snap, p, variant); cat != nil || err != nil {
+				return cat, err
+			}
+		}
 		if err := s.mayBuild(snap, p); err != nil {
 			return nil, err
 		}
