@@ -170,9 +170,14 @@ Your platform's serve pods run `agni serve --config /etc/agni/serve.yaml --role=
   `nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"`, so one design's requests
   reach one serve pod. Without it, a board's layers can miss the pod that made its catalog
   (agni issue 2382).
-- The writes reach the ingest pods. Until a serve pod can pass them on (agni issue 2372), the route
-  sends each write's path to the `agni-ingest` Service. The Ingress in `helm template ... --show-only
+- The writes reach the ingest pods. The serve pods pass `--ingest-url=http://agni-ingest:80`, so a
+  write or webhook that reaches one goes on to ingest, its body streaming through (agni issue 2372).
+  The route can then send every path to the serve pods. Routing each write's path straight to
+  `agni-ingest` saves the hop, and the Ingress in `helm template ... --show-only
   templates/service.yaml` lists them.
+- The serve pods' readiness probe asks `/readyz`. A serve pod answers 503 until every stored design
+  is prepared for its build, so an upgrade keeps the old pods serving meanwhile, and passes after
+  `--ready-wait` (10 minutes) at the latest (agni issue 2373).
 - `OTEL_EXPORTER_OTLP_ENDPOINT` names the hub, `http://agni-telemetry:4318`, so the serve pods'
   telemetry reaches the same tap.
 
