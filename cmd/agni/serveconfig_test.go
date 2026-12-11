@@ -299,8 +299,8 @@ func TestServeRefusesAShareOutsideTheBudget(t *testing.T) {
 }
 
 // roleConfig applies yml as configured does, with stderr kept, and returns the command, the plan,
-// the error and what went to stderr.
-func roleConfig(t *testing.T, yml string, args ...string) (*cobra.Command, *service.BootstrapPlan, error, string) {
+// what went to stderr and the error.
+func roleConfig(t *testing.T, yml string, args ...string) (*cobra.Command, *service.BootstrapPlan, string, error) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "serve.yaml")
 	if err := os.WriteFile(path, []byte(yml), 0o600); err != nil {
@@ -316,7 +316,7 @@ func roleConfig(t *testing.T, yml string, args ...string) (*cobra.Command, *serv
 		t.Fatal(err)
 	}
 	plan, err := applyServeConfig(cmd, path)
-	return cmd, plan, err, stderr.String()
+	return cmd, plan, stderr.String(), err
 }
 
 // One serve.yaml starts every role (agni issue 2374). The ingest-only keys stay in the file, and
@@ -338,7 +338,7 @@ func TestTheServeRoleSkipsTheIngestKeysOfItsConfig(t *testing.T) {
 		if args == nil {
 			yml += "role: serve\n"
 		}
-		cmd, plan, err, stderr := roleConfig(t, yml, args...)
+		cmd, plan, stderr, err := roleConfig(t, yml, args...)
 		if err != nil {
 			t.Fatalf("%v: applyServeConfig = %v", args, err)
 		}
@@ -362,7 +362,7 @@ func TestTheServeRoleSkipsTheIngestKeysOfItsConfig(t *testing.T) {
 }
 
 func TestTheIngestRoleKeepsTheKeysServeSkips(t *testing.T) {
-	cmd, plan, err, stderr := roleConfig(t, everyRoleYAML, "--role", "ingest")
+	cmd, plan, stderr, err := roleConfig(t, everyRoleYAML, "--role", "ingest")
 	if err != nil {
 		t.Fatal(err)
 	}
