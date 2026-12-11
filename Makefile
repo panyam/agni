@@ -1073,6 +1073,12 @@ tag-push:
 	@$(MAKE) tag V=$(V)
 	git push origin $(TAG_REFS)
 
+# devci runs this after a green run on the default branch, in a worktree detached at that
+# commit. It tags the next patch version without a GitHub release; `dagbump publish` makes the
+# release later. The flags are in dagbump's README, "Staged releases".
+tag-next:
+	go run github.com/panyam/devloop/cmd/dagbump@v0.8.8 release --next-patch --no-github-release --allow-lagging --branch $(LOCAL_CI_BRANCH)
+
 # Force-regenerate every tutorial command capture, ignoring the input stamps, and report what moved.
 # Commit whatever it changes, after reading it.
 #
