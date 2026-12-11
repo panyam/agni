@@ -30,11 +30,12 @@ Last pruned 2026-12-10, at `74d0d840`.
   the rule step, about 130 MiB, which no ticket tracks yet. #2350 (P3) builds each EDIF cell as it
   closes. Next by the queue: #2180 (P2, stackup import), which moves no memory. The rest of the board
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
-- **#2124, several replicas and pod sizing** (14 of 15). PR 2333 closed #2331: `agni serve --role
-  ingest|serve` and the chart's `ingest.enabled`. `make exercise-multi-replica` passed every step on
-  its branch at `2aee117a` (2026-12-10) as two serve pods and one ingest pod, logged on #2124. Only
-  #2145 (P3, OpenTelemetry) is left, so the mission can close once you've looked at the output, or
-  move #2145 to Later.
+- **#2124, several replicas and pod sizing** (15 of 16). PR 2353 closed #2145 at `3264df8e`:
+  `agni serve --otel` exports the diagnostics numbers and a trace per request over OTLP, and the
+  chart has `otel.enabled` and `otel.endpoint`. `make exercise-multi-replica` passed every step at
+  `3264df8e` after `make image kind-up` replaced a stale `agni:dev` image in kind. #2352 (P3) is
+  left: a tap a client connects to, `agni otel tap`, and a Prometheus `/metrics`. Its plan waits on
+  where those listen: a listener of their own, like `--pprof`, or the main one behind sign-in.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - This run: PR 2348 merged (#2344) and PR 2351 merged (#2349, #2346 closed by hand); filed #2350 (P3). Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
