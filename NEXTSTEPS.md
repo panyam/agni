@@ -39,7 +39,7 @@ Last pruned 2026-12-10, at `74d0d840`.
   kind-up` and `make ui` first; it checks neither.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- This run: PR 2348 merged (#2344) and PR 2351 merged (#2349, #2346 closed by hand); filed #2350 (P3). Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
+- This run: PR 2368 merged at `47125989d`, moving CI onto local-ci; `make ci-<group>` runs what each job runs, and its clean-tree step needed `web/static/popout.html` in `web/.gitignore`. PR 2348 merged (#2344) and PR 2351 merged (#2349, #2346 closed by hand); filed #2350 (P3). Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
   the waiting EDIF tickets moved to #1806, #2066 to #2191, and its Later lines split between them.
   PR 2340, PR 2341 and PR 2345 merged, closing #2338, and PR 2347 made the IPC-2581 sweep compare the reader's two reads. Filed #2344 (P2), the netlist reads, and #2346 (P3), viewer-review's pour board memory row judged over three runs.
   Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
