@@ -314,6 +314,12 @@ note, so one `serve.yaml` starts every role and only `--role` differs between th
 issue 2374). Reports and reviews stay on the serve role, since they store a check's answer and
 change no design.
 
+A serve process reads a catalog from the cache's persisted tier, which the answers store keys by
+build. After an upgrade the new build finds nothing there, so it reads the catalog the design's
+manifest names from the parts store, when the manifest's entry is done at the producer's current
+version and was made from the design as it stands. An upgrade that leaves a producer alone then
+repacks nothing, and the serve pods open every board at once (agni issue 2380).
+
 The Helm chart's `ingest.enabled` runs the two as Deployments of their own over one `serve.yaml`,
 each passing its `--role`, and its ingress routes each write's path, the blob uploads and the
 webhooks to the ingest pods (`deploy/helm/agni`).

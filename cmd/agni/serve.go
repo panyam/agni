@@ -1233,6 +1233,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			manifests = o.wrapManifests(manifests)
 		}
 		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait).WithPartLinks(designView.PartTokens)
+		designView.WithManifests(manifests, designSvc.Stored)
 	}
 	// The serve role reads the manifests ingest writes, and leaves the sweep and the backfill to it.
 	if o.parts && prep != nil {
