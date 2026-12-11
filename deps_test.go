@@ -329,6 +329,8 @@ var serverOnly = []string{
 	"go.opentelemetry.io/otel/exporters/",
 	"go.opentelemetry.io/proto/otlp",
 	"github.com/panyam/agni/internal/otelexport",
+	// goapplib's telemetry module, which carries no build tag of its own (agni issue 2356).
+	"github.com/panyam/goapplib/telemetry",
 }
 
 // TestC38TheBrowserEngineLinksNoTelemetrySDK lists what cmd/agni-wasm links when built for the

@@ -1,0 +1,6 @@
+{{- /* goapplib's telemetry hub, from the vendored telemetry-hub library chart (agni issue 2356). */}}
+{{- if (.Values.telemetryHub | default dict).enabled }}
+{{ include "telemetry-hub.deployment" . }}
+---
+{{ include "telemetry-hub.service" . }}
+{{- end }}

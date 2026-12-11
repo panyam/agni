@@ -215,15 +215,20 @@ connects to (agni issue 2352):
 agni serve --telemetry localhost:9464
 ```
 
-On your machine, start a collector and relay the tap into it:
+On your machine, start Grafana and relay the tap into it. In an agni checkout, `make lgtm` starts
+the one local Grafana stack every goapplib app shares, if it isn't running, and loads agni's
+dashboard into its `agni` folder (goapplib#340):
 
 ```bash
-docker run -p 3000:3000 -p 4318:4318 grafana/otel-lgtm
+make lgtm
 agni telemetry tap --server http://localhost:9464 --to http://localhost:4318
 ```
 
-`agni telemetry tap` connects to the tap and posts each metric export and span batch to the collector, as
-a server with `--otel` would, so Grafana at localhost:3000 shows them under the service `agni-serve`.
+`agni telemetry tap` connects to the tap and posts each metric export and span batch to the stack's
+collector, as a server with `--otel` would. Grafana at localhost:3000 then shows them under the
+service `agni-serve`, and the dashboard "agni server" plots the heap, the cache by kind, requests
+and time per viewer step, and the requests' traces. A server you run with `--otel` on the same
+machine sends there directly, with `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`.
 It reconnects when the server restarts, and runs until you stop it. The tap sends metrics every
 `--diagnostics-interval`, so pass a short one, such as `10s`, for a demo.
 
@@ -232,9 +237,22 @@ may bind an address other than loopback. With no client connected, the server en
 it. A client that reads too slowly loses frames rather than slowing the server.
 
 A tap shows one process, so it suits a laptop or a single server. A Helm deployment serves no tap
-on its pods. With `otel.enabled: true`, each pod names itself in its telemetry as `k8s.pod.name`,
-so several pods' metrics split by pod in a collector they push to. One tap for every pod at once is
-agni issue 2354.
+on its pods. Set `telemetryHub.enabled: true` instead, and the chart runs goapplib's telemetry hub
+beside the pods (goapplib#341). Every pod pushes to the hub, which serves one tap for all of them:
+
+```bash
+kubectl port-forward svc/<release>-telemetry 9464
+```
+
+Then `agni telemetry tap --server http://localhost:9464` shows every pod, split by `k8s.pod.name`,
+which each pod sets with `otel.enabled` or the hub. `telemetryHub.upstream` also forwards each pod's
+telemetry to a collector of yours, such as a Datadog agent.
+
+agni's own log lines name files and designs, so they stay on standard error. Instead `--otel` and
+`--telemetry` send a log record of fixed words for each request that fails, with its procedure and
+connect code, and for each that takes longer than `--slow-request`, with its procedure, time and
+slowest stage (agni issue 2360). Each record is linked to its request's trace, and the dashboard's
+last panel lists them.
 
 ## Size ingest and serving apart
 

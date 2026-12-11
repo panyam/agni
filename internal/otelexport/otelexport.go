@@ -15,6 +15,7 @@ package otelexport
 
 import (
 	"context"
+	"log/slog"
 	"errors"
 	"strings"
 	"sync"
@@ -41,15 +42,27 @@ const (
 	keyMethod    = attribute.Key("rpc.method")
 	keySystem    = attribute.Key("rpc.system")
 	keyCode      = attribute.Key("rpc.connect_rpc.error_code")
+	keyStage     = attribute.Key("agni.stage")
+	keyMillis    = attribute.Key("agni.request.ms")
 )
 
 // AttributeKeys are every attribute key the exporter sets on a metric, a span or an event.
-var AttributeKeys = []attribute.Key{keyDesign, keyStep, keyCacheKind, keyTier, keyMethod, keySystem, keyCode}
+var AttributeKeys = []attribute.Key{keyDesign, keyStep, keyCacheKind, keyTier, keyMethod, keySystem, keyCode, keyStage, keyMillis}
+
+// The log messages the exporter writes, each a fixed word, so a log body names no design either.
+const (
+	msgFailed = "request failed"
+	msgSlow   = "slow request"
+)
 
 // Exporter turns diagnostics lines into metrics and timed requests into spans. Observe and OnRequest
 // are its two hooks, and both are safe for concurrent use.
 type Exporter struct {
 	tracer trace.Tracer
+	// log writes a record for each failed request, and for each request over slow when slow is set
+	// (agni issue 2360). Nil writes none.
+	log  *slog.Logger
+	slow time.Duration
 
 	mu       sync.Mutex
 	interval feedback.IntervalLine
@@ -80,6 +93,15 @@ func New(mp metric.MeterProvider, tp trace.TracerProvider) (*Exporter, error) {
 		return nil, err
 	}
 	return e, nil
+}
+
+// LogTo has e write a log record to h for each request that fails, and for each that takes longer
+// than slow when slow is above zero (agni issue 2360). A record holds the request's procedure, its
+// connect code or its total time and slowest stage, all from the fixed lists, and nothing else, so
+// it names no design as agni's stderr lines can. It is written inside the request's span, so a
+// collector links it to the trace.
+func (e *Exporter) LogTo(h slog.Handler, slow time.Duration) {
+	e.log, e.slow = slog.New(h), slow
 }
 
 // Observe takes one interval's diagnostics lines, as Diagnostics.Observe hands them.
@@ -211,6 +233,19 @@ func (e *Exporter) OnRequest(procedure string, end time.Time, s timing.Snapshot,
 	if err != nil {
 		root.SetAttributes(keyCode.String(connect.CodeOf(err).String()))
 		root.SetStatus(codes.Error, "")
+	}
+	if e.log != nil {
+		method := slog.String(string(keyMethod), procedureWord(procedure))
+		switch {
+		case err != nil:
+			e.log.WarnContext(ctx, msgFailed, method, slog.String(string(keyCode), connect.CodeOf(err).String()))
+		case e.slow > 0 && s.Total > e.slow:
+			attrs := []any{method, slog.Int64(string(keyMillis), s.Total.Milliseconds())}
+			if st, ok := s.Slowest(); ok {
+				attrs = append(attrs, slog.String(string(keyStage), stageWord(st.Name)))
+			}
+			e.log.InfoContext(ctx, msgSlow, attrs...)
+		}
 	}
 	root.End(trace.WithTimestamp(end))
 }

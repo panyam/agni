@@ -5,11 +5,15 @@ package otelexport
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"go.opentelemetry.io/contrib/bridges/otelslog"
+	sdklog "go.opentelemetry.io/otel/sdk/log"
+
+	"github.com/panyam/goapplib/telemetry/telemetrytest"
 
 	"connectrpc.com/connect"
 	"go.opentelemetry.io/otel/attribute"
@@ -28,14 +32,16 @@ const secret = "VDD_3V3"
 
 // exported runs one interval's lines and one request through an Exporter, with design text in every
 // place the engine could put it, and returns what the exporter produced.
-func exported(t *testing.T) (metricdata.ResourceMetrics, []sdktrace.ReadOnlySpan) {
+func exported(t *testing.T) (metricdata.ResourceMetrics, []sdktrace.ReadOnlySpan, []sdklog.Record) {
 	t.Helper()
 	reader := sdkmetric.NewManualReader()
 	spans := tracetest.NewSpanRecorder()
+	logs := &telemetrytest.LogRecorder{}
 	e, err := New(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)), sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
 	if err != nil {
 		t.Fatal(err)
 	}
+	e.LogTo(otelslog.NewHandler("agni-serve", otelslog.WithLoggerProvider(sdklog.NewLoggerProvider(sdklog.WithProcessor(logs)))), 500*time.Microsecond)
 	for range 2 {
 		e.Observe(feedback.IntervalLine{
 			Live: 100, IdleLive: 10, Peak: 300, CacheHeld: 50, CacheBudget: 1000, PartsHeld: 7,
@@ -70,12 +76,15 @@ func exported(t *testing.T) (metricdata.ResourceMetrics, []sdktrace.ReadOnlySpan
 	if err := reader.Collect(context.Background(), &rm); err != nil {
 		t.Fatal(err)
 	}
-	return rm, spans.Ended()
+	return rm, spans.Ended(), logs.Records()
 }
+
+// allow is agni's allowlist: the attribute keys the exporter sets, and its fixed words.
+var allow = telemetrytest.Allow{Keys: AttributeKeys, Value: fixedWord}
 
 // fixedWord reports whether a string value comes from one of the exporter's fixed lists.
 func fixedWord(v string) bool {
-	if v == "connect_rpc" || v == "other" || v == "cache" || procedureWord(v) == v || stageWord(v) == v || tierWord(v) == v ||
+	if v == "connect_rpc" || v == "other" || v == "cache" || v == msgFailed || v == msgSlow || procedureWord(v) == v || stageWord(v) == v || tierWord(v) == v ||
 		stepWord(feedback.ViewerStep(v)) == v || string(feedback.CacheKindOf(v)) == v {
 		return true
 	}
@@ -90,24 +99,39 @@ func fixedWord(v string) bool {
 	return false
 }
 
-// nameFree lists what in a set of attributes, or a name, breaks the guarantee: a key outside
-// AttributeKeys, or a string value or name outside the fixed lists.
-func nameFree(where string, names []string, attrs []attribute.KeyValue) []string {
-	var bad []string
-	for _, n := range names {
-		if !fixedWord(n) {
-			bad = append(bad, fmt.Sprintf("%s: name %q", where, n))
+// TestALogRecordSaysWhichRequestFailedOrWasSlow holds the failed request's record to its procedure
+// and connect code, and the slow one's to its procedure, total and slowest stage, each in its
+// request's trace (agni issue 2360). The slow request's procedure is no agni service's, so it reads
+// "other".
+func TestALogRecordSaysWhichRequestFailedOrWasSlow(t *testing.T) {
+	_, spans, logs := exported(t)
+	if len(logs) != 2 {
+		t.Fatalf("got %d log records, want one failed and one slow", len(logs))
+	}
+	attrs := func(r sdklog.Record) map[string]string {
+		out := map[string]string{}
+		r.WalkAttributes(func(kv attribute.KeyValue) bool {
+			out[string(kv.Key)] = kv.Value.String()
+			return true
+		})
+		return out
+	}
+	traces := map[string]bool{}
+	for _, s := range spans {
+		traces[s.SpanContext().TraceID().String()] = true
+	}
+	failed, slow := logs[0], logs[1]
+	if got := attrs(failed); failed.Body().AsString() != msgFailed || got[string(keyMethod)] != webapiconnect.CheckServiceCheckDesignProcedure || got[string(keyCode)] != "not_found" {
+		t.Errorf("failed record %q %v; want the CheckDesign procedure and not_found", failed.Body().AsString(), got)
+	}
+	if got := attrs(slow); slow.Body().AsString() != msgSlow || got[string(keyMethod)] != "other" || got[string(keyMillis)] != "1" {
+		t.Errorf("slow record %q %v; want procedure other and 1 ms", slow.Body().AsString(), got)
+	}
+	for _, r := range logs {
+		if !traces[r.TraceID().String()] {
+			t.Errorf("record %q carries trace %s, which no span has", r.Body().AsString(), r.TraceID())
 		}
 	}
-	for _, a := range attrs {
-		if !slices.Contains(AttributeKeys, a.Key) {
-			bad = append(bad, fmt.Sprintf("%s: key %q", where, a.Key))
-		}
-		if a.Value.Type() == attribute.STRING && !fixedWord(a.Value.AsString()) {
-			bad = append(bad, fmt.Sprintf("%s: %s = %q", where, a.Key, a.Value.AsString()))
-		}
-	}
-	return bad
 }
 
 // TestExportedAttributesNameNoDesign feeds the exporter design text everywhere the engine could put
@@ -115,69 +139,37 @@ func nameFree(where string, names []string, attrs []attribute.KeyValue) []string
 // procedure, and walks every exported metric point, span and event (agni issue 2145). Each key must
 // be one of AttributeKeys, and each string value and span name a word from the fixed lists.
 func TestExportedAttributesNameNoDesign(t *testing.T) {
-	rm, spans := exported(t)
-	var bad []string
-	points := 0
-	for _, sm := range rm.ScopeMetrics {
-		for _, m := range sm.Metrics {
-			var sets []attribute.Set
-			switch d := m.Data.(type) {
-			case metricdata.Gauge[int64]:
-				for _, p := range d.DataPoints {
-					sets = append(sets, p.Attributes)
-				}
-			case metricdata.Sum[int64]:
-				for _, p := range d.DataPoints {
-					sets = append(sets, p.Attributes)
-				}
-			case metricdata.Sum[float64]:
-				for _, p := range d.DataPoints {
-					sets = append(sets, p.Attributes)
-				}
-			default:
-				t.Errorf("metric %s has data of type %T, which the walk does not read", m.Name, m.Data)
-			}
-			for _, s := range sets {
-				points++
-				bad = append(bad, nameFree(m.Name, nil, s.ToSlice())...)
-			}
-		}
+	rm, spans, logs := exported(t)
+	w := telemetrytest.Walk(telemetrytest.Exported{Metrics: rm, Spans: spans, Logs: logs}, allow)
+	if w.Points < 20 || w.Spans < 5 || w.Events != 2 || w.Logs != 2 {
+		t.Fatalf("walked %d metric points, %d spans, %d events and %d log records; want at least 20, 5 and 2, and 2", w.Points, w.Spans, w.Events, w.Logs)
 	}
-	events := 0
-	for _, s := range spans {
-		bad = append(bad, nameFree("span", []string{s.Name()}, s.Attributes())...)
-		if d := s.Status().Description; d != "" {
-			bad = append(bad, fmt.Sprintf("span %s: status %q", s.Name(), d))
-		}
-		for _, ev := range s.Events() {
-			events++
-			bad = append(bad, nameFree("event", []string{ev.Name}, ev.Attributes)...)
-		}
-	}
-	if points < 20 || len(spans) < 5 || events != 2 {
-		t.Fatalf("walked %d metric points, %d spans and %d events; want at least 20, 5 and 2", points, len(spans), events)
-	}
-	for _, b := range bad {
-		t.Error(b)
+	for _, p := range w.Problems {
+		t.Error(p)
 	}
 }
 
-// TestTheNameFreeWalkFindsDesignText is the walk's control: the same check, on a span attribute that
-// carries a design's URI under a key of its own, finds both.
+// TestTheNameFreeWalkFindsDesignText is the walk's control: the same allowlist, on a span named for
+// a design that carries its URI under a key of its own and a design word as a cache kind, finds the
+// name, the key, its value and the kind.
 func TestTheNameFreeWalkFindsDesignText(t *testing.T) {
-	bad := nameFree("span", []string{secret}, []attribute.KeyValue{
-		attribute.String("agni.uri", "file:///boards/"+secret+".kicad_pcb"),
-		keyCacheKind.String(secret),
-	})
-	if len(bad) != 4 {
-		t.Errorf("the walk found %d problems, want 4 (the name, the key, its value, the kind): %q", len(bad), bad)
+	span := tracetest.SpanStub{
+		Name: secret,
+		Attributes: []attribute.KeyValue{
+			attribute.String("agni.uri", "file:///boards/"+secret+".kicad_pcb"),
+			keyCacheKind.String(secret),
+		},
+	}.Snapshot()
+	w := telemetrytest.Walk(telemetrytest.Exported{Spans: []sdktrace.ReadOnlySpan{span}}, allow)
+	if len(w.Problems) != 4 {
+		t.Errorf("the walk found %d problems, want 4 (the name, the key, its value, the kind): %q", len(w.Problems), w.Problems)
 	}
 }
 
 // TestMetricsCarryTheLinesNumbers holds a gauge to the last interval's value, a counter to the sum of
 // every interval's, and a design's step counter to its steps' sum, with the design's number intact.
 func TestMetricsCarryTheLinesNumbers(t *testing.T) {
-	rm, _ := exported(t)
+	rm, _, _ := exported(t)
 	ints := map[string]int64{}
 	var designRequests int64
 	var design int64
@@ -219,7 +211,7 @@ func TestMetricsCarryTheLinesNumbers(t *testing.T) {
 // TestARequestIsASpanWithItsStages holds a request's span to its procedure and its length, and each
 // stage to a child span at its offset.
 func TestARequestIsASpanWithItsStages(t *testing.T) {
-	_, spans := exported(t)
+	_, spans, _ := exported(t)
 	var root sdktrace.ReadOnlySpan
 	var children []sdktrace.ReadOnlySpan
 	for _, s := range spans {

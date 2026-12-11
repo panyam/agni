@@ -814,13 +814,13 @@ Serve the same MCP tools as `serve --mcp` on stdin and stdout, for a client that
 ### `telemetry tap`
 
 Relays a server's OpenTelemetry tap, which `agni serve --telemetry` serves, into an OTLP/HTTP
-collector on this machine, such as `grafana/otel-lgtm` (agni issue 2352). It reconnects when the
+collector on this machine, such as the stack `make lgtm` starts (agni issues 2352, 2356). The command comes from goapplib's telemetry module. It reconnects when the
 server restarts, and runs until interrupted.
 
 | Flag | Effect |
 |---|---|
 | `--server <url>` | the tap's base URL, such as `http://localhost:9464` |
-| `--to <url>` | the collector's base URL; each export goes to `/v1/metrics` or `/v1/traces` under it (default `http://localhost:4318`) |
+| `--to <url>` | the collector's base URL; each export goes to `/v1/metrics`, `/v1/traces` or `/v1/logs` under it (default `http://localhost:4318`) |
 
 ### `healthcheck`
 

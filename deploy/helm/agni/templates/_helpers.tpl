@@ -256,7 +256,7 @@ asks for one (agni issue 2122). warmSeeds: true warms one for every design a req
 {{- /* The key numbers designs for the lines and for the routing key each answer carries, so it
 keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
-{{- if (.Values.otel | default dict).enabled }}{{ $_ := set $cfg "otel" true }}{{ end -}}
+{{- if include "agni.otelOn" . }}{{ $_ := set $cfg "otel" true }}{{ end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}
@@ -287,4 +287,14 @@ webhooks' secrets. The serve pods read the mounts ingest made from the store. */
 {{- end -}}
 {{- end -}}
 {{- toYaml $cfg -}}
+{{- end -}}
+
+{{/* agni.otelOn is "true" when the pods run with --otel: otel.enabled, or a telemetry hub to push to
+(agni issue 2356). The hub names the endpoint, so otel.endpoint with it is refused. */}}
+{{- define "agni.otelOn" -}}
+{{- $hub := (.Values.telemetryHub | default dict).enabled -}}
+{{- if and $hub (.Values.otel | default dict).endpoint -}}
+{{- fail "set telemetryHub.enabled or otel.endpoint, not both: the hub is where the pods push" -}}
+{{- end -}}
+{{- if or $hub (.Values.otel | default dict).enabled }}true{{ end -}}
 {{- end -}}

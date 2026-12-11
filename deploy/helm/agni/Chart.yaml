@@ -8,3 +8,9 @@ appVersion: latest
 home: https://panyam.github.io/agni/guide/running-the-server/
 sources:
   - https://github.com/panyam/agni
+# goapplib's telemetry hub (agni issue 2356). charts/ holds it, vendored with Chart.lock, so the chart
+# renders and packages with no network; `helm dependency update deploy/helm/agni` moves it.
+dependencies:
+  - name: telemetry-hub
+    version: 0.8.29
+    repository: oci://ghcr.io/panyam/charts
