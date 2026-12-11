@@ -297,3 +297,101 @@ func TestServeRefusesAShareOutsideTheBudget(t *testing.T) {
 		}
 	}
 }
+
+// roleConfig applies yml as configured does, with stderr kept, and returns the command, the plan,
+// the error and what went to stderr.
+func roleConfig(t *testing.T, yml string, args ...string) (*cobra.Command, *service.BootstrapPlan, error, string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "serve.yaml")
+	if err := os.WriteFile(path, []byte(yml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd, _, err := rootCmd().Find([]string{"serve"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stderr strings.Builder
+	cmd.SetErr(&stderr)
+	if err := cmd.ParseFlags(append(args, "--config", path)); err != nil {
+		t.Fatal(err)
+	}
+	plan, err := applyServeConfig(cmd, path)
+	return cmd, plan, err, stderr.String()
+}
+
+// One serve.yaml starts every role (agni issue 2374). The ingest-only keys stay in the file, and
+// --role serve skips them with one note naming them, so a platform keeps one config for every pod.
+const everyRoleYAML = `store: postgres://agni@db/agni
+uploads: s3://bucket/agni
+answers_store: s3://bucket/answers
+poll: 5m
+ingest_mount: [boards]
+github:
+  webhook_secret: env:HOOK
+bootstrap:
+  mounts: [{id: boards, source: github://acme/boards}]
+`
+
+func TestTheServeRoleSkipsTheIngestKeysOfItsConfig(t *testing.T) {
+	for _, args := range [][]string{{"--role", "serve"}, nil} {
+		yml := everyRoleYAML
+		if args == nil {
+			yml += "role: serve\n"
+		}
+		cmd, plan, err, stderr := roleConfig(t, yml, args...)
+		if err != nil {
+			t.Fatalf("%v: applyServeConfig = %v", args, err)
+		}
+		for flag, want := range map[string]string{"poll": "0s", "ingest-mount": "[]", "github-webhook-secret": "", "store": "postgres://agni@db/agni"} {
+			if got := flagString(t, cmd, flag); got != want {
+				t.Errorf("%v: --%s = %q; want %q", args, flag, got, want)
+			}
+		}
+		if plan != nil {
+			t.Errorf("%v: the serve role kept the inline bootstrap: %+v", args, plan)
+		}
+		for _, key := range []string{"poll", "ingest_mount", "github.webhook_secret", "bootstrap", "--role serve"} {
+			if !strings.Contains(stderr, key) {
+				t.Errorf("%v: the note %q doesn't name %s", args, stderr, key)
+			}
+		}
+		if n := strings.Count(stderr, "note:"); n != 1 {
+			t.Errorf("%v: %d notes; want one: %q", args, n, stderr)
+		}
+	}
+}
+
+func TestTheIngestRoleKeepsTheKeysServeSkips(t *testing.T) {
+	cmd, plan, err, stderr := roleConfig(t, everyRoleYAML, "--role", "ingest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := flagString(t, cmd, "poll"); got != "5m0s" {
+		t.Errorf("--poll = %q; want 5m0s", got)
+	}
+	if plan == nil || len(plan.Mounts) != 1 {
+		t.Errorf("the ingest role's bootstrap = %+v; want the file's one mount", plan)
+	}
+	if stderr != "" {
+		t.Errorf("the ingest role noted %q; want nothing", stderr)
+	}
+}
+
+// A flag typed on the command line is aimed at that one process, so --role serve still refuses it.
+func TestTheServeRoleStillRefusesATypedIngestFlag(t *testing.T) {
+	t.Setenv("AGNI_CONFIG_DIR", t.TempDir())
+	dir := t.TempDir()
+	path := filepath.Join(dir, "serve.yaml")
+	slash := strings.TrimPrefix(filepath.ToSlash(dir), "/")
+	yml := "store: sqlite:///" + slash + "/agni.db\nuploads: file:///" + slash + "/files\nanswers_store: file:///" + slash + "/answers\n"
+	if err := os.WriteFile(path, []byte(yml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := rootCmd()
+	cmd.SetOut(io.Discard)
+	cmd.SetErr(io.Discard)
+	cmd.SetArgs([]string{"serve", "--role", "serve", "--poll", "5m", "--config", path})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "belong on the ingest role") {
+		t.Errorf("serve --role serve --poll 5m = %v; want it refused", err)
+	}
+}

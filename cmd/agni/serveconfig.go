@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 	"gopkg.in/yaml.v3"
 
 	"github.com/panyam/agni/internal/azurecfg"
@@ -19,7 +21,9 @@ import (
 // `bootstrap:` that is a string names a file, as --bootstrap does. An unknown key, or a value its
 // flag refuses, stops the server before it listens. An `access:` list sets --grant, one value per
 // entry, unless --grant was typed (agni issue 1889). An `azure:` section sets the flags it stands
-// for, and a key of the file's that sets one of them too is refused (agni issue 2267).
+// for, and a key of the file's that sets one of them too is refused (agni issue 2267). On --role
+// serve, from the flag or the file, the file's ingest-only keys are skipped with one note, so one
+// file starts every role (agni issue 2374). The same settings typed as flags are still refused.
 func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, error) {
 	if path == "" {
 		return nil, nil
@@ -37,6 +41,8 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
 	local := cmd.LocalFlags()
+	typed := map[string]bool{}
+	cmd.Flags().VisitAll(func(f *pflag.Flag) { typed[f.Name] = f.Changed })
 	var plan *service.BootstrapPlan
 	var access *flagfile.Entry
 	for i, e := range entries {
@@ -86,6 +92,16 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 	if err := flagfile.Apply(local, entries); err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
+	if local.Lookup("role").Value.String() == roleServe {
+		skipped, err := skipIngestKeys(local, entries, typed)
+		if err != nil {
+			return nil, fmt.Errorf("--config %s: %w", path, err)
+		}
+		if len(skipped) > 0 {
+			fmt.Fprintf(cmd.ErrOrStderr(), "note: --role serve skips %s from --config %s; they belong on the ingest role\n", strings.Join(skipped, ", "), path)
+		}
+		return nil, nil
+	}
 	if plan, err = withMounts(plan, azureMounts); err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
@@ -108,4 +124,31 @@ func withMounts(plan *service.BootstrapPlan, mounts []service.BootstrapMount) (*
 		plan.Mounts = append(plan.Mounts, m)
 	}
 	return plan, nil
+}
+
+// ingestOnly are serve's flags that start writes: following, ingesting, bootstrapping and the
+// webhooks. --role serve takes none of them (agni issue 2331).
+var ingestOnly = []string{"ingest-mount", "poll", "bootstrap", "github-webhook-secret", "msgraph-client-state", "azure-event-secret"}
+
+// skipIngestKeys puts back each ingest-only flag the file set, skipping one typed on the command
+// line, and returns the keys it put back in file order. The file's inline bootstrap and its azure:
+// design containers go with them, since the caller drops the plan.
+func skipIngestKeys(local *pflag.FlagSet, entries []flagfile.Entry, typed map[string]bool) ([]string, error) {
+	var skipped []string
+	for _, e := range entries {
+		if !slices.Contains(ingestOnly, e.Flag) || typed[e.Flag] {
+			continue
+		}
+		f := local.Lookup(e.Flag)
+		if sv, ok := f.Value.(pflag.SliceValue); ok {
+			if err := sv.Replace(nil); err != nil {
+				return nil, fmt.Errorf("%s: %w", e.Key, err)
+			}
+		} else if err := f.Value.Set(f.DefValue); err != nil {
+			return nil, fmt.Errorf("%s: %w", e.Key, err)
+		}
+		f.Changed = false
+		skipped = append(skipped, e.Key)
+	}
+	return skipped, nil
 }
