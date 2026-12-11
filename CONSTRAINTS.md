@@ -1296,8 +1296,8 @@ path change cannot make it pass by reading nothing. `hack/python_dist_smoke.sh` 
 on purpose. It installs the built wheel the way a stranger would, resolving protobuf fresh.
 
 ## C38: The browser engine links no server-only telemetry
-**Rule:** `cmd/agni-wasm` links no OpenTelemetry SDK, no OTLP exporter, none of the OTLP protobufs
-and not `internal/otelexport`. Every file in `internal/otelexport` carries `//go:build !js &&
+**Rule:** `cmd/agni-wasm` links no OpenTelemetry SDK, no OTLP exporter, none of the OTLP protobufs,
+not `internal/otelexport` and not goapplib's telemetry module. Every file in `internal/otelexport` carries `//go:build !js &&
 !wasip1`, so wasm-linked code that imports it fails to compile. The OpenTelemetry API packages are
 allowed, since a dependency of the engine already brings them and they are small.
 **Why:** every browser that opens a design on the browser engine downloads `agni.wasm`, and the SDK,
