@@ -1,4 +1,6 @@
-# Publishes the two container images to GHCR when a release tag is pushed: ghcr.io/panyam/agni (the
+# local-ci: github-only. It publishes images, the Helm chart and the PyPI package with GitHub's tokens.
+#
+# Publishes the two container images to GHCR when a release is published: ghcr.io/panyam/agni (the
 # engine and viewer, Dockerfile) and ghcr.io/panyam/agnids (the datasheet service, Dockerfile.agnids,
 # agni issue 744). Both carry the tag's version, from one build-arg. The same tag publishes the Python
 # client to PyPI as agni-eda (the python-dist and pypi jobs at the end), and attaches the CLI's
@@ -32,10 +34,12 @@
 # that ever needs checking again, the only reliable test is an anonymous pull from a logged-out client.
 name: release
 
+# A published release, so a tag pushed with no release (make tag-next) waits for `dagbump publish`. A
+# prerelease, or a tag with a suffix such as -b1, publishes nothing: the tag job skips, and the
+# others need it.
 on:
-  push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
+  release:
+    types: [published]
   # Manual re-run, e.g. to republish after a registry problem. Takes the tag to build so a dispatch
   # can never accidentally publish an image built from an untagged main.
   workflow_dispatch:
@@ -48,10 +52,17 @@ permissions:
   contents: read
   packages: write
 
+# Two releases published close together run one at a time, in order. v0.18.0's runs finished after
+# v0.18.1's when this had no group.
+concurrency:
+  group: ${{ github.workflow }}-release
+  cancel-in-progress: false
+
 jobs:
   # The tag is resolved once and handed to every job, so the per-platform builds and the job that joins
   # them cannot disagree about what they publish.
   tag:
+    if: ${{ github.event_name != 'release' || (!github.event.release.prerelease && !contains(github.event.release.tag_name, '-')) }}
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.rel.outputs.tag }}
@@ -301,8 +312,9 @@ jobs:
   # The release's binaries (WS16-003): one tarball per platform holding an agni that embeds the
   # viewer, the viewer alone for a `go install` binary to download (internal/webbundle), and
   # checksums.txt over them. `make dist` builds and smoke-tests them; hack/release_attach.sh then
-  # attaches them to the tag's GitHub Release, creating it as a draft when this job gets there before
-  # the release is published by hand (RELEASING.md, step 6). It is the one job that writes contents.
+  # attaches them to the tag's GitHub Release, which publishing it created. On a dispatch for a tag
+  # with no release yet, the script creates the release as a draft. It is the one job that writes
+  # contents.
   binaries:
     needs: tag
     runs-on: ubuntu-latest
