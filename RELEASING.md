@@ -50,7 +50,8 @@ From a green `main`:
    anyway.  v0.6.13 was tagged that way and needed a merge to bring the tag into main's history.
 
 5. **The release workflow.**  Publishing the GitHub Release in step 6 fires
-   `.github/workflows/release.yml`.  The pushed tag alone fires nothing, and a prerelease or a tag
+   `.github/workflows/release.yml`, and `stores-release.yml` runs the store tests on sqlite and Datastore.
+   The pushed tag alone fires nothing, and a prerelease or a tag
    with a suffix such as `-b1` publishes nothing.  Two releases published close together run one at
    a time, in order.  It builds the image for amd64 and arm64 and pushes it to GHCR as
    both `:vX.Y.Z` and `:latest`.  Then it verifies that the published image reports the tag and can
