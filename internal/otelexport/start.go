@@ -12,14 +12,20 @@ import (
 	semconv "go.opentelemetry.io/otel/semconv/v1.26.0"
 )
 
-// Start makes an Exporter that sends metrics and spans over OTLP/HTTP, to where the standard
+// Outlets are where Start sends the metrics and spans.
+type Outlets struct {
+	// Push sends them over OTLP/HTTP to where the standard variables say (agni issue 2145).
+	Push bool
+}
+
+// Start makes an Exporter whose metrics and spans go to out. Push sends them over OTLP/HTTP, to where the standard
 // variables say: OTEL_EXPORTER_OTLP_ENDPOINT, or its _METRICS_ and _TRACES_ forms, with their
 // headers, protocol and timeout. OTEL_TRACES_SAMPLER picks which requests trace, every one by
 // default, and OTEL_METRIC_EXPORT_INTERVAL how often metrics go. OTEL_RESOURCE_ATTRIBUTES and
 // OTEL_SERVICE_NAME add to the resource, which names the service agni-serve and its version.
 //
-// shutdown flushes what is pending and stops both exporters.
-func Start(ctx context.Context, version string) (e *Exporter, shutdown func(context.Context) error, err error) {
+// out says where the metrics and spans go. shutdown flushes what is pending and stops every exporter.
+func Start(ctx context.Context, version string, out Outlets) (e *Exporter, shutdown func(context.Context) error, err error) {
 	res, err := resource.Merge(resource.Default(), resource.NewSchemaless(
 		semconv.ServiceName("agni-serve"), semconv.ServiceVersion(version)))
 	if err != nil {
@@ -31,16 +37,32 @@ func Start(ctx context.Context, version string) (e *Exporter, shutdown func(cont
 			res = merged
 		}
 	}
-	mexp, err := otlpmetrichttp.New(ctx)
-	if err != nil {
-		return nil, nil, err
+	var mopts []sdkmetric.Option
+	var topts []sdktrace.TracerProviderOption
+	var stops []func(context.Context) error
+	stop := func(ctx context.Context) error {
+		var errs []error
+		for _, s := range stops {
+			errs = append(errs, s(ctx))
+		}
+		return errors.Join(errs...)
 	}
-	texp, err := otlptracehttp.New(ctx)
-	if err != nil {
-		return nil, nil, errors.Join(err, mexp.Shutdown(ctx))
+	if out.Push {
+		mexp, err := otlpmetrichttp.New(ctx)
+		if err != nil {
+			return nil, nil, errors.Join(err, stop(ctx))
+		}
+		stops = append(stops, mexp.Shutdown)
+		texp, err := otlptracehttp.New(ctx)
+		if err != nil {
+			return nil, nil, errors.Join(err, stop(ctx))
+		}
+		stops = append(stops, texp.Shutdown)
+		mopts = append(mopts, sdkmetric.WithReader(sdkmetric.NewPeriodicReader(mexp)))
+		topts = append(topts, sdktrace.WithBatcher(texp))
 	}
-	mp := sdkmetric.NewMeterProvider(sdkmetric.WithResource(res), sdkmetric.WithReader(sdkmetric.NewPeriodicReader(mexp)))
-	tp := sdktrace.NewTracerProvider(sdktrace.WithResource(res), sdktrace.WithBatcher(texp))
+	mp := sdkmetric.NewMeterProvider(append(mopts, sdkmetric.WithResource(res))...)
+	tp := sdktrace.NewTracerProvider(append(topts, sdktrace.WithResource(res))...)
 	e, err = New(mp, tp)
 	if err != nil {
 		return nil, nil, errors.Join(err, mp.Shutdown(ctx), tp.Shutdown(ctx))

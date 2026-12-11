@@ -1020,7 +1020,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	var observe func(feedback.IntervalLine, []feedback.DesignLine)
 	var exported func()
 	if o.otel {
-		e, shutdown, err := otelexport.Start(life, version.Version())
+		e, shutdown, err := otelexport.Start(life, version.Version(), otelexport.Outlets{Push: true})
 		if err != nil {
 			return fmt.Errorf("--otel: %w", err)
 		}
