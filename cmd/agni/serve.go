@@ -103,6 +103,7 @@ func serveCmd() *cobra.Command {
 	var partsFlag bool
 	var role string
 	var ingestURL string
+	var readyWait time.Duration
 	// apiOnlyFlag and answersVersionFlag are hidden, for agni trial --profile --roles, which runs
 	// agni serve as separate processes with no viewer and a build that may name no version (agni
 	// issue 2265).
@@ -379,6 +380,7 @@ func serveCmd() *cobra.Command {
 				parts:           partsFlag,
 				role:            role,
 				ingestURL:       ingestURL,
+				readyWait:       readyWait,
 				prepareWait:     prepareWait,
 				compressWorkers: compressWorkers,
 				partCopyLevel:   partCopyLevel,
@@ -437,6 +439,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().BoolVar(&partsFlag, "parts", true, "keep a design's board layers and schematic sheets as parts, the pieces GetParts lists, and answer them from the parts rather than from reads the cache keeps (agni issues 2237 and 2240). The parts sit on disk beside --answers-store, or in a temp folder, and a design written to --store is made into parts when it arrives, with a manifest GetPartsManifest answers. Once they are written the server drops the packed board and the drawing. --parts=false keeps both in memory and answers from them, as before, for measuring the two paths in one build")
 	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
+	c.Flags().DurationVar(&readyWait, "ready-wait", 10*time.Minute, "with --role serve, how long /readyz answers 503 while stored designs aren't yet prepared for this build, so a rolling upgrade keeps the old pods serving while ingest prepares them (agni issue 2373). After it, /readyz passes and a note says how many designs were left. A design with no files, or whose preparation failed, doesn't hold it. 0 is ready at once")
 	c.Flags().StringVar(&ingestURL, "ingest-url", "", "with --role serve, pass each write and webhook on to the ingest role at this address, such as http://agni-ingest:80, instead of refusing it, so a route that sends every path to the serve pods still lands writes (agni issue 2372). The body streams through without being held. One address, of whatever balances across the ingest replicas. Other roles ignore it, so one serve.yaml can name it for every pod")
 	c.Flags().StringVar(&role, "role", "both", "which half of the server this process runs, over stores another process shares (agni issue 2331). ingest takes the writes, follows sources and prepares designs into parts. serve answers reads from the parts ingest made: it refuses writes with FAILED_PRECONDITION, builds no parts, and answers a design not yet prepared with FAILED_PRECONDITION. both, the default, runs the two in one process. ingest and serve need --store and --answers-store, so the two read and write the same stores, and serve takes none of --ingest-mount, --poll, --bootstrap or the webhook secrets. Given in --config, serve skips them with a note, so one file starts every role (agni issue 2374)")
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
@@ -619,6 +622,11 @@ type viewerOpts struct {
 	parts bool
 	// role is --role: ingest, serve or both (agni issue 2331).
 	role string
+	// readyWait is --ready-wait: how long a serve role's /readyz waits for this build's parts before
+	// it passes anyway (agni issue 2373). Zero passes at once.
+	readyWait time.Duration
+	// readyEvery is how often a serve role checks its parts for /readyz. Zero means readyEveryDefault.
+	readyEvery time.Duration
 	// ingestURL is --ingest-url: where a serve role passes the writes and webhooks it takes on to
 	// (agni issue 2372). Empty refuses them.
 	ingestURL string
@@ -1452,7 +1460,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	mux.Handle("/relation-docs/", http.StripPrefix("/relation-docs/", relations.RelationDocImageHandler()))
 	mux.Handle("GET /healthz", healthHandler())
 	mux.Handle("GET "+authgate.BrandLogoPath, o.brand.logoHandler())
-	mux.Handle("GET /readyz", boot.readyHandler())
+	ready := boot.readyHandler()
+	if o.role == roleServe && manifests != nil {
+		// A serve pod takes traffic once every stored design is prepared for this build, or
+		// --ready-wait has passed (agni issue 2373).
+		ready = watchParts(life, spawn, manifests, designSvc.DesignNames, designSvc.Stored, o.readyWait, o.readyEvery, cmp.Or(o.answersVersion, version.Version()), cmd.ErrOrStderr()).handler(ready)
+	}
+	mux.Handle("GET /readyz", ready)
 	// A design's files, read-only, for a page analysing it in the browser (agni issue 853). The
 	// API already serves everything in a mount through its answers, so this exposes no file a client
 	// could not reach before; ListDesignFiles says which ones a design needs.
