@@ -1515,10 +1515,16 @@ each design a routing key so a router can send its requests to one replica (agni
   Helm chart sets it above one replica. A request naming no design, such as a page of the design
   list, hashes alike and reaches one replica.
 
+Replicas can start together on a fresh postgres database. Each one creates agni's tables as it
+starts, and they take turns under one Postgres advisory lock, so the first makes the tables and the
+rest find them. Before that, all but one replica failed with SQLSTATE 23505 and restarted (agni issue
+2369). Datastore has no tables to make, and on sqlite the lock does nothing.
+
 `make image kind-up exercise-multi-replica` runs the chart as three replicas on kind, over Postgres
-and a SeaweedFS bucket. It checks that each design's requests reach one replica, a design reopens on
-another replica when its own is deleted, an `agni login` started on one replica finishes on another,
-and each replica's diagnostics agree with `agni trial --profile` within 20%.
+and a SeaweedFS bucket. It checks that no agni pod restarts while the chart installs, each design's
+requests reach one replica, a design reopens on another replica when its own is deleted, an `agni
+login` started on one replica finishes on another, and each replica's diagnostics agree with `agni
+trial --profile` within 20%.
 
 ## Keeping prepared answers in a store
 
