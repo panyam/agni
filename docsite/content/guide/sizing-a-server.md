@@ -246,8 +246,13 @@ kubectl port-forward svc/<release>-telemetry 9464
 
 Then `agni telemetry tap --server http://localhost:9464` shows every pod, split by `k8s.pod.name`,
 which each pod sets with `otel.enabled` or the hub. `telemetryHub.upstream` also forwards each pod's
-telemetry to a collector of yours, such as a Datadog agent. agni's log lines are not exported:
-they name files and designs, so they need the same check its metrics and spans pass first.
+telemetry to a collector of yours, such as a Datadog agent.
+
+agni's own log lines name files and designs, so they stay on standard error. Instead `--otel` and
+`--telemetry` send a log record of fixed words for each request that fails, with its procedure and
+connect code, and for each that takes longer than `--slow-request`, with its procedure, time and
+slowest stage (agni issue 2360). Each record is linked to its request's trace, and the dashboard's
+last panel lists them.
 
 ## Size ingest and serving apart
 
