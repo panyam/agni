@@ -30,12 +30,14 @@ Last pruned 2026-12-10, at `74d0d840`.
   the rule step, about 130 MiB, which no ticket tracks yet. #2350 (P3) builds each EDIF cell as it
   closes. Next by the queue: #2180 (P2, stackup import), which moves no memory. The rest of the board
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
-- **#2124, several replicas and pod sizing** (15 of 16). PR 2353 closed #2145 at `3264df8e`:
-  `agni serve --otel` exports the diagnostics numbers and a trace per request over OTLP, and the
-  chart has `otel.enabled` and `otel.endpoint`. `make exercise-multi-replica` passed every step at
-  `3264df8e` after `make image kind-up` replaced a stale `agni:dev` image in kind. #2352 (P3) is
-  left: a tap a client connects to, `agni otel tap`, and a Prometheus `/metrics`. Its plan waits on
-  where those listen: a listener of their own, like `--pprof`, or the main one behind sign-in.
+- **#2124, several replicas and pod sizing** (16 of 17). PR 2353 closed #2145 (`agni serve --otel`
+  pushes the diagnostics numbers and a trace per request over OTLP) and PR 2355 closed #2352 at
+  `4f171f8b` (`agni serve --telemetry` serves a tap of one process, and `agni telemetry tap` relays
+  it into a local collector; the chart taps no pod and names each pod in its telemetry). The generic
+  parts move to goapplib: panyam/goapplib#339 (a telemetry package), #340 (one shared `lgtm` stack,
+  with `make lgtm` loading each app's dashboards into its own folder; mcpkit wants it too) and #341
+  (the hub, moved from agni #2354). #2356 (P3, waiting on those three) bumps agni onto them, turns
+  the hub on in the chart and adds `make lgtm` with a first dashboard.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - This run: PR 2348 merged (#2344) and PR 2351 merged (#2349, #2346 closed by hand); filed #2350 (P3). Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
