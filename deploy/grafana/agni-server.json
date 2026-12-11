@@ -243,6 +243,35 @@
           "limit": 50
         }
       ]
+    },
+    {
+      "type": "logs",
+      "title": "Failed and slow requests",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 10
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "expr": "{service_name=\"agni-serve\"}"
+        }
+      ]
     }
   ]
 }
