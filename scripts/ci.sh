@@ -51,14 +51,6 @@ step() {
 free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
 cores() { getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2; }
 
-# On GitHub, setup-browser sets CHROME_PATH to the runner's Chrome. Here, use this machine's Chrome
-# the same way. Without one, the suite uses Playwright's Chromium.
-if [ -z "${CHROME_PATH:-}" ]; then
-  for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "$(command -v google-chrome-stable || true)" "$(command -v google-chrome || true)"; do
-    if [ -n "$c" ] && [ -x "$c" ]; then export CHROME_PATH=$c; break; fi
-  done
-fi
-
 # The pnpm workspace's one install. On GitHub the setup action has run it already.
 deps() { step deps pnpm install --frozen-lockfile; }
 
