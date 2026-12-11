@@ -38,6 +38,7 @@ import (
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/records/gaerecords"
 	"github.com/panyam/agni/internal/records/sqlrecords"
+	"github.com/panyam/agni/internal/sqlschema"
 	"github.com/panyam/agni/mountset"
 )
 
@@ -405,7 +406,7 @@ func (s *Store) MCPAuth() (*mcpauth.Stores, error) {
 		return &mcpauth.Stores{Apps: oagae.NewAppStore(c, ns), Keys: oagae.NewKeyStore(c, ns), Codes: oagae.NewAuthorizationCodeStore(c, ns),
 			Refresh: oagae.NewRefreshTokenStore(c, ns), Consent: oagae.NewConsentStore(c, ns), Records: rec}, nil
 	case s.DB != nil:
-		if err := s.DB.AutoMigrate(&oagorm.AppRegistrationModel{}, &oagorm.SigningKeyModel{}, &oagorm.AuthorizationCodeModel{}, &oagorm.RefreshTokenModel{}, &oagorm.ConsentModel{}); err != nil {
+		if err := sqlschema.Migrate(s.DB, &oagorm.AppRegistrationModel{}, &oagorm.SigningKeyModel{}, &oagorm.AuthorizationCodeModel{}, &oagorm.RefreshTokenModel{}, &oagorm.ConsentModel{}); err != nil {
 			return nil, fmt.Errorf("mcp auth: %w", err)
 		}
 		return &mcpauth.Stores{Apps: oagorm.NewAppStore(s.DB), Keys: oagorm.NewKeyStore(s.DB), Codes: oagorm.NewAuthorizationCodeStore(s.DB),
@@ -432,15 +433,20 @@ func (s *Store) TableStores() (*mountset.Stores, error) {
 	if s.DB == nil {
 		return nil, nil
 	}
-	ms, err := gormstore.NewMountStore(s.DB)
+	// goapplib's two constructors create their tables as they open, so they run under the schema
+	// lock too (panyam/goapplib#354).
+	var ms *gormstore.MountStore
+	var cs *gormstore.ConnectionStore
+	err := sqlschema.Lock(s.DB, func() (err error) {
+		if ms, err = gormstore.NewMountStore(s.DB); err != nil {
+			return err
+		}
+		if cs, err = gormstore.NewConnectionStore(s.DB); err != nil {
+			return err
+		}
+		return s.DB.AutoMigrate(&oagorm.UserTokenModel{})
+	})
 	if err != nil {
-		return nil, fmt.Errorf("--store %q: %w", s.URL, err)
-	}
-	cs, err := gormstore.NewConnectionStore(s.DB)
-	if err != nil {
-		return nil, fmt.Errorf("--store %q: %w", s.URL, err)
-	}
-	if err := s.DB.AutoMigrate(&oagorm.UserTokenModel{}); err != nil {
 		return nil, fmt.Errorf("--store %q: %w", s.URL, err)
 	}
 	return &mountset.Stores{Mounts: ms, Connections: cs, UserTokens: oagorm.NewUserTokenStore(s.DB)}, nil
