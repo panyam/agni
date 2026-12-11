@@ -308,8 +308,11 @@ prepares designs. The serve role answers reads from the parts ingest made. It re
 parts sweep and no backfill. `DesignViewService.BuildsNoParts` has it answer a design whose parts
 aren't made with `FAILED_PRECONDITION` rather than build them, so a serve replica never holds a
 parse. `both`, the default, runs the two in one process. A serve process takes none of the flags
-that start writes, `--ingest-mount`, `--poll`, `--bootstrap` and the webhook secrets. Reports and
-reviews stay on the serve role, since they store a check's answer and change no design.
+that start writes, `server.IngestOnlyFlags`: `--ingest-mount`, `--poll`, `--bootstrap` and the
+webhook secrets. Typed on the command line, they stop it. In its `--config` it skips them with one
+note, so one `serve.yaml` starts every role and only `--role` differs between the processes (agni
+issue 2374). Reports and reviews stay on the serve role, since they store a check's answer and
+change no design.
 
 A serve process reads a catalog from the cache's persisted tier, which the answers store keys by
 build. After an upgrade the new build finds nothing there, so it reads the catalog the design's
@@ -317,8 +320,9 @@ manifest names from the parts store, when the manifest's entry is done at the pr
 version and was made from the design as it stands. An upgrade that leaves a producer alone then
 repacks nothing, and the serve pods open every board at once (agni issue 2380).
 
-The Helm chart's `ingest.enabled` runs the two as Deployments of their own, and its ingress routes
-each write's path, the blob uploads and the webhooks to the ingest pods (`deploy/helm/agni`).
+The Helm chart's `ingest.enabled` runs the two as Deployments of their own over one `serve.yaml`,
+each passing its `--role`, and its ingress routes each write's path, the blob uploads and the
+webhooks to the ingest pods (`deploy/helm/agni`).
 
 ### Two servers preparing one design
 

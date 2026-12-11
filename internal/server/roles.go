@@ -55,6 +55,12 @@ var WriteProcedures = []string{
 // they reach the ingest role too.
 var HookPaths = []string{"/hooks/github", "/hooks/msgraph", "/hooks/azure"}
 
+// IngestOnlyFlags are agni serve's flags that start writes: following sources, ingesting,
+// bootstrapping and the webhooks' secrets. --role serve refuses them typed on the command line, and
+// skips them in its --config, so one serve.yaml starts every role (agni issues 2331 and 2374). The
+// chart's tests read the same list.
+var IngestOnlyFlags = []string{"ingest-mount", "poll", "bootstrap", "github-webhook-secret", "msgraph-client-state", "azure-event-secret"}
+
 // ServeOnly refuses every write in WriteProcedures with FAILED_PRECONDITION, through Connect's own
 // error writer so every protocol reads it, and passes everything else to next. A replica run as
 // --role serve sits behind it: a write it took would start preparation it never runs.

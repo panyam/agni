@@ -275,17 +275,10 @@ emptyDir that outlives a container restart with several. */ -}}
 {{- $_ := set $cfg "cache" $c -}}
 {{- end -}}
 {{- with .Values.bootstrap }}{{ $_ := set $cfg "bootstrap" . }}{{ end -}}
-{{- /* With ingest.enabled each pod runs one role (agni issue 2331). The serve pods take no writes, so
-the settings that start them stay with ingest: the bootstrap, the poll, the mounts ingested, and the
-webhooks' secrets. The serve pods read the mounts ingest made from the store. */ -}}
-{{- with .Role -}}
-{{- $_ := set $cfg "role" . -}}
-{{- if eq . "serve" -}}
-{{- range list "bootstrap" "poll" "ingest_mount" "github_webhook_secret" "msgraph_client_state" "azure_event_secret" }}{{ $_ := unset $cfg . }}{{ end -}}
-{{- with $cfg.github }}{{ $_ := unset . "webhook_secret" }}{{ end -}}
-{{- with $cfg.azure }}{{ with .storage }}{{ $_ := unset . "event_secret" }}{{ $_ := unset . "designs" }}{{ end }}{{ end -}}
-{{- end -}}
-{{- end -}}
+{{- /* With ingest.enabled each pod runs one role (agni issue 2331), and both read this one file
+(agni issue 2374). Each Deployment passes its --role as an argument. agni serve --role serve skips
+the settings that start writes, the bootstrap, the poll, the mounts ingested and the webhooks'
+secrets, and reads the mounts ingest made from the store. */ -}}
 {{- toYaml $cfg -}}
 {{- end -}}
 
