@@ -5,7 +5,14 @@ as ghcr.io/panyam/goapplib-otelhub, with telemetryHub's values passed through as
 {{- if and (.Values.telemetryHub | default dict).enabled (include "agni.renders" (merge (dict "Piece" "hub") $)) }}
 {{- $hub := deepCopy (.Values.telemetryHub | default dict) }}
 {{- if not (($hub.image | default dict).repository) }}
+{{- with .Values.image.full }}
+{{- if or (contains "@" .) (not (regexMatch ":[^:/]+$" .)) }}
+{{- fail "the hub runs agni's image as repository:tag, and image.full names a digest or no tag: set telemetryHub.image.repository and telemetryHub.image.tag" }}
+{{- end }}
+{{- $_ := set $hub "image" (dict "repository" (regexReplaceAll ":[^:/]+$" . "") "tag" (regexFind ":[^:/]+$" . | trimPrefix ":")) }}
+{{- else }}
 {{- $_ := set $hub "image" (dict "repository" .Values.image.repository "tag" (.Values.image.tag | default .Chart.AppVersion)) }}
+{{- end }}
 {{- $_ := set $hub "command" (list "agni" "telemetry" "hub") }}
 {{- if not $hub.podSecurityContext }}
 {{- /* agni's image runs as USER agni, uid 10001, as agni's own pods do. */}}

@@ -317,3 +317,9 @@ this one, such as [ingest, hub], and runs the rest itself (agni issue 2375). */}
 {{- end }}
 {{- if or (not $only) (has .Piece $only) }}true{{ end }}
 {{- end -}}
+
+{{/* The image agni's pods run: image.full as written, such as a digest in a platform's own
+registry (agni issue 2375), or image.repository at image.tag, the chart's appVersion by default. */}}
+{{- define "agni.image" -}}
+{{- .Values.image.full | default (printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion)) -}}
+{{- end -}}

@@ -1,7 +1,7 @@
 {{- $ingest := (.Values.ingest | default dict).enabled -}}
 {{- $name := include "agni.name" . -}}
 {{- range $role := ternary (list "serve" "ingest") (list "") (not (not $ingest)) }}
-{{- if include "agni.renders" (merge (dict "Piece" (ternary "ingest" "serve" (eq $role "ingest"))) $) }}
+{{- if and (not ($.Values.config | default dict).existing) (include "agni.renders" (merge (dict "Piece" (ternary "ingest" "serve" (eq $role "ingest"))) $)) }}
 ---
 # The settings and the bootstrap agni serve reads from --config (agni issues 1808 and 1853), for the
 # pods of one role with ingest.enabled (agni issue 2331).

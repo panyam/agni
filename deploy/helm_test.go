@@ -3,6 +3,7 @@ package deploy
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"io"
 	"os/exec"
 	"path/filepath"
@@ -97,8 +98,9 @@ type podSpec struct {
 				} `yaml:"fieldRef"`
 			} `yaml:"valueFrom"`
 		} `yaml:"env"`
-		ReadinessProbe probe `yaml:"readinessProbe"`
-		LivenessProbe  probe `yaml:"livenessProbe"`
+		EnvFrom        []map[string]any `yaml:"envFrom"`
+		ReadinessProbe probe            `yaml:"readinessProbe"`
+		LivenessProbe  probe            `yaml:"livenessProbe"`
 		VolumeMounts   []struct {
 			Name      string `yaml:"name"`
 			MountPath string `yaml:"mountPath"`
@@ -1254,5 +1256,72 @@ func TestTheHubsTapGetsARouteOnlyWhenAsked(t *testing.T) {
 	}
 	if ing.Metadata.Annotations["nginx.ingress.kubernetes.io/auth-type"] != "basic" {
 		t.Errorf("the hub's Ingress dropped telemetryHub.ingress.annotations: %v", ing.Metadata.Annotations)
+	}
+}
+
+// A platform's own chart carries the ingest and hub pods into a namespace it already set up, so the
+// pods take its ServiceAccount, secrets, env, volumes, labels, image and config file (agni issue
+// 2375).
+func TestTheChartFitsItsPodsIntoAPlatformsNamespace(t *testing.T) {
+	ms := mustRender(t, append(slices.Clone(rolesSets), "render.only={ingest,hub}",
+		"serviceAccount.name=platform-sa",
+		"envFrom[0].secretRef.name=platform-env",
+		"extraVolumes[0].name=platform-certs", "extraVolumes[0].secret.secretName=platform-certs",
+		"extraVolumeMounts[0].name=platform-certs", "extraVolumeMounts[0].mountPath=/etc/platform/certs",
+		"podLabels.team=hardware",
+		"image.full=registry.example.com/hw/agni:v0.18.2-hw",
+		"config.existing=/etc/platform/serve.yaml")...)
+	if got, want := names(ms), []string{"Deployment/agni-ingest", "Deployment/agni-telemetry", "Service/agni-ingest", "Service/agni-telemetry"}; !slices.Equal(got, want) {
+		t.Errorf("renders %v; want %v, with no ConfigMap for a config the image carries", got, want)
+	}
+	d := find(t, ms, "Deployment", "agni-ingest")
+	pod := d.Spec.Template.Spec
+	c := pod.Containers[0]
+	if pod.ServiceAccountName != "platform-sa" {
+		t.Errorf("the ingest pods run as ServiceAccount %q; want platform-sa", pod.ServiceAccountName)
+	}
+	if c.Image != "registry.example.com/hw/agni:v0.18.2-hw" {
+		t.Errorf("the ingest pods run %q; want image.full", c.Image)
+	}
+	if v, _ := argValue(c.Args, "--config"); v != "/etc/platform/serve.yaml" {
+		t.Errorf("the ingest pods read --config=%q; want config.existing", v)
+	}
+	for _, m := range c.VolumeMounts {
+		if m.Name == "serve-config" {
+			t.Error("the ingest pods still mount the chart's serve.yaml over config.existing")
+		}
+	}
+	if len(c.EnvFrom) != 1 || fmt.Sprint(c.EnvFrom[0]["secretRef"]) != "map[name:platform-env]" {
+		t.Errorf("the ingest pods' envFrom is %v; want platform-env", c.EnvFrom)
+	}
+	mounted := false
+	for _, m := range c.VolumeMounts {
+		mounted = mounted || (m.Name == "platform-certs" && m.MountPath == "/etc/platform/certs")
+	}
+	hasVolume := false
+	for _, v := range pod.Volumes {
+		hasVolume = hasVolume || v.Name == "platform-certs"
+	}
+	if !mounted || !hasVolume {
+		t.Errorf("the ingest pods mount platform-certs %v and carry its volume %v; want both", mounted, hasVolume)
+	}
+	if d.Spec.Template.Metadata.Labels["team"] != "hardware" {
+		t.Errorf("the ingest pods' labels are %v; want podLabels in them", d.Spec.Template.Metadata.Labels)
+	}
+	hub := find(t, ms, "Deployment", "agni-telemetry").Spec.Template.Spec.Containers[0]
+	if hub.Image != "registry.example.com/hw/agni:v0.18.2-hw" {
+		t.Errorf("the hub runs %q; want image.full, as agni's own pods do", hub.Image)
+	}
+}
+
+func TestTheChartMakesNoServiceAccountForOneThePlatformHas(t *testing.T) {
+	ms := mustRender(t, "azure.identity.clientId=abc", "serviceAccount.name=platform-sa")
+	for _, m := range ms {
+		if m.Kind == "ServiceAccount" {
+			t.Errorf("the chart makes ServiceAccount %s beside serviceAccount.name", m.Metadata.Name)
+		}
+	}
+	if sa := find(t, ms, "Deployment", "agni").Spec.Template.Spec.ServiceAccountName; sa != "platform-sa" {
+		t.Errorf("the pods run as %q; want platform-sa", sa)
 	}
 }
