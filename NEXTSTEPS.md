@@ -13,12 +13,11 @@ Last pruned 2026-12-11, at `860f7bd42`.
 
 ## At a glance
 
-- **#2378, agni's roles on a platform's own chart, upgraded without an outage** (7 of 12).
-  `make -C exercises platform-chart` (`make image kind-up` first) exits 0 at `6a796e493`. Every step
-  passes but 4 (WAIT #2372, the write proxy) and 7 (WAIT #2377, pod names and roles in the tap).
-  PRs 2381, 2383, 2384, 2387 and 2391 closed #2379, #2375, #2374, #2380, #2385, #2388, #2390 and
-  #2392. Next: #2373 (P1), then #2372 and #2382 (P2). A PR push that only touches `exercises/` now
-  runs `scan` alone (`scripts/ci_changes.sh`).
+- **#2378, agni's roles on a platform's own chart, upgraded without an outage** (9 of 12).
+  `make -C exercises platform-chart` (`make image kind-up` first) exits 0 at `7afbe2166`, with every
+  step passing but 7 (WAIT #2377, pod names and roles in the tap). PR 2393 added `--ingest-url` (#2372)
+  and the serve role's `/readyz` wait, `--ready-wait` 10m (#2373). Left: #2377 (P3, the last WAIT),
+  #2382 (P2, layers without design affinity), #2376 (P3, `--check` for roles and routes).
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
