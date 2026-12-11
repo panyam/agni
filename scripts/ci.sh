@@ -7,7 +7,8 @@
 #   scripts/ci.sh go             make testall-go (job testall-go)
 #   scripts/ci.sh web-docs       make testall-web and make testall-docs (job testall-web-docs)
 #   scripts/ci.sh dist           make testall-dist (job testall-dist)
-#   scripts/ci.sh stores         make testall-stores, on containers of its own (Docker; job testall-stores)
+#   scripts/ci.sh stores         make testall-stores, on containers of its own, one backend when
+#                                BACKENDS is set (Docker; job testall-stores)
 #   scripts/ci.sh browser-test   make browser-test, one shard when SHARD=i/n is set (job browser-test)
 #   scripts/ci.sh clients        the TS, Rust, C++ and Java clients and the enterprise exercise (job clients)
 #   scripts/ci.sh windows        the Go tests and an agni.exe smoke test, on Windows (windows.yml)
@@ -68,7 +69,7 @@ need_docker() {
 group_stores() {
   step docker need_docker || return 0
   deps
-  step testall-stores make testall-stores
+  step testall-stores make testall-stores ${BACKENDS:+BACKENDS="$BACKENDS"}
 }
 
 # --- clients --------------------------------------------------------------------------------------
