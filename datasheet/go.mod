@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/panyam/agni v0.0.0
-	github.com/panyam/goapplib v0.8.29
+	github.com/panyam/goapplib v0.8.31
 	github.com/panyam/goapplib/storage v0.8.25
 	github.com/panyam/oneauth v0.4.1
 	github.com/panyam/servicekit v0.2.10
