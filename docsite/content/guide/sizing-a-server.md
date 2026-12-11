@@ -231,11 +231,10 @@ The tap listens on a port of its own, as `--pprof` does, and nothing it sends na
 may bind an address other than loopback. With no client connected, the server encodes nothing for
 it. A client that reads too slowly loses frames rather than slowing the server.
 
-On a cluster, the Helm chart serves it when you set `telemetry.enabled: true`, on `telemetry.port`
-(9464). The port is on each pod, not on the Service or the ingress, so you reach one pod with
-`kubectl port-forward deploy/<release> 9464`. With `otel` or `telemetry` on, each pod names itself
-in its telemetry as `k8s.pod.name`, so several pods' metrics split by pod in Grafana. One tap for
-every pod at once is agni issue 2354.
+A tap shows one process, so it suits a laptop or a single server. A Helm deployment serves no tap
+on its pods. With `otel.enabled: true`, each pod names itself in its telemetry as `k8s.pod.name`,
+so several pods' metrics split by pod in a collector they push to. One tap for every pod at once is
+agni issue 2354.
 
 ## Size ingest and serving apart
 
