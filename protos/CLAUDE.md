@@ -2,7 +2,7 @@
 
 This file covers the proto toolchain and how to regenerate code after a proto change.
 
-- The toolchain is Go 1.27.4 and `buf` 1.61.
+- The toolchain is Go 1.27.5 and `buf` 1.61.
 - **Both protoc plugins are pinned as `tool` directives in `go.mod` and invoked via `go tool`.** Their versions are data, so only `buf` itself has to be on your PATH.
 - **After ANY proto change run `make proto` (Go), `make proto-web` (the TypeScript client, which the viewer imports, and the datasheets workbench), `make proto-py` (Python), `make proto-java` (Java) AND `make proto-rust` (Rust).** `make proto-check` fails the gate if any of them is stale. The C++ client generates at build time and has nothing to regenerate.
 - **A new webapi service joins two hand-kept lists**: `clients/python/src/agni/services.py` (`test_every_webapi_service_is_in_the_table` fails without it) and the TS `Client` in `clients/ts/src/client.ts`. **A new rpc that changes something** goes in `server.WriteProcedures` (`internal/server/roles.go`) and the chart's `agni.ingestPaths`, or in `servedWrites` when the serve role keeps it. `TestEveryWriteRPCHasARole` and `TestTheChartSplitsIngestFromServeWhenAsked` fail otherwise (agni 2331).

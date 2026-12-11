@@ -1,6 +1,6 @@
 module github.com/panyam/agni/examples/dft-coverage
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/panyam/agni v0.0.0

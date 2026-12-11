@@ -51,7 +51,7 @@ RUN pnpm -C datasheet/web build
 # Stage 2: the agnids binary, cross-compiled CGO-free on the build platform. The datasheet module
 # requires the engine through `replace ../`, so the build sees the whole repository.
 # ---------------------------------------------------------------------------------------------
-FROM --platform=$BUILDPLATFORM golang:1.27.4-bookworm@sha256:ce59b41415e2524ae99926fe1f37ce48ba8c194dcbd2a56a65436cdcefa2bd34 AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS build
 # VERSION is what `agnids version` reports. The context has no .git (see .dockerignore), so it is
 # passed in, exactly as for the agni image; the release workflow sets it from the tag.
 ARG VERSION=dev

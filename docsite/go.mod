@@ -1,6 +1,6 @@
 module github.com/panyam/agni/docsite
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/panyam/s3gen v0.1.10
@@ -24,7 +24,7 @@ require (
 	github.com/yuin/goldmark v1.7.17 // indirect
 	github.com/yuin/goldmark-highlighting v0.0.0-20220208100518-594be1970594 // indirect
 	go.abhg.dev/goldmark/anchor v0.2.0 // indirect
-	golang.org/x/net v0.61.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	gopkg.in/yaml.v2 v2.3.0 // indirect
 )

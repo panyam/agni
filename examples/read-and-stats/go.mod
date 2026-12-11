@@ -1,6 +1,6 @@
 module github.com/panyam/agni/examples/read-and-stats
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/panyam/agni/examples/common v0.0.0
