@@ -256,6 +256,7 @@ asks for one (agni issue 2122). warmSeeds: true warms one for every design a req
 {{- /* The key numbers designs for the lines and for the routing key each answer carries, so it
 keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
+{{- if (.Values.otel | default dict).enabled }}{{ $_ := set $cfg "otel" true }}{{ end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}

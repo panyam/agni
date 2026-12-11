@@ -8,8 +8,10 @@ import (
 	"os"
 	"time"
 
+	"github.com/panyam/agni/core/timing"
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/otelexport"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
@@ -56,13 +58,23 @@ func (c *diagnosticsConfig) designKeys() *service.DesignKeys {
 // start opens the diagnostics file and starts writing to it on life, or returns nil when there is
 // no --diagnostics.
 // "-" writes to stdout, which carries nothing else from agni serve.
-func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cache *service.DesignCache, parts service.PartStore, stdout io.Writer) (*server.Diagnostics, error) {
-	if c == nil || c.path == "" {
+//
+// observe, when set, hears each interval's lines, and the lines run with no --diagnostics too, every
+// --diagnostics-interval, writing nowhere (agni issue 2145). stopped runs once the last interval's
+// lines are out, after life ends.
+func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cache *service.DesignCache, parts service.PartStore, stdout io.Writer, observe func(feedback.IntervalLine, []feedback.DesignLine), stopped func()) (*server.Diagnostics, error) {
+	if observe == nil && (c == nil || c.path == "") {
 		return nil, nil
+	}
+	if c == nil {
+		c = &diagnosticsConfig{every: time.Minute}
 	}
 	out := stdout
 	var f *os.File
-	if c.path != "-" {
+	switch {
+	case c.path == "":
+		out = nil
+	case c.path != "-":
 		var err error
 		f, err = os.OpenFile(c.path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600) // #nosec G304 -- the operator names the file
 		if err != nil {
@@ -70,7 +82,7 @@ func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cach
 		}
 		out = f
 	}
-	d := &server.Diagnostics{Out: out, Interval: c.every, Keys: c.keys, Cache: cache, Board: boardShape}
+	d := &server.Diagnostics{Out: out, Interval: c.every, Keys: c.keys, Cache: cache, Board: boardShape, Observe: observe}
 	// Only a store in memory holds anything a heap counts. A folder's parts are on disk.
 	if held, ok := parts.(interface{ Held() int64 }); ok {
 		d.Parts = held
@@ -80,6 +92,9 @@ func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cach
 		d.Run(life)
 		if f != nil {
 			_ = f.Close()
+		}
+		if stopped != nil {
+			stopped()
 		}
 	})
 	return d, nil
@@ -111,4 +126,12 @@ func pageDesignKeys(res *service.ProjectResolver, keys *service.DesignKeys) func
 		}
 		return keys.Key(netlist.String())
 	}
+}
+
+// onRequest is e's span hook for the timing interceptor, nil when --otel is off.
+func onRequest(e *otelexport.Exporter) func(string, time.Time, timing.Snapshot, error) {
+	if e == nil {
+		return nil
+	}
+	return e.OnRequest
 }

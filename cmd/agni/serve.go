@@ -21,10 +21,12 @@ import (
 
 	skmw "github.com/panyam/servicekit/middleware"
 
+	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/internal/archivefs"
 	"github.com/panyam/agni/internal/authgate"
 	"github.com/panyam/agni/internal/grants"
 	"github.com/panyam/agni/internal/mcpauth"
+	"github.com/panyam/agni/internal/otelexport"
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/immutable"
@@ -92,6 +94,7 @@ func serveCmd() *cobra.Command {
 	var slowRequest time.Duration
 	var pprofAddr string
 	var diagPath, diagKeyFile string
+	var otelFlag bool
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
@@ -328,6 +331,9 @@ func serveCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if otelFlag && diagEvery < time.Second {
+				return fmt.Errorf("--diagnostics-interval %s: --otel wants a second or more", diagEvery)
+			}
 			if mountMaxBytes < 0 || mountMaxFiles < 0 {
 				return fmt.Errorf("--mount-max-bytes and --mount-max-files take 0 or more, got %d and %d", mountMaxBytes, mountMaxFiles)
 			}
@@ -363,6 +369,7 @@ func serveCmd() *cobra.Command {
 				slowRequest:     slowRequest,
 				pprof:           pprofAddr,
 				diagnostics:     diag,
+				otel:            otelFlag,
 				noWarmSeeds:     !warmSeedsFlag,
 				parts:           partsFlag,
 				role:            role,
@@ -431,7 +438,8 @@ func serveCmd() *cobra.Command {
 	c.Flags().IntVar(&partCopyLevel, "part-copy-level", service.DefaultPartCopyLevel, "the brotli quality, 0 to 11, of each part's copy, the bytes a browser fetches (agni issue 2279). A server that prepares designs in the background pays a slow level once, and a browser decodes any level as fast. Over the 256 KiB window with 4 workers, on the pour board's 51 MB of parts level 5 writes 6.1 MB in 0.4 s, level 9 the same 6.0 MB in 1.3 s, and level 11 3.5 MB in 23 s with five times the encoder memory. On Jetson's 15 MB, 5 writes 3.8 MB in 0.1 s and 11 writes 3.2 MB in 9 s. So 11 is the slow-ingest choice and 9 gains nothing. The answer cache keeps its copies at 5 on the same stage, and a worker swaps encoders when the two alternate")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
-	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
+	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines, and how often --otel's metrics change")
+	c.Flags().BoolVar(&otelFlag, "otel", false, "export what --diagnostics lines hold as OpenTelemetry metrics, and each request as a trace, over OTLP/HTTP to where the standard OTEL_EXPORTER_OTLP_ENDPOINT variable says, localhost:4318 by default (agni issue 2145). OTEL_TRACES_SAMPLER and the other standard variables apply. Nothing exported names a design. It works with or without --diagnostics")
 	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It also signs the part tokens GetParts hands out, so replicas accept each other's (agni issue 2247). It works without --diagnostics. Empty draws a key for this process alone")
 	c.Flags().IntVar(&coldOpens, "cold-opens", 1, "how many designs the server reads at once when they are not in its design cache (agni issue 1827). A read past that waits, so a burst of first opens doesn't parse every design in memory at once. Viewers of one design share its read. 0 reads any number at once")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
@@ -571,6 +579,9 @@ type viewerOpts struct {
 	requireViewer bool
 	// diagnostics is --diagnostics and its interval and key, nil for none (agni issue 2123).
 	diagnostics *diagnosticsConfig
+	// otel is --otel: export the diagnostics numbers and a span per request over OTLP, to where the
+	// standard OTEL_EXPORTER_OTLP_* variables say (agni issue 2145).
+	otel bool
 	// noWarmSeeds leaves a design's seed unbuilt until a browser-engine page asks for it (--warm-seeds
 	// false, agni issue 2122).
 	noWarmSeeds bool
@@ -1003,7 +1014,26 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.onParts != nil {
 		o.onParts(parts)
 	}
-	diag, err := o.diagnostics.start(life, spawn, cache, parts, cmd.OutOrStdout())
+	// --otel exports what the diagnostics lines hold, and a span per request, over OTLP (agni issue
+	// 2145). Its exporters stop once the last interval's lines are out.
+	var exporter *otelexport.Exporter
+	var observe func(feedback.IntervalLine, []feedback.DesignLine)
+	var exported func()
+	if o.otel {
+		e, shutdown, err := otelexport.Start(life, version.Version())
+		if err != nil {
+			return fmt.Errorf("--otel: %w", err)
+		}
+		exporter, observe = e, e.Observe
+		exported = func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			if err := shutdown(ctx); err != nil {
+				fmt.Fprintf(cmd.ErrOrStderr(), "--otel: %v\n", err)
+			}
+		}
+	}
+	diag, err := o.diagnostics.start(life, spawn, cache, parts, cmd.OutOrStdout(), observe, exported)
 	if err != nil {
 		return err
 	}
@@ -1304,7 +1334,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Diff:       service.NewDiffService(loader, projectResolver).WithSheetParts(sheetParts),
 		Query:      service.NewQueryService(loader, specs, projectResolver).WithBoardParts(boardParts).WithSheetParts(sheetParts),
 		Review:     reviewSvc,
-		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag},
+		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag, OnRequest: onRequest(exporter)},
 		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),
 		// The listener speaks gRPC beside Connect (newHTTPServer, agni issue 1626).
 		// The designs page reads the design features to say what it cannot do up front (agni issue

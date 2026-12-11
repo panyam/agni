@@ -31,6 +31,10 @@ type Timing struct {
 	// Diagnostics, when set, is handed every request once it is done, so every request is timed
 	// (agni issue 2123).
 	Diagnostics *Diagnostics
+	// OnRequest, when set, is handed every request once it is done, so every request is timed: its
+	// procedure, when it ended, its timing, and its error (agni issue 2145). An exporter turns it
+	// into a trace. It runs on the request's goroutine.
+	OnRequest func(procedure string, end time.Time, s timing.Snapshot, err error)
 }
 
 // Interceptor returns the timing interceptor. A request that neither asks nor could be slow-logged
@@ -44,7 +48,7 @@ func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 			}
 			asked := req.Header().Get(TimingHeader)
 			logging := t.Slow > 0 && t.Log != nil
-			if asked == "" && !logging && t.Diagnostics == nil {
+			if asked == "" && !logging && t.Diagnostics == nil && t.OnRequest == nil {
 				return next(ctx, req)
 			}
 			rec := timing.New()
@@ -66,6 +70,9 @@ func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 			}
 			if t.Diagnostics != nil {
 				t.Diagnostics.observe(req, resp, err, snap)
+			}
+			if t.OnRequest != nil {
+				t.OnRequest(proc, time.Now(), snap, err)
 			}
 			return resp, err
 		}
