@@ -93,6 +93,8 @@ or a connection. Never add a free-text field to it.
   `git -C <abs-path>` across checkouts.
 - Before believing a measurement or a green test, read `build/evidence.md`. A negative result needs
   a positive control, and a test that loops over rows needs a count guard.
+- Make a SQL table with `sqlschema.Migrate`, or inside `sqlschema.Lock`, never `db.AutoMigrate`.
+  Replicas starting together on a fresh Postgres otherwise race and crash (#2369).
 - When you build a feature, ship an example (C10, `examples/CONVENTIONS.md`).
 - agni's agent skills live in `plugins/agni/skills/<name>/SKILL.md` and nowhere else (agni 1292).
   `plugins/README.md` has the rules.

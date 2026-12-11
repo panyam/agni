@@ -9,20 +9,21 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-10, at `74d0d840`.
+Last pruned 2026-12-11, at `860f7bd42`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (11 of 12). PR 2330 closed #2327 at
+- **#2275, a customer's Azure from one `azure:` section** (12 of 13). PR 2330 closed #2327 at
   `58081b8f`: goapplib v0.8.25 marks a cache read on the atime, so a view file's mtime stays put and
   a snapshot no longer reads as stale after a restart. #2309 closed with its cause unexplained. Only #2266
   (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first), which needs your
   subscription. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
-  list` and the library page show; #2335 (P3, waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
-- **#2191, inspect a board quickly with no more server memory** (49 of 57). `make -C exercises
+  list` and the library page show; #2335 (waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
+- **#2191, inspect a board quickly with no more server memory** (48 of 57). Its exercise last ran
+  10 merged PRs ago, so run it before picking a ticket. `make -C exercises
   viewer-review` passed all 18 rows headed three times at `02878686`'s tree; the pour board's row is
   now a median of three servers (PR 2351, #2346), at 326 to 339 MB against 339.4. PR 2348 (#2344)
   and PR 2351 (#2349) made the KiCad board, KiCad sheet and EDIF netlist reads skip what they never
@@ -30,27 +31,21 @@ Last pruned 2026-12-10, at `74d0d840`.
   the rule step, about 130 MiB, which no ticket tracks yet. #2350 (P3) builds each EDIF cell as it
   closes. Next by the queue: #2180 (P2, stackup import), which moves no memory. The rest of the board
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
-- **#2124, several replicas and pod sizing**. PRs 2353, 2355 and 2358 closed #2145, #2352 and #2357,
-  and PR 2359 closed #2356 and #2360 at `0fc69f34`: agni's telemetry runs on goapplib v0.8.29's
-  module, the chart's `telemetryHub` runs goapplib's hub (vendored library chart), `make lgtm`
-  loads the "agni server" dashboard into the shared local Grafana, and failed and slow requests go
-  out as log records of fixed words. Left: #2361 (P3, waiting on panyam/goapplib#348), agni's own
-  stderr lines onto slog behind a filtering handler. `make exercise-multi-replica` needs `make image
-  kind-up` and `make ui` first; it checks neither.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- This run: PR 2368 merged at `47125989d`, moving CI onto local-ci; `make ci-<group>` runs what each job runs, and its clean-tree step needed `web/static/popout.html` in `web/.gitignore`. PR 2348 merged (#2344) and PR 2351 merged (#2349, #2346 closed by hand); filed #2350 (P3). Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
-  the waiting EDIF tickets moved to #1806, #2066 to #2191, and its Later lines split between them.
-  PR 2340, PR 2341 and PR 2345 merged, closing #2338, and PR 2347 made the IPC-2581 sweep compare the reader's two reads. Filed #2344 (P2), the netlist reads, and #2346 (P3), viewer-review's pour board memory row judged over three runs.
-  Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
-  2026-10-03; ask before dropping).
+- This run: mission #2124 closed at 21 of 21, after PR 2371 (#2369) made every table under a
+  Postgres advisory lock and `make exercise-multi-replica` passed 24 of 24 at `9a97bbed3`. PR 2367
+  (#2366) runs the telemetry hub from agni's image. #2361 closed as a duplicate of #2362 (`waiting`).
+  #2364 closed, since PR 2365 had fixed it. #2303, #2335 and #2339 lost P3 and kept `waiting`.
+  v0.18.2 released. Kept the `docs/checkpoint-public-demo-mission` thread out (no PR, untouched
+  since 2026-10-03; ask before dropping).
 
 ## Across threads
 
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.25 (tsappkit 0.8.14), oneauth v0.4.1, mcpkit v0.8.28, servicekit
-  v0.2.10 and ci-actions v0.1.6.** v0.17.2 is the latest release.
+- **agni is on goapplib v0.8.31, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
+  ci-actions v0.1.6.** v0.18.2 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #1709 (rule
@@ -85,6 +80,6 @@ issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, 
   hide that drift.
 - **Some failures in a fresh worktree are not yours.** `TestCheckWebAssets`, the `datasheet`
   module's `TestCheckWorkbenchAssets` and `exercise-multi-replica`'s step 2 need a built web bundle
-  (`cd web && pnpm build`), and `TestSampleBoard*` needs the gitignored samples corpus (`make samples`, or an ABSOLUTE symlink to the main checkout's `tools/samples`, since a relative one resolves from `tools/`). The Glasgow oracle tests also need `tools/samples/remote/kicad-models`, which `make samples-oracle` fetches. `proto-check` needs `protoc-gen-es`, so run `make web-install` first.
+  (`cd web && pnpm build`), and `TestSampleBoard*` needs the gitignored samples corpus (`make samples`, or an ABSOLUTE symlink to the main checkout's `tools/samples`, since a relative one resolves from `tools/`). `exercise-multi-replica` also needs `make image kind-up`, and checks for neither. The Glasgow oracle tests also need `tools/samples/remote/kicad-models`, which `make samples-oracle` fetches. `proto-check` needs `protoc-gen-es`, so run `make web-install` first.
 - **The two `DesignHash` implementations differ on purpose** (see `OUT_OF_SCOPE.md`). Every caller now
   passes a resolved tier, so unifying them would change nothing a caller can observe.
