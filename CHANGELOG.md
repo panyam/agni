@@ -8,6 +8,14 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.18.1] - 2026-12-11
+
+Go 1.27.5 and `golang.org/x/net` v0.64.0, for three advisories v0.18.0's vulnerability scan found. Run it in place of v0.18.0. Full write-up in [`RELEASES/v0.18.1.md`](RELEASES/v0.18.1.md).
+
+### Security
+
+- GO-2026-7049, GO-2026-7051 and GO-2026-7052: every module on Go 1.27.5, `golang.org/x/net` v0.64.0, and the images on `golang:1.27.5-bookworm` (PR 2365).
+
 ## [v0.18.0] - 2026-12-11
 
 agni serve splits into ingest and serve roles with preparation as operations, a customer's Azure setup goes in one section that `agni serve --check` verifies, MCP clients sign in through agni and Entra, and a server exports its numbers, traces and logs over OpenTelemetry. The viewer reads parts by default and checks read the board one layer at a time, so a server holds far less memory. Full write-up in [`RELEASES/v0.18.0.md`](RELEASES/v0.18.0.md).
