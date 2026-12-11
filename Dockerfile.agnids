@@ -129,7 +129,8 @@ RUN useradd --system --create-home --uid 10001 agnids \
  && mkdir -p /datasheets /corpus \
  && chown agnids:agnids /datasheets /corpus \
  && chmod 1777 /corpus
-USER agnids
+# USER names the uid, so Kubernetes can check runAsNonRoot without a runAsUser (agni issue 2379).
+USER 10001
 
 WORKDIR /srv/agnids
 EXPOSE 8090

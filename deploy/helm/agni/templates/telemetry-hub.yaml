@@ -15,7 +15,7 @@ as ghcr.io/panyam/goapplib-otelhub, with telemetryHub's values passed through as
 {{- end }}
 {{- $_ := set $hub "command" (list "agni" "telemetry" "hub") }}
 {{- if not $hub.podSecurityContext }}
-{{- /* agni's image runs as USER agni, uid 10001, as agni's own pods do. */}}
+{{- /* agni's image runs as USER 10001, as agni's own pods do. */}}
 {{- $_ := set $hub "podSecurityContext" (dict "runAsNonRoot" true "runAsUser" 10001 "runAsGroup" 10001) }}
 {{- end }}
 {{- end }}

@@ -155,7 +155,9 @@ COPY            LICENSE NOTICE           /usr/share/agni/
 RUN useradd --system --create-home --uid 10001 agni \
  && mkdir -p /workspace /var/lib/agni/meta /var/lib/agni/files \
  && chown -R agni:agni /workspace /var/lib/agni
-USER agni
+# USER names the uid, not the name, so Kubernetes can check runAsNonRoot without a runAsUser, as
+# a platform chart that sets only runAsNonRoot asks it to (agni issue 2379).
+USER 10001
 
 WORKDIR /srv/agni
 EXPOSE 8080
