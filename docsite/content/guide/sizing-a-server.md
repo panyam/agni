@@ -204,6 +204,39 @@ procedures, its stage names, the cache kinds, the tiers, the viewer steps and th
 word outside the lists reads `other`. Rule names, queries and the files a read touched are not sent,
 since a team writes its own rules and queries.
 
+## Tap a server from your own machine
+
+Say the server runs somewhere that cannot reach your laptop, and you want its numbers in your own
+Grafana while you demo or debug. `--otel` pushes, so it needs a collector the server can reach.
+Start the server with `--telemetry` instead, or as well, and it serves a tap that your machine
+connects to (agni issue 2352):
+
+```bash
+agni serve --telemetry localhost:9464
+```
+
+On your machine, start a collector and relay the tap into it:
+
+```bash
+docker run -p 3000:3000 -p 4318:4318 grafana/otel-lgtm
+agni otel tap --server http://localhost:9464 --to http://localhost:4318
+```
+
+`agni otel tap` connects to the tap and posts each metric export and span batch to the collector, as
+a server with `--otel` would, so Grafana at localhost:3000 shows them under the service `agni-serve`.
+It reconnects when the server restarts, and runs until you stop it. The tap sends metrics every
+`--diagnostics-interval`, so pass a short one, such as `10s`, for a demo.
+
+The tap listens on a port of its own, as `--pprof` does, and nothing it sends names a design, so it
+may bind an address other than loopback. With no client connected, the server encodes nothing for
+it. A client that reads too slowly loses frames rather than slowing the server.
+
+On a cluster, the Helm chart serves it when you set `telemetry.enabled: true`, on `telemetry.port`
+(9464). The port is on each pod, not on the Service or the ingress, so you reach one pod with
+`kubectl port-forward deploy/<release> 9464`. With `otel` or `telemetry` on, each pod names itself
+in its telemetry as `k8s.pod.name`, so several pods' metrics split by pod in Grafana. One tap for
+every pod at once is agni issue 2354.
+
 ## Size ingest and serving apart
 
 One process that both prepares a design and serves it shares one Go heap between the two, so the
