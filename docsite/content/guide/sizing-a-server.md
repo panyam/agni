@@ -248,6 +248,10 @@ Then `agni telemetry tap --server http://localhost:9464` shows every pod, split 
 which each pod sets with `otel.enabled` or the hub. `telemetryHub.upstream` also forwards each pod's
 telemetry to a collector of yours, such as a Datadog agent.
 
+The hub runs from agni's own image, as `agni telemetry hub`, so a registry that approves images one
+at a time needs nothing new for it (agni issue 2366). Set `telemetryHub.image.repository` to
+`ghcr.io/panyam/goapplib-otelhub` to run goapplib's smaller hub image instead.
+
 agni's own log lines name files and designs, so they stay on standard error. Instead `--otel` and
 `--telemetry` send a log record of fixed words for each request that fails, with its procedure and
 connect code, and for each that takes longer than `--slow-request`, with its procedure, time and
