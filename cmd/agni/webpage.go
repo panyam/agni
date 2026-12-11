@@ -324,6 +324,33 @@ func viewDesign(w http.ResponseWriter, r *http.Request, lookup service.DesignLoo
 	http.Redirect(w, r, mountsPrefix+strings.Join(segs, "/")+viewSegment+"?"+q.Encode(), http.StatusFound) // #nosec G710 -- the target always starts /mounts/, so the redirect stays on this site
 }
 
+// nameUploadsDesign redirects a work page on a stored design's file, /mounts/uploads/<id>/..., that
+// names no design= to the same page with design=designs/<id>, and reports whether it did (agni issue
+// 2385). The page then reads the design by name, so its packs apply as they do when ingest prepares
+// it, and a serve replica finds the parts under the key ingest wrote. A path whose first folder names
+// no stored design is left alone, as is any other mount.
+func nameUploadsDesign(w http.ResponseWriter, r *http.Request, lookup service.DesignLookup) bool {
+	if lookup == nil || r.URL.Query().Has("design") {
+		return false
+	}
+	rest, ok := strings.CutPrefix(r.URL.Path, mountsPrefix+uploadsMount+"/")
+	if !ok {
+		return false
+	}
+	id, _, ok := strings.Cut(rest, "/")
+	if !ok {
+		return false
+	}
+	name := service.StandaloneDesignName(id)
+	if _, err := lookup.Design(r.Context(), name); err != nil {
+		return false
+	}
+	q := r.URL.Query()
+	q.Set("design", name)
+	http.Redirect(w, r, r.URL.EscapedPath()+"?"+q.Encode(), http.StatusFound) // #nosec G710 -- the target is this request's own path, so the redirect stays on this site
+	return true
+}
+
 // newPageApp builds the goapplib App that renders the viewer's pages from templates under
 // dir/templates.
 func newPageApp(dir string, sa *serveApp) *goal.App[*serveApp] {
@@ -352,11 +379,16 @@ func pageHandler[V goal.View[*serveApp]](app *goal.App[*serveApp]) http.Handler 
 // design's work page ends in /view, its Load page in /load (or /load/, where files are dropped), and
 // everything else is a folder, which the browse page renders. Folders are the default, so the space
 // root and a bare mount root open the browser instead of 404ing. The space root is "/mounts/" and
-// names no mount. This matches what router.ts's parseUrl treats as addressable.
-func mountsRouter(browse, work, load http.Handler) http.Handler {
+// names no mount. This matches what router.ts's parseUrl treats as addressable. A work page on a
+// stored design's file under the uploads mount, with no design=, redirects to name its design (see
+// nameUploadsDesign).
+func mountsRouter(browse, work, load http.Handler, lookup service.DesignLookup) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case strings.HasSuffix(r.URL.Path, viewSegment):
+			if nameUploadsDesign(w, r, lookup) {
+				return
+			}
 			work.ServeHTTP(w, r)
 		case strings.HasSuffix(strings.TrimSuffix(r.URL.Path, "/"), loadSegment):
 			load.ServeHTTP(w, r)
@@ -376,7 +408,7 @@ func mountsRouter(browse, work, load http.Handler) http.Handler {
 func registerPages(app *goal.App[*serveApp], mux *http.ServeMux) {
 	mux.Handle("/", pageHandler[*LandingPage](app))
 	mux.Handle(oldFilesPrefix, oldFilesSpace())
-	mux.Handle(mountsPrefix, mountsRouter(pageHandler[*BrowsePage](app), pageHandler[*ViewerPage](app), pageHandler[*LoadPage](app)))
+	mux.Handle(mountsPrefix, mountsRouter(pageHandler[*BrowsePage](app), pageHandler[*ViewerPage](app), pageHandler[*LoadPage](app), app.Context.designs))
 	mux.Handle(designsPrefix, designsSpace(pageHandler[*LibraryPage](app), app.Context.designs))
 	mux.Handle(projectsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(packsPrefix, pageHandler[*LibraryPage](app))

@@ -6,6 +6,8 @@ import json
 import os
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -97,6 +99,42 @@ def cmd_tap_roles(a):
     print(f"each of {len(want)} pods named itself and its role: " + ", ".join(f"{p}={r}" for p, r in sorted(want.items())))
 
 
+def cmd_file_link(a):
+    """Opens a stored design's entry file by its bare link, /mounts/<mount>/<path>/view, as the home
+    page once linked it. The server has to redirect it to name the design, and the design read by
+    name has to answer its summary on a serve pod rather than FAILED_PRECONDITION (agni issue 2385)."""
+    srv = Server(a.base, a.token, a.ca)
+    name = f"designs/{a.id}"
+    entry = srv.call("DesignService/GetDesign", {"name": name}).get("entryUri", "")
+    if not entry.startswith("mount://"):
+        print(f"{name} has no entry file: {entry!r}", file=sys.stderr)
+        sys.exit(1)
+    mount, _, path = entry.removeprefix("mount://").partition("/")
+    link = f"/mounts/{mount}/" + urllib.parse.quote(path) + "/view"
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            return None
+
+    opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=srv.ctx))
+    req = urllib.request.Request(srv.base + link, headers={"Authorization": f"Bearer {srv.token}"} if srv.token else {})
+    try:
+        r = opener.open(req, timeout=30)
+        where, code = "", r.status
+    except urllib.error.HTTPError as e:
+        where, code = e.headers.get("Location", ""), e.code
+    if code != 302 or f"design={urllib.parse.quote(name, safe='')}" not in where:
+        print(f"{link} answered {code} to {where!r}; want a redirect naming {name}", file=sys.stderr)
+        sys.exit(1)
+    snap = srv.call("SnapshotService/Ingest", {"snapshot": {"design": name}, "snapshotId": "file-link"})["name"]
+    try:
+        srv.call("DesignViewService/GetSummary", {"snapshot": snap})
+    except CallError as e:
+        print(f"{name} by name on a serve pod: {e}", file=sys.stderr)
+        sys.exit(1)
+    print(f"{link} names {name}, which answers its summary from a serve pod")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(required=True)
@@ -111,6 +149,13 @@ def main():
     s.add_argument("--settle", type=float, default=120)
     s.add_argument("--every", type=float, default=1)
     s.set_defaults(run=cmd_loop)
+
+    s = sub.add_parser("file-link")
+    s.add_argument("--base", required=True)
+    s.add_argument("--token")
+    s.add_argument("--ca")
+    s.add_argument("--id", required=True)
+    s.set_defaults(run=cmd_file_link)
 
     s = sub.add_parser("tap-roles")
     s.add_argument("--base", required=True)

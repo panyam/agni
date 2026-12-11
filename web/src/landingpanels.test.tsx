@@ -105,7 +105,10 @@ describe("recents island", () => {
 });
 
 describe("projects island", () => {
-  it("lists each project's declared designs, linking to the ENTRY file", async () => {
+  // Each design opens by name, through /designs/<id>/view, so its packs apply as they do when ingest
+  // prepares it, and a serve replica finds its parts (agni issue 2385). The server's redirect lands
+  // on the ENTRY file.
+  it("lists each project's declared designs, opening each by name", async () => {
     fake.projects = [{ name: "projects/gateway", title: "Sample Board project" }];
     fake.designs["projects/gateway"] = [
       { name: "designs/gw", title: "Sample Board", entryUri: "mount://m/gateway/gw.edn" },
@@ -114,7 +117,7 @@ describe("projects island", () => {
     const el = mount((e) => projectsIsland(e, null));
     await vi.waitFor(() => expect(rows(el)).toHaveLength(1));
     expect(el.textContent).toContain("Sample Board project");
-    expect(links(el)).toEqual(["/mounts/m/gateway/gw.edn/view"]);
+    expect(links(el)).toEqual(["/designs/gw/view"]);
   });
 
   // A deployment with no descriptors is the ordinary case (project.proto says so), and so is a
