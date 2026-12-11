@@ -135,3 +135,11 @@ func onRequest(e *otelexport.Exporter) func(string, time.Time, timing.Snapshot, 
 	}
 	return e.OnRequest
 }
+
+// interval is how often the diagnostics lines are written, a minute when c is nil.
+func (c *diagnosticsConfig) interval() time.Duration {
+	if c == nil || c.every <= 0 {
+		return time.Minute
+	}
+	return c.every
+}

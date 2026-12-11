@@ -234,3 +234,87 @@ func (p tapSpans) OnEnd(s sdktrace.ReadOnlySpan) {
 		p.SpanProcessor.OnEnd(s)
 	}
 }
+
+// Relay reads a server's tap at server, and posts each metrics or traces frame to the OTLP/HTTP
+// collector at to, as /v1/metrics or /v1/traces under it (agni issue 2352). It reconnects when the
+// stream ends, waiting longer after each failure up to half a minute, until ctx ends. connected hears
+// each connection as it opens, and posted each frame a collector took, when they are set.
+func Relay(ctx context.Context, server, to string, client *http.Client, connected func(), posted func(kind byte)) error {
+	if client == nil {
+		client = http.DefaultClient
+	}
+	tapURL := strings.TrimRight(server, "/") + TapPath
+	collector := strings.TrimRight(to, "/")
+	wait := time.Second
+	for {
+		err := relayOnce(ctx, client, tapURL, collector, func() {
+			wait = time.Second
+			if connected != nil {
+				connected()
+			}
+		}, posted)
+		if ctx.Err() != nil {
+			return nil
+		}
+		if err != nil && errors.Is(err, errNotATap) {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(wait):
+		}
+		wait = min(2*wait, 30*time.Second)
+	}
+}
+
+// errNotATap is a server that answers the tap's path with something other than a tap's stream, which
+// retrying will not change.
+var errNotATap = errors.New("not an agni tap")
+
+func relayOnce(ctx context.Context, client *http.Client, tapURL, collector string, connected func(), posted func(byte)) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, tapURL, nil)
+	if err != nil {
+		return err
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != TapContentType {
+		return fmt.Errorf("%s answered %s, %q: %w", tapURL, resp.Status, resp.Header.Get("Content-Type"), errNotATap)
+	}
+	connected()
+	r := bufio.NewReader(resp.Body)
+	for {
+		kind, body, err := ReadFrame(r)
+		if err != nil {
+			return err
+		}
+		var path string
+		switch kind {
+		case FrameMetrics:
+			path = "/v1/metrics"
+		case FrameTraces:
+			path = "/v1/traces"
+		default:
+			continue
+		}
+		post, err := http.NewRequestWithContext(ctx, http.MethodPost, collector+path, bytes.NewReader(body))
+		if err != nil {
+			return err
+		}
+		post.Header.Set("Content-Type", "application/x-protobuf")
+		presp, err := client.Do(post)
+		if err != nil {
+			// A collector that is down loses this frame, and the stream goes on.
+			continue
+		}
+		_, _ = io.Copy(io.Discard, presp.Body)
+		presp.Body.Close()
+		if presp.StatusCode/100 == 2 && posted != nil {
+			posted(kind)
+		}
+	}
+}

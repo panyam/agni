@@ -95,6 +95,7 @@ func serveCmd() *cobra.Command {
 	var pprofAddr string
 	var diagPath, diagKeyFile string
 	var otelFlag bool
+	var telemetryAddr string
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
@@ -331,8 +332,8 @@ func serveCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if otelFlag && diagEvery < time.Second {
-				return fmt.Errorf("--diagnostics-interval %s: --otel wants a second or more", diagEvery)
+			if (otelFlag || telemetryAddr != "") && diagEvery < time.Second {
+				return fmt.Errorf("--diagnostics-interval %s: --otel and --telemetry want a second or more", diagEvery)
 			}
 			if mountMaxBytes < 0 || mountMaxFiles < 0 {
 				return fmt.Errorf("--mount-max-bytes and --mount-max-files take 0 or more, got %d and %d", mountMaxBytes, mountMaxFiles)
@@ -370,6 +371,7 @@ func serveCmd() *cobra.Command {
 				pprof:           pprofAddr,
 				diagnostics:     diag,
 				otel:            otelFlag,
+				telemetry:       telemetryAddr,
 				noWarmSeeds:     !warmSeedsFlag,
 				parts:           partsFlag,
 				role:            role,
@@ -439,6 +441,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines, and how often --otel's metrics change")
+	c.Flags().StringVar(&telemetryAddr, "telemetry", "", "serve an OpenTelemetry tap at /otel/tap on this address, such as localhost:9464, on a listener of its own (agni issue 2352). agni otel tap connects to it and relays each metric export and span batch into a local collector, so a collector the server cannot reach still gets them. Metrics go every --diagnostics-interval. Nothing streamed names a design, so the address need not be loopback; reach a pod's with kubectl port-forward. With no client connected the server encodes nothing for it. Empty serves none")
 	c.Flags().BoolVar(&otelFlag, "otel", false, "export what --diagnostics lines hold as OpenTelemetry metrics, and each request as a trace, over OTLP/HTTP to where the standard OTEL_EXPORTER_OTLP_ENDPOINT variable says, localhost:4318 by default (agni issue 2145). OTEL_TRACES_SAMPLER and the other standard variables apply. Nothing exported names a design. It works with or without --diagnostics")
 	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It also signs the part tokens GetParts hands out, so replicas accept each other's (agni issue 2247). It works without --diagnostics. Empty draws a key for this process alone")
 	c.Flags().IntVar(&coldOpens, "cold-opens", 1, "how many designs the server reads at once when they are not in its design cache (agni issue 1827). A read past that waits, so a burst of first opens doesn't parse every design in memory at once. Viewers of one design share its read. 0 reads any number at once")
@@ -582,6 +585,10 @@ type viewerOpts struct {
 	// otel is --otel: export the diagnostics numbers and a span per request over OTLP, to where the
 	// standard OTEL_EXPORTER_OTLP_* variables say (agni issue 2145).
 	otel bool
+	// telemetry is --telemetry, the address the OpenTelemetry tap listens on, or "" for none (agni
+	// issue 2352). onTelemetry hears the address it bound, for a test.
+	telemetry   string
+	onTelemetry func(string)
 	// noWarmSeeds leaves a design's seed unbuilt until a browser-engine page asks for it (--warm-seeds
 	// false, agni issue 2122).
 	noWarmSeeds bool
@@ -1019,10 +1026,22 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	var exporter *otelexport.Exporter
 	var observe func(feedback.IntervalLine, []feedback.DesignLine)
 	var exported func()
-	if o.otel {
-		e, shutdown, err := otelexport.Start(life, version.Version(), otelexport.Outlets{Push: true})
+	if o.otel || o.telemetry != "" {
+		out := otelexport.Outlets{Push: o.otel}
+		if o.telemetry != "" {
+			out.Tap, out.TapInterval = otelexport.NewTap(), o.diagnostics.interval()
+			bound, err := serveTelemetry(life, o.telemetry, out.Tap, spawn, cmd.ErrOrStderr())
+			if err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.ErrOrStderr(), "OpenTelemetry tap at http://%s%s\n", bound, otelexport.TapPath)
+			if o.onTelemetry != nil {
+				o.onTelemetry(bound)
+			}
+		}
+		e, shutdown, err := otelexport.Start(life, version.Version(), out)
 		if err != nil {
-			return fmt.Errorf("--otel: %w", err)
+			return fmt.Errorf("OpenTelemetry: %w", err)
 		}
 		exporter, observe = e, e.Observe
 		exported = func() {
