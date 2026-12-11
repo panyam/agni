@@ -96,7 +96,7 @@ the rules for generated code.
   `python-test`, `tutorial-runs-check` and `docsite-images-check` never run. Run
   `pnpm install --frozen-lockfile` in a new worktree first, or `proto-check` fails on a missing
   `protoc-gen-es`. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
-  `_ping`, and CI's `testall-stores` job runs it instead.
+  `_ping`, and CI's `testall-stores` job runs it on postgres instead. `stores-release.yml` runs sqlite and Datastore on a release and on a change to the store code.
 - **An Azurite or Postgres test skips without its URL, and a skip prints `ok`.** Run one by hand
   with `-v` and look for `SKIP`, or set `AZURITE_BLOB_URL` and `AGNI_TEST_POSTGRES` as
   `hack/test_stores.sh` does. In zsh, `env $VARS go test` passes one argument and sets nothing.
