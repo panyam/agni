@@ -8,6 +8,19 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.18.2] - 2026-12-11
+
+Replicas starting together on a fresh Postgres database no longer crash, and the telemetry hub runs from agni's own image. Full write-up in [`RELEASES/v0.18.2.md`](RELEASES/v0.18.2.md).
+
+### Fixed
+
+- Servers make their tables under one Postgres advisory lock, so replicas starting together no longer fail with SQLSTATE 23505 and restart (PR 2371).
+
+### Changed
+
+- The chart runs the telemetry hub as `agni telemetry hub` from agni's own image (PR 2367).
+- CI runs through `make ci-<group>` on local-ci (PRs 2368, 2370).
+
 ## [v0.18.1] - 2026-12-11
 
 Go 1.27.5 and `golang.org/x/net` v0.64.0, for three advisories v0.18.0's vulnerability scan found. Run it in place of v0.18.0. Full write-up in [`RELEASES/v0.18.1.md`](RELEASES/v0.18.1.md).
