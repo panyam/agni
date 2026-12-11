@@ -544,6 +544,9 @@ are each a `mount://` URI or a path among the pack's own files. `agni packs push
 `<id>.json` and links the files into a view, `@packs/<id>/<rev>/` in the uploads mount, which never
 changes once built. A pack's hash covers its config and its files' hashes, so a changed profile moves
 it. The startup sweep removes each view no pack reads now, once it is an hour old (agni issue 1746).
+Each replica keeps views of its own. A replica that started before another one pushed a pack builds
+the pack's view the first time it reads the pack, from the bucket, as it does for a design (agni
+issues 1827 and 2390).
 
 `agni packs push` and the packs page send a project folder through `ImportPackFiles`, and the server
 reads its `project.yaml` with `projects.PackFromFiles` (agni issue 1697). The server asks for
