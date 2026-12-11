@@ -20,6 +20,9 @@ on:
       - CODE_OF_CONDUCT.md
       - SECURITY.md
       - RELEASES/**
+      # Nothing Windows runs reads the exercises, which run by hand on kind (agni issue 2392).
+      # ci.yml's scan still checks them.
+      - exercises/**
 
 # A PR pushed again cancels the run for the push before it. Runs on main are never cancelled.
 concurrency:
