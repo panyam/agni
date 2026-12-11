@@ -1,0 +1,248 @@
+{
+  "uid": "agni-server",
+  "title": "agni server",
+  "tags": [
+    "agni"
+  ],
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Live heap and peak",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "agni_server_heap_live_bytes{service_name=\"agni-serve\"}",
+          "legendFormat": "live {{instance}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "agni_server_memory_peak_bytes{service_name=\"agni-serve\"}",
+          "legendFormat": "peak {{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache held, by kind",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (agni_cache_kind) (agni_server_cache_held_by_kind_bytes{service_name=\"agni-serve\"})",
+          "legendFormat": "{{agni_cache_kind}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "sum(agni_server_cache_budget_bytes{service_name=\"agni-serve\"})",
+          "legendFormat": "budget"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Requests per second, by viewer step",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (agni_step) (rate(agni_design_requests_total{service_name=\"agni-serve\"}[5m]))",
+          "legendFormat": "{{agni_step}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed requests per second, by viewer step",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (agni_step) (rate(agni_design_requests_failed_total{service_name=\"agni-serve\"}[5m]))",
+          "legendFormat": "{{agni_step}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Mean request time, by viewer step",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (agni_step) (rate(agni_design_request_time_seconds_total{service_name=\"agni-serve\"}[5m])) / sum by (agni_step) (rate(agni_design_requests_total{service_name=\"agni-serve\"}[5m]))",
+          "legendFormat": "{{agni_step}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU, cores busy",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (instance) (rate(agni_server_cpu_time_seconds_total{service_name=\"agni-serve\"}[5m]))",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Requests, as traces",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{resource.service.name=\"agni-serve\"}",
+          "limit": 50
+        }
+      ]
+    }
+  ]
+}
