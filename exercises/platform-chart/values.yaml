@@ -14,6 +14,8 @@ readyPath: /readyz
 replicas: 2
 host: localhost
 tlsSecret: ""
+# ingressAnnotations go on the route as written, such as the ingress controller's own settings.
+ingressAnnotations: {}
 # extraManifests is pasted into the release verbatim, such as the output of another chart's helm
 # template.
 extraManifests: ""

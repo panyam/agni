@@ -53,6 +53,9 @@ metadata:
   name: {{ .Release.Name }}
   annotations:
     nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    {{- with .Values.ingressAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
 spec:
   {{- with .Values.tlsSecret }}
   tls: [{hosts: [{{ $.Values.host | quote }}], secretName: {{ . }}}]
