@@ -13,14 +13,16 @@ Last pruned 2026-12-11, at `860f7bd42`.
 
 ## At a glance
 
+- **#2378, agni's roles on a platform's own chart, upgraded without an outage** (new, active). Next:
+  #2379 (P1), `make -C exercises platform-chart` on kind, then #2373 (P1), serve pods unready until
+  their build's parts exist. #2375 waits on #2374 (one `serve.yaml` for every role).
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (12 of 13). PR 2330 closed #2327 at
+- **#2275, a customer's Azure from one `azure:` section** (13 of 13; #2266 closed, its kind run passing). PR 2330 closed #2327 at
   `58081b8f`: goapplib v0.8.25 marks a cache read on the atime, so a view file's mtime stays put and
-  a snapshot no longer reads as stale after a restart. #2309 closed with its cause unexplained. Only #2266
-  (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first), which needs your
-  subscription. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
+  a snapshot no longer reads as stale after a restart. #2309 closed with its cause unexplained. Left: the
+  done-when's `AZURE=live` run on a real sandbox (`DRY_RUN=1` first), logged on the mission. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
   list` and the library page show; #2335 (waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
 - **#2191, inspect a board quickly with no more server memory** (48 of 57). Its exercise last ran
   10 merged PRs ago, so run it before picking a ticket. `make -C exercises
