@@ -1,3 +1,4 @@
+{{- if (include "agni.renders" (merge (dict "Piece" "serve") $)) }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -11,8 +12,9 @@ spec:
     - name: http
       port: 80
       targetPort: http
+{{- end }}
 ---
-{{- if (.Values.ingest | default dict).enabled }}
+{{- if and (.Values.ingest | default dict).enabled (include "agni.renders" (merge (dict "Piece" "ingest") $)) }}
 # The ingest pods, which the ingress sends the writes to (agni issue 2331).
 apiVersion: v1
 kind: Service
@@ -29,7 +31,7 @@ spec:
       targetPort: http
 {{- end }}
 ---
-{{- if and (include "agni.claimed" .) (not .Values.persistence.existingClaim) }}
+{{- if and (include "agni.claimed" .) (not .Values.persistence.existingClaim) (or (include "agni.renders" (merge (dict "Piece" "serve") $)) (include "agni.renders" (merge (dict "Piece" "ingest") $))) }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -49,6 +51,7 @@ spec:
       storage: {{ .Values.persistence.size }}
 {{- end }}
 ---
+{{- if (include "agni.renders" (merge (dict "Piece" "serve") $)) }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -95,3 +98,4 @@ spec:
                 name: {{ include "agni.name" . }}
                 port:
                   name: http
+{{- end }}

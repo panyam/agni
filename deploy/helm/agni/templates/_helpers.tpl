@@ -298,3 +298,28 @@ webhooks' secrets. The serve pods read the mounts ingest made from the store. */
 {{- end -}}
 {{- if or $hub (.Values.otel | default dict).enabled }}true{{ end -}}
 {{- end -}}
+
+{{/* "true" when the chart renders .Piece: serve, ingest, hub or datasheets. With render.only empty
+it renders every piece. A platform that deploys through its own chart lists the pieces it takes from
+this one, such as [ingest, hub], and runs the rest itself (agni issue 2375). */}}
+{{- define "agni.renders" -}}
+{{- $only := (.Values.render | default dict).only | default list -}}
+{{- range $only }}
+{{- if not (has . (list "serve" "ingest" "hub" "datasheets")) }}
+{{- fail (printf "render.only takes serve, ingest, hub and datasheets, not %q" .) }}
+{{- end }}
+{{- end }}
+{{- if and (has "hub" $only) (not (.Values.telemetryHub | default dict).enabled) }}
+{{- fail "render.only names hub, so set telemetryHub.enabled" }}
+{{- end }}
+{{- if and (has "ingest" $only) (not (.Values.ingest | default dict).enabled) }}
+{{- fail "render.only names ingest, so set ingest.enabled" }}
+{{- end }}
+{{- if or (not $only) (has .Piece $only) }}true{{ end }}
+{{- end -}}
+
+{{/* The image agni's pods run: image.full as written, such as a digest in a platform's own
+registry (agni issue 2375), or image.repository at image.tag, the chart's appVersion by default. */}}
+{{- define "agni.image" -}}
+{{- .Values.image.full | default (printf "%s:%s" .Values.image.repository (.Values.image.tag | default .Chart.AppVersion)) -}}
+{{- end -}}

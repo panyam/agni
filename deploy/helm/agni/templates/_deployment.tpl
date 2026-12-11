@@ -5,6 +5,7 @@ or "" for both (agni issue 2331). The rest of the context is the chart's own. */
 {{- $azure := .Values.azure | default dict -}}
 {{- $wi := ($azure.identity | default dict).clientId -}}
 {{- $replicas := int .Replicas -}}
+{{- $existing := (.Values.config | default dict).existing -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,12 +38,21 @@ spec:
         {{- if $wi }}
         azure.workload.identity/use: "true"
         {{- end }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- if not $existing }}
       annotations:
         # A changed serve.yaml restarts the pod, so the server reads the new one.
         agni/serve-sha256: {{ include "agni.serveConfig" . | sha256sum }}
+      {{- end }}
     spec:
+      {{- with ((.Values.serviceAccount | default dict).name) }}
+      serviceAccountName: {{ . }}
+      {{- else }}
       {{- if $wi }}
       serviceAccountName: {{ include "agni.name" . }}
+      {{- end }}
       {{- end }}
       securityContext:
         runAsNonRoot: true
@@ -51,14 +61,18 @@ spec:
         fsGroup: 10001
       containers:
         - name: agni
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "agni.image" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
             - serve
-            - --config=/etc/agni/serve.yaml
+            - --config={{ $existing | default "/etc/agni/serve.yaml" }}
           ports:
             - name: http
               containerPort: 8080
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
             {{- if (.Values.telemetryHub | default dict).enabled }}
@@ -111,10 +125,15 @@ spec:
               mountPath: /run/agni/connections
               readOnly: true
             {{- end }}
+            {{- if not $existing }}
             - name: serve-config
               mountPath: /etc/agni/serve.yaml
               subPath: serve.yaml
               readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
             {{- if (.Values.brand | default dict).logoConfigMap }}
             - name: brand
               mountPath: /etc/agni/brand
@@ -176,9 +195,14 @@ spec:
             secretName: {{ .Values.connectionSecrets }}
             defaultMode: 0440
         {{- end }}
+        {{- if not $existing }}
         - name: serve-config
           configMap:
             name: {{ .Name }}-serve
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

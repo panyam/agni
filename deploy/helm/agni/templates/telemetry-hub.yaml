@@ -2,13 +2,20 @@
 2366). It runs from agni's own image as agni telemetry hub, so a registry that approves images one
 at a time takes one image. telemetryHub.image.repository set by hand runs that image instead, such
 as ghcr.io/panyam/goapplib-otelhub, with telemetryHub's values passed through as they are. */}}
-{{- if (.Values.telemetryHub | default dict).enabled }}
+{{- if and (.Values.telemetryHub | default dict).enabled (include "agni.renders" (merge (dict "Piece" "hub") $)) }}
 {{- $hub := deepCopy (.Values.telemetryHub | default dict) }}
 {{- if not (($hub.image | default dict).repository) }}
+{{- with .Values.image.full }}
+{{- if or (contains "@" .) (not (regexMatch ":[^:/]+$" .)) }}
+{{- fail "the hub runs agni's image as repository:tag, and image.full names a digest or no tag: set telemetryHub.image.repository and telemetryHub.image.tag" }}
+{{- end }}
+{{- $_ := set $hub "image" (dict "repository" (regexReplaceAll ":[^:/]+$" . "") "tag" (regexFind ":[^:/]+$" . | trimPrefix ":")) }}
+{{- else }}
 {{- $_ := set $hub "image" (dict "repository" .Values.image.repository "tag" (.Values.image.tag | default .Chart.AppVersion)) }}
+{{- end }}
 {{- $_ := set $hub "command" (list "agni" "telemetry" "hub") }}
 {{- if not $hub.podSecurityContext }}
-{{- /* agni's image runs as USER agni, uid 10001, as agni's own pods do. */}}
+{{- /* agni's image runs as USER 10001, as agni's own pods do. */}}
 {{- $_ := set $hub "podSecurityContext" (dict "runAsNonRoot" true "runAsUser" 10001 "runAsGroup" 10001) }}
 {{- end }}
 {{- end }}
@@ -16,4 +23,40 @@ as ghcr.io/panyam/goapplib-otelhub, with telemetryHub's values passed through as
 {{ include "telemetry-hub.deployment" $ctx }}
 ---
 {{ include "telemetry-hub.service" $ctx }}
+{{- with ($hub.ingress | default dict) }}
+{{- if .enabled }}
+---
+# A route to the hub's tap alone, for a local or test cluster (agni issue 2379). A tap only reads,
+# but it shows every pod's numbers, traces and log records, so annotations can put auth in front of
+# it. The OTLP port takes pushes and never gets a route.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "telemetry-hub.name" $ctx }}
+  labels:
+    {{- include "agni.labels" $ | nindent 4 }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with ($.Values.ingress.className) }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  tls:
+    - hosts: [{{ .host | default $.Values.ingress.host | quote }}]
+      secretName: {{ .tlsSecret | default $.Values.ingress.tlsSecret }}
+  rules:
+    - host: {{ .host | default $.Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /otel/tap
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "telemetry-hub.name" $ctx }}
+                port:
+                  name: tap
+{{- end }}
+{{- end }}
 {{- end }}

@@ -1,7 +1,9 @@
 {{- $ingest := (.Values.ingest | default dict).enabled -}}
 {{- $name := include "agni.name" . -}}
+{{- if (include "agni.renders" (merge (dict "Piece" "serve") $)) }}
 {{ include "agni.deployment" (merge (dict "Name" $name "Selector" "agni.selector" "Replicas" (include "agni.replicas" .) "Role" (ternary "serve" "" (not (not $ingest)))) .) }}
-{{- if $ingest }}
+{{- end }}
+{{- if and $ingest (include "agni.renders" (merge (dict "Piece" "ingest") $)) }}
 ---
 {{ include "agni.deployment" (merge (dict "Name" (printf "%s-ingest" $name) "Selector" "agni.ingestSelector" "Replicas" (int (.Values.ingest.replicas | default 1)) "Role" "ingest") .) }}
 {{- end }}

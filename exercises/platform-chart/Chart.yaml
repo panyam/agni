@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-app
+description: A stand-in for a platform's own chart, which deploys every app the same way (agni issue 2379). It knows nothing about agni.
+type: application
+version: 0.1.0

@@ -54,6 +54,19 @@ exercise-enterprise-bundle: agni image-present
 exercise-enterprise-helm: agni
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) EXERCISE_SERVE=helm AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./exercises/enterprise.sh
 
+# The platform-chart mission's exercise (agni issues 2378 and 2379): agni's serve pods in a stand-in
+# platform chart, exercises/platform-chart, with agni's chart rendering only the ingest and hub pods
+# into it (render.only, agni issue 2375). Step 1 runs bin/agni here. The rest need helm, kubectl and a
+# cluster with ingress-nginx and $(IMAGE) loaded. The upgrade step moves to a second build of the same
+# tree, $(IMAGE)-next, which this rule builds and loads. A step a mission ticket still has to fix
+# prints WAIT #N, and fails once GitHub reports #N closed.
+#   make image kind-up exercise-platform-chart
+exercise-platform-chart: agni
+	./hack/fetch_samples.sh oracle-corpus
+	docker image inspect $(IMAGE)-next >/dev/null 2>&1 || docker build --build-arg VERSION=$(IMAGE_TAG)-next -t $(IMAGE)-next .
+	KIND_CLUSTER=$(KIND_CLUSTER) ./hack/kind_up.sh $(IMAGE)-next
+	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) AGNI_NEXT_VERSION=$(IMAGE_TAG)-next ./exercises/platform_chart.sh
+
 # The multi-replica mission's exercise (agni issue 2124): three sample boards profiled with
 # `agni trial --profile` (agni issue 2123), then the chart as three replicas on kind over Postgres and
 # a bucket (agni issue 1827). The sample boards come from the oracle corpus, which it fetches. It

@@ -20,6 +20,10 @@ image:
   # Empty means the chart's appVersion, which the release sets to its own tag.
   tag: ""
   pullPolicy: IfNotPresent
+  # A whole image reference, used as written in place of repository and tag, such as a digest or an
+  # image in a platform's own registry that carries the deployment's files (agni issue 2375). The
+  # hub runs it too, so it needs a tag there, not a digest.
+  full: ""
 
 # The URL people open, as their browser reaches the ingress. GitHub sends a signed-in browser back
 # to <publicURL>/signin/github/callback/, and pushes to <publicURL>/hooks/github.
@@ -167,6 +171,21 @@ otel:
 telemetryHub:
   enabled: false
   upstream: ""
+  # A route to the hub's tap at https://<ingress.host>/otel/tap, for a local or test cluster, so
+  # agni telemetry tap needs no port-forward (agni issue 2379). A tap only reads, but it shows every
+  # pod's numbers, traces and log records, so annotations can put auth in front of it, such as
+  # ingress-nginx's basic auth. The hub's OTLP port takes pushes and never gets a route.
+  ingress:
+    enabled: false
+    host: ""
+    annotations: {}
+
+# Which pieces of the deployment the chart renders: serve (the serve pods, their Service and the
+# Ingress), ingest, hub and datasheets. Empty renders them all. A platform that deploys every app
+# through its own chart runs the serve pods itself, and takes [ingest, hub] from this chart into its
+# extra objects (agni issue 2375). Each piece it names must be enabled.
+render:
+  only: []
 
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in
@@ -286,6 +305,20 @@ ingress:
 # Environment variables for agni and agnids, as a list of Kubernetes EnvVars, such as HTTPS_PROXY for
 # an outbound proxy, or PGPASSWORD with valueFrom.secretKeyRef.
 env: []
+
+# What fits agni's pods into a namespace a platform already set up (agni issue 2375). A
+# serviceAccount name runs the pods as that ServiceAccount, and the chart makes none of its own.
+# envFrom, extraVolumes and extraVolumeMounts go into each agni pod as written, and podLabels joins
+# its labels. config.existing points --config at a serve.yaml the image or a volume carries, and the
+# chart writes no ConfigMap.
+serviceAccount:
+  name: ""
+envFrom: []
+extraVolumes: []
+extraVolumeMounts: []
+podLabels: {}
+config:
+  existing: ""
 
 # Requests and limits for the agni container. A memory limit also bounds the design cache, at half the
 # limit, and with no limit the cache keeps up to 75 reads, about three large boards, whatever they hold.

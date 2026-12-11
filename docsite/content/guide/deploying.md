@@ -135,6 +135,55 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   `serve.answers_store` in a bucket. `make exercise-multi-replica` installs the chart this way on
   kind, two serve pods and one ingest pod, and checks it.
 
+### Running inside your platform's own chart
+
+Say your platform deploys every app through one chart of its own, with its own Deployment, Service,
+route, secret mounts and labels, and that chart can't depend on another. It usually takes extra
+objects as written, in a list such as `extraObjects` or `additionalManifests`. Your platform chart
+then runs agni's serve pods, and agni's chart renders the ingest and telemetry hub pods for that
+list (agni issue 2375):
+
+```bash
+helm template agni oci://ghcr.io/panyam/charts/agni --version <release> -f values.yaml \
+  --set 'render.only={ingest,hub}' > agni-pieces.yaml
+```
+
+`render.only` takes `serve`, `ingest`, `hub` and `datasheets`, and each one it names has to be
+enabled. Paste `agni-pieces.yaml` into the platform chart's extra objects again on each upgrade, so
+the hub's image and the ingest pods' settings move with the release. These values fit the pods into
+a namespace the platform already set up:
+
+- `serviceAccount.name` runs the pods as an existing ServiceAccount, and the chart makes none.
+- `envFrom`, `extraVolumes` and `extraVolumeMounts` go into each agni pod as written, and
+  `podLabels` joins its labels.
+- `image.full` names a whole image reference, such as one in your own registry. The hub runs it
+  too, so it needs a tag there, not a digest.
+- `config.existing` points `--config` at a `serve.yaml` the image or a volume carries, and the
+  chart writes no ConfigMap.
+
+Your platform's serve pods run `agni serve --config <file>` with the serve role's settings. `helm
+template ... --set 'render.only={serve}' --show-only templates/serve-config.yaml` prints them. Three
+things the platform chart has to set, which agni's own chart sets for you:
+
+- The route hashes on the `X-Agni-Design` header, such as ingress-nginx's
+  `nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"`, so one design's requests
+  reach one serve pod. Without it, a board's layers can miss the pod that made its catalog
+  (agni issue 2382).
+- The writes reach the ingest pods. Until a serve pod can pass them on (agni issue 2372), the route
+  sends each write's path to the `agni-ingest` Service. The Ingress in `helm template ... --show-only
+  templates/service.yaml` lists them.
+- `OTEL_EXPORTER_OTLP_ENDPOINT` names the hub, `http://agni-telemetry:4318`, so the serve pods'
+  telemetry reaches the same tap.
+
+The image runs as uid 10001, so a pod that sets only `runAsNonRoot` starts. `make -C exercises
+platform-chart` runs this on kind, with a stand-in platform chart. Each step a mission ticket still
+has to fix prints `WAIT #N`.
+
+For a local or test cluster, `telemetryHub.ingress.enabled` routes the hub's tap at
+`https://<ingress.host>/otel/tap`, so `agni telemetry tap` needs no port-forward. A tap only reads,
+but it shows every pod's numbers, traces and log records, so `telemetryHub.ingress.annotations` can
+put auth in front of it. The hub's OTLP port takes pushes and never gets a route.
+
 ## Sign in
 
 Open `https://agni.example.com` and sign in with GitHub. The App sends you back signed in, and the

@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {app: {{ .Release.Name }}}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: {{ .Release.Name }}}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}}
+    spec:
+      securityContext: {runAsNonRoot: true}
+      containers:
+        - name: app
+          image: {{ required "image" .Values.image | quote }}
+          args: {{ toJson .Values.args }}
+          ports: [{name: http, containerPort: {{ .Values.port }}}]
+          env:
+            {{- range $k := keys .Values.env | sortAlpha }}
+            - {name: {{ $k }}, value: {{ index $.Values.env $k | quote }}}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: {{ .Values.readyPath }}, port: http}
+            periodSeconds: 5
+          volumeMounts:
+            {{- with .Values.configMap }}
+            - {name: config, mountPath: /etc/app, readOnly: true}
+            {{- end }}
+            {{- range .Values.secretMounts }}
+            - {name: {{ .name }}, mountPath: {{ .path }}, readOnly: true}
+            {{- end }}
+      volumes:
+        {{- with .Values.configMap }}
+        - {name: config, configMap: {name: {{ . }}}}
+        {{- end }}
+        {{- range .Values.secretMounts }}
+        - {name: {{ .name }}, secret: {secretName: {{ .name }}}}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  selector: {app: {{ .Release.Name }}}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    {{- with .Values.ingressAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  {{- with .Values.tlsSecret }}
+  tls: [{hosts: [{{ $.Values.host | quote }}], secretName: {{ . }}}]
+  {{- end }}
+  rules:
+    - host: {{ .Values.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: {{ .Release.Name }}, port: {name: http}}}
+{{- with .Values.extraManifests }}
+---
+{{ . }}
+{{- end }}
