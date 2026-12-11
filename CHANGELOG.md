@@ -8,6 +8,35 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.18.0] - 2026-12-11
+
+agni serve splits into ingest and serve roles with preparation as operations, a customer's Azure setup goes in one section that `agni serve --check` verifies, MCP clients sign in through agni and Entra, and a server exports its numbers, traces and logs over OpenTelemetry. The viewer reads parts by default and checks read the board one layer at a time, so a server holds far less memory. Full write-up in [`RELEASES/v0.18.0.md`](RELEASES/v0.18.0.md).
+
+### Breaking
+
+- `model.Model` reads the board through `Board()`; `BoardNets`, `BoardZones`, `BoardFeatures` and `BoardPlacements` are gone (PR 2308).
+
+### Added
+
+- `agni serve --role ingest|serve|both`, and preparation as operations (PR 2333).
+- Parts as a design's resource, with a versioned manifest (PR 2329).
+- serve.yaml's `azure:` section and `agni serve --check` (PR 2295).
+- `--ingest-mount`, a start-up backfill and `--parts-cache` (PR 2281).
+- MCP sign-in through agni and Entra, and `--mcp-auth none` on trusted networks (PRs 2288, 2296).
+- `agni serve --otel`, `--telemetry` and `agni telemetry tap`, log records, the telemetry hub in the chart, and `make lgtm` (PRs 2353, 2355, 2359).
+- serve.yaml's `cache:` section (PR 2336), and `--uploads-cache-max-bytes` (PR 2311).
+
+### Changed
+
+- The viewer reads boards and sheets from parts by default, and keeps fetched parts in the browser by hash (PRs 2323, 2307).
+- Checks read the board from its parts one layer at a time, and place findings from a sheet index part (PRs 2304, 2313, 2332, 2310, 2336).
+- The KiCad, EDIF and IPC-2581 readers convert each item as they reach it (PRs 2337, 2340, 2341, 2345, 2348, 2351).
+- goapplib v0.8.29 with OpenTelemetry v1.48 (PRs 2324, 2330, 2359).
+
+### Fixed
+
+- Rebuilt views restore, manifests follow pack content, view files keep their mtime, and two Windows storage bugs (PRs 2306, 2312, 2330, 2324).
+
 ## [v0.17.2] - 2026-12-09
 
 Measure keeps up on boards with large planes, board text can be shown, hidden or thinned by kind, a server stays within its memory baseline with parts on, and a board view keeps its hidden layers in WebGL. Full write-up in [`RELEASES/v0.17.2.md`](RELEASES/v0.17.2.md).
