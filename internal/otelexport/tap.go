@@ -131,11 +131,15 @@ func (t *Tap) Handler(ctx context.Context) http.Handler {
 	})
 }
 
-// WriteFrame writes one frame of the tap's stream.
+// WriteFrame writes one frame of the tap's stream. A body over maxFrame is refused, as ReadFrame
+// would refuse it.
 func WriteFrame(w io.Writer, kind byte, body []byte) error {
+	if len(body) > maxFrame {
+		return fmt.Errorf("a tap frame of %d bytes, over the %d the stream allows", len(body), maxFrame)
+	}
 	var head [5]byte
 	head[0] = kind
-	binary.BigEndian.PutUint32(head[1:], uint32(len(body)))
+	binary.BigEndian.PutUint32(head[1:], uint32(len(body))) // #nosec G115 -- len(body) is at most maxFrame, checked above
 	if _, err := w.Write(head[:]); err != nil {
 		return err
 	}

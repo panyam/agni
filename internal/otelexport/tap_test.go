@@ -176,6 +176,9 @@ func TestFramesRoundTrip(t *testing.T) {
 	if err != nil || kind != FrameTraces || string(body) != "abc" {
 		t.Errorf("read %q %q %v, want t abc", kind, body, err)
 	}
+	if err := WriteFrame(&b, FrameMetrics, make([]byte, maxFrame+1)); err == nil {
+		t.Error("a frame over the limit was written")
+	}
 	b.Reset()
 	b.Write([]byte{FrameMetrics, 0xff, 0xff, 0xff, 0xff})
 	if _, _, err := ReadFrame(bufio.NewReader(&b)); err == nil {
