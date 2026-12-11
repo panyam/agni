@@ -3,6 +3,7 @@ package otelexport
 import (
 	"context"
 	"errors"
+	"time"
 
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
@@ -16,6 +17,10 @@ import (
 type Outlets struct {
 	// Push sends them over OTLP/HTTP to where the standard variables say (agni issue 2145).
 	Push bool
+	// Tap streams them to the clients connected to its Handler, metrics every TapInterval, or every
+	// minute when it is zero (agni issue 2352).
+	Tap         *Tap
+	TapInterval time.Duration
 }
 
 // Start makes an Exporter whose metrics and spans go to out. Push sends them over OTLP/HTTP, to where the standard
@@ -60,6 +65,14 @@ func Start(ctx context.Context, version string, out Outlets) (e *Exporter, shutd
 		stops = append(stops, texp.Shutdown)
 		mopts = append(mopts, sdkmetric.WithReader(sdkmetric.NewPeriodicReader(mexp)))
 		topts = append(topts, sdktrace.WithBatcher(texp))
+	}
+	if out.Tap != nil {
+		reader, spans, err := out.Tap.outlets(ctx, out.TapInterval)
+		if err != nil {
+			return nil, nil, errors.Join(err, stop(ctx))
+		}
+		mopts = append(mopts, sdkmetric.WithReader(reader))
+		topts = append(topts, sdktrace.WithSpanProcessor(spans))
 	}
 	mp := sdkmetric.NewMeterProvider(append(mopts, sdkmetric.WithResource(res))...)
 	tp := sdktrace.NewTracerProvider(append(topts, sdktrace.WithResource(res))...)
