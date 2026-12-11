@@ -106,7 +106,7 @@ It reads new unstaged files as well as committed ones, so it has no commit-first
 
 ## The architectural constraints are tests, not a checklist
 
-`CONSTRAINTS.md` holds C1 to C37, and twenty-three of them fail the gate. They run under
+`CONSTRAINTS.md` holds C1 to C38, and twenty-four of them fail the gate. They run under
 `go test ./...` rather than a target of their own, so nothing in the diagram above names them. That
 absence is easy to read as the document being advisory. It is not.
 
@@ -114,7 +114,7 @@ What a constraint's test READS decides where the test lives.
 
 | Reads | Home | Examples |
 |---|---|---|
-| the package graph, or the module | `deps_test.go` at the repo root | C13's embedding surface, C17's reader tier, C18's `go.mod`, C30's rule primitive |
+| the package graph, or the module | `deps_test.go` at the repo root | C13's embedding surface, C17's reader tier, C18's `go.mod`, C30's rule primitive, C38's browser engine |
 | one package's own rule | a test beside that package | C13's transport clause in `service/transport_guard_test.go`, C29 in `core/facts`, C19 as `hack/ir_model_check.sh` |
 | a line of source somewhere nobody would think to guard | `internal/constraints` | C6, C12, C20, C22, C24, C25, C28, C33 |
 | what two surfaces print for one answer | a parity test beside the surface | C35 in `cmd/agni/tabulate_test.go`, and its Python ratchet |

@@ -320,3 +320,45 @@ func TestDatasheetProducerIsVisibleFromItsHost(t *testing.T) {
 		}
 	}
 }
+
+// serverOnly are the package prefixes the browser engine must not link (C38). The OpenTelemetry API
+// packages are allowed, since a dependency of the engine already brings them and they are small;
+// the SDK, its exporters, the OTLP protobufs and agni's exporter are not.
+var serverOnly = []string{
+	"go.opentelemetry.io/otel/sdk",
+	"go.opentelemetry.io/otel/exporters/",
+	"go.opentelemetry.io/proto/otlp",
+	"github.com/panyam/agni/internal/otelexport",
+}
+
+// TestC38TheBrowserEngineLinksNoTelemetrySDK lists what cmd/agni-wasm links when built for the
+// browser, and fails on any server-only telemetry package, naming the package that imports it (agni
+// issue 2357). Every browser that opens a design downloads that binary. otelexport's build tag stops
+// a direct import from compiling; this also catches the SDK arriving through another dependency.
+func TestC38TheBrowserEngineLinksNoTelemetrySDK(t *testing.T) {
+	cmd := exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}} {{join .Imports \" \"}}", "./cmd/agni-wasm")
+	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm")
+	out, err := cmd.Output()
+	if err != nil {
+		var stderr []byte
+		if ee, ok := err.(*exec.ExitError); ok {
+			stderr = ee.Stderr
+		}
+		t.Fatalf("go list -deps ./cmd/agni-wasm for js/wasm: %v\n%s", err, stderr)
+	}
+	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	if len(lines) < 100 || !slices.ContainsFunc(lines, func(l string) bool { return strings.HasPrefix(l, "github.com/panyam/agni/internal/wasmengine ") }) {
+		t.Fatalf("go list named %d packages and no wasmengine, so this check proves nothing", len(lines))
+	}
+	banned := func(p string) bool {
+		return slices.ContainsFunc(serverOnly, func(s string) bool { return strings.HasPrefix(p, s) })
+	}
+	for _, l := range lines {
+		fields := strings.Fields(l)
+		for _, imp := range fields[1:] {
+			if banned(imp) && !banned(fields[0]) {
+				t.Errorf("%s imports %s, which puts a server-only telemetry package into the browser engine (C38)", fields[0], imp)
+			}
+		}
+	}
+}

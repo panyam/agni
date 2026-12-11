@@ -1,3 +1,5 @@
+//go:build !js && !wasip1
+
 // Package otelexport exports `agni serve`'s diagnostics as OpenTelemetry metrics and each request's
 // timing as a trace (agni issue 2145). It hangs off internal/server's Diagnostics.Observe and
 // Timing.OnRequest hooks, and only cmd/agni imports it, so the browser engine, which links
