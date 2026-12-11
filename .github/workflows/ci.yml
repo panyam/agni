@@ -45,9 +45,32 @@ concurrency:
 # day, testall-dist hung in the shared setup action for over 30 minutes, and GitHub's default limit
 # is six hours. A hung runner now fails its job, and the PR shows the failure.
 jobs:
+  # Whether a push needs the jobs below that list it in needs (agni issue 2392). A PR push that
+  # changes only exercises/ or the docs paths-ignore skips, after a green run on the PR's previous
+  # head, runs scan alone. scripts/ci_changes.sh says why in its log.
+  changes:
+    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      heavy: ${{ steps.changes.outputs.heavy }}
+    env:
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - id: changes
+        run: make ci-changes
+
   # The Go engine and the generated-tree checks.
   testall-go:
-    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    needs: changes
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -82,7 +105,8 @@ jobs:
   # targets share the samples and the bundle build, and together they take less time than
   # testall-stores.
   testall-web-docs:
-    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    needs: changes
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -99,7 +123,8 @@ jobs:
 
   # The examples, the Python client and the release archives.
   testall-dist:
-    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    needs: changes
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -125,7 +150,8 @@ jobs:
   # starts postgres in Docker, pinned by digest, so the job needs nothing but the runner's Docker.
   # `make ci-stores` without BACKENDS still runs all three.
   testall-stores:
-    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    needs: changes
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -173,7 +199,8 @@ jobs:
 
   browser-test:
     name: browser-test (${{ matrix.shard }}/5)
-    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    needs: changes
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -233,7 +260,8 @@ jobs:
   # through a GitHub App against a fake GitHub Enterprise Server, so it needs no network. A step that
   # waits on an open ticket doesn't fail it, and any other failing step does.
   clients:
-    if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
+    needs: changes
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
