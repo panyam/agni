@@ -69,6 +69,11 @@ spec:
             {{- with .Role }}
             - --role={{ . }}
             {{- end }}
+            {{- if eq .Role "serve" }}
+            {{- /* The ingress routes writes to ingest, and a write that reaches a serve pod anyway, such
+            as through a route that sends every path here, goes on to ingest (agni issue 2372). */}}
+            - --ingest-url=http://{{ include "agni.name" . }}-ingest:80
+            {{- end }}
           ports:
             - name: http
               containerPort: 8080
