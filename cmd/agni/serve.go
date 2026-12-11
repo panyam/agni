@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -101,6 +102,7 @@ func serveCmd() *cobra.Command {
 	warmSeedsFlag := true
 	var partsFlag bool
 	var role string
+	var ingestURL string
 	// apiOnlyFlag and answersVersionFlag are hidden, for agni trial --profile --roles, which runs
 	// agni serve as separate processes with no viewer and a build that may name no version (agni
 	// issue 2265).
@@ -376,6 +378,7 @@ func serveCmd() *cobra.Command {
 				noWarmSeeds:     !warmSeedsFlag,
 				parts:           partsFlag,
 				role:            role,
+				ingestURL:       ingestURL,
 				prepareWait:     prepareWait,
 				compressWorkers: compressWorkers,
 				partCopyLevel:   partCopyLevel,
@@ -434,6 +437,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().BoolVar(&partsFlag, "parts", true, "keep a design's board layers and schematic sheets as parts, the pieces GetParts lists, and answer them from the parts rather than from reads the cache keeps (agni issues 2237 and 2240). The parts sit on disk beside --answers-store, or in a temp folder, and a design written to --store is made into parts when it arrives, with a manifest GetPartsManifest answers. Once they are written the server drops the packed board and the drawing. --parts=false keeps both in memory and answers from them, as before, for measuring the two paths in one build")
 	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
+	c.Flags().StringVar(&ingestURL, "ingest-url", "", "with --role serve, pass each write and webhook on to the ingest role at this address, such as http://agni-ingest:80, instead of refusing it, so a route that sends every path to the serve pods still lands writes (agni issue 2372). The body streams through without being held. One address, of whatever balances across the ingest replicas. Other roles ignore it, so one serve.yaml can name it for every pod")
 	c.Flags().StringVar(&role, "role", "both", "which half of the server this process runs, over stores another process shares (agni issue 2331). ingest takes the writes, follows sources and prepares designs into parts. serve answers reads from the parts ingest made: it refuses writes with FAILED_PRECONDITION, builds no parts, and answers a design not yet prepared with FAILED_PRECONDITION. both, the default, runs the two in one process. ingest and serve need --store and --answers-store, so the two read and write the same stores, and serve takes none of --ingest-mount, --poll, --bootstrap or the webhook secrets. Given in --config, serve skips them with a note, so one file starts every role (agni issue 2374)")
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
 	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
@@ -615,6 +619,9 @@ type viewerOpts struct {
 	parts bool
 	// role is --role: ingest, serve or both (agni issue 2331).
 	role string
+	// ingestURL is --ingest-url: where a serve role passes the writes and webhooks it takes on to
+	// (agni issue 2372). Empty refuses them.
+	ingestURL string
 	// prepareWait caps how long a write with wait_prepared waits for its parts (--prepare-wait).
 	prepareWait time.Duration
 	// compressWorkers is how many brotli encoders the parts' and answers' copies may hold at once
@@ -1484,7 +1491,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	var handler http.Handler = mux
 	if o.role == roleServe {
-		handler = server.ServeOnly(mux)
+		var ingest *url.URL
+		if o.ingestURL != "" {
+			if ingest, err = url.Parse(o.ingestURL); err != nil || ingest.Scheme == "" || ingest.Host == "" {
+				return fmt.Errorf("--ingest-url %q: want the ingest role's address, such as http://agni-ingest:80", o.ingestURL)
+			}
+		}
+		handler = server.ServeOnly(mux, ingest)
 	}
 	if o.auth != "" {
 		tokens, err := o.store.Tokens()

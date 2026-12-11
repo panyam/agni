@@ -202,3 +202,60 @@ func TestANewBuildsServeRoleReadsTheCatalogAnOlderIngestPrepared(t *testing.T) {
 		t.Errorf("a serve role whose manifest was made from an older design = %v; want FAILED_PRECONDITION, not that manifest's catalog", err)
 	}
 }
+
+// A serve process given --ingest-url passes each write and webhook on to the ingest role, so a route
+// that sends every path to the serve pods still lands writes, as a platform's own chart does (agni
+// issue 2372). Without --ingest-url a write is still refused.
+func TestTheServeRoleProxiesWritesToTheIngestURL(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	start := func(role, ingestURL string, hookSecret []byte) *answersServer {
+		return serveAnswers(t, viewerOpts{
+			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+			answers: openAnswers(t, answersDir), answersVersion: "test-1",
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role, ingestURL: ingestURL, webhookSecret: hookSecret,
+		})
+	}
+	ingest := start(roleIngest, "", []byte("hook-secret"))
+	serve := start(roleServe, ingest.url, nil)
+
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		t.Fatalf("UploadBlobs through the serve role = %v; want it passed on to ingest", err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, serve.url)
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatalf("CreateDesign through the serve role = %v; want it passed on to ingest", err)
+	}
+	sum := sha256.Sum256(b)
+	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000}))
+	if err != nil || op.Msg.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+		t.Fatalf("the preparation of a write sent through the serve role = %v, %v; want ingest's, done", op, err)
+	}
+	serve.openBoard(t, &webapi.Snapshot{Design: "designs/gateway"})
+
+	hook, err := http.Post(serve.url+"/hooks/github", "application/json", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	hook.Body.Close()
+	if hook.StatusCode != http.StatusUnauthorized {
+		t.Errorf("an unsigned webhook to the serve role answered %d; want the ingest role's handler, which refuses it with 401", hook.StatusCode)
+	}
+
+	plain := start(roleServe, "", nil)
+	_, err = webapiconnect.NewDesignServiceClient(http.DefaultClient, plain.url).CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "other", Design: &webapi.Design{Title: "Other"}}))
+	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("CreateDesign on a serve role with no --ingest-url = %v; want FAILED_PRECONDITION", err)
+	}
+}
