@@ -14,6 +14,7 @@ import { dsToUrl } from "@agni/web-shared/dsrouter.js";
 import { uriMount, uriPath } from "@agni/web-shared/uri.js";
 import { clearRecents, loadRecents, type Recent, type RecentKind } from "@agni/web-shared/recents.js";
 import { designClient, projectClient } from "./api.js";
+import { designViewUrl } from "./storepages.js";
 import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 
 // openUrl is where an artifact reopens, by kind. Both halves go through their page's own URL
@@ -128,9 +129,10 @@ function Projects() {
                 <For each={g.designs}>
                   {(d) => (
                     <li class="ld-row">
-                      {/* A declared design opens its ENTRY file, the netlist analysis reads (C21),
-                          never a companion view that happens to sort first in the folder. */}
-                      <a class="ld-link" href={openUrl("design", uriMount(d.entryUri), uriPath(d.entryUri))}>
+                      {/* A declared design opens by name (agni issue 2385), so its packs apply as they do
+                          when ingest prepares it. /designs/<id>/view redirects to its ENTRY file, the
+                          netlist analysis reads (C21), never a companion view that sorts first. */}
+                      <a class="ld-link" href={designViewUrl(d.name, [])}>
                         <span class="ld-label">{d.title || d.name}</span>
                         <span class="ld-where">{uriPath(d.entryUri)}</span>
                       </a>

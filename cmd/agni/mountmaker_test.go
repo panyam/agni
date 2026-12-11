@@ -384,11 +384,19 @@ func serveViewer(t *testing.T, o viewerOpts) string {
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)
+	// The server stops through its context, which drains a request still being handled before
+	// runViewer returns. Closing the listener under it returned at once, and a handler then wrote into
+	// the store while t.TempDir removed it (agni issue 2388).
+	stop := func() { ln.Close() }
+	if o.stop == nil {
+		ctx, cancel := context.WithCancel(context.Background())
+		o.stop, stop = ctx, cancel
+	}
 	done := make(chan error, 1)
 	go func() {
 		done <- runViewer(cmd, o)
 	}()
-	t.Cleanup(func() { ln.Close(); <-done })
+	t.Cleanup(func() { stop(); <-done })
 	base := "http://" + ln.Addr().String()
 	client := http.Client{Timeout: time.Second}
 	for range 200 {

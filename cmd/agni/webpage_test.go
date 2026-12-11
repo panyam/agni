@@ -421,3 +421,29 @@ func TestADesignsViewLinkOpensItsCurrentEntry(t *testing.T) {
 		}
 	}
 }
+
+// A link to a stored design's file under the uploads mount, with no design=, reads the design by
+// name, so its packs apply as they do when ingest prepares it (agni issue 2385). Without them, a serve
+// replica looks for the design's parts under a key nothing writes.
+func TestAnUploadsFileLinkReadsItsDesignByName(t *testing.T) {
+	mux := http.NewServeMux()
+	designs := fakeDesigns{"designs/bb-1.1.3": {Name: "designs/bb-1.1.3", EntryUri: "mount://uploads/bb-1.1.3/1da1d231f2dc/schematic/jetson agx.kicad_sch"}}
+	registerPages(newPageApp(filepath.Join("..", "..", "web"), &serveApp{designs: designs}), mux)
+	for _, tc := range []struct {
+		path string
+		code int
+		to   string
+	}{
+		{"/mounts/uploads/bb-1.1.3/1da1d231f2dc/schematic/jetson%20agx.kicad_sch/view?sheet=2", http.StatusFound, "/mounts/uploads/bb-1.1.3/1da1d231f2dc/schematic/jetson%20agx.kicad_sch/view?design=designs%2Fbb-1.1.3&sheet=2"},
+		{"/mounts/uploads/bb-1.1.3/1da1d231f2dc/schematic/jetson%20agx.kicad_sch/view?design=designs%2Fbb-1.1.3", http.StatusOK, ""},
+		{"/mounts/uploads/gone/1da1d231f2dc/schematic/x.kicad_sch/view", http.StatusOK, ""},
+		{"/mounts/tut/gateway/gateway.edn/view", http.StatusOK, ""},
+		{"/mounts/uploads/bb-1.1.3/1da1d231f2dc/", http.StatusOK, ""},
+	} {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tc.path, nil))
+		if rec.Code != tc.code || rec.Header().Get("Location") != tc.to {
+			t.Errorf("GET %s = %d to %q; want %d to %q", tc.path, rec.Code, rec.Header().Get("Location"), tc.code, tc.to)
+		}
+	}
+}

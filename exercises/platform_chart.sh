@@ -4,6 +4,7 @@
 # chart renders only the ingest and hub pods (render.only, agni issue 2375), and the platform chart
 # pastes them into its release. The steps check that one serve.yaml starts every role, the chart
 # renders only those pieces, the release installs, a push through the public route reaches ingest,
+# a design with a pack opens from its file link on a serve pod,
 # Jetson opens through it, an upgrade to another build keeps it open, and the hub's tap names each
 # pod and its role.
 #
@@ -18,6 +19,7 @@
 set -euo pipefail
 
 agni=${AGNI:-bin/agni}
+case $agni in /*) ;; *) agni=$PWD/$agni ;; esac
 boards=${SAMPLES_BOARDS:-tools/samples/boards}
 board_list=${EXERCISE_BOARDS:-glasgow-revC3 jetson-agx-thor-baseboard}
 out=${EXERCISE_OUT:-/tmp/agni-exercise}/platform-chart
@@ -57,7 +59,7 @@ trap cleanup EXIT
 # The tickets the steps wait on, and which of them GitHub reports closed.
 closed=" "
 if command -v gh >/dev/null 2>&1; then
-  for n in 2372 2373 2374 2377 2380; do
+  for n in 2372 2373 2374 2377 2380 2385 2390; do
     [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
   done
 else
@@ -94,7 +96,8 @@ EOF
 refused=()
 for role in ingest serve; do
   port=$(free_port)
-  "$agni" serve --role "$role" --config "$out/one/serve.yaml" --addr "127.0.0.1:$port" >"$out/one/$role.log" 2>&1 &
+  # From inside $out/one, so it finds no ./web and serves the API alone, whatever the checkout holds.
+  (cd "$out/one" && exec "$agni" serve --role "$role" --config "$out/one/serve.yaml" --addr "127.0.0.1:$port") >"$out/one/$role.log" 2>&1 &
   srv=$!
   up=0
   for _ in $(seq 1 100); do
@@ -232,6 +235,22 @@ cluster() {
       no "$b: no done operation after the push; see $out/ops-$id.log"
     fi
   done
+
+  step "a design with a pack opens from its file link on a serve pod"
+  # gateway's design.yaml extends the tutorial project, so push keeps that project as a pack and
+  # attaches it. A link to the design's file has to read the design by name, packs and all, or a
+  # serve pod looks for its parts under a key ingest never wrote (agni issue 2385). A serve pod that
+  # started before the pack was pushed also needs the pack's view (agni issue 2390).
+  ip=${ip:-$(forward svc/agni-ingest 80)} || { no "no port-forward to agni-ingest"; return 1; }
+  if ! AGNI_TOKEN=$token "$agni" designs push "$root/examples/tutorial-project/boards/gateway" --id gateway --remote "http://127.0.0.1:$ip" >"$out/push-gateway.log" 2>&1; then
+    no "gateway: the push to agni-ingest failed; see $out/push-gateway.log"
+  elif ! AGNI_TOKEN=$token "$agni" operations list --design gateway --state "done" --remote "$url" >"$out/ops-gateway.log" 2>&1 || ! [ -s "$out/ops-gateway.log" ]; then
+    no "gateway: no done operation after the push; see $out/ops-gateway.log"
+  elif $check file-link --base "$url" --token "$token" --ca "$out/ca.pem" --id gateway >"$out/file-link.out" 2>"$out/file-link.err"; then
+    pass "$(cat "$out/file-link.out")"
+  else
+    waits "2385 2390" "$(tail -1 "$out/file-link.err")"
+  fi
 
   step "Jetson opens through the public route"
   if $mr open --base "$url" --token "$token" --ca "$out/ca.pem" --id "$jetson" --opens 1 --snapshot-id exercise >/dev/null 2>"$out/open.err"; then
