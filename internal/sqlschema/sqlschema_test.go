@@ -20,6 +20,12 @@ func TestLockOnSQLiteJustRunsFn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Windows can't remove the test's folder while the database file is open.
+	t.Cleanup(func() {
+		if s, err := db.DB(); err == nil {
+			s.Close()
+		}
+	})
 	want := errors.New("from fn")
 	if err := sqlschema.Lock(db, func() error { return want }); err != want {
 		t.Fatalf("Lock = %v, want fn's error", err)
