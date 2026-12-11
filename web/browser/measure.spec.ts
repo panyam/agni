@@ -45,6 +45,9 @@ describe("the board measuring tool", () => {
         await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 30_000 });
         await pressOver(page, ".canvas-wrap", "m");
         expect(await page.locator("#view").getAttribute("data-measuring")).toBe("true");
+        // The board's features load once Measure turns on. A click before they arrive reads no copper,
+        // so the span has no gap.
+        await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 30_000 });
 
         expect(await measureJ1(page, ".canvas-wrap")).toBe("2.540 mm centre to centre  gap 0.840 mm  270.0°  (Δx 0.000, Δy -2.540)");
         expect(await page.locator(".canvas-wrap [data-measure]").getAttribute("data-measure-points")).toBe("2");
