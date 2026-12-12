@@ -80,7 +80,6 @@ describe("adding a mounted folder's boards as designs", () => {
       await shot(page, "folder-before.png");
 
       await board(second).locator("input").check();
-      await panel.locator('input[name="series"]').fill("jetson");
       await page.getByTestId("add-designs").click();
       const made = panel.locator("[data-design]");
       await made.first().waitFor({ timeout: 120_000 });
