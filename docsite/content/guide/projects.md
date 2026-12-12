@@ -163,7 +163,10 @@ companion, and each reads the same design with the same tiers. `--as-named` read
 you named instead.
 
 `series` names the board this design is a version of. A later version is a design of its own, in its
-own folder with its own `design.yaml`, and it names the same series (agni issue 1692). A
+own folder with its own `design.yaml`, and it names the same series (agni issue 1692). A server keeps series of its own, `series/{series}`, and
+takes only a series' name. So a `design.yaml`'s series label groups folders for a local read, and a
+push leaves it local ([Series and revisions](../../architecture/series-and-revisions/), agni issue
+2429). A
 `design.yaml` that still lists `revisions:` fails to load at that line.
 [Comparing revisions](../comparing-revisions/#a-revision-is-a-design-of-its-own) covers what happens
 when you leave a netlist undeclared.

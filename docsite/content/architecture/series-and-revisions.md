@@ -1,10 +1,12 @@
 ---
 title: "Series and revisions"
-description: "A proposed model in which a project holds series, a series holds a board's revisions, and each revision is one design."
+description: "A project holds series, a series holds a board's revisions, and each revision is one design."
 ---
 
-This page is a proposal. Nothing on it is built yet. [Projects and designs](../projects-and-designs/)
-describes what runs today.
+Series, revision numbers, predecessors, related links, server-assigned ids and the move of a store
+written before series are built (agni issues 2429, 2430, 2435). Each section below says when it is
+still a proposal. [Projects and designs](../projects-and-designs/) describes the folders a local
+read uses.
 
 Picture a team that starts a board called MotherBoard. They build the first generation, DV0, and
 save a revision every time a stretch of work is done. DV0 reaches rev 17. Then they start DV1 from
@@ -19,14 +21,14 @@ a saved revision has no name, and the link from DV1 to DV0 has no place to live.
 ## The model
 
 ```
-projects/p7k2                  "MotherBoard"      always present, and holds series
-├── series/s4qd                "DV0"              an ordered list of designs
-│   ├── @1 ... @17   designs/d81c ...             labels "r1" ... "r17"
-│   └── @18, @19     designs/d9ef, designs/da02   saved after DV1 started
-├── series/s5mn                "DV1"
-│   └── @1           designs/db77                 predecessor: designs/... (DV0 @17)
-└── series/s6tt                "RAM controller V1"
-    └── @1 ... @29                                labels "rev2" ... "rev30"
+projects/p7k2qd9x              "MotherBoard"      always present
+series/s4qd2m7x                "DV0"              project: projects/p7k2qd9x
+├── @1 ... @17   designs/d81c5w3k ...             labels "r1" ... "r17"
+└── @18, @19     designs/d9ef ..., designs/da02 ...  saved after DV1 started
+series/s5mn6t2a                "DV1"              project: projects/p7k2qd9x
+└── @1           designs/db77 ...                 predecessor: DV0 @17
+series/s6tt4r2b                "RAM controller V1"  project: projects/p7k2qd9x
+└── @1 ... @29                                    labels "rev2" ... "rev30"
 ```
 
 A **design** is one revision. It is the same design the engine reads today: one netlist, one
@@ -35,17 +37,21 @@ reports, as it does now. The code keeps the name `Design`, and the UI shows a de
 "MotherBoard · DV0 · r12".
 
 A **series** is an ordered list of designs. It is the generation the team works on for a while,
-such as DV0. Saving a revision appends a design to the series. It becomes a resource,
-`projects/{project}/series/{series}`.
+such as DV0. Saving a revision appends a design to the series. It is a resource of its own,
+`series/{series}`, and names the project it belongs to. Moving a series to another project changes
+that one field.
 
-A **project** is always present. It holds series and names default packs. An engineer who checks
-one file on a laptop gets a project with one series and one design, and the CLI makes all three
-without being asked.
+A **project** is always present. Series name it, and it names default packs. A design created with
+no series gets a series of its own, titled after it, in the implicit project `projects/global`. Two
+unrelated boards in one series would each read as the other's predecessor. A one-file read on a
+laptop works off the same model in memory, and writes nothing.
 
 ## Ids and labels
 
 The server assigns every id, and an id never changes. That holds for a project, a series, a design
-and a pack. The id is canonical. A resource's `name`, as AIP uses the word, is its path with that
+and a pack. An assigned id starts with its kind's letter, `p`, `s` or `d`, then seven random letters
+and digits, so a bare id read in a ticket says what it names. A request may still give an id, and a
+taken one is refused. The id is canonical. A resource's `name`, as AIP uses the word, is its path with that
 id, such as `designs/d81c`. A person gives each one a label, the `title` field the records already
 carry. A title can change at any time and is a search string only. A label
 is for display and lookup only. Renaming a project, a series or a design changes its label alone,
@@ -60,8 +66,9 @@ their own ways.
 So one design has two addresses, and both are ids.
 
 - `designs/{design}` names it directly.
-- `projects/{project}/series/{series}@{n}` names the nth revision of a series, and resolves to the
-  same design.
+- `series/{series}@{n}` names the nth revision of a series, and resolves to the same design.
+  `GetDesign`, `UpdateDesign`, `DeleteDesign` and a snapshot's design take it, and every answer
+  carries the design's own name.
 
 The series id `s` is never a design id. A series is the list, and `@n` picks one design from it.
 
@@ -103,6 +110,10 @@ run through that graph, much like a branch. Three rules hold.
 
 ## Deleting a design that has successors
 
+This section is a proposal (agni issue 2431). A plain delete still deletes today, and takes the
+design out of its series.
+
+
 Picture an engineer who deletes DV0 rev 17 to tidy the list. DV1 rev 1 names it as its
 predecessor. If the delete went through, DV1's "compare with previous" would have nothing to read.
 A diff that silently picked another revision would be worse.
@@ -134,14 +145,14 @@ Designs keep their flat names, `designs/{design}`. A design's record gains `seri
 and `revision`, the number within its series. A snapshot, a report, an artifact and every link
 minted today keep resolving unchanged (C32).
 
-`projects/{project}/series/{series}@{n}` takes over from `designs/{d}@{rev}` (agni issue 1725), which
-named a git ref on a linked design. A git-linked series creates one design per tag. The tag name
+`series/{series}@{n}` is to take over from `designs/{d}@{rev}` (agni issue 1725), which names a git
+ref on a linked design, and both resolve today. A git-linked series creates one design per tag. The tag name
 becomes the design's label, so a person can still type the tag, and the CLI resolves it.
 
 | Resource | Methods |
 |---|---|
-| `projects/{project}` | Create, Get, List, Update, Delete (refuses while it holds series with designs) |
-| `projects/{project}/series/{series}` | Create, Get, List, Update, Delete (same rule) |
+| `projects/{project}` | Create, Get, List, Update, Delete (refuses while a series names it) |
+| `series/{series}` | Create, Get, List, Update, Delete (refuses while it holds designs) |
 | `designs/{design}` | Create (into a series), Get, List, Update, Delete (refuses with successors), Archive, Unarchive |
 
 ## How a revision is saved or replaced
@@ -158,6 +169,10 @@ Reports run before the replacement keep their hashes, and `design_changed` flags
 today.
 
 ## Packs, conventions and labels
+
+This section is a proposal (agni issues 2433, 2434). A new revision copies its predecessor's
+artifacts forward today, and not yet its pack attachments.
+
 
 Three different things get called "naming", and they live in different places.
 
@@ -215,6 +230,10 @@ kept under an older naming scheme keeps its scheme on the server.
 
 ## The local folder
 
+This section is a proposal (agni issue 2432). Today `agni designs push` sends a `design.yaml`'s
+series only when it is a series' name, `series/{series}`, and a plain label stays local.
+
+
 The folder layout already has this shape. A folder's `project.yaml` becomes a pack, as `agni
 designs push` keeps it today. Each `design.yaml` names its series, and that becomes the series in
 the project. Each folder holding a `design.yaml` is one revision. A `design.yaml` gains an optional
@@ -242,17 +261,21 @@ mount, path and ref, and that source names the series.
 
 ## Moving existing designs
 
+`agni serve` moves a store written before series at startup, under a lease, so one of several
+servers sharing the store does it while the rest serve (agni issue 2435).
+
 - Existing designs, projects and packs keep the ids they have, since those ids already never
-  change. Each id also becomes the record's first label, unless the record has a `title`. Only new
-  records get server-assigned ids.
-- Each stored design with a `series` joins that series. A design with no series gets a series of
-  its own, labelled after the design.
-- Each series joins a project. A design that one stored project lists joins that project. A design
-  that no project lists gets a project labelled after its series.
-- A design that several stored projects list is reported, not moved. An operator picks its
-  project, and until then it stays in a project of its own.
-- Revision numbers follow each design's creation order within its series. Predecessors default to
-  the previous design in that order, and the migration writes them onto each record.
+  change. A record with no `title` shows its id. Only new records get server-assigned ids.
+- Designs sharing one series label join one series titled with the label. Its id is the label when
+  that is a free id, such as `series/jetson`. A design with no label gets a series of its own,
+  titled after the design.
+- A series belongs to the one stored project listing its designs. A series whose designs no project
+  lists, or several do, goes into `projects/global`, and the server logs a design several projects
+  list, for an operator to move with `UpdateSeries`.
+- Revision numbers follow each design's update time, then its name. Each design's predecessor is the
+  one before, written onto its record. The move stamps each record's update time.
+- Running the move again, or after a crash part way, moves only what is left and numbers no design
+  twice.
 
 ## Constraints this touches
 
@@ -260,8 +283,7 @@ C23 says "designs that name one `series` group as its versions". That sentence w
 is a resource that holds an ordered list of designs, and that a design names its predecessor. C23
 also says a user "still picks its id (AIP-122)" for a stored project or design. In this model the
 server assigns new ids, which never change, and the user picks a title, which is a search string.
-Existing ids stay as they are. The amendment lands with the first ticket that builds stored series,
-so the rule and its test arrive together. The rest of C23 holds. This model also reverses agni issue 1694's rule that a design belongs to no
+Existing ids stay as they are. C23 now says so (agni issues 2429, 2430). The rest of C23 holds. This model also reverses agni issue 1694's rule that a design belongs to no
 project.
 
 ## Not covered here

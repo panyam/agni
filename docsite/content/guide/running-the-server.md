@@ -262,11 +262,14 @@ Uploaded file contents go to `--uploads`, so a snapshot sent as files also comes
 With `--store` and `--uploads`, the server keeps designs and projects of its own (agni issues 1693,
 1694, 1696, 1739).
 
-Say a user keeps a design `memory_unit` from a KiCad folder:
+Say a user keeps a design `memory_unit` from a KiCad folder, as the first revision of a series
+`b200`. The CLI makes no series yet, so the series comes from the API (agni issues 2429, 2432):
 
 ```bash
-agni designs push ./memory_unit --series b200 --remote http://localhost:8080
-agni designs list --series b200 --remote http://localhost:8080
+curl -H 'Content-Type: application/json' -d '{"seriesId":"b200","series":{"title":"B200"}}' \
+  http://localhost:8080/agni.v1.webapi.ProjectService/CreateSeries
+agni designs push ./memory_unit --series series/b200 --remote http://localhost:8080
+agni designs list --series series/b200 --remote http://localhost:8080
 agni designs put memory_unit schematic ./memory_unit-fixed/ --type schematic --remote http://localhost:8080
 ```
 
@@ -337,9 +340,9 @@ design can sit in several projects. `agni projects create` and `agni projects ad
 designs in it.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
-every design the server holds, by series with each series' latest marked. Its **New** button opens a
+every design the server holds, by series with each design's revision number. Its **New** button opens a
 dialog with three choices (agni issues 2186, 2203). "Empty design" asks for an id, a title and a
-series, and makes a design with no artifacts. "New from folder" makes a design from a dropped
+series' name, and makes a design with no artifacts. With no series, the design gets a series of its own. "New from folder" makes a design from a dropped
 folder. When it leaves out files no reader opens, it names them and waits for **Open the design**,
 since the design's page cannot know (agni issue 2212). "Import from GitHub" copies one commit of a
 repo. A design's page, `/designs/<id>`, lists
@@ -390,7 +393,7 @@ finds, and keeps the ones you name:
 
 ```bash
 agni designs add boards/memory_unit --remote http://localhost:8080
-agni designs add boards/memory_unit --yes --series b200 --remote http://localhost:8080
+agni designs add boards/memory_unit --yes --series series/b200 --remote http://localhost:8080
 ```
 
 The server copies each board's files, and each artifact records the mount and folder they came
