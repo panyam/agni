@@ -29,6 +29,37 @@ const sweepGrace = time.Hour
 // sweepInterval is how often a running server sweeps --uploads (agni issue 1742). A test shortens it.
 var sweepInterval = time.Hour
 
+// seriesMoveTTL is how long one server holds the lease to move designs into series. A move writes
+// a few records a design, so it ends well inside it.
+const seriesMoveTTL = 10 * time.Minute
+
+// moveIntoSeries moves the designs a store kept before series into series (agni issue 2435). One
+// of the servers sharing the store does it, under a lease. The others serve meanwhile, and a design
+// not yet moved still reads, under its old series label.
+func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.DesignStore, series service.SeriesRecords, projectRecs service.ProjectRecords, log *serveLog) error {
+	leases, err := storeRecords(st, storeLeasesDir)
+	if err != nil {
+		return err
+	}
+	lease := records.NewLease(leases, "series-move", records.Holder(), seriesMoveTTL)
+	held, err := lease.Hold(ctx)
+	if err != nil || !held {
+		return err
+	}
+	defer func() { _ = lease.Release(context.WithoutCancel(ctx)) }()
+	m, err := service.MoveIntoSeries(ctx, store, series, projectRecs)
+	if err != nil {
+		return fmt.Errorf("moving designs into series: %w", err)
+	}
+	if m.Moved > 0 {
+		log.Printf("note: moved %d stored designs into series, making %d (agni issue 2435)", m.Moved, len(m.Made))
+	}
+	for _, d := range m.Unsure {
+		log.Printf("note: several projects list %s, so its series went into %s; move it with UpdateSeries", d, service.GlobalProject)
+	}
+	return nil
+}
+
 // storeServices builds the project, design and pack services `agni serve` answers with (agni issues
 // 1694, 1704, 1732, 1736, 1739). Its designs are the records it keeps: with --store, the designs and
 // projects its callers create or add from a mounted folder, as records in st. With --uploads it keeps their
@@ -98,6 +129,10 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		}
 		seriesRecs = projects.NewSeries(recs[storeSeriesDir])
 		projectSvc.WithRecords(projectRecs).WithSeries(seriesRecs)
+		// Designs stored before series move into series once (agni issue 2435).
+		if err := moveIntoSeries(ctx, st, dirStore, seriesRecs, projectRecs, log); err != nil {
+			return nil, nil, nil, err
+		}
 		if blobs := dirStore.Blobs(); blobs != nil && resolver != nil {
 			resolver.Blobs = blobs
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
