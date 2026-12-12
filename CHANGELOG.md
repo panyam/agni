@@ -8,6 +8,14 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.18.4] - 2026-12-12
+
+`agni serve`'s own lines reach a collector as their formats. Full write-up in [`RELEASES/v0.18.4.md`](RELEASES/v0.18.4.md).
+
+### Added
+
+- With `--otel` or `--telemetry`, each of `agni serve`'s lines also goes out as a log record whose body is its format, with none of its values (PR 2407).
+
 ## [v0.18.3] - 2026-12-11
 
 agni's roles run inside a platform's own Helm chart, and an upgrade keeps every reader served. Full write-up in [`RELEASES/v0.18.3.md`](RELEASES/v0.18.3.md).
