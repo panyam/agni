@@ -497,26 +497,30 @@ class ComponentSection(_message.Message):
     def __init__(self, index: _Optional[int] = ..., part_ref: _Optional[str] = ..., library_ref: _Optional[str] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class NetRole(_message.Message):
-    __slots__ = ("role_kind", "source", "reason")
+    __slots__ = ("role_kind", "source", "reason", "producer")
     ROLE_KIND_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     REASON_FIELD_NUMBER: _ClassVar[int]
+    PRODUCER_FIELD_NUMBER: _ClassVar[int]
     role_kind: Role
     source: RoleSource
     reason: str
-    def __init__(self, role_kind: _Optional[_Union[Role, str]] = ..., source: _Optional[_Union[RoleSource, str]] = ..., reason: _Optional[str] = ...) -> None: ...
+    producer: str
+    def __init__(self, role_kind: _Optional[_Union[Role, str]] = ..., source: _Optional[_Union[RoleSource, str]] = ..., reason: _Optional[str] = ..., producer: _Optional[str] = ...) -> None: ...
 
 class PropertySource(_message.Message):
-    __slots__ = ("kind", "origin", "origin_hash", "rule")
+    __slots__ = ("kind", "origin", "origin_hash", "rule", "producer")
     KIND_FIELD_NUMBER: _ClassVar[int]
     ORIGIN_FIELD_NUMBER: _ClassVar[int]
     ORIGIN_HASH_FIELD_NUMBER: _ClassVar[int]
     RULE_FIELD_NUMBER: _ClassVar[int]
+    PRODUCER_FIELD_NUMBER: _ClassVar[int]
     kind: PropertySourceKind
     origin: str
     origin_hash: str
     rule: str
-    def __init__(self, kind: _Optional[_Union[PropertySourceKind, str]] = ..., origin: _Optional[str] = ..., origin_hash: _Optional[str] = ..., rule: _Optional[str] = ...) -> None: ...
+    producer: str
+    def __init__(self, kind: _Optional[_Union[PropertySourceKind, str]] = ..., origin: _Optional[str] = ..., origin_hash: _Optional[str] = ..., rule: _Optional[str] = ..., producer: _Optional[str] = ...) -> None: ...
 
 class Property(_message.Message):
     __slots__ = ("key", "value", "num", "unit", "source")

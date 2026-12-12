@@ -57,4 +57,26 @@ public interface NetRoleOrBuilder extends
    */
   com.google.protobuf.ByteString
       getReasonBytes();
+
+  /**
+   * <pre>
+   * producer names what made the claim, in PropertySource.producer's form. The role's property copies
+   * it (agni 2412).
+   * </pre>
+   *
+   * <code>string producer = 5 [json_name = "producer"];</code>
+   * @return The producer.
+   */
+  java.lang.String getProducer();
+  /**
+   * <pre>
+   * producer names what made the claim, in PropertySource.producer's form. The role's property copies
+   * it (agni 2412).
+   * </pre>
+   *
+   * <code>string producer = 5 [json_name = "producer"];</code>
+   * @return The bytes for producer.
+   */
+  com.google.protobuf.ByteString
+      getProducerBytes();
 }

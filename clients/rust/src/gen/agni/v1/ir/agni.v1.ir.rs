@@ -715,6 +715,10 @@ pub struct NetRole {
     /// role that a source format declared.
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
+    /// producer names what made the claim, in PropertySource.producer's form. The role's property copies
+    /// it (agni 2412).
+    #[prost(string, tag="5")]
+    pub producer: ::prost::alloc::string::String,
 }
 /// PropertySource says how a property is known, so "why is PMIC_IO_3V3 3.3 V" has an answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -735,6 +739,12 @@ pub struct PropertySource {
     /// property copies its role's reason. It is empty when the origin has nothing finer to name.
     #[prost(string, tag="4")]
     pub rule: ::prost::alloc::string::String,
+    /// producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+    /// producers that agree on a value are two claims, told apart here. It is "vocab:<name>" for a
+    /// vocabulary, such as "vocab:voltage", "datasheet:<mpn>" for a datasheet, and "format:<format>"
+    /// for a source format's declaration.
+    #[prost(string, tag="5")]
+    pub producer: ::prost::alloc::string::String,
 }
 /// Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
 /// may set one key on one entity, and both are kept.

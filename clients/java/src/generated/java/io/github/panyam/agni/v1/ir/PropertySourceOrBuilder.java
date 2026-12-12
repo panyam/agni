@@ -90,4 +90,30 @@ public interface PropertySourceOrBuilder extends
    */
   com.google.protobuf.ByteString
       getRuleBytes();
+
+  /**
+   * <pre>
+   * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+   * producers that agree on a value are two claims, told apart here. It is "vocab:&lt;name&gt;" for a
+   * vocabulary, such as "vocab:voltage", "datasheet:&lt;mpn&gt;" for a datasheet, and "format:&lt;format&gt;"
+   * for a source format's declaration.
+   * </pre>
+   *
+   * <code>string producer = 5 [json_name = "producer"];</code>
+   * @return The producer.
+   */
+  java.lang.String getProducer();
+  /**
+   * <pre>
+   * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+   * producers that agree on a value are two claims, told apart here. It is "vocab:&lt;name&gt;" for a
+   * vocabulary, such as "vocab:voltage", "datasheet:&lt;mpn&gt;" for a datasheet, and "format:&lt;format&gt;"
+   * for a source format's declaration.
+   * </pre>
+   *
+   * <code>string producer = 5 [json_name = "producer"];</code>
+   * @return The bytes for producer.
+   */
+  com.google.protobuf.ByteString
+      getProducerBytes();
 }

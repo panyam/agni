@@ -3375,6 +3375,9 @@ impl serde::Serialize for NetRole {
         if !self.reason.is_empty() {
             len += 1;
         }
+        if !self.producer.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.NetRole", len)?;
         if self.role_kind != 0 {
             let v = Role::try_from(self.role_kind)
@@ -3388,6 +3391,9 @@ impl serde::Serialize for NetRole {
         }
         if !self.reason.is_empty() {
             struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        if !self.producer.is_empty() {
+            struct_ser.serialize_field("producer", &self.producer)?;
         }
         struct_ser.end()
     }
@@ -3403,6 +3409,7 @@ impl<'de> serde::Deserialize<'de> for NetRole {
             "roleKind",
             "source",
             "reason",
+            "producer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -3410,6 +3417,7 @@ impl<'de> serde::Deserialize<'de> for NetRole {
             RoleKind,
             Source,
             Reason,
+            Producer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -3434,6 +3442,7 @@ impl<'de> serde::Deserialize<'de> for NetRole {
                             "roleKind" | "role_kind" => Ok(GeneratedField::RoleKind),
                             "source" => Ok(GeneratedField::Source),
                             "reason" => Ok(GeneratedField::Reason),
+                            "producer" => Ok(GeneratedField::Producer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -3456,6 +3465,7 @@ impl<'de> serde::Deserialize<'de> for NetRole {
                 let mut role_kind__ = None;
                 let mut source__ = None;
                 let mut reason__ = None;
+                let mut producer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RoleKind => {
@@ -3476,12 +3486,19 @@ impl<'de> serde::Deserialize<'de> for NetRole {
                             }
                             reason__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Producer => {
+                            if producer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("producer"));
+                            }
+                            producer__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(NetRole {
                     role_kind: role_kind__.unwrap_or_default(),
                     source: source__.unwrap_or_default(),
                     reason: reason__.unwrap_or_default(),
+                    producer: producer__.unwrap_or_default(),
                 })
             }
         }
@@ -4381,6 +4398,9 @@ impl serde::Serialize for PropertySource {
         if !self.rule.is_empty() {
             len += 1;
         }
+        if !self.producer.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.PropertySource", len)?;
         if self.kind != 0 {
             let v = PropertySourceKind::try_from(self.kind)
@@ -4395,6 +4415,9 @@ impl serde::Serialize for PropertySource {
         }
         if !self.rule.is_empty() {
             struct_ser.serialize_field("rule", &self.rule)?;
+        }
+        if !self.producer.is_empty() {
+            struct_ser.serialize_field("producer", &self.producer)?;
         }
         struct_ser.end()
     }
@@ -4411,6 +4434,7 @@ impl<'de> serde::Deserialize<'de> for PropertySource {
             "origin_hash",
             "originHash",
             "rule",
+            "producer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4419,6 +4443,7 @@ impl<'de> serde::Deserialize<'de> for PropertySource {
             Origin,
             OriginHash,
             Rule,
+            Producer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -4444,6 +4469,7 @@ impl<'de> serde::Deserialize<'de> for PropertySource {
                             "origin" => Ok(GeneratedField::Origin),
                             "originHash" | "origin_hash" => Ok(GeneratedField::OriginHash),
                             "rule" => Ok(GeneratedField::Rule),
+                            "producer" => Ok(GeneratedField::Producer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -4467,6 +4493,7 @@ impl<'de> serde::Deserialize<'de> for PropertySource {
                 let mut origin__ = None;
                 let mut origin_hash__ = None;
                 let mut rule__ = None;
+                let mut producer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -4493,6 +4520,12 @@ impl<'de> serde::Deserialize<'de> for PropertySource {
                             }
                             rule__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Producer => {
+                            if producer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("producer"));
+                            }
+                            producer__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(PropertySource {
@@ -4500,6 +4533,7 @@ impl<'de> serde::Deserialize<'de> for PropertySource {
                     origin: origin__.unwrap_or_default(),
                     origin_hash: origin_hash__.unwrap_or_default(),
                     rule: rule__.unwrap_or_default(),
+                    producer: producer__.unwrap_or_default(),
                 })
             }
         }
