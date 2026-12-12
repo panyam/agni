@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"net/http/pprof"
@@ -30,7 +29,7 @@ func checkPprofAddr(addr string) error {
 // servePprof serves Go's runtime profiles at /debug/pprof/ on addr, on a listener of its own, until
 // ctx ends. It returns the address it bound. The profile handlers stay off the API's mux, so --auth
 // never has to know about them.
-func servePprof(ctx context.Context, addr string, spawn func(func()), log io.Writer) (string, error) {
+func servePprof(ctx context.Context, addr string, spawn func(func()), log *serveLog) (string, error) {
 	if err := checkPprofAddr(addr); err != nil {
 		return "", err
 	}
@@ -47,7 +46,7 @@ func servePprof(ctx context.Context, addr string, spawn func(func()), log io.Wri
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	spawn(func() {
 		if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
-			fmt.Fprintf(log, "--pprof: %v\n", err)
+			log.Printf("--pprof: %v", err)
 		}
 	})
 	spawn(func() {

@@ -817,6 +817,8 @@ const defaultDesignCache = 75
 
 // runViewer builds and runs the viewer server for both `serve` and `open`.
 func runViewer(cmd *cobra.Command, o viewerOpts) error {
+	// lines writes the server's log to stderr, and to OpenTelemetry once export starts below.
+	lines := newServeLog(cmd.ErrOrStderr())
 	if o.mcpAuth == "" {
 		// serve's flags settle it. A caller that builds viewerOpts itself, as a test does, gets the
 		// same default: oauth with --auth, none without (agni issue 2273).
@@ -848,11 +850,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}()
 	}
 	if o.pprof != "" {
-		bound, err := servePprof(life, o.pprof, spawn, cmd.ErrOrStderr())
+		bound, err := servePprof(life, o.pprof, spawn, lines)
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(cmd.ErrOrStderr(), "runtime profiles at http://%s/debug/pprof/\n", bound)
+		lines.Printf("runtime profiles at http://%s/debug/pprof/", bound)
 	}
 	if o.engine != "" && o.engine != engineServer && o.engine != engineWasm {
 		return fmt.Errorf("--engine %q: want %s or %s", o.engine, engineServer, engineWasm)
@@ -889,7 +891,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// it read, and the serving line prints the directory. Nothing else reports an AGNI_WEB_DIR that
 	// someone exported into a shell months ago.
 	if source == envWebDir {
-		fmt.Fprintf(cmd.ErrOrStderr(), "note: serving web assets from %s (%s).\n", dir, source)
+		lines.Printf("note: serving web assets from %s (%s).", dir, source)
 	}
 	explicit, err := mountset.Parse(cliMountSpecs)
 	if err != nil {
@@ -913,7 +915,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	// The table serves the fixed mounts and, with --store and --uploads, the GitHub mounts
 	// CreateMount made, read back from --store so they outlive a restart (agni issues 1735, 1759).
-	cfg := mountset.Config{Fixed: fixed, UploadsMount: uploadsMount, GitHubAPI: o.githubAPI, GitHubRaw: o.githubRaw, Log: cmd.ErrOrStderr(),
+	cfg := mountset.Config{Fixed: fixed, UploadsMount: uploadsMount, GitHubAPI: o.githubAPI, GitHubRaw: o.githubRaw, Log: lines,
 		S3Endpoint: o.s3Endpoint, GCSEndpoint: o.gcsEndpoint, GraphAPI: o.graphAPI, AzBlobEndpoint: o.azblobEndpoint, Limits: o.mountLimits, Grants: o.grants,
 		WriteGrants: o.writeGrants}
 	runtime := o.store != nil && o.uploadsDir != ""
@@ -997,7 +999,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// those paths' contents.
 	if o.answers != nil {
 		if o.answersVersion == "" {
-			fmt.Fprintln(cmd.ErrOrStderr(), "note: --answers-store keeps nothing, since this build names no version; build it with make agni")
+			lines.Printf("note: --answers-store keeps nothing, since this build names no version; build it with make agni")
 		}
 		cache.PersistHost(o.answers, func(fp []byte) (*formats.Touched, bool) {
 			return formats.CheckHostFingerprint(nil, fp)
@@ -1057,10 +1059,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			spawn(func() {
 				if err := wait(); err != nil {
-					fmt.Fprintf(cmd.ErrOrStderr(), "--telemetry: %v\n", err)
+					lines.Printf("--telemetry: %v", err)
 				}
 			})
-			fmt.Fprintf(cmd.ErrOrStderr(), "OpenTelemetry tap at http://%s%s\n", bound, telemetry.TapPath)
+			lines.Printf("OpenTelemetry tap at http://%s%s", bound, telemetry.TapPath)
 			if o.onTelemetry != nil {
 				o.onTelemetry(bound)
 			}
@@ -1077,12 +1079,15 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		// A failed or slow request also goes out as a log record of fixed words (agni issue 2360).
 		e.LogTo(p.Slog("agni-serve"), o.slowRequest)
+		// From here each line also goes out as a log record, with its format and none of its
+		// arguments (agni issue 2362).
+		lines.export(p.Logger)
 		exporter, observe = e, e.Observe
 		exported = func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			if err := p.Shutdown(ctx); err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "--otel: %v\n", err)
+				lines.Printf("--otel: %v", err)
 			}
 		}
 	}
@@ -1112,7 +1117,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// (agni issue 1966).
 	trees := liveTrees(table)
 	projectStore := projects.NewFSStoreFunc(trees).OnUnlisted(func(u projects.Unlisted) {
-		fmt.Fprintln(cmd.ErrOrStderr(), u.Note(u.Descriptor.String()))
+		fmt.Fprintln(lines, u.Note(u.Descriptor.String()))
 	})
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
 	// and the startup flags below are only the DEFAULT for a design with no project (agni issue 173).
@@ -1157,7 +1162,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		reviewStore = newReviewStore(recs)
 	}
-	checkSvc, reviewSvc, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, cmd.ErrOrStderr())
+	checkSvc, reviewSvc, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
 	if err != nil {
 		return err
 	}
@@ -1166,7 +1171,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// Every service that evaluates queries runs under the deployment's budget and reports what its
 	// queries cost (agni issue 792). Without --query-budget nothing is enforced, and the log says so once.
 	budget := o.budget
-	budget.Log = func(format string, args ...any) { fmt.Fprintf(cmd.ErrOrStderr(), format+"\n", args...) }
+	budget.Log = lines.Printf
 	if budget.Enforce <= 0 {
 		budget.Log("note: no query budget is enforced; queries costing more than %d work units are logged with a suggested cap. Pass --query-budget N to enforce one.", budget.Warn)
 	}
@@ -1195,7 +1200,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	budgeted := connect.WithInterceptors(budget.Interceptor())
 	// ReviewService (WS9-047) is the served `agni review`, built with the CheckService above from
 	// one composed catalog. The wasm engine registers through the same server.API.
-	projectSvc, designSvc, packSvc, err := storeServices(life, spawn, table, o.store, o.uploadsDir, table.Blobs(), projectStore, projectResolver, checkSvc, guard, cmd.ErrOrStderr())
+	projectSvc, designSvc, packSvc, err := storeServices(life, spawn, table, o.store, o.uploadsDir, table.Blobs(), projectStore, projectResolver, checkSvc, guard, lines)
 	if err != nil {
 		return err
 	}
@@ -1237,7 +1242,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		ops = service.OperationsIn(operationRecords{recs})
 	}
 	operationSvc := service.NewOperationService(ops)
-	spawn(func() { expireOperations(life, ops, cmd.ErrOrStderr()) })
+	spawn(func() { expireOperations(life, ops, lines) })
 	var prep *service.Preparer
 	if (o.answers != nil || o.parts) && o.role != roleServe {
 		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log).WithOperations(ops)
@@ -1266,7 +1271,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			return err == nil, err
 		}
-		spawn(func() { sweepKeySnapshots(life, projectResolver.Snapshots, stored, cmd.ErrOrStderr()) })
+		spawn(func() { sweepKeySnapshots(life, projectResolver.Snapshots, stored, lines) })
 	}
 	// The serve role reads the manifests ingest writes, and leaves the sweep and the backfill to it.
 	if o.parts && prep != nil {
@@ -1274,7 +1279,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// Parts no manifest names go once they are older than partsGrace, such as an earlier
 		// version's (agni issue 2240).
 		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
-		spawn(func() { sweepParts(life, parts, referrer, cmd.ErrOrStderr()) })
+		spawn(func() { sweepParts(life, parts, referrer, lines) })
 		// A design stored before parts existed, or packed by an earlier version, is prepared now,
 		// rather than packed on each open and swept each day (agni issue 2274). With manifests kept
 		// in memory alone every design would qualify on every start, so that server opens on demand.
@@ -1284,7 +1289,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 				return err
 			}
 			lease := records.NewLease(leases, backfillLeaseKey, records.Holder(), backfillLeaseTTL)
-			spawn(func() { backfillParts(life, prep, designSvc.DesignNames, lease, cmd.ErrOrStderr(), o.backfilled) })
+			spawn(func() { backfillParts(life, prep, designSvc.DesignNames, lease, lines, o.backfilled) })
 		}
 	}
 	if o.prepared != nil {
@@ -1319,7 +1324,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		workspace.WithMountWriter(table, func(ctx context.Context, changed string) ([]string, error) {
 			c := mounts.Change{Source: changed, Default: true}
 			if _, err := packSvc.SourceChanged(ctx, c); err != nil {
-				fmt.Fprintf(cmd.ErrOrStderr(), "a write into %s: moving packs: %v\n", changed, err)
+				lines.Printf("a write into %s: moving packs: %v", changed, err)
 			}
 			moves, err := designSvc.SourceChanged(ctx, c)
 			var names []string
@@ -1330,7 +1335,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		})
 		// A push or a poll moves the designs and packs that follow a branch or a folder (agni
 		// issues 1726, 1801).
-		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr(), ingest: o.ingest, mountsOf: table.MountsOf}
+		f := &follower{designs: designSvc, packs: packSvc, life: life, log: lines, ingest: o.ingest, mountsOf: table.MountsOf}
 		// Replicas sharing a store take turns through leases in it, so one of them polls and one
 		// renews the Graph subscriptions (agni issue 1827).
 		leases, err := storeRecords(o.store, storeLeasesDir)
@@ -1358,7 +1363,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		if len(o.graphState) > 0 {
 			mux.Handle("POST "+graphHookPath, f.graphHook(o.graphState))
-			spawn(func() { renewSubscriptions(life, table, o.graphState, renewLease, cmd.ErrOrStderr()) })
+			spawn(func() { renewSubscriptions(life, table, o.graphState, renewLease, lines) })
 		}
 		if len(o.webhookSecret) > 0 || len(o.graphState) > 0 {
 			workspace.WithWebhooks(table, service.WebhookSecrets{GitHub: o.webhookSecret, Graph: o.graphState})
@@ -1372,7 +1377,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if o.bootstrap != nil {
 			boot = &bootstrapper{
 				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Packs: packSvc, Designs: designSvc, Projects: projectSvc},
-				plan: o.bootstrap, lock: &f.mu, log: cmd.ErrOrStderr(),
+				plan: o.bootstrap, lock: &f.mu, log: lines,
 			}
 			// A bootstrap may make the mount an --ingest-mount names, so the first ingest waits for it.
 			spawn(func() { boot.run(life); ingestAtStart(f) })
@@ -1482,7 +1487,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.role == roleServe && manifests != nil {
 		// A serve pod takes traffic once every stored design is prepared for this build, or
 		// --ready-wait has passed (agni issue 2373).
-		ready = watchParts(life, spawn, manifests, designSvc.DesignNames, designSvc.Stored, o.readyWait, o.readyEvery, cmp.Or(o.answersVersion, version.Version()), cmd.ErrOrStderr()).handler(ready)
+		ready = watchParts(life, spawn, manifests, designSvc.DesignNames, designSvc.Stored, o.readyWait, o.readyEvery, cmp.Or(o.answersVersion, version.Version()), lines).handler(ready)
 	}
 	mux.Handle("GET /readyz", ready)
 	// A design's files, read-only, for a page analysing it in the browser (agni issue 853). The
@@ -1495,7 +1500,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	switch {
 	case !assets.viewer:
 		mux.Handle("/", apiOnlyHandler(apiPaths))
-		fmt.Fprintf(cmd.ErrOrStderr(), "note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.\n", defaultWebDir, envWebDir, assets.why)
+		lines.Printf("note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.", defaultWebDir, envWebDir, assets.why)
 	default:
 		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, boardLayers: o.boardLayers, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
 	}
@@ -1545,7 +1550,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			gate = gate.WithDevices(authgate.StoreDevices(devices))
 		}
-		spawn(func() { pruneTokens(life, tokens, cmd.ErrOrStderr()) })
+		spawn(func() { pruneTokens(life, tokens, lines) })
 		if gs := o.githubSignIn; gs != nil && len(gs.allow) > 0 {
 			pub := o.publicURL
 			if pub == "" {
@@ -2180,12 +2185,12 @@ var tokenPruneInterval = 24 * time.Hour
 // pruneTokens deletes the expired tokens in tokens now, and every tokenPruneInterval until ctx
 // ends (agni issue 1778). A GitHub sign-in mints a 30-day token each time, and the store would
 // otherwise keep each one after it stops working.
-func pruneTokens(ctx context.Context, tokens authgate.Keys, log io.Writer) {
+func pruneTokens(ctx context.Context, tokens authgate.Keys, log *serveLog) {
 	prune := func() {
 		if n, err := authgate.Prune(ctx, tokens, time.Now()); err != nil {
-			fmt.Fprintf(log, "note: deleting expired tokens: %v\n", err)
+			log.Printf("note: deleting expired tokens: %v", err)
 		} else if n > 0 {
-			fmt.Fprintf(log, "deleted %d expired tokens\n", n)
+			log.Printf("deleted %d expired tokens", n)
 		}
 	}
 	prune()

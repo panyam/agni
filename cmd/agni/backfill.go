@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
-	"io"
 	"time"
 
 	"github.com/panyam/agni/internal/records"
@@ -24,11 +22,11 @@ const (
 // current. It logs one line per design it queued, and one for an error, which leaves the server
 // serving. done, when non-nil, hears the queued names once they are prepared, empty when none was
 // queued, or nil when another server held the lease.
-func backfillParts(ctx context.Context, prep *service.Preparer, names func(context.Context) ([]string, error), lease *records.Lease, log io.Writer, done func([]string)) {
+func backfillParts(ctx context.Context, prep *service.Preparer, names func(context.Context) ([]string, error), lease *records.Lease, log *serveLog, done func([]string)) {
 	if done == nil {
 		done = func([]string) {}
 	}
-	note := func(err error) { fmt.Fprintf(log, "note: preparing stored designs with no parts: %v\n", err) }
+	note := func(err error) { log.Printf("note: preparing stored designs with no parts: %v", err) }
 	if held, err := lease.Hold(ctx); err != nil || !held {
 		if err != nil {
 			note(err)
@@ -39,7 +37,7 @@ func backfillParts(ctx context.Context, prep *service.Preparer, names func(conte
 	defer func() { _ = lease.Release(context.WithoutCancel(ctx)) }()
 	queued, err := prep.Backfill(ctx, names)
 	for _, name := range queued {
-		fmt.Fprintf(log, "preparing %s, whose parts this version has not made\n", name)
+		log.Printf("preparing %s, whose parts this version has not made", name)
 	}
 	if err != nil {
 		note(err)

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"maps"
 	"path"
@@ -38,7 +37,7 @@ var sweepInterval = time.Hour
 // after removes what nothing names. The sweep stops when ctx ends. With --store it keeps packs too, and a pack's files go to --uploads beside the designs'.
 // With --store and checks, it keeps each design's reports, each run by checks. spawn starts each
 // goroutine it leaves running, so the caller can wait for them once ctx ends (agni issue 1869).
-func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log io.Writer) (*service.ProjectService, *service.DesignService, *service.PackService, error) {
+func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *service.PackService, error) {
 	projectSvc := service.NewProjectService(projectStore)
 	var store service.DesignStore
 	var packStore service.PackStore
@@ -71,7 +70,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 				return nil, nil, nil, err
 			}
 			if n > 0 {
-				fmt.Fprintf(log, "note: rebuilt %d %s views from the blobs in --uploads\n", n, name)
+				log.Printf("note: rebuilt %d %s views from the blobs in --uploads", n, name)
 			}
 		}
 		snapshots := &osSnapshotStore{recs: recs[storeSnapshotsDir]}
@@ -119,7 +118,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 						return
 					case <-tick.C:
 						if err := sweep(); err != nil {
-							fmt.Fprintf(log, "note: %v\n", err)
+							log.Printf("note: %v", err)
 						}
 					}
 				}
@@ -162,12 +161,12 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 }
 
 // sweepRecords sweeps a store's stranded records now and every sweepInterval until ctx ends.
-func sweepRecords(ctx context.Context, sw records.Sweeper, log io.Writer) {
+func sweepRecords(ctx context.Context, sw records.Sweeper, log *serveLog) {
 	sweep := func() {
 		if n, err := sw.Sweep(ctx, sweepGrace); err != nil {
-			fmt.Fprintf(log, "note: sweeping --store: %v\n", err)
+			log.Printf("note: sweeping --store: %v", err)
 		} else if n > 0 {
-			fmt.Fprintf(log, "note: swept %d stranded parts of large records from --store\n", n)
+			log.Printf("note: swept %d stranded parts of large records from --store", n)
 		}
 	}
 	sweep()
@@ -190,12 +189,12 @@ const partsGrace = 24 * time.Hour
 
 // sweepParts sweeps the parts store now and every sweepInterval until ctx ends, keeping what
 // referrer names (agni issue 2240).
-func sweepParts(ctx context.Context, parts blobs.Store, referrer blobs.Referrer, log io.Writer) {
+func sweepParts(ctx context.Context, parts blobs.Store, referrer blobs.Referrer, log *serveLog) {
 	sweep := func() {
 		if n, err := parts.Sweep(ctx, partsGrace, referrer); err != nil {
-			fmt.Fprintf(log, "note: sweeping the parts store: %v\n", err)
+			log.Printf("note: sweeping the parts store: %v", err)
 		} else if n > 0 {
-			fmt.Fprintf(log, "note: swept %d parts no design's manifest names\n", n)
+			log.Printf("note: swept %d parts no design's manifest names", n)
 		}
 	}
 	sweep()
@@ -213,12 +212,12 @@ func sweepParts(ctx context.Context, parts blobs.Store, referrer blobs.Referrer,
 
 // sweepKeySnapshots removes the board-key records whose stored design is gone, at start and then
 // every sweepInterval until ctx ends, and notes each sweep that removed any (agni issue 2395).
-func sweepKeySnapshots(ctx context.Context, snaps service.SnapshotStore, stored func(context.Context, string) (bool, error), log io.Writer) {
+func sweepKeySnapshots(ctx context.Context, snaps service.SnapshotStore, stored func(context.Context, string) (bool, error), log *serveLog) {
 	sweep := func() {
 		if n, err := service.SweepKeySnapshots(ctx, snaps, stored); err != nil {
-			fmt.Fprintf(log, "note: sweeping the board-key snapshots: %v\n", err)
+			log.Printf("note: sweeping the board-key snapshots: %v", err)
 		} else if n > 0 {
-			fmt.Fprintf(log, "note: swept %d board-key snapshots whose design is gone\n", n)
+			log.Printf("note: swept %d board-key snapshots whose design is gone", n)
 		}
 	}
 	sweep()
@@ -251,7 +250,7 @@ func storeRecords(store *storeurl.Store, name string) (records.Store, error) {
 // sweepUploads removes the design views, pack views and blobs in --uploads that nothing names and
 // that are older than sweepGrace. A blob is named by a design's record, a stored snapshot, a pack,
 // or a runtime mount's snapshot manifest through the mounts registry. It logs what it removed.
-func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, packs *projects.DirPacks, snapshots *osSnapshotStore, log io.Writer) error {
+func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, packs *projects.DirPacks, snapshots *osSnapshotStore, log *serveLog) error {
 	ctx := context.Background()
 	keep, err := snapshots.Hashes(ctx)
 	if err != nil {
@@ -276,7 +275,7 @@ func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, packs *projec
 		return fmt.Errorf("sweeping --uploads: %w", err)
 	}
 	if views+packViews+removed > 0 {
-		fmt.Fprintf(log, "note: swept %d old design views, %d old pack views and %d files nothing names from --uploads\n", views, packViews, removed)
+		log.Printf("note: swept %d old design views, %d old pack views and %d files nothing names from --uploads", views, packViews, removed)
 	}
 	return nil
 }
@@ -295,7 +294,7 @@ const viewIdle = time.Hour
 // read longest ago, and when the views still link too many, drops the views of designs no one read
 // in viewIdle and trims again. The bucket holds every file, so a read brings back whatever went.
 // max 0, or a store whose copies can't be trimmed, trims nothing.
-func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, log io.Writer) error {
+func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, log *serveLog) error {
 	if max <= 0 || dirStore.Blobs() == nil {
 		return nil
 	}
@@ -319,10 +318,10 @@ func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, lo
 		removed += n
 	}
 	if removed+views > 0 {
-		fmt.Fprintf(log, "note: trimmed --cache-uploads-dir to %d bytes of %d: %d copies and %d unread design views\n", held, max, removed, views)
+		log.Printf("note: trimmed --cache-uploads-dir to %d bytes of %d: %d copies and %d unread design views", held, max, removed, views)
 	}
 	if held > max {
-		fmt.Fprintf(log, "warning: --cache-uploads-dir holds %d bytes, past its %d, since views read within %s link the rest\n", held, max, viewIdle)
+		log.Printf("warning: --cache-uploads-dir holds %d bytes, past its %d, since views read within %s link the rest", held, max, viewIdle)
 	}
 	return nil
 }
@@ -438,12 +437,12 @@ func (r operationRecords) List(ctx context.Context, dir string) ([]service.Recor
 
 // expireOperations removes the operations past service.OperationRetention as the server starts and
 // each sweepInterval after (agni issue 2318).
-func expireOperations(ctx context.Context, ops service.OperationStore, log io.Writer) {
+func expireOperations(ctx context.Context, ops service.OperationStore, log *serveLog) {
 	expire := func() {
 		if n, err := service.ExpireOperations(ctx, ops, time.Now(), service.OperationRetention); err != nil {
-			fmt.Fprintf(log, "note: expiring operations: %v\n", err)
+			log.Printf("note: expiring operations: %v", err)
 		} else if n > 0 {
-			fmt.Fprintf(log, "note: expired %d operations finished more than a week ago\n", n)
+			log.Printf("note: expired %d operations finished more than a week ago", n)
 		}
 	}
 	expire()

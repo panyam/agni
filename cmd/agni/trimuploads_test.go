@@ -73,7 +73,7 @@ func TestTrimUploadsKeepsTheCacheUnderItsBound(t *testing.T) {
 	}
 
 	var log bytes.Buffer
-	if err := trimUploads(ctx, ds, 6000, &log); err != nil {
+	if err := trimUploads(ctx, ds, 6000, newServeLog(&log)); err != nil {
 		t.Fatal(err)
 	}
 	if got := held(); got > 6000 || view() == "" {
@@ -81,7 +81,7 @@ func TestTrimUploadsKeepsTheCacheUnderItsBound(t *testing.T) {
 	}
 
 	log.Reset()
-	if err := trimUploads(ctx, ds, 1000, &log); err != nil {
+	if err := trimUploads(ctx, ds, 1000, newServeLog(&log)); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(log.String(), "views read within") || view() == "" {
@@ -93,7 +93,7 @@ func TestTrimUploadsKeepsTheCacheUnderItsBound(t *testing.T) {
 		t.Fatal(err)
 	}
 	log.Reset()
-	if err := trimUploads(ctx, ds, 1000, &log); err != nil {
+	if err := trimUploads(ctx, ds, 1000, newServeLog(&log)); err != nil {
 		t.Fatal(err)
 	}
 	if got := held(); got > 1000 || view() != "" || !strings.Contains(log.String(), "1 unread design views") {

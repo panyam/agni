@@ -37,13 +37,19 @@ func newServeLog(local io.Writer) *serveLog { return &serveLog{local: local} }
 
 // Printf writes one line to stderr, with a newline added when format has none. Once export
 // starts, format goes to OpenTelemetry as the log body, at warning level when it starts with
-// "note:". format must be a constant, and go vet's printf check enforces that.
+// "note:". format must be a constant, and go vet's printf check enforces that. A format of a lone
+// %s or %v goes as unlistedLine, as a line through Write does.
 func (l *serveLog) Printf(format string, args ...any) {
 	format = strings.TrimSuffix(format, "\n")
 	_, _ = io.WriteString(l.local, fmt.Sprintf(format, args...)+"\n")
 	if o := l.otel.Load(); o != nil {
-		l.formats.Store(format, true)
-		o.Log(context.Background(), level(format), format)
+		body := format
+		if format == "%s" || format == "%v" {
+			// The line came formatted, so it may name a design, and its format says nothing.
+			body = unlistedLine
+		}
+		l.formats.Store(body, true)
+		o.Log(context.Background(), level(format), body)
 	}
 }
 

@@ -38,6 +38,7 @@ func TestServeLogExportsFormatsAndNoDesign(t *testing.T) {
 	l.Printf("%s: synced %s (%s)", "poll", logDesign, "schematic")
 	l.Printf("note: poll: reading the poll lease: %v", fmt.Errorf("open %s: gone", logDesign))
 	fmt.Fprintf(l, "mountset: reading %s\n", logDesign)
+	l.Printf("%s", "slow request: "+logDesign)
 
 	logs := rec.Records()
 	type got struct {
@@ -47,6 +48,7 @@ func TestServeLogExportsFormatsAndNoDesign(t *testing.T) {
 	want := []got{
 		{"%s: synced %s (%s)", slog.LevelInfo},
 		{"note: poll: reading the poll lease: %v", slog.LevelWarn},
+		{unlistedLine, slog.LevelInfo},
 		{unlistedLine, slog.LevelInfo},
 	}
 	if len(logs) != len(want) {
