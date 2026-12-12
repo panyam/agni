@@ -39,6 +39,7 @@ import (
 	"connectrpc.com/connect"
 	skhttp "github.com/panyam/servicekit/http"
 	"github.com/spf13/cobra"
+	"go.opentelemetry.io/otel/attribute"
 
 	"github.com/panyam/agni"
 	"github.com/panyam/agni/core/check"
@@ -1063,7 +1064,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 				o.onTelemetry(bound)
 			}
 		}
-		p, err := telemetry.Start(life, "agni-serve", version.Version(), out)
+		// Each export names the role this process runs, so a dashboard splits ingest from serve.
+		// telemetry.Start names the instance and the pod from the host (agni issue 2377).
+		p, err := telemetry.Start(life, "agni-serve", version.Version(), out, attribute.String("agni.role", cmp.Or(o.role, roleBoth)))
 		if err != nil {
 			return fmt.Errorf("OpenTelemetry: %w", err)
 		}

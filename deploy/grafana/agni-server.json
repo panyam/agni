@@ -40,8 +40,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "agni_server_heap_live_bytes{service_name=\"agni-serve\"}",
-          "legendFormat": "live {{instance}}"
+          "expr": "sum by (agni_role, instance) (agni_server_heap_live_bytes{service_name=\"agni-serve\"} * on (job, instance) group_left (agni_role) target_info)",
+          "legendFormat": "live {{agni_role}} {{instance}}"
         },
         {
           "datasource": {
@@ -49,8 +49,8 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "agni_server_memory_peak_bytes{service_name=\"agni-serve\"}",
-          "legendFormat": "peak {{instance}}"
+          "expr": "sum by (agni_role, instance) (agni_server_memory_peak_bytes{service_name=\"agni-serve\"} * on (job, instance) group_left (agni_role) target_info)",
+          "legendFormat": "peak {{agni_role}} {{instance}}"
         }
       ]
     },
@@ -96,7 +96,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Requests per second, by viewer step",
+      "title": "Requests per second, by role and viewer step",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -120,8 +120,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (agni_step) (rate(agni_design_requests_total{service_name=\"agni-serve\"}[5m]))",
-          "legendFormat": "{{agni_step}}"
+          "expr": "sum by (agni_role, agni_step) (rate(agni_design_requests_total{service_name=\"agni-serve\"}[5m]) * on (job, instance) group_left (agni_role) target_info)",
+          "legendFormat": "{{agni_role}} {{agni_step}}"
         }
       ]
     },

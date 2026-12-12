@@ -1107,10 +1107,14 @@ func TestTheChartNamesEachPodInItsTelemetry(t *testing.T) {
 	if _, ok := envOf(mustRender(t))["OTEL_RESOURCE_ATTRIBUTES"]; ok {
 		t.Error("the chart's default sets OTEL_RESOURCE_ATTRIBUTES")
 	}
+	// agni serve names its pod and instance from the host, and its role itself, so the chart sets
+	// neither, and a platform's own chart needs no env for them (agni issue 2377).
 	out := mustRender(t, "otel.enabled=true")
 	env := envOf(out)
-	if env["POD_NAME"] != "field:metadata.name" || env["OTEL_RESOURCE_ATTRIBUTES"] != "k8s.pod.name=$(POD_NAME),service.instance.id=$(POD_NAME)" {
-		t.Errorf("env %v; want the pod's name in OTEL_RESOURCE_ATTRIBUTES", env)
+	for _, name := range []string{"POD_NAME", "OTEL_RESOURCE_ATTRIBUTES"} {
+		if v, ok := env[name]; ok {
+			t.Errorf("with otel.enabled the chart sets %s=%s; want agni serve to name the pod itself", name, v)
+		}
 	}
 	if _, ok := argValue(flagsOf(t, out, "agni"), "--telemetry"); ok {
 		t.Error("the chart serves a tap on a pod")
