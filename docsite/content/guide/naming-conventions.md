@@ -218,7 +218,10 @@ reports them, and you still declare them as the section below describes.
 A regulator's pins are conventionally named for the supply they produce, so a 12V converter's nodes
 are `12V_FB`, `12V_SW`, `12V_MODE1`, `12V_VDRV`. Every one of those matches the `rail` vocabulary on
 its prefix and none of them carries 12V. The engine tells them apart with four
-roles, `feedback`, `switching`, `control` and `gate_drive`. A net carrying any of them is not a rail:
+roles, `feedback`, `switching`, `control` and `gate_drive`. In the default pack, each of the four
+overrides `rail` and `voltage` (agni issue 2414). So a net that matches one of them is not a rail
+and states no voltage. The rail and voltage claims stay on it, marked overridden, and
+[`net.overridden_property`](../../reference/relations/net.overridden_property/) lists them:
 
 | role | typical suffixes | what it is | safe to probe? |
 |---|---|---|---|
@@ -261,8 +264,45 @@ alone, rather than through every pin (agni issue 1338). `{n}` stands for a chann
 appears in both names or neither, and a name matches whole, without regard to case. A pair holds only
 on a part that has exactly one pin of the partner's name, and never on a connector.
 
-The engine ships its defaults for these same six vocabularies in this same schema. There is no
-separate list of built-ins to consult.
+The engine ships its defaults for these vocabularies in this same schema. The six role
+vocabularies and `voltage` are the default pack's assignments, in `core/classify/defaultpack.yaml`,
+and a vocabulary block adds patterns to the assignment of its name. So a project's own `rail`
+pattern keeps the pack's overrides, and `12V_FB` stays feedback alone.
+
+### Assignments: keys from a name's parts
+
+A house name often says more than one thing. `PMIC_IO_1V8` names a domain, a type and a voltage.
+An assignment reads all three (agni issue 2412):
+
+```yaml
+lexicon:
+  assign:
+    - name: rail-volts
+      match: ['^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$']
+      sets: {role: rail}
+```
+
+Each named group sets the key it is named for, and the text it matched is the value. A group named
+`volts` reads its text as a voltage, so `1V8` is 1.8 V. `sets` adds the same value to every net the
+assignment selects. `name_is` selects one net by its exact name, in place of `match`. `exclude` takes
+a name out, as on a vocabulary. `tokens: true` matches each token of the name rather than the whole
+leaf, as the default pack's `voltage` does.
+
+Every value is a claim, and its producer is `assign:<name>`. A net keeps every claim, so
+`PMIC_IO_1V8` has two `volts` claims, one from `rail-volts` and one from the pack's `voltage`. They
+agree. [`net.property`](../../reference/relations/net.property/) lists them, and its `producer`
+column tells them apart:
+
+```
+bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property("PMIC_IO_1V8", ?k, ?v, ?s, ?p) => ?k, ?v, ?p'
+```
+
+`overrides:` names assignments this one beats. On a net both select, every claim of the beaten
+assignment is marked overridden and does not count. An override beats the whole assignment, not one
+key, so a narrower override is a narrower assignment. A loading error names the assignment for a
+missing name, a group or key that is not lowercase letters, digits and `_`, a `role` that is not a
+net role, a `volts` that does not read, and an override that names no assignment. Only nets are
+selected today.
 
 ### Component classes
 

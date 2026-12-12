@@ -389,6 +389,15 @@ it last, and the datasheet tier runs it again at model build, so the properties 
 the fields. `net.property`, `component.property` and `pin.property` expose them to queries.
 [Names, intent and properties](../names-intent-and-properties/) is the design they start.
 
+A net's name claims come from **assignments** (agni 2412, 2414). The default pack,
+`core/classify/defaultpack.yaml`, writes the rail, ground, feedback, switching, control, gate-drive
+and voltage vocabularies as assignments, and a project adds its own. Each claim names its producer,
+such as `assign:voltage`. The pack's feedback, switching, control and gate-drive assignments
+override rail and voltage, so `12V_FB` gets no rail role and states no voltage. The beaten claims
+stay on the net with `overridden_by` set, and `net.overridden_property` lists them. `StampNetRoles`
+stamps the roles that count, so `IsRailNet` reads the role alone and no Go code subtracts the
+regulator internals any more.
+
 The class pass runs wherever a corpus is present rather than only at model construction. The Loader
 runs it when the read carries one, and `check.Model` runs the same pass again when it is handed a
 corpus the read did not have. Running it twice is free, since it adds and never replaces. In exchange

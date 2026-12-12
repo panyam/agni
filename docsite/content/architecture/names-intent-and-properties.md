@@ -65,7 +65,7 @@ with two thousand nets, nobody writes the maps by hand.
 patterns:
   - name: rail-volts
     applies_to: net
-    match: '^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$'
+    match: ['^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$']
     sets: {role: rail}
 ```
 
@@ -228,7 +228,7 @@ A pack resolves it once, with `overrides:` on the assignment that wins.
 
 ```yaml
 - name: feedback
-  match: '_FB$'
+  match: ['_FB$']
   sets: {role: feedback}
   overrides: [rail]
 ```
@@ -290,6 +290,13 @@ so a template that no example board exercises cannot pass by finding nothing.
   The shipped lexicon becomes the engine's default pack.
 - `net.role` and `net.nominal_voltage` stay as relations. Each becomes a view over properties, so
   existing rules keep reading them.
+
+The first two exist (agni 2412, 2414). The net role vocabularies and `voltage` are the default
+pack's assignments, in `core/classify/defaultpack.yaml`, and a project's `assign:` list adds its own.
+An override beats the whole assignment on the nets both select. The beaten claims stay on the net
+with `overridden_by` set, and `net.overridden_property` lists them, so `net.property` holds the
+claims that count. Pins, classes and the supply-pin inference are still vocabularies. Pins move with
+agni 2417.
 - `DesignIntent.nets` becomes a design table. A name key keeps working, and a selector key becomes
   possible.
 - `DesignIntent`'s modules, sequences, strap groups and IO map are structural. They move to templates
