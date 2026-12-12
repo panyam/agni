@@ -594,6 +594,6 @@ describe("createAndUpload", () => {
       importDesignFiles: async () => create(ImportDesignFilesResponseSchema, { unread: ["README.md"] }),
       updateArtifact: async () => ({}) as never,
     };
-    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual(["README.md"]);
+    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual({ name: "designs/bb", unread: ["README.md"] });
   });
 });

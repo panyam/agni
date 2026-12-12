@@ -97,14 +97,15 @@ function viewerLink(d: Design): JSX.Element {
   );
 }
 
-// listAll pages through every design the server holds, or those filter keeps.
-export async function listAll(filter = ""): Promise<{ designs: Design[]; unreachable: string[] }> {
+// listAll pages through every design the server holds, or those filter keeps. Archived designs come
+// only when showArchived asks for them (agni issue 2431).
+export async function listAll(filter = "", showArchived = false): Promise<{ designs: Design[]; unreachable: string[] }> {
   const c = designClient();
   const designs: Design[] = [];
   const unreachable: string[] = [];
   let pageToken = "";
   for (let pages = 0; pages < 1000; pages++) {
-    const r = await c.listDesigns({ pageToken, filter });
+    const r = await c.listDesigns({ pageToken, filter, showArchived });
     designs.push(...r.designs);
     unreachable.push(...r.unreachable);
     pageToken = r.nextPageToken;
@@ -189,19 +190,29 @@ function AddUpload(props: { taken: () => string[]; onPick: (kind: ArtifactKind, 
 
 // LibraryClient is the part of DesignService the new-design form calls.
 export interface LibraryClient extends DesignsClient {
-  createDesign(req: { designId: string; design: { title: string; series: string } }): Promise<Design>;
+  createDesign(req: { designId: string; design: { title: string; series: string; predecessor?: string } }): Promise<Design>;
   deleteDesign(req: { name: string }): Promise<unknown>;
 }
 
-// createAndUpload makes a design and sends its files, and returns the files the server left out as
-// no reader opens them. A design it made and could not fill is deleted before the error is passed on,
-// so a failed upload leaves nothing behind.
-export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: { id: string; title: string; series: string }, files: Picked, status: (s: string) => void = () => undefined): Promise<string[]> {
+// NewRevision is what a new design is made with. An empty id lets the server assign one, an empty
+// series gives the design a series of its own, and an empty predecessor takes the series' latest
+// revision (agni issues 2429, 2430). predecessor is a design's name, "designs/{design}".
+export interface NewRevision {
+  id: string;
+  title: string;
+  series: string;
+  predecessor?: string;
+}
+
+// createAndUpload makes a design and sends its files, and returns the design's name with the files
+// the server left out as no reader opens them. A design it made and could not fill is deleted before
+// the error is passed on, so a failed upload leaves nothing behind.
+export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: NewRevision, files: Picked, status: (s: string) => void = () => undefined): Promise<{ name: string; unread: string[] }> {
   status("Creating the design…");
-  const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
+  const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series, predecessor: d.predecessor ?? "" } });
   try {
     status("Sending files…");
-    return (await importFolder(c, uploads, made.name, files, status)).unread;
+    return { name: made.name, unread: (await importFolder(c, uploads, made.name, files, status)).unread };
   } catch (err) {
     await c.deleteDesign({ name: made.name }).catch(() => undefined);
     throw err;
@@ -239,7 +250,7 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
       let unread: string[] = [];
       let failed = "";
       if (mode() === "upload" && files) {
-        unread = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
+        unread = (await createAndUpload(designClient(), uploadsClient(), d, files, setStatus)).unread;
         setStatus("");
         const p = createPreparing(`designs/${d.id}`);
         setPreparing(p);
