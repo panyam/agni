@@ -37,6 +37,8 @@ const fake = vi.hoisted(() => ({
   finish: undefined as undefined | ((op: unknown) => void),
   series: [] as unknown[],
   listedArchived: [] as boolean[],
+  refuseDelete: "",
+  archivedUpdates: [] as unknown[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -60,9 +62,14 @@ vi.mock("./api.js", () => ({
       fake.madeDesigns.push(req);
       return create(DesignSchema, { name: `designs/${req.designId}` });
     },
-    deleteDesign: async (req: unknown) => {
+    deleteDesign: async (req: { force?: boolean }) => {
+      if (fake.refuseDelete && !req.force) throw new ConnectError(fake.refuseDelete, Code.FailedPrecondition);
       fake.deletedDesigns.push(req);
       return {};
+    },
+    updateDesign: async (req: { design: { archived?: boolean } }) => {
+      fake.archivedUpdates.push(req);
+      return create(DesignSchema, { ...(fake.design as object), ...req.design });
     },
     linkArtifact: async (req: { name: string; source: { mount: string; path: string; ref: string }; allowMissing: boolean }) => {
       if (fake.linkError) throw fake.linkError;
@@ -116,6 +123,8 @@ beforeEach(() => {
   fake.designs = [];
   fake.series = [];
   fake.listedArchived = [];
+  fake.refuseDelete = "";
+  fake.archivedUpdates = [];
   fake.artifacts = [];
   fake.design = undefined;
   fake.listError = undefined;
@@ -627,5 +636,36 @@ describe("createAndUpload", () => {
       updateArtifact: async () => ({}) as never,
     };
     expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual({ name: "designs/bb", unread: ["README.md"] });
+  });
+});
+
+describe("a design's archive and delete (agni issue 2442)", () => {
+  it("archives and unarchives through UpdateDesign", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb", series: "series/sdv0", revision: 3 });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=archive]")).not.toBeNull());
+    (el.querySelector("[data-testid=archive]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.archivedUpdates.length).toBe(1));
+    expect(fake.archivedUpdates[0]).toEqual({ design: { name: "designs/bb", archived: true }, updateMask: { paths: ["archived"] } });
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=archive]")?.textContent).toBe("Unarchive"));
+    expect(el.querySelector(".lb-meta .lb-archived")?.textContent).toBe("archived");
+  });
+
+  it("lists the successors a refused delete names, and forces the delete only after a confirm", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb", series: "series/sdv0", revision: 3 });
+    fake.refuseDelete = "failed precondition: designs/bb is the predecessor or a related design of designs/e1, designs/x2; archive it with UpdateDesign to keep every link, or force the delete to unlink them";
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=delete]")).not.toBeNull());
+    (el.querySelector("[data-testid=delete]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=delete-refused] li").length).toBe(2));
+    expect([...el.querySelectorAll("[data-testid=delete-refused] li")].map((li) => (li as HTMLElement).dataset.design)).toEqual(["designs/e1", "designs/x2"]);
+    expect(fake.deletedDesigns).toEqual([]);
+    (el.querySelector("[data-testid=force-delete]") as HTMLButtonElement).click();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(fake.deletedDesigns).toEqual([]);
+    (el.querySelector("[data-testid=force-delete]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.deletedDesigns).toEqual([{ name: "designs/bb", force: true }]));
+    confirm.mockRestore();
   });
 });

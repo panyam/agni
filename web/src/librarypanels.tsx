@@ -15,9 +15,9 @@ import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
-import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
+import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, refusedSuccessors, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, designId, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
@@ -531,6 +531,72 @@ function Library() {
   );
 }
 
+// DesignLife archives, unarchives and deletes a stored design (agni issues 2431, 2442). A delete the
+// server refuses, since other designs name this one as their predecessor or a related design, lists
+// them and offers to archive instead, or to force the delete after a confirm, which unlinks them.
+function DesignLife(props: { design: Design; onChanged: (d: Design) => void; onDeleted: () => void }) {
+  const [successors, setSuccessors] = createSignal<string[]>([]);
+  const [status, setStatus] = createSignal("");
+  const archive = async (on: boolean) => {
+    setStatus(on ? "Archiving…" : "Unarchiving…");
+    try {
+      props.onChanged(await designClient().updateDesign({ design: { name: props.design.name, archived: on }, updateMask: { paths: ["archived"] } }));
+      setSuccessors([]);
+      setStatus("");
+    } catch (err) {
+      setStatus(explain(err));
+    }
+  };
+  const remove = async (force: boolean) => {
+    if (force && !window.confirm(`Delete ${props.design.name} anyway? ${successors().length} designs that name it lose the link, and each records that it was deleted.`)) return;
+    setStatus("Deleting…");
+    try {
+      await designClient().deleteDesign({ name: props.design.name, force });
+      props.onDeleted();
+    } catch (err) {
+      const ce = ConnectError.from(err);
+      const names = ce.code === Code.FailedPrecondition ? refusedSuccessors(ce.rawMessage, props.design.name) : [];
+      setSuccessors(names);
+      setStatus(names.length ? "" : explain(err));
+    }
+  };
+  return (
+    <div class="lb-life" data-testid="design-life">
+      <button type="button" data-testid="archive" onClick={() => void archive(!props.design.archived)}>
+        {props.design.archived ? "Unarchive" : "Archive"}
+      </button>{" "}
+      <button type="button" class="lb-delete" data-testid="delete" onClick={() => void remove(false)}>
+        Delete
+      </button>
+      <Show when={successors().length > 0}>
+        <div class="lb-refused" data-testid="delete-refused">
+          <p class="lb-note">These designs name it as their predecessor or a related design, so it was not deleted:</p>
+          <ul>
+            <For each={successors()}>
+              {(n) => (
+                <li data-design={n}>
+                  <a href={libraryUrl(designId(n))}>{designId(n)}</a>
+                </li>
+              )}
+            </For>
+          </ul>
+          <Show when={!props.design.archived}>
+            <button type="button" data-testid="archive-instead" onClick={() => void archive(true)}>
+              Archive instead
+            </button>{" "}
+          </Show>
+          <button type="button" class="lb-delete" data-testid="force-delete" onClick={() => void remove(true)}>
+            Force delete
+          </button>
+        </div>
+      </Show>
+      <span class="lb-note" data-testid="life-status">
+        {status()}
+      </span>
+    </div>
+  );
+}
+
 // DesignInfo edits a stored design's title. Its series never changes (agni issue 2429).
 function DesignInfo(props: { design: Design; onSaved: (d: Design) => void }) {
   const [title, setTitle] = createSignal(props.design.title);
@@ -1019,7 +1085,20 @@ function DesignPage(props: { id: string }) {
               {designId(d().name)}
               <Show when={d().series}>
                 {" · "}
-                {d().series}@{d().revision}
+                <a href={seriesUrl(lastSegment(d().series))}>
+                  {d().series}@{d().revision}
+                </a>
+              </Show>
+              <Show when={d().predecessor}>
+                {" · after "}
+                <a href={libraryUrl(designId(d().predecessor))}>{designId(d().predecessor)}</a>
+              </Show>
+              <Show when={d().removedPredecessor}>
+                {(r) => <span class="lb-after">{` · after ${designId(r().design)}${r().title ? ` (${r().title})` : ""}, since deleted`}</span>}
+              </Show>
+              <Show when={d().archived}>
+                {" · "}
+                <span class="lb-archived">archived</span>
               </Show>
               {" · updated "}
               {when(d())}
@@ -1027,6 +1106,7 @@ function DesignPage(props: { id: string }) {
             <p>{viewerLink(d())}</p>
             <Show when={!d().readOnly}>
               <DesignInfo design={d()} onSaved={setDesign} />
+              <DesignLife design={d()} onChanged={setDesign} onDeleted={() => window.location.assign(DESIGNS_PREFIX)} />
             </Show>
             <DiffWith design={d()} />
           </>
