@@ -539,6 +539,12 @@ message Component {
   // migrated, and the number is reserved only to keep the wire history honest.
   reserved 4;
   repeated ComponentClassTag device_classes = 7;
+  // properties are the component's claims as keys and values, each with its source (agni 2411). The
+  // ingestion pass fills a "class" property per device_classes tag.
+  repeated Property properties = 8;
+  // pin_properties are the claims about each pin of this component, such as its "role" read off the
+  // pin name. A pin with no property has no entry. Entries are in designator order.
+  repeated PinProperties pin_properties = 9;
   // value is the component's VALUE as a machine-comparable quantity. The format-neutral value pass
   // (WS3-118) derives it ONCE at ingestion, from whatever attribute the source spelled it in. It is
   // the third DERIVED-NORMALIZATION field (C9), after device_classes and Net.roles, and it exists for
@@ -748,6 +754,55 @@ enum Role {
   ROLE_GATE_DRIVE = 6;
 }
 
+// PropertySourceKind says what kind of claim a property is (architecture/names-intent-and-properties.md,
+// "A name is a claim"). Claims of different kinds are never merged. Each is kept with its source, so
+// a rule can compare a name against a datasheet. A member exists only for a kind that a pass fills
+// (C9). An intent row and a derivation join when their tickets fill them (agni 2416).
+enum PropertySourceKind {
+  PROPERTY_SOURCE_KIND_UNSPECIFIED = 0;
+  // A naming convention read it off a name: a net name, a pin name, or a component's designator and
+  // part text.
+  PROPERTY_SOURCE_KIND_NAME = 1;
+  // The source format stated it, as IPC-2581's LogicalNet/@netClass states a net's role.
+  PROPERTY_SOURCE_KIND_DECLARED = 2;
+  // A seeded datasheet stated it, through a pin function or a device class.
+  PROPERTY_SOURCE_KIND_DATASHEET = 3;
+}
+
+// PropertySource says how a property is known, so "why is PMIC_IO_3V3 3.3 V" has an answer.
+message PropertySource {
+  PropertySourceKind kind = 1;
+  // origin names what produced the claim. It is "builtin" for the engine's own lexicon, "conventions"
+  // for a project's lexicon, the source format (such as "ipc2581") for a declaration, and "datasheet"
+  // for a datasheet tier. A pack name replaces the first two with agni 2414.
+  string origin = 2;
+  // origin_hash is a content hash of the lexicon that produced a NAME claim, so two snapshots read
+  // under different conventions are told apart. It is empty for the other kinds.
+  string origin_hash = 3;
+  // rule says which part of the origin spoke: the pattern a name matched, or the pin that justified a
+  // datasheet claim. It is empty when the origin has nothing finer to name.
+  string rule = 4;
+}
+
+// Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
+// may set one key on one entity, and both are kept.
+message Property {
+  string key = 1;
+  // value is the value as text, such as "rail" or "3.3".
+  string value = 2;
+  // num is the value in SI base units, for a numeric key. It is absent for a key that is not a number.
+  optional double num = 3;
+  // unit is num's SI base unit, such as "V". It is empty when num is absent.
+  string unit = 4;
+  PropertySource source = 5;
+}
+
+// PinProperties holds the properties of one pin of a placed component, keyed by its designator.
+message PinProperties {
+  string designator = 1;
+  repeated Property properties = 2;
+}
+
 // NetGroup is a set of nets that a design tool declares belong together, so a rule can pair nets
 // the way the designer paired them rather than by guessing from names (agni issue 1360). Allegro
 // declares both kinds in the board. A net can sit in at most one group of each kind.
@@ -826,6 +881,11 @@ message Net {
   // history honest.
   reserved 5;
   repeated NetRole roles = 6;
+  // properties are the net's claims as keys and values, each with its source (agni 2411). The
+  // ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+  // "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+  // since the number in its name is another net's voltage. roles goes once nothing reads it.
+  repeated Property properties = 7;
   map<string, string> attributes = 14;
   Provenance prov = 16;
 }
