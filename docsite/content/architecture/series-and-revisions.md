@@ -173,9 +173,8 @@ today.
 
 ## Packs, conventions and labels
 
-This section is a proposal (agni issues 2433, 2434). A new revision copies its predecessor's
-artifacts forward today, and not yet its pack attachments.
-
+Attaching packs, the layering, copying them forward and the batch are built (agni issue 2433).
+Revision label templates, ship reports and pinning are still proposals (agni issue 2434).
 
 Three different things get called "naming", and they live in different places.
 
@@ -196,16 +195,20 @@ Each later layer replaces conventions, intent and params and adds profiles, symb
 as packs do today.
 
 1. The design's own intent.
-2. The project's packs.
+2. The project's packs: the default packs of the project the design's series names.
 3. The design's packs.
 4. The packs the request names.
+
+A pack named in two layers applies once, at its first place. A snapshot or a report that sets
+`ignore_attached_packs` reads under the request's packs alone, such as to try one pack by itself.
 
 A new revision copies its predecessor's pack attachments forward, as it copies artifacts and intent.
 So a pack attached to DV1 rev 1 reaches every later DV1 revision, and a RAM controller series that
 attaches its own team's pack keeps it. Git works the same way. It has no per-branch config, and a
 `.gitattributes` travels in each commit's tree. A change meant for every existing revision of a
-series is a bulk operation that attaches the pack to each one, so each revision records when its
-attachment changed. A series has no packs of its own. One can be added later as a layer between the
+series is a bulk operation that attaches the pack to each one, `BatchUpdateDesigns` with update_mask
+`packs`, so each revision records when its attachment changed in `packs_update_time`. The batch
+checks every request before it writes any, and then writes one design at a time. A series has no packs of its own. One can be added later as a layer between the
 project and the design without changing any existing design.
 
 A pack changes over time, and its content hash moves with it. An attachment follows the pack's
