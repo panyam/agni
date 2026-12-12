@@ -740,9 +740,10 @@ pub struct PropertySource {
     #[prost(string, tag="4")]
     pub rule: ::prost::alloc::string::String,
     /// producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
-    /// producers that agree on a value are two claims, told apart here. It is "vocab:<name>" for a
-    /// vocabulary, such as "vocab:voltage", "datasheet:<mpn>" for a datasheet, and "format:<format>"
-    /// for a source format's declaration.
+    /// producers that agree on a value are two claims, told apart here. It is "assign:<name>" for an
+    /// assignment, such as "assign:voltage", "vocab:<name>" for a pin or class vocabulary,
+    /// "datasheet:<mpn>" for a datasheet, "format:<format>" for a source format's declaration, and
+    /// "infer:supply_pin" for a rail read off a supply pin it feeds.
     #[prost(string, tag="5")]
     pub producer: ::prost::alloc::string::String,
 }

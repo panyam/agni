@@ -94,9 +94,10 @@ public interface PropertySourceOrBuilder extends
   /**
    * <pre>
    * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
-   * producers that agree on a value are two claims, told apart here. It is "vocab:&lt;name&gt;" for a
-   * vocabulary, such as "vocab:voltage", "datasheet:&lt;mpn&gt;" for a datasheet, and "format:&lt;format&gt;"
-   * for a source format's declaration.
+   * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+   * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+   * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+   * "infer:supply_pin" for a rail read off a supply pin it feeds.
    * </pre>
    *
    * <code>string producer = 5 [json_name = "producer"];</code>
@@ -106,9 +107,10 @@ public interface PropertySourceOrBuilder extends
   /**
    * <pre>
    * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
-   * producers that agree on a value are two claims, told apart here. It is "vocab:&lt;name&gt;" for a
-   * vocabulary, such as "vocab:voltage", "datasheet:&lt;mpn&gt;" for a datasheet, and "format:&lt;format&gt;"
-   * for a source format's declaration.
+   * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+   * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+   * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+   * "infer:supply_pin" for a rail read off a supply pin it feeds.
    * </pre>
    *
    * <code>string producer = 5 [json_name = "producer"];</code>
