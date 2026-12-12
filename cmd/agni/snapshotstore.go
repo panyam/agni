@@ -115,5 +115,24 @@ func (s *osSnapshotStore) Hashes(ctx context.Context) (map[string]bool, error) {
 	return out, nil
 }
 
+// List returns the name of each stored definition that starts with prefix.
+func (s *osSnapshotStore) List(ctx context.Context, prefix string) ([]string, error) {
+	entries, err := s.recs.List(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, e := range entries {
+		id, ok := strings.CutSuffix(e.Name, ".json")
+		if e.Dir || !ok {
+			continue
+		}
+		if name := "snapshots/" + id; strings.HasPrefix(name, prefix) {
+			out = append(out, name)
+		}
+	}
+	return out, nil
+}
+
 // Persistent is true: the definitions outlive the process.
 func (s *osSnapshotStore) Persistent() bool { return true }

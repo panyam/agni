@@ -438,7 +438,7 @@ func (s *DesignViewService) rememberKey(ctx context.Context, kind, key, snapshot
 
 // keySnapshotName is the snapshot name a board key's snapshot is kept under for other replicas.
 // The key is a content hash, so the name never moves to another board.
-func keySnapshotName(kind, key string) string { return "snapshots/k-" + kind + "-" + key }
+func keySnapshotName(kind, key string) string { return keySnapshotPrefix + kind + "-" + key }
 
 // stale is the refusal for a key whose board changed since GetBoardCatalog handed it out.
 func (s *DesignViewService) stale(kind, asked, now string) error {

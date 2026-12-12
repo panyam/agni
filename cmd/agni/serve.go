@@ -1255,6 +1255,18 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait).WithPartLinks(designView.PartTokens)
 		designView.WithManifests(manifests, designSvc.Stored)
 	}
+	// A role that writes sweeps the records board keys keep once their design is gone (agni issue
+	// 2395). The serve role leaves it to that role, as it does the parts sweep.
+	if o.role != roleServe && projectResolver.Snapshots != nil && projectResolver.Snapshots.Persistent() {
+		stored := func(ctx context.Context, name string) (bool, error) {
+			_, _, err := designSvc.Stored(ctx, name)
+			if errors.Is(err, service.ErrNotFound) {
+				return false, nil
+			}
+			return err == nil, err
+		}
+		spawn(func() { sweepKeySnapshots(life, projectResolver.Snapshots, stored, cmd.ErrOrStderr()) })
+	}
 	// The serve role reads the manifests ingest writes, and leaves the sweep and the backfill to it.
 	if o.parts && prep != nil {
 		prep.WithManifests(manifests, designSvc.Stored)

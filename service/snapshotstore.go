@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -22,6 +23,9 @@ type SnapshotStore interface {
 	// Delete forgets name. Deleting a name the store does not hold is not an error, since a snapshot
 	// of uploaded files was never put.
 	Delete(ctx context.Context, name string) error
+	// List returns the name of each definition the store holds whose name starts with prefix,
+	// such as "snapshots/k-", in no promised order. A sweep reads it (agni issue 2395).
+	List(ctx context.Context, prefix string) ([]string, error)
 	// Persistent reports whether the store outlives the process, which ServerInfo reports as the
 	// snapshot_store feature.
 	Persistent() bool
@@ -77,6 +81,19 @@ func (m *MemSnapshotStore) Delete(_ context.Context, name string) error {
 		m.order = slices.DeleteFunc(m.order, func(n string) bool { return n == name })
 	}
 	return nil
+}
+
+// List returns the names m holds that start with prefix.
+func (m *MemSnapshotStore) List(_ context.Context, prefix string) ([]string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []string
+	for _, n := range m.order {
+		if strings.HasPrefix(n, prefix) {
+			out = append(out, n)
+		}
+	}
+	return out, nil
 }
 
 // Persistent is false: the store ends with the process.
