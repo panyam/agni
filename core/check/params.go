@@ -64,6 +64,8 @@ func (m *irModel) attachParams() {
 	}
 	m.stampClassesFromParams()
 	m.enrichRolesFromParams()
+	// Both passes above change the evidence the properties project, so stamp them again (agni 2411).
+	m.lexicon().StampProperties(m.d)
 }
 
 // enrichRolesFromParams adds net roles that the DATASHEET establishes, the second evidence tier of
