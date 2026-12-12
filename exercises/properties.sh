@@ -115,14 +115,19 @@ else
 fi
 
 step 4 "a rail pattern that overlaps the feedback pattern is one error per pair, and rail rules skip the nets"
-# A copy of the project whose lexicon adds a rail pattern for every net that starts with a voltage.
-# It overlaps the feedback pattern on 12V_FB and 3V3_FB, and the switching pattern on 12V_SW and
-# 3V3_SW.
+# A copy of the project whose lexicon adds an assignment, rail-prefix, that claims a rail for every
+# net that starts with a voltage. It overlaps the feedback assignment on 12V_FB and 3V3_FB, and the
+# switching assignment on 12V_SW and 3V3_SW. It is an assignment of its own, since a pattern in the
+# rail vocabulary block joins the default pack's rail assignment, which feedback already overrides
+# (agni 2414). The project's assign list is the last block of its file, so the entry is appended.
 overlap=$out/overlap
 cp -R "$project" "$overlap"
-sed -i.orig 's|patterns: \["_\[0-9\]+V\[0-9\]\$"\]|patterns: ["_[0-9]+V[0-9]$", "^[0-9]+V[0-9]*_"]|' "$overlap/project.yaml"
-rm -f "$overlap/project.yaml.orig"
-grep -q '"\^\[0-9\]+V\[0-9\]\*_"' "$overlap/project.yaml" || no "the overlapping pattern did not go into $overlap/project.yaml"
+cat >>"$overlap/project.yaml" <<'YAML'
+      - name: rail-prefix
+        match: ['^[0-9]+V[0-9]*_']
+        sets: {role: rail}
+YAML
+grep -q 'name: rail-prefix' "$overlap/project.yaml" || no "the overlapping assignment did not go into $overlap/project.yaml"
 "$agni" check "$overlap/boards/rev-1" >"$out/check-overlap.txt" 2>&1 || true
 "$agni" check "$overlap/boards/rev-1" --verdicts >"$out/verdicts-overlap.txt" 2>&1 || true
 "$agni" lexicon "$overlap/boards/rev-1" --net 3V3_FB >"$out/lexicon-overlap.txt" 2>&1 || true
@@ -136,16 +141,17 @@ fi
 
 step 5 "overrides: resolves the overlap, and the findings match step 1's board"
 if [[ $closed == *" 2414 "* && $closed == *" 2415 "* ]]; then
-  # The pack syntax for overrides: lands with agni issue 2414. Write this step with it.
-  no "step 5 is not written yet. agni issue 2414 writes it with the overrides: syntax"
+  # A pack takes overrides: since agni issue 2414. What it clears is step 4's error, which agni
+  # issue 2415 reports, so 2415 writes this step.
+  no "step 5 is not written yet. agni issue 2415 writes it with the error overrides: clears"
 else
-  waits "2414 2415" "no pack takes overrides: yet, so the overlap in step 4 cannot be resolved"
+  waits "2414 2415" "step 4's overlap is no error yet, so overrides: has nothing to clear"
 fi
 
 step 6 "rule names and verdicts on rev 1 match today's agni check through the default pack"
-# Today's half: every rule's verdict on every subject, sorted, as the baseline the default pack has
-# to reproduce. The run through the default pack lands with agni issue 2414, and this step then
-# compares it with verdicts-today.csv.
+# Every rule's verdict on every subject of rev 1, sorted. The baseline is what agni check gave before
+# the built-in lexicon became the default pack (agni 2414), captured by main at 37f2ee7be with this
+# same reduction.
 "$agni" check "$rev1" --verdicts --format csv -o "$out/verdicts-raw.csv" >"$out/verdicts.log" 2>&1 || true
 python3 -c '
 import csv, sys
@@ -153,7 +159,13 @@ rows = sorted({(r["rule"], r["outcome"], r["subjects"]) for r in csv.DictReader(
 with open(sys.argv[2], "w") as f:
     f.writelines(",".join(r) + "\n" for r in rows)
 ' "$out/verdicts-raw.csv" "$out/verdicts-today.csv" 2>>"$out/verdicts.log" || true
-waits 2414 "the shipped lexicon is not a pack yet, so nothing reads rev 1 through a default pack to compare with today's $(wc -l <"$out/verdicts-today.csv" 2>/dev/null | tr -d ' ' || echo 0) verdicts"
+baseline=$root/exercises/properties-rev1-verdicts.csv
+if [ -s "$out/verdicts-today.csv" ] && cmp -s "$out/verdicts-today.csv" "$baseline"; then
+  pass "rev 1's $(wc -l <"$baseline" | tr -d ' ') verdicts through the default pack match the ones agni check gave before it"
+else
+  diff "$baseline" "$out/verdicts-today.csv" >"$out/verdicts.diff" 2>&1 || true
+  no "rev 1's verdicts through the default pack differ from exercises/properties-rev1-verdicts.csv: $(head -3 "$out/verdicts.diff" | paste -sd ';' -)"
+fi
 
 step 7 "a browser walk reads PMIC_IO_1V8's claims on rev 2b, its domain lens, and a Pack panel draft"
 waits "2423 2424 2425" "the Pack panel, the claims section and the colour-by lens are not built, and the walk is not written"
