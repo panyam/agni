@@ -21,7 +21,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`component.net(ref_des, net)`](component.net/) | a component sits on a net |
 | [`component.net_count(ref_des, count)`](component.net_count/) | the number of distinct nets a component touches (0 for a part wired to nothing) |
 | [`component.pin(ref_des, pin)`](component.pin/) | a part-type pin of a placed component |
-| [`component.property(ref_des, key, value, source)`](component.property/) | a property stamped on a component at ingestion (class), with the kind of claim that set it (name, declared, datasheet) |
+| [`component.property(ref_des, key, value, source, producer)`](component.property/) | a property stamped on a component at ingestion (class), with the kind of claim that set it (name, declared, datasheet) and its producer |
 | [`component.value(ref_des, value)`](component.value/) | a part's value as a number in its SI base unit (farads, ohms, henries), read from its value field or its part name |
 | [`design.has_named_rails(present)`](design.has_named_rails/) | one row when any net carries a named-rail mark (the named_rails capability) |
 | [`design.has_nc_channel(present)`](design.has_nc_channel/) | one row when the design can express intentional no-connect |
@@ -46,7 +46,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.no_connect(net)`](net.no_connect/) | the net is one pin the design marks unconnected on purpose, such as a KiCad pin under a no-connect X |
 | [`net.nominal_voltage(net, volts)`](net.nominal_voltage/) | a RAIL's nominal voltage derived from its net name (3V3 -> 3.3). Rails only; a non-rail net's name-derived level is net.signal_level, and a regulator internal (_FB, _SW, _BOOT) is on neither because the number in its name is another net's voltage |
 | [`net.pin_count(net, count)`](net.pin_count/) | the number of connections on a net |
-| [`net.property(net, key, value, source)`](net.property/) | a property stamped on a net at ingestion (role, volts), with the kind of claim that set it (name, declared, datasheet) |
+| [`net.property(net, key, value, source, producer)`](net.property/) | a property stamped on a net at ingestion (role, volts), with the kind of claim that set it (name, declared, datasheet) and its producer |
 | [`net.rail(net)`](net.rail/) | the net is a power or ground rail |
 | [`net.role(net, role)`](net.role/) | a role the net carries, derived from its name by the lexicon (rail, ground, feedback, switching, control, gate_drive); one row per role, the net-side twin of component.class |
 | [`net.signal_level(net, volts)`](net.signal_level/) | the signalling level a NON-RAIL net's name declares, the other half of net.nominal_voltage. A house convention that encodes a level into a signal net's name lands here rather than being read as a rail nominal; a regulator internal is on neither relation |
@@ -58,7 +58,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`netclass.via_drill(class, mm)`](netclass.via_drill/) | the via drill a net class declares (metres, shown in mm) |
 | [`pin.name(ref_des, pin, name)`](pin.name/) | the part type's functional name for a pin ("SDA", "PTC11"), the spelling a datasheet and a firmware header use, against the package designator every other pin relation is keyed on; absent when the part type declares none |
 | [`pin.net(ref_des, pin, net)`](pin.net/) | the net a pin is on (absent if unconnected) |
-| [`pin.property(ref_des, pin, key, value, source)`](pin.property/) | a property stamped on a pin of a placed component at ingestion (role), with the kind of claim that set it (name, declared, datasheet) |
+| [`pin.property(ref_des, pin, key, value, source, producer)`](pin.property/) | a property stamped on a pin of a placed component at ingestion (role), with the kind of claim that set it (name, declared, datasheet) and its producer |
 | [`pin.role(ref_des, pin, role)`](pin.role/) | a pin's derived role (power/ground/anode/cathode) |
 | [`pin.type(ref_des, pin, etype)`](pin.type/) | a pin's electrical type (power_in, input, output, ...) |
 | [`reader.pin_net_conflict(ref_des, pin, net)`](reader.pin_net_conflict/) | a pin the read placed on more than one net; one row per net (reader integrity diagnostic) |
