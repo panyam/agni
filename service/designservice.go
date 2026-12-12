@@ -443,10 +443,18 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 	return nil
 }
 
-// DeleteDesign removes a stored design and its reports.
+// DeleteDesign removes a stored design and its reports, and takes it out of its series. A design
+// another names as its predecessor or a related design is refused, naming them (agni issue 2431).
 func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
 	d, err := s.catalog.Design(ctx, req.GetName())
 	if err != nil {
+		return err
+	}
+	succ, err := s.successorsOf(ctx, d.GetName())
+	if err != nil {
+		return err
+	}
+	if err := refuseWithSuccessors(d.GetName(), succ); err != nil {
 		return err
 	}
 	if err := s.catalog.DeleteDesign(ctx, d.GetName()); err != nil {
