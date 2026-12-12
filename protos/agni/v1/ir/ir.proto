@@ -721,6 +721,9 @@ message NetRole {
   // read from a datasheet, it is the pin that justified the role (agni 1265, 1266). It is empty for a
   // role that a source format declared.
   string reason = 4;
+  // producer names what made the claim, in PropertySource.producer's form. The role's property copies
+  // it (agni 2412).
+  string producer = 5;
 }
 
 // Role is what a net IS, as the engine worked it out from the naming lexicon. A net may have several
@@ -783,6 +786,11 @@ message PropertySource {
   // ..." or the pin that justified a datasheet claim. It is NetRole.reason's shape, and a role
   // property copies its role's reason. It is empty when the origin has nothing finer to name.
   string rule = 4;
+  // producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+  // producers that agree on a value are two claims, told apart here. It is "vocab:<name>" for a
+  // vocabulary, such as "vocab:voltage", "datasheet:<mpn>" for a datasheet, and "format:<format>"
+  // for a source format's declaration.
+  string producer = 5;
 }
 
 // Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
