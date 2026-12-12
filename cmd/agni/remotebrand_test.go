@@ -10,7 +10,6 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
-	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/service"
 )
@@ -25,7 +24,7 @@ func TestARemoteQueryPageCarriesTheServersBrand(t *testing.T) {
 	design := filepath.Join(root, "boards", "gateway")
 	for _, tc := range []struct{ brand, want string }{{"Acme EDA", "<title>Acme EDA query"}, {"", "<title>agni query"}} {
 		mux := servedMuxFor(t, []mounts.Mount{mountset.Folder("tut", root)}, nil)
-		path, info := webapiconnect.NewServerServiceHandler(server.NewServerInfo(&service.ServerInfoService{Version: "v0", Brand: tc.brand}))
+		path, info := webapiconnect.NewServerServiceHandler(&service.ServerInfoService{Version: "v0", Brand: tc.brand})
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.HasPrefix(r.URL.Path, path) {
 				info.ServeHTTP(w, r)

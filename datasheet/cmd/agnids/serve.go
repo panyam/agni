@@ -173,7 +173,7 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 		// serve (agni issue 1627).
 		workspace.WithHiddenRoots()
 	}
-	wpath, whandler := webapiconnect.NewWorkspaceServiceHandler(server.NewWorkspace(workspace))
+	wpath, whandler := webapiconnect.NewWorkspaceServiceHandler(workspace, server.CodedErrors())
 	mux.Handle(wpath, whandler)
 	// The published corpus's read side, for `agni serve --params-url`. Registered with no corpus too,
 	// so a caller is told to start agnids with --corpus rather than getting a 404.
