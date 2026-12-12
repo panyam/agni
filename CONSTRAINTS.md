@@ -790,7 +790,9 @@ five for a stored project or design, where a write to a mounted one is refused
 for a pack, with a report's four nested under its design (`TestReportsKeepEachRunAndSayWhatChanged`,
 `TestAReportAppliesItsProjectsDefaultPacks`), and for a series, whose id the server assigns
 unless the request gives one (`TestASeriesIsCreatedRenamedListedAndDeleted`,
-`TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`); every rpc
+`TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`), with
+archiving an update of `archived` rather than a method of its own
+(`TestAnArchivedDesignIsHiddenKeptReadOnlyAndSkippedAsAPredecessor`); every rpc
 that reads a design and returns a derived view takes a snapshot and returns no `name`
 (`TestC22AnalysisRequestsNameASnapshot`); a resource's `List` carries `page_size`, `page_token`, and
 `filter`, and its service rejects a filter it does not implement rather than ignoring it

@@ -3,8 +3,8 @@ title: "Series and revisions"
 description: "A project holds series, a series holds a board's revisions, and each revision is one design."
 ---
 
-Series, revision numbers, predecessors, related links, server-assigned ids and the move of a store
-written before series are built (agni issues 2429, 2430, 2435). Each section below says when it is
+Series, revision numbers, predecessors, related links, server-assigned ids, the move of a store
+written before series, and deleting and archiving are built (agni issues 2429, 2430, 2431, 2435). Each section below says when it is
 still a proposal. [Projects and designs](../projects-and-designs/) describes the folders a local
 read uses.
 
@@ -110,34 +110,37 @@ run through that graph, much like a branch. Three rules hold.
 
 ## Deleting a design that has successors
 
-This section is a proposal (agni issue 2431). A plain delete still deletes today, and takes the
-design out of its series.
-
-
 Picture an engineer who deletes DV0 rev 17 to tidy the list. DV1 rev 1 names it as its
 predecessor. If the delete went through, DV1's "compare with previous" would have nothing to read.
 A diff that silently picked another revision would be worse.
 
-So `DeleteDesign` refuses while any design names this one as its predecessor. The error names
-each successor. A request can choose one of two safe ways through, and both are explicit.
+So `DeleteDesign` refuses while any design names this one as its predecessor or lists it as related
+(agni issue 2431). The error names each one. A request can take one of two ways through, and each
+call does what its name says.
 
-**Archive.** The design stays, with its record, its artifacts and its reports. It drops out of
-`ListDesigns` and the series listing unless the request asks for archived designs. It still
-resolves by its id, so a successor's predecessor link and a diff against it keep working. Nothing
-can append to an archived design's series through it, and an archived design takes no new
-reports. Archiving can be undone. An archived design still counts toward its project's storage quota, since its files stay.
+**Archive** with `UpdateDesign`, update_mask `archived`. The design stays, with its record, its
+artifacts and its reports. It drops out of `ListDesigns` unless the request sets `show_archived`,
+as AIP-164's `show_deleted`. It still resolves by its name and as `series/{series}@{n}`, so a
+successor's predecessor link and a diff against it keep working. It changes nothing until it is
+unarchived: no artifact write, no new report. No new design may name it as its predecessor, and an
+append's default predecessor skips it. Archiving is an update, so every resource keeps to C23's
+standard methods. An archived design still counts toward storage, since its files stay.
 
-**Unlink.** The server clears `predecessor` on every successor, then deletes the design. Each
-successor records that its predecessor was removed, with the removed design's id, label and content
-hash. A diff against "the previous revision" on a successor then says the predecessor was deleted.
-It never falls back to some other revision. An unlink cannot be undone.
+**Delete with `force`.** The server clears the link on every design that names this one, then
+deletes it. Each records what it lost, `removed_predecessor` or `removed_related`, with the removed
+design's name, title, a content hash over its artifacts, and the time. A diff against "the previous
+revision" on a successor then says the predecessor was deleted. It never falls back to some other
+revision. A forced delete cannot be undone.
 
-Archive is the default for a forced delete, since it loses nothing. Both run as one write through
-`records.Update`, so a design appended at the same moment either sees the predecessor or sees it
-gone, and never half of each.
+The records hold no lock across designs, so a delete first marks the design in its series as one an
+append skips. A design saved into the same series at that moment cannot take it as its default
+predecessor. A design in another series that names it at that moment can still race the delete.
 
-Deleting a series or a project follows the same rule. A plain delete refuses while the series or
-project holds designs, and a forced delete archives every design in it.
+Deleting a series or a project follows the same rule. A plain delete refuses while the series holds
+designs, or while a series names the project. A forced delete archives the series and every
+design in it, or every series naming the project, and keeps them, so every `series/{series}@{n}`
+still resolves. An archived series drops out of `ListSeries` unless the request asks for it, and
+takes no new revision.
 
 ## Resource names
 
@@ -151,9 +154,9 @@ becomes the design's label, so a person can still type the tag, and the CLI reso
 
 | Resource | Methods |
 |---|---|
-| `projects/{project}` | Create, Get, List, Update, Delete (refuses while a series names it) |
-| `series/{series}` | Create, Get, List, Update, Delete (refuses while it holds designs) |
-| `designs/{design}` | Create (into a series), Get, List, Update, Delete (refuses with successors), Archive, Unarchive |
+| `projects/{project}` | Create, Get, List, Update, Delete (refuses while a series names it; `force` archives its series) |
+| `series/{series}` | Create, Get, List, Update (including `archived`), Delete (refuses while it holds designs; `force` archives them) |
+| `designs/{design}` | Create (into a series), Get, List, Update (including `archived`), Delete (refuses with successors; `force` unlinks them) |
 
 ## How a revision is saved or replaced
 
