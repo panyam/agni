@@ -40,7 +40,11 @@ service DesignService {
   // FAILED_PRECONDITION.
   rpc UpdateDesign(UpdateDesignRequest) returns (Design);
 
-  // DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+  // DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+  // design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+  // them, unless the request forces it. A forced delete clears the link on each of them, records the
+  // removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+  // To keep a design out of the way and every link working, archive it with UpdateDesign instead.
   rpc DeleteDesign(DeleteDesignRequest) returns (google.protobuf.Empty);
 
   // GetArtifact returns one artifact of a stored design.
@@ -366,6 +370,8 @@ message ListDesignsRequest {
   // carries its revision number. Any other filter
   // is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
   string filter = 3;
+  // show_archived lists archived designs too (AIP-164's show_deleted, agni issue 2431).
+  bool show_archived = 4;
 }
 
 message ListDesignsResponse {
@@ -385,7 +391,7 @@ message UpdateDesignRequest {
   Design design = 3;
   // update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
   // (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-  // (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+  // (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
   // change. Any other path is INVALID_ARGUMENT, since the rest of a stored
   // design's config comes from the packs it is read under.
   google.protobuf.FieldMask update_mask = 4;
@@ -393,6 +399,8 @@ message UpdateDesignRequest {
 
 message DeleteDesignRequest {
   string name = 1; // "designs/{design}"
+  // force unlinks the designs that name this one, as DeleteDesign says, instead of refusing.
+  bool force = 2;
 }
 
 // Artifact is one source of a design, such as a schematic with its sheets, a board, or a BOM. It is
