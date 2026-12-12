@@ -63,6 +63,11 @@ func (s *DesignService) appendDesign(ctx context.Context, id string, rec DesignR
 		return nil, err
 	}
 	out, err := s.catalog.CreateDesign(ctx, id, rec)
+	if err == nil && rec.Predecessor != "" {
+		if out, err = s.copyForward(ctx, name, rec.Predecessor); err != nil {
+			err = errors.Join(err, s.catalog.DeleteDesign(context.WithoutCancel(ctx), name))
+		}
+	}
 	if err != nil {
 		if derr := s.dropRevision(context.WithoutCancel(ctx), rec.Series, name); derr != nil {
 			return nil, errors.Join(err, derr)
@@ -70,6 +75,30 @@ func (s *DesignService) appendDesign(ctx context.Context, id string, rec DesignR
 		return nil, err
 	}
 	return out, nil
+}
+
+// copyForward gives design every artifact of from, by hash, so a new revision starts as its
+// predecessor stood and a save replaces only what changed (agni issue 2430). Each artifact keeps its
+// type and its source, so a linked one still follows its mount.
+func (s *DesignService) copyForward(ctx context.Context, design, from string) (*webapi.Design, error) {
+	arts, err := s.catalog.Artifacts(ctx, from)
+	if err != nil {
+		return nil, err
+	}
+	var writes []ArtifactWrite
+	for _, a := range arts {
+		_, aid, ok := ArtifactID(a.GetName())
+		if !ok {
+			continue
+		}
+		writes = append(writes, ArtifactWrite{ID: aid, Files: a.GetFiles(), AllowMissing: true, Source: a.GetSource(), Type: a.GetType()})
+	}
+	if len(writes) > 0 {
+		if _, err := s.catalog.WriteArtifacts(ctx, design, writes, s.blobs); err != nil {
+			return nil, fmt.Errorf("copying %s's artifacts forward: %w", from, err)
+		}
+	}
+	return s.catalog.Design(ctx, design)
 }
 
 // dropRevision takes design out of series' list. Its number stays given out.

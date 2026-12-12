@@ -13,9 +13,15 @@ import (
 // seriesDesigns is a DesignService and a ProjectService sharing one store of series, with series
 // DV0 and DV1 in one project.
 func seriesDesigns(t *testing.T) (svc *service.DesignService, projects *service.ProjectService, dv0, dv1 string) {
+	svc, projects, dv0, dv1, _ = seriesDesignsWithBlobs(t)
+	return
+}
+
+// seriesDesignsWithBlobs is seriesDesigns, with the blobs its service reads files from.
+func seriesDesignsWithBlobs(t *testing.T) (svc *service.DesignService, projects *service.ProjectService, dv0, dv1 string, b blobs) {
 	t.Helper()
 	ctx := context.Background()
-	svc, _, _ = designService(t)
+	svc, b, _ = designService(t)
 	recs := service.NewMemSeriesRecords()
 	svc.WithSeries(recs)
 	projects = service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords()).WithSeries(recs)
@@ -30,7 +36,7 @@ func seriesDesigns(t *testing.T) (svc *service.DesignService, projects *service.
 		}
 		*s = got.GetName()
 	}
-	return svc, projects, dv0, dv1
+	return svc, projects, dv0, dv1, b
 }
 
 func save(t *testing.T, svc *service.DesignService, d *webapi.Design) *webapi.Design {
@@ -133,5 +139,27 @@ func TestAPredecessorThatWouldMakeACycleIsRefused(t *testing.T) {
 	got, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d3.GetName(), Predecessor: d1.GetName()}, UpdateMask: mask})
 	if err != nil || got.GetPredecessor() != d1.GetName() || got.GetRevision() != 3 {
 		t.Errorf("pointing @3 at @1 = %+v, %v; want it kept, with @3's number unchanged", got, err)
+	}
+}
+
+func TestANewRevisionStartsWithItsPredecessorsArtifacts(t *testing.T) {
+	svc, _, dv0, _, b := seriesDesignsWithBlobs(t)
+	ctx := context.Background()
+	d1 := save(t, svc, &webapi.Design{Series: dv0})
+	id1, _ := service.StandaloneDesignID(d1.GetName())
+	first := putNetlist(t, svc, b, id1, map[string]string{"a.edn": "(edif rev1)"})
+	d2 := save(t, svc, &webapi.Design{Series: dv0})
+	arts, err := svc.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: d2.GetName()})
+	if err != nil || len(arts.GetArtifacts()) != 1 || arts.GetArtifacts()[0].GetFiles()[0].GetSha256() != first.GetFiles()[0].GetSha256() {
+		t.Fatalf("@2's artifacts = %v, %v; want @1's netlist, by the same hash", arts.GetArtifacts(), err)
+	}
+	if d2.GetEntryUri() == "" {
+		t.Errorf("@2 has no entry, want it to read as @1 did")
+	}
+	id2, _ := service.StandaloneDesignID(d2.GetName())
+	putNetlist(t, svc, b, id2, map[string]string{"a.edn": "(edif rev2)"})
+	again, err := svc.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: d1.GetName()})
+	if err != nil || again.GetArtifacts()[0].GetFiles()[0].GetSha256() != first.GetFiles()[0].GetSha256() {
+		t.Errorf("@1 after @2's netlist was replaced = %v, %v; want @1 unchanged", again.GetArtifacts(), err)
 	}
 }
