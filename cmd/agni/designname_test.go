@@ -150,7 +150,7 @@ func TestASnapshotNamesItsDesign(t *testing.T) {
 	}
 
 	// Replacing the netlist moves the snapshot on at the next ingest under the same id.
-	if out, err := runDesigns(t, srv.URL, "put", "gw", "netlist", gatewayRevB); err != nil {
+	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {
 		t.Fatalf("put: %v\n%s", err, out)
 	}
 	moved, err := ingestByName(ctx, snaps, "designs/gw")

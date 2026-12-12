@@ -148,8 +148,8 @@ func TestUploadsInABlobContainerOutliveTheLocalCopy(t *testing.T) {
 	if out, err := runDesigns(t, first, "create", "gw"); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	if out, err := runDesigns(t, first, "put", "gw", "schematic", folder); err != nil {
-		t.Fatalf("designs put: %v\n%s", err, out)
+	if out, err := runDesigns(t, first, "replace", "gw", "schematic", folder); err != nil {
+		t.Fatalf("designs replace: %v\n%s", err, out)
 	}
 	want := findingKeys(t, "check", "designs/gw", "--remote", first)
 	if len(want) == 0 {

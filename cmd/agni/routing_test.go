@@ -195,7 +195,7 @@ func TestAStoredDesignKeepsItsRoutingKeyAcrossEdits(t *testing.T) {
 	if err != nil || first.GetRoutingKey() != want {
 		t.Fatalf("ingest by name = %v, %v; want routing key %q", first, err, want)
 	}
-	if out, err := runDesigns(t, srv.URL, "put", "gw", "netlist", gatewayRevB); err != nil {
+	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {
 		t.Fatalf("put: %v\n%s", err, out)
 	}
 	moved, err := ingestByName(ctx, snaps, "designs/gw")

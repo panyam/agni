@@ -43,7 +43,7 @@ sheets, a netlist, a board, or files no reader opens, such as a BOM. The server 
 to find its type, and reads the design from its netlist, else its schematic, else its board.
 
   agni designs create bb-1.1.3 --series series/jetson --remote http://localhost:8080
-  agni designs put bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
+  agni designs replace bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
   agni designs push ./jetson-1.1.3 --id bb-1.1.3 --series series/jetson --remote http://localhost:8080`,
 	}
 	cmd.PersistentFlags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps the designs, such as http://localhost:8080 (required)")
@@ -209,11 +209,12 @@ whether the server has read them or not. A tag it hasn't read says "not read yet
 
 	var putTypeFlag string
 	put := &cobra.Command{
-		Use:   "put <id> <artifact> <file-or-folder>",
-		Short: "Create an artifact, or replace all its files",
-		Long: `put sends a file, or every file under a folder with its path relative to that folder, as one
+		Use:   "replace <id> <artifact> <file-or-folder>",
+		Short: "Create an artifact of a design, or replace all its files in place",
+		Long: `replace sends a file, or every file under a folder with its path relative to that folder, as one
 artifact of the design. An artifact of that name is replaced whole, so a schematic never holds sheets
-from two releases. Only the contents the server lacks are uploaded.
+from two releases. Only the contents the server lacks are uploaded. It changes the design in place,
+where agni designs push saves a new revision of it (agni issue 2432).
 
 --type says what the files hold, as the designs page does when a person adds a board. The server
 refuses files that read as another type, and writes nothing.`,
@@ -499,7 +500,7 @@ connect GitHub in a browser; connect there and run it again.
 
 	unlink := &cobra.Command{
 		Use:   "unlink <id> <artifact>",
-		Short: "Keep a linked artifact's files as uploaded ones, so put can replace them",
+		Short: "Keep a linked artifact's files as uploaded ones, so replace can replace them",
 		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)

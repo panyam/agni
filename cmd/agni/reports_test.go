@@ -102,8 +102,8 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 			got["under-strict"].GetPacksChanged(), got["under-gateway"].GetPacksChanged())
 	}
 
-	if out, err := runDesigns(t, srv.URL, "put", "gw", "netlist", gatewayRevB); err != nil {
-		t.Fatalf("designs put: %v\n%s", err, out)
+	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {
+		t.Fatalf("designs replace: %v\n%s", err, out)
 	}
 	restarted := designServer(t, store, uploads)
 	again := list(webapiconnect.NewDesignServiceClient(http.DefaultClient, restarted.URL))

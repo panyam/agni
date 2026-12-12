@@ -65,8 +65,8 @@ func TestUploadsInAnS3BucketOutliveTheLocalCopy(t *testing.T) {
 	if out, err := runDesigns(t, first, "create", "bb"); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	if out, err := runDesigns(t, first, "put", "bb", "schematic", folder); err != nil {
-		t.Fatalf("designs put: %v\n%s", err, out)
+	if out, err := runDesigns(t, first, "replace", "bb", "schematic", folder); err != nil {
+		t.Fatalf("designs replace: %v\n%s", err, out)
 	}
 	want := findingKeys(t, "check", "designs/bb", "--remote", first)
 	if len(want) == 0 {
@@ -112,7 +112,7 @@ func TestAReplicaOpensADesignPushedToAnother(t *testing.T) {
 	if out, err := runDesigns(t, first, "push", gatewayFolder(t, gatewayRevA), "--id", "gw"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
-	if out, err := runDesigns(t, first, "put", "gw", "netlist", gatewayRevB); err != nil {
+	if out, err := runDesigns(t, first, "replace", "gw", "netlist", gatewayRevB); err != nil {
 		t.Fatalf("put: %v\n%s", err, out)
 	}
 	snap, err := ingestByName(ctx, webapiconnect.NewSnapshotServiceClient(http.DefaultClient, second), "designs/gw")

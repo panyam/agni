@@ -270,11 +270,11 @@ curl -H 'Content-Type: application/json' -d '{"seriesId":"b200","series":{"title
   http://localhost:8080/agni.v1.webapi.ProjectService/CreateSeries
 agni designs push ./memory_unit --series series/b200 --remote http://localhost:8080
 agni designs list --series series/b200 --remote http://localhost:8080
-agni designs put memory_unit schematic ./memory_unit-fixed/ --type schematic --remote http://localhost:8080
+agni designs replace memory_unit schematic ./memory_unit-fixed/ --type schematic --remote http://localhost:8080
 ```
 
 `push` puts the folder's schematic, with its sheets, and its board as two artifacts of the design.
-`put` later replaces the schematic, every sheet in one write, and leaves the board alone. With
+`replace` later replaces the schematic in place, every sheet in one write, and leaves the board alone. With
 `--type schematic` the server refuses the folder if its files read as a board or a netlist, and
 writes nothing (agni issue 2217). Both wait while the server makes the design's board layers and
 sheets into parts, and `push` prints a line per kind, such as `parts: board ready, 109 parts in 4200
@@ -641,7 +641,7 @@ unchanged branch fetches nothing. Linking again at another ref moves a pinned ar
 folder from `--mount` follows the folder, since a folder has no history, and a sync compares the
 files' hashes with what it last read.
 
-A linked artifact can't be replaced by `put` or `push` until `agni designs unlink` makes it an
+A linked artifact can't be replaced by `replace` or `push` until `agni designs unlink` makes it an
 uploaded one again, keeping its files. A mount with artifacts linked to it can't be deleted until
 they are unlinked or deleted. The calls are `DesignService.LinkArtifact`, `UnlinkArtifact` and
 `SyncDesign`, and `Artifact.source` carries the mount, path, ref, version and read time.
@@ -1567,7 +1567,7 @@ With the flag set, or with `--parts`, which is on by default, a design written t
 prepared in the background. An upload, a link, an import, a sync and an added design all count. The
 server ingests the design with its board and makes its board layers and schematic sheets into parts,
 one design at a time, so the stores hold its answers before anyone opens it. A write that sets
-`wait_prepared`, as `agni designs push` and `put` do, answers once that is done, or after
+`wait_prepared`, as `agni designs push` and `replace` do, answers once that is done, or after
 `--prepare-wait`. Then
 it drops the design from its own cache. Behind a router, the replica that took the write is rarely
 the one the design's viewers reach, so it keeps none of the design, and the first open on any

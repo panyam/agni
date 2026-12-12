@@ -108,7 +108,7 @@ for f in "$revs/jetson-agx-thor-baseboard-1.1.3"/*.kicad_*; do
   case $f in *.kicad_pcb) ;; *) cp "$f" "$edited/" ;; esac
 done
 printf '\n' >>"$edited/power.kicad_sch"
-"$agni" designs put bb-1.1.3 schematic "$edited" --remote "$url"
+"$agni" designs replace bb-1.1.3 schematic "$edited" --remote "$url"
 "$agni" designs get bb-1.1.3 --remote "$url" | tee "$out/bb-1.1.3-after-put.txt"
 
 step "restart the server over the same store"
