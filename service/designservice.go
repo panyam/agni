@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -465,7 +466,12 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 // DeleteDesign removes a stored design and its reports, and takes it out of its series. A design
 // another names as its predecessor or a related design is refused, naming them, unless the request
 // forces it, which unlinks them first (agni issue 2431).
-func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
+func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteDesign(ctx, req))
+}
+
+// deleteDesign is DeleteDesign for the service's own callers, which want only the error.
+func (s *DesignService) deleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
 	d, err := s.catalog.Design(ctx, req.GetName())
 	if err != nil {
 		return err
@@ -789,7 +795,12 @@ func (s *DesignService) dropBom(ctx context.Context, design string, arts []*weba
 }
 
 // DeleteArtifact removes one artifact of a stored design.
-func (s *DesignService) DeleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) error {
+func (s *DesignService) DeleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteArtifact(ctx, req))
+}
+
+// deleteArtifact is DeleteArtifact for the service's own callers, which want only the error.
+func (s *DesignService) deleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) error {
 	return s.catalog.DeleteArtifact(ctx, req.GetName())
 }
 

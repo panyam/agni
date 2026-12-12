@@ -110,13 +110,13 @@ func main() {
 	})
 
 	demo.Bind("mounted").Run(func(demokit.StepContext) *demokit.StepResult {
-		err := t.designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/mixer"})
+		_, err := t.designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/mixer"})
 		fmt.Printf("DeleteDesign(designs/mixer): %v\n", err)
 		return nil
 	})
 
 	demo.Bind("ungroup").Run(func(demokit.StepContext) *demokit.StepResult {
-		if err := t.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); err != nil {
+		if _, err := t.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); err != nil {
 			return demokit.Errf("delete the project: %v", err)
 		}
 		list, err := t.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{})

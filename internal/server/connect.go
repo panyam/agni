@@ -651,10 +651,11 @@ func (a *Project) UpdateProject(ctx context.Context, req *connect.Request[webapi
 }
 
 func (a *Project) DeleteProject(ctx context.Context, req *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeleteProject(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeleteProject(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 func (a *Project) CreateSeries(ctx context.Context, req *connect.Request[webapi.CreateSeriesRequest]) (*connect.Response[webapi.Series], error) {
@@ -690,10 +691,11 @@ func (a *Project) UpdateSeries(ctx context.Context, req *connect.Request[webapi.
 }
 
 func (a *Project) DeleteSeries(ctx context.Context, req *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeleteSeries(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeleteSeries(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 func (a *Project) ResolveDesign(ctx context.Context, req *connect.Request[webapi.ResolveDesignRequest]) (*connect.Response[webapi.ResolveDesignResponse], error) {
@@ -746,10 +748,11 @@ func (a *Design) UpdateDesign(ctx context.Context, req *connect.Request[webapi.U
 }
 
 func (a *Design) DeleteDesign(ctx context.Context, req *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeleteDesign(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeleteDesign(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 func (a *Design) GetArtifact(ctx context.Context, req *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
@@ -870,10 +873,11 @@ func (a *Design) SyncDesign(ctx context.Context, req *connect.Request[webapi.Syn
 }
 
 func (a *Design) DeleteArtifact(ctx context.Context, req *connect.Request[webapi.DeleteArtifactRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeleteArtifact(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeleteArtifact(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 // Snapshot adapts service.SnapshotService to the generated Connect handler interface.
@@ -1034,10 +1038,11 @@ func (a *Design) ListReports(ctx context.Context, req *connect.Request[webapi.Li
 }
 
 func (a *Design) DeleteReport(ctx context.Context, req *connect.Request[webapi.DeleteReportRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeleteReport(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeleteReport(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 // Pack adapts service.PackService to the generated Connect handler interface (agni issue 1704).
@@ -1114,10 +1119,11 @@ func (a *Pack) SyncPack(ctx context.Context, req *connect.Request[webapi.SyncPac
 }
 
 func (a *Pack) DeletePack(ctx context.Context, req *connect.Request[webapi.DeletePackRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeletePack(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeletePack(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 // Connection adapts service.ConnectionService to the generated Connect handler interface (agni issue
@@ -1155,10 +1161,11 @@ func (a *Connection) ListConnections(ctx context.Context, req *connect.Request[w
 }
 
 func (a *Connection) DeleteConnection(ctx context.Context, req *connect.Request[webapi.DeleteConnectionRequest]) (*connect.Response[emptypb.Empty], error) {
-	if err := a.svc.DeleteConnection(ctx, req.Msg); err != nil {
+	resp, err := a.svc.DeleteConnection(ctx, req.Msg)
+	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(&emptypb.Empty{}), nil
+	return connect.NewResponse(resp), nil
 }
 
 // RotateConnection replaces a sealed server connection's secret (agni issue 1802).

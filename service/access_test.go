@@ -119,7 +119,7 @@ func TestADesignLinkedFromAPrivateRepoOpensOnlyForWhoCanReadIt(t *testing.T) {
 	denied("UpdateDesign", err)
 	_, err = svc.SyncDesign(bob, &webapi.SyncDesignRequest{Name: "designs/bb"})
 	denied("SyncDesign", err)
-	denied("DeleteDesign", svc.DeleteDesign(bob, &webapi.DeleteDesignRequest{Name: "designs/bb"}))
+	denied("DeleteDesign", second(svc.DeleteDesign(bob, &webapi.DeleteDesignRequest{Name: "designs/bb"})))
 	_, err = svc.LinkArtifact(bob, &webapi.LinkArtifactRequest{Name: "designs/notes/artifacts/schematic", Source: &webapi.ArtifactSource{Mount: "board", Path: "hw/bb.kicad_sch", Ref: "main"}, AllowMissing: true})
 	denied("LinkArtifact from the repo into his own design", err)
 	_, err = svc.GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/bb"})

@@ -79,7 +79,7 @@ func TestARevisionNumberIsNeverGivenOutTwice(t *testing.T) {
 	ctx := context.Background()
 	save(t, svc, &webapi.Design{Series: dv0})
 	d2 := save(t, svc, &webapi.Design{Series: dv0})
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d2.GetName()}); err != nil {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d2.GetName()}); err != nil {
 		t.Fatal(err)
 	}
 	d3 := save(t, svc, &webapi.Design{Series: dv0})
@@ -187,7 +187,7 @@ func TestASeriesRevisionNameStandsForItsDesign(t *testing.T) {
 			t.Errorf("GetDesign(%s) = %v, want %v", name, err, want)
 		}
 	}
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: dv0 + "@2"}); err != nil {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: dv0 + "@2"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@2"}); !errors.Is(err, service.ErrNotFound) {
