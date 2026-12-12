@@ -144,13 +144,16 @@ type recordYAML struct {
 	Predecessor string        `yaml:"predecessor,omitempty"`
 	Related     []relatedYAML `yaml:"related,omitempty"`
 	// ArchiveTime is service.DesignRecord's (agni issue 2431).
-	ArchiveTime      time.Time        `yaml:"archive_time,omitempty"`
-	FlattenHierarchy bool             `yaml:"flatten_hierarchy,omitempty"`
-	Packs            []string         `yaml:"packs,omitempty"`
-	Intent           yaml.Node        `yaml:"intent,omitempty"`
-	Rev              string           `yaml:"rev,omitempty"`
-	UpdateTime       time.Time        `yaml:"update_time"`
-	Artifacts        []artifactRecord `yaml:"artifacts,omitempty"`
+	ArchiveTime time.Time `yaml:"archive_time,omitempty"`
+	// RemovedPredecessor and RemovedRelated are service.DesignRecord's (agni issue 2431).
+	RemovedPredecessor *removedYAML     `yaml:"removed_predecessor,omitempty"`
+	RemovedRelated     []removedYAML    `yaml:"removed_related,omitempty"`
+	FlattenHierarchy   bool             `yaml:"flatten_hierarchy,omitempty"`
+	Packs              []string         `yaml:"packs,omitempty"`
+	Intent             yaml.Node        `yaml:"intent,omitempty"`
+	Rev                string           `yaml:"rev,omitempty"`
+	UpdateTime         time.Time        `yaml:"update_time"`
+	Artifacts          []artifactRecord `yaml:"artifacts,omitempty"`
 	// OnSourceChange is the design's webapi.SourceChange by name, empty for the default (agni issue
 	// 1726).
 	OnSourceChange string `yaml:"on_source_change,omitempty"`
@@ -356,6 +359,39 @@ func relatedFromYAML(in []relatedYAML) []service.RelatedDesign {
 	return out
 }
 
+// removedYAML is a removed design as a record keeps it, its kind by name.
+type removedYAML struct {
+	Design      string    `yaml:"design"`
+	Title       string    `yaml:"title,omitempty"`
+	ContentHash string    `yaml:"content_hash,omitempty"`
+	Kind        string    `yaml:"kind,omitempty"`
+	RemoveTime  time.Time `yaml:"remove_time"`
+}
+
+func removedToYAML(r service.RemovedDesign) removedYAML {
+	k := ""
+	if r.Kind != webapi.RelatedKind_RELATED_KIND_UNSPECIFIED {
+		k = r.Kind.String()
+	}
+	return removedYAML{Design: r.Design, Title: r.Title, ContentHash: r.ContentHash, Kind: k, RemoveTime: r.RemoveTime}
+}
+
+func removedFromYAML(r removedYAML) service.RemovedDesign {
+	return service.RemovedDesign{Design: r.Design, Title: r.Title, ContentHash: r.ContentHash, Kind: webapi.RelatedKind(webapi.RelatedKind_value[r.Kind]), RemoveTime: r.RemoveTime}
+}
+
+func removedListFromYAML(in []removedYAML) []service.RemovedDesign {
+	var out []service.RemovedDesign
+	for _, r := range in {
+		out = append(out, removedFromYAML(r))
+	}
+	return out
+}
+
+func (r removedYAML) proto() *webapi.RemovedDesign {
+	return &webapi.RemovedDesign{Design: r.Design, Title: r.Title, ContentHash: r.ContentHash, Kind: webapi.RelatedKind(webapi.RelatedKind_value[r.Kind]), RemoveTime: timestamppb.New(r.RemoveTime)}
+}
+
 func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 	entry, _, raw, err := describe(id, rec)
 	if err != nil {
@@ -430,6 +466,12 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 	d.Revision, d.Predecessor = rec.Revision, rec.Predecessor
 	if !rec.ArchiveTime.IsZero() {
 		d.Archived, d.ArchiveTime = true, timestamppb.New(rec.ArchiveTime)
+	}
+	if rec.RemovedPredecessor != nil {
+		d.RemovedPredecessor = rec.RemovedPredecessor.proto()
+	}
+	for _, r := range rec.RemovedRelated {
+		d.RemovedRelated = append(d.RemovedRelated, r.proto())
 	}
 	for _, r := range rec.Related {
 		d.Related = append(d.Related, &webapi.RelatedDesign{Design: r.Design, Kind: webapi.RelatedKind(webapi.RelatedKind_value[r.Kind])})
@@ -539,7 +581,7 @@ func (s *DirStore) UpdateDesign(ctx context.Context, id string, update func(*ser
 // leaves.
 func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	var err error
-	rec := service.DesignRecord{Title: r.Title, Series: r.Series, Revision: r.Revision, Predecessor: r.Predecessor, Related: relatedFromYAML(r.Related), ArchiveTime: r.ArchiveTime,
+	rec := service.DesignRecord{Title: r.Title, Series: r.Series, Revision: r.Revision, Predecessor: r.Predecessor, Related: relatedFromYAML(r.Related), ArchiveTime: r.ArchiveTime, RemovedRelated: removedListFromYAML(r.RemovedRelated),
 		FlattenHierarchy: r.FlattenHierarchy, Packs: r.Packs, Entry: r.Entry,
 		OnSourceChange: webapi.SourceChange(webapi.SourceChange_value[r.OnSourceChange]), Newer: map[string]service.NewerVersion{}}
 	if rec.BomMapping, err = decodeBomMapping(r.BomMapping); err != nil {
@@ -553,10 +595,22 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 			rec.Newer[a.ID] = service.NewerVersion{Version: a.Source.NewerVersion, Seen: a.Source.NewerTime}
 		}
 	}
+	if r.RemovedPredecessor != nil {
+		x := removedFromYAML(*r.RemovedPredecessor)
+		rec.RemovedPredecessor = &x
+	}
 	update(&rec)
 	r.Title, r.Series, r.FlattenHierarchy, r.Packs, r.Entry = rec.Title, rec.Series, rec.FlattenHierarchy, rec.Packs, rec.Entry
 	r.Revision, r.Predecessor, r.Related = rec.Revision, rec.Predecessor, relatedToYAML(rec.Related)
 	r.ArchiveTime = rec.ArchiveTime
+	r.RemovedPredecessor, r.RemovedRelated = nil, nil
+	if rec.RemovedPredecessor != nil {
+		y := removedToYAML(*rec.RemovedPredecessor)
+		r.RemovedPredecessor = &y
+	}
+	for _, x := range rec.RemovedRelated {
+		r.RemovedRelated = append(r.RemovedRelated, removedToYAML(x))
+	}
 	r.OnSourceChange = ""
 	if rec.OnSourceChange != webapi.SourceChange_SOURCE_CHANGE_UNSPECIFIED {
 		r.OnSourceChange = rec.OnSourceChange.String()

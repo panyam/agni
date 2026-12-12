@@ -86,8 +86,12 @@ type DesignRecord struct {
 	Related []RelatedDesign
 	// ArchiveTime is when the design was archived, and zero on a design that is not (agni issue
 	// 2431).
-	ArchiveTime      time.Time
-	FlattenHierarchy bool
+	ArchiveTime time.Time
+	// RemovedPredecessor and RemovedRelated record the designs a forced delete removed from this
+	// one's links (agni issue 2431).
+	RemovedPredecessor *RemovedDesign
+	RemovedRelated     []RemovedDesign
+	FlattenHierarchy   bool
 	// Packs are the packs a read of the design layers its config over when the request names none,
 	// each "packs/{pack}" (agni issue 1756).
 	Packs []string
@@ -116,6 +120,15 @@ type DesignRecord struct {
 type RelatedDesign struct {
 	Design string
 	Kind   webapi.RelatedKind
+}
+
+// RemovedDesign is a design a forced delete removed, as a design that linked to it records it.
+type RemovedDesign struct {
+	Design      string
+	Title       string
+	ContentHash string
+	Kind        webapi.RelatedKind
+	RemoveTime  time.Time
 }
 
 // NewerVersion is a version a linked artifact's source moved to, and when the server saw it.

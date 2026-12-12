@@ -95,3 +95,43 @@ func TestAnArchivedDesignIsHiddenKeptReadOnlyAndSkippedAsAPredecessor(t *testing
 }
 
 func second[T any](_ T, err error) error { return err }
+
+func TestAForcedDeleteUnlinksItsSuccessorsAndRecordsWhatItRemoved(t *testing.T) {
+	svc, projects, dv0, dv1, b := seriesDesignsWithBlobs(t)
+	ctx := context.Background()
+	save(t, svc, &webapi.Design{Series: dv0})
+	save(t, svc, &webapi.Design{Series: dv0})
+	d3 := save(t, svc, &webapi.Design{Series: dv0, Title: "DV0 r3"})
+	id3, _ := service.StandaloneDesignID(d3.GetName())
+	putNetlist(t, svc, b, id3, map[string]string{"a.edn": "(edif r3)"})
+	e1 := save(t, svc, &webapi.Design{Series: dv1, Predecessor: d3.GetName()})
+	board := save(t, svc, &webapi.Design{Series: dv1, Related: []*webapi.RelatedDesign{{Design: d3.GetName(), Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}}})
+
+	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d3.GetName()}); !errors.Is(err, service.ErrFailedPrecondition) {
+		t.Fatalf("a plain delete of @3 = %v; want it refused", err)
+	}
+	if d4 := save(t, svc, &webapi.Design{Series: dv0}); d4.GetPredecessor() != d3.GetName() {
+		t.Errorf("the save after a refused delete of @3 = after %s; want after @3, which the refusal left as it was", d4.GetPredecessor())
+	}
+	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d3.GetName(), Force: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: d3.GetName()}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("@3 after the forced delete = %v; want ErrNotFound", err)
+	}
+	got, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: e1.GetName()})
+	rp := got.GetRemovedPredecessor()
+	if err != nil || got.GetPredecessor() != "" || rp.GetDesign() != d3.GetName() || rp.GetTitle() != "DV0 r3" || !strings.HasPrefix(rp.GetContentHash(), "sha256:") || rp.GetRemoveTime() == nil {
+		t.Errorf("DV1 @1 after @3's forced delete = predecessor %q, removed %v, %v; want no predecessor and @3 recorded as removed", got.GetPredecessor(), rp, err)
+	}
+	got, err = svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: board.GetName()})
+	if err != nil || len(got.GetRelated()) != 0 || len(got.GetRemovedRelated()) != 1 || got.GetRemovedRelated()[0].GetKind() != webapi.RelatedKind_RELATED_KIND_INCORPORATES {
+		t.Errorf("the design that incorporated @3 = related %v, removed %v, %v; want the link gone and recorded as removed, incorporates", got.GetRelated(), got.GetRemovedRelated(), err)
+	}
+	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@3"}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("%s@3 after @3's forced delete = %v; want ErrNotFound", dv0, err)
+	}
+	if s, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0}); err != nil || s.GetLatestRevision() != 4 {
+		t.Errorf("DV0 after the delete = %v, %v; want latest revision 4, since numbers are never given out twice", s, err)
+	}
+}

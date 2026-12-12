@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"net/url"
@@ -462,17 +463,29 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 }
 
 // DeleteDesign removes a stored design and its reports, and takes it out of its series. A design
-// another names as its predecessor or a related design is refused, naming them (agni issue 2431).
+// another names as its predecessor or a related design is refused, naming them, unless the request
+// forces it, which unlinks them first (agni issue 2431).
 func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
 	d, err := s.catalog.Design(ctx, req.GetName())
 	if err != nil {
 		return err
 	}
+	if !d.GetArchived() {
+		if err := s.markArchived(ctx, d.GetSeries(), d.GetName(), true); err != nil {
+			return err
+		}
+	}
 	succ, err := s.successorsOf(ctx, d.GetName())
 	if err != nil {
 		return err
 	}
-	if err := refuseWithSuccessors(d.GetName(), succ); err != nil {
+	if !succ.empty() && !req.GetForce() {
+		if !d.GetArchived() {
+			err = s.markArchived(context.WithoutCancel(ctx), d.GetSeries(), d.GetName(), false)
+		}
+		return errors.Join(refuseWithSuccessors(d.GetName(), succ), err)
+	}
+	if err := s.unlink(ctx, d, succ); err != nil {
 		return err
 	}
 	if err := s.catalog.DeleteDesign(ctx, d.GetName()); err != nil {
