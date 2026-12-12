@@ -116,8 +116,8 @@ type DesignServiceClient interface {
 	GetDesign(context.Context, *connect.Request[webapi.GetDesignRequest]) (*connect.Response[webapi.Design], error)
 	// ListDesigns returns the designs this server holds, ordered by resource name.
 	ListDesigns(context.Context, *connect.Request[webapi.ListDesignsRequest]) (*connect.Response[webapi.ListDesignsResponse], error)
-	// UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-	// update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+	// UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
 	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
 	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
@@ -560,8 +560,8 @@ type DesignServiceHandler interface {
 	GetDesign(context.Context, *connect.Request[webapi.GetDesignRequest]) (*connect.Response[webapi.Design], error)
 	// ListDesigns returns the designs this server holds, ordered by resource name.
 	ListDesigns(context.Context, *connect.Request[webapi.ListDesignsRequest]) (*connect.Response[webapi.ListDesignsResponse], error)
-	// UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-	// update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+	// UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
 	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
 	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.

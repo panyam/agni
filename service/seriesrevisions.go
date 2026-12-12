@@ -1,0 +1,224 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+)
+
+// A design in a series is one revision of a board (agni issue 2430). Creating it gives it the next
+// number in the series, and stores the design it was made from as its predecessor. The series'
+// record takes the number and the design's name in one write, so two designs saved at once never
+// share a number, and a number given out is never given out again.
+
+// WithSeries has the service append a design created into a series as its next revision, from
+// records, and returns s. Without it, a create naming a series answers ErrFailedPrecondition.
+// Its catalog then takes "series/{series}@{n}" wherever it takes a design's name.
+func (s *DesignService) WithSeries(records SeriesRecords) *DesignService {
+	s.series = records
+	s.catalog.WithSeries(records)
+	return s
+}
+
+// last returns the design with the highest number, or "".
+func (r *SeriesRecord) last() string {
+	if len(r.Revisions) == 0 {
+		return ""
+	}
+	return r.Revisions[len(r.Revisions)-1].Design
+}
+
+// createStored makes a stored design, under given or an id the server assigns, as the next revision
+// of rec's series. A record naming no series gets a series of its own in the global project, titled
+// after the design, since two unrelated boards in one series would each read as the other's
+// predecessor (agni issue 2429). A series that is not a series' name is refused. made names the
+// series it made, or is "".
+func (s *DesignService) createStored(ctx context.Context, given string, rec DesignRecord) (out *webapi.Design, made string, err error) {
+	if rec.Series != "" {
+		if _, ok := SeriesID(rec.Series); !ok {
+			return nil, "", fmt.Errorf("%w: series %q is not a series resource name, series/{series}; make one with CreateSeries", ErrInvalidArgument, rec.Series)
+		}
+	}
+	_, err = CreateWithID(given, DesignKind, func(id string) error {
+		r := rec
+		made = ""
+		if r.Series == "" {
+			if s.projects == nil {
+				return errNoSeriesStore
+			}
+			sr, err := s.projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Title: orID(r.Title, id)}})
+			if err != nil {
+				return err
+			}
+			r.Series, made = sr.GetName(), sr.GetName()
+		}
+		var err error
+		if out, err = s.appendDesign(ctx, id, r); err != nil && made != "" {
+			err = errors.Join(err, s.projects.DeleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made}))
+			made = ""
+		}
+		return err
+	})
+	return out, made, err
+}
+
+// unmake deletes a design createStored made and then could not fill, takes it out of its series,
+// and deletes the series createStored made for it, so a failed write leaves nothing behind.
+func (s *DesignService) unmake(ctx context.Context, d *webapi.Design, made string) error {
+	ctx = context.WithoutCancel(ctx)
+	err := errors.Join(s.catalog.DeleteDesign(ctx, d.GetName()), s.dropRevision(ctx, d.GetSeries(), d.GetName()))
+	if made != "" {
+		err = errors.Join(err, s.projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: made}))
+	}
+	return err
+}
+
+// appendDesign creates design id as the next revision of the series rec names. Its predecessor is
+// rec's, or else the series' highest revision. A create the store refuses takes the design back out
+// of the series, and its number stays given out.
+func (s *DesignService) appendDesign(ctx context.Context, id string, rec DesignRecord) (*webapi.Design, error) {
+	if s.series == nil {
+		return nil, errNoSeriesStore
+	}
+	sid, ok := SeriesID(rec.Series)
+	if !ok {
+		return nil, fmt.Errorf("%w: series %q is not a series resource name, series/{series}", ErrInvalidArgument, rec.Series)
+	}
+	name := StandaloneDesignName(id)
+	// A taken id would otherwise reach the series before the store refused it.
+	if _, err := s.catalog.Design(ctx, name); err == nil {
+		return nil, fmt.Errorf("%w: %s", ErrAlreadyExists, name)
+	} else if !errors.Is(err, ErrNotFound) {
+		return nil, err
+	}
+	_, err := s.series.Update(ctx, sid, func(r *SeriesRecord) error {
+		rec.Revision = r.Latest + 1
+		if rec.Predecessor == "" {
+			rec.Predecessor = r.last()
+		}
+		r.Latest = rec.Revision
+		r.Revisions = append(r.Revisions, SeriesRevision{N: rec.Revision, Design: name})
+		r.UpdateTime = time.Now().UTC()
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	out, err := s.catalog.CreateDesign(ctx, id, rec)
+	if err == nil && rec.Predecessor != "" {
+		if out, err = s.copyForward(ctx, name, rec.Predecessor); err != nil {
+			err = errors.Join(err, s.catalog.DeleteDesign(context.WithoutCancel(ctx), name))
+		}
+	}
+	if err != nil {
+		if derr := s.dropRevision(context.WithoutCancel(ctx), rec.Series, name); derr != nil {
+			return nil, errors.Join(err, derr)
+		}
+		return nil, err
+	}
+	return out, nil
+}
+
+// copyForward gives design every artifact of from, by hash, so a new revision starts as its
+// predecessor stood and a save replaces only what changed (agni issue 2430). Each artifact keeps its
+// type and its source, so a linked one still follows its mount.
+func (s *DesignService) copyForward(ctx context.Context, design, from string) (*webapi.Design, error) {
+	arts, err := s.catalog.Artifacts(ctx, from)
+	if err != nil {
+		return nil, err
+	}
+	var writes []ArtifactWrite
+	for _, a := range arts {
+		_, aid, ok := ArtifactID(a.GetName())
+		if !ok {
+			continue
+		}
+		writes = append(writes, ArtifactWrite{ID: aid, Files: a.GetFiles(), AllowMissing: true, Source: a.GetSource(), Type: a.GetType()})
+	}
+	if len(writes) > 0 {
+		if _, err := s.catalog.WriteArtifacts(ctx, design, writes, s.blobs); err != nil {
+			return nil, fmt.Errorf("copying %s's artifacts forward: %w", from, err)
+		}
+	}
+	return s.catalog.Design(ctx, design)
+}
+
+// dropRevision takes design out of series' list. Its number stays given out.
+func (s *DesignService) dropRevision(ctx context.Context, series, design string) error {
+	sid, ok := SeriesID(series)
+	if !ok || s.series == nil {
+		return nil
+	}
+	_, err := s.series.Update(ctx, sid, func(r *SeriesRecord) error {
+		r.Revisions = slices.DeleteFunc(r.Revisions, func(v SeriesRevision) bool { return v.Design == design })
+		r.UpdateTime = time.Now().UTC()
+		return nil
+	})
+	if errors.Is(err, ErrNotFound) {
+		return nil
+	}
+	return err
+}
+
+// checkLinks refuses a predecessor or a related design that is not a design's name, that names
+// self, or that names no design. self is "" for a design not yet created.
+func (s *DesignService) checkLinks(ctx context.Context, self, predecessor string, related []*webapi.RelatedDesign) ([]RelatedDesign, error) {
+	exists := func(what, name string) error {
+		if _, ok := StandaloneDesignID(name); !ok {
+			return fmt.Errorf("%w: %s %q is not a design resource name, designs/{design}", ErrInvalidArgument, what, name)
+		}
+		if name == self {
+			return fmt.Errorf("%w: %s %s names the design itself", ErrInvalidArgument, what, name)
+		}
+		if _, err := s.catalog.Design(ctx, name); errors.Is(err, ErrNotFound) {
+			return fmt.Errorf("%w: %s %s names no design", ErrInvalidArgument, what, name)
+		} else if err != nil {
+			return err
+		}
+		return nil
+	}
+	if predecessor != "" {
+		if err := exists("predecessor", predecessor); err != nil {
+			return nil, err
+		}
+	}
+	var out []RelatedDesign
+	for _, r := range related {
+		if err := exists("related design", r.GetDesign()); err != nil {
+			return nil, err
+		}
+		if r.GetKind() == webapi.RelatedKind_RELATED_KIND_UNSPECIFIED {
+			return nil, fmt.Errorf("%w: related design %s has no kind; give incorporates or variant_of", ErrInvalidArgument, r.GetDesign())
+		}
+		out = append(out, RelatedDesign{Design: r.GetDesign(), Kind: r.GetKind()})
+	}
+	return out, nil
+}
+
+// checkNoCycle refuses predecessor when self is among its predecessors, since self would then come
+// before itself. It visits each design at most once.
+func (s *DesignService) checkNoCycle(ctx context.Context, self, predecessor string) error {
+	var chain []string
+	for at := predecessor; at != ""; {
+		chain = append(chain, at)
+		if at == self {
+			return fmt.Errorf("%w: %s as the predecessor of %s makes a cycle: %s", ErrInvalidArgument, predecessor, self, strings.Join(chain, " <- "))
+		}
+		if slices.Contains(chain[:len(chain)-1], at) {
+			return nil // a loop stored already, which does not reach self
+		}
+		d, err := s.catalog.Design(ctx, at)
+		if errors.Is(err, ErrNotFound) {
+			return nil
+		} else if err != nil {
+			return err
+		}
+		at = d.GetPredecessor()
+	}
+	return nil
+}

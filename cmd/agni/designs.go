@@ -42,9 +42,9 @@ named designs/<id> and holds artifacts. An artifact is one source of the design:
 sheets, a netlist, a board, or files no reader opens, such as a BOM. The server reads each artifact
 to find its type, and reads the design from its netlist, else its schematic, else its board.
 
-  agni designs create bb-1.1.3 --series jetson --remote http://localhost:8080
+  agni designs create bb-1.1.3 --series series/jetson --remote http://localhost:8080
   agni designs put bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
-  agni designs push ./jetson-1.1.3 --id bb-1.1.3 --series jetson --remote http://localhost:8080`,
+  agni designs push ./jetson-1.1.3 --id bb-1.1.3 --series series/jetson --remote http://localhost:8080`,
 	}
 	cmd.PersistentFlags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps the designs, such as http://localhost:8080 (required)")
 	client := func(cmd *cobra.Command) (*designsClient, error) {
@@ -83,7 +83,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 		},
 	}
 	create.Flags().StringVar(&title, "title", "", "the design's title; the id when empty")
-	create.Flags().StringVar(&series, "series", "", "the series the design is a version in, such as memory_unit")
+	create.Flags().StringVar(&series, "series", "", "the series the design is the next revision of, series/<id>; none gives it a series of its own")
 
 	var listSeries, listProject string
 	list := &cobra.Command{
@@ -124,7 +124,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			}
 		},
 	}
-	list.Flags().StringVar(&listSeries, "series", "", "list only the designs in this series")
+	list.Flags().StringVar(&listSeries, "series", "", "list only the designs in this series, series/<id>")
 	list.Flags().StringVar(&listProject, "project", "", "list only the designs this project lists, as <id> or projects/<id>")
 
 	get := &cobra.Command{
@@ -303,7 +303,7 @@ check of it by name applies the project's rules and bom_mapping. --no-pack skips
 	push.Flags().BoolVar(&noPack, "no-pack", false, "do not keep the project.yaml the design.yaml extends as a pack")
 	push.Flags().StringVar(&pushID, "id", "", "the design's id on the server; the folder's design.yaml name, else the folder's name")
 	push.Flags().StringVar(&pushTitle, "title", "", "the design's title, when the server makes the design")
-	push.Flags().StringVar(&pushSeries, "series", "", "the design's series, when the server makes the design")
+	push.Flags().StringVar(&pushSeries, "series", "", "the series the server appends the design to when it makes it, series/<id>")
 
 	var addAll bool
 	var addOnly []string
@@ -422,7 +422,7 @@ shared by every design added from it rather than copied.`,
 	}
 	add.Flags().BoolVar(&addAll, "yes", false, "keep every proposal as a design")
 	add.Flags().StringArrayVar(&addOnly, "only", nil, "keep the proposal at this folder, with this id, or with this entry, as <folder|id|entry>[=<new id>] to name its id (repeatable)")
-	add.Flags().StringVar(&addSeries, "series", "", "the series every kept design joins")
+	add.Flags().StringVar(&addSeries, "series", "", "the series every kept design is appended to, series/<id>; none gives each a series of its own")
 	add.Flags().BoolVar(&noSymbolCopy, "no-symbol-copy", false, "leave out the symbol folders each design.yaml names, for a library a pack already holds")
 	add.Flags().BoolVar(&addSkipExisting, "skip-existing", false, "leave a design the server already keeps as it is, so the command can run again")
 	add.Flags().BoolVar(&addUpdate, "update", false, "rewrite a design the server already keeps when its files changed, and leave it alone when they didn't")
@@ -686,10 +686,10 @@ func printDesign(w io.Writer, d *webapi.Design) {
 		notes = append(notes, fmt.Sprintf("%q", d.GetTitle()))
 	}
 	if s := d.GetSeries(); s != "" {
-		if d.GetSeriesLatest() {
-			s += ", latest"
-		}
-		notes = append(notes, "series "+s)
+		notes = append(notes, fmt.Sprintf("%s@%d", s, d.GetRevision()))
+	}
+	if p := d.GetPredecessor(); p != "" {
+		notes = append(notes, "after "+p)
 	}
 	if t := d.GetUpdateTime(); t != nil {
 		notes = append(notes, "updated "+t.AsTime().UTC().Format("2006-01-02 15:04:05"))
@@ -1025,8 +1025,15 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	if title == "" {
 		title = declared.Title
 	}
+	// A design.yaml's series groups a folder's revisions for a local read. The server takes only a
+	// series' name, so a plain label stays local, and the design gets a series of its own (agni issue
+	// 2429). Push writing the name back is agni issue 2432.
 	if series == "" {
-		series = declared.Series
+		if strings.HasPrefix(declared.Series, "series/") {
+			series = declared.Series
+		} else if declared.Series != "" {
+			fmt.Fprintf(w, "note: design.yaml's series %q is not a series name, series/{series}; the server gives the design a series of its own\n", declared.Series)
+		}
 	}
 	if id == "" {
 		id = strings.ToLower(filepath.Base(filepath.Clean(dir)))
@@ -1044,15 +1051,13 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 		created = true
 	} else if err != nil {
 		return err
-	} else if title != "" || series != "" || declaredIntent != nil {
+	} else if title != "" || declaredIntent != nil {
+		// A design's series never changes, so a push to a design the server holds sends no series.
 		var paths []string
 		if title != "" {
 			paths = append(paths, "title")
 		}
-		if series != "" {
-			paths = append(paths, "series")
-		}
-		in := &webapi.Design{Name: name, Title: title, Series: series}
+		in := &webapi.Design{Name: name, Title: title}
 		if declaredIntent != nil {
 			paths = append(paths, "config.intent")
 			in.Config = &webapi.AnalysisConfig{Intent: declaredIntent}

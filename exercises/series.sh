@@ -6,8 +6,9 @@
 # of DV0 @3 and archives it, unlinks DV0 @2, freezes DV0 @4 with a ship report, changes its pack, and
 # reads everything back after a restart. Step 9 opens a store written before series existed.
 #
-# The series calls are proposals from docsite/content/architecture/series-and-revisions.md. Each
-# ticket settles its own calls and changes its step here in the same PR.
+# Steps 1 to 5 and 9 use the calls agni issues 2429, 2430 and 2435 built. The rest are proposals
+# from docsite/content/architecture/series-and-revisions.md, and each ticket settles its own calls
+# and changes its step here in the same PR.
 #
 # A check a mission ticket still has to make pass prints WAIT #N and doesn't fail the run. Once
 # GitHub reports #N closed, the same check has to pass, and a failure prints FAIL. Without gh every
@@ -180,10 +181,10 @@ project=; dv0=
 rpc ProjectService/CreateProject '{"project":{"title":"MotherBoard"}}' && project=$(get name)
 check 2429 "CreateProject with no id answers a server-assigned name" \
   eval '[[ $project == projects/?* ]] && [ "$project" != projects/motherboard ]'
-rpc ProjectService/CreateSeries "{\"parent\":\"$project\",\"series\":{\"title\":\"DV0\"}}" && dv0=$(get name)
+rpc ProjectService/CreateSeries "{\"series\":{\"title\":\"DV0\",\"project\":\"$project\"}}" && dv0=$(get name)
 echo "project: ${project:-none}; series DV0: ${dv0:-none}"
 check 2429 "CreateSeries under the project answers a server-assigned name" \
-  eval '[[ $dv0 == $project/series/?* ]] && [ "$dv0" != "$project/series/dv0" ]'
+  eval '[[ $dv0 == series/s?* ]] && rpc ProjectService/GetSeries "{\"name\":\"$dv0\"}" && is "$(get project)" "$project"'
 
 step "2. upload the board and save revisions @1, @2 and @3 into DV0"
 board 1 "$out/board/probe"
@@ -208,15 +209,20 @@ check 2430 "the save after the rename is DV0 @4" eval 'is "$(at "$dv0@4")" "$d4"
 
 step "4. start DV1 from DV0 @3"
 dv1=
-rpc ProjectService/CreateSeries "{\"parent\":\"$project\",\"series\":{\"title\":\"DV1\"}}" && dv1=$(get name)
+rpc ProjectService/CreateSeries "{\"series\":{\"title\":\"DV1\",\"project\":\"$project\"}}" && dv1=$(get name)
 e1=$(save "$dv1" 1 "$d3" || true)
 check 2430 "DV1 @1 names DV0 @3 as its predecessor, across series" \
   eval 'rpc DesignService/GetDesign "{\"name\":\"$dv1@1\"}" && is "$(get name)" "$e1" && is "$(get predecessor)" "$d3"'
 
 step "5. diff DV1 @1 against its predecessor"
-# The diff names a design and no a-side, and compares with the design's predecessor.
-check 2430 "the diff against DV1 @1's predecessor compares DV0 @3, not @4" \
-  eval 'rpc DiffService/DiffDesigns "{\"bDesign\":\"$e1\"}" && is "$(get aDesign)" "$d3"'
+# A diff reads two snapshots (C22), so the client reads the predecessor, ingests both by name and
+# diffs them. DV0 @3 holds R1 to R5 and DV1 @1 holds R1 to R3, so R5 is removed.
+pred=; sa=; sb=
+rpc DesignService/GetDesign "{\"name\":\"$dv1@1\"}" && pred=$(get predecessor)
+rpc SnapshotService/Ingest "{\"snapshot\":{\"design\":\"${pred:-none}\"}}" && sa=$(get name)
+rpc SnapshotService/Ingest "{\"snapshot\":{\"design\":\"$dv1@1\"}}" && sb=$(get name)
+check 2430 "the diff of DV1 @1 against its predecessor compares DV0 @3, not @4, and finds R5 removed" \
+  eval 'is "$pred" "$d3" && rpc DiffService/DiffDesigns "{\"aSnapshot\":\"$sa\",\"bSnapshot\":\"$sb\"}" && is "$(get componentStatus.R5)" removed'
 
 step "6. delete DV0 @3, then archive it, then unlink DV0 @2"
 refused=
@@ -225,7 +231,8 @@ check 2431 "a plain delete of DV0 @3 is refused, naming DV1 @1" \
   eval '[ "$refused" = failed_precondition ] && grep -q -F "$e1" "$out/last.json"'
 rpc DesignService/ArchiveDesign "{\"name\":\"$d3\"}" || true
 check 2431 "the archived DV0 @3 drops out of ListDesigns" \
-  eval 'rpc DesignService/ListDesigns "{\"series\":\"$dv0\"}" && grep -q -F -x "$d4" <<<"$(names)" && ! grep -q -F -x "$d3" <<<"$(names)"'
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get archived)" True &&
+        rpc DesignService/ListDesigns "{\"filter\":\"series = \\\"$dv0\\\"\"}" && grep -q -F -x "$d4" <<<"$(names)" && ! grep -q -F -x "$d3" <<<"$(names)"'
 check 2431 "the archived DV0 @3 still resolves, by its name and as DV0 @3" \
   eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get archived)" True && is "$(at "$dv0@3")" "$d3"'
 rpc DesignService/DeleteDesign "{\"name\":\"$d2\",\"unlink\":true}" || true
@@ -258,7 +265,8 @@ check 2429 "the project and both series read back, with their titles" \
   eval 'rpc ProjectService/GetProject "{\"name\":\"$project\"}" && is "$(get title)" MotherBoard &&
         rpc ProjectService/GetSeries "{\"name\":\"$dv0\"}" && is "$(get title)" "DV0 EVT" &&
         rpc ProjectService/GetSeries "{\"name\":\"$dv1\"}" && is "$(get title)" DV1'
-check 2430 "every revision resolves as before: DV0 @1, @3 and @4, and DV1 @1" \
+# Until agni issue 2431 refuses it, step 6's plain delete takes DV0 @3 away.
+check "2430 2431" "every revision resolves as before: DV0 @1, @3 and @4, and DV1 @1" \
   eval 'is "$(at "$dv0@1")" "$d1" && is "$(at "$dv0@3")" "$d3" && is "$(at "$dv0@4")" "$d4" && is "$(at "$dv1@1")" "$e1"'
 check 2431 "DV0 @3 is still archived, and DV1 @1 still names it" \
   eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get archived)" True && rpc DesignService/GetDesign "{\"name\":\"$e1\"}" && is "$(get predecessor)" "$d3"'
@@ -272,7 +280,8 @@ if [ "$kind" = file ]; then
   serve "file://$legacy/store" "$legacy/uploads"
   check - "the old store's design designs/mb-dv0 opens by its id" eval 'rpc DesignService/GetDesign "{\"name\":\"designs/mb-dv0\"}"'
   check 2435 "designs/mb-dv0 keeps its id and is @1 of a series titled DV0" \
-    eval 'rpc DesignService/GetDesign "{\"name\":\"designs/mb-dv0\"}" && s=$(get series) && [[ $s == projects/*/series/* ]] && is "$(at "$s@1")" designs/mb-dv0'
+    eval 'rpc DesignService/GetDesign "{\"name\":\"designs/mb-dv0\"}" && s=$(get series) && [[ $s == series/* ]] && is "$(at "$s@1")" designs/mb-dv0 &&
+          rpc ProjectService/GetSeries "{\"name\":\"$s\"}" && is "$(get title)" DV0'
   stop
 else
   echo "skipped: step 9 copies a file store"

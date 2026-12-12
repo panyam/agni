@@ -54,7 +54,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object name_ = "";
   /**
    * <pre>
-   * "designs/{design}"
+   * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+   * Either way the answer carries the design's own name.
    * </pre>
    *
    * <code>string name = 1 [json_name = "name"];</code>
@@ -75,7 +76,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * "designs/{design}"
+   * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+   * Either way the answer carries the design's own name.
    * </pre>
    *
    * <code>string name = 1 [json_name = "name"];</code>
@@ -395,7 +397,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object name_ = "";
     /**
      * <pre>
-     * "designs/{design}"
+     * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+     * Either way the answer carries the design's own name.
      * </pre>
      *
      * <code>string name = 1 [json_name = "name"];</code>
@@ -415,7 +418,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "designs/{design}"
+     * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+     * Either way the answer carries the design's own name.
      * </pre>
      *
      * <code>string name = 1 [json_name = "name"];</code>
@@ -436,7 +440,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "designs/{design}"
+     * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+     * Either way the answer carries the design's own name.
      * </pre>
      *
      * <code>string name = 1 [json_name = "name"];</code>
@@ -453,7 +458,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "designs/{design}"
+     * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+     * Either way the answer carries the design's own name.
      * </pre>
      *
      * <code>string name = 1 [json_name = "name"];</code>
@@ -467,7 +473,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "designs/{design}"
+     * name is "designs/{design}", or "series/{series}&#64;{n}" for a series' nth revision (agni issue 2430).
+     * Either way the answer carries the design's own name.
      * </pre>
      *
      * <code>string name = 1 [json_name = "name"];</code>

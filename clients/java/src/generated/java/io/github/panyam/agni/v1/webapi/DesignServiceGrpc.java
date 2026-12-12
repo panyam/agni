@@ -875,8 +875,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-     * update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
      */
@@ -1249,8 +1249,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-     * update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
      */
@@ -1620,8 +1620,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-     * update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
      */
@@ -1970,8 +1970,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-     * update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
      */
@@ -2323,8 +2323,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-     * update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
      */

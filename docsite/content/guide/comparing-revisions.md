@@ -81,7 +81,9 @@ companions: [gateway-rev-b.kicad_pcb]
 
 agni then reads rev B with its own views, so rev B's board-tier rules run against rev B's copper,
 and a board is never borrowed by a netlist it was not drawn for. The series tells a listing that the
-two designs are versions of one board. Any two designs diff, whatever their series.
+two designs are versions of one board. Any two designs diff, whatever their series. On a server,
+`series/{series}@{n}` names each saved revision, and each names its predecessor
+([Series and revisions](../../architecture/series-and-revisions/)).
 
 A netlist you have not declared reads exactly as named, with no board. Its connectivity diffs as
 well as a declared one's, but a check of it runs no board-tier rule, and `check` says on stderr which

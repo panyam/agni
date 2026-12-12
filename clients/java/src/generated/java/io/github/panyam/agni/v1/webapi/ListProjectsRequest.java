@@ -118,8 +118,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object filter_ = "";
   /**
    * <pre>
-   * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-   * against the authority of the project's URI. An unsupported filter is an error rather than a
+   * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+   * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
    * silently ignored argument. A client that believed it had filtered, and had not, would read
    * another mount's projects as its own.
    * </pre>
@@ -142,8 +142,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-   * against the authority of the project's URI. An unsupported filter is an error rather than a
+   * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+   * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
    * silently ignored argument. A client that believed it had filtered, and had not, would read
    * another mount's projects as its own.
    * </pre>
@@ -651,8 +651,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object filter_ = "";
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-     * against the authority of the project's URI. An unsupported filter is an error rather than a
+     * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+     * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
      * silently ignored argument. A client that believed it had filtered, and had not, would read
      * another mount's projects as its own.
      * </pre>
@@ -674,8 +674,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-     * against the authority of the project's URI. An unsupported filter is an error rather than a
+     * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+     * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
      * silently ignored argument. A client that believed it had filtered, and had not, would read
      * another mount's projects as its own.
      * </pre>
@@ -698,8 +698,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-     * against the authority of the project's URI. An unsupported filter is an error rather than a
+     * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+     * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
      * silently ignored argument. A client that believed it had filtered, and had not, would read
      * another mount's projects as its own.
      * </pre>
@@ -718,8 +718,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-     * against the authority of the project's URI. An unsupported filter is an error rather than a
+     * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+     * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
      * silently ignored argument. A client that believed it had filtered, and had not, would read
      * another mount's projects as its own.
      * </pre>
@@ -735,8 +735,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-     * against the authority of the project's URI. An unsupported filter is an error rather than a
+     * filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+     * the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
      * silently ignored argument. A client that believed it had filtered, and had not, would read
      * another mount's projects as its own.
      * </pre>

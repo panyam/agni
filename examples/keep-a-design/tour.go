@@ -59,9 +59,11 @@ func newTourOver(recs records.Store, root, mounted string) (*tour, error) {
 	kept := projects.NewProjects(records.Sub(recs, "projects"))
 	tree := projects.Tree{Mount: "fixtures", FS: os.DirFS(mounted)}
 	t := &tour{uploaded: map[string][]byte{}, root: root, kept: store.Blobs()}
-	t.projects = service.NewProjectService(projects.NewFSStore(tree)).WithRecords(kept)
+	// Each design is a revision in a series, kept beside the projects (agni issue 2429).
+	series := projects.NewSeries(records.Sub(recs, "series"))
+	t.projects = service.NewProjectService(projects.NewFSStore(tree)).WithRecords(kept).WithSeries(series)
 	catalog := service.NewDesignCatalog(store, projects.NewMountedDesigns(tree))
-	t.designs = service.NewDesignService(catalog, t.blob).WithProjects(t.projects)
+	t.designs = service.NewDesignService(catalog, t.blob).WithProjects(t.projects).WithSeries(series)
 	packs := projects.NewPacks(records.Sub(recs, "packs"), store.Blobs(), projects.ViewsRoot(filepath.Join(root, "uploads")), "uploads")
 	t.packs = service.NewPackService(packs, t.blob)
 	// A report runs a check, so the tour serves the uploads mount through fshost, the way the lexicon
@@ -107,6 +109,9 @@ func manifest(files map[string][]byte) ([]*webapi.SnapshotFile, map[string][]byt
 	return out, contents
 }
 
+// mixerSeries holds the mixer's revisions. The tour gives it the id mixer, as a client may.
+const mixerSeries = "series/mixer"
+
 // keep creates a design and puts its netlist artifact the way a client does: it sends the artifact's
 // manifest, sends the contents the server says it lacks, and asks again. It returns how many contents
 // were asked for.
@@ -115,7 +120,14 @@ func (t *tour) keep(ctx context.Context, id, title, netlist string) (*webapi.Des
 	if err != nil {
 		return nil, 0, err
 	}
-	if _, err := t.designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: title, Series: "mixer"}}); err != nil {
+	if _, err := t.projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: mixerSeries}); errors.Is(err, service.ErrNotFound) {
+		if _, err := t.projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{SeriesId: "mixer", Series: &webapi.Series{Title: "Mixer"}}); err != nil {
+			return nil, 0, err
+		}
+	} else if err != nil {
+		return nil, 0, err
+	}
+	if _, err := t.designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: title, Series: mixerSeries}}); err != nil {
 		return nil, 0, err
 	}
 	files, contents := manifest(map[string][]byte{filepath.Base(netlist): b})

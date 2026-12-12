@@ -61,6 +61,8 @@ type DesignService struct {
 	opOf func(design string) string
 	// partLinks mints the tokens a part's raw_uri carries (WithPartLinks).
 	partLinks func(refs []*webapi.PartRef) (map[string]string, error)
+	// series numbers a design created into a series (WithSeries, agni issue 2430).
+	series SeriesRecords
 }
 
 // WithPartsManifests has the service answer GetPartsManifest from manifests, and wait_prepared on a
@@ -295,23 +297,27 @@ func (s *DesignService) routed(d *webapi.Design) *webapi.Design {
 
 // CreateDesign makes a new design with no artifacts.
 func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesignRequest) (*webapi.Design, error) {
-	if !newIDPattern.MatchString(req.GetDesignId()) {
-		return nil, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, req.GetDesignId())
+	given := req.GetDesignId()
+	if given != "" && !newIDPattern.MatchString(given) {
+		return nil, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, given)
 	}
 	d := req.GetDesign()
 	packs, err := packNames(d.GetPacks())
 	if err != nil {
 		return nil, err
 	}
-	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Packs: packs}
+	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Packs: packs, Predecessor: d.GetPredecessor()}
 	if err := checkDesignConfig(d.GetConfig()); err != nil {
 		return nil, err
 	}
-	out, err := s.catalog.CreateDesign(ctx, req.GetDesignId(), rec)
+	if rec.Related, err = s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated()); err != nil {
+		return nil, err
+	}
+	out, _, err := s.createStored(ctx, given, rec)
 	if err != nil {
 		return nil, err
 	}
-	return s.withLatest(ctx, out)
+	return s.routed(out), nil
 }
 
 // GetDesign returns one design by resource name.
@@ -320,7 +326,7 @@ func (s *DesignService) GetDesign(ctx context.Context, req *webapi.GetDesignRequ
 	if err != nil {
 		return nil, err
 	}
-	return s.withLatest(ctx, d)
+	return s.routed(d), nil
 }
 
 // ListDesigns returns the designs this server holds, ordered by name. A name two places hold is
@@ -334,7 +340,6 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 	if err != nil {
 		return nil, err
 	}
-	markLatest(all)
 	var kept []*webapi.Design
 	for _, d := range all {
 		if keep(d) {
@@ -352,14 +357,22 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 // UpdateDesign changes a stored design's title, series, flatten_hierarchy, intent, packs or
 // on_source_change, as update_mask names. The intent's path is `config.intent`, and an empty mask leaves the intent alone.
 func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
-	in := req.GetDesign()
+	in := proto.CloneOf(req.GetDesign())
+	name, err := s.catalog.Resolve(ctx, in.GetName())
+	if err != nil {
+		return nil, err
+	}
+	in.Name = name
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
-		paths = []string{"title", "series", "flatten_hierarchy"}
+		paths = []string{"title", "flatten_hierarchy"}
 	}
 	for _, p := range paths {
-		if p != "title" && p != "series" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, series, flatten_hierarchy, config.intent, packs and on_source_change can be changed", ErrInvalidArgument, p)
+		if p == "series" {
+			return nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
+		}
+		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" {
+			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor and related can be changed", ErrInvalidArgument, p)
 		}
 		if p == "packs" {
 			if _, err := packNames(in.GetPacks()); err != nil {
@@ -372,13 +385,25 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 			return nil, err
 		}
 	}
+	var related []RelatedDesign
+	if slices.Contains(paths, "predecessor") || slices.Contains(paths, "related") {
+		var pred string
+		if slices.Contains(paths, "predecessor") {
+			pred = in.GetPredecessor()
+		}
+		var err error
+		if related, err = s.checkLinks(ctx, in.GetName(), pred, in.GetRelated()); err != nil {
+			return nil, err
+		}
+		if err := s.checkNoCycle(ctx, in.GetName(), pred); err != nil {
+			return nil, err
+		}
+	}
 	d, err := s.catalog.UpdateDesign(ctx, in.GetName(), func(r *DesignRecord) {
 		for _, p := range paths {
 			switch p {
 			case "title":
 				r.Title = in.GetTitle()
-			case "series":
-				r.Series = in.GetSeries()
 			case "flatten_hierarchy":
 				r.FlattenHierarchy = in.GetFlattenHierarchy()
 			case "config.intent":
@@ -387,13 +412,17 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 				r.Packs = in.GetPacks()
 			case "on_source_change":
 				r.OnSourceChange = in.GetOnSourceChange()
+			case "predecessor":
+				r.Predecessor = in.GetPredecessor()
+			case "related":
+				r.Related = related
 			}
 		}
 	})
 	if err != nil {
 		return nil, err
 	}
-	return s.withLatest(ctx, d)
+	return s.routed(d), nil
 }
 
 // checkDesignConfig refuses config a stored design cannot keep. A stored design keeps its intent,
@@ -416,13 +445,20 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 
 // DeleteDesign removes a stored design and its reports.
 func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
-	if err := s.catalog.DeleteDesign(ctx, req.GetName()); err != nil {
+	d, err := s.catalog.Design(ctx, req.GetName())
+	if err != nil {
+		return err
+	}
+	if err := s.catalog.DeleteDesign(ctx, d.GetName()); err != nil {
+		return err
+	}
+	if err := s.dropRevision(ctx, d.GetSeries(), d.GetName()); err != nil {
 		return err
 	}
 	if s.reports == nil {
 		return nil
 	}
-	id, _ := StandaloneDesignID(req.GetName())
+	id, _ := StandaloneDesignID(d.GetName())
 	return s.reports.DeleteReports(ctx, id)
 }
 
@@ -732,52 +768,6 @@ func artifactWrite(req *webapi.UpdateArtifactRequest) (string, ArtifactWrite, er
 		return "", ArtifactWrite{}, fmt.Errorf("%w: %s expects a BOM, and no format makes a file one; a design.yaml names its BOM under its bom key", ErrInvalidArgument, a.GetName())
 	}
 	return d, ArtifactWrite{ID: id, Files: a.GetFiles(), AllowMissing: req.GetAllowMissing(), Expect: req.GetExpectType()}, nil
-}
-
-// withLatest sets d.series_latest against the other designs in its series.
-func (s *DesignService) withLatest(ctx context.Context, d *webapi.Design) (*webapi.Design, error) {
-	s.routed(d)
-	if d.GetSeries() == "" {
-		return d, nil
-	}
-	all, _, err := s.catalog.Designs(ctx)
-	if err != nil {
-		return nil, err
-	}
-	markLatest(all)
-	for _, o := range all {
-		if o.GetName() == d.GetName() {
-			d.SeriesLatest = o.GetSeriesLatest()
-		}
-	}
-	return d, nil
-}
-
-// markLatest sets series_latest on the design each series updated last. Two designs updated at one
-// instant are ordered by name, so the answer does not depend on listing order.
-func markLatest(all []*webapi.Design) {
-	latest := map[string]*webapi.Design{}
-	for _, d := range all {
-		d.SeriesLatest = false
-		if d.GetSeries() == "" {
-			continue
-		}
-		cur, ok := latest[d.GetSeries()]
-		if !ok || newer(d, cur) {
-			latest[d.GetSeries()] = d
-		}
-	}
-	for _, d := range latest {
-		d.SeriesLatest = true
-	}
-}
-
-func newer(a, b *webapi.Design) bool {
-	at, bt := a.GetUpdateTime().AsTime(), b.GetUpdateTime().AsTime()
-	if !at.Equal(bt) {
-		return at.After(bt)
-	}
-	return a.GetName() > b.GetName()
 }
 
 var designFilterPattern = regexp.MustCompile(`^\s*(series|project|source)\s*=\s*"([^"]*)"\s*$`)

@@ -48,7 +48,7 @@ func bootstrapWorld(t *testing.T) *bootWorld {
 		return nil, service.ErrNotFound
 	}, "uploads")
 	packs := packsOver(t, b, map[string]*fakeMount{"rules": rules}, access).WithGuard(guard)
-	projectSvc := service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords())
+	projectSvc := wireSeries(designs)
 	return &bootWorld{
 		boot:  &service.Bootstrap{Designs: designs, Packs: packs, Projects: projectSvc},
 		board: board, designs: designs, catalog: catalog, blobs: b,
@@ -295,5 +295,29 @@ func TestBootstrapMakesAConnectionAndRemakesItWhenThePlanChangesIt(t *testing.T)
 	}
 	if _, err := conns.GetConnection(ctx, &webapi.GetConnectionRequest{Name: "connections/by-hand"}); err != nil {
 		t.Errorf("connections/by-hand after a pruning apply: %v; want it kept", err)
+	}
+}
+
+// A plan's series is an id the server makes the series under, and a design already in another series
+// is refused rather than moved, since a design's series never changes (agni issue 2429).
+func TestBootstrapPutsADesignInTheSeriesItsPlanNames(t *testing.T) {
+	w := bootstrapWorld(t)
+	ctx := context.Background()
+	plan := func(series string) *service.BootstrapPlan {
+		p, err := service.ParseBootstrap([]byte("designs:\n  - id: bb\n    series: " + series + "\n    link:\n      schematic: board/hw/bb.kicad_sch@main\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	if r := w.boot.Apply(ctx, plan("dv0")); !r.OK() {
+		t.Fatalf("apply failed: %v", failures(r))
+	}
+	d, err := w.designs.GetDesign(as("alice"), &webapi.GetDesignRequest{Name: "series/dv0@1"})
+	if err != nil || d.GetName() != "designs/bb" {
+		t.Errorf("series/dv0@1 = %v, %v; want designs/bb", d, err)
+	}
+	if r := w.boot.Apply(ctx, plan("dv1")); r.OK() || !strings.Contains(strings.Join(failures(r), " "), "never changes") {
+		t.Errorf("an apply moving bb to dv1 failed with %v; want it refused, since a design's series never changes", failures(r))
 	}
 }

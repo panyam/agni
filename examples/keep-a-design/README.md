@@ -9,7 +9,7 @@ project with a design from a mounted folder, and see what a mounted folder will 
 
 - A design is named `designs/{design}`, holds artifacts such as a netlist or a board, and is tied to no project.
 - A client sends a manifest of hashes first, and only the contents the server asks for.
-- Revisions of one board are designs of one `series`, and the server marks the latest.
+- Revisions of one board are designs of one series, numbered @1, @2 as the server keeps them, each after the one before.
 - A project is a list of design names, from any store, and deleting it deletes no design.
 - A design in a mounted folder is read-only.
 - A pack, `packs/{pack}`, keeps a project.yaml's rules on the server, and its hash moves when they change.

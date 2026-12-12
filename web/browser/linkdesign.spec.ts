@@ -145,7 +145,6 @@ describe("linking a design from a repo", () => {
       await page.locator('[data-source="empty"]').click();
       const made = page.getByTestId("new-design");
       await made.locator('input[name="id"]').fill(design);
-      await made.locator('input[name="series"]').fill("board");
       await made.locator("button.lb-submit").click();
       await page.waitForURL(`${base}/designs/${design}`, { timeout: 60_000 });
       const form = page.getByTestId("link-artifact");

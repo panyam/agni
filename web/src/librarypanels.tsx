@@ -129,7 +129,7 @@ export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
   );
 }
 
-// DesignList shows designs grouped by series with each series' latest marked. action, when given,
+// DesignList shows designs grouped by series, each with its revision number. action, when given,
 // adds a control to each row.
 export function DesignList(props: { designs: Design[]; action?: (d: Design) => JSX.Element }) {
   return (
@@ -145,8 +145,8 @@ export function DesignList(props: { designs: Design[]; action?: (d: Design) => J
                     <span class="lb-label">{d.title || designId(d.name)}</span>
                     <span class="lb-id">{designId(d.name)}</span>
                   </a>
-                  <Show when={d.seriesLatest}>
-                    <span class="lb-latest">latest</span>
+                  <Show when={d.revision > 0}>
+                    <span class="lb-revision">@{d.revision}</span>
                   </Show>
                   <Show when={d.readOnly}>
                     <span class="lb-where">{uriMount(d.uri || d.entryUri)}</span>
@@ -275,7 +275,7 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
         Title <input name="title" placeholder="Baseboard rev 1.1.3" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
       </label>
       <label>
-        Series <input name="series" placeholder="baseboard" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
+        Series <input name="series" placeholder="series/s4qd2m7x, or empty for a series of its own" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
       </label>
       <Show when={mode() === "upload"}>
         <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
@@ -441,15 +441,14 @@ function Library() {
   );
 }
 
-// DesignInfo edits a stored design's title and series.
+// DesignInfo edits a stored design's title. Its series never changes (agni issue 2429).
 function DesignInfo(props: { design: Design; onSaved: (d: Design) => void }) {
   const [title, setTitle] = createSignal(props.design.title);
-  const [series, setSeries] = createSignal(props.design.series);
   const [status, setStatus] = createSignal("");
   const save = async () => {
     setStatus("Saving…");
     try {
-      const d = await designClient().updateDesign({ design: { name: props.design.name, title: title(), series: series() }, updateMask: { paths: ["title", "series"] } });
+      const d = await designClient().updateDesign({ design: { name: props.design.name, title: title() }, updateMask: { paths: ["title"] } });
       setStatus("Saved.");
       props.onSaved(d);
     } catch (err) {
@@ -468,9 +467,11 @@ function DesignInfo(props: { design: Design; onSaved: (d: Design) => void }) {
       <label>
         Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
       </label>
-      <label>
-        Series <input name="series" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
-      </label>
+      <Show when={props.design.series}>
+        <span class="lb-note">
+          {props.design.series}@{props.design.revision}
+        </span>
+      </Show>
       <button type="submit">Save</button>
       <span class="lb-note">{status()}</span>
     </form>
@@ -927,9 +928,8 @@ function DesignPage(props: { id: string }) {
             <p class="lb-meta">
               {designId(d().name)}
               <Show when={d().series}>
-                {" · series "}
-                {d().series}
-                <Show when={d().seriesLatest}> (latest)</Show>
+                {" · "}
+                {d().series}@{d().revision}
               </Show>
               {" · updated "}
               {when(d())}

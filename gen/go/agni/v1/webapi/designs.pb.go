@@ -1122,10 +1122,12 @@ func (x *DeleteReportRequest) GetName() string {
 
 type CreateDesignRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+	// design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+	// server assign one (agni issue 2429).
 	DesignId string `protobuf:"bytes,1,opt,name=design_id,json=designId,proto3" json:"design_id,omitempty"`
-	// design carries the new design's title, series and flatten_hierarchy, and its config's intent
-	// (agni issue 1704). Its name is ignored.
+	// design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+	// and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+	// starts with its predecessor's artifacts, copied by hash (agni issue 2430).
 	Design        *Design `protobuf:"bytes,3,opt,name=design,proto3" json:"design,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1176,8 +1178,10 @@ func (x *CreateDesignRequest) GetDesign() *Design {
 }
 
 type GetDesignRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "designs/{design}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// name is "designs/{design}", or "series/{series}@{n}" for a series' nth revision (agni issue 2430).
+	// Either way the answer carries the design's own name.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1225,8 +1229,9 @@ type ListDesignsRequest struct {
 	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// page_token continues a previous call. An empty token starts at the first design.
 	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-	// `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+	// filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+	// `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+	// carries its revision number. Any other filter
 	// is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1352,9 +1357,10 @@ type UpdateDesignRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// design names the design to change, "designs/{design}", and carries the new values.
 	Design *Design `protobuf:"bytes,3,opt,name=design,proto3" json:"design,omitempty"`
-	// update_mask names the fields to change, among `title`, `series`, `flatten_hierarchy`,
-	// `config.intent` (agni issue 1704), `packs` and `on_source_change` (agni issue 1726). An empty
-	// mask changes the first three. Any other path is INVALID_ARGUMENT, since the rest of a stored
+	// update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
+	// (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+	// (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+	// change. Any other path is INVALID_ARGUMENT, since the rest of a stored
 	// design's config comes from the packs it is read under.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields

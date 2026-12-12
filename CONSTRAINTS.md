@@ -715,7 +715,23 @@ a mount becomes a design only when a person adds it, and the server copies its f
 keeps both homes. Scaffolding design intent stays out of scope either way. Writing `intent:` from a design is a
 judgment step with a confidentiality boundary, so the server never generates one. A stored design
 keeps the intent its user gives it (agni issue 1704). A later
-version of a board is a design of its own, and designs that name one `series` group as its versions.
+version of a board is a design of its own, and its series holds it as one revision.
+
+**As amended by agni issues 2429 and 2430, the server assigns new ids, and a title is a search
+string.** Picture a team that renames its project from "MotherBoard" to "Mainboard". Every link,
+report and predecessor still names the project by an id the rename never touched. The server
+assigns the id of a new project, series or design when the request gives none: a kind letter, `p`,
+`s` or `d`, then random letters and digits, such as `p7k2qd9x`. A request may still give one, and a
+taken id is ALREADY_EXISTS. Existing ids stay as they are. A `title` changes freely and finds a
+record through a list's `title` filter, and nothing stores it as a reference.
+
+A series, `series/{series}`, is a full resource naming the project it belongs to. It holds a board's
+revisions in order. A design created into a series gets the next revision number, from 1, which never
+changes and is never reused, and `series/{series}@{n}` names it wherever `designs/{design}` does. A
+design names its `predecessor`, stored when it is created and never derived from series order. A
+design's `series` holds a series name only. One created with no series gets a series of its own in
+the implicit project `global`. A plain delete of a series that holds designs, or of a project a
+series names, is FAILED_PRECONDITION.
 A stored design's files are its ARTIFACTS, a child resource `designs/{d}/artifacts/{a}` (agni issue
 1696), each one source such as a schematic with its sheets. An artifact has `Get`, `List`, `Delete`,
 and `UpdateArtifact` with `allow_missing` in place of `Create` (AIP-134), since a client puts the
@@ -772,7 +788,9 @@ standard methods and no bespoke mutator, meaning the four of them for a server-a
 five for a stored project or design, where a write to a mounted one is refused
 (`TestADesignServiceRefusesWhatItCannotWrite`, `TestAProjectServiceRefusesWhatItCannotWrite`), and
 for a pack, with a report's four nested under its design (`TestReportsKeepEachRunAndSayWhatChanged`,
-`TestAReportAppliesItsProjectsDefaultPacks`); every rpc
+`TestAReportAppliesItsProjectsDefaultPacks`), and for a series, whose id the server assigns
+unless the request gives one (`TestASeriesIsCreatedRenamedListedAndDeleted`,
+`TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`); every rpc
 that reads a design and returns a derived view takes a snapshot and returns no `name`
 (`TestC22AnalysisRequestsNameASnapshot`); a resource's `List` carries `page_size`, `page_token`, and
 `filter`, and its service rejects a filter it does not implement rather than ignoring it

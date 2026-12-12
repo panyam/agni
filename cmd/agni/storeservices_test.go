@@ -81,7 +81,7 @@ func TestAServerKeepsADesignAndAProjectAcrossARestart(t *testing.T) {
 		files = append(files, &webapi.SnapshotFile{Path: f.path, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(f.body))})
 		contents = append(contents, []byte(f.body))
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "memory_unit", Design: &webapi.Design{Title: "Memory unit", Series: "memory_unit"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "memory_unit", Design: &webapi.Design{Title: "Memory unit"}})); err != nil {
 		t.Fatal(err)
 	}
 	put := connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/memory_unit", Requests: []*webapi.UpdateArtifactRequest{
@@ -112,8 +112,8 @@ func TestAServerKeepsADesignAndAProjectAcrossARestart(t *testing.T) {
 	designs = webapiconnect.NewDesignServiceClient(http.DefaultClient, again.URL)
 	projectsClient = webapiconnect.NewProjectServiceClient(http.DefaultClient, again.URL)
 	list, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{Filter: `project = "projects/b200"`}))
-	if err != nil || len(list.Msg.GetDesigns()) != 1 || list.Msg.GetDesigns()[0].GetTitle() != "Memory unit" || !list.Msg.GetDesigns()[0].GetSeriesLatest() {
-		t.Fatalf("b200's designs after a restart = %v, %v; want memory_unit, latest in its series", list.Msg.GetDesigns(), err)
+	if err != nil || len(list.Msg.GetDesigns()) != 1 || list.Msg.GetDesigns()[0].GetTitle() != "Memory unit" || list.Msg.GetDesigns()[0].GetRevision() != 1 {
+		t.Fatalf("b200's designs after a restart = %v, %v; want memory_unit, revision 1 of its own series", list.Msg.GetDesigns(), err)
 	}
 	all, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{}))
 	if err != nil || len(all.Msg.GetDesigns()) != 1 || all.Msg.GetDesigns()[0].GetName() != "designs/memory_unit" {

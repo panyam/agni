@@ -55,6 +55,9 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.ProjectService/CreateProject
 - /agni.v1.webapi.ProjectService/UpdateProject
 - /agni.v1.webapi.ProjectService/DeleteProject
+- /agni.v1.webapi.ProjectService/CreateSeries
+- /agni.v1.webapi.ProjectService/UpdateSeries
+- /agni.v1.webapi.ProjectService/DeleteSeries
 - /agni.v1.webapi.SnapshotService/UploadBlobs
 - /agni.v1.webapi.SnapshotService/UpdateSnapshot
 - /agni.v1.webapi.SnapshotService/DeleteSnapshot

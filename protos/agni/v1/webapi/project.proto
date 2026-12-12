@@ -37,17 +37,37 @@ service ProjectService {
   // ListProjects returns the projects visible across the server's mounts and its store.
   rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
 
-  // CreateProject stores a new project, a list of designs (agni issue 1694). The caller picks its id
-  // (AIP-122). An id a mounted project already declares is ALREADY_EXISTS, and a server started
-  // without --store answers FAILED_PRECONDITION.
+  // CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
+  // when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
+  // ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
   rpc CreateProject(CreateProjectRequest) returns (Project);
 
   // UpdateProject changes a stored project's title or its designs, the fields update_mask names. A
   // project declared in a mounted folder is read-only, and a write to it is FAILED_PRECONDITION.
   rpc UpdateProject(UpdateProjectRequest) returns (Project);
 
-  // DeleteProject removes a stored project. Its designs stay, since a project only lists them.
+  // DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
+  // project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
   rpc DeleteProject(DeleteProjectRequest) returns (google.protobuf.Empty);
+
+  // CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
+  // series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
+  // NOT_FOUND.
+  rpc CreateSeries(CreateSeriesRequest) returns (Series);
+
+  // GetSeries returns one series by resource name.
+  rpc GetSeries(GetSeriesRequest) returns (Series);
+
+  // ListSeries returns the stored series, ordered by resource name.
+  rpc ListSeries(ListSeriesRequest) returns (ListSeriesResponse);
+
+  // UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
+  // revisions and every link to them stay.
+  rpc UpdateSeries(UpdateSeriesRequest) returns (Series);
+
+  // DeleteSeries removes a series that holds no designs. One that holds designs is
+  // FAILED_PRECONDITION, naming them.
+  rpc DeleteSeries(DeleteSeriesRequest) returns (google.protobuf.Empty);
 
   // ResolveDesign answers a viewer's question when it opens a file. Is this file part of a declared
   // design, and if so which one? This rpc keeps resolution an INTERFACE rather than a path
@@ -157,11 +177,23 @@ message Design {
   // without knowing which tier it holds.
   AnalysisConfig config = 7;
 
-  // series groups designs that are versions of one board, such as `memory_unit` (agni issue 1692).
-  // Each version is its own design, in its own folder, with its own entry and companions. Designs that
-  // name one series are listed together, and an empty series means the design stands alone. It is
-  // `series:` in design.yaml.
+  // series names the series holding this design as one revision, "series/{series}" (agni issue 2429).
+  // A stored design is always in one. CreateDesign appends to the series named here, and one created
+  // with none gets a series of its own in the project `global`. Any other value is INVALID_ARGUMENT.
+  // A design in a mounted folder has none.
   string series = 10;
+  // revision is this design's number in its series, from 1, assigned when it is created (agni issue
+  // 2430). It never changes and is never reused, so "series/{series}@{revision}" always names this
+  // design. Output only.
+  int32 revision = 20;
+  // predecessor names the design this one was made from, "designs/{design}". CreateDesign stores it,
+  // defaulting to the series' highest revision, and a request may name a design in any series. It is
+  // never derived from series order, so deleting or reordering another design never changes it. A
+  // predecessor that would make this design its own ancestor is INVALID_ARGUMENT. Empty means none.
+  string predecessor = 21;
+  // related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+  // forward through a related link.
+  repeated RelatedDesign related = 22;
   // flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
   // that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
   // 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -170,9 +202,6 @@ message Design {
   // update_time is when the design's files last changed, as its store reports it. A stored design's
   // is its last write, and a mounted design's is its `design.yaml`'s modification time. Output only.
   google.protobuf.Timestamp update_time = 11;
-  // series_latest is true on the design a series updated last, and false on the others and on a
-  // design with no series. Output only.
-  bool series_latest = 12;
   // artifacts names a stored design's artifacts, each "designs/{design}/artifacts/{artifact}", ordered
   // by name (agni issue 1696). A mounted design has none, since its folder names its files. Output
   // only.
@@ -205,8 +234,83 @@ message Design {
 
   // intent_uri, which moved into config and is now config.intent. revisions, whose versions became
   // designs of their own named by series (agni issue 1692).
-  reserved 6, 8;
-  reserved "revisions";
+  // series_latest, which a series' highest revision replaced (agni issue 2430).
+  reserved 6, 8, 12;
+  reserved "revisions", "series_latest";
+}
+
+// RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).
+message RelatedDesign {
+  // design names the other design, "designs/{design}".
+  string design = 1;
+  // kind says how this design draws on it.
+  RelatedKind kind = 2;
+}
+
+// RelatedKind is how a design draws on a related one.
+enum RelatedKind {
+  RELATED_KIND_UNSPECIFIED = 0;
+  // RELATED_KIND_INCORPORATES: this design takes in the other, as a mainboard takes in a power board.
+  RELATED_KIND_INCORPORATES = 1;
+  // RELATED_KIND_VARIANT_OF: this design is a variant of the other, such as a lower-cost build.
+  RELATED_KIND_VARIANT_OF = 2;
+}
+
+// Series is an ordered list of one board's revisions, such as a generation called "DV0" (agni issue
+// 2429). Each revision is a design, and the series holds them by number. A series belongs to one
+// project, which it names. Its id is the server's and never changes, and its title is a label that
+// changes freely.
+message Series {
+  // name is the resource name, "series/{series}".
+  string name = 1;
+  // title is the label people know the series by. It finds a series through ListSeries's filter, and
+  // nothing stores it as a reference.
+  string title = 2;
+  // project names the project the series belongs to, "projects/{project}".
+  string project = 3;
+  // latest_revision is the highest revision number given out, 0 before the first. Output only.
+  int32 latest_revision = 4;
+  // update_time is when the series last changed. Output only.
+  google.protobuf.Timestamp update_time = 5;
+}
+
+message CreateSeriesRequest {
+  // series_id is the new series' id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+  // server assign one.
+  string series_id = 1;
+  // series carries the title and the project. Its name is ignored.
+  Series series = 2;
+}
+
+message GetSeriesRequest {
+  string name = 1; // "series/{series}"
+}
+
+message ListSeriesRequest {
+  // page_size is the maximum number of series to return. 0 uses the server default.
+  int32 page_size = 1;
+  // page_token continues a previous call. An empty token starts at the first series.
+  string page_token = 2;
+  // filter narrows the listing (AIP-160). Two forms are supported, `project = "projects/p7k2qd9x"`
+  // and `title = "DV0"`. Any other filter is INVALID_ARGUMENT.
+  string filter = 3;
+}
+
+message ListSeriesResponse {
+  repeated Series series = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+message UpdateSeriesRequest {
+  // series names the series and carries the new values.
+  Series series = 1;
+  // update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteSeriesRequest {
+  string name = 1; // "series/{series}"
 }
 
 // SourceChange is what a stored design does when a branch or folder its linked artifacts follow
@@ -231,8 +335,8 @@ message ListProjectsRequest {
   int32 page_size = 1;
   // page_token continues a previous call. An empty token starts at the first project.
   string page_token = 2;
-  // filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-  // against the authority of the project's URI. An unsupported filter is an error rather than a
+  // filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+  // the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
   // silently ignored argument. A client that believed it had filtered, and had not, would read
   // another mount's projects as its own.
   string filter = 3;
@@ -246,7 +350,8 @@ message ListProjectsResponse {
 }
 
 message CreateProjectRequest {
-  // project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+  // project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+  // server assign one (agni issue 2429).
   string project_id = 1;
   // project carries the title and designs. Its name is ignored.
   Project project = 2;

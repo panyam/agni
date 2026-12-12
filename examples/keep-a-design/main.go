@@ -60,16 +60,16 @@ func main() {
 			return demokit.Errf("keep rev B: %v", err)
 		}
 		fmt.Printf("kept %s\n", d.GetName())
-		list, err := t.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `series = "mixer"`})
+		list, err := t.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `series = "` + mixerSeries + `"`})
 		if err != nil {
 			return demokit.Errf("list the series: %v", err)
 		}
 		for _, d := range list.GetDesigns() {
-			mark := ""
-			if d.GetSeriesLatest() {
-				mark = "  (latest)"
+			after := ""
+			if d.GetPredecessor() != "" {
+				after = "  after " + d.GetPredecessor()
 			}
-			fmt.Printf("  %-22s %s%s\n", d.GetName(), d.GetTitle(), mark)
+			fmt.Printf("  %-22s %s@%d  %s%s\n", d.GetName(), d.GetSeries(), d.GetRevision(), d.GetTitle(), after)
 		}
 		return nil
 	})

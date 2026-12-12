@@ -16,11 +16,12 @@ A design is named `designs/{design}` and holds artifacts (agni issue 1696). An a
 
 ## Keep the first revision {#keep}
 
-> The client makes the design with its title and series, then puts its netlist as an artifact. It sends the artifact's manifest first: each file's path, SHA-256 and size. The server answers with the contents it lacks, the client sends those with `UploadBlobs`, and asks again. A file the server already holds is never sent twice.
+> The client makes the series `mixer`, then the design in it with its title, then puts its netlist as an artifact. It sends the artifact's manifest first: each file's path, SHA-256 and size. The server answers with the contents it lacks, the client sends those with `UploadBlobs`, and asks again. A file the server already holds is never sent twice.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: CreateDesign(mixer-rev-a, series mixer)
+You ->> Agni: CreateSeries(mixer)
+You ->> Agni: CreateDesign(mixer-rev-a, series/mixer)
 You ->> Agni: UpdateArtifact(netlist, manifest, allow_missing)
 Agni -->> You: FAILED_PRECONDITION, BlobsMissing [1 hash]
 You ->> Agni: UploadBlobs(contents)
@@ -30,14 +31,14 @@ Agni -->> You: designs/mixer-rev-a/artifacts/netlist
 
 ## Keep the next revision in the same series {#again}
 
-> Each revision is a design of its own. The series `mixer` groups them, and the server marks the one it updated last.
+> Each revision is a design of its own. The series numbers them as it keeps them, and each one names the revision it came after.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: CreateDesign(mixer-rev-b, series mixer)
+You ->> Agni: CreateDesign(mixer-rev-b, series/mixer)
 You ->> Agni: UpdateArtifact(netlist, manifest, allow_missing)
-You ->> Agni: ListDesigns(series = "mixer")
-Agni -->> You: mixer-rev-a, mixer-rev-b (latest)
+You ->> Agni: ListDesigns(series = "series/mixer")
+Agni -->> You: mixer-rev-a @1, mixer-rev-b @2 after mixer-rev-a
 ```
 
 ## Keep a pack of rules {#pack}

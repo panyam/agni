@@ -1,6 +1,6 @@
 // The designs page uploads designs to a server's store, and they come back after a restart (agni
 // issues 1719, 1697). It drives the pages as a person does. Two Jetson baseboards go up as two designs
-// of one series through the new-design form. The Jetson project's rules go up as a pack from its
+// of the series jetson through the new-design form. The Jetson project's rules go up as a pack from its
 // folder, and the newer design is validated against it, which keeps a report. The two designs go
 // into a project with the pack as its default, and the newer one is diffed against the older. Its
 // schematic is replaced on its page, which marks the report as run on earlier files. The server
@@ -64,7 +64,7 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   expect(await page.getByTestId("new-design").locator("h2").textContent()).toBe("New from folder");
   const form = page.getByTestId("new-design");
   await form.locator('input[name="id"]').fill(id);
-  await form.locator('input[name="series"]').fill("jetson");
+  await form.locator('input[name="series"]').fill("series/jetson");
   await page.getByTestId("new-files-folder").setInputFiles(folder);
   // The form shows what it will send before it sends it (agni issue 2204).
   await expect.poll(() => form.getByTestId("new-picked").textContent()).toMatch(/^\d+ files, [\d.]+ (KB|MB)/);
@@ -75,6 +75,17 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   if (await leftOut.isVisible()) await form.getByTestId("new-open").click();
   await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 60_000 });
   await page.locator("tr[data-artifact]").nth(1).waitFor({ timeout: 60_000 });
+}
+
+// makeSeries makes the series jetson over Connect's JSON codec, since the page names a series and
+// makes none (agni issue 2429).
+async function makeSeries(): Promise<void> {
+  const r = await fetch(`${server.base}/agni.v1.webapi.ProjectService/CreateSeries`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ seriesId: "jetson", series: { title: "Jetson" } }),
+  });
+  expect(r.status).toBe(200);
 }
 
 // artifactFiles asks the server for an artifact's files by hash, over Connect's JSON codec.
@@ -109,6 +120,7 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/designs/`);
       await expect.poll(() => page.getByTestId("library-status").textContent()).toBe("No designs yet. Press New to add one.");
 
+      await makeSeries();
       await upload(page, "bb-1.1.2", older);
       await upload(page, "bb-1.1.3", newer);
       const types = await page.locator("tr[data-artifact] td:nth-child(2)").allTextContents();
@@ -117,9 +129,9 @@ describe("the designs page", () => {
 
       await page.goto(`${server.base}/designs/`);
       await page.locator('[data-design="designs/bb-1.1.3"]').waitFor();
-      expect(await page.locator(".lb-series").getAttribute("data-series")).toBe("jetson");
-      expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-latest').count()).toBe(1);
-      expect(await page.locator('[data-design="designs/bb-1.1.2"] .lb-latest').count()).toBe(0);
+      expect(await page.locator(".lb-series").getAttribute("data-series")).toBe("series/jetson");
+      expect(await page.locator('[data-design="designs/bb-1.1.2"] .lb-revision').textContent()).toBe("@1");
+      expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
       await shot(page, "library.png");
 
       // The Jetson project's rules go up as a pack from a copy of its folder holding a design too.
@@ -214,7 +226,7 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/designs/`);
       await page.locator('[data-design="designs/bb-1.1.3"]').waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row").count()).toBe(2);
-      expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-latest').count()).toBe(1);
+      expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
       await page.goto(`${server.base}/projects/bench`);
       await page.locator('.lb-row[data-design="designs/bb-1.1.2"]').waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row").count()).toBe(2);

@@ -137,7 +137,7 @@ public enum SourceChange
   }
   public static com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return io.github.panyam.agni.v1.webapi.ProjectProto.getDescriptor().getEnumType(0);
+    return io.github.panyam.agni.v1.webapi.ProjectProto.getDescriptor().getEnumType(1);
   }
 
   private static final SourceChange[] VALUES = values();

@@ -117,8 +117,9 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object filter_ = "";
   /**
    * <pre>
-   * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-   * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+   * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+   * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+   * carries its revision number. Any other filter
    * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
    * </pre>
    *
@@ -140,8 +141,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-   * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+   * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+   * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+   * carries its revision number. Any other filter
    * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
    * </pre>
    *
@@ -645,8 +647,9 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object filter_ = "";
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-     * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+     * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+     * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+     * carries its revision number. Any other filter
      * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
      * </pre>
      *
@@ -667,8 +670,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-     * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+     * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+     * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+     * carries its revision number. Any other filter
      * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
      * </pre>
      *
@@ -690,8 +694,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-     * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+     * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+     * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+     * carries its revision number. Any other filter
      * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
      * </pre>
      *
@@ -709,8 +714,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-     * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+     * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+     * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+     * carries its revision number. Any other filter
      * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
      * </pre>
      *
@@ -725,8 +731,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-     * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+     * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+     * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+     * carries its revision number. Any other filter
      * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
      * </pre>
      *

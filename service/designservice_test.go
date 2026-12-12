@@ -5,12 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"os"
 	"path/filepath"
 	"regexp"
 	"testing"
 	"testing/fstest"
-	"time"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/projects"
@@ -43,6 +41,15 @@ func tutorial() projects.Tree {
 	}}
 }
 
+// wireSeries gives svc a ProjectService and series records in memory, which every store of designs
+// needs, since each design is a revision in a series (agni issue 2429). It returns the ProjectService.
+func wireSeries(svc *service.DesignService) *service.ProjectService {
+	recs := service.NewMemSeriesRecords()
+	projects := service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords()).WithSeries(recs)
+	svc.WithProjects(projects).WithSeries(recs)
+	return projects
+}
+
 // designService is a DesignService over a fresh folder store and the tutorial mount.
 func designService(t *testing.T) (*service.DesignService, blobs, string) {
 	t.Helper()
@@ -53,6 +60,7 @@ func designService(t *testing.T) (*service.DesignService, blobs, string) {
 	}
 	b := blobs{}
 	svc := service.NewDesignService(service.NewDesignCatalog(store, projects.NewMountedDesigns(tutorial())), b.source)
+	wireSeries(svc)
 	return svc, b, filepath.Join(root, "records")
 }
 
@@ -84,33 +92,15 @@ func putNetlist(t *testing.T, svc *service.DesignService, b blobs, id string, fi
 	return a
 }
 
-// setTime stamps a stored design's record, so which design a series updated last is fixed.
-func setTime(t *testing.T, records, id string, at time.Time) {
-	t.Helper()
-	p := filepath.Join(records, id+".yaml")
-	raw, err := os.ReadFile(p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	line := regexp.MustCompile(`(?m)^update_time: .*$`)
-	if !line.Match(raw) {
-		t.Fatalf("%s has no update_time line:\n%s", p, raw)
-	}
-	raw = line.ReplaceAll(raw, []byte("update_time: "+at.UTC().Format(time.RFC3339)))
-	if err := os.WriteFile(p, raw, 0o600); err != nil {
-		t.Fatal(err)
-	}
-}
-
 func TestADesignIsCreatedReadListedChangedAndDeleted(t *testing.T) {
 	ctx := context.Background()
 	svc, b, _ := designService(t)
-	d, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "memory_unit", Design: &webapi.Design{Title: "Memory unit", Series: "mem"}})
+	d, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "memory_unit", Design: &webapi.Design{Title: "Memory unit"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.GetName() != "designs/memory_unit" || d.GetTitle() != "Memory unit" || d.GetSeries() != "mem" || d.GetEntryUri() != "" || d.GetUpdateTime() == nil {
-		t.Errorf("created = %v; want designs/memory_unit with its title and series, no entry yet, and an update time", d)
+	if d.GetName() != "designs/memory_unit" || d.GetTitle() != "Memory unit" || !assignedSeriesName.MatchString(d.GetSeries()) || d.GetRevision() != 1 || d.GetEntryUri() != "" || d.GetUpdateTime() == nil {
+		t.Errorf("created = %v; want designs/memory_unit with its title, revision 1 of a series of its own, no entry yet, and an update time", d)
 	}
 	a := putNetlist(t, svc, b, "memory_unit", map[string]string{"a.edn": "(edif a)"})
 	if a.GetName() != "designs/memory_unit/artifacts/netlist" || a.GetType() != webapi.ArtifactType_ARTIFACT_TYPE_NETLIST || a.GetEntry() != "a.edn" {
@@ -125,11 +115,14 @@ func TestADesignIsCreatedReadListedChangedAndDeleted(t *testing.T) {
 		t.Fatalf("ListDesigns = %v, %v; want the mounted g, then memory_unit", list.GetDesigns(), err)
 	}
 	up, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{
-		Design:     &webapi.Design{Name: "designs/memory_unit", Title: "ignored", Series: "memory_unit"},
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"series"}},
+		Design:     &webapi.Design{Name: "designs/memory_unit", Title: "ignored", Packs: []string{"packs/house"}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}},
 	})
-	if err != nil || up.GetSeries() != "memory_unit" || up.GetTitle() != "Memory unit" || up.GetEntryUri() != got.GetEntryUri() {
-		t.Errorf("UpdateDesign of the series = %v, %v; want the series changed, the title and entry kept", up, err)
+	if err != nil || len(up.GetPacks()) != 1 || up.GetSeries() != d.GetSeries() || up.GetTitle() != "Memory unit" || up.GetEntryUri() != got.GetEntryUri() {
+		t.Errorf("UpdateDesign of packs = %v, %v; want them changed, and the series, title and entry kept", up, err)
+	}
+	if _, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/memory_unit", Series: d.GetSeries()}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"series"}}}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("UpdateDesign of the series = %v, want ErrInvalidArgument, since a design's series never changes", err)
 	}
 	if _, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/memory_unit"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"entry_uri"}}}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("UpdateDesign of entry_uri = %v, want ErrInvalidArgument", err)
@@ -241,47 +234,6 @@ func TestADesignServiceRefusesWhatItCannotWrite(t *testing.T) {
 	none := service.NewDesignService(service.NewDesignCatalog(nil, projects.NewMountedDesigns(tutorial())), b.source)
 	if _, err := none.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "mul"}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("CreateDesign with no store = %v, want ErrFailedPrecondition", err)
-	}
-}
-
-func TestASeriesMarksTheDesignItUpdatedLast(t *testing.T) {
-	ctx := context.Background()
-	svc, b, root := designService(t)
-	for _, id := range []string{"mem-1.1.2", "mem-1.1.3", "other"} {
-		series := "memory_unit"
-		if id == "other" {
-			series = ""
-		}
-		newDesign(t, svc, b, id, series, "(edif "+id+")")
-	}
-	base := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
-	setTime(t, root, "mem-1.1.2", base)
-	setTime(t, root, "mem-1.1.3", base.Add(time.Hour))
-	latest := func() map[string]bool {
-		t.Helper()
-		list, err := svc.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `series = "memory_unit"`})
-		if err != nil {
-			t.Fatal(err)
-		}
-		out := map[string]bool{}
-		for _, d := range list.GetDesigns() {
-			out[d.GetName()] = d.GetSeriesLatest()
-		}
-		return out
-	}
-	if got := latest(); len(got) != 2 || !got["designs/mem-1.1.3"] || got["designs/mem-1.1.2"] {
-		t.Errorf("series = %v, want both members and 1.1.3 latest", got)
-	}
-	putNetlist(t, svc, b, "mem-1.1.2", map[string]string{"a.edn": "(edif 1.1.2 fixed)"})
-	if got := latest(); !got["designs/mem-1.1.2"] || got["designs/mem-1.1.3"] {
-		t.Errorf("series after replacing 1.1.2's netlist = %v, want 1.1.2 latest", got)
-	}
-	d, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/mem-1.1.2"})
-	if err != nil || !d.GetSeriesLatest() {
-		t.Errorf("GetDesign(mem-1.1.2) = latest %v, %v; want latest", d.GetSeriesLatest(), err)
-	}
-	if d, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/other"}); err != nil || d.GetSeriesLatest() {
-		t.Errorf("a design with no series = latest %v, %v; want false", d.GetSeriesLatest(), err)
 	}
 }
 

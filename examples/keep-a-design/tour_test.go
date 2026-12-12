@@ -113,7 +113,7 @@ func TestTheTourKeepsDesignsInSqlite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]bool{"designs/mixer-rev-a.yaml": true, "designs/mixer-rev-b.yaml": true, "packs/house.json": true}
+	want := map[string]bool{"designs/mixer-rev-a.yaml": true, "designs/mixer-rev-b.yaml": true, "packs/house.json": true, "series/mixer.json": true}
 	for _, k := range ks {
 		delete(want, k)
 	}

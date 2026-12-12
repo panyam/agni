@@ -13,11 +13,20 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class RelatedKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    RELATED_KIND_UNSPECIFIED: _ClassVar[RelatedKind]
+    RELATED_KIND_INCORPORATES: _ClassVar[RelatedKind]
+    RELATED_KIND_VARIANT_OF: _ClassVar[RelatedKind]
+
 class SourceChange(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SOURCE_CHANGE_UNSPECIFIED: _ClassVar[SourceChange]
     SOURCE_CHANGE_SYNC: _ClassVar[SourceChange]
     SOURCE_CHANGE_MARK: _ClassVar[SourceChange]
+RELATED_KIND_UNSPECIFIED: RelatedKind
+RELATED_KIND_INCORPORATES: RelatedKind
+RELATED_KIND_VARIANT_OF: RelatedKind
 SOURCE_CHANGE_UNSPECIFIED: SourceChange
 SOURCE_CHANGE_SYNC: SourceChange
 SOURCE_CHANGE_MARK: SourceChange
@@ -39,7 +48,7 @@ class Project(_message.Message):
     def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., designs: _Optional[_Iterable[str]] = ..., default_packs: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class Design(_message.Message):
-    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "flatten_hierarchy", "update_time", "series_latest", "artifacts", "read_only", "packs", "access_sources", "on_source_change", "routing_key")
+    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "revision", "predecessor", "related", "flatten_hierarchy", "update_time", "artifacts", "read_only", "packs", "access_sources", "on_source_change", "routing_key")
     NAME_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
@@ -48,9 +57,11 @@ class Design(_message.Message):
     BOM_URI_FIELD_NUMBER: _ClassVar[int]
     CONFIG_FIELD_NUMBER: _ClassVar[int]
     SERIES_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    PREDECESSOR_FIELD_NUMBER: _ClassVar[int]
+    RELATED_FIELD_NUMBER: _ClassVar[int]
     FLATTEN_HIERARCHY_FIELD_NUMBER: _ClassVar[int]
     UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
-    SERIES_LATEST_FIELD_NUMBER: _ClassVar[int]
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
     READ_ONLY_FIELD_NUMBER: _ClassVar[int]
     PACKS_FIELD_NUMBER: _ClassVar[int]
@@ -65,16 +76,86 @@ class Design(_message.Message):
     bom_uri: str
     config: _config_pb2.AnalysisConfig
     series: str
+    revision: int
+    predecessor: str
+    related: _containers.RepeatedCompositeFieldContainer[RelatedDesign]
     flatten_hierarchy: bool
     update_time: _timestamp_pb2.Timestamp
-    series_latest: bool
     artifacts: _containers.RepeatedScalarFieldContainer[str]
     read_only: bool
     packs: _containers.RepeatedScalarFieldContainer[str]
     access_sources: _containers.RepeatedScalarFieldContainer[str]
     on_source_change: SourceChange
     routing_key: str
-    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., series_latest: _Optional[bool] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., packs: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ..., routing_key: _Optional[str] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., revision: _Optional[int] = ..., predecessor: _Optional[str] = ..., related: _Optional[_Iterable[_Union[RelatedDesign, _Mapping]]] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., packs: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ..., routing_key: _Optional[str] = ...) -> None: ...
+
+class RelatedDesign(_message.Message):
+    __slots__ = ("design", "kind")
+    DESIGN_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    design: str
+    kind: RelatedKind
+    def __init__(self, design: _Optional[str] = ..., kind: _Optional[_Union[RelatedKind, str]] = ...) -> None: ...
+
+class Series(_message.Message):
+    __slots__ = ("name", "title", "project", "latest_revision", "update_time")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    PROJECT_FIELD_NUMBER: _ClassVar[int]
+    LATEST_REVISION_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    title: str
+    project: str
+    latest_revision: int
+    update_time: _timestamp_pb2.Timestamp
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., project: _Optional[str] = ..., latest_revision: _Optional[int] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class CreateSeriesRequest(_message.Message):
+    __slots__ = ("series_id", "series")
+    SERIES_ID_FIELD_NUMBER: _ClassVar[int]
+    SERIES_FIELD_NUMBER: _ClassVar[int]
+    series_id: str
+    series: Series
+    def __init__(self, series_id: _Optional[str] = ..., series: _Optional[_Union[Series, _Mapping]] = ...) -> None: ...
+
+class GetSeriesRequest(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class ListSeriesRequest(_message.Message):
+    __slots__ = ("page_size", "page_token", "filter")
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    FILTER_FIELD_NUMBER: _ClassVar[int]
+    page_size: int
+    page_token: str
+    filter: str
+    def __init__(self, page_size: _Optional[int] = ..., page_token: _Optional[str] = ..., filter: _Optional[str] = ...) -> None: ...
+
+class ListSeriesResponse(_message.Message):
+    __slots__ = ("series", "next_page_token")
+    SERIES_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    series: _containers.RepeatedCompositeFieldContainer[Series]
+    next_page_token: str
+    def __init__(self, series: _Optional[_Iterable[_Union[Series, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class UpdateSeriesRequest(_message.Message):
+    __slots__ = ("series", "update_mask")
+    SERIES_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_MASK_FIELD_NUMBER: _ClassVar[int]
+    series: Series
+    update_mask: _field_mask_pb2.FieldMask
+    def __init__(self, series: _Optional[_Union[Series, _Mapping]] = ..., update_mask: _Optional[_Union[_field_mask_pb2.FieldMask, _Mapping]] = ...) -> None: ...
+
+class DeleteSeriesRequest(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
 
 class GetProjectRequest(_message.Message):
     __slots__ = ("name",)

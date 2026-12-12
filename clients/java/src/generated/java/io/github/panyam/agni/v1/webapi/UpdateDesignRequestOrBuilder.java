@@ -39,9 +39,10 @@ public interface UpdateDesignRequestOrBuilder extends
 
   /**
    * <pre>
-   * update_mask names the fields to change, among `title`, `series`, `flatten_hierarchy`,
-   * `config.intent` (agni issue 1704), `packs` and `on_source_change` (agni issue 1726). An empty
-   * mask changes the first three. Any other path is INVALID_ARGUMENT, since the rest of a stored
+   * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
+   * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    * </pre>
    *
@@ -51,9 +52,10 @@ public interface UpdateDesignRequestOrBuilder extends
   boolean hasUpdateMask();
   /**
    * <pre>
-   * update_mask names the fields to change, among `title`, `series`, `flatten_hierarchy`,
-   * `config.intent` (agni issue 1704), `packs` and `on_source_change` (agni issue 1726). An empty
-   * mask changes the first three. Any other path is INVALID_ARGUMENT, since the rest of a stored
+   * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
+   * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    * </pre>
    *
@@ -63,9 +65,10 @@ public interface UpdateDesignRequestOrBuilder extends
   com.google.protobuf.FieldMask getUpdateMask();
   /**
    * <pre>
-   * update_mask names the fields to change, among `title`, `series`, `flatten_hierarchy`,
-   * `config.intent` (agni issue 1704), `packs` and `on_source_change` (agni issue 1726). An empty
-   * mask changes the first three. Any other path is INVALID_ARGUMENT, since the rest of a stored
+   * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
+   * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    * </pre>
    *

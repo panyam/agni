@@ -8,8 +8,9 @@ were built. Read them in any order. Each stands on its own.
 
 - **[Projects and designs](projects-and-designs/)** explains why the engine names a design and a set
   of designs, so "which file is this design" and "whose config applies" stop being guesses.
-- **[Series and revisions](series-and-revisions/)** proposes a project that holds series, a series
-  that holds a board's saved revisions, and a predecessor link from each revision to the one before.
+- **[Series and revisions](series-and-revisions/)** describes series of a board's saved revisions,
+  each in a project, and the predecessor link from each revision to the one before. Deleting,
+  packs and the local folder's part are still proposals.
 - **[Names, intent and properties](names-intent-and-properties/)** proposes reading a net's name, a
   design's intent and a datasheet as claims about an entity, and checking that the claims agree.
 - **[Paths, interfaces and profiles](paths-and-profiles/)** proposes one path primitive over nets and

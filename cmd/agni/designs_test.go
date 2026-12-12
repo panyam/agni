@@ -42,7 +42,8 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 }
 
 // A KiCad folder pushes as a schematic artifact holding the root and its sheets, and a board
-// artifact. A design.yaml there sets the title and series, and is not sent (agni issue 1696).
+// artifact. A design.yaml there sets the title, and is not sent (agni issue 1696). Its series is a
+// label for a local read, so the server gives the design a series of its own (agni issue 2429).
 func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 	ctx := context.Background()
 	srv := storeServer(t, t.TempDir())
@@ -68,10 +69,13 @@ func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Msg.GetTitle() != "Baseboard 1.1.3" || d.Msg.GetSeries() != "bb" ||
+	if d.Msg.GetTitle() != "Baseboard 1.1.3" || !strings.HasPrefix(d.Msg.GetSeries(), "series/s") || d.Msg.GetRevision() != 1 ||
 		!inUploads("bb-1.1.3", "schematic/bb.kicad_sch").MatchString(d.Msg.GetEntryUri()) ||
 		len(d.Msg.GetCompanionUris()) != 1 || d.Msg.GetCompanionUris()[0] != d.Msg.GetUri()+"/board/bb.kicad_pcb" {
-		t.Errorf("pushed design = %v; want the descriptor's title and series, the root sheet as entry and the board as companion", d.Msg)
+		t.Errorf("pushed design = %v; want the descriptor's title, @1 of a series of its own, the root sheet as entry and the board as companion", d.Msg)
+	}
+	if !strings.Contains(out, `design.yaml's series "bb" is not a series name`) {
+		t.Errorf("push output does not say design.yaml's series stays local:\n%s", out)
 	}
 	list, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/bb-1.1.3"}))
 	if err != nil || len(list.Msg.GetArtifacts()) != 2 {
@@ -114,8 +118,9 @@ func TestPushRefusesAFolderHoldingTwoDesigns(t *testing.T) {
 func TestPutReplacesAnArtifactWhole(t *testing.T) {
 	ctx := context.Background()
 	srv := storeServer(t, t.TempDir())
-	if out, err := runDesigns(t, srv.URL, "create", "mul", "--series", "m"); err != nil {
-		t.Fatalf("create: %v\n%s", err, out)
+	labSeries(t, srv.URL)
+	if out, err := runDesigns(t, srv.URL, "create", "mul", "--series", "series/lab"); err != nil || !strings.Contains(out, "series/lab@1") {
+		t.Fatalf("create = %q, %v; want designs/mul as series/lab@1", out, err)
 	}
 	first, second := t.TempDir(), t.TempDir()
 	writeFiles(t, first, map[string]string{"mul.kicad_sch": `(kicad_sch (sheet (property "Sheetfile" "sub/a.kicad_sch")))`, "sub/a.kicad_sch": "(kicad_sch)"})
@@ -130,7 +135,7 @@ func TestPutReplacesAnArtifactWhole(t *testing.T) {
 		t.Errorf("schematic after the second put = %v, %v; want only mul.kicad_sch, the first put's sheet gone", a, err)
 	}
 	out, err := runDesigns(t, srv.URL, "get", "mul")
-	if err != nil || !strings.Contains(out, "series m") || !strings.Contains(out, "designs/mul/artifacts/schematic\tschematic\tentry mul.kicad_sch") {
+	if err != nil || !strings.Contains(out, "series/lab@1") || !strings.Contains(out, "designs/mul/artifacts/schematic\tschematic\tentry mul.kicad_sch") {
 		t.Errorf("get = %v\n%s; want the series and the schematic artifact", err, out)
 	}
 	if out, err := runDesigns(t, srv.URL, "rm", "mul", "schematic"); err != nil {

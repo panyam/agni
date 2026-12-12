@@ -50,6 +50,15 @@ func twoBoards(t *testing.T) string {
 	return root
 }
 
+// labSeries makes the series lab on the server at url, for designs add --series series/lab.
+func labSeries(t *testing.T, url string) {
+	t.Helper()
+	p := webapiconnect.NewProjectServiceClient(http.DefaultClient, url)
+	if _, err := p.CreateSeries(context.Background(), connect.NewRequest(&webapi.CreateSeriesRequest{SeriesId: "lab", Series: &webapi.Series{Title: "Lab"}})); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // Adding a folder that holds two boards keeps one design per board, each checking as its folder
 // does. Nothing is kept until the boards are named, each artifact records where it came from, and
 // the source filter finds a board by its folder (agni issue 1736).
@@ -74,7 +83,8 @@ func TestAddingAFolderKeepsOneDesignPerBoard(t *testing.T) {
 	if _, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/cut"}}, ValidateOnly: true})); err != nil || count() != 0 {
 		t.Fatalf("AddDesigns validate_only = %v, %d designs; want none kept", err, count())
 	}
-	if out, err := runDesigns(t, srv.URL, "add", "lab/boards", "--only", "boards/gw", "--series", "lab"); err != nil || count() != 1 {
+	labSeries(t, srv.URL)
+	if out, err := runDesigns(t, srv.URL, "add", "lab/boards", "--only", "boards/gw", "--series", "series/lab"); err != nil || count() != 1 {
 		t.Fatalf("designs add --only boards/gw = %q, %v, %d designs; want the gateway kept alone", out, err, count())
 	}
 	if out, err := runDesigns(t, srv.URL, "add", "lab/boards", "--only", "cut"); err != nil || count() != 2 {
@@ -152,12 +162,15 @@ func TestTwoReleasesOfOneBoardGetTwoIDs(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := designServer(t, t.TempDir(), t.TempDir(), mountset.Folder("lab", lab))
-	out, err := runDesigns(t, srv.URL, "add", "lab/boards", "--yes", "--series", "lab")
+	labSeries(t, srv.URL)
+	out, err := runDesigns(t, srv.URL, "add", "lab/boards", "--yes", "--series", "series/lab")
 	if err != nil {
 		t.Fatalf("designs add --yes = %q, %v; want all three kept", out, err)
 	}
-	if n := strings.Count(out, "latest"); n != 1 {
-		t.Errorf("designs add --yes printed %q; want one design of the series marked latest, not %d", out, n)
+	for _, rev := range []string{"series/lab@1", "series/lab@2", "series/lab@3"} {
+		if strings.Count(out, rev) != 1 {
+			t.Errorf("designs add --yes printed %q; want each of the three as one revision of series/lab, %s once", out, rev)
+		}
 	}
 	for _, id := range []string{"designs/cut", "designs/gw", "designs/gw-b"} {
 		if !strings.Contains(out, id+"\t") {

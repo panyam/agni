@@ -154,8 +154,9 @@ rule would turn a diff of two netlists into a diff of one against itself.
 
 **A later version of a board is a design of its own, in its own folder** (agni issue 1692). Rev B of
 the gateway has its own netlist and its own board, so it lives in `boards/gateway-rev-b` with its
-own `design.yaml`. Both descriptors name the same `series`, and the series is how a listing knows
-the two are versions of one board:
+own `design.yaml`. Both descriptors name the same `series`, and the series is how a local listing
+knows the two are versions of one board. On a server a series is a resource of its own, with
+numbered revisions ([Series and revisions](../series-and-revisions/)):
 
 ```yaml
 # boards/gateway-rev-b/design.yaml
