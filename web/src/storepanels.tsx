@@ -6,13 +6,14 @@
 import { createSignal, For, Show } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
-import type { Design, Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { packClient, projectClient, uploadsClient, workspaceClient } from "./api.js";
 import { DesignList, explain, FilePicker, listAll, listPacks, listProjects, StoreNav, when } from "./librarypanels.jsx";
 import { designId, type Picked } from "./libraryupload.js";
-import { importPack, lastSegment, linkPack, packSourceWords, packUrl, projectUrl } from "./storepages.js";
+import { importPack, lastSegment, linkPack, packSourceWords, packUrl, projectUrl, seriesUrl } from "./storepages.js";
+import { listAllSeries } from "./seriespanels.jsx";
 
 // Projects lists the projects a server holds, with the form to make one.
 function Projects() {
@@ -80,7 +81,65 @@ function Projects() {
   );
 }
 
-// ProjectPage shows one project: its designs, in the design list's form, and its default packs.
+// ProjectSeries lists the series a project holds, each with its title and latest revision, and makes
+// one (agni issue 2442).
+function ProjectSeries(props: { project: string }) {
+  const [series, setSeries] = createSignal<Series[]>([]);
+  const [title, setTitle] = createSignal("");
+  const [status, setStatus] = createSignal("");
+  const load = async () => setSeries(await listAllSeries(`project = "${props.project}"`));
+  void load().catch((err) => setStatus(explain(err)));
+  const make = () => {
+    setStatus("Making the series…");
+    void projectClient()
+      .createSeries({ series: { title: title(), project: props.project } })
+      .then(() => {
+        setTitle("");
+        setStatus("");
+        return load();
+      })
+      .catch((err) => setStatus(explain(err)));
+  };
+  return (
+    <>
+      <h2>Series</h2>
+      <Show when={series().length > 0} fallback={<p class="lb-note">No series in this project yet.</p>}>
+        <ul class="lb-list" data-testid="project-series">
+          <For each={series()}>
+            {(s) => (
+              <li class="lb-row" data-series={s.name}>
+                <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
+                  <span class="lb-label">{s.title || lastSegment(s.name)}</span>
+                  <span class="lb-id">{lastSegment(s.name)}</span>
+                </a>
+                <Show when={s.latestRevision > 0}>
+                  <span class="lb-revision">@{s.latestRevision}</span>
+                </Show>
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
+      <form
+        class="lb-add"
+        data-testid="new-series"
+        onSubmit={(e) => {
+          e.preventDefault();
+          make();
+        }}
+      >
+        <input name="title" placeholder="DV0" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+        <button type="submit" disabled={!title().trim()}>
+          New series
+        </button>
+        <span class="lb-note">{status()}</span>
+      </form>
+    </>
+  );
+}
+
+// ProjectPage shows one project: its series, its designs, in the design list's form, and its
+// default packs.
 function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
@@ -120,6 +179,7 @@ function ProjectPage(props: { id: string }) {
           <>
             <h2 class="lb-title">{p().title || props.id}</h2>
             <p class="lb-meta">{name}</p>
+            <ProjectSeries project={name} />
             <h2>Default packs</h2>
             <p class="lb-note">A report that names this project applies these first, in this order.</p>
             <ol class="lb-packs" data-testid="project-packs">
