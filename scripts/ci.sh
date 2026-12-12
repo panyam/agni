@@ -10,7 +10,7 @@
 #   scripts/ci.sh stores         make testall-stores, on containers of its own, one backend when
 #                                BACKENDS is set (Docker; job testall-stores)
 #   scripts/ci.sh browser-test   make browser-test, one shard when SHARD=i/n is set (job browser-test)
-#   scripts/ci.sh clients        the TS, Rust, C++ and Java clients and the enterprise exercise (job clients)
+#   scripts/ci.sh clients        the TS, Rust, C++ and Java clients, and the enterprise and series exercises (job clients)
 #   scripts/ci.sh windows        the Go tests and an agni.exe smoke test, on Windows (windows.yml)
 #   scripts/ci.sh all            every group but windows
 #
@@ -92,6 +92,14 @@ exercise_enterprise() {
     make exercise-enterprise
 }
 
+# The series exercise drives the API with curl, on the file store and on sqlite, each on a free port.
+# A check that waits on an open ticket doesn't fail it, and a check whose ticket is closed does.
+exercise_series() {
+  local out=${EXERCISE_OUT:-$log_dir/exercise}
+  EXERCISE_OUT="$out" EXERCISE_PORT="$(free_port)" make exercise-series &&
+    EXERCISE_OUT="$out" EXERCISE_PORT="$(free_port)" make exercise-series STORE=sqlite
+}
+
 group_clients() {
   deps
   step cpp-deps hack/setup_cpp_deps.sh
@@ -103,6 +111,7 @@ group_clients() {
   step cpp-client cpp_client
   step java-client env AGNI_BIN="$clients_bin/agni" bash -c 'cd clients/java && ./gradlew build'
   step exercise-enterprise exercise_enterprise
+  step exercise-series exercise_series
   [ -z "$clients_bin" ] || rm -rf "$clients_bin"
 }
 

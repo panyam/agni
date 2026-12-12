@@ -1,0 +1,13 @@
+title: MotherBoard DV0
+series: DV0
+rev: d3a40c09c4f2
+update_time: 2026-12-12T11:08:26Z
+artifacts:
+    - id: netlist
+      type: ARTIFACT_TYPE_NETLIST
+      entry: mb.tel
+      update_time: 2026-12-12T11:08:26Z
+      files:
+        - path: mb.tel
+          sha256: sha256:bd1b159f7a671c6865d2d235a1b30849fa3b563da09522862f5ad6649c4552a1
+          size: 179

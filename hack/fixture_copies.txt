@@ -166,3 +166,9 @@ examples/bom-reconcile/boards/gateway/gateway.edn
 # misses the other turns the gate red rather than leaving the tools describing two plugins.
 plugins/agni/.claude-plugin/plugin.json
 plugins/agni/.cursor-plugin/plugin.json
+
+# The series exercise's store from before series (agni issue 2428). agni serve wrote this upload
+# folder, and it keeps each file by its hash and again in the design's view. Step 9 opens the folder
+# as written, so the two stay as serve left them.
+exercises/series-legacy/uploads/blobs/sha256/bd/1b159f7a671c6865d2d235a1b30849fa3b563da09522862f5ad6649c4552a1
+exercises/series-legacy/uploads/designs/mb-dv0/d3a40c09c4f2/netlist/mb.tel
