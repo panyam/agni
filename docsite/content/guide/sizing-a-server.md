@@ -244,8 +244,9 @@ beside the pods (goapplib#341). Every pod pushes to the hub, which serves one ta
 kubectl port-forward svc/<release>-telemetry 9464
 ```
 
-Then `agni telemetry tap --server http://localhost:9464` shows every pod, split by `k8s.pod.name`,
-which each pod sets with `otel.enabled` or the hub. `telemetryHub.upstream` also forwards each pod's
+Then `agni telemetry tap --server http://localhost:9464` shows every pod, split by `k8s.pod.name`
+and by `agni.role`. Each pod names itself from its host, and its role, with no env from the chart,
+so a platform's own chart gets the same split (agni issue 2377). `telemetryHub.upstream` also forwards each pod's
 telemetry to a collector of yours, such as a Datadog agent.
 
 The hub runs from agni's own image, as `agni telemetry hub`, so a registry that approves images one
