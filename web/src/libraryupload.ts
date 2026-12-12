@@ -294,7 +294,8 @@ export interface SeriesGroup {
 }
 
 // groupBySeries groups designs by series, named series first in name order, then the designs in no
-// series. Order within a group is the listing's.
+// series. A group lists its designs by revision number (agni issue 2442), and designs with one number
+// keep the listing's order.
 export function groupBySeries(designs: Design[]): SeriesGroup[] {
   const by = new Map<string, Design[]>();
   for (const d of designs) {
@@ -302,7 +303,7 @@ export function groupBySeries(designs: Design[]): SeriesGroup[] {
     by.set(k, [...(by.get(k) ?? []), d]);
   }
   const named = [...by.keys()].filter((k) => k !== "").sort();
-  const out = named.map((series) => ({ series, designs: by.get(series)! }));
+  const out = named.map((series) => ({ series, designs: [...by.get(series)!].sort((a, b) => a.revision - b.revision) }));
   if (by.has("")) out.push({ series: "", designs: by.get("")! });
   return out;
 }

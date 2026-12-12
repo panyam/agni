@@ -8,14 +8,14 @@ import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Sw
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
-import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { create } from "@bufbuild/protobuf";
 import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource, DesignRevisionSource, type DesignRevision, type Report } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
-import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
+import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, designId, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
@@ -114,6 +114,20 @@ export async function listAll(filter = "", showArchived = false): Promise<{ desi
   return { designs, unreachable };
 }
 
+// listAllSeries pages through the series filter keeps, archived ones only when showArchived asks.
+export async function listAllSeries(filter = "", showArchived = false): Promise<Series[]> {
+  const c = projectClient();
+  const out: Series[] = [];
+  let pageToken = "";
+  for (let pages = 0; pages < 1000; pages++) {
+    const r = await c.listSeries({ pageToken, filter, showArchived });
+    out.push(...r.series);
+    pageToken = r.nextPageToken;
+    if (!pageToken) break;
+  }
+  return out;
+}
+
 // StoreNav links the store's three lists, marking the one shown.
 export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
   const link = (k: "designs" | "projects" | "packs", label: string) => (
@@ -130,14 +144,19 @@ export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
   );
 }
 
-// DesignList shows designs grouped by series, each with its revision number. action, when given,
-// adds a control to each row.
-export function DesignList(props: { designs: Design[]; action?: (d: Design) => JSX.Element }) {
+// DesignList shows designs grouped by series, each with its revision number. titles names each
+// series by its title, and links its heading to the series' page (agni issue 2442). action, when
+// given, adds a control to each row.
+export function DesignList(props: { designs: Design[]; titles?: Map<string, string>; action?: (d: Design) => JSX.Element }) {
   return (
     <For each={groupBySeries(props.designs)}>
       {(g) => (
         <section class="lb-series" data-series={g.series}>
-          <h2>{g.series ? `Series ${g.series}` : "No series"}</h2>
+          <h2>
+            <Show when={g.series} fallback="No series">
+              <a href={seriesUrl(lastSegment(g.series))}>{props.titles?.get(g.series) || lastSegment(g.series)}</a>
+            </Show>
+          </h2>
           <ul class="lb-list">
             <For each={g.designs}>
               {(d) => (
@@ -148,6 +167,9 @@ export function DesignList(props: { designs: Design[]; action?: (d: Design) => J
                   </a>
                   <Show when={d.revision > 0}>
                     <span class="lb-revision">@{d.revision}</span>
+                  </Show>
+                  <Show when={d.archived}>
+                    <span class="lb-archived">archived</span>
                   </Show>
                   <Show when={d.readOnly}>
                     <span class="lb-where">{uriMount(d.uri || d.entryUri)}</span>
@@ -403,16 +425,24 @@ function Library() {
   const [text, setText] = createSignal("");
   const [where, setWhere] = createSignal(ALL_WHERES);
   const [features, setFeatures] = createSignal<DesignFeatures | null>(null);
+  const [showArchived, setShowArchived] = createSignal(false);
+  const [titles, setTitles] = createSignal(new Map<string, string>());
   // The page asks what the server keeps as it loads, so a server with no store says so before anyone
   // fills the form (agni issue 2202).
-  void Promise.all([listAll(), designFeatures()])
-    .then(([r, f]) => {
-      setDesigns(r.designs);
-      setUnreachable(r.unreachable);
-      setFeatures(f);
-      setStatus(!f.store ? noStore : r.designs.length ? "" : "No designs yet. Press New to add one.");
-    })
-    .catch((err) => setStatus(explain(err)));
+  const load = () =>
+    void Promise.all([listAll("", showArchived()), designFeatures()])
+      .then(([r, f]) => {
+        setDesigns(r.designs);
+        setUnreachable(r.unreachable);
+        setFeatures(f);
+        setStatus(!f.store ? noStore : r.designs.length ? "" : "No designs yet. Press New to add one.");
+      })
+      .catch((err) => setStatus(explain(err)));
+  load();
+  // Each series' heading shows its title, archived series' too (agni issue 2442).
+  void listAllSeries("", true)
+    .then((all) => setTitles(new Map(all.map((s) => [s.name, s.title]))))
+    .catch(() => setTitles(new Map()));
   const shown = createMemo(() => filterDesigns(designs(), { text: text(), where: where() === ALL_WHERES ? undefined : where() }));
   return (
     <div class="lb-library">
@@ -441,7 +471,19 @@ function Library() {
       <Show when={designs().length > 0 && shown().length === 0}>
         <p class="lb-note">No design matches the filter.</p>
       </Show>
-      <DesignList designs={shown()} />
+      <label class="lb-note">
+        <input
+          type="checkbox"
+          data-testid="show-archived"
+          checked={showArchived()}
+          onChange={(e) => {
+            setShowArchived(e.currentTarget.checked);
+            load();
+          }}
+        />{" "}
+        Show archived designs
+      </label>
+      <DesignList designs={shown()} titles={titles()} />
       <Show when={unreachable().length > 0}>
         <p class="lb-note">Left out, as two mounted folders declare each: {unreachable().join(", ")}</p>
       </Show>

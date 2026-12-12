@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import { SeriesSchema, DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ArtifactSchema, ArtifactType, DesignRevisionSchema, ImportDesignFilesResponseSchema, ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -35,12 +35,16 @@ const fake = vi.hoisted(() => ({
   // operation is the design's newest operation, and finish ends the wait on it.
   operation: undefined as unknown,
   finish: undefined as undefined | ((op: unknown) => void),
+  series: [] as unknown[],
+  listedArchived: [] as boolean[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
-    listDesigns: async () => {
+    listDesigns: async (req: { showArchived?: boolean }) => {
       if (fake.listError) throw fake.listError;
-      return { designs: fake.designs, unreachable: [], nextPageToken: "" };
+      fake.listedArchived.push(req?.showArchived ?? false);
+      const all = fake.designs as { archived?: boolean }[];
+      return { designs: req?.showArchived ? all : all.filter((d) => !d.archived), unreachable: [], nextPageToken: "" };
     },
     getDesign: async () => fake.design,
     syncDesign: async (req: unknown) => {
@@ -83,7 +87,10 @@ vi.mock("./api.js", () => ({
     },
   }),
   packClient: () => ({ listPacks: async () => ({ packs: fake.packs, nextPageToken: "" }) }),
-  projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
+  projectClient: () => ({
+    listProjects: async () => ({ projects: [], nextPageToken: "" }),
+    listSeries: async () => ({ series: fake.series, nextPageToken: "" }),
+  }),
   uploadsClient: () => ({}),
   operationsClient: () => ({
     listOperations: async () => ({ operations: fake.operation ? [fake.operation] : [] }),
@@ -132,6 +139,22 @@ beforeEach(() => {
 });
 
 describe("the library list", () => {
+  it("heads each series with its title, and shows archived designs on request", async () => {
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0" })];
+    fake.designs = [
+      create(DesignSchema, { name: "designs/d1", series: "series/sdv0", revision: 1 }),
+      create(DesignSchema, { name: "designs/d2", series: "series/sdv0", revision: 2, archived: true }),
+    ];
+    const el = mount((e) => libraryIsland(e, null));
+    await vi.waitFor(() => expect(el.querySelector(".lb-series h2 a")?.textContent).toBe("DV0"));
+    expect(el.querySelector(".lb-series h2 a")?.getAttribute("href")).toBe("/series/sdv0");
+    expect(el.querySelectorAll(".lb-row").length).toBe(1);
+    (el.querySelector("[data-testid=show-archived]") as HTMLInputElement).click();
+    await vi.waitFor(() => expect(el.querySelectorAll(".lb-row").length).toBe(2));
+    expect(fake.listedArchived).toContain(true);
+    expect(el.querySelector('[data-design="designs/d2"] .lb-archived')?.textContent).toBe("archived");
+  });
+
   it("groups designs by series and shows each one's revision", async () => {
     fake.designs = [
       create(DesignSchema, { name: "designs/bb-1.1.2", title: "Rev 1.1.2", series: "series/sbb", revision: 1, entryUri: "mount://store/bb-1.1.2/schematic/bb.kicad_sch" }),

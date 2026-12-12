@@ -10,10 +10,10 @@ import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/we
 import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { packClient, projectClient, uploadsClient, workspaceClient } from "./api.js";
-import { DesignList, explain, FilePicker, listAll, listPacks, listProjects, StoreNav, when } from "./librarypanels.jsx";
+import { DesignList, explain, FilePicker, listAll, listAllSeries, listPacks, listProjects, StoreNav, when } from "./librarypanels.jsx";
 import { designId, type Picked } from "./libraryupload.js";
 import { importPack, lastSegment, linkPack, packSourceWords, packUrl, projectUrl, seriesUrl } from "./storepages.js";
-import { listAllSeries } from "./seriespanels.jsx";
+
 
 // Projects lists the projects a server holds, with the form to make one.
 function Projects() {

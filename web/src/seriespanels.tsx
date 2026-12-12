@@ -11,20 +11,6 @@ import { createAndUpload, explain, FilePicker, listAll, StoreNav, when } from ".
 import { designId, libraryUrl, pickWords, summarize, type Picked } from "./libraryupload.js";
 import { lastSegment, projectUrl } from "./storepages.js";
 
-// listAllSeries pages through the series filter keeps, archived ones only when showArchived asks.
-export async function listAllSeries(filter = "", showArchived = false): Promise<Series[]> {
-  const c = projectClient();
-  const out: Series[] = [];
-  let pageToken = "";
-  for (let pages = 0; pages < 1000; pages++) {
-    const r = await c.listSeries({ pageToken, filter, showArchived });
-    out.push(...r.series);
-    pageToken = r.nextPageToken;
-    if (!pageToken) break;
-  }
-  return out;
-}
-
 // byRevision orders a series' designs by their number, oldest first.
 export function byRevision(designs: Design[]): Design[] {
   return [...designs].sort((a, b) => a.revision - b.revision);
