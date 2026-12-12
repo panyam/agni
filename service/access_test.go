@@ -56,7 +56,9 @@ func guardedService(t *testing.T, access *fakeAccess) (*service.DesignService, *
 		t.Fatal(err)
 	}
 	guard := service.NewAccessGuard(access, "uploads")
-	svc := service.NewDesignService(service.NewDesignCatalog(store).WithGuard(guard), b.source).WithLinks(func(_ context.Context, name string) (service.MountReader, error) {
+	svc := service.NewDesignService(service.NewDesignCatalog(store).WithGuard(guard), b.source)
+	wireSeries(svc)
+	svc = svc.WithLinks(func(_ context.Context, name string) (service.MountReader, error) {
 		if name == "board" {
 			return board, nil
 		}

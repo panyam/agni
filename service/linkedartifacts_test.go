@@ -103,7 +103,9 @@ func linkedServiceOver(t *testing.T, b blobs, readers map[string]*fakeMount, rec
 	if err != nil {
 		t.Fatal(err)
 	}
-	return service.NewDesignService(service.NewDesignCatalog(store), b.source).WithLinks(func(_ context.Context, name string) (service.MountReader, error) {
+	svc := service.NewDesignService(service.NewDesignCatalog(store), b.source)
+	wireSeries(svc)
+	return svc.WithLinks(func(_ context.Context, name string) (service.MountReader, error) {
 		if r, ok := readers[name]; ok {
 			return r, nil
 		}

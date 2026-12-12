@@ -313,21 +313,11 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 	if rec.Related, err = s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated()); err != nil {
 		return nil, err
 	}
-	inSeries := strings.HasPrefix(rec.Series, seriesNamePrefix)
-	var out *webapi.Design
-	_, err = CreateWithID(given, DesignKind, func(id string) error {
-		var err error
-		if inSeries {
-			out, err = s.appendDesign(ctx, id, rec)
-		} else {
-			out, err = s.catalog.CreateDesign(ctx, id, rec)
-		}
-		return err
-	})
+	out, _, err := s.createStored(ctx, given, rec)
 	if err != nil {
 		return nil, err
 	}
-	return s.withLatest(ctx, out)
+	return s.routed(out), nil
 }
 
 // GetDesign returns one design by resource name.
@@ -336,7 +326,7 @@ func (s *DesignService) GetDesign(ctx context.Context, req *webapi.GetDesignRequ
 	if err != nil {
 		return nil, err
 	}
-	return s.withLatest(ctx, d)
+	return s.routed(d), nil
 }
 
 // ListDesigns returns the designs this server holds, ordered by name. A name two places hold is
@@ -350,7 +340,6 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 	if err != nil {
 		return nil, err
 	}
-	markLatest(all)
 	var kept []*webapi.Design
 	for _, d := range all {
 		if keep(d) {
@@ -376,11 +365,14 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 	in.Name = name
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
-		paths = []string{"title", "series", "flatten_hierarchy"}
+		paths = []string{"title", "flatten_hierarchy"}
 	}
 	for _, p := range paths {
-		if p != "title" && p != "series" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, series, flatten_hierarchy, config.intent, packs, on_source_change, predecessor and related can be changed", ErrInvalidArgument, p)
+		if p == "series" {
+			return nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
+		}
+		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" {
+			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor and related can be changed", ErrInvalidArgument, p)
 		}
 		if p == "packs" {
 			if _, err := packNames(in.GetPacks()); err != nil {
@@ -412,8 +404,6 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 			switch p {
 			case "title":
 				r.Title = in.GetTitle()
-			case "series":
-				r.Series = in.GetSeries()
 			case "flatten_hierarchy":
 				r.FlattenHierarchy = in.GetFlattenHierarchy()
 			case "config.intent":
@@ -432,7 +422,7 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 	if err != nil {
 		return nil, err
 	}
-	return s.withLatest(ctx, d)
+	return s.routed(d), nil
 }
 
 // checkDesignConfig refuses config a stored design cannot keep. A stored design keeps its intent,
@@ -778,52 +768,6 @@ func artifactWrite(req *webapi.UpdateArtifactRequest) (string, ArtifactWrite, er
 		return "", ArtifactWrite{}, fmt.Errorf("%w: %s expects a BOM, and no format makes a file one; a design.yaml names its BOM under its bom key", ErrInvalidArgument, a.GetName())
 	}
 	return d, ArtifactWrite{ID: id, Files: a.GetFiles(), AllowMissing: req.GetAllowMissing(), Expect: req.GetExpectType()}, nil
-}
-
-// withLatest sets d.series_latest against the other designs in its series.
-func (s *DesignService) withLatest(ctx context.Context, d *webapi.Design) (*webapi.Design, error) {
-	s.routed(d)
-	if d.GetSeries() == "" {
-		return d, nil
-	}
-	all, _, err := s.catalog.Designs(ctx)
-	if err != nil {
-		return nil, err
-	}
-	markLatest(all)
-	for _, o := range all {
-		if o.GetName() == d.GetName() {
-			d.SeriesLatest = o.GetSeriesLatest()
-		}
-	}
-	return d, nil
-}
-
-// markLatest sets series_latest on the design each series updated last. Two designs updated at one
-// instant are ordered by name, so the answer does not depend on listing order.
-func markLatest(all []*webapi.Design) {
-	latest := map[string]*webapi.Design{}
-	for _, d := range all {
-		d.SeriesLatest = false
-		if d.GetSeries() == "" {
-			continue
-		}
-		cur, ok := latest[d.GetSeries()]
-		if !ok || newer(d, cur) {
-			latest[d.GetSeries()] = d
-		}
-	}
-	for _, d := range latest {
-		d.SeriesLatest = true
-	}
-}
-
-func newer(a, b *webapi.Design) bool {
-	at, bt := a.GetUpdateTime().AsTime(), b.GetUpdateTime().AsTime()
-	if !at.Equal(bt) {
-		return at.After(bt)
-	}
-	return a.GetName() > b.GetName()
 }
 
 var designFilterPattern = regexp.MustCompile(`^\s*(series|project|source)\s*=\s*"([^"]*)"\s*$`)

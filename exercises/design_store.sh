@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The design-store mission's exercise (agni issues 1691, 1696, 1739, 1746). It starts its own agni
 # serve over a fresh --store and --uploads in separate folders. It pushes Jetson 1.1.2 and 1.1.3 from
-# examples/jetson-project as two designs of one series, and the push keeps the project they extend as
+# examples/jetson-project as the first two revisions of the series jetson, and the push keeps the project they extend as
 # the pack jetson. It makes a project holding both with that pack as its default, and keeps a report
 # on 1.1.3 through the project. It checks and diffs the stored designs by name (agni issue 1695) and
 # compares each answer with the same command on the folders. Then it replaces 1.1.3's schematic,
@@ -60,12 +60,15 @@ trap stop EXIT
 step() { printf '\n== %s\n' "$*"; }
 
 serve
-step "push 1.1.2 and 1.1.3 as two designs of the series jetson, and their project as the pack jetson"
-"$agni" designs push "$proj/boards/jetson-1.1.2" --id bb-1.1.2 --series jetson --remote "$url" | tee "$out/push-1.1.2.txt"
-"$agni" designs push "$proj/boards/jetson-1.1.3" --id bb-1.1.3 --series jetson --remote "$url" | tee "$out/push-1.1.3.txt"
+step "make the series jetson, then push 1.1.2 and 1.1.3 as its first two revisions, and their project as the pack jetson"
+# The CLI makes no series yet, so the series comes from the API (agni issues 2429, 2432).
+curl -fsS -H 'Content-Type: application/json' -d '{"seriesId":"jetson","series":{"title":"Jetson"}}' \
+  "$url/agni.v1.webapi.ProjectService/CreateSeries" >"$out/series.json"
+"$agni" designs push "$proj/boards/jetson-1.1.2" --id bb-1.1.2 --series series/jetson --remote "$url" | tee "$out/push-1.1.2.txt"
+"$agni" designs push "$proj/boards/jetson-1.1.3" --id bb-1.1.3 --series series/jetson --remote "$url" | tee "$out/push-1.1.3.txt"
 
 step "list the series"
-"$agni" designs list --series jetson --remote "$url" | tee "$out/series-before.txt"
+"$agni" designs list --series series/jetson --remote "$url" | tee "$out/series-before.txt"
 
 "$agni" designs artifacts bb-1.1.3 --remote "$url" | grep /schematic | tee "$out/schematic-before.txt"
 
@@ -111,7 +114,7 @@ printf '\n' >>"$edited/power.kicad_sch"
 step "restart the server over the same store"
 stop
 serve
-"$agni" designs list --series jetson --remote "$url" | tee "$out/series-after-restart.txt"
+"$agni" designs list --series series/jetson --remote "$url" | tee "$out/series-after-restart.txt"
 "$agni" designs artifacts bb-1.1.3 --remote "$url" | tee "$out/artifacts-after-restart.txt"
 "$agni" projects get bench --remote "$url" | tee "$out/project-after-restart.txt"
 "$agni" reports list designs/bb-1.1.3 --remote "$url" | tee "$out/reports-after-restart.txt"
@@ -120,9 +123,9 @@ step "result"
 before=$(grep -o 'content [0-9a-f]*' "$out/schematic-before.txt")
 after=$(grep /schematic "$out/artifacts-after-restart.txt" | grep -o 'content [0-9a-f]*')
 fail=0
-if [ "$(wc -l <"$out/series-after-restart.txt")" -eq 2 ] && grep -q 'bb-1.1.3.*latest' "$out/series-after-restart.txt" &&
+if [ "$(wc -l <"$out/series-after-restart.txt")" -eq 2 ] && grep -q 'bb-1.1.3.*series/jetson@2.*after designs/bb-1.1.2' "$out/series-after-restart.txt" &&
   [ -n "$before" ] && [ -n "$after" ] && [ "$before" != "$after" ]; then
-  echo "PASS: both designs and the series survived the restart, 1.1.3 is latest, and its schematic holds the replaced files ($before, now $after)"
+  echo "PASS: both designs and the series survived the restart, 1.1.3 is series/jetson@2 after 1.1.2, and its schematic holds the replaced files ($before, now $after)"
 else
   echo "FAIL: the series after the restart differs; see $out" >&2
   fail=1

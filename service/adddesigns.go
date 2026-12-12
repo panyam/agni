@@ -254,16 +254,13 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		}
 		written = append(written, p)
 	}
-	// Read back once every design is written, so a series' latest is marked among all of them.
+	// Read back once every design is written, so each answer carries its revision and predecessor.
 	for _, p := range written {
 		d, err := s.catalog.Design(ctx, StandaloneDesignName(p.add.id))
 		if err != nil {
 			return nil, err
 		}
-		if d, err = s.withLatest(ctx, d); err != nil {
-			return nil, err
-		}
-		resp.Designs = append(resp.Designs, d)
+		resp.Designs = append(resp.Designs, s.routed(d))
 	}
 	return resp, nil
 }
@@ -539,7 +536,8 @@ func (s *DesignService) writeUpdated(ctx context.Context, a addedDesign) error {
 // deleted, so a failed add leaves nothing behind.
 func (s *DesignService) writeAdded(ctx context.Context, a addedDesign) error {
 	name := StandaloneDesignName(a.id)
-	if _, err := s.catalog.CreateDesign(ctx, a.id, a.record); err != nil {
+	d, made, err := s.createStored(ctx, a.id, a.record)
+	if err != nil {
 		return err
 	}
 	read := func(_ context.Context, h string) ([]byte, bool) {
@@ -547,8 +545,7 @@ func (s *DesignService) writeAdded(ctx context.Context, a addedDesign) error {
 		return b, ok
 	}
 	if _, err := s.catalog.WriteArtifacts(ctx, name, a.writes, read); err != nil {
-		_ = s.catalog.DeleteDesign(context.WithoutCancel(ctx), name)
-		return err
+		return errors.Join(err, s.unmake(ctx, d, made))
 	}
 	return nil
 }

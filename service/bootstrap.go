@@ -70,8 +70,10 @@ type BootstrapPack struct {
 // BootstrapDesign is a stored design whose artifacts are linked from mounts, as `agni designs
 // link` links each one. Link maps an artifact id to <mount>[/<path>][@<ref>].
 type BootstrapDesign struct {
-	ID     string            `yaml:"id"`
-	Title  string            `yaml:"title"`
+	ID    string `yaml:"id"`
+	Title string `yaml:"title"`
+	// Series is the id of the series the design is a revision in, made in the global project when
+	// the server lacks it (agni issue 2429). Empty gives the design a series of its own.
 	Series string            `yaml:"series"`
 	Packs  []string          `yaml:"packs"`
 	Link   map[string]string `yaml:"link"`
@@ -378,6 +380,27 @@ func (b *Bootstrap) pack(ctx context.Context, k BootstrapPack) (bool, error) {
 	return err == nil, err
 }
 
+// series returns the series a plan's design names by id, "series/{id}", making it in the global
+// project when the server lacks it (agni issue 2429). An empty id is "", and the design then gets a
+// series of its own.
+func (b *Bootstrap) series(ctx context.Context, id string) (string, error) {
+	if id == "" {
+		return "", nil
+	}
+	if b.Projects == nil {
+		return "", errNoSeriesStore
+	}
+	name := SeriesName(id)
+	if _, err := b.Projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: name}); !errors.Is(err, ErrNotFound) {
+		return name, err
+	}
+	_, err := b.Projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{SeriesId: id, Series: &webapi.Series{Title: id}})
+	if errors.Is(err, ErrAlreadyExists) {
+		err = nil
+	}
+	return name, err
+}
+
 // sameSource reports whether have reads the mount, path and ref want names.
 func sameSource(have, want *webapi.ArtifactSource) bool {
 	p, err := cleanSourcePath(want.GetPath())
@@ -395,11 +418,15 @@ func (b *Bootstrap) design(ctx context.Context, d BootstrapDesign) (bool, error)
 	if err != nil {
 		return false, err
 	}
+	series, err := b.series(ctx, d.Series)
+	if err != nil {
+		return false, err
+	}
 	changed := false
 	have, err := b.Designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
 	switch {
 	case errors.Is(err, ErrNotFound):
-		if _, err := b.Designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: d.ID, Design: &webapi.Design{Title: d.Title, Series: d.Series, Packs: packs}}); err != nil {
+		if _, err := b.Designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: d.ID, Design: &webapi.Design{Title: d.Title, Series: series, Packs: packs}}); err != nil {
 			return false, err
 		}
 		changed = true
@@ -412,14 +439,14 @@ func (b *Bootstrap) design(ctx context.Context, d BootstrapDesign) (bool, error)
 		if d.Title != "" && have.GetTitle() != d.Title {
 			mask = append(mask, "title")
 		}
-		if have.GetSeries() != d.Series {
-			mask = append(mask, "series")
+		if series != "" && have.GetSeries() != series {
+			return false, fmt.Errorf("%w: %s is in %s, and a design's series never changes; the plan names %s", ErrFailedPrecondition, name, have.GetSeries(), series)
 		}
 		if !slices.Equal(have.GetPacks(), packs) {
 			mask = append(mask, "packs")
 		}
 		if len(mask) > 0 {
-			in := &webapi.Design{Name: name, Title: d.Title, Series: d.Series, Packs: packs}
+			in := &webapi.Design{Name: name, Title: d.Title, Packs: packs}
 			if _, err := b.Designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: mask}}); err != nil {
 				return false, err
 			}
@@ -522,6 +549,8 @@ func (b *Bootstrap) unnamed(ctx context.Context, plan *BootstrapPlan) ([]string,
 	for _, p := range plan.Projects {
 		named[ProjectName(p.ID)] = true
 	}
+	// The server makes the global project itself, for designs and series that name none.
+	named[GlobalProject] = true
 	if b.Projects != nil && b.Projects.records != nil {
 		stored, err := b.Projects.records.List(ctx)
 		if err != nil {

@@ -33,6 +33,51 @@ func (r *SeriesRecord) last() string {
 	return r.Revisions[len(r.Revisions)-1].Design
 }
 
+// createStored makes a stored design, under given or an id the server assigns, as the next revision
+// of rec's series. A record naming no series gets a series of its own in the global project, titled
+// after the design, since two unrelated boards in one series would each read as the other's
+// predecessor (agni issue 2429). A series that is not a series' name is refused. made names the
+// series it made, or is "".
+func (s *DesignService) createStored(ctx context.Context, given string, rec DesignRecord) (out *webapi.Design, made string, err error) {
+	if rec.Series != "" {
+		if _, ok := SeriesID(rec.Series); !ok {
+			return nil, "", fmt.Errorf("%w: series %q is not a series resource name, series/{series}; make one with CreateSeries", ErrInvalidArgument, rec.Series)
+		}
+	}
+	_, err = CreateWithID(given, DesignKind, func(id string) error {
+		r := rec
+		made = ""
+		if r.Series == "" {
+			if s.projects == nil {
+				return errNoSeriesStore
+			}
+			sr, err := s.projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Title: orID(r.Title, id)}})
+			if err != nil {
+				return err
+			}
+			r.Series, made = sr.GetName(), sr.GetName()
+		}
+		var err error
+		if out, err = s.appendDesign(ctx, id, r); err != nil && made != "" {
+			err = errors.Join(err, s.projects.DeleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made}))
+			made = ""
+		}
+		return err
+	})
+	return out, made, err
+}
+
+// unmake deletes a design createStored made and then could not fill, takes it out of its series,
+// and deletes the series createStored made for it, so a failed write leaves nothing behind.
+func (s *DesignService) unmake(ctx context.Context, d *webapi.Design, made string) error {
+	ctx = context.WithoutCancel(ctx)
+	err := errors.Join(s.catalog.DeleteDesign(ctx, d.GetName()), s.dropRevision(ctx, d.GetSeries(), d.GetName()))
+	if made != "" {
+		err = errors.Join(err, s.projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: made}))
+	}
+	return err
+}
+
 // appendDesign creates design id as the next revision of the series rec names. Its predecessor is
 // rec's, or else the series' highest revision. A create the store refuses takes the design back out
 // of the series, and its number stays given out.

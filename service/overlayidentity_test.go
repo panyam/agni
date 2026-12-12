@@ -140,7 +140,8 @@ func TestOutputOnlyFieldsLeaveTheIdentity(t *testing.T) {
 
 	stored := &webapi.Design{
 		Name: "designs/d", Uri: "mount://uploads/d/1/x.kicad_sch",
-		UpdateTime: timestamppb.Now(), SeriesLatest: true, ReadOnly: true,
+		UpdateTime: timestamppb.Now(), ReadOnly: true, Revision: 3, Predecessor: "designs/c",
+		Related:       []*webapi.RelatedDesign{{Design: "designs/pwr", Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}},
 		AccessSources: []string{"github://hw/board"}, RoutingKey: "12345",
 	}
 	withDesigns := project("projects/p")

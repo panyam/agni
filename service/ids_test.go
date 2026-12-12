@@ -14,6 +14,8 @@ import (
 var (
 	assignedProject = regexp.MustCompile(`^projects/p[a-z2-7]{7}$`)
 	assignedDesign  = regexp.MustCompile(`^designs/d[a-z2-7]{7}$`)
+	// assignedSeriesName is the series the server makes for a design created with none.
+	assignedSeriesName = regexp.MustCompile(`^series/s[a-z2-7]{7}$`)
 )
 
 func TestTheServerAssignsAProjectIDWhenTheRequestGivesNone(t *testing.T) {

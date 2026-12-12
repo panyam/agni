@@ -22,9 +22,7 @@ func seriesDesignsWithBlobs(t *testing.T) (svc *service.DesignService, projects 
 	t.Helper()
 	ctx := context.Background()
 	svc, b, _ = designService(t)
-	recs := service.NewMemSeriesRecords()
-	svc.WithSeries(recs)
-	projects = service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords()).WithSeries(recs)
+	projects = wireSeries(svc)
 	p, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: "MotherBoard"}})
 	if err != nil {
 		t.Fatal(err)
@@ -194,5 +192,30 @@ func TestASeriesRevisionNameStandsForItsDesign(t *testing.T) {
 	}
 	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@2"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("GetDesign(%s@2) after deleting it = %v, want ErrNotFound", dv0, err)
+	}
+}
+
+func TestADesignCreatedWithNoSeriesGetsOneOfItsOwnInTheGlobalProject(t *testing.T) {
+	svc, projects, _, _ := seriesDesigns(t)
+	ctx := context.Background()
+	a := save(t, svc, &webapi.Design{Title: "Glasgow"})
+	b := save(t, svc, &webapi.Design{Title: "Jetson"})
+	if a.GetSeries() == b.GetSeries() || a.GetRevision() != 1 || b.GetRevision() != 1 || b.GetPredecessor() != "" {
+		t.Errorf("two designs with no series = %s@%d and %s@%d after %q; want each @1 of a series of its own, with no predecessor",
+			a.GetSeries(), a.GetRevision(), b.GetSeries(), b.GetRevision(), b.GetPredecessor())
+	}
+	s, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: b.GetSeries()})
+	if err != nil || s.GetProject() != service.GlobalProject || s.GetTitle() != "Jetson" {
+		t.Errorf("Jetson's series = %+v, %v; want one titled Jetson in %s", s, err, service.GlobalProject)
+	}
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{Design: &webapi.Design{Series: "jetson"}}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a series that is not a series' name = %v, want ErrInvalidArgument", err)
+	}
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: a.GetName()[len("designs/"):]}); !errors.Is(err, service.ErrAlreadyExists) {
+		t.Errorf("a taken id = %v, want ErrAlreadyExists", err)
+	}
+	list, err := projects.ListSeries(ctx, &webapi.ListSeriesRequest{Filter: `project = "` + service.GlobalProject + `"`})
+	if err != nil || len(list.GetSeries()) != 2 {
+		t.Errorf("series in global = %v, %v; want Glasgow's and Jetson's alone, with none left by the refused create", list.GetSeries(), err)
 	}
 }

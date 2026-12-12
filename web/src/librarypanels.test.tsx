@@ -132,18 +132,18 @@ beforeEach(() => {
 });
 
 describe("the library list", () => {
-  it("groups designs by series and marks each series' latest", async () => {
+  it("groups designs by series and shows each one's revision", async () => {
     fake.designs = [
-      create(DesignSchema, { name: "designs/bb-1.1.2", title: "Rev 1.1.2", series: "bb", entryUri: "mount://store/bb-1.1.2/schematic/bb.kicad_sch" }),
-      create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3", series: "bb", seriesLatest: true, entryUri: "mount://store/bb-1.1.3/schematic/bb.kicad_sch" }),
+      create(DesignSchema, { name: "designs/bb-1.1.2", title: "Rev 1.1.2", series: "series/sbb", revision: 1, entryUri: "mount://store/bb-1.1.2/schematic/bb.kicad_sch" }),
+      create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3", series: "series/sbb", revision: 2, entryUri: "mount://store/bb-1.1.3/schematic/bb.kicad_sch" }),
       create(DesignSchema, { name: "designs/draft", title: "" }),
     ];
     const el = mount((e) => libraryIsland(e, null));
     await vi.waitFor(() => expect(el.querySelectorAll(".lb-row").length).toBe(3));
     const series = [...el.querySelectorAll(".lb-series")].map((s) => (s as HTMLElement).dataset.series);
-    expect(series).toEqual(["bb", ""]);
-    const latest = [...el.querySelectorAll(".lb-row")].filter((r) => r.querySelector(".lb-latest")).map((r) => (r as HTMLElement).dataset.design);
-    expect(latest).toEqual(["designs/bb-1.1.3"]);
+    expect(series).toEqual(["series/sbb", ""]);
+    const revisions = [...el.querySelectorAll(".lb-row")].map((r) => r.querySelector(".lb-revision")?.textContent ?? "");
+    expect(revisions).toEqual(["@1", "@2", ""]);
     expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-link')?.getAttribute("href")).toBe("/designs/bb-1.1.3");
     expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-open')?.getAttribute("href")).toBe("/designs/bb-1.1.3/view");
     expect(el.querySelector('[data-design="designs/draft"] a.lb-open')).toBeNull();

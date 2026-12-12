@@ -730,14 +730,16 @@ func kicadBoardCompanion(d *webapi.Design) (mounts.URI, error) {
 // designInput is d without the output-only fields that say when, for whom or on which replica the
 // design was stored, so the identity moves only with what a read of it reads (agni issue 2293). A
 // view folder rebuilt from the same blobs gives a new update_time, and replicas with different
-// diagnostics keys give different routing keys, and either would miss every stored answer. Nil
-// stays nil.
+// diagnostics keys give different routing keys, and either would miss every stored answer. A
+// design's revision, predecessor and related links say where it sits among other designs, and no
+// read of it reads them (agni issue 2430). Nil stays nil.
 func designInput(d *webapi.Design) *webapi.Design {
 	if d == nil {
 		return nil
 	}
 	d = proto.CloneOf(d)
-	d.UpdateTime, d.SeriesLatest, d.ReadOnly, d.AccessSources, d.RoutingKey = nil, false, false, nil, ""
+	d.UpdateTime, d.ReadOnly, d.AccessSources, d.RoutingKey = nil, false, nil, ""
+	d.Revision, d.Predecessor, d.Related = 0, "", nil
 	return d
 }
 
