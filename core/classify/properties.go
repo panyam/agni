@@ -3,8 +3,8 @@ package classify
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"slices"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/panyam/agni/core/model"
@@ -32,9 +32,10 @@ const (
 )
 
 // The prefixes of PropertySource.producer (agni 2412). A producer is a prefix and a name, such as
-// "vocab:voltage", so a query can match the claims of one vocabulary, one datasheet or one format.
+// "assign:voltage", so a query can match the claims of one assignment, one datasheet or one format.
 const (
-	// ProducerVocab prefixes a lexicon vocabulary's name, such as "vocab:rail" or "vocab:anode".
+	// ProducerVocab prefixes a lexicon vocabulary that is not an assignment yet, such as "vocab:anode"
+	// for a pin's name.
 	ProducerVocab = "vocab:"
 	// ProducerDatasheet prefixes a part number whose datasheet made the claim.
 	ProducerDatasheet = "datasheet:"
@@ -52,10 +53,11 @@ const (
 // classes and the pin names, so it runs after StampNetRoles and StampClassesFromSpecs. It replaces
 // the properties rather than adding to them, so a re-stamp after a datasheet tier is idempotent.
 //
-// A net gets a "role" per stamped role and a "volts" where its name reads one. A regulator internal
-// such as 12V_FB gets no "volts", since the number in its name is another net's voltage. The two
-// name-voltage relations leave it out for the same reason (agni 679). A component gets a "class" per
-// device-class tag. A pin of a placed part gets a "role" when its name reads one.
+// A net gets a "role" per stamped role and every claim its name's assignments make, such as "volts"
+// (agni 2412). On a regulator internal such as 12V_FB, the feedback assignment overrides rail and
+// voltage, since the number in its name is another net's voltage. Those two claims stay, marked
+// overridden (agni 2414). A component gets a "class" per device-class tag. A pin of a placed part
+// gets a "role" when its name reads one.
 func (l *Lexicon) StampProperties(d *ir.Design) {
 	v := l.role()
 	name := nameSource(v)
@@ -113,27 +115,47 @@ func withRule(src *ir.PropertySource, rule, producer string) *ir.PropertySource 
 	return out
 }
 
+// netProperties lists a net's claims. Each stamped role comes first, in the role set's order: a
+// role from a name assignment as that assignment's claim, and any other role from its own evidence.
+// Then come the name's other claims, such as volts and the claims an override beat, which stay marked
+// (agni 2414).
 func netProperties(v *RoleVocab, n *ir.Net, name *ir.PropertySource, format string) []*ir.Property {
+	claims := v.NetNameClaims(n.GetName())
+	used := make([]bool, len(claims))
 	var out []*ir.Property
-	internal := false
 	for _, r := range n.GetRoles() {
+		if fromName(r) {
+			if i := slices.IndexFunc(claims, func(c NameClaim) bool {
+				return c.Key == PropRole && c.Value == RoleToken(r.GetRoleKind()) && c.OverriddenBy == "" && c.Producer == r.GetProducer()
+			}); i >= 0 {
+				out = append(out, claimProperty(claims[i], name))
+				used[i] = true
+				continue
+			}
+		}
 		out = append(out, &ir.Property{Key: PropRole, Value: RoleToken(r.GetRoleKind()), Source: roleSource(r, name, format)})
-		switch r.GetRoleKind() {
-		case ir.Role_ROLE_FEEDBACK, ir.Role_ROLE_SWITCHING, ir.Role_ROLE_CONTROL, ir.Role_ROLE_GATE_DRIVE:
-			internal = true
+	}
+	for i, c := range claims {
+		if !used[i] {
+			out = append(out, claimProperty(c, name))
 		}
 	}
-	if internal {
-		return out
-	}
-	if volts, why, ok := v.NominalVoltageWhy(n.GetName()); ok {
-		num := volts
-		out = append(out, &ir.Property{
-			Key: PropVolts, Value: strconv.FormatFloat(volts, 'g', -1, 64), Num: &num, Unit: "V",
-			Source: withRule(name, "the name matches the voltage pattern "+why, ProducerVocab+"voltage"),
-		})
-	}
 	return out
+}
+
+// fromName reports whether a stamped role came from a name assignment, so its property is that
+// assignment's claim.
+func fromName(r *ir.NetRole) bool {
+	return r.GetSource() == ir.RoleSource_ROLE_SOURCE_CONVENTION && strings.HasPrefix(r.GetProducer(), ProducerAssign)
+}
+
+// claimProperty is one name claim as a property.
+func claimProperty(c NameClaim, name *ir.PropertySource) *ir.Property {
+	src := withRule(name, c.Rule, c.Producer)
+	if c.Origin != "" {
+		src.Origin = c.Origin
+	}
+	return &ir.Property{Key: c.Key, Value: c.Value, Num: c.Num, Unit: c.Unit, Source: src, OverriddenBy: c.OverriddenBy}
 }
 
 // roleSource maps a role's evidence onto a property source. A role with no stated source was a
@@ -154,7 +176,7 @@ func roleSource(r *ir.NetRole, name *ir.PropertySource, format string) *ir.Prope
 		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: r.GetReason(), Producer: producer}
 	}
 	if producer == "" {
-		producer = ProducerVocab + RoleToken(r.GetRoleKind())
+		producer = ProducerAssign + RoleToken(r.GetRoleKind())
 	}
 	return withRule(name, r.GetReason(), producer)
 }

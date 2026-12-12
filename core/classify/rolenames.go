@@ -716,10 +716,11 @@ func addNetRoleWhy(n *ir.Net, role ir.Role, src ir.RoleSource, why, producer str
 }
 
 // rolesFor is the per-net projection StampNetRoles applies. It emits the role the SOURCE declared
-// (if any), then every vocabulary the NAME matches, in a stable order and without repeats. A rail-named
-// feedback node ("VCC1V2_FB") gets both rail and feedback, and the consumer decides precedence.
-// The declared role is UNIONED with the name reading rather than replacing it, because a source that
-// says GROUND does not thereby say "and nothing else".
+// (if any), then every role the NAME's assignments establish once overrides apply, in the default
+// pack's order and without repeats. A rail-named feedback node ("VCC1V2_FB") gets feedback alone,
+// since the pack's feedback assignment overrides rail (agni 2414). The declared role is UNIONED with
+// the name reading rather than replacing it, because a source that says GROUND does not thereby say
+// "and nothing else".
 func rolesFor(v *RoleVocab, n *ir.Net) []*ir.NetRole {
 	stub := &ir.Net{}
 	// A token outside the enum is a reader bug. It is dropped because StampNetRoles has no error
@@ -727,21 +728,9 @@ func rolesFor(v *RoleVocab, n *ir.Net) []*ir.NetRole {
 	if declared, ok := ParseRole(n.GetAttributes()[AttrDeclaredRole]); ok {
 		AddNetRole(stub, declared, ir.RoleSource_ROLE_SOURCE_DECLARED)
 	}
-	name := n.GetName()
-	for _, c := range []struct {
-		role ir.Role
-		v    vocab
-	}{
-		{ir.Role_ROLE_RAIL, v.rail},
-		{ir.Role_ROLE_GROUND, v.ground},
-		{ir.Role_ROLE_FEEDBACK, v.feedback},
-		{ir.Role_ROLE_SWITCHING, v.switching},
-		{ir.Role_ROLE_CONTROL, v.control},
-		{ir.Role_ROLE_GATE_DRIVE, v.gateDrive},
-	} {
-		if pat := c.v.match(name); pat != "" {
-			addNetRoleWhy(stub, c.role, ir.RoleSource_ROLE_SOURCE_CONVENTION, "the name matches the "+RoleToken(c.role)+" pattern "+pat, ProducerVocab+RoleToken(c.role))
-		}
+	for _, c := range v.NameRoles(n.GetName()) {
+		role, _ := ParseRole(c.Value)
+		addNetRoleWhy(stub, role, ir.RoleSource_ROLE_SOURCE_CONVENTION, c.Rule, c.Producer)
 	}
 	return stub.Roles
 }

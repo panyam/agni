@@ -10,8 +10,8 @@ import (
 
 // TestStampNetRoles checks that the ingestion pass stamps each net's role SET from the active
 // naming lexicon. The cases are a rail, a ground, a feedback node, a plain signal (no roles), and a
-// rail-NAMED feedback node that gets BOTH roles (the consumer decides precedence, so the stamp
-// records both).
+// rail-NAMED feedback node. That one gets feedback alone, since the default pack's feedback
+// assignment overrides rail (agni 2414), and the beaten rail claim stays among its name's claims.
 func TestStampNetRoles(t *testing.T) {
 	d := &ir.Design{Nets: []*ir.Net{
 		{Name: "+3V3"}, {Name: "GND"}, {Name: "AMP_FB"}, {Name: "SDA"}, {Name: "VCC1V2_FB"},
@@ -22,13 +22,26 @@ func TestStampNetRoles(t *testing.T) {
 		"GND":       {ir.Role_ROLE_GROUND},
 		"AMP_FB":    {ir.Role_ROLE_FEEDBACK}, // no rail prefix, only the _FB feedback suffix
 		"SDA":       nil,
-		"VCC1V2_FB": {ir.Role_ROLE_RAIL, ir.Role_ROLE_FEEDBACK}, // a rail-NAMED feedback node carries both
+		"VCC1V2_FB": {ir.Role_ROLE_FEEDBACK}, // a rail-NAMED feedback node: feedback overrides rail
 	}
 	for _, n := range d.Nets {
 		if got := NetRoles(n); !reflect.DeepEqual(got, want[n.Name]) {
 			t.Errorf("roles(%q) = %v, want %v", n.Name, got, want[n.Name])
 		}
 	}
+	if !hasBeatenRail(DefaultRoleVocab(), "VCC1V2_FB", "assign:feedback") {
+		t.Error("VCC1V2_FB keeps no rail claim marked overridden by assign:feedback")
+	}
+}
+
+// hasBeatenRail reports whether a name's claims include role=rail overridden by the given producer.
+func hasBeatenRail(v *RoleVocab, name, by string) bool {
+	for _, c := range v.NetNameClaims(name) {
+		if c.Key == "role" && c.Value == "rail" && c.OverriddenBy == by {
+			return true
+		}
+	}
+	return false
 }
 
 // TestStampNetRolesIdempotent checks that a re-stamp (a re-read of the same design) overwrites
@@ -131,12 +144,15 @@ func TestStampNetRolesKeepsTheStrongerEvidence(t *testing.T) {
 	}
 }
 
-// Adding provenance must not change WHICH roles a net carries. This is the behaviour-preservation
-// half. The token set is exactly what it was before the field grew a source.
+// A role's provenance names the assignment and the pattern that set it. The beaten rail claim of a
+// rail-named feedback node is not a stamped role (agni 2414).
 func TestStampNetRolesTokensUnchanged(t *testing.T) {
 	d := &ir.Design{Nets: []*ir.Net{{Name: "VCC1V2_FB"}}}
 	StampNetRoles(d)
-	if got := NetRoles(d.Nets[0]); !reflect.DeepEqual(got, []ir.Role{ir.Role_ROLE_RAIL, ir.Role_ROLE_FEEDBACK}) {
-		t.Errorf("roles = %v, want [rail feedback] exactly as before", got)
+	if got := NetRoles(d.Nets[0]); !reflect.DeepEqual(got, []ir.Role{ir.Role_ROLE_FEEDBACK}) {
+		t.Errorf("roles = %v, want [feedback]", got)
+	}
+	if r := d.Nets[0].GetRoles()[0]; r.GetProducer() != "assign:feedback" || r.GetReason() != "the name matches the feedback pattern _FB$" {
+		t.Errorf("feedback role %v, want producer assign:feedback and the _FB$ pattern", r)
 	}
 }

@@ -103,6 +103,10 @@ const (
 	RelNetAttr           = "net.attr"               // net.attr(net, key, value): a net-level attribute. doc: facts/docs/net.attr.md
 	RelComponentAttr     = "component.attr"         // component.attr(ref_des, key, value): a component-level attribute. doc: facts/docs/component.attr.md
 
+	// RelNetOverridden lists a claim another assignment's overrides beat (agni 2414). net.property
+	// lists the claims that count. doc: facts/docs/net.overridden_property.md
+	RelNetOverridden = "net.overridden_property"
+
 	// Device-class and net-attribute relations (WS3-074). component.class has one row per tag in the
 	// device_classes SET (WS3-071), so a family tag answers too. net.ground isolates the ground half
 	// of net.rail, which covers both.
@@ -1052,6 +1056,11 @@ func propertyFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, n := range m.Nets() {
 		for _, p := range n.GetProperties() {
+			if by := p.GetOverriddenBy(); by != "" {
+				out = append(out, facts.Row{Relation: RelNetOverridden, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
+					Tag: p.GetSource().GetProducer(), Qualifier: by, Cites: cite(irCite(n.Prov))})
+				continue
+			}
 			out = append(out, facts.Row{Relation: RelNetProperty, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
 				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cite(irCite(n.Prov))})
 		}

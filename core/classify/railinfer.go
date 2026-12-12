@@ -36,6 +36,11 @@ func inferRails(d *ir.Design, v *RoleVocab) {
 		if hasRole(n, ir.Role_ROLE_RAIL) || hasRole(n, ir.Role_ROLE_GROUND) || physicalPins(n) < 2 {
 			continue
 		}
+		// An assignment that beats the name's rail claim beats an inferred one too, so a regulator's
+		// BUCK_VCC_FB is no rail however it is wired (agni 2414).
+		if v.OverridesAssignment(n.GetName(), "rail") {
+			continue
+		}
 		word := laterSupplyToken(v, n.GetName())
 		if word == "" {
 			continue

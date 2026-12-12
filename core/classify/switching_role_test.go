@@ -25,24 +25,26 @@ func TestSwitchingRoleVocabulary(t *testing.T) {
 	}
 }
 
-// TestStampNetRolesStampsSwitching checks that a switch node is stamped with BOTH roles, the same
-// way a rail-named feedback node is. The stamp still records every match. Since agni 680,
-// Model.IsRailNet settles rail-versus-regulator-internal precedence rather than each consumer, and
-// core/check asserts that.
+// TestStampNetRolesStampsSwitching checks that a rail-named switch node is stamped switching alone,
+// the same way a rail-named feedback node is. The default pack's switching assignment overrides rail
+// (agni 2414), and the beaten rail claim stays among the name's claims.
 func TestStampNetRolesStampsSwitching(t *testing.T) {
 	d := &ir.Design{Nets: []*ir.Net{
 		{Name: "12V_SW"}, {Name: "AMP_PHASE"}, {Name: "+5V"},
 	}}
 	StampNetRoles(d)
 	want := map[string][]ir.Role{
-		"12V_SW":    {ir.Role_ROLE_RAIL, ir.Role_ROLE_SWITCHING}, // a rail-NAMED switch node carries both
-		"AMP_PHASE": {ir.Role_ROLE_SWITCHING},                    // no rail prefix, only the _PHASE suffix
+		"12V_SW":    {ir.Role_ROLE_SWITCHING}, // a rail-NAMED switch node: switching overrides rail
+		"AMP_PHASE": {ir.Role_ROLE_SWITCHING}, // no rail prefix, only the _PHASE suffix
 		"+5V":       {ir.Role_ROLE_RAIL},
 	}
 	for _, n := range d.Nets {
 		if got := NetRoles(n); !reflect.DeepEqual(got, want[n.Name]) {
 			t.Errorf("roles(%q) = %v, want %v", n.Name, got, want[n.Name])
 		}
+	}
+	if !hasBeatenRail(DefaultRoleVocab(), "12V_SW", "assign:switching") {
+		t.Error("12V_SW keeps no rail claim marked overridden by assign:switching")
 	}
 }
 
