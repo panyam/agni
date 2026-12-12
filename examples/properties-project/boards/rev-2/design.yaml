@@ -1,0 +1,17 @@
+# Rev 2 of the synthetic board. U3 is now SYN-LDO-3V0, and its output net is renamed from PMIC_IO_1V8
+# to BLAH_3V0 to match. Nothing else changed.
+name: properties-rev-2
+title: Properties board, rev 2
+series: properties
+extends: ../../project.yaml
+entry: rev-2.tel
+
+# Copied forward from rev 1 unchanged, as a new revision copies its predecessor's intent. The IO rail
+# is still keyed by its old name, so today's check reports PMIC_IO_1V8 absent rather than the move
+# from 1.8 V to 3.0 V. A selector key fixes that (agni issue 2416).
+intent:
+  nets:
+    VBAT: {nominal: 3.7, domain: battery}
+    PMIC_MAIN_12V0: {nominal: 12.0, domain: main}
+    PMIC_CORE_3V3: {nominal: 3.3, domain: core}
+    PMIC_IO_1V8: {nominal: 1.8, domain: io}

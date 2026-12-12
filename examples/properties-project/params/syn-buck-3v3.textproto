@@ -1,0 +1,34 @@
+# The 12 V to 3.3 V buck (U2), seeded by hand from its datasheet. Synthetic part, synthetic
+# datasheet.
+mpn: "SYN-BUCK-3V3"
+manufacturer: "Agni Example Parts"
+device_class: "regulator"
+
+docs {
+  id: "syn-buck-3v3-rev-a"
+  title: "SYN-BUCK-3V3 Datasheet Rev A"
+  vendor: "Agni Example Parts"
+  locator: "synthetic"
+}
+
+parameters {
+  name: "Input voltage"
+  symbol: "VIN"
+  limit_kind: LIMIT_KIND_ABSOLUTE_MAX
+  value { max: 20 }
+  unit: "V"
+  conditions { symbol: "TA" eq: 25 unit: "C" raw: "TA = 25C" }
+  condition_coverage: CONDITION_COVERAGE_COMPLETE
+  prov { doc_ref: "syn-buck-3v3-rev-a" page: 3 table_or_figure: "Absolute Maximum Ratings" method: "hand" confidence: 1 }
+}
+
+parameters {
+  name: "Output voltage"
+  symbol: "VOUT"
+  limit_kind: LIMIT_KIND_RECOMMENDED_OPERATING
+  value { min: 3.25 typ: 3.28 max: 3.31 }
+  unit: "V"
+  conditions { symbol: "TA" eq: 25 unit: "C" raw: "TA = 25C" }
+  condition_coverage: CONDITION_COVERAGE_COMPLETE
+  prov { doc_ref: "syn-buck-3v3-rev-a" page: 4 table_or_figure: "Electrical Characteristics" method: "hand" confidence: 1 }
+}

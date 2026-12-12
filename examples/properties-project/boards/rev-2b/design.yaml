@@ -1,0 +1,16 @@
+# Rev 2b of the synthetic board. U3 is now SYN-LDO-3V0, so PMIC_IO_1V8 carries 3.0 V, but the net
+# keeps its old name. The name and the intent both still say 1.8 V and agree with each other, so
+# today's check passes. Only the regulator's datasheet says 3.0 V (agni issues 2417, 2418).
+name: properties-rev-2b
+title: Properties board, rev 2b
+series: properties
+extends: ../../project.yaml
+entry: rev-2b.tel
+
+# Copied forward from rev 1 unchanged.
+intent:
+  nets:
+    VBAT: {nominal: 3.7, domain: battery}
+    PMIC_MAIN_12V0: {nominal: 12.0, domain: main}
+    PMIC_CORE_3V3: {nominal: 3.3, domain: core}
+    PMIC_IO_1V8: {nominal: 1.8, domain: io}

@@ -1,0 +1,36 @@
+# Properties exercise project
+
+Mission #2409 asks where a net's name, its intent and its circuit disagree. `make -C exercises
+properties` walks the mission's steps over this project (agni issue 2410). Every name and part
+number in it is invented.
+
+The board runs from a battery. VBAT feeds U1, a boost converter that makes `PMIC_MAIN_12V0`. U2 bucks
+that to `PMIC_CORE_3V3`, and U3, an LDO, makes the IO rail for U4's VDDIO pin. `12V_SW` and `12V_FB`
+are U1's switching node and feedback tap, and `3V3_SW` and `3V3_FB` are U2's. Each feedback and
+switching net is named after the rail it makes, so a rail pattern that matches a leading voltage
+overlaps the feedback and switching patterns.
+
+| Revision | U3 | IO rail | What it tests |
+|---|---|---|---|
+| `boards/rev-1` | SYN-LDO-1V8 | `PMIC_IO_1V8` at 1.8 V | The baseline. Name, intent and datasheet agree. |
+| `boards/rev-2` | SYN-LDO-3V0 | `BLAH_3V0` at 3.0 V | A rename. Intent keyed by name loses the rail. |
+| `boards/rev-2b` | SYN-LDO-3V0 | `PMIC_IO_1V8` at 3.0 V | A new regulator under the old name. Only the datasheet says 3.0 V. |
+
+The three netlists differ only in U3's part number, its description, and, in rev 2, the IO rail's
+name. Each `design.yaml` carries the same `intent:` section, copied forward from rev 1.
+
+`params/` seeds the regulators U2 and U3 from synthetic datasheets. U2's output is 3.25 to 3.31 V,
+so `PMIC_CORE_3V3` carries a name claim, an intent claim and a datasheet claim. VBAT has no voltage
+in its name, so its intent row is its only voltage claim.
+
+`project.yaml` adds one rail pattern, `_[0-9]+V[0-9]$`, so the function-first rail names read as
+rails. The built-in rail pattern `^[0-9]+V` already matches `12V_FB` and `3V3_FB`, and so does the
+built-in feedback pattern `_FB$`. Today both roles apply. Agni issue 2415 makes that overlap an error,
+and agni issue 2414 resolves it in the default pack.
+
+Try it from the repo root after `make agni`.
+
+```
+bin/agni lexicon examples/properties-project/boards/rev-1 --net PMIC_IO_1V8
+bin/agni check examples/properties-project/boards/rev-2
+```
