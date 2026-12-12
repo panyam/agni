@@ -50,6 +50,10 @@ type follower struct {
 	lease *records.Lease
 	// polled counts the passes this server ran.
 	polled atomic.Int32
+	// turns, when set, hears each pass this server runs: the time before it asked for the lease
+	// and the time after it got it. The lease took its turn between the two. A test checks two
+	// replicas' turns against the lease term (agni issue 2339).
+	turns func(asked, held time.Time)
 	// leading says whether the last pass held the lease, so the log names each change once.
 	leading bool
 	// ingest names the mounts whose folders become stored designs as they arrive (--ingest-mount,
@@ -339,8 +343,12 @@ func (f *follower) poll(every time.Duration) {
 			case <-f.life.Done():
 				return
 			case <-t.C:
+				asked := time.Now()
 				if !f.turn() {
 					continue
+				}
+				if f.turns != nil {
+					f.turns(asked, time.Now())
 				}
 				f.polled.Add(1)
 				f.mu.Lock()
@@ -425,3 +433,7 @@ func (f *follower) reportPacks(what string, moves []service.PackMove, err error)
 		fmt.Fprintf(f.log, "%s: %v\n", what, err)
 	}
 }
+
+// pollLeaseTerm is how long the poll lease lasts: three poll intervals, so a holder that misses
+// one pass keeps its turn.
+func pollLeaseTerm(every time.Duration) time.Duration { return 3 * every }

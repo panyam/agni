@@ -748,7 +748,8 @@ type viewerOpts struct {
 	ingest []string
 	// bootstrap is --bootstrap read, the resources the server makes at start. Nil makes none.
 	bootstrap *service.BootstrapPlan
-	// follow, when non-nil, receives the server's follower, for a test to wait on its moves.
+	// follow, when non-nil, receives the server's follower before it starts polling, for a test to
+	// wait on its moves or hear its turns.
 	follow func(*follower)
 
 	// answers is the opened --answers-store, where the design cache keeps what it builds past the
@@ -1338,7 +1339,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		holder := records.Holder()
 		if o.poll > 0 {
-			f.lease = records.NewLease(leases, "poll", holder, 3*o.poll)
+			f.lease = records.NewLease(leases, "poll", holder, pollLeaseTerm(o.poll))
 		}
 		renewLease := records.NewLease(leases, "graph-renew", holder, 3*renewEvery)
 		// Ending life stops the poll loop and tells a running move to stop. The server then waits
@@ -1362,11 +1363,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if len(o.webhookSecret) > 0 || len(o.graphState) > 0 {
 			workspace.WithWebhooks(table, service.WebhookSecrets{GitHub: o.webhookSecret, Graph: o.graphState})
 		}
-		if o.poll > 0 {
-			f.poll(o.poll)
-		}
 		if o.follow != nil {
 			o.follow(f)
+		}
+		if o.poll > 0 {
+			f.poll(o.poll)
 		}
 		if o.bootstrap != nil {
 			boot = &bootstrapper{

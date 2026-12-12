@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -219,11 +220,21 @@ func TestAMountWebhookIsMadeThroughItsConnection(t *testing.T) {
 // two could sync one design at once.
 func TestReplicasSharingAStorePollOnce(t *testing.T) {
 	dir := t.TempDir()
+	poll := 100 * time.Millisecond
+	var mu sync.Mutex
+	turns := make([][]pollTurn, 2)
 	var fs []*follower
-	for range 2 {
+	for i := range 2 {
 		serveViewer(t, viewerOpts{
 			store: testStore(t, filepath.Join(dir, "store")), uploadsDir: filepath.Join(dir, "uploads"),
-			poll: 100 * time.Millisecond, follow: func(fl *follower) { fs = append(fs, fl) },
+			poll: poll, follow: func(fl *follower) {
+				fl.turns = func(asked, held time.Time) {
+					mu.Lock()
+					defer mu.Unlock()
+					turns[i] = append(turns[i], pollTurn{asked, held})
+				}
+				fs = append(fs, fl)
+			},
 		})
 	}
 	if len(fs) != 2 {
@@ -234,7 +245,58 @@ func TestReplicasSharingAStorePollOnce(t *testing.T) {
 	if a+b < 5 {
 		t.Fatalf("the replicas ran %d and %d passes in 1 s at one every 100 ms; want one of them polling", a, b)
 	}
-	if a > 0 && b > 0 {
-		t.Errorf("both replicas polled, %d and %d passes; want one of them", a, b)
+	mu.Lock()
+	defer mu.Unlock()
+	if x, y, ok := sharedTerm(turns[0], turns[1], pollLeaseTerm(poll)); ok {
+		t.Errorf("both replicas polled within one lease term: one took its turn between %s and %s, the other between %s and %s",
+			x.asked.Format(time.StampMilli), x.held.Format(time.StampMilli), y.asked.Format(time.StampMilli), y.held.Format(time.StampMilli))
+	}
+}
+
+// pollTurn is one pass a replica ran: the time before it asked for the poll lease and the time
+// after it got it.
+type pollTurn struct{ asked, held time.Time }
+
+// sharedTerm finds a turn of each replica that the lease must have granted within one term of each
+// other. The lease grants a turn at some instant between asked and held, and grants another holder
+// a turn only a full term later. So two turns break that promise only when even their farthest
+// instants fall within one term. A replica that stalls between asking and polling widens its own
+// window, and the check still holds, which the old count of each replica's passes didn't (agni
+// issue 2339).
+func sharedTerm(a, b []pollTurn, term time.Duration) (pollTurn, pollTurn, bool) {
+	for _, x := range a {
+		for _, y := range b {
+			if x.held.Sub(y.asked) < term && y.held.Sub(x.asked) < term {
+				return x, y, true
+			}
+		}
+	}
+	return pollTurn{}, pollTurn{}, false
+}
+
+func TestSharedTerm(t *testing.T) {
+	t0 := time.Date(2026, 12, 11, 9, 0, 0, 0, time.UTC)
+	at := func(ms ...int) []pollTurn {
+		var out []pollTurn
+		for i := 0; i < len(ms); i += 2 {
+			out = append(out, pollTurn{t0.Add(time.Duration(ms[i]) * time.Millisecond), t0.Add(time.Duration(ms[i+1]) * time.Millisecond)})
+		}
+		return out
+	}
+	term := 300 * time.Millisecond
+	for _, c := range []struct {
+		name   string
+		a, b   []pollTurn
+		shared bool
+	}{
+		{"one replica polls", at(0, 1, 100, 101, 200, 201), nil, false},
+		{"no lease, both poll each interval", at(0, 1, 100, 101), at(50, 51, 150, 151), true},
+		{"a handover after the lease ran out", at(0, 1, 100, 101), at(450, 451, 550, 551), false},
+		{"a stalled holder, then a handover", at(0, 1, 100, 500), at(420, 421), false},
+		{"a handover inside the term", at(0, 1, 100, 101), at(250, 251), true},
+	} {
+		if _, _, got := sharedTerm(c.a, c.b, term); got != c.shared {
+			t.Errorf("%s: sharedTerm says %v, want %v", c.name, got, c.shared)
+		}
 	}
 }
