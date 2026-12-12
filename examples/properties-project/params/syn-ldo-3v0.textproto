@@ -1,0 +1,34 @@
+# The 3.0 V LDO that replaces U3 in rev 2 and rev 2b, seeded by hand from its datasheet. Synthetic
+# part, synthetic datasheet.
+mpn: "SYN-LDO-3V0"
+manufacturer: "Agni Example Parts"
+device_class: "regulator"
+
+docs {
+  id: "syn-ldo-3v0-rev-a"
+  title: "SYN-LDO-3V0 Datasheet Rev A"
+  vendor: "Agni Example Parts"
+  locator: "synthetic"
+}
+
+parameters {
+  name: "Input voltage"
+  symbol: "VIN"
+  limit_kind: LIMIT_KIND_ABSOLUTE_MAX
+  value { max: 6 }
+  unit: "V"
+  conditions { symbol: "TA" eq: 25 unit: "C" raw: "TA = 25C" }
+  condition_coverage: CONDITION_COVERAGE_COMPLETE
+  prov { doc_ref: "syn-ldo-3v0-rev-a" page: 3 table_or_figure: "Absolute Maximum Ratings" method: "hand" confidence: 1 }
+}
+
+parameters {
+  name: "Output voltage"
+  symbol: "VOUT"
+  limit_kind: LIMIT_KIND_RECOMMENDED_OPERATING
+  value { min: 2.94 typ: 3.0 max: 3.06 }
+  unit: "V"
+  conditions { symbol: "TA" eq: 25 unit: "C" raw: "TA = 25C" }
+  condition_coverage: CONDITION_COVERAGE_COMPLETE
+  prov { doc_ref: "syn-ldo-3v0-rev-a" page: 4 table_or_figure: "Electrical Characteristics" method: "hand" confidence: 1 }
+}

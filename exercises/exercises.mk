@@ -379,3 +379,12 @@ exercise-naming: agni ui samples-oracle
 #   make exercise-public-demo DEMO_URL=https://panyam.github.io/agni/demo/
 exercise-public-demo: $(if $(DEMO_URL),,demo-site)
 	cd web && node browser/exercise.mjs $(if $(DEMO_URL),--url $(DEMO_URL),--site $(DEMO_OUT) --prefix $(DEMO_BASE)) --out $(EXERCISE_OUT)/public-demo.md $(EXERCISE_FLAGS)
+
+# The properties mission's exercise (mission #2409, agni issue 2410): seven steps over
+# examples/properties-project, one synthetic board in three revisions. Rev 2 renames PMIC_IO_1V8 to
+# BLAH_3V0 at 3.0 V, and rev 2b keeps the name on a 3.0 V regulator. It runs the checkout's bin/agni
+# and prints a step table, also written to $(EXERCISE_OUT)/properties/properties.md. A fixture sanity
+# row comes first. A step whose ticket is open prints WAIT #N, and fails once GitHub reports #N
+# closed. It takes EXERCISE_OUT and needs no network beyond gh.
+exercise-properties: agni
+	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/properties.sh

@@ -1,0 +1,17 @@
+# Rev 1 of the synthetic board. VBAT feeds U1, a boost converter that makes PMIC_MAIN_12V0. U2 bucks
+# that down to PMIC_CORE_3V3, and U3, an LDO, makes PMIC_IO_1V8 for U4's VDDIO pin. 12V_SW and 12V_FB
+# are U1's switching node and feedback tap, named after the rail they make.
+name: properties-rev-1
+title: Properties board, rev 1
+series: properties
+extends: ../../project.yaml
+entry: rev-1.tel
+
+# Declared by net name, as intent is today. VBAT carries no voltage token in its name, so this row is
+# the only claim on it apart from the circuit.
+intent:
+  nets:
+    VBAT: {nominal: 3.7, domain: battery}
+    PMIC_MAIN_12V0: {nominal: 12.0, domain: main}
+    PMIC_CORE_3V3: {nominal: 3.3, domain: core}
+    PMIC_IO_1V8: {nominal: 1.8, domain: io}
