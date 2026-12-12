@@ -12,6 +12,8 @@ were built. Read them in any order. Each stands on its own.
   that holds a board's saved revisions, and a predecessor link from each revision to the one before.
 - **[Names, intent and properties](names-intent-and-properties/)** proposes reading a net's name, a
   design's intent and a datasheet as claims about an entity, and checking that the claims agree.
+- **[Paths, interfaces and profiles](paths-and-profiles/)** proposes one path primitive over nets and
+  pins, interfaces as groups of entities, and profiles as instances of shared rule templates.
 - **[Ingestion and IR](ingestion-and-ir/)** follows the readers into one neutral representation,
   with its provenance and maturity tiers.
 - **[Net solving and hierarchy](net-solving/)** shows how implicit connectivity becomes nets, and how
