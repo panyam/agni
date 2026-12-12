@@ -105,6 +105,7 @@
    "BaseUnit": "",
    "Conditions": "",
    "Qualifier": "",
+   "Tag": "",
    "Cites": [
     "board net GNDPLANE"
    ]
