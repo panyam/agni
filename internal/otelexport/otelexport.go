@@ -15,8 +15,8 @@ package otelexport
 
 import (
 	"context"
-	"log/slog"
 	"errors"
+	"log/slog"
 	"strings"
 	"sync"
 	"time"
@@ -28,6 +28,8 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
+
+	"github.com/panyam/goapplib/telemetry"
 
 	"github.com/panyam/agni/core/timing"
 	"github.com/panyam/agni/feedback"
@@ -320,4 +322,27 @@ func stepWord(s feedback.ViewerStep) string {
 		return string(s)
 	}
 	return "other"
+}
+
+// Allow is agni's allowlist: the attribute keys the exporter sets, and its fixed words. Every
+// export passes it, and a log record goes out through telemetry.FilterSlog under it (agni issue
+// 2362). The name-free tests walk what the exporter makes against it.
+var Allow = telemetry.Allow{Keys: AttributeKeys, Value: FixedWord}
+
+// FixedWord reports whether a string value comes from one of the exporter's fixed lists. None of
+// them can name a design.
+func FixedWord(v string) bool {
+	if v == "connect_rpc" || v == "other" || v == "cache" || v == msgFailed || v == msgSlow || procedureWord(v) == v || stageWord(v) == v || tierWord(v) == v ||
+		stepWord(feedback.ViewerStep(v)) == v || string(feedback.CacheKindOf(v)) == v {
+		return true
+	}
+	if prefix, layer, ok := strings.Cut(v, "."); ok && layerStages[prefix] && string(feedback.CacheKindOf(layer)) == layer {
+		return true
+	}
+	for c := connect.Code(1); c <= connect.CodeUnauthenticated; c++ {
+		if c.String() == v {
+			return true
+		}
+	}
+	return false
 }
