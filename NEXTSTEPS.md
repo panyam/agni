@@ -13,11 +13,6 @@ Last pruned 2026-12-11, at `860f7bd42`.
 
 ## At a glance
 
-- **#2378, agni's roles on a platform's own chart, upgraded without an outage** (9 of 12).
-  `make -C exercises platform-chart` (`make image kind-up` first) exits 0 at `7afbe2166`, with every
-  step passing but 7 (WAIT #2377, pod names and roles in the tap). PR 2393 added `--ingest-url` (#2372)
-  and the serve role's `/readyz` wait, `--ready-wait` 10m (#2373). Left: #2377 (P3, the last WAIT),
-  #2382 (P2, layers without design affinity), #2376 (P3, `--check` for roles and routes).
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
@@ -37,18 +32,17 @@ Last pruned 2026-12-11, at `860f7bd42`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- This run: mission #2124 closed at 21 of 21, after PR 2371 (#2369) made every table under a
-  Postgres advisory lock and `make exercise-multi-replica` passed 24 of 24 at `9a97bbed3`. PR 2367
-  (#2366) runs the telemetry hub from agni's image. #2361 closed as a duplicate of #2362 (`waiting`).
-  #2364 closed, since PR 2365 had fixed it. #2303, #2335 and #2339 lost P3 and kept `waiting`.
-  v0.18.2 released. Kept the `docs/checkpoint-public-demo-mission` thread out (no PR, untouched
-  since 2026-10-03; ask before dropping).
+- This run: mission #2378 closed at 12 of 12. `make -C exercises platform-chart` passes every step
+  at `129e46e50` (PRs 2381, 2383, 2384, 2387, 2391, 2393, 2394). PR 2396 closed #2395, a sweep of the
+  `snapshots/k-*` board-key records. goapplib moved to v0.8.34 (instance and pod names in
+  `telemetry.Start`, `golang.org/x/net` v0.64.0). #2276 shows 6 of 6, and its step 6, Claude Code
+  signing in through Entra by hand, still needs a real setup.
 
 ## Across threads
 
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.31, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
+- **agni is on goapplib v0.8.34, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
   ci-actions v0.1.6.** v0.18.2 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
