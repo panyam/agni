@@ -314,7 +314,8 @@ importable package (`service/`), never in `package main` and never under `intern
 **transport-neutral**: every method carries a plain protobuf signature
 (`(ctx, *pb.XRequest) (*pb.XResponse, error)`) and classifies its errors with the package's
 sentinels, with no `connectrpc`/gRPC/transport imports. Transports are thin adapters over them:
-Connect today (`internal/server`, wrap/unwrap plus one sentinel-to-code table), grpc-gateway
+Connect today (`internal/server`), where each service is its own handler, because connect-go
+generates with `simple=true`, and one interceptor codes its errors (agni issue 2448). grpc-gateway
 or a real gRPC server later as siblings. The services take their I/O concerns as **injected
 ports** and never touch `os`/`syscall/js` directly. One is a filesystem/opener interface for reading
 mounted designs and resolving secondary files (KiCad sibling schematics, xschem/gEDA
