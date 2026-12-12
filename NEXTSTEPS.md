@@ -32,19 +32,16 @@ Last pruned 2026-12-11, at `860f7bd42`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **Design: projects, series, revisions and properties** (proposals, nothing built).
-  `architecture/series-and-revisions.md` has a project holding series, each design one revision with
-  a server-assigned id and `@n`, labels for display only, and a per-design `predecessor` whose plain
-  delete is refused. `architecture/names-intent-and-properties.md` reads names, intent and datasheets
-  as `property(entity, key, value, source)` claims, with C30's amendment as proposed text only.
-  Next: a page on paths and profiles (Go walks as Datalog generators, the six requirement types as
-  templates), then the viewer and the APIs. Fold all of it into #1709 as its new outcome once
-  profiles settle. Both pages end with open questions for the user.
-- This run: mission #2378 closed at 12 of 12. `make -C exercises platform-chart` passes every step
-  at `129e46e50` (PRs 2381, 2383, 2384, 2387, 2391, 2393, 2394). PR 2396 closed #2395, a sweep of the
-  `snapshots/k-*` board-key records. goapplib moved to v0.8.34 (instance and pod names in
-  `telemetry.Start`, `golang.org/x/net` v0.64.0). #2276 shows 6 of 6, and its step 6, Claude Code
-  signing in through Entra by hand, still needs a real setup.
+- **Design: projects, series, revisions and properties** (four proposal pages on main, reviewed
+  2026-12-12, nothing built). `architecture/series-and-revisions.md`,
+  `names-intent-and-properties.md`, `paths-and-profiles.md` and
+  `viewer-and-apis-for-properties.md`. Work is split into mission #2409 (properties, 18 tickets
+  filed, #2410 the exercise first) and mission #1709 (rule authoring, rewritten, tickets unfiled
+  until #2411 to #2414 and #2419 land). Open: whether a CAN bus is one group or a line plus its
+  nodes, parked on `paths-and-profiles.md`; review it from a drawing of a two-MCU gateway.
+  The series page has no mission yet. C23 and C30 amend with their first tickets.
+- This run: filed mission #2409 and its tickets #2410 to #2426, reopened #193 under it, and
+  rewrote #1709's outcome. Committed the four design pages (`ed763cf4e` to `cd8598a1f`).
 
 ## Across threads
 
@@ -54,8 +51,8 @@ Last pruned 2026-12-11, at `860f7bd42`.
   ci-actions v0.1.6.** v0.18.3 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
-- **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #1709 (rule
-  authoring) is next at #374. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
+- **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #2409 (properties)
+  starts at #2410. #1709 (rule authoring) waits on #2411 to #2414 and #2419. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
 
