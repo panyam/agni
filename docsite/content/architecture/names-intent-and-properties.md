@@ -151,6 +151,11 @@ and the group. For a table it means the pack or the design, and the row. For a d
 the producer and the entities it read. So "how do we know `PMC_IO_3V3` is 3.3 V" always has an
 answer, and the viewer can show it beside the entity.
 
+The first half exists (agni 2411). Ingestion stamps `role` and `volts` on nets, `class` on
+components and `role` on pins, each with a `PropertySource`. Until packs exist, a name claim's origin
+is `builtin` or `conventions` with the lexicon's content hash, and its rule is the pattern that
+matched. `net.property`, `component.property` and `pin.property` read them.
+
 ## Where producers live
 
 - **A pack** holds name patterns, the key schema, and tables shared across designs. A project or a
