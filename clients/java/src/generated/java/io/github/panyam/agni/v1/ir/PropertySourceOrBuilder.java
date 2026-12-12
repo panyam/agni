@@ -69,8 +69,9 @@ public interface PropertySourceOrBuilder extends
 
   /**
    * <pre>
-   * rule says which part of the origin spoke: the pattern a name matched, or the pin that justified a
-   * datasheet claim. It is empty when the origin has nothing finer to name.
+   * rule says in words which part of the origin spoke, such as "the name matches the voltage pattern
+   * ..." or the pin that justified a datasheet claim. It is NetRole.reason's shape, and a role
+   * property copies its role's reason. It is empty when the origin has nothing finer to name.
    * </pre>
    *
    * <code>string rule = 4 [json_name = "rule"];</code>
@@ -79,8 +80,9 @@ public interface PropertySourceOrBuilder extends
   java.lang.String getRule();
   /**
    * <pre>
-   * rule says which part of the origin spoke: the pattern a name matched, or the pin that justified a
-   * datasheet claim. It is empty when the origin has nothing finer to name.
+   * rule says in words which part of the origin spoke, such as "the name matches the voltage pattern
+   * ..." or the pin that justified a datasheet claim. It is NetRole.reason's shape, and a role
+   * property copies its role's reason. It is empty when the origin has nothing finer to name.
    * </pre>
    *
    * <code>string rule = 4 [json_name = "rule"];</code>

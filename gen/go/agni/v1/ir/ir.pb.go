@@ -2789,8 +2789,9 @@ type PropertySource struct {
 	// origin_hash is a content hash of the lexicon that produced a NAME claim, so two snapshots read
 	// under different conventions are told apart. It is empty for the other kinds.
 	OriginHash string `protobuf:"bytes,3,opt,name=origin_hash,json=originHash,proto3" json:"origin_hash,omitempty"`
-	// rule says which part of the origin spoke: the pattern a name matched, or the pin that justified a
-	// datasheet claim. It is empty when the origin has nothing finer to name.
+	// rule says in words which part of the origin spoke, such as "the name matches the voltage pattern
+	// ..." or the pin that justified a datasheet claim. It is NetRole.reason's shape, and a role
+	// property copies its role's reason. It is empty when the origin has nothing finer to name.
 	Rule          string `protobuf:"bytes,4,opt,name=rule,proto3" json:"rule,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
