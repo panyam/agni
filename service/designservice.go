@@ -416,6 +416,9 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 			case "config.intent":
 				r.Intent = in.GetConfig().GetIntent()
 			case "packs":
+				if !slices.Equal(r.Packs, in.GetPacks()) {
+					r.PacksUpdateTime = time.Now().UTC().Truncate(time.Second)
+				}
 				r.Packs = in.GetPacks()
 			case "on_source_change":
 				r.OnSourceChange = in.GetOnSourceChange()
