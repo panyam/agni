@@ -575,6 +575,14 @@ pub struct Component {
     pub footprint_ref: ::prost::alloc::string::String,
     #[prost(message, repeated, tag="7")]
     pub device_classes: ::prost::alloc::vec::Vec<ComponentClassTag>,
+    /// properties are the component's claims as keys and values, each with its source (agni 2411). The
+    /// ingestion pass fills a "class" property per device_classes tag.
+    #[prost(message, repeated, tag="8")]
+    pub properties: ::prost::alloc::vec::Vec<Property>,
+    /// pin_properties are the claims about each pin of this component, such as its "role" read off the
+    /// pin name. A pin with no property has no entry. Entries are in designator order.
+    #[prost(message, repeated, tag="9")]
+    pub pin_properties: ::prost::alloc::vec::Vec<PinProperties>,
     /// value is the component's VALUE as a machine-comparable quantity. The format-neutral value pass
     /// (WS3-118) derives it ONCE at ingestion, from whatever attribute the source spelled it in. It is
     /// the third DERIVED-NORMALIZATION field (C9), after device_classes and Net.roles, and it exists for
@@ -708,6 +716,51 @@ pub struct NetRole {
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
 }
+/// PropertySource says how a property is known, so "why is PMIC_IO_3V3 3.3 V" has an answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PropertySource {
+    #[prost(enumeration="PropertySourceKind", tag="1")]
+    pub kind: i32,
+    /// origin names what produced the claim. It is "builtin" for the engine's own lexicon, "conventions"
+    /// for a project's lexicon, the source format (such as "ipc2581") for a declaration, and "datasheet"
+    /// for a datasheet tier. A pack name replaces the first two with agni 2414.
+    #[prost(string, tag="2")]
+    pub origin: ::prost::alloc::string::String,
+    /// origin_hash is a content hash of the lexicon that produced a NAME claim, so two snapshots read
+    /// under different conventions are told apart. It is empty for the other kinds.
+    #[prost(string, tag="3")]
+    pub origin_hash: ::prost::alloc::string::String,
+    /// rule says which part of the origin spoke: the pattern a name matched, or the pin that justified a
+    /// datasheet claim. It is empty when the origin has nothing finer to name.
+    #[prost(string, tag="4")]
+    pub rule: ::prost::alloc::string::String,
+}
+/// Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
+/// may set one key on one entity, and both are kept.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Property {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    /// value is the value as text, such as "rail" or "3.3".
+    #[prost(string, tag="2")]
+    pub value: ::prost::alloc::string::String,
+    /// num is the value in SI base units, for a numeric key. It is absent for a key that is not a number.
+    #[prost(double, optional, tag="3")]
+    pub num: ::core::option::Option<f64>,
+    /// unit is num's SI base unit, such as "V". It is empty when num is absent.
+    #[prost(string, tag="4")]
+    pub unit: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub source: ::core::option::Option<PropertySource>,
+}
+/// PinProperties holds the properties of one pin of a placed component, keyed by its designator.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PinProperties {
+    #[prost(string, tag="1")]
+    pub designator: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub properties: ::prost::alloc::vec::Vec<Property>,
+}
 /// NetGroup is a set of nets that a design tool declares belong together, so a rule can pair nets
 /// the way the designer paired them rather than by guessing from names (agni issue 1360). Allegro
 /// declares both kinds in the board. A net can sit in at most one group of each kind.
@@ -759,6 +812,12 @@ pub struct Net {
     pub id: ::prost::alloc::string::String,
     #[prost(message, repeated, tag="6")]
     pub roles: ::prost::alloc::vec::Vec<NetRole>,
+    /// properties are the net's claims as keys and values, each with its source (agni 2411). The
+    /// ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+    /// "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+    /// since the number in its name is another net's voltage. roles goes once nothing reads it.
+    #[prost(message, repeated, tag="7")]
+    pub properties: ::prost::alloc::vec::Vec<Property>,
     #[prost(map="string, string", tag="14")]
     pub attributes: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     #[prost(message, optional, tag="16")]
@@ -1130,6 +1189,46 @@ impl Role {
             "ROLE_SWITCHING" => Some(Self::Switching),
             "ROLE_CONTROL" => Some(Self::Control),
             "ROLE_GATE_DRIVE" => Some(Self::GateDrive),
+            _ => None,
+        }
+    }
+}
+/// PropertySourceKind says what kind of claim a property is (architecture/names-intent-and-properties.md,
+/// "A name is a claim"). Claims of different kinds are never merged. Each is kept with its source, so
+/// a rule can compare a name against a datasheet. A member exists only for a kind that a pass fills
+/// (C9). An intent row and a derivation join when their tickets fill them (agni 2416).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PropertySourceKind {
+    Unspecified = 0,
+    /// A naming convention read it off a name: a net name, a pin name, or a component's designator and
+    /// part text.
+    Name = 1,
+    /// The source format stated it, as IPC-2581's LogicalNet/@netClass states a net's role.
+    Declared = 2,
+    /// A seeded datasheet stated it, through a pin function or a device class.
+    Datasheet = 3,
+}
+impl PropertySourceKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PROPERTY_SOURCE_KIND_UNSPECIFIED",
+            Self::Name => "PROPERTY_SOURCE_KIND_NAME",
+            Self::Declared => "PROPERTY_SOURCE_KIND_DECLARED",
+            Self::Datasheet => "PROPERTY_SOURCE_KIND_DATASHEET",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PROPERTY_SOURCE_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "PROPERTY_SOURCE_KIND_NAME" => Some(Self::Name),
+            "PROPERTY_SOURCE_KIND_DECLARED" => Some(Self::Declared),
+            "PROPERTY_SOURCE_KIND_DATASHEET" => Some(Self::Datasheet),
             _ => None,
         }
     }

@@ -38,6 +38,8 @@ private static final long serialVersionUID = 0L;
     sections_ = java.util.Collections.emptyList();
     footprintRef_ = "";
     deviceClasses_ = java.util.Collections.emptyList();
+    properties_ = java.util.Collections.emptyList();
+    pinProperties_ = java.util.Collections.emptyList();
     mpn_ = "";
   }
 
@@ -238,6 +240,138 @@ private static final long serialVersionUID = 0L;
   public io.github.panyam.agni.v1.ir.ComponentClassTagOrBuilder getDeviceClassesOrBuilder(
       int index) {
     return deviceClasses_.get(index);
+  }
+
+  public static final int PROPERTIES_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.ir.Property> properties_;
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.ir.Property> getPropertiesList() {
+    return properties_;
+  }
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+      getPropertiesOrBuilderList() {
+    return properties_;
+  }
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public int getPropertiesCount() {
+    return properties_.size();
+  }
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.Property getProperties(int index) {
+    return properties_.get(index);
+  }
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertiesOrBuilder(
+      int index) {
+    return properties_.get(index);
+  }
+
+  public static final int PIN_PROPERTIES_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.ir.PinProperties> pinProperties_;
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.ir.PinProperties> getPinPropertiesList() {
+    return pinProperties_;
+  }
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder> 
+      getPinPropertiesOrBuilderList() {
+    return pinProperties_;
+  }
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  @java.lang.Override
+  public int getPinPropertiesCount() {
+    return pinProperties_.size();
+  }
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.PinProperties getPinProperties(int index) {
+    return pinProperties_.get(index);
+  }
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder getPinPropertiesOrBuilder(
+      int index) {
+    return pinProperties_.get(index);
   }
 
   public static final int VALUE_FIELD_NUMBER = 5;
@@ -539,6 +673,12 @@ java.lang.String defaultValue) {
     for (int i = 0; i < deviceClasses_.size(); i++) {
       output.writeMessage(7, deviceClasses_.get(i));
     }
+    for (int i = 0; i < properties_.size(); i++) {
+      output.writeMessage(8, properties_.get(i));
+    }
+    for (int i = 0; i < pinProperties_.size(); i++) {
+      output.writeMessage(9, pinProperties_.get(i));
+    }
     com.google.protobuf.GeneratedMessage
       .serializeStringMapTo(
         output,
@@ -580,6 +720,24 @@ java.lang.String defaultValue) {
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(deviceClasses_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = properties_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(properties_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = pinProperties_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(pinProperties_.get(i));
           }
           size += 1 * count;
         }
@@ -629,6 +787,10 @@ java.lang.String defaultValue) {
         .equals(other.getFootprintRef())) return false;
     if (!getDeviceClassesList()
         .equals(other.getDeviceClassesList())) return false;
+    if (!getPropertiesList()
+        .equals(other.getPropertiesList())) return false;
+    if (!getPinPropertiesList()
+        .equals(other.getPinPropertiesList())) return false;
     if (hasValue() != other.hasValue()) return false;
     if (hasValue()) {
       if (!getValue()
@@ -665,6 +827,14 @@ java.lang.String defaultValue) {
     if (getDeviceClassesCount() > 0) {
       hash = (37 * hash) + DEVICE_CLASSES_FIELD_NUMBER;
       hash = (53 * hash) + getDeviceClassesList().hashCode();
+    }
+    if (getPropertiesCount() > 0) {
+      hash = (37 * hash) + PROPERTIES_FIELD_NUMBER;
+      hash = (53 * hash) + getPropertiesList().hashCode();
+    }
+    if (getPinPropertiesCount() > 0) {
+      hash = (37 * hash) + PIN_PROPERTIES_FIELD_NUMBER;
+      hash = (53 * hash) + getPinPropertiesList().hashCode();
     }
     if (hasValue()) {
       hash = (37 * hash) + VALUE_FIELD_NUMBER;
@@ -840,6 +1010,8 @@ java.lang.String defaultValue) {
               .alwaysUseFieldBuilders) {
         internalGetSectionsFieldBuilder();
         internalGetDeviceClassesFieldBuilder();
+        internalGetPropertiesFieldBuilder();
+        internalGetPinPropertiesFieldBuilder();
         internalGetValueFieldBuilder();
         internalGetProvFieldBuilder();
       }
@@ -864,6 +1036,20 @@ java.lang.String defaultValue) {
         deviceClassesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000008);
+      if (propertiesBuilder_ == null) {
+        properties_ = java.util.Collections.emptyList();
+      } else {
+        properties_ = null;
+        propertiesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000010);
+      if (pinPropertiesBuilder_ == null) {
+        pinProperties_ = java.util.Collections.emptyList();
+      } else {
+        pinProperties_ = null;
+        pinPropertiesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000020);
       value_ = null;
       if (valueBuilder_ != null) {
         valueBuilder_.dispose();
@@ -927,6 +1113,24 @@ java.lang.String defaultValue) {
       } else {
         result.deviceClasses_ = deviceClassesBuilder_.build();
       }
+      if (propertiesBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0)) {
+          properties_ = java.util.Collections.unmodifiableList(properties_);
+          bitField0_ = (bitField0_ & ~0x00000010);
+        }
+        result.properties_ = properties_;
+      } else {
+        result.properties_ = propertiesBuilder_.build();
+      }
+      if (pinPropertiesBuilder_ == null) {
+        if (((bitField0_ & 0x00000020) != 0)) {
+          pinProperties_ = java.util.Collections.unmodifiableList(pinProperties_);
+          bitField0_ = (bitField0_ & ~0x00000020);
+        }
+        result.pinProperties_ = pinProperties_;
+      } else {
+        result.pinProperties_ = pinPropertiesBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.ir.Component result) {
@@ -938,20 +1142,20 @@ java.lang.String defaultValue) {
         result.footprintRef_ = footprintRef_;
       }
       int to_bitField0_ = 0;
-      if (((from_bitField0_ & 0x00000010) != 0)) {
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.value_ = valueBuilder_ == null
             ? value_
             : valueBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
-      if (((from_bitField0_ & 0x00000020) != 0)) {
+      if (((from_bitField0_ & 0x00000080) != 0)) {
         result.mpn_ = mpn_;
       }
-      if (((from_bitField0_ & 0x00000040) != 0)) {
+      if (((from_bitField0_ & 0x00000100) != 0)) {
         result.attributes_ = internalGetAttributes();
         result.attributes_.makeImmutable();
       }
-      if (((from_bitField0_ & 0x00000080) != 0)) {
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -1034,17 +1238,69 @@ java.lang.String defaultValue) {
           }
         }
       }
+      if (propertiesBuilder_ == null) {
+        if (!other.properties_.isEmpty()) {
+          if (properties_.isEmpty()) {
+            properties_ = other.properties_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+          } else {
+            ensurePropertiesIsMutable();
+            properties_.addAll(other.properties_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.properties_.isEmpty()) {
+          if (propertiesBuilder_.isEmpty()) {
+            propertiesBuilder_.dispose();
+            propertiesBuilder_ = null;
+            properties_ = other.properties_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+            propertiesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPropertiesFieldBuilder() : null;
+          } else {
+            propertiesBuilder_.addAllMessages(other.properties_);
+          }
+        }
+      }
+      if (pinPropertiesBuilder_ == null) {
+        if (!other.pinProperties_.isEmpty()) {
+          if (pinProperties_.isEmpty()) {
+            pinProperties_ = other.pinProperties_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+          } else {
+            ensurePinPropertiesIsMutable();
+            pinProperties_.addAll(other.pinProperties_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.pinProperties_.isEmpty()) {
+          if (pinPropertiesBuilder_.isEmpty()) {
+            pinPropertiesBuilder_.dispose();
+            pinPropertiesBuilder_ = null;
+            pinProperties_ = other.pinProperties_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+            pinPropertiesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPinPropertiesFieldBuilder() : null;
+          } else {
+            pinPropertiesBuilder_.addAllMessages(other.pinProperties_);
+          }
+        }
+      }
       if (other.hasValue()) {
         mergeValue(other.getValue());
       }
       if (!other.getMpn().isEmpty()) {
         mpn_ = other.mpn_;
-        bitField0_ |= 0x00000020;
+        bitField0_ |= 0x00000080;
         onChanged();
       }
       internalGetMutableAttributes().mergeFrom(
           other.internalGetAttributes());
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000100;
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -1099,12 +1355,12 @@ java.lang.String defaultValue) {
               input.readMessage(
                   internalGetValueFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000010;
+              bitField0_ |= 0x00000040;
               break;
             } // case 42
             case 50: {
               mpn_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00000020;
+              bitField0_ |= 0x00000080;
               break;
             } // case 50
             case 58: {
@@ -1120,20 +1376,46 @@ java.lang.String defaultValue) {
               }
               break;
             } // case 58
+            case 66: {
+              io.github.panyam.agni.v1.ir.Property m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.ir.Property.parser(),
+                      extensionRegistry);
+              if (propertiesBuilder_ == null) {
+                ensurePropertiesIsMutable();
+                properties_.add(m);
+              } else {
+                propertiesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 66
+            case 74: {
+              io.github.panyam.agni.v1.ir.PinProperties m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.ir.PinProperties.parser(),
+                      extensionRegistry);
+              if (pinPropertiesBuilder_ == null) {
+                ensurePinPropertiesIsMutable();
+                pinProperties_.add(m);
+              } else {
+                pinPropertiesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 74
             case 114: {
               com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
               attributes__ = input.readMessage(
                   AttributesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableAttributes().getMutableMap().put(
                   attributes__.getKey(), attributes__.getValue());
-              bitField0_ |= 0x00000040;
+              bitField0_ |= 0x00000100;
               break;
             } // case 114
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000200;
               break;
             } // case 130
             default: {
@@ -1785,6 +2067,654 @@ java.lang.String defaultValue) {
       return deviceClassesBuilder_;
     }
 
+    private java.util.List<io.github.panyam.agni.v1.ir.Property> properties_ =
+      java.util.Collections.emptyList();
+    private void ensurePropertiesIsMutable() {
+      if (!((bitField0_ & 0x00000010) != 0)) {
+        properties_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.Property>(properties_);
+        bitField0_ |= 0x00000010;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder> propertiesBuilder_;
+
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.Property> getPropertiesList() {
+      if (propertiesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(properties_);
+      } else {
+        return propertiesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public int getPropertiesCount() {
+      if (propertiesBuilder_ == null) {
+        return properties_.size();
+      } else {
+        return propertiesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property getProperties(int index) {
+      if (propertiesBuilder_ == null) {
+        return properties_.get(index);
+      } else {
+        return propertiesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder setProperties(
+        int index, io.github.panyam.agni.v1.ir.Property value) {
+      if (propertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePropertiesIsMutable();
+        properties_.set(index, value);
+        onChanged();
+      } else {
+        propertiesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder setProperties(
+        int index, io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        propertiesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(io.github.panyam.agni.v1.ir.Property value) {
+      if (propertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePropertiesIsMutable();
+        properties_.add(value);
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(
+        int index, io.github.panyam.agni.v1.ir.Property value) {
+      if (propertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePropertiesIsMutable();
+        properties_.add(index, value);
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(
+        io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.add(builderForValue.build());
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(
+        int index, io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder addAllProperties(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.ir.Property> values) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, properties_);
+        onChanged();
+      } else {
+        propertiesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder clearProperties() {
+      if (propertiesBuilder_ == null) {
+        properties_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000010);
+        onChanged();
+      } else {
+        propertiesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public Builder removeProperties(int index) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.remove(index);
+        onChanged();
+      } else {
+        propertiesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder getPropertiesBuilder(
+        int index) {
+      return internalGetPropertiesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertiesOrBuilder(
+        int index) {
+      if (propertiesBuilder_ == null) {
+        return properties_.get(index);  } else {
+        return propertiesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+         getPropertiesOrBuilderList() {
+      if (propertiesBuilder_ != null) {
+        return propertiesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(properties_);
+      }
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder addPropertiesBuilder() {
+      return internalGetPropertiesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.ir.Property.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder addPropertiesBuilder(
+        int index) {
+      return internalGetPropertiesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.ir.Property.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * properties are the component's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills a "class" property per device_classes tag.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.Property.Builder> 
+         getPropertiesBuilderList() {
+      return internalGetPropertiesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+        internalGetPropertiesFieldBuilder() {
+      if (propertiesBuilder_ == null) {
+        propertiesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder>(
+                properties_,
+                ((bitField0_ & 0x00000010) != 0),
+                getParentForChildren(),
+                isClean());
+        properties_ = null;
+      }
+      return propertiesBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.ir.PinProperties> pinProperties_ =
+      java.util.Collections.emptyList();
+    private void ensurePinPropertiesIsMutable() {
+      if (!((bitField0_ & 0x00000020) != 0)) {
+        pinProperties_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.PinProperties>(pinProperties_);
+        bitField0_ |= 0x00000020;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.PinProperties, io.github.panyam.agni.v1.ir.PinProperties.Builder, io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder> pinPropertiesBuilder_;
+
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.PinProperties> getPinPropertiesList() {
+      if (pinPropertiesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(pinProperties_);
+      } else {
+        return pinPropertiesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public int getPinPropertiesCount() {
+      if (pinPropertiesBuilder_ == null) {
+        return pinProperties_.size();
+      } else {
+        return pinPropertiesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PinProperties getPinProperties(int index) {
+      if (pinPropertiesBuilder_ == null) {
+        return pinProperties_.get(index);
+      } else {
+        return pinPropertiesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder setPinProperties(
+        int index, io.github.panyam.agni.v1.ir.PinProperties value) {
+      if (pinPropertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePinPropertiesIsMutable();
+        pinProperties_.set(index, value);
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder setPinProperties(
+        int index, io.github.panyam.agni.v1.ir.PinProperties.Builder builderForValue) {
+      if (pinPropertiesBuilder_ == null) {
+        ensurePinPropertiesIsMutable();
+        pinProperties_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder addPinProperties(io.github.panyam.agni.v1.ir.PinProperties value) {
+      if (pinPropertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePinPropertiesIsMutable();
+        pinProperties_.add(value);
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder addPinProperties(
+        int index, io.github.panyam.agni.v1.ir.PinProperties value) {
+      if (pinPropertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePinPropertiesIsMutable();
+        pinProperties_.add(index, value);
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder addPinProperties(
+        io.github.panyam.agni.v1.ir.PinProperties.Builder builderForValue) {
+      if (pinPropertiesBuilder_ == null) {
+        ensurePinPropertiesIsMutable();
+        pinProperties_.add(builderForValue.build());
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder addPinProperties(
+        int index, io.github.panyam.agni.v1.ir.PinProperties.Builder builderForValue) {
+      if (pinPropertiesBuilder_ == null) {
+        ensurePinPropertiesIsMutable();
+        pinProperties_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder addAllPinProperties(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.ir.PinProperties> values) {
+      if (pinPropertiesBuilder_ == null) {
+        ensurePinPropertiesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, pinProperties_);
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder clearPinProperties() {
+      if (pinPropertiesBuilder_ == null) {
+        pinProperties_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000020);
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public Builder removePinProperties(int index) {
+      if (pinPropertiesBuilder_ == null) {
+        ensurePinPropertiesIsMutable();
+        pinProperties_.remove(index);
+        onChanged();
+      } else {
+        pinPropertiesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PinProperties.Builder getPinPropertiesBuilder(
+        int index) {
+      return internalGetPinPropertiesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder getPinPropertiesOrBuilder(
+        int index) {
+      if (pinPropertiesBuilder_ == null) {
+        return pinProperties_.get(index);  } else {
+        return pinPropertiesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder> 
+         getPinPropertiesOrBuilderList() {
+      if (pinPropertiesBuilder_ != null) {
+        return pinPropertiesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(pinProperties_);
+      }
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PinProperties.Builder addPinPropertiesBuilder() {
+      return internalGetPinPropertiesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.ir.PinProperties.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PinProperties.Builder addPinPropertiesBuilder(
+        int index) {
+      return internalGetPinPropertiesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.ir.PinProperties.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * pin_properties are the claims about each pin of this component, such as its "role" read off the
+     * pin name. A pin with no property has no entry. Entries are in designator order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.PinProperties.Builder> 
+         getPinPropertiesBuilderList() {
+      return internalGetPinPropertiesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.PinProperties, io.github.panyam.agni.v1.ir.PinProperties.Builder, io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder> 
+        internalGetPinPropertiesFieldBuilder() {
+      if (pinPropertiesBuilder_ == null) {
+        pinPropertiesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.ir.PinProperties, io.github.panyam.agni.v1.ir.PinProperties.Builder, io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder>(
+                pinProperties_,
+                ((bitField0_ & 0x00000020) != 0),
+                getParentForChildren(),
+                isClean());
+        pinProperties_ = null;
+      }
+      return pinPropertiesBuilder_;
+    }
+
     private io.github.panyam.agni.v1.ir.Quantity value_;
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.ir.Quantity, io.github.panyam.agni.v1.ir.Quantity.Builder, io.github.panyam.agni.v1.ir.QuantityOrBuilder> valueBuilder_;
@@ -1806,7 +2736,7 @@ java.lang.String defaultValue) {
      * @return Whether the value field is set.
      */
     public boolean hasValue() {
-      return ((bitField0_ & 0x00000010) != 0);
+      return ((bitField0_ & 0x00000040) != 0);
     }
     /**
      * <pre>
@@ -1855,7 +2785,7 @@ java.lang.String defaultValue) {
       } else {
         valueBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -1882,7 +2812,7 @@ java.lang.String defaultValue) {
       } else {
         valueBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -1904,7 +2834,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeValue(io.github.panyam.agni.v1.ir.Quantity value) {
       if (valueBuilder_ == null) {
-        if (((bitField0_ & 0x00000010) != 0) &&
+        if (((bitField0_ & 0x00000040) != 0) &&
           value_ != null &&
           value_ != io.github.panyam.agni.v1.ir.Quantity.getDefaultInstance()) {
           getValueBuilder().mergeFrom(value);
@@ -1915,7 +2845,7 @@ java.lang.String defaultValue) {
         valueBuilder_.mergeFrom(value);
       }
       if (value_ != null) {
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000040;
         onChanged();
       }
       return this;
@@ -1937,7 +2867,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Quantity value = 5 [json_name = "value"];</code>
      */
     public Builder clearValue() {
-      bitField0_ = (bitField0_ & ~0x00000010);
+      bitField0_ = (bitField0_ & ~0x00000040);
       value_ = null;
       if (valueBuilder_ != null) {
         valueBuilder_.dispose();
@@ -1963,7 +2893,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Quantity value = 5 [json_name = "value"];</code>
      */
     public io.github.panyam.agni.v1.ir.Quantity.Builder getValueBuilder() {
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000040;
       onChanged();
       return internalGetValueFieldBuilder().getBuilder();
     }
@@ -2127,7 +3057,7 @@ java.lang.String defaultValue) {
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       mpn_ = value;
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2158,7 +3088,7 @@ java.lang.String defaultValue) {
      */
     public Builder clearMpn() {
       mpn_ = getDefaultInstance().getMpn();
-      bitField0_ = (bitField0_ & ~0x00000020);
+      bitField0_ = (bitField0_ & ~0x00000080);
       onChanged();
       return this;
     }
@@ -2193,7 +3123,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       mpn_ = value;
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2217,7 +3147,7 @@ java.lang.String defaultValue) {
       if (!attributes_.isMutable()) {
         attributes_ = attributes_.copy();
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000100;
       onChanged();
       return attributes_;
     }
@@ -2293,7 +3223,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearAttributes() {
-      bitField0_ = (bitField0_ & ~0x00000040);
+      bitField0_ = (bitField0_ & ~0x00000100);
       internalGetMutableAttributes().getMutableMap()
           .clear();
       return this;
@@ -2318,7 +3248,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableAttributes() {
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000100;
       return internalGetMutableAttributes().getMutableMap();
     }
     /**
@@ -2335,7 +3265,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableAttributes().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000100;
       return this;
     }
     /**
@@ -2349,7 +3279,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableAttributes().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000100;
       return this;
     }
 
@@ -2361,7 +3291,7 @@ java.lang.String defaultValue) {
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000080) != 0);
+      return ((bitField0_ & 0x00000200) != 0);
     }
     /**
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
@@ -2384,7 +3314,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2398,7 +3328,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2407,7 +3337,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeProv(io.github.panyam.agni.v1.ir.Provenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000080) != 0) &&
+        if (((bitField0_ & 0x00000200) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.ir.Provenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -2418,7 +3348,7 @@ java.lang.String defaultValue) {
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000200;
         onChanged();
       }
       return this;
@@ -2427,7 +3357,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000200);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -2440,7 +3370,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.ir.Provenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000200;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }
