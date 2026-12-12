@@ -229,3 +229,26 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })
 	return out
 }
+
+// NameVolts is the voltage a net's name states, read from the volts claims that count: its stamped
+// properties when it has any, and its name's assignments otherwise, for a net built without the
+// ingestion pass (agni 2414). The first counting claim answers. A regulator internal such as 12V_FB
+// states none, since the feedback assignment beats its voltage claim. The two name-voltage relations
+// read it.
+func (v *RoleVocab) NameVolts(n *ir.Net) (float64, bool) {
+	if ps := n.GetProperties(); len(ps) > 0 {
+		for _, p := range ps {
+			if p.GetKey() == PropVolts && p.GetOverriddenBy() == "" && p.Num != nil &&
+				p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME {
+				return p.GetNum(), true
+			}
+		}
+		return 0, false
+	}
+	for _, c := range v.NetNameClaims(n.GetName()) {
+		if c.Key == PropVolts && c.OverriddenBy == "" && c.Num != nil {
+			return *c.Num, true
+		}
+	}
+	return 0, false
+}

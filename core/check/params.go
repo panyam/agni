@@ -816,3 +816,8 @@ func (m *irModel) RailMaxVoltage(n *ir.Net) (volts float64, ok bool) {
 func (m *irModel) NominalVoltage(name string) (volts float64, ok bool) {
 	return m.lexicon().RoleVocab().NominalVoltage(name)
 }
+
+// NameVoltage implements Model.NameVoltage through classify.RoleVocab.NameVolts.
+func (m *irModel) NameVoltage(n *ir.Net) (volts float64, ok bool) {
+	return m.lexicon().RoleVocab().NameVolts(n)
+}

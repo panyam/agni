@@ -370,8 +370,9 @@ func netMaxVoltageFacts(m check.Model) []facts.Row {
 	return out
 }
 
-// netNominalVoltageFacts emits the name-derived nominal of each RAIL (3V3 -> 3.3). It reads only
-// the NAME, never the max_voltage attribute, and a name with no parseable nominal yields no row.
+// netNominalVoltageFacts emits the name-derived nominal of each RAIL (3V3 -> 3.3). It reads the
+// name's volts claim that counts (Model.NameVoltage), never the max_voltage attribute, and a name
+// with no such claim yields no row. It is a view over the net's properties (agni 2414).
 //
 // The relation gates on rails (agni issue 194). NominalVoltage token-scans the whole name, so
 // without the gate a signal net like `U3_12_U7_4_3V3` projected 3.3 as a rail nominal. That level
@@ -383,10 +384,10 @@ func netMaxVoltageFacts(m check.Model) []facts.Row {
 func netNominalVoltageFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, n := range m.Nets() {
-		if !m.IsRailNet(n) || m.IsRegulatorInternalNet(n) {
+		if !m.IsRailNet(n) {
 			continue
 		}
-		if v, ok := m.NominalVoltage(n.Name); ok {
+		if v, ok := m.NameVoltage(n); ok {
 			vv := v
 			out = append(out, facts.Row{Relation: RelNetNominalVoltage, Subject: n.Name, Value: fmt.Sprintf("%gV", v), Num: &vv, BaseUnit: unitVolt, Cites: cite(irCite(n.Prov))})
 		}
@@ -400,15 +401,16 @@ func netNominalVoltageFacts(m check.Model) []facts.Row {
 // The two relations are DISJOINT but not exhaustive (agni 679). A regulator internal such as
 // "12V_FB" gets NO row in either, because the number in its name is a DIFFERENT net's voltage (the
 // tap sits near the internal reference, typically 0.6V to 0.8V). Moving those nets to this relation
-// would state the same wrong number under a new name. Ground is a rail role, so a ground net gets
-// its row in net.nominal_voltage.
+// would state the same wrong number under a new name. The default pack's feedback assignment beats
+// the name's voltage claim, so Model.NameVoltage states none (agni 2414). Ground is a rail role, so
+// a ground net gets its row in net.nominal_voltage.
 func netSignalLevelFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, n := range m.Nets() {
-		if m.IsRailNet(n) || m.IsRegulatorInternalNet(n) {
+		if m.IsRailNet(n) {
 			continue
 		}
-		if v, ok := m.NominalVoltage(n.Name); ok {
+		if v, ok := m.NameVoltage(n); ok {
 			vv := v
 			out = append(out, facts.Row{Relation: RelNetSignalLevel, Subject: n.Name, Value: fmt.Sprintf("%gV", v), Num: &vv, BaseUnit: unitVolt, Cites: cite(irCite(n.Prov))})
 		}

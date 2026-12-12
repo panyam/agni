@@ -159,8 +159,8 @@ type Model interface {
 	// loader (WS3-106). They take the net rather than its name because names are not unique (see
 	// NetNameCount), so a by-name lookup can answer about a different net.
 	// IsRailNet is NARROWER than IsPowerRail. IsPowerRail also answers true for a driven-or-global net
-	// and for grounds, and IsRailNet excludes IsRegulatorInternalNet. A rule asking "is this a rail"
-	// wants IsRailNet.
+	// and for grounds. A regulator internal carries no rail role, since the default pack's overrides
+	// beat its rail claim (agni 2414). A rule asking "is this a rail" wants IsRailNet.
 	IsGroundNet(n *ir.Net) bool
 	IsRailNet(n *ir.Net) bool
 	IsRegulatorInternalNet(n *ir.Net) bool
@@ -208,6 +208,10 @@ type Model interface {
 	// vocabulary, and ok=false when it states none or two that disagree ("12V_TO_5V"). It reads any
 	// name, so a caller asking about a rail checks the net is one first (agni issue 194).
 	NominalVoltage(name string) (volts float64, ok bool)
+	// NameVoltage is the voltage a net's name states, from its volts claims that count (agni 2414). A
+	// regulator internal such as 12V_FB states none, since the default pack's feedback assignment
+	// beats its voltage claim. net.nominal_voltage and net.signal_level read it.
+	NameVoltage(n *ir.Net) (volts float64, ok bool)
 	// RailMaxVoltage is the net.max_voltage fact. It is the net's max_voltage attribute when the net
 	// carries one, otherwise NominalVoltage of its name.
 	RailMaxVoltage(n *ir.Net) (volts float64, ok bool)
