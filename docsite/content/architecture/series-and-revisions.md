@@ -233,9 +233,7 @@ kept under an older naming scheme keeps its scheme on the server.
 
 ## The local folder
 
-This section is a proposal (agni issue 2432). Today `agni designs push` sends a `design.yaml`'s
-series only when it is a series' name, `series/{series}`, and a plain label stays local.
-
+`agni designs push` does what this section says, apart from its last paragraph (agni issue 2432).
 
 The folder layout already has this shape. A folder's `project.yaml` becomes a pack, as `agni
 designs push` keeps it today. Each `design.yaml` names its series, and that becomes the series in
@@ -247,19 +245,25 @@ The `name:` in a `project.yaml` or a `design.yaml` becomes a title. A second pus
 has to find the series it pushed to before, and a title cannot find it, since a title can change and
 need not be unique. So the series id lives in `design.yaml`, committed with the board.
 
-- The first push creates the series and writes `series: s4qd` into `design.yaml`. It shows that
-  one-line change before writing, and it changes nothing else in the file.
-- Every clone carries the id, so a teammate's push appends to the same series. A rename on the
+- The first push creates the series and writes `series: series/s4qd2m7x` into `design.yaml`. It
+  shows that one-line change and asks before writing, or takes `--yes` with no terminal, and it
+  changes nothing else in the file. A label from before series titles the series it makes.
+- Every clone carries the name, so a teammate's push appends to the same series. A rename on the
   server changes nothing.
-- Every push prints what it will do, such as "append revision 18 to DV0 (`s4qd`) in MotherBoard".
+- Every push prints what it will do, such as "append revision 18 to DV0 (`series/s4qd2m7x`) in
+  MotherBoard". A folder the latest revision matches, in its files and in what its `design.yaml`
+  declares, appends nothing.
+- `agni designs replace` changes a revision's artifact in place, so a push never does.
 
 Copying a folder copies its id. Picture an engineer who starts DV1 by copying `boards/mb-dv0`. The
 copy still names `s4qd`, and its first push would append DV1 to DV0's history. So push compares the
 folder with the series' latest revision first. When the entry file's name changed, or more than half
-the artifacts are new, push stops and asks whether to append to DV0 or start a new series. That test
-is a heuristic, and a DV1 that keeps DV0's file names passes it. The printed line is the last guard.
+the files have new names, push stops and asks whether to append to DV0 or start a new series after
+it, whose first revision names DV0's latest as its predecessor. Without a terminal, `--append` or
+`--new-series` answers. That test is a heuristic, and a DV1 that keeps DV0's file names passes it.
+The printed line is the last guard.
 
-A series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
+This last part is still a proposal, with agni issue 2441: a series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
 mount, path and ref, and that source names the series.
 
 ## Moving existing designs

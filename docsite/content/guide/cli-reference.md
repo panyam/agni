@@ -293,14 +293,15 @@ schematic, else its board.
 
 | subcommand | what it does |
 |---|---|
-| `create <id> [--title] [--series series/<id>]` | make a design with no artifacts, as the next revision of the series; with no `--series` it gets a series of its own (agni issue 2429) |
-| `list [--series series/<id>] [--project <p>]` | list the designs the server holds, stored and mounted, each as `series/<id>@<n>` after its predecessor |
-| `get <id>` | print a design and its artifacts |
+| `create <id> [--title] [--series <series>]` | make a design with no artifacts, as the next revision of the series; with no `--series` it gets a series of its own (agni issue 2429) |
+| `list [--series <series>] [--project <project>] [--archived]` | list the designs the server holds, stored and mounted, each as `series/<id>@<n>` after its predecessor; `--archived` lists archived ones too |
+| `get <design>` | print a design and its artifacts; a design is `designs/<id>`, its id, or `series/<id>@<n>` |
 | `artifacts <id>` | list a design's artifacts, each with its type, entry, file count and a short content digest, and a linked one's source and version |
 | `replace <id> <artifact> <file-or-folder>` | create an artifact, or replace all its files in place; a folder sends every file under it by its relative path |
-| `rm <id> [<artifact>]` | delete a design, or one artifact |
-| `push <folder> [--id] [--title] [--series series/<id>]` | send the folder's files, and the server finds its design as `propose` does and puts each source as an artifact named for its type, all in one write (`ImportDesignFiles`, the call the viewer's library page sends); a `design.yaml` there gives the default id, title and series, and its intent is not sent. It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318) |
-| `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series series/<id>] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, and reads under its project's pack |
+| `rm <design> [<artifact>] [--force]` | delete a design, or one artifact; a design another names as predecessor or related is refused, and `--force` unlinks them first (agni issue 2431) |
+| `archive <design>`, `unarchive <design>` | hide a design from listings, keeping it and every link to it, or bring it back |
+| `push <folder> [--series <series>] [--project <project>] [--id] [--title] [--predecessor <design>] [--yes] [--append \| --new-series]` | save the folder as the next revision of its series (agni issue 2432): `--series`, else the one its `design.yaml` names, else a new one titled after the design, which push writes into `design.yaml` as `series: series/<id>` after asking or with `--yes`. It prints the revision it appends, appends nothing for a folder the latest revision matches, and asks before appending a folder that looks like another board. The server finds the design as `propose` does and puts each source as an artifact named for its type (`ImportDesignFiles`). It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318) |
+| `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series <series>] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, and reads under its project's pack |
 | `link <id> <artifact> <mount>[/<path>][@<ref>]` | point an artifact at a file or folder in a mount and read its files (`LinkArtifact`, agni issue 1723); a design's entry takes the files a reader opens from it, a folder takes every file under it, a branch or no ref is followed, and a tag or commit is pinned |
 | `unlink <id> <artifact>` | keep a linked artifact's files as uploaded ones, so `replace` can replace them |
 | `sync <id> [<artifact>...] [--dry-run]` | move the followed artifacts to their sources' newest versions in one write, downloading only the files the server lacks; `--dry-run` writes nothing |
@@ -347,13 +348,30 @@ A command with `--remote` sends the token in `AGNI_TOKEN`.
 
 ### `projects`
 
-Create projects on an `agni serve --store` and list designs in them. Both subcommands need
-`--remote <url>`. A project there is a list of design names, so a design can sit in several.
+Create projects on an `agni serve --store` and list designs in them. Every subcommand needs
+`--remote <url>`, and takes a project by its name, its id or its title (agni issue 2432). A project
+there is a list of design names, so a design can sit in several.
 
 | subcommand | what it does |
 |---|---|
-| `create <id> [--title]` | make a project listing no designs |
+| `create [<id>] [--title]` | make a project listing no designs; the server assigns its id when none is given |
 | `add <project> <design>...` | list designs in a project, each as `<id>` or `designs/<id>` |
+
+### `series`
+
+Keep series on an `agni serve` started with `--store` (agni issue 2432). A series, `series/<id>`, is
+one board's revisions in order and belongs to one project. Every subcommand needs `--remote <url>`.
+A series or a project is named by its name, its id or its title, and a title two of them hold is
+refused, naming both.
+
+| subcommand | what it does |
+|---|---|
+| `create [--title] [--project <project>] [--id]` | make a series in the project, or in the project global |
+| `list [--project <project>] [--archived]` | list the series: name, title, project and latest revision |
+| `get <series>` | print a series and its revisions, archived ones included |
+| `rename <series> <title>` | change its title; its name and every link to it stay |
+| `archive <series>`, `unarchive <series>` | hide a series, which then takes no new revision, or bring it back |
+| `rm <series> [--force]` | delete a series that holds no designs; `--force` archives one that does, and its designs |
 
 ### `site <outdir>`
 

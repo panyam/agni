@@ -262,18 +262,23 @@ Uploaded file contents go to `--uploads`, so a snapshot sent as files also comes
 With `--store` and `--uploads`, the server keeps designs and projects of its own (agni issues 1693,
 1694, 1696, 1739).
 
-Say a user keeps a design `memory_unit` from a KiCad folder, as the first revision of a series
-`b200`. The CLI makes no series yet, so the series comes from the API (agni issues 2429, 2432):
+Say a user keeps a board `memory_unit` from a KiCad folder, as the revisions of a series titled B200
+(agni issues 2429, 2432):
 
 ```bash
-curl -H 'Content-Type: application/json' -d '{"seriesId":"b200","series":{"title":"B200"}}' \
-  http://localhost:8080/agni.v1.webapi.ProjectService/CreateSeries
-agni designs push ./memory_unit --series series/b200 --remote http://localhost:8080
-agni designs list --series series/b200 --remote http://localhost:8080
+agni series create --title B200 --remote http://localhost:8080
+agni designs push ./memory_unit --series B200 --remote http://localhost:8080
+agni designs list --series B200 --remote http://localhost:8080
 agni designs replace memory_unit schematic ./memory_unit-fixed/ --type schematic --remote http://localhost:8080
 ```
 
-`push` puts the folder's schematic, with its sheets, and its board as two artifacts of the design.
+`push` saves the folder as the next revision of the series, and prints it, such as `append revision
+1 to B200 (series/s4qd2m7x) in Global`. Its schematic, with its sheets, and its board are two
+artifacts of the revision. A push with no `--series` makes a series titled after the design and
+writes `series: series/<id>` into the folder's `design.yaml`, after asking, or with `--yes`, so each
+later push and each clone appends to it. A folder whose files match the latest revision appends
+nothing. A copied folder, whose entry file is gone or most of whose files are new, stops and asks
+whether to append or to start a new series, which `--append` and `--new-series` answer.
 `replace` later replaces the schematic in place, every sheet in one write, and leaves the board alone. With
 `--type schematic` the server refuses the folder if its files read as a board or a netlist, and
 writes nothing (agni issue 2217). Both wait while the server makes the design's board layers and
