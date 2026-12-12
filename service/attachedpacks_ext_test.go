@@ -2,11 +2,13 @@ package service_test
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"testing"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/service"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
@@ -64,5 +66,38 @@ func TestANewRevisionCopiesItsPredecessorsPacksAndIntent(t *testing.T) {
 	up, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d2.GetName(), Title: "renamed"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"title"}}})
 	if err != nil || !up.GetPacksUpdateTime().AsTime().Equal(before) {
 		t.Errorf("a title change moved packs_update_time from %v to %v, %v; want it kept", before, up.GetPacksUpdateTime(), err)
+	}
+}
+
+// A batch attaches a pack to every revision of a series, and refuses the whole batch when one request
+// is wrong, before it writes anything (agni issue 2433).
+func TestABatchUpdateAttachesAPackToEveryRevision(t *testing.T) {
+	svc, _, dv0, _ := seriesDesigns(t)
+	ctx := context.Background()
+	var reqs []*webapi.UpdateDesignRequest
+	mask := &fieldmaskpb.FieldMask{Paths: []string{"packs"}}
+	for range 3 {
+		d := save(t, svc, &webapi.Design{Series: dv0})
+		reqs = append(reqs, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d.GetName(), Packs: []string{"packs/esd"}}, UpdateMask: mask})
+	}
+	bad := append(slices.Clone(reqs), &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/none", Packs: []string{"packs/esd"}}, UpdateMask: mask})
+	if _, err := svc.BatchUpdateDesigns(ctx, &webapi.BatchUpdateDesignsRequest{Requests: bad}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a batch naming a missing design = %v; want ErrNotFound", err)
+	}
+	if d, _ := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@1"}); len(d.GetPacks()) != 0 {
+		t.Errorf("@1 after a refused batch = packs %v; want none, since nothing is written until every request checks", d.GetPacks())
+	}
+	dup := []*webapi.UpdateDesignRequest{reqs[0], reqs[0]}
+	if _, err := svc.BatchUpdateDesigns(ctx, &webapi.BatchUpdateDesignsRequest{Requests: dup}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a batch naming one design twice = %v; want ErrInvalidArgument", err)
+	}
+	resp, err := svc.BatchUpdateDesigns(ctx, &webapi.BatchUpdateDesignsRequest{Requests: reqs})
+	if err != nil || len(resp.GetDesigns()) != 3 {
+		t.Fatalf("BatchUpdateDesigns = %v, %v; want three designs", resp, err)
+	}
+	for i, d := range resp.GetDesigns() {
+		if !slices.Equal(d.GetPacks(), []string{"packs/esd"}) || d.GetPacksUpdateTime() == nil || d.GetRevision() != int32(i+1) {
+			t.Errorf("design %d = @%d packs %v at %v; want @%d with packs/esd and a time, in request order", i, d.GetRevision(), d.GetPacks(), d.GetPacksUpdateTime(), i+1)
+		}
 	}
 }
