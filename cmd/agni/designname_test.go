@@ -50,7 +50,7 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 	if err != nil {
 		t.Fatal(err)
 	}
-	projectSvc, designSvc, packSvc, err := storeServices(t.Context(), spawnFor(t), tableOf(ms), st, uploads, nil, projectStore, resolver, checkSvc, nil, io.Discard)
+	projectSvc, designSvc, packSvc, err := storeServices(t.Context(), spawnFor(t), tableOf(ms), st, uploads, nil, projectStore, resolver, checkSvc, nil, newServeLog(io.Discard))
 	if err != nil {
 		t.Fatal(err)
 	}

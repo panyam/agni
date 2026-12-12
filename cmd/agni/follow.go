@@ -40,7 +40,7 @@ type follower struct {
 	// life ends with the server. A move runs on it rather than on the request, since GitHub hangs up
 	// after ten seconds and a sync of a large board takes longer.
 	life context.Context
-	log  io.Writer
+	log  *serveLog
 	mu   sync.Mutex
 	// wg counts the moves and the poll loop still running. The server waits on it after life ends,
 	// so it never exits with a sync half-written to its store (agni issue 1867).
@@ -50,6 +50,10 @@ type follower struct {
 	lease *records.Lease
 	// polled counts the passes this server ran.
 	polled atomic.Int32
+	// turns, when set, hears each pass this server runs: the time before it asked for the lease
+	// and the time after it got it. The lease took its turn between the two. A test checks two
+	// replicas' turns against the lease term (agni issue 2339).
+	turns func(asked, held time.Time)
 	// leading says whether the last pass held the lease, so the log names each change once.
 	leading bool
 	// ingest names the mounts whose folders become stored designs as they arrive (--ingest-mount,
@@ -93,15 +97,15 @@ func (f *follower) ingestLocked(what string, mounts []string) {
 		for _, r := range results {
 			switch r.GetOutcome() {
 			case webapi.AddOutcome_ADD_OUTCOME_ADDED:
-				fmt.Fprintf(f.log, "%s: ingested %s from %s in %s\n", what, r.GetDesign(), folderName(r.GetFolder()), m)
+				f.log.Printf("%s: ingested %s from %s in %s", what, r.GetDesign(), folderName(r.GetFolder()), m)
 			case webapi.AddOutcome_ADD_OUTCOME_UPDATED:
-				fmt.Fprintf(f.log, "%s: updated %s from %s in %s\n", what, r.GetDesign(), folderName(r.GetFolder()), m)
+				f.log.Printf("%s: updated %s from %s in %s", what, r.GetDesign(), folderName(r.GetFolder()), m)
 			case webapi.AddOutcome_ADD_OUTCOME_REFUSED:
-				fmt.Fprintf(f.log, "%s: did not ingest %s in %s: %s\n", what, folderName(r.GetFolder()), m, r.GetReason())
+				f.log.Printf("%s: did not ingest %s in %s: %s", what, folderName(r.GetFolder()), m, r.GetReason())
 			}
 		}
 		if err != nil && f.life.Err() == nil {
-			fmt.Fprintf(f.log, "%s: ingesting %s: %v\n", what, m, err)
+			f.log.Printf("%s: ingesting %s: %v", what, m, err)
 		}
 	}
 	f.ingested.Add(1)
@@ -115,7 +119,7 @@ func (f *follower) ingestChanged(ctx context.Context, what string, c mounts.Chan
 	}
 	names, err := f.mountsOf(ctx, c.Source)
 	if err != nil {
-		fmt.Fprintf(f.log, "%s: %v\n", what, err)
+		f.log.Printf("%s: %v", what, err)
 		return
 	}
 	var hit []string
@@ -297,7 +301,7 @@ var (
 // renewSubscriptions renews the SharePoint mounts' Graph subscriptions now and every renewEvery
 // until ctx ends (agni issue 1729). Behind a lease only the server holding it renews them, so
 // replicas sharing a store renew each subscription once (agni issue 1827).
-func renewSubscriptions(ctx context.Context, t *mountset.Table, clientState []byte, lease *records.Lease, log io.Writer) {
+func renewSubscriptions(ctx context.Context, t *mountset.Table, clientState []byte, lease *records.Lease, log *serveLog) {
 	renew := func() {
 		if lease != nil {
 			if held, err := lease.Hold(ctx); err != nil || !held {
@@ -305,9 +309,9 @@ func renewSubscriptions(ctx context.Context, t *mountset.Table, clientState []by
 			}
 		}
 		if n, err := t.RenewSubscriptions(ctx, renewWithin, clientState, log); err != nil {
-			fmt.Fprintf(log, "note: renewing Graph subscriptions: %v\n", err)
+			log.Printf("note: renewing Graph subscriptions: %v", err)
 		} else if n > 0 {
-			fmt.Fprintf(log, "renewed %d Graph subscriptions\n", n)
+			log.Printf("renewed %d Graph subscriptions", n)
 		}
 	}
 	renew()
@@ -339,8 +343,12 @@ func (f *follower) poll(every time.Duration) {
 			case <-f.life.Done():
 				return
 			case <-t.C:
+				asked := time.Now()
 				if !f.turn() {
 					continue
+				}
+				if f.turns != nil {
+					f.turns(asked, time.Now())
 				}
 				f.polled.Add(1)
 				f.mu.Lock()
@@ -368,16 +376,16 @@ func (f *follower) turn() bool {
 	held, err := f.lease.Hold(f.life)
 	if err != nil {
 		if f.life.Err() == nil {
-			fmt.Fprintf(f.log, "note: poll: reading the poll lease: %v\n", err)
+			f.log.Printf("note: poll: reading the poll lease: %v", err)
 		}
 		held = false
 	}
 	if held != f.leading {
 		f.leading = held
 		if held {
-			fmt.Fprintf(f.log, "poll: this server polls the linked sources now\n")
+			f.log.Printf("poll: this server polls the linked sources now")
 		} else {
-			fmt.Fprintf(f.log, "poll: another server polls the linked sources now\n")
+			f.log.Printf("poll: another server polls the linked sources now")
 		}
 	}
 	return held
@@ -400,15 +408,15 @@ func (f *follower) report(what string, moves []service.SourceMove, err error) {
 	for _, m := range moves {
 		switch {
 		case m.Synced:
-			fmt.Fprintf(f.log, "%s: synced %s (%s)\n", what, m.Design, strings.Join(m.Artifacts, ", "))
+			f.log.Printf("%s: synced %s (%s)", what, m.Design, strings.Join(m.Artifacts, ", "))
 		case m.Err != nil:
-			fmt.Fprintf(f.log, "%s: marked %s (%s) newer at the source, since the sync failed: %v\n", what, m.Design, strings.Join(m.Artifacts, ", "), m.Err)
+			f.log.Printf("%s: marked %s (%s) newer at the source, since the sync failed: %v", what, m.Design, strings.Join(m.Artifacts, ", "), m.Err)
 		default:
-			fmt.Fprintf(f.log, "%s: marked %s (%s) newer at the source\n", what, m.Design, strings.Join(m.Artifacts, ", "))
+			f.log.Printf("%s: marked %s (%s) newer at the source", what, m.Design, strings.Join(m.Artifacts, ", "))
 		}
 	}
 	if err != nil {
-		fmt.Fprintf(f.log, "%s: %v\n", what, err)
+		f.log.Printf("%s: %v", what, err)
 	}
 }
 
@@ -416,12 +424,16 @@ func (f *follower) report(what string, moves []service.SourceMove, err error) {
 func (f *follower) reportPacks(what string, moves []service.PackMove, err error) {
 	for _, m := range moves {
 		if m.Err != nil {
-			fmt.Fprintf(f.log, "%s: could not move %s: %v\n", what, m.Pack, m.Err)
+			f.log.Printf("%s: could not move %s: %v", what, m.Pack, m.Err)
 			continue
 		}
-		fmt.Fprintf(f.log, "%s: moved %s from %s to %s\n", what, m.Pack, shortVersion(m.From), shortVersion(m.To))
+		f.log.Printf("%s: moved %s from %s to %s", what, m.Pack, shortVersion(m.From), shortVersion(m.To))
 	}
 	if err != nil {
-		fmt.Fprintf(f.log, "%s: %v\n", what, err)
+		f.log.Printf("%s: %v", what, err)
 	}
 }
+
+// pollLeaseTerm is how long the poll lease lasts: three poll intervals, so a holder that misses
+// one pass keeps its turn.
+func pollLeaseTerm(every time.Duration) time.Duration { return 3 * every }

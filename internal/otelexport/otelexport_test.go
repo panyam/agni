@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -79,26 +78,6 @@ func exported(t *testing.T) (metricdata.ResourceMetrics, []sdktrace.ReadOnlySpan
 	return rm, spans.Ended(), logs.Records()
 }
 
-// allow is agni's allowlist: the attribute keys the exporter sets, and its fixed words.
-var allow = telemetrytest.Allow{Keys: AttributeKeys, Value: fixedWord}
-
-// fixedWord reports whether a string value comes from one of the exporter's fixed lists.
-func fixedWord(v string) bool {
-	if v == "connect_rpc" || v == "other" || v == "cache" || v == msgFailed || v == msgSlow || procedureWord(v) == v || stageWord(v) == v || tierWord(v) == v ||
-		stepWord(feedback.ViewerStep(v)) == v || string(feedback.CacheKindOf(v)) == v {
-		return true
-	}
-	if prefix, layer, ok := strings.Cut(v, "."); ok && layerStages[prefix] && string(feedback.CacheKindOf(layer)) == layer {
-		return true
-	}
-	for c := connect.Code(1); c <= connect.CodeUnauthenticated; c++ {
-		if c.String() == v {
-			return true
-		}
-	}
-	return false
-}
-
 // TestALogRecordSaysWhichRequestFailedOrWasSlow holds the failed request's record to its procedure
 // and connect code, and the slow one's to its procedure, total and slowest stage, each in its
 // request's trace (agni issue 2360). The slow request's procedure is no agni service's, so it reads
@@ -140,7 +119,7 @@ func TestALogRecordSaysWhichRequestFailedOrWasSlow(t *testing.T) {
 // be one of AttributeKeys, and each string value and span name a word from the fixed lists.
 func TestExportedAttributesNameNoDesign(t *testing.T) {
 	rm, spans, logs := exported(t)
-	w := telemetrytest.Walk(telemetrytest.Exported{Metrics: rm, Spans: spans, Logs: logs}, allow)
+	w := telemetrytest.Walk(telemetrytest.Exported{Metrics: rm, Spans: spans, Logs: logs}, Allow)
 	if w.Points < 20 || w.Spans < 5 || w.Events != 2 || w.Logs != 2 {
 		t.Fatalf("walked %d metric points, %d spans, %d events and %d log records; want at least 20, 5 and 2, and 2", w.Points, w.Spans, w.Events, w.Logs)
 	}
@@ -160,7 +139,7 @@ func TestTheNameFreeWalkFindsDesignText(t *testing.T) {
 			keyCacheKind.String(secret),
 		},
 	}.Snapshot()
-	w := telemetrytest.Walk(telemetrytest.Exported{Spans: []sdktrace.ReadOnlySpan{span}}, allow)
+	w := telemetrytest.Walk(telemetrytest.Exported{Spans: []sdktrace.ReadOnlySpan{span}}, Allow)
 	if len(w.Problems) != 4 {
 		t.Errorf("the walk found %d problems, want 4 (the name, the key, its value, the kind): %q", len(w.Problems), w.Problems)
 	}

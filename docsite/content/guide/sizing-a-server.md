@@ -253,11 +253,17 @@ The hub runs from agni's own image, as `agni telemetry hub`, so a registry that 
 at a time needs nothing new for it (agni issue 2366). Set `telemetryHub.image.repository` to
 `ghcr.io/panyam/goapplib-otelhub` to run goapplib's smaller hub image instead.
 
-agni's own log lines name files and designs, so they stay on standard error. Instead `--otel` and
-`--telemetry` send a log record of fixed words for each request that fails, with its procedure and
-connect code, and for each that takes longer than `--slow-request`, with its procedure, time and
-slowest stage (agni issue 2360). Each record is linked to its request's trace, and the dashboard's
-last panel lists them.
+`--otel` and `--telemetry` send a log record of fixed words for each request that fails, with its
+procedure and connect code. They send one for each request that takes longer than `--slow-request`
+too, with its procedure, time and slowest stage (agni issue 2360). Each record is linked to its
+request's trace, and the dashboard's last panel lists them.
+
+agni's own log lines still go to standard error in full. Once export starts, each also goes out as a
+log record whose body is the line's format, such as `poll: synced %s (%s)`, with none of its values
+(agni issue 2362). The values name files and designs, so they stay on standard error. A line that
+starts with `note:` goes at warning level. A line another package formats first goes out with the
+body `agni serve wrote a line from another package`, so a collector still counts it. Lines written
+before export starts, such as the Go collector's memory limit, go only to standard error.
 
 ## Size ingest and serving apart
 

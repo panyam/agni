@@ -32,7 +32,7 @@ type partsReady struct {
 func watchParts(ctx context.Context, spawn func(func()), manifests service.ManifestStore,
 	names func(context.Context) ([]string, error),
 	stored func(context.Context, string) (*webapi.Design, []*webapi.Artifact, error),
-	wait, every time.Duration, version string, log io.Writer) *partsReady {
+	wait, every time.Duration, version string, log *serveLog) *partsReady {
 	r := &partsReady{version: version, left: -1}
 	if wait <= 0 {
 		r.ready = true
@@ -53,7 +53,7 @@ func watchParts(ctx context.Context, spawn func(func()), manifests service.Manif
 				r.ready = true
 			} else if time.Now().After(deadline) {
 				r.ready = true
-				fmt.Fprintf(log, "note: /readyz passes after --ready-wait %s with %d of %d designs not prepared by %s\n", wait, r.left, r.total, version)
+				log.Printf("note: /readyz passes after --ready-wait %s with %d of %d designs not prepared by %s", wait, r.left, r.total, version)
 			}
 			done := r.ready
 			r.mu.Unlock()

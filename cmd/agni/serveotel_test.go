@@ -119,7 +119,9 @@ func TestServeOTelExportsAViewersRequests(t *testing.T) {
 	srv.stop()
 
 	names, spans, all := recv.seen()
-	for _, want := range []string{"agni.server.requests", "agni.server.heap.live", "agni.design.requests", "agni.design.held", "log: slow request"} {
+	for _, want := range []string{"agni.server.requests", "agni.server.heap.live", "agni.design.requests", "agni.design.held", "log: slow request",
+		// A line of serve's own goes out as its format (agni issue 2362).
+		"log: note: no query budget is enforced; queries costing more than %d work units are logged with a suggested cap. Pass --query-budget N to enforce one."} {
 		if !names[want] {
 			t.Errorf("the collector got no %s; it got %v", want, names)
 		}

@@ -36,7 +36,7 @@ func TestPprofServesTheHeapProfileUntilItsContextEnds(t *testing.T) {
 		wg.Add(1)
 		go func() { defer wg.Done(); run() }()
 	}
-	bound, err := servePprof(ctx, "127.0.0.1:0", spawn, io.Discard)
+	bound, err := servePprof(ctx, "127.0.0.1:0", spawn, newServeLog(io.Discard))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -40,7 +40,7 @@ type bootstrapper struct {
 	plan *service.BootstrapPlan
 	// lock is the follower's, so a push or poll never moves a design while bootstrap links it.
 	lock *sync.Mutex
-	log  io.Writer
+	log  *serveLog
 
 	mu    sync.Mutex
 	ready bool
@@ -73,20 +73,20 @@ func (s *bootstrapper) run(life context.Context) {
 // report logs what one pass did.
 func (s *bootstrapper) report(r *service.BootstrapResult) {
 	if len(r.Applied) > 0 {
-		fmt.Fprintf(s.log, "bootstrap: applied %s\n", strings.Join(r.Applied, ", "))
+		s.log.Printf("bootstrap: applied %s", strings.Join(r.Applied, ", "))
 	}
 	for _, f := range r.Failed {
-		fmt.Fprintf(s.log, "bootstrap: %s failed: %v\n", f.Name, f.Err)
+		s.log.Printf("bootstrap: %s failed: %v", f.Name, f.Err)
 	}
 	if len(r.Pruned) > 0 {
-		fmt.Fprintf(s.log, "bootstrap: pruned %s, which bootstrap.yaml doesn't name\n", strings.Join(r.Pruned, ", "))
+		s.log.Printf("bootstrap: pruned %s, which bootstrap.yaml doesn't name", strings.Join(r.Pruned, ", "))
 	}
 	if kept := unpruned(r); len(kept) > 0 {
-		fmt.Fprintf(s.log, "bootstrap: %s %s in the store but not in bootstrap.yaml; set prune: true to delete %s\n",
+		s.log.Printf("bootstrap: %s %s in the store but not in bootstrap.yaml; set prune: true to delete %s",
 			strings.Join(kept, ", "), plural(len(kept), "is", "are"), plural(len(kept), "it", "them"))
 	}
 	if r.OK() {
-		fmt.Fprintf(s.log, "bootstrap: ready, %d applied and %d unchanged\n", len(r.Applied), len(r.Unchanged))
+		s.log.Printf("bootstrap: ready, %d applied and %d unchanged", len(r.Applied), len(r.Unchanged))
 	}
 }
 
