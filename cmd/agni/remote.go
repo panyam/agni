@@ -372,128 +372,36 @@ func (r remoteSnapshot) DeleteSnapshot(ctx context.Context, req *webapi.DeleteSn
 	return r.c.DeleteSnapshot(ctx, req)
 }
 
-type remoteDiff struct {
-	c webapiconnect.DiffServiceClient
-}
-
 func (r *remoteServer) diff() diffAPI {
-	return remoteDiff{webapiconnect.NewDiffServiceClient(r.http, r.url)}
-}
-
-func (r remoteDiff) DiffDesigns(ctx context.Context, req *webapi.DiffDesignsRequest) (*webapi.DiffDesignsResponse, error) {
-	return r.c.DiffDesigns(ctx, req)
-}
-
-type remoteCheck struct {
-	c webapiconnect.CheckServiceClient
+	return webapiconnect.NewDiffServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) check() checkAPI {
-	return remoteCheck{webapiconnect.NewCheckServiceClient(r.http, r.url)}
-}
-
-func (r remoteCheck) ListRules(ctx context.Context, req *webapi.ListRulesRequest) (*webapi.ListRulesResponse, error) {
-	return r.c.ListRules(ctx, req)
-}
-
-func (r remoteCheck) CheckDesign(ctx context.Context, req *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error) {
-	return r.c.CheckDesign(ctx, req)
-}
-
-func (r remoteCheck) GetCheckReport(ctx context.Context, req *webapi.GetCheckReportRequest) (*webapi.GetCheckReportResponse, error) {
-	return r.c.GetCheckReport(ctx, req)
-}
-
-func (r remoteCheck) RenderCheckReport(ctx context.Context, req *webapi.RenderCheckReportRequest) (*webapi.RenderCheckReportResponse, error) {
-	return r.c.RenderCheckReport(ctx, req)
-}
-
-type remoteQuery struct {
-	c webapiconnect.QueryServiceClient
+	return webapiconnect.NewCheckServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) query() queryAPI {
-	return remoteQuery{webapiconnect.NewQueryServiceClient(r.http, r.url)}
-}
-
-func (r remoteQuery) RunQuery(ctx context.Context, req *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error) {
-	return r.c.RunQuery(ctx, req)
-}
-
-func (r remoteQuery) RunQueries(ctx context.Context, req *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error) {
-	return r.c.RunQueries(ctx, req)
-}
-
-func (r remoteQuery) ListQuerySets(ctx context.Context, req *webapi.ListQuerySetsRequest) (*webapi.ListQuerySetsResponse, error) {
-	return r.c.ListQuerySets(ctx, req)
-}
-
-type remoteTrace struct {
-	c webapiconnect.DesignViewServiceClient
+	return webapiconnect.NewQueryServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) trace() traceAPI {
-	return remoteTrace{webapiconnect.NewDesignViewServiceClient(r.http, r.url)}
-}
-
-func (r remoteTrace) TraceDesign(ctx context.Context, req *webapi.TraceDesignRequest) (*webapi.TraceDesignResponse, error) {
-	return r.c.TraceDesign(ctx, req)
-}
-
-func (r remoteTrace) ReachablePins(ctx context.Context, req *webapi.ReachablePinsRequest) (*webapi.ReachablePinsResponse, error) {
-	return r.c.ReachablePins(ctx, req)
+	return webapiconnect.NewDesignViewServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) walk() walkAPI {
-	return remoteTrace{webapiconnect.NewDesignViewServiceClient(r.http, r.url)}
-}
-
-func (r remoteTrace) WalkDesign(ctx context.Context, req *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error) {
-	return r.c.WalkDesign(ctx, req)
+	return webapiconnect.NewDesignViewServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) lengths() lengthsAPI {
-	return remoteTrace{webapiconnect.NewDesignViewServiceClient(r.http, r.url)}
-}
-
-func (r remoteTrace) MeasureNetLengths(ctx context.Context, req *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error) {
-	return r.c.MeasureNetLengths(ctx, req)
-}
-
-type remoteReview struct {
-	c webapiconnect.ReviewServiceClient
+	return webapiconnect.NewDesignViewServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) review() reviewAPI {
-	return remoteReview{webapiconnect.NewReviewServiceClient(r.http, r.url)}
-}
-
-func (r remoteReview) CreateReview(ctx context.Context, req *webapi.CreateReviewRequest) (*webapi.Review, error) {
-	return r.c.CreateReview(ctx, req)
-}
-
-func (r remoteReview) RenderReviewReport(ctx context.Context, req *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error) {
-	return r.c.RenderReviewReport(ctx, req)
-}
-
-type remoteLexicon struct {
-	c webapiconnect.LexiconServiceClient
+	return webapiconnect.NewReviewServiceClient(r.http, r.url)
 }
 
 func (r *remoteServer) lexicon() lexiconAPI {
-	return remoteLexicon{webapiconnect.NewLexiconServiceClient(r.http, r.url)}
-}
-
-func (r remoteLexicon) GetLexicon(ctx context.Context, req *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
-	return r.c.GetLexicon(ctx, req)
-}
-
-func (r remoteLexicon) ExplainNet(ctx context.Context, req *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {
-	return r.c.ExplainNet(ctx, req)
-}
-
-func (r remoteLexicon) CompareLexicons(ctx context.Context, req *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error) {
-	return r.c.CompareLexicons(ctx, req)
+	return webapiconnect.NewLexiconServiceClient(r.http, r.url)
 }
 
 // storedDesignPacks is the packs a stored design reads under by default, when check or review names
