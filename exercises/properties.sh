@@ -108,7 +108,7 @@ fi
 
 step 3 "rev 2b keeps the name PMIC_IO_1V8 on a 3.0 V regulator, and name against derived fails"
 "$agni" check "$rev2b" >"$out/check-rev-2b.txt" 2>&1 || true
-if grep -E 'PMIC_IO_1V8' "$out/check-rev-2b.txt" | grep -q '3\.0\|SYN-LDO-3V0'; then
+if grep -q '3\.0\|SYN-LDO-3V0' <<<"$(grep -E 'PMIC_IO_1V8' "$out/check-rev-2b.txt" || true)"; then
   pass "$(grep -m1 -E 'PMIC_IO_1V8' "$out/check-rev-2b.txt" | sed 's/^ *//')"
 else
   waits "2417 2418" "today's check reports nothing on PMIC_IO_1V8, since its name and its intent agree on 1.8 V and nothing reads U3's datasheet"
@@ -127,7 +127,7 @@ grep -q '"\^\[0-9\]+V\[0-9\]\*_"' "$overlap/project.yaml" || no "the overlapping
 "$agni" check "$overlap/boards/rev-1" --verdicts >"$out/verdicts-overlap.txt" 2>&1 || true
 "$agni" lexicon "$overlap/boards/rev-1" --net 3V3_FB >"$out/lexicon-overlap.txt" 2>&1 || true
 overlaps=$(grep -ci 'overlap\|both set' "$out/check-overlap.txt" || true)
-if [ "$overlaps" -ge 1 ] && grep -i 'feedback' "$out/check-overlap.txt" | grep -q '12V_FB.*3V3_FB\|3V3_FB.*12V_FB' &&
+if [ "$overlaps" -ge 1 ] && grep -q '12V_FB.*3V3_FB\|3V3_FB.*12V_FB' <<<"$(grep -i 'feedback' "$out/check-overlap.txt" || true)" &&
   grep -qi 'not applicable.*ambiguous\|ambiguous' "$out/verdicts-overlap.txt"; then
   pass "$(grep -m1 -i 'feedback' "$out/check-overlap.txt" | sed 's/^ *//')"
 else
