@@ -45,7 +45,9 @@ without being asked.
 ## Ids and labels
 
 The server assigns every id, and an id never changes. That holds for a project, a series, a design
-and a pack. A person gives each one a label, the `title` field the records already carry. A label
+and a pack. The id is canonical. A resource's `name`, as AIP uses the word, is its path with that
+id, such as `designs/d81c`. A person gives each one a label, the `title` field the records already
+carry. A title can change at any time and is a search string only. A label
 is for display and lookup only. Renaming a project, a series or a design changes its label alone,
 so no link, report, snapshot or predecessor moves.
 
@@ -92,8 +94,8 @@ its predecessor in A. The viewer can then offer "compare with DV0 rev 17" on DV1
 The designs form a graph with one parent each, much like git commits. A series is a named, ordered
 run through that graph, much like a branch. Three rules hold.
 
-- A design has one predecessor or none. A board built from two boards would need two parents, and
-  this model waits until a team asks for that.
+- A design has one predecessor or none. History stays a line, as a git main does when every branch
+  lands by rebase or squash.
 - A predecessor can never be one of the design's own descendants. The server refuses a write that
   would make a cycle.
 - A design that another design names as its predecessor cannot be deleted by a plain delete. The
@@ -171,21 +173,38 @@ Three different things get called "naming", and they live in different places.
 
 Packs answer "what is this judged against", and the grouping answers "what belongs together". They
 meet only where a pack is attached. A pack has a server-assigned id and a label, like everything
-else here. A pack can be attached to a project, to a series, or to a design. A read layers them in
-this order. Each later layer replaces conventions, intent and params and adds profiles, symbols
-and libraries, as packs do today.
+else here. A pack can be attached to a project or to a design. A read layers them in this order.
+Each later layer replaces conventions, intent and params and adds profiles, symbols and libraries,
+as packs do today.
 
 1. The design's own intent.
 2. The project's packs.
-3. The series' packs.
-4. The design's packs.
-5. The packs the request names.
+3. The design's packs.
+4. The packs the request names.
+
+A new revision copies its predecessor's pack attachments forward, as it copies artifacts and intent.
+So a pack attached to DV1 rev 1 reaches every later DV1 revision, and a RAM controller series that
+attaches its own team's pack keeps it. Git works the same way. It has no per-branch config, and a
+`.gitattributes` travels in each commit's tree. A change meant for every existing revision of a
+series is a bulk operation that attaches the pack to each one, so each revision records when its
+attachment changed. A series has no packs of its own. One can be added later as a layer between the
+project and the design without changing any existing design.
 
 A pack changes over time, and its content hash moves with it. An attachment follows the pack's
 latest content by default, as a snapshot does today. A report pins the hash of every pack it ran
-under, so a later change to a pack flags the report with `packs_changed` and never rewrites it. An
-attachment can also pin one pack hash, so a shipped revision keeps being read under the rules it
-shipped under.
+under, so a later change to a pack flags the report with `packs_changed` and never rewrites it.
+
+A shipped revision keeps following its packs. Picture a team that adds an ESD rule in June after a
+field failure. They need to know which boards shipped in March have the same gap, so the new rule
+has to reach them. The record of what a board shipped with is its **ship report**. Freezing a
+revision takes a report and marks it as the ship report. The viewer shows the revision under the
+latest packs, with the gap marked: "ship report under `packs/team@h1`, 3 new findings since, from
+`packs/team` changes". Each new finding links to the pack change that brought it.
+
+A team that wants a frozen rule set can pin an attachment to one pack hash. Pinning is opt-in, and a
+pinned pack version is kept and counts toward the project's storage. Today the startup sweep removes
+a pack view an hour after no pack reads it (agni issue 1746), so a report records `h1` but nothing
+can run `h1` again. Pinning changes that for the pinned version only.
 
 Each design sits in one project, so a report no longer needs to name a project to find its default
 packs. A revision never needs its own copy of a pack.
@@ -194,21 +213,32 @@ A `design.yaml` can carry its own conventions or checklists today, and a stored 
 its intent. In this model a push makes those sections a pack attached to the design. So a board
 kept under an older naming scheme keeps its scheme on the server.
 
-Series packs can come after project and design packs. Nothing needs them before a team asks.
-
 ## The local folder
 
 The folder layout already has this shape. A folder's `project.yaml` becomes a pack, as `agni
-designs push` keeps it today. Each `design.yaml` names its `series`, and that becomes the series in
+designs push` keeps it today. Each `design.yaml` names its series, and that becomes the series in
 the project. Each folder holding a `design.yaml` is one revision. A `design.yaml` gains an optional
-`label:` and an optional `predecessor:`, which names another design. `agni check <folder>` reads the
+`title:` and an optional `predecessor:`, which names another design. `agni check <folder>` reads the
 folder as it does now.
 
-The `name:` in a `project.yaml` or a `design.yaml` becomes a label. A second push of the same folder
-has to find the series it pushed to before. Push looks the project and the series up by label and
-refuses a label that matches more than one record. A descriptor can also pin the ids the first push
-printed, so a rename on the server never sends the next push to a new series. Push never writes
-into the folder.
+The `name:` in a `project.yaml` or a `design.yaml` becomes a title. A second push of the same folder
+has to find the series it pushed to before, and a title cannot find it, since a title can change and
+need not be unique. So the series id lives in `design.yaml`, committed with the board.
+
+- The first push creates the series and writes `series: s4qd` into `design.yaml`. It shows that
+  one-line change before writing, and it changes nothing else in the file.
+- Every clone carries the id, so a teammate's push appends to the same series. A rename on the
+  server changes nothing.
+- Every push prints what it will do, such as "append revision 18 to DV0 (`s4qd`) in MotherBoard".
+
+Copying a folder copies its id. Picture an engineer who starts DV1 by copying `boards/mb-dv0`. The
+copy still names `s4qd`, and its first push would append DV1 to DV0's history. So push compares the
+folder with the series' latest revision first. When the entry file's name changed, or more than half
+the artifacts are new, push stops and asks whether to append to DV0 or start a new series. That test
+is a heuristic, and a DV1 that keeps DV0's file names passes it. The printed line is the last guard.
+
+A series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
+mount, path and ref, and that source names the series.
 
 ## Moving existing designs
 
@@ -229,19 +259,29 @@ into the folder.
 C23 says "designs that name one `series` group as its versions". That sentence would say a series
 is a resource that holds an ordered list of designs, and that a design names its predecessor. C23
 also says a user "still picks its id (AIP-122)" for a stored project or design. In this model the
-server assigns ids, and the user picks a label. The rest of C23 holds. This model also reverses agni issue 1694's rule that a design belongs to no
+server assigns new ids, which never change, and the user picks a title, which is a search string.
+Existing ids stay as they are. The amendment lands with the first ticket that builds stored series,
+so the rule and its test arrive together. The rest of C23 holds. This model also reverses agni issue 1694's rule that a design belongs to no
 project.
 
 ## Not covered here
 
-Checkouts are a user's private working copy of a revision, which they can later promote to a new
-revision. They need their own page, since agni has no edit operation today. They would branch off
-a design and name it as their predecessor, so they fit this graph.
+A checkout is a user's private working copy of a revision. It holds artifact replacements and
+design-level assignments, such as intent rows and pin-role overrides, and nothing else. Saving it
+appends a revision whose predecessor is the checked-out one, or replaces that revision. A checkout
+records its base's hash, so when someone replaces the base while the checkout is open, the checkout
+says so and asks whether to rebase before saving. A change to a pack is a pack draft, tried against
+every design that attaches the pack, since a pack reaches beyond one revision. Marks get a draft
+state in the markup mission (agni issue 1611). Checkouts get a page of their own when they are built.
 
-A design with two predecessors waits for a team that merges two boards.
+A design never has two predecessors. Picture DV1 integrating a separate power board, PWR rev 5,
+onto the mainboard. DV1 rev 1 names DV0 rev 17 as its predecessor and lists PWR rev 5 under
+`related`, as `incorporates`. A related link is a design id and a kind, such as `incorporates` or
+`variant_of`. The viewer's diff picker offers related designs beside the predecessor. Nothing carries
+forward through a related link, since the merged board renumbers its parts and PWR's U1 is not
+DV1's U1. Mapping identities across a merge waits on agni issue 971. A plain delete of a design that
+another design lists as related is refused, with the same archive and unlink paths as a predecessor.
 
 ## Open questions
 
-- Should a pinned id in a `design.yaml` live in the descriptor, or in a file push keeps beside the
-  folder?
-- Should a pack attachment pin a hash by default once its design is marked shipped?
+None at the moment. The decisions on this page were taken in review on 2026-12-12.

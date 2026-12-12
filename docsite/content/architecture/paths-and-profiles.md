@@ -80,6 +80,11 @@ net(?a) -[series]*-> net(?b)
   `{,2}` and the exact-hop trap goes away.
 - `!via` names nodes the path must not pass through.
 - `?n` binds a variable for the rest of the rule.
+- Every node test names its key, as in `net(role=i2c)`. agni issue 374's short form `net(:i2c)` is
+  not accepted. A short form would hide which key it tests, and when two keys share a value, such as
+  `domain: io` and `type: io`, it would match nothing and say nothing. A short form that resolves
+  against the schema and refuses an ambiguous value can be added later without changing any
+  existing pattern.
 
 A pattern compiles to an automaton over edge classes. The engine searches the product of the graph
 and the automaton, which costs about (nodes + edges) × automaton states. Every match keeps the
@@ -92,7 +97,8 @@ A match is a value with an id. Two relations expose it.
 
 - `path(Pattern, From, To, P)` holds when pattern `Pattern` matches from `From` to `To` with match
   `P`.
-- `path_step(P, I, Entity)` lists match `P`'s steps in order, pins, parts and nets.
+- `path_step(P, I, Entity)` lists match `P`'s steps in order, pins, parts and nets. A crossing is
+  named as a pin pair, `crossing(RN1, 1, 8)`, so two resistors inside one network count separately.
 
 A finding cites its match, so it can say "SDA reaches 3V3 through R7 then R12". Go reads the same
 matches through `check.Paths(model, pattern, from)`.
@@ -111,6 +117,37 @@ pulled(N)   :- path("net -[resistor]{1,4}-> net(role=rail) !via net(role=ground)
 Branching and parallel structure are conjunctions of path atoms, as agni issue 374 sets out. "SDA has
 two pull-ups" is two `path` atoms from SDA whose matches differ. "R1 and R2 both sit between X and
 Y" is two atoms that share both ends.
+
+## A cap on matches
+
+One `path` atom returns at most 64 matches by default, as `walkHopNetCap` stops a walk's hop at 64
+nets today. A pattern raises its own cap with `{max_matches: 500}`.
+
+Hitting the cap is never a pass. Picture a rule that counts pull-ups, where the second pull-up is
+match 65. A cap that cut the list silently would report one pull-up and pass. So a rule whose atom
+hit its cap reports inconclusive for that subject, naming the pattern and the cap. A template over
+"every path" that hits its cap is inconclusive. A template over "some path" that finds a match before
+the cap can still pass, since one match answers it. The check report counts capped atoms, so forty
+inconclusive findings from one pattern point at the pattern.
+
+## Counting
+
+Counting is done by the rule language, and the path primitive only returns rows. jaala already
+aggregates in answers and in rules, and `stdlib/lib` uses `count(distinct ?tp)` today. No Go count
+primitive is added. A Go fast path counts in Go, behind its template.
+
+A rule says what it counts, since the unit changes the answer. Picture SDA with one pull-up, R5, to
+a net that reaches 3V3 through a ferrite and, in parallel, a 0 Ω jumper. The pull-up pattern matches
+twice. Counting matches reports two pull-ups, and there is one. Counting distinct first crossings
+reports one.
+
+```
+pullups(N, count(distinct X)) :- path(Pullup, N, _, M), path_step(M, 1, X).
+```
+
+- Distinct matches count routes.
+- Distinct first crossings count pull-ups, and the shipped `pulled-up` template counts these.
+- Distinct parts count components.
 
 ## What moves
 
@@ -164,8 +201,28 @@ disagree about `signal`, the agreement rule from the properties page reports it.
 
 So an interface has no special status in the engine. It is a group kind that a pack declares.
 Groups also cover what other features hand-code today. A differential pair is a group of two nets.
-An intent module is a group of components. A strap group is a group of nets read together. A power
-domain is a rail, its regulator and its loads.
+An intent module is a group of components. A strap group is a group of nets read together.
+
+## Domains are groups too
+
+Today a domain is small. `VoltageDomain` in `stdlib/rules/intent/declaration.go` is a name, one
+nominal voltage and a list of rail names. Its one rule checks that each rail exists and that its
+name states the domain's voltage.
+
+An engineer asks more of a power domain. An MCU pin in the 1.8 V domain drives a part in the 3.3 V
+domain, so is there a level shifter between them? The core domain must be up before the IO domain,
+so is that order wired? The switched domain is cut in sleep, so does anything in it feed the
+always-on domain through a pin? Two domains meet across an isolator, so does any net cross the
+barrier?
+
+A domain is a group kind. Its members are rails, the regulators that feed them and the parts they
+power, and its key is the `domain` property. That property comes from a name, an intent row or a
+selector such as "everything downstream of U7". A signal pin's domain follows from the supply that
+powers it, and a pin table says which supply pin powers which IO bank.
+
+Interface templates ask whether one group is complete. Domain templates ask what crosses between two
+groups. So a template can take two groups as parameters. "Every path from a pin in domain A to a pin
+in domain B crosses a part of class level-shifter" is one path atom over two groups.
 
 ## Templates
 
@@ -230,12 +287,7 @@ properties page covers templates and their parity gate.
 
 ## Open questions
 
-- Node tests as property filters (`net(role=i2c)`) replace agni issue 374's `net(:i2c)`. Should the
-  short form stay as sugar for `role=`?
-- Counting needs aggregation, for "exactly one pull-up" and "terminated twice". Should jaala add
-  aggregates, or should the path generator expose a Go count? Aggregates would serve rules beyond
-  paths.
-- A CAN group spans a transceiver, with a logic side and a line side. Is that one group with two
-  role sets, or two groups linked through the transceiver?
-- How many matches may one `path` atom return before the engine stops and says so? Today's
-  `walkHopNetCap` stops a hop at 64 nets.
+- A CAN group spans a transceiver, with a logic side and a line side. Is it one group with two role
+  sets, or a line group shared by every node and a node group per controller, linked through the
+  transceiver's pin table? A gateway with two MCUs on one bus has one line and two nodes. Parked for
+  a later review.

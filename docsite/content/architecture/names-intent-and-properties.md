@@ -90,9 +90,12 @@ already seeds.
 **A derivation** emits properties computed from the circuit, such as the voltage a regulator's
 feedback divider sets. It is Go code, or a rule in any engine that registers one.
 
-Patterns and tables are the same kind of thing. A pattern generates a table, and a person writes a
-table by hand. So a naming convention and a design's intent stop being two features. Both produce
-properties.
+Patterns and tables are the same kind of thing, an **assignment**. An assignment is a selector and
+a property map. It says "for every entity this selects, set these properties". A pattern is a
+selector over names whose captures fill the map, so each match gets its own values. A table row is a
+selector with no captures, an exact name or a query, and its map is the same for every match. A pin
+table row selects a part type and a pin name. So a naming convention and a design's intent stop
+being two features. Both are lists of assignments. Only derivations compute their values.
 
 ## Keys and scope
 
@@ -101,7 +104,12 @@ A property names its entity in one of two ways.
 **By name, in a scope.** A net's name is unique in one design. A component's designator is unique
 in one design. A pin's name is local to a part, so `VIN` on an LDO and `VIN` on a buck converter mean
 different things. A pin property therefore belongs to a part type and a pin name, such as
-`(TPS62130, VIN) → {role: power_in}`. It sits in a part library or a datasheet pack, not in a design.
+`(TPS62130, VIN) → {role: power_in}`. A pin's role is a fact about the part, the same on every
+board, so pin tables live in the datasheet layer's part records, each cited by document revision and
+page. A pack or a design can override a pin's role for its own scope with an assignment that selects
+the part and the pin. The override is a declared claim against a datasheet claim, so the agreement
+rule reports it at info severity. A board that wires a transceiver's STB pin as a plain input says
+so, and a reviewer sees it.
 
 **By selector.** A selector is a query that returns entities, such as "the rail feeding U3's VDDIO
 pin". It finds its entity whatever the entity is called.
@@ -145,11 +153,13 @@ answer, and the viewer can show it beside the entity.
 
 ## Where producers live
 
-- **A pack** holds name patterns, the key schema, and tables shared across designs. A project, a
-  series or a design can attach it ([Series and revisions](../series-and-revisions/)).
+- **A pack** holds name patterns, the key schema, and tables shared across designs. A project or a
+  design can attach it, and a new revision copies its predecessor's attachments
+  ([Series and revisions](../series-and-revisions/)).
 - **A design** holds its own table, which is what intent becomes, at `designs/{design}/intent`.
   A new revision copies it forward from its predecessor, as artifacts are copied.
-- **A part library or a datasheet pack** holds pin tables keyed by part type and pin name.
+- **The datasheet layer** holds pin tables keyed by part type and pin name, and a pack or a design
+  overrides a row with an assignment.
 
 The naming convention runs once at ingestion, as C20 requires. Properties are stamped on the
 snapshot, and the check path reads them. A snapshot already names its packs, so one design under two
@@ -165,13 +175,73 @@ Most checks on properties ask one question. Do the claims about one key on one e
   selector says the IO rail was meant to be 1.8 V, and the circuit now says 3.0 V.
 - **Declared against name** catches a rail labelled for one voltage and declared at another.
 
-One generic rule per key does this, with a tolerance taken from the key's type. It is not one rule
-per vocabulary. A finding names both claims and both sources.
+One generic rule per key does this. It is not one rule per vocabulary. A finding names both claims
+and both sources.
 
-Rules that need one value, such as "a capacitor on a rail must be rated at three times the rail",
-read an **effective** value. That value comes from the first source present in a fixed order:
-derived, then declared, then name. A rule can also ask for one source by name. Disagreement between
-sources is reported by the agreement rule, so a derating rule never has to report it.
+A numeric claim carries a range, and two claims agree when their ranges overlap.
+
+- A derivation reports a range, since a regulator's output is a typical value and a tolerance.
+- Intent can declare a range for one entity: `VBAT: {volts: {min: 3.0, max: 4.2}}`, or
+  `VDD_CORE: {volts: {nominal: 0.9, tol: 1%}}`.
+- A name gives a point. The key's schema sets the default tolerance a point claim gets, so `0V9`
+  reads as 0.9 V ± 2% when the schema says 2%.
+
+So a core rail declared at 0.9 V ± 1% disagrees with a divider that sets 0.93 to 0.95 V, and a
+battery declared from 3.0 to 4.2 V agrees with a derived 4.2 V. The person who knows a rail's
+tolerance writes it. Overlap cannot catch a wrong source that lands inside a wide range, such as an
+LDO's 3.3 V wired onto that battery net. A structural template catches that one.
+
+Rules that need one value read it in a way the rule states, so the reading is visible in the rule and
+in its findings.
+
+- `volts.effective` takes the first claim present: derived, then declared, then name. It suits
+  identity keys such as `domain`, `role` and `bus`, which seldom have a derived claim, so declared
+  beats name.
+- `volts.max` takes the highest value across every claim and range. Absolute-maximum and derating
+  rules read it.
+- `volts.min` takes the lowest. Brown-out and minimum-supply rules read it.
+
+A finding names the claim it used, such as "3.3 V, from the name; the regulator's minimum output is
+3.2 V". Disagreement between sources is reported by the agreement rule, so a derating rule never has
+to report it.
+
+## When assignments set the same key
+
+Two assignments can set one key on one entity in three ways, and each has its own answer.
+
+**Two assignments of one kind in one list.** Take `12V_FB`, a buck converter's feedback tap. A rail
+pattern matches its `12V` prefix and sets `role: rail`. A feedback pattern matches its `_FB` suffix
+and sets `role: feedback`. An overlap like this is an error until it is resolved, and list order
+never resolves it. The error is reported once per pair of assignments, never once per net, since
+one convention can overlap on a hundred nets.
+
+```
+role on 12V_FB, 5V_SW, VDD_3V3_EN and 97 more nets: "rail" and "feedback" both set it.
+```
+
+A pack resolves it once, with `overrides:` on the assignment that wins.
+
+```yaml
+- name: feedback
+  match: '_FB$'
+  sets: {role: feedback}
+  overrides: [rail]
+```
+
+A one-off entity is resolved by a row for that entity. The default pack ships the resolutions that
+`Model.IsRailNet` hard-codes today. Until an overlap is resolved, the board still opens. The key on
+those entities has no effective value, and a rule that reads it reports "not applicable: role is
+ambiguous", naming the assignments. A pass would hide the rail from every rail rule.
+
+**The same kind from two layers.** The project's pack and DV1's own pack both read `domain` from
+names. The nearer layer replaces the further one for that key, in the order default pack, project,
+design. The board follows one convention, and the nearer pack says which. The "why" view
+shows which layer supplied each value.
+
+**Different kinds.** A name, an intent row, a datasheet and a derivation are four kinds of claim.
+Claims of different kinds are never merged. All are kept with their sources, and the agreement rule
+compares them. Merging them would hide the rename case and the regulator case this page opens
+with.
 
 Some checks are not comparisons. Bus termination, power-up order, module counts and "a clamp sits
 between each connector pin and the device it protects" are structural. They stay as rule templates,
@@ -206,7 +276,8 @@ A template or a rule can register two implementations under one name and one par
 **fast** one is Go. The catalog runs the fast one when it exists, and a debug option runs the
 reference. A parity gate runs both over the example corpus and fails on any difference in verdicts,
 context entities included. `TestCrystalDatalogParity` does this today for one rule by hand. The gate
-does it for every pair.
+does it for every pair. A pair passes only when at least one corpus board gives a finding from it,
+so a template that no example board exercises cannot pass by finding nothing.
 
 ## What changes today
 
@@ -225,13 +296,11 @@ does it for every pair.
 C30 would extend to the new primitives. A proposed text follows. "Producers, selectors, templates
 and predicates are engine-neutral primitives in `core/`. An authoring shape registers
 implementations of them and is never their interface. A template or rule with a reference and a
-fast implementation passes a parity gate over the example corpus." C20 holds, since patterns run at
+fast implementation passes a parity gate over the example corpus, on at least one board where it
+finds something." The amendment lands with the first template ticket, so the rule and its test arrive
+together. C20 holds, since patterns run at
 ingestion. C24 holds, since a typed key carries SI units.
 
 ## Open questions
 
-- Is the effective-value order right? A board with no datasheet seeded has no derived voltage, so
-  its rules read the declared value, then the name.
-- Does each key's tolerance come from its type, or can the schema set one per key?
-- Does a pin table belong in a pack, or in the datasheet layer's part records?
-- Should a property from a name set a value that a table already set, or does the table win?
+None at the moment. The decisions on this page were taken in review on 2026-12-12.
