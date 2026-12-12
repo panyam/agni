@@ -290,10 +290,12 @@ jobs:
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       # scripts/ci.sh clients builds agni, then runs each client's tests against it and the enterprise
-      # exercise. hack/setup_cpp_deps.sh installs Ubuntu's protobuf and gRPC packages first. A failed
-      # step doesn't stop the ones after it.
+      # and series exercises. hack/setup_cpp_deps.sh installs Ubuntu's protobuf and gRPC packages
+      # first. A failed step doesn't stop the ones after it. The series exercise asks gh which of its
+      # tickets are closed, and without GH_TOKEN every check waits.
       - env:
           EXERCISE_OUT: ${{ runner.temp }}/exercise
+          GH_TOKEN: ${{ github.token }}
         run: make ci-clients
 
       - name: Keep the exercise's logs
@@ -301,4 +303,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: exercise-enterprise
-          path: ${{ runner.temp }}/exercise/enterprise/*.log
+          path: |
+            ${{ runner.temp }}/exercise/enterprise/*.log
+            ${{ runner.temp }}/exercise/series*/*.log
