@@ -70,8 +70,10 @@ func TestOpenAsAnEntraRoleWithOneSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	id := time.Now().UnixNano()
-	role, schema, closed := fmt.Sprintf("agni_entra_%d", id), fmt.Sprintf("agni_app_%d", id), fmt.Sprintf("agni_ro_%d", id)
+	// Roles belong to the whole Postgres server, and make test-stores runs each backend's tests at
+	// once against one server. The process id keeps two runs started in the same microsecond apart.
+	id := fmt.Sprintf("%d_%d", os.Getpid(), time.Now().UnixNano())
+	role, schema, closed := "agni_entra_"+id, "agni_app_"+id, "agni_ro_"+id
 	t.Cleanup(func() {
 		admin.Exec("DROP SCHEMA IF EXISTS " + schema + " CASCADE")
 		admin.Exec("DROP SCHEMA IF EXISTS " + closed + " CASCADE")
