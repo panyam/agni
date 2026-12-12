@@ -1640,8 +1640,17 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			fmt.Fprintf(os.Stderr, "warning: --auth without --tls-cert sends tokens in the clear; this is safe on localhost only\n")
 		}
 	}
-	// servicekit drains in-flight requests on SIGINT/SIGTERM instead of dropping them.
-	var listen []skhttp.GracefulOption
+	return skhttp.ListenAndServeGraceful(srv, gracefulOptions(o)...)
+}
+
+// gracefulOptions are how the server listens and stops: on o's listener, until o.stop ends or a
+// SIGINT or SIGTERM comes, with o's TLS. On a stop it drains what is in flight first (agni issue
+// 2373 found a stopping pod cancelling them).
+func gracefulOptions(o viewerOpts) []skhttp.GracefulOption {
+	listen := []skhttp.GracefulOption{
+		skhttp.WithCancelRequests(false),
+		skhttp.WithDrainTimeout(drainTimeout),
+	}
 	if o.listener != nil {
 		listen = append(listen, skhttp.WithListener(o.listener))
 	}
@@ -1652,8 +1661,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// HTTP/2 comes over ALPN, so a gRPC client reaches the server over TLS too.
 		listen = append(listen, skhttp.WithTLS(o.tlsCert, o.tlsKey))
 	}
-	return skhttp.ListenAndServeGraceful(srv, listen...)
+	return listen
 }
+
+// drainTimeout bounds how long a stopping server lets its in-flight requests finish. A request
+// still running then, such as a WaitOperation held open on a preparation, is cut off. It sits under
+// Kubernetes' default 30 seconds between SIGTERM and SIGKILL.
+const drainTimeout = 25 * time.Second
 
 // newHTTPServer is the server `agni serve` and `agni open` run. It speaks HTTP/1.1 and HTTP/2,
 // cleartext HTTP/2 included, so one port answers all three protocols the API's handlers speak:
