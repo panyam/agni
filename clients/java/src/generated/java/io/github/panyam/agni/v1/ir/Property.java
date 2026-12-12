@@ -36,6 +36,7 @@ private static final long serialVersionUID = 0L;
     key_ = "";
     value_ = "";
     unit_ = "";
+    overriddenBy_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -243,6 +244,57 @@ private static final long serialVersionUID = 0L;
     return source_ == null ? io.github.panyam.agni.v1.ir.PropertySource.getDefaultInstance() : source_;
   }
 
+  public static final int OVERRIDDEN_BY_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object overriddenBy_ = "";
+  /**
+   * <pre>
+   * overridden_by names the producer of a claim that beat this one, through an assignment's
+   * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+   * rules and views skip it. It is empty for a claim that counts.
+   * </pre>
+   *
+   * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+   * @return The overriddenBy.
+   */
+  @java.lang.Override
+  public java.lang.String getOverriddenBy() {
+    java.lang.Object ref = overriddenBy_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      overriddenBy_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * overridden_by names the producer of a claim that beat this one, through an assignment's
+   * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+   * rules and views skip it. It is empty for a claim that counts.
+   * </pre>
+   *
+   * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+   * @return The bytes for overriddenBy.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOverriddenByBytes() {
+    java.lang.Object ref = overriddenBy_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      overriddenBy_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -272,6 +324,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(5, getSource());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(overriddenBy_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 6, overriddenBy_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -292,6 +347,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getSource());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(overriddenBy_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(6, overriddenBy_);
     }
     return size;
   }
@@ -334,6 +392,8 @@ private static final long serialVersionUID = 0L;
       if (!getSource()
           .equals(other.getSource())) return false;
     }
+    if (!getOverriddenBy()
+        .equals(other.getOverriddenBy())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -360,6 +420,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + SOURCE_FIELD_NUMBER;
       hash = (53 * hash) + getSource().hashCode();
     }
+    hash = (37 * hash) + OVERRIDDEN_BY_FIELD_NUMBER;
+    hash = (53 * hash) + getOverriddenBy().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -511,6 +573,7 @@ private static final long serialVersionUID = 0L;
         sourceBuilder_.dispose();
         sourceBuilder_ = null;
       }
+      overriddenBy_ = "";
       return this;
     }
 
@@ -564,6 +627,9 @@ private static final long serialVersionUID = 0L;
             : sourceBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.overriddenBy_ = overriddenBy_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -599,6 +665,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasSource()) {
         mergeSource(other.getSource());
+      }
+      if (!other.getOverriddenBy().isEmpty()) {
+        overriddenBy_ = other.overriddenBy_;
+        bitField0_ |= 0x00000020;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -651,6 +722,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 42
+            case 50: {
+              overriddenBy_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1097,6 +1173,108 @@ private static final long serialVersionUID = 0L;
         source_ = null;
       }
       return sourceBuilder_;
+    }
+
+    private java.lang.Object overriddenBy_ = "";
+    /**
+     * <pre>
+     * overridden_by names the producer of a claim that beat this one, through an assignment's
+     * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+     * rules and views skip it. It is empty for a claim that counts.
+     * </pre>
+     *
+     * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+     * @return The overriddenBy.
+     */
+    public java.lang.String getOverriddenBy() {
+      java.lang.Object ref = overriddenBy_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        overriddenBy_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * overridden_by names the producer of a claim that beat this one, through an assignment's
+     * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+     * rules and views skip it. It is empty for a claim that counts.
+     * </pre>
+     *
+     * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+     * @return The bytes for overriddenBy.
+     */
+    public com.google.protobuf.ByteString
+        getOverriddenByBytes() {
+      java.lang.Object ref = overriddenBy_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        overriddenBy_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * overridden_by names the producer of a claim that beat this one, through an assignment's
+     * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+     * rules and views skip it. It is empty for a claim that counts.
+     * </pre>
+     *
+     * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+     * @param value The overriddenBy to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOverriddenBy(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      overriddenBy_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * overridden_by names the producer of a claim that beat this one, through an assignment's
+     * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+     * rules and views skip it. It is empty for a claim that counts.
+     * </pre>
+     *
+     * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOverriddenBy() {
+      overriddenBy_ = getDefaultInstance().getOverriddenBy();
+      bitField0_ = (bitField0_ & ~0x00000020);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * overridden_by names the producer of a claim that beat this one, through an assignment's
+     * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+     * rules and views skip it. It is empty for a claim that counts.
+     * </pre>
+     *
+     * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+     * @param value The bytes for overriddenBy to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOverriddenByBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      overriddenBy_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.ir.Property)

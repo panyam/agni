@@ -95,4 +95,28 @@ public interface PropertyOrBuilder extends
    * <code>.agni.v1.ir.PropertySource source = 5 [json_name = "source"];</code>
    */
   io.github.panyam.agni.v1.ir.PropertySourceOrBuilder getSourceOrBuilder();
+
+  /**
+   * <pre>
+   * overridden_by names the producer of a claim that beat this one, through an assignment's
+   * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+   * rules and views skip it. It is empty for a claim that counts.
+   * </pre>
+   *
+   * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+   * @return The overriddenBy.
+   */
+  java.lang.String getOverriddenBy();
+  /**
+   * <pre>
+   * overridden_by names the producer of a claim that beat this one, through an assignment's
+   * overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+   * rules and views skip it. It is empty for a claim that counts.
+   * </pre>
+   *
+   * <code>string overridden_by = 6 [json_name = "overriddenBy"];</code>
+   * @return The bytes for overriddenBy.
+   */
+  com.google.protobuf.ByteString
+      getOverriddenByBytes();
 }

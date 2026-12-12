@@ -262,6 +262,53 @@ pub struct NamingLexicon {
     /// flag. So a house property such as "Part Number" or "DNF" reaches the rules.
     #[prost(message, optional, tag="5")]
     pub attribute: ::core::option::Option<AttributeVocab>,
+    /// assign lists assignments, each a selector and the properties it sets on what it selects (agni
+    /// 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+    /// feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+    /// those names, so a vocabulary block above adds patterns to the assignment of its name.
+    #[prost(message, repeated, tag="6")]
+    pub assign: ::prost::alloc::vec::Vec<Assignment>,
+}
+/// Assignment is a selector and a property map (agni 2412). For every net it selects, it sets the
+/// properties in sets, plus one per named group of the pattern that matched. A group's name is the key
+/// and the text it matched is the value, so '^(?P<domain>\[A-Z\]+)_IO_' sets domain on PMIC_IO_1V8. A
+/// group named volts reads its text as a voltage, so 3V3 is 3.3 V.
+///
+/// Each property is a claim with the assignment as its producer. A net may carry claims from several
+/// assignments, and they are all kept.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Assignment {
+    /// name identifies the assignment in a producer token (assign:<name>) and in another assignment's
+    /// overrides. It is required, and unique within one list.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
+    /// net.
+    #[prost(string, tag="2")]
+    pub applies_to: ::prost::alloc::string::String,
+    /// match lists patterns, RE2 and matched without regard to case on the hierarchy leaf. The first
+    /// pattern that matches a name supplies the groups.
+    #[prost(string, repeated, tag="3")]
+    pub r#match: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// exclude takes a name out even when a pattern matches it, as on VocabPatterns.
+    #[prost(string, repeated, tag="4")]
+    pub exclude: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// name_is selects the one net with this exact name, in place of match.
+    #[prost(string, tag="5")]
+    pub name_is: ::prost::alloc::string::String,
+    /// sets adds these properties to every net selected, the same value on each.
+    #[prost(map="string, string", tag="6")]
+    pub sets: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// overrides names assignments this one beats. On a net that both select, the beaten assignment's
+    /// claims stay in the IR marked overridden, and the rules and the views skip them. Overriding beats
+    /// the whole assignment, every key it sets on that net.
+    #[prost(string, repeated, tag="7")]
+    pub overrides: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// tokens matches each token of the name rather than the whole leaf. Tokens come from splitting the
+    /// name on anything but letters, digits, "." and "+". When two tokens read different values for a
+    /// key, the name reads no value for it, so 12V_TO_5V states no voltage.
+    #[prost(bool, tag="8")]
+    pub tokens: bool,
 }
 /// AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
 /// are tried in order. The first key that a component has with a non-empty value answers. dnp_values

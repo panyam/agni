@@ -2887,8 +2887,12 @@ type Property struct {
 	// num is the value in SI base units, for a numeric key. It is absent for a key that is not a number.
 	Num *float64 `protobuf:"fixed64,3,opt,name=num,proto3,oneof" json:"num,omitempty"`
 	// unit is num's SI base unit, such as "V". It is empty when num is absent.
-	Unit          string          `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
-	Source        *PropertySource `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	Unit   string          `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
+	Source *PropertySource `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	// overridden_by names the producer of a claim that beat this one, through an assignment's
+	// overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+	// rules and views skip it. It is empty for a claim that counts.
+	OverriddenBy  string `protobuf:"bytes,6,opt,name=overridden_by,json=overriddenBy,proto3" json:"overridden_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2956,6 +2960,13 @@ func (x *Property) GetSource() *PropertySource {
 		return x.Source
 	}
 	return nil
+}
+
+func (x *Property) GetOverriddenBy() string {
+	if x != nil {
+		return x.OverriddenBy
+	}
+	return ""
 }
 
 // PinProperties holds the properties of one pin of a placed component, keyed by its designator.
@@ -3884,13 +3895,14 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\vorigin_hash\x18\x03 \x01(\tR\n" +
 	"originHash\x12\x12\n" +
 	"\x04rule\x18\x04 \x01(\tR\x04rule\x12\x1a\n" +
-	"\bproducer\x18\x05 \x01(\tR\bproducer\"\x99\x01\n" +
+	"\bproducer\x18\x05 \x01(\tR\bproducer\"\xbe\x01\n" +
 	"\bProperty\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x15\n" +
 	"\x03num\x18\x03 \x01(\x01H\x00R\x03num\x88\x01\x01\x12\x12\n" +
 	"\x04unit\x18\x04 \x01(\tR\x04unit\x122\n" +
-	"\x06source\x18\x05 \x01(\v2\x1a.agni.v1.ir.PropertySourceR\x06sourceB\x06\n" +
+	"\x06source\x18\x05 \x01(\v2\x1a.agni.v1.ir.PropertySourceR\x06source\x12#\n" +
+	"\roverridden_by\x18\x06 \x01(\tR\foverriddenByB\x06\n" +
 	"\x04_num\"e\n" +
 	"\rPinProperties\x12\x1e\n" +
 	"\n" +

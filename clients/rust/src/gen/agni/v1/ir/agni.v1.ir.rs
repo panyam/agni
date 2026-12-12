@@ -763,6 +763,11 @@ pub struct Property {
     pub unit: ::prost::alloc::string::String,
     #[prost(message, optional, tag="5")]
     pub source: ::core::option::Option<PropertySource>,
+    /// overridden_by names the producer of a claim that beat this one, through an assignment's
+    /// overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+    /// rules and views skip it. It is empty for a claim that counts.
+    #[prost(string, tag="6")]
+    pub overridden_by: ::prost::alloc::string::String,
 }
 /// PinProperties holds the properties of one pin of a placed component, keyed by its designator.
 #[derive(Clone, PartialEq, ::prost::Message)]
