@@ -3,10 +3,10 @@
 # Connect JSON, the way a web or API customer would, and uses no agni command but serve. It makes a
 # project "MotherBoard" holding series "DV0", saves one board as revisions @1 to @4, renames the
 # series, starts series DV1 from DV0 @3, diffs DV1 @1 against its predecessor, refuses a plain delete
-# of DV0 @3 and archives it, unlinks DV0 @2, freezes DV0 @4 with a ship report, changes its pack, and
+# of DV0 @3 and archives it, force-deletes DV0 @2, freezes DV0 @4 with a ship report, changes its pack, and
 # reads everything back after a restart. Step 9 opens a store written before series existed.
 #
-# Steps 1 to 5 and 9 use the calls agni issues 2429, 2430 and 2435 built. The rest are proposals
+# Steps 1 to 6 and 9 use the calls agni issues 2429, 2430, 2431 and 2435 built. The rest are proposals
 # from docsite/content/architecture/series-and-revisions.md, and each ticket settles its own calls
 # and changes its step here in the same PR.
 #
@@ -224,20 +224,22 @@ rpc SnapshotService/Ingest "{\"snapshot\":{\"design\":\"$dv1@1\"}}" && sb=$(get 
 check 2430 "the diff of DV1 @1 against its predecessor compares DV0 @3, not @4, and finds R5 removed" \
   eval 'is "$pred" "$d3" && rpc DiffService/DiffDesigns "{\"aSnapshot\":\"$sa\",\"bSnapshot\":\"$sb\"}" && is "$(get componentStatus.R5)" removed'
 
-step "6. delete DV0 @3, then archive it, then unlink DV0 @2"
+step "6. delete DV0 @3, then archive it, then force a delete of DV0 @2"
 refused=
 rpc DesignService/DeleteDesign "{\"name\":\"$d3\"}" || refused=$(get code)
 check 2431 "a plain delete of DV0 @3 is refused, naming DV1 @1" \
   eval '[ "$refused" = failed_precondition ] && grep -q -F "$e1" "$out/last.json"'
-rpc DesignService/ArchiveDesign "{\"name\":\"$d3\"}" || true
+# Archiving is an update of the design's archived field (agni issue 2431).
+rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d3\",\"archived\":true},\"updateMask\":\"archived\"}" || true
 check 2431 "the archived DV0 @3 drops out of ListDesigns" \
   eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get archived)" True &&
         rpc DesignService/ListDesigns "{\"filter\":\"series = \\\"$dv0\\\"\"}" && grep -q -F -x "$d4" <<<"$(names)" && ! grep -q -F -x "$d3" <<<"$(names)"'
 check 2431 "the archived DV0 @3 still resolves, by its name and as DV0 @3" \
   eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get archived)" True && is "$(at "$dv0@3")" "$d3"'
-rpc DesignService/DeleteDesign "{\"name\":\"$d2\",\"unlink\":true}" || true
-check 2431 "unlinking DV0 @2 deletes it, and @3 records the removed id" \
-  eval '! rpc DesignService/GetDesign "{\"name\":\"$d2\"}" && rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && [ -z "$(get predecessor)" ] && is "$(get removedPredecessor.name)" "$d2"'
+# A forced delete unlinks each design naming DV0 @2, here the archived @3, and then deletes it.
+rpc DesignService/DeleteDesign "{\"name\":\"$d2\",\"force\":true}" || true
+check 2431 "a forced delete of DV0 @2 deletes it, and @3 records the removed id" \
+  eval '! rpc DesignService/GetDesign "{\"name\":\"$d2\"}" && rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && [ -z "$(get predecessor)" ] && is "$(get removedPredecessor.design)" "$d2"'
 
 step "7. attach a pack to DV0 @4, freeze it, then change the pack"
 pack=; ship=
