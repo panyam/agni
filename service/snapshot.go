@@ -792,18 +792,41 @@ func (s *SnapshotService) packsMoved(ctx context.Context, e *snapshotEntry, def 
 	return err != nil || !slices.Equal(now, e.packHashes)
 }
 
-// packNamesOf is the packs a definition reads under: the ones it names, else the stored design's
-// own packs when it names a design (agni issue 1756), so a design added from a project reads under
-// that project's pack with no --pack.
+// packNamesOf is the packs a definition reads under. A definition naming a stored design reads
+// under the packs attached to it first, then the ones it names (agni issues 1756, 2433), so a design
+// added from a project reads under that project's pack with no --pack. ignore_attached_packs, or a
+// definition naming files, reads under the named ones alone. A pack named twice applies once, at its
+// first place.
 func (s *SnapshotService) packNamesOf(ctx context.Context, def *webapi.Snapshot) ([]string, error) {
-	if len(def.GetPacks()) > 0 || def.GetDesign() == "" || s.projects == nil || s.projects.Designs == nil {
+	if def.GetDesign() == "" || def.GetIgnoreAttachedPacks() || s.projects == nil {
 		return def.GetPacks(), nil
 	}
-	d, err := s.projects.Designs.Design(ctx, def.GetDesign())
-	if err != nil {
-		return nil, err
+	var attached []string
+	switch {
+	case s.projects.AttachedPacks != nil:
+		var err error
+		if attached, err = s.projects.AttachedPacks(ctx, def.GetDesign()); err != nil {
+			return nil, err
+		}
+	case s.projects.Designs != nil:
+		d, err := s.projects.Designs.Design(ctx, def.GetDesign())
+		if err != nil {
+			return nil, err
+		}
+		attached = d.GetPacks()
 	}
-	return d.GetPacks(), nil
+	return appendNew(attached, def.GetPacks()...), nil
+}
+
+// appendNew appends each of more that list does not hold yet, in order.
+func appendNew(list []string, more ...string) []string {
+	out := slices.Clone(list)
+	for _, m := range more {
+		if !slices.Contains(out, m) {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // designMoved reports whether a snapshot that names its design must be read again on a repeat

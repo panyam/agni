@@ -182,6 +182,10 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	}
 	designSvc := service.NewDesignService(catalog, resolver.Blob).WithProjects(projectSvc)
 	projectSvc.WithDesigns(designSvc)
+	if resolver != nil {
+		// A snapshot naming a design reads under its project's packs and its own first (agni issue 2433).
+		resolver.AttachedPacks = designSvc.AttachedPacks
+	}
 	if seriesRecs != nil {
 		designSvc.WithSeries(seriesRecs)
 	}
