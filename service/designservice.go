@@ -355,13 +355,14 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 	return resp, nil
 }
 
-// UpdateDesign changes a stored design's title, series, flatten_hierarchy, intent, packs or
-// on_source_change, as update_mask names. The intent's path is `config.intent`, and an empty mask leaves the intent alone.
-func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
+// checkUpdate resolves an UpdateDesign request's design and checks its update_mask, the values the
+// mask names, and that an archived design is only being unarchived. It writes nothing, so
+// BatchUpdateDesigns checks every request before it writes any.
+func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, []string, error) {
 	in := proto.CloneOf(req.GetDesign())
 	name, err := s.catalog.Resolve(ctx, in.GetName())
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	in.Name = name
 	paths := req.GetUpdateMask().GetPaths()
@@ -370,27 +371,37 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 	}
 	for _, p := range paths {
 		if p == "series" {
-			return nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
+			return nil, nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
 		}
 		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
+			return nil, nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
 		}
 		if p == "packs" {
 			if _, err := packNames(in.GetPacks()); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 	}
 	if slices.Contains(paths, "config.intent") {
 		if err := checkDesignConfig(&webapi.AnalysisConfig{Intent: in.GetConfig().GetIntent()}); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 	// An archived design changes nothing but being archived (agni issue 2431).
 	if !slices.Equal(paths, []string{"archived"}) {
 		if err := s.catalog.notArchived(ctx, in.GetName()); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
+	}
+	return in, paths, nil
+}
+
+// UpdateDesign changes a stored design's title, series, flatten_hierarchy, intent, packs or
+// on_source_change, as update_mask names. The intent's path is `config.intent`, and an empty mask leaves the intent alone.
+func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
+	in, paths, err := s.checkUpdate(ctx, req)
+	if err != nil {
+		return nil, err
 	}
 	var related []RelatedDesign
 	if slices.Contains(paths, "predecessor") || slices.Contains(paths, "related") {
