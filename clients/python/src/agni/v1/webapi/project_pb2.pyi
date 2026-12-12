@@ -48,7 +48,7 @@ class Project(_message.Message):
     def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., designs: _Optional[_Iterable[str]] = ..., default_packs: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class Design(_message.Message):
-    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "revision", "predecessor", "related", "series_latest", "flatten_hierarchy", "update_time", "artifacts", "read_only", "packs", "access_sources", "on_source_change", "routing_key")
+    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "revision", "predecessor", "related", "flatten_hierarchy", "update_time", "artifacts", "read_only", "packs", "access_sources", "on_source_change", "routing_key")
     NAME_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
@@ -60,7 +60,6 @@ class Design(_message.Message):
     REVISION_FIELD_NUMBER: _ClassVar[int]
     PREDECESSOR_FIELD_NUMBER: _ClassVar[int]
     RELATED_FIELD_NUMBER: _ClassVar[int]
-    SERIES_LATEST_FIELD_NUMBER: _ClassVar[int]
     FLATTEN_HIERARCHY_FIELD_NUMBER: _ClassVar[int]
     UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
@@ -80,7 +79,6 @@ class Design(_message.Message):
     revision: int
     predecessor: str
     related: _containers.RepeatedCompositeFieldContainer[RelatedDesign]
-    series_latest: bool
     flatten_hierarchy: bool
     update_time: _timestamp_pb2.Timestamp
     artifacts: _containers.RepeatedScalarFieldContainer[str]
@@ -89,7 +87,7 @@ class Design(_message.Message):
     access_sources: _containers.RepeatedScalarFieldContainer[str]
     on_source_change: SourceChange
     routing_key: str
-    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., revision: _Optional[int] = ..., predecessor: _Optional[str] = ..., related: _Optional[_Iterable[_Union[RelatedDesign, _Mapping]]] = ..., series_latest: _Optional[bool] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., packs: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ..., routing_key: _Optional[str] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., revision: _Optional[int] = ..., predecessor: _Optional[str] = ..., related: _Optional[_Iterable[_Union[RelatedDesign, _Mapping]]] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., packs: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ..., routing_key: _Optional[str] = ...) -> None: ...
 
 class RelatedDesign(_message.Message):
     __slots__ = ("design", "kind")

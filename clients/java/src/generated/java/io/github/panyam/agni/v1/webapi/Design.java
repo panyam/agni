@@ -650,22 +650,6 @@ private static final long serialVersionUID = 0L;
     return related_.get(index);
   }
 
-  public static final int SERIES_LATEST_FIELD_NUMBER = 12;
-  private boolean seriesLatest_ = false;
-  /**
-   * <pre>
-   * series_latest is true on the design a series updated last, and false on the others and on a
-   * design with no series. Output only.
-   * </pre>
-   *
-   * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
-   * @return The seriesLatest.
-   */
-  @java.lang.Override
-  public boolean getSeriesLatest() {
-    return seriesLatest_;
-  }
-
   public static final int FLATTEN_HIERARCHY_FIELD_NUMBER = 9;
   private boolean flattenHierarchy_ = false;
   /**
@@ -1064,9 +1048,6 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(11, getUpdateTime());
     }
-    if (seriesLatest_ != false) {
-      output.writeBool(12, seriesLatest_);
-    }
     for (int i = 0; i < artifacts_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 13, artifacts_.getRaw(i));
     }
@@ -1135,10 +1116,6 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getUpdateTime());
-    }
-    if (seriesLatest_ != false) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeBoolSize(12, seriesLatest_);
     }
     {
       int dataSize = 0;
@@ -1243,8 +1220,6 @@ private static final long serialVersionUID = 0L;
         .equals(other.getPredecessor())) return false;
     if (!getRelatedList()
         .equals(other.getRelatedList())) return false;
-    if (getSeriesLatest()
-        != other.getSeriesLatest()) return false;
     if (getFlattenHierarchy()
         != other.getFlattenHierarchy()) return false;
     if (hasUpdateTime() != other.hasUpdateTime()) return false;
@@ -1302,9 +1277,6 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + RELATED_FIELD_NUMBER;
       hash = (53 * hash) + getRelatedList().hashCode();
     }
-    hash = (37 * hash) + SERIES_LATEST_FIELD_NUMBER;
-    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-        getSeriesLatest());
     hash = (37 * hash) + FLATTEN_HIERARCHY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getFlattenHierarchy());
@@ -1500,7 +1472,6 @@ private static final long serialVersionUID = 0L;
         relatedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000400);
-      seriesLatest_ = false;
       flattenHierarchy_ = false;
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
@@ -1598,36 +1569,33 @@ private static final long serialVersionUID = 0L;
         result.predecessor_ = predecessor_;
       }
       if (((from_bitField0_ & 0x00000800) != 0)) {
-        result.seriesLatest_ = seriesLatest_;
-      }
-      if (((from_bitField0_ & 0x00001000) != 0)) {
         result.flattenHierarchy_ = flattenHierarchy_;
       }
-      if (((from_bitField0_ & 0x00002000) != 0)) {
+      if (((from_bitField0_ & 0x00001000) != 0)) {
         result.updateTime_ = updateTimeBuilder_ == null
             ? updateTime_
             : updateTimeBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
-      if (((from_bitField0_ & 0x00004000) != 0)) {
+      if (((from_bitField0_ & 0x00002000) != 0)) {
         artifacts_.makeImmutable();
         result.artifacts_ = artifacts_;
       }
-      if (((from_bitField0_ & 0x00008000) != 0)) {
+      if (((from_bitField0_ & 0x00004000) != 0)) {
         result.readOnly_ = readOnly_;
       }
-      if (((from_bitField0_ & 0x00010000) != 0)) {
+      if (((from_bitField0_ & 0x00008000) != 0)) {
         packs_.makeImmutable();
         result.packs_ = packs_;
       }
-      if (((from_bitField0_ & 0x00020000) != 0)) {
+      if (((from_bitField0_ & 0x00010000) != 0)) {
         accessSources_.makeImmutable();
         result.accessSources_ = accessSources_;
       }
-      if (((from_bitField0_ & 0x00040000) != 0)) {
+      if (((from_bitField0_ & 0x00020000) != 0)) {
         result.onSourceChange_ = onSourceChange_;
       }
-      if (((from_bitField0_ & 0x00080000) != 0)) {
+      if (((from_bitField0_ & 0x00040000) != 0)) {
         result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -1722,9 +1690,6 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (other.getSeriesLatest() != false) {
-        setSeriesLatest(other.getSeriesLatest());
-      }
       if (other.getFlattenHierarchy() != false) {
         setFlattenHierarchy(other.getFlattenHierarchy());
       }
@@ -1734,7 +1699,7 @@ private static final long serialVersionUID = 0L;
       if (!other.artifacts_.isEmpty()) {
         if (artifacts_.isEmpty()) {
           artifacts_ = other.artifacts_;
-          bitField0_ |= 0x00004000;
+          bitField0_ |= 0x00002000;
         } else {
           ensureArtifactsIsMutable();
           artifacts_.addAll(other.artifacts_);
@@ -1747,7 +1712,7 @@ private static final long serialVersionUID = 0L;
       if (!other.packs_.isEmpty()) {
         if (packs_.isEmpty()) {
           packs_ = other.packs_;
-          bitField0_ |= 0x00010000;
+          bitField0_ |= 0x00008000;
         } else {
           ensurePacksIsMutable();
           packs_.addAll(other.packs_);
@@ -1757,7 +1722,7 @@ private static final long serialVersionUID = 0L;
       if (!other.accessSources_.isEmpty()) {
         if (accessSources_.isEmpty()) {
           accessSources_ = other.accessSources_;
-          bitField0_ |= 0x00020000;
+          bitField0_ |= 0x00010000;
         } else {
           ensureAccessSourcesIsMutable();
           accessSources_.addAll(other.accessSources_);
@@ -1769,7 +1734,7 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x00080000;
+        bitField0_ |= 0x00040000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1830,7 +1795,7 @@ private static final long serialVersionUID = 0L;
             } // case 58
             case 72: {
               flattenHierarchy_ = input.readBool();
-              bitField0_ |= 0x00001000;
+              bitField0_ |= 0x00000800;
               break;
             } // case 72
             case 82: {
@@ -1842,14 +1807,9 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00002000;
+              bitField0_ |= 0x00001000;
               break;
             } // case 90
-            case 96: {
-              seriesLatest_ = input.readBool();
-              bitField0_ |= 0x00000800;
-              break;
-            } // case 96
             case 106: {
               ensureArtifactsIsMutable();
               artifacts_.add(input.readStringRequireUtf8());
@@ -1857,7 +1817,7 @@ private static final long serialVersionUID = 0L;
             } // case 106
             case 112: {
               readOnly_ = input.readBool();
-              bitField0_ |= 0x00008000;
+              bitField0_ |= 0x00004000;
               break;
             } // case 112
             case 122: {
@@ -1872,7 +1832,7 @@ private static final long serialVersionUID = 0L;
             } // case 130
             case 136: {
               onSourceChange_ = input.readEnum();
-              bitField0_ |= 0x00040000;
+              bitField0_ |= 0x00020000;
               break;
             } // case 136
             case 146: {
@@ -1882,7 +1842,7 @@ private static final long serialVersionUID = 0L;
             } // case 146
             case 154: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00080000;
+              bitField0_ |= 0x00040000;
               break;
             } // case 154
             case 160: {
@@ -3424,53 +3384,6 @@ private static final long serialVersionUID = 0L;
       return relatedBuilder_;
     }
 
-    private boolean seriesLatest_ ;
-    /**
-     * <pre>
-     * series_latest is true on the design a series updated last, and false on the others and on a
-     * design with no series. Output only.
-     * </pre>
-     *
-     * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
-     * @return The seriesLatest.
-     */
-    @java.lang.Override
-    public boolean getSeriesLatest() {
-      return seriesLatest_;
-    }
-    /**
-     * <pre>
-     * series_latest is true on the design a series updated last, and false on the others and on a
-     * design with no series. Output only.
-     * </pre>
-     *
-     * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
-     * @param value The seriesLatest to set.
-     * @return This builder for chaining.
-     */
-    public Builder setSeriesLatest(boolean value) {
-
-      seriesLatest_ = value;
-      bitField0_ |= 0x00000800;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * series_latest is true on the design a series updated last, and false on the others and on a
-     * design with no series. Output only.
-     * </pre>
-     *
-     * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearSeriesLatest() {
-      bitField0_ = (bitField0_ & ~0x00000800);
-      seriesLatest_ = false;
-      onChanged();
-      return this;
-    }
-
     private boolean flattenHierarchy_ ;
     /**
      * <pre>
@@ -3502,7 +3415,7 @@ private static final long serialVersionUID = 0L;
     public Builder setFlattenHierarchy(boolean value) {
 
       flattenHierarchy_ = value;
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -3518,7 +3431,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearFlattenHierarchy() {
-      bitField0_ = (bitField0_ & ~0x00001000);
+      bitField0_ = (bitField0_ & ~0x00000800);
       flattenHierarchy_ = false;
       onChanged();
       return this;
@@ -3537,7 +3450,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the updateTime field is set.
      */
     public boolean hasUpdateTime() {
-      return ((bitField0_ & 0x00002000) != 0);
+      return ((bitField0_ & 0x00001000) != 0);
     }
     /**
      * <pre>
@@ -3570,7 +3483,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00001000;
       onChanged();
       return this;
     }
@@ -3589,7 +3502,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00001000;
       onChanged();
       return this;
     }
@@ -3603,7 +3516,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeUpdateTime(com.google.protobuf.Timestamp value) {
       if (updateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00002000) != 0) &&
+        if (((bitField0_ & 0x00001000) != 0) &&
           updateTime_ != null &&
           updateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getUpdateTimeBuilder().mergeFrom(value);
@@ -3614,7 +3527,7 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.mergeFrom(value);
       }
       if (updateTime_ != null) {
-        bitField0_ |= 0x00002000;
+        bitField0_ |= 0x00001000;
         onChanged();
       }
       return this;
@@ -3628,7 +3541,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public Builder clearUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00002000);
+      bitField0_ = (bitField0_ & ~0x00001000);
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
         updateTimeBuilder_.dispose();
@@ -3646,7 +3559,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getUpdateTimeBuilder() {
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00001000;
       onChanged();
       return internalGetUpdateTimeFieldBuilder().getBuilder();
     }
@@ -3694,7 +3607,7 @@ private static final long serialVersionUID = 0L;
       if (!artifacts_.isModifiable()) {
         artifacts_ = new com.google.protobuf.LazyStringArrayList(artifacts_);
       }
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00002000;
     }
     /**
      * <pre>
@@ -3770,7 +3683,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.set(index, value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3790,7 +3703,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3810,7 +3723,7 @@ private static final long serialVersionUID = 0L;
       ensureArtifactsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, artifacts_);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3827,7 +3740,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearArtifacts() {
       artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00004000);;
+      bitField0_ = (bitField0_ & ~0x00002000);;
       onChanged();
       return this;
     }
@@ -3848,7 +3761,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3880,7 +3793,7 @@ private static final long serialVersionUID = 0L;
     public Builder setReadOnly(boolean value) {
 
       readOnly_ = value;
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3894,7 +3807,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearReadOnly() {
-      bitField0_ = (bitField0_ & ~0x00008000);
+      bitField0_ = (bitField0_ & ~0x00004000);
       readOnly_ = false;
       onChanged();
       return this;
@@ -3906,7 +3819,7 @@ private static final long serialVersionUID = 0L;
       if (!packs_.isModifiable()) {
         packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
       }
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
     }
     /**
      * <pre>
@@ -3992,7 +3905,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePacksIsMutable();
       packs_.set(index, value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4014,7 +3927,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePacksIsMutable();
       packs_.add(value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4036,7 +3949,7 @@ private static final long serialVersionUID = 0L;
       ensurePacksIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, packs_);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4055,7 +3968,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearPacks() {
       packs_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00010000);;
+      bitField0_ = (bitField0_ & ~0x00008000);;
       onChanged();
       return this;
     }
@@ -4078,7 +3991,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensurePacksIsMutable();
       packs_.add(value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4089,7 +4002,7 @@ private static final long serialVersionUID = 0L;
       if (!accessSources_.isModifiable()) {
         accessSources_ = new com.google.protobuf.LazyStringArrayList(accessSources_);
       }
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
     }
     /**
      * <pre>
@@ -4170,7 +4083,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.set(index, value);
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -4191,7 +4104,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -4212,7 +4125,7 @@ private static final long serialVersionUID = 0L;
       ensureAccessSourcesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, accessSources_);
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -4230,7 +4143,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearAccessSources() {
       accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00020000);;
+      bitField0_ = (bitField0_ & ~0x00010000);;
       onChanged();
       return this;
     }
@@ -4252,7 +4165,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -4284,7 +4197,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChangeValue(int value) {
       onSourceChange_ = value;
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -4317,7 +4230,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChange(io.github.panyam.agni.v1.webapi.SourceChange value) {
       java.util.Objects.requireNonNull(value);
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onSourceChange_ = value.getNumber();
       onChanged();
       return this;
@@ -4333,7 +4246,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearOnSourceChange() {
-      bitField0_ = (bitField0_ & ~0x00040000);
+      bitField0_ = (bitField0_ & ~0x00020000);
       onSourceChange_ = 0;
       onChanged();
       return this;
@@ -4409,7 +4322,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -4428,7 +4341,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x00080000);
+      bitField0_ = (bitField0_ & ~0x00040000);
       onChanged();
       return this;
     }
@@ -4451,7 +4364,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }

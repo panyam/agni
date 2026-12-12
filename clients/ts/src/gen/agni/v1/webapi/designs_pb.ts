@@ -523,9 +523,9 @@ export type ListDesignsRequest = Message<"agni.v1.webapi.ListDesignsRequest"> & 
   pageToken: string;
 
   /**
-   * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"`,
-   * ordered by revision, and `project = "projects/b200"`, the second keeping the designs that project
-   * lists. Any other filter
+   * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+   * `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+   * carries its revision number. Any other filter
    * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
    *
    * @generated from field: string filter = 3;

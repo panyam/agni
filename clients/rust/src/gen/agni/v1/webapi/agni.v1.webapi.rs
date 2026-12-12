@@ -2923,10 +2923,6 @@ pub struct Design {
     /// forward through a related link.
     #[prost(message, repeated, tag="22")]
     pub related: ::prost::alloc::vec::Vec<RelatedDesign>,
-    /// series_latest is true on the design a series updated last, and false on the others and on a
-    /// design with no series. Output only.
-    #[prost(bool, tag="12")]
-    pub series_latest: bool,
     /// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
     /// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
     /// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -3701,9 +3697,9 @@ pub struct ListDesignsRequest {
     /// page_token continues a previous call. An empty token starts at the first design.
     #[prost(string, tag="2")]
     pub page_token: ::prost::alloc::string::String,
-    /// filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"`,
-    /// ordered by revision, and `project = "projects/b200"`, the second keeping the designs that project
-    /// lists. Any other filter
+    /// filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+    /// `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+    /// carries its revision number. Any other filter
     /// is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
     #[prost(string, tag="3")]
     pub filter: ::prost::alloc::string::String,

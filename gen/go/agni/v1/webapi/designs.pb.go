@@ -1229,9 +1229,9 @@ type ListDesignsRequest struct {
 	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// page_token continues a previous call. An empty token starts at the first design.
 	PageToken string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"`,
-	// ordered by revision, and `project = "projects/b200"`, the second keeping the designs that project
-	// lists. Any other filter
+	// filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"` and
+	// `project = "projects/b200"`, the second keeping the designs that project lists. Each design
+	// carries its revision number. Any other filter
 	// is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields

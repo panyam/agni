@@ -7862,9 +7862,6 @@ impl serde::Serialize for Design {
         if !self.related.is_empty() {
             len += 1;
         }
-        if self.series_latest {
-            len += 1;
-        }
         if self.flatten_hierarchy {
             len += 1;
         }
@@ -7923,9 +7920,6 @@ impl serde::Serialize for Design {
         if !self.related.is_empty() {
             struct_ser.serialize_field("related", &self.related)?;
         }
-        if self.series_latest {
-            struct_ser.serialize_field("seriesLatest", &self.series_latest)?;
-        }
         if self.flatten_hierarchy {
             struct_ser.serialize_field("flattenHierarchy", &self.flatten_hierarchy)?;
         }
@@ -7976,8 +7970,6 @@ impl<'de> serde::Deserialize<'de> for Design {
             "revision",
             "predecessor",
             "related",
-            "series_latest",
-            "seriesLatest",
             "flatten_hierarchy",
             "flattenHierarchy",
             "update_time",
@@ -8007,7 +7999,6 @@ impl<'de> serde::Deserialize<'de> for Design {
             Revision,
             Predecessor,
             Related,
-            SeriesLatest,
             FlattenHierarchy,
             UpdateTime,
             Artifacts,
@@ -8048,7 +8039,6 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "revision" => Ok(GeneratedField::Revision),
                             "predecessor" => Ok(GeneratedField::Predecessor),
                             "related" => Ok(GeneratedField::Related),
-                            "seriesLatest" | "series_latest" => Ok(GeneratedField::SeriesLatest),
                             "flattenHierarchy" | "flatten_hierarchy" => Ok(GeneratedField::FlattenHierarchy),
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
                             "artifacts" => Ok(GeneratedField::Artifacts),
@@ -8087,7 +8077,6 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut revision__ = None;
                 let mut predecessor__ = None;
                 let mut related__ = None;
-                let mut series_latest__ = None;
                 let mut flatten_hierarchy__ = None;
                 let mut update_time__ = None;
                 let mut artifacts__ = None;
@@ -8166,12 +8155,6 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             related__ = Some(map_.next_value()?);
                         }
-                        GeneratedField::SeriesLatest => {
-                            if series_latest__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("seriesLatest"));
-                            }
-                            series_latest__ = Some(map_.next_value()?);
-                        }
                         GeneratedField::FlattenHierarchy => {
                             if flatten_hierarchy__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("flattenHierarchy"));
@@ -8234,7 +8217,6 @@ impl<'de> serde::Deserialize<'de> for Design {
                     revision: revision__.unwrap_or_default(),
                     predecessor: predecessor__.unwrap_or_default(),
                     related: related__.unwrap_or_default(),
-                    series_latest: series_latest__.unwrap_or_default(),
                     flatten_hierarchy: flatten_hierarchy__.unwrap_or_default(),
                     update_time: update_time__,
                     artifacts: artifacts__.unwrap_or_default(),

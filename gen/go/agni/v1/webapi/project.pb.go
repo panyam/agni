@@ -313,9 +313,6 @@ type Design struct {
 	// related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
 	// forward through a related link.
 	Related []*RelatedDesign `protobuf:"bytes,22,rep,name=related,proto3" json:"related,omitempty"`
-	// series_latest is true on the design a series updated last, and false on the others and on a
-	// design with no series. Output only.
-	SeriesLatest bool `protobuf:"varint,12,opt,name=series_latest,json=seriesLatest,proto3" json:"series_latest,omitempty"`
 	// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
 	// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
 	// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -462,13 +459,6 @@ func (x *Design) GetRelated() []*RelatedDesign {
 		return x.Related
 	}
 	return nil
-}
-
-func (x *Design) GetSeriesLatest() bool {
-	if x != nil {
-		return x.SeriesLatest
-	}
-	return false
 }
 
 func (x *Design) GetFlattenHierarchy() bool {
@@ -1427,7 +1417,7 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12\x18\n" +
 	"\adesigns\x18\n" +
 	" \x03(\tR\adesigns\x12#\n" +
-	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\xef\x05\n" +
+	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\xdf\x05\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
@@ -1440,8 +1430,7 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	" \x01(\tR\x06series\x12\x1a\n" +
 	"\brevision\x18\x14 \x01(\x05R\brevision\x12 \n" +
 	"\vpredecessor\x18\x15 \x01(\tR\vpredecessor\x127\n" +
-	"\arelated\x18\x16 \x03(\v2\x1d.agni.v1.webapi.RelatedDesignR\arelated\x12#\n" +
-	"\rseries_latest\x18\f \x01(\bR\fseriesLatest\x12+\n" +
+	"\arelated\x18\x16 \x03(\v2\x1d.agni.v1.webapi.RelatedDesignR\arelated\x12+\n" +
 	"\x11flatten_hierarchy\x18\t \x01(\bR\x10flattenHierarchy\x12;\n" +
 	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x1c\n" +
@@ -1451,7 +1440,7 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\x0eaccess_sources\x18\x10 \x03(\tR\raccessSources\x12F\n" +
 	"\x10on_source_change\x18\x11 \x01(\x0e2\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChange\x12\x1f\n" +
 	"\vrouting_key\x18\x13 \x01(\tR\n" +
-	"routingKeyJ\x04\b\x06\x10\aJ\x04\b\b\x10\tR\trevisions\"X\n" +
+	"routingKeyJ\x04\b\x06\x10\aJ\x04\b\b\x10\tJ\x04\b\f\x10\rR\trevisionsR\rseries_latest\"X\n" +
 	"\rRelatedDesign\x12\x16\n" +
 	"\x06design\x18\x01 \x01(\tR\x06design\x12/\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1b.agni.v1.webapi.RelatedKindR\x04kind\"\xb2\x01\n" +

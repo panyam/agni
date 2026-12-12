@@ -194,9 +194,6 @@ message Design {
   // related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
   // forward through a related link.
   repeated RelatedDesign related = 22;
-  // series_latest is true on the design a series updated last, and false on the others and on a
-  // design with no series. Output only.
-  bool series_latest = 12;
   // flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
   // that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
   // 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -237,8 +234,9 @@ message Design {
 
   // intent_uri, which moved into config and is now config.intent. revisions, whose versions became
   // designs of their own named by series (agni issue 1692).
-  reserved 6, 8;
-  reserved "revisions";
+  // series_latest, which a series' highest revision replaced (agni issue 2430).
+  reserved 6, 8, 12;
+  reserved "revisions", "series_latest";
 }
 
 // RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).

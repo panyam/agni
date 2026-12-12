@@ -353,17 +353,6 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
-   * series_latest is true on the design a series updated last, and false on the others and on a
-   * design with no series. Output only.
-   * </pre>
-   *
-   * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
-   * @return The seriesLatest.
-   */
-  boolean getSeriesLatest();
-
-  /**
-   * <pre>
    * flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
    * that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
    * 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
