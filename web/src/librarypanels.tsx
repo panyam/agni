@@ -128,6 +128,35 @@ export async function listAllSeries(filter = "", showArchived = false): Promise<
   return out;
 }
 
+// designNameOf reads what a person typed for a design: its name, its id, or a series' revision,
+// "series/{series}@{n}", which the server resolves. Empty stays empty.
+export async function designNameOf(typed: string): Promise<string> {
+  const t = typed.trim();
+  if (t === "") return "";
+  if (t.startsWith("series/")) return (await designClient().getDesign({ name: t })).name;
+  return t.startsWith("designs/") ? t : `designs/${t}`;
+}
+
+// SeriesPicker picks the series a new design is appended to, or none, which gives the design a series
+// of its own (agni issue 2442). The box above the list finds a series by its title.
+function SeriesPicker(props: { value: string; onChange: (series: string) => void }) {
+  const [all, setAll] = createSignal<Series[]>([]);
+  const [find, setFind] = createSignal("");
+  void listAllSeries()
+    .then(setAll)
+    .catch(() => setAll([]));
+  const shown = () => all().filter((s) => s.title.toLowerCase().includes(find().trim().toLowerCase()) || s.name === props.value);
+  return (
+    <span class="lb-series-picker" data-testid="series-picker">
+      <input type="search" name="find-series" placeholder="Find a series by title" value={find()} onInput={(e) => setFind(e.currentTarget.value)} />
+      <select name="series" value={props.value} onChange={(e) => props.onChange(e.currentTarget.value)}>
+        <option value="">A series of its own</option>
+        <For each={shown()}>{(s) => <option value={s.name}>{`${s.title || lastSegment(s.name)} (${lastSegment(s.name)}, @${s.latestRevision})`}</option>}</For>
+      </select>
+    </span>
+  );
+}
+
 // StoreNav links the store's three lists, marking the one shown.
 export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
   const link = (k: "designs" | "projects" | "packs", label: string) => (
@@ -262,29 +291,34 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   // preparing follows the new design's preparation, and the form waits on it before it opens the
   // design (agni issue 2318).
   const [preparing, setPreparing] = createSignal<Preparing | null>(null);
-  const ready = () => DESIGN_ID.test(id()) && (mode() === "empty" || picked() !== null);
+  const [predecessor, setPredecessor] = createSignal("");
+  // made is the new design's id, which the server assigns when the form names none.
+  const [made, setMade] = createSignal("");
+  const ready = () => (id() === "" || DESIGN_ID.test(id())) && (mode() === "empty" || picked() !== null);
   const submit = async () => {
     if (!ready()) return;
     setBusy(true);
-    const d = { id: id(), title: title(), series: series() };
     try {
+      const d = { id: id(), title: title(), series: series(), predecessor: await designNameOf(predecessor()) };
       const files = picked();
       let unread: string[] = [];
       let failed = "";
       if (mode() === "upload" && files) {
-        unread = (await createAndUpload(designClient(), uploadsClient(), d, files, setStatus)).unread;
+        const r = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
+        unread = r.unread;
+        setMade(designId(r.name));
         setStatus("");
-        const p = createPreparing(`designs/${d.id}`);
+        const p = createPreparing(r.name);
         setPreparing(p);
         const op = await p.afterWrite();
         if (op?.state === OperationState.FAILED) failed = operationWords(op);
-      } else await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
+      } else setMade(designId((await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series, predecessor: d.predecessor } })).name));
       if (unread.length > 0 || failed) {
         setStatus("");
         setLeftOut([unreadWords(unread), failed].filter(Boolean).join(" "));
         return;
       }
-      props.onDone(id());
+      props.onDone(made());
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -302,13 +336,16 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
     >
       <h2>{mode() === "empty" ? "Empty design" : "New from folder"}</h2>
       <label>
-        Id <input name="id" required pattern="[a-z0-9][a-z0-9._\-]*" placeholder="bb-1.1.3" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
+        Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
       </label>
       <label>
         Title <input name="title" placeholder="Baseboard rev 1.1.3" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
       </label>
       <label>
-        Series <input name="series" placeholder="series/s4qd2m7x, or empty for a series of its own" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
+        Series <SeriesPicker value={series()} onChange={setSeries} />
+      </label>
+      <label>
+        After <input name="predecessor" placeholder="the series' latest, or series/…@n in any series" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
       </label>
       <Show when={mode() === "upload"}>
         <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
@@ -331,7 +368,7 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
         <p class="lb-note" data-testid="new-left-out">
           {leftOut()}
         </p>
-        <button type="button" class="lb-submit" data-testid="new-open" onClick={() => props.onDone(id())}>
+        <button type="button" class="lb-submit" data-testid="new-open" onClick={() => props.onDone(made())}>
           Open the design
         </button>
       </Show>

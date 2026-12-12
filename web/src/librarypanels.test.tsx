@@ -114,6 +114,8 @@ function mount(island: (el: HTMLElement) => { activate: () => void }) {
 beforeEach(() => {
   document.body.replaceChildren();
   fake.designs = [];
+  fake.series = [];
+  fake.listedArchived = [];
   fake.artifacts = [];
   fake.design = undefined;
   fake.listError = undefined;
@@ -233,7 +235,9 @@ describe("the library list", () => {
   });
 
   // agni issue 2203: New asks for the design's names alone, and its page adds the artifacts.
-  it("makes an empty design from its id, title and series", async () => {
+  it("makes an empty design from its id, title, a series found by title, and a predecessor", async () => {
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", latestRevision: 2 }), create(SeriesSchema, { name: "series/sram", title: "RAM controller" })];
+    fake.design = create(DesignSchema, { name: "designs/d2" });
     const el = mount((e) => libraryIsland(e, null));
     const q = (sel: string) => el.querySelector(sel) as HTMLElement | null;
     await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
@@ -244,13 +248,18 @@ describe("the library list", () => {
     expect(form.querySelector('[data-testid="new-files"]')).toBeNull();
     const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
     expect(submit.textContent).toBe("Create");
-    expect(submit.disabled).toBe(true);
+    set(form.querySelector('input[name="id"]'), "Bad id");
+    await vi.waitFor(() => expect(submit.disabled).toBe(true));
     set(form.querySelector('input[name="id"]'), "bb");
-    set(form.querySelector('input[name="series"]'), "baseboard");
+    await vi.waitFor(() => expect(form.querySelectorAll('select[name="series"] option').length).toBe(3));
+    set(form.querySelector('input[name="find-series"]'), "dv");
+    await vi.waitFor(() => expect([...form.querySelectorAll('select[name="series"] option')].map((o) => (o as HTMLOptionElement).value)).toEqual(["", "series/sdv0"]));
+    set(form.querySelector('select[name="series"]'), "series/sdv0", "change");
+    set(form.querySelector('input[name="predecessor"]'), "series/sdv0@2");
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
     submit.click();
     await vi.waitFor(() => expect(fake.madeDesigns).toHaveLength(1));
-    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "baseboard" } }]);
+    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "series/sdv0", predecessor: "designs/d2" } }]);
   });
 
   it("says when the server keeps no designs", () => {

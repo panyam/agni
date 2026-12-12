@@ -64,7 +64,8 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   expect(await page.getByTestId("new-design").locator("h2").textContent()).toBe("New from folder");
   const form = page.getByTestId("new-design");
   await form.locator('input[name="id"]').fill(id);
-  await form.locator('input[name="series"]').fill("series/jetson");
+  await form.locator('select[name="series"] option[value="series/jetson"]').waitFor({ state: "attached" });
+  await form.locator('select[name="series"]').selectOption("series/jetson");
   await page.getByTestId("new-files-folder").setInputFiles(folder);
   // The form shows what it will send before it sends it (agni issue 2204).
   await expect.poll(() => form.getByTestId("new-picked").textContent()).toMatch(/^\d+ files, [\d.]+ (KB|MB)/);
@@ -77,8 +78,8 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   await page.locator("tr[data-artifact]").nth(1).waitFor({ timeout: 60_000 });
 }
 
-// makeSeries makes the series jetson over Connect's JSON codec, since the page names a series and
-// makes none (agni issue 2429).
+// makeSeries makes the series jetson over Connect's JSON codec, with the id the uploads pick it by.
+// The series walk makes one from a project's page (agni issue 2442).
 async function makeSeries(): Promise<void> {
   const r = await fetch(`${server.base}/agni.v1.webapi.ProjectService/CreateSeries`, {
     method: "POST",

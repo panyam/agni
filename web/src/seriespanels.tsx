@@ -7,22 +7,13 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { designClient, projectClient, uploadsClient } from "./api.js";
-import { createAndUpload, explain, FilePicker, listAll, StoreNav, when } from "./librarypanels.jsx";
+import { createAndUpload, designNameOf, explain, FilePicker, listAll, StoreNav, when } from "./librarypanels.jsx";
 import { designId, libraryUrl, pickWords, summarize, type Picked } from "./libraryupload.js";
 import { lastSegment, projectUrl } from "./storepages.js";
 
 // byRevision orders a series' designs by their number, oldest first.
 export function byRevision(designs: Design[]): Design[] {
   return [...designs].sort((a, b) => a.revision - b.revision);
-}
-
-// designNameOf reads what a person typed for a design: its name, its id, or a series' revision,
-// "series/{series}@{n}", which the server resolves. Empty stays empty.
-export async function designNameOf(typed: string): Promise<string> {
-  const t = typed.trim();
-  if (t === "") return "";
-  if (t.startsWith("series/")) return (await designClient().getDesign({ name: t })).name;
-  return t.startsWith("designs/") ? t : `designs/${t}`;
 }
 
 // NextRevision uploads a folder as the series' next revision, after its latest unless the person
