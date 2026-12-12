@@ -8,6 +8,23 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.18.3] - 2026-12-11
+
+agni's roles run inside a platform's own Helm chart, and an upgrade keeps every reader served. Full write-up in [`RELEASES/v0.18.3.md`](RELEASES/v0.18.3.md).
+
+### Added
+
+- The chart's `render.only` and the values that fit its pods into a platform's namespace (PR 2381).
+- `agni serve --ingest-url` and `--ready-wait` (PR 2393), `--check --strict` (PR 2394), and `agni.role` on every telemetry export (PR 2394).
+
+### Changed
+
+- One `serve.yaml` for every role, and one `agni-serve` ConfigMap in the chart (PR 2383). The images run as `USER 10001` (PR 2381).
+
+### Fixed
+
+- After an upgrade, a serve pod reads the catalog a manifest names (PR 2384). Any serve replica answers a board's layers (PR 2394). A pack's view is built on first read (PR 2391). A stopping server finishes its in-flight requests (PR 2394).
+
 ## [v0.18.2] - 2026-12-11
 
 Replicas starting together on a fresh Postgres database no longer crash, and the telemetry hub runs from agni's own image. Full write-up in [`RELEASES/v0.18.2.md`](RELEASES/v0.18.2.md).
