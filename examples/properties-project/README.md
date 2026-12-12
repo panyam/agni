@@ -24,13 +24,19 @@ so `PMIC_CORE_3V3` carries a name claim, an intent claim and a datasheet claim. 
 in its name, so its intent row is its only voltage claim.
 
 `project.yaml` adds one rail pattern, `_[0-9]+V[0-9]$`, so the function-first rail names read as
-rails. The built-in rail pattern `^[0-9]+V` already matches `12V_FB` and `3V3_FB`, and so does the
-built-in feedback pattern `_FB$`. Today both roles apply. Agni issue 2415 makes that overlap an error,
-and agni issue 2414 resolves it in the default pack.
+rails. The built-in rail pattern `^[0-9]+V` also matches `12V_FB` and `3V3_FB`, and so does the
+built-in feedback pattern `_FB$`. The default pack's feedback assignment overrides rail and voltage,
+so those nets are feedback alone, and the beaten claims stay on them, marked (agni issue 2414).
+
+`project.yaml` also adds an assignment, `rail-volts`. Its named groups read a house name's three
+parts, so `PMIC_IO_1V8` gets `domain` PMIC, `type` IO and `volts` 1.8, each with `assign:rail-volts`
+as its producer (agni issue 2412).
 
 Try it from the repo root after `make agni`.
 
 ```
+bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property("PMIC_IO_1V8", ?k, ?v, ?s, ?p) => ?k, ?v, ?p'
+bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.overridden_property(?n, ?k, ?v, ?p, ?by) => ?n, ?k, ?by'
 bin/agni lexicon examples/properties-project/boards/rev-1 --net PMIC_IO_1V8
 bin/agni check examples/properties-project/boards/rev-2
 ```
