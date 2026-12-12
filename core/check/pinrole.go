@@ -104,42 +104,9 @@ func formatTypesPowerOut(sourceFormat string) bool {
 	return !strings.HasPrefix(sourceFormat, "edif") && !strings.HasPrefix(sourceFormat, "ipc") && sourceFormat != "allegro"
 }
 
-// classifyPinRole derives a pin's role from its declared name, gated by device class for
-// the polarity roles, with each vocabulary read from the naming lexicon so a house declares its own
-// spelling in --conventions. The built-ins are whole-name anchored, because pin names are short
-// vocabulary words and "CLKA" must not read as an anode.
+// classifyPinRole derives a pin's role from its declared name and its component's class, under this
+// model's lexicon (classify.RoleVocab.PinRole has the contract).
 func classifyPinRole(m *irModel, name string, class ComponentClass) PinRole {
-	u := strings.ToUpper(strings.TrimSpace(name))
-	if u == "" || u == "~" {
-		return RoleUnknown
-	}
-	switch class {
-	case ClassDiode, ClassLED, ClassTVS, ClassZener:
-		switch {
-		case m.lexicon().RoleVocab().IsAnode(u):
-			return RoleAnode
-		case m.lexicon().RoleVocab().IsCathode(u):
-			return RoleCathode
-		}
-	case ClassTransistor:
-		// Terminal roles are gated to transistors for the same reason polarity is gated to the
-		// diode family, since these are the shortest pin names on a board. Ungated, a bare "S" or
-		// "D" would mis-role a pin on nearly every part, and a WRONG role is worse than a missing
-		// one, because a topology rule would walk a path that does not exist and report on it (WS3-117).
-		switch {
-		case m.lexicon().RoleVocab().IsGate(u):
-			return RoleGate
-		case m.lexicon().RoleVocab().IsSource(u):
-			return RoleSource
-		case m.lexicon().RoleVocab().IsDrain(u):
-			return RoleDrain
-		}
-	}
-	if m.IsGroundName(u) {
-		return RoleGround
-	}
-	if m.IsPowerRailName(u) {
-		return RolePower
-	}
-	return RoleUnknown
+	role, _ := m.lexicon().RoleVocab().PinRole(name, class)
+	return role
 }
