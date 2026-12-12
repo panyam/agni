@@ -30,7 +30,7 @@ func configured(t *testing.T, yml string, args ...string) (*cobra.Command, *serv
 	if err := cmd.ParseFlags(append(args, "--config", path)); err != nil {
 		t.Fatal(err)
 	}
-	plan, err := applyServeConfig(cmd, path)
+	plan, _, err := applyServeConfig(cmd, path)
 	return cmd, plan, err
 }
 
@@ -315,7 +315,7 @@ func roleConfig(t *testing.T, yml string, args ...string) (*cobra.Command, *serv
 	if err := cmd.ParseFlags(append(args, "--config", path)); err != nil {
 		t.Fatal(err)
 	}
-	plan, err := applyServeConfig(cmd, path)
+	plan, _, err := applyServeConfig(cmd, path)
 	return cmd, plan, stderr.String(), err
 }
 

@@ -1513,7 +1513,9 @@ each design a routing key so a router can send its requests to one replica (agni
 - The router hashes that header. With ingress-nginx this is
   `nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"`, a consistent hash, and the
   Helm chart sets it above one replica. A request naming no design, such as a page of the design
-  list, hashes alike and reaches one replica.
+  list, hashes alike and reaches one replica. The hash keeps a design in one replica's caches, and
+  nothing breaks without it: a replica answers a board's layers and keys from the snapshot the
+  replica that handed them out stored (agni issue 2382).
 
 Replicas can start together on a fresh postgres database. Each one creates agni's tables as it
 starts, and they take turns under one Postgres advisory lock, so the first makes the tables and the

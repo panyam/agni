@@ -202,8 +202,8 @@ func (s *DesignViewService) boardPartsAnswer(ctx context.Context, snap Snap, nam
 	if err := s.ensureParts(ctx, snap, boardParts{}, "", cat); err != nil {
 		return nil, err
 	}
-	s.layerKeys.put("geometry:"+cat.GetGeometryKey(), name)
-	s.layerKeys.put("keys:"+cat.GetKeysKey(), name)
+	s.rememberKey(ctx, "geometry", cat.GetGeometryKey(), name)
+	s.rememberKey(ctx, "keys", cat.GetKeysKey(), name)
 	tokens, err := s.partTokens(catalogRefs(cat))
 	if err != nil {
 		return nil, err

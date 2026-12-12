@@ -59,7 +59,7 @@ trap cleanup EXIT
 # The tickets the steps wait on, and which of them GitHub reports closed.
 closed=" "
 if command -v gh >/dev/null 2>&1; then
-  for n in 2372 2373 2374 2377 2380 2385 2390; do
+  for n in 2372 2373 2374 2377 2380 2382 2385 2390; do
     [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
   done
 else
@@ -257,6 +257,21 @@ cluster() {
     pass "designs/$jetson opened from a serve pod of the platform's chart"
   else
     no "designs/$jetson didn't open: $(cat "$out/open.err")"
+  fi
+
+  step "Jetson opens across two serve pods, with no design affinity"
+  # A route that can't hash on X-Agni-Design may send a board's catalog to one serve pod and its
+  # layers to another. The second finds the snapshot in the store (agni issue 2382).
+  local p1 p2 f1 f2
+  read -r p1 p2 <<<"$(serve_pods | head -2 | xargs)"
+  if [ -z "$p2" ]; then
+    no "fewer than two serve pods to split Jetson's open across"
+  elif ! f1=$(forward "$p1" 8080) || ! f2=$(forward "$p2" 8080); then
+    no "no port-forward to the serve pods"
+  elif $check split-open --first "http://127.0.0.1:$f1" --second "http://127.0.0.1:$f2" --token "$token" --id "$jetson" >"$out/split.out" 2>"$out/split.err"; then
+    pass "$(cat "$out/split.out")"
+  else
+    waits 2382 "$(tail -1 "$out/split.err")"
   fi
 
   step "an upgrade to another build keeps Jetson open"

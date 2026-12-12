@@ -25,21 +25,22 @@ import (
 // for, and a key of the file's that sets one of them too is refused (agni issue 2267). On --role
 // serve, from the flag or the file, the file's ingest-only keys are skipped with one note, so one
 // file starts every role (agni issue 2374). The same settings typed as flags are still refused.
-func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, error) {
+// It returns the keys it skipped, for --check to name (agni issue 2376).
+func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, []string, error) {
 	if path == "" {
-		return nil, nil
+		return nil, nil, nil
 	}
 	b, err := os.ReadFile(path) // #nosec G304 -- the operator names the file in --config, as they name --tls-cert
 	if err != nil {
-		return nil, fmt.Errorf("--config: %w", err)
+		return nil, nil, fmt.Errorf("--config: %w", err)
 	}
 	entries, err := flagfile.Parse(b, "bootstrap", "access", "azure")
 	if err != nil {
-		return nil, fmt.Errorf("--config %s: %w", path, err)
+		return nil, nil, fmt.Errorf("--config %s: %w", path, err)
 	}
 	entries, azureMounts, err := azurecfg.Apply(entries)
 	if err != nil {
-		return nil, fmt.Errorf("--config %s: %w", path, err)
+		return nil, nil, fmt.Errorf("--config %s: %w", path, err)
 	}
 	local := cmd.LocalFlags()
 	typed := map[string]bool{}
@@ -52,31 +53,31 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 			access = &entries[i]
 			continue
 		case e.Flag == "grant" && slices.ContainsFunc(entries, func(o flagfile.Entry) bool { return o.Flag == "access" }):
-			return nil, fmt.Errorf("--config %s: %s and access both set --grant; keep one", path, e.Key)
+			return nil, nil, fmt.Errorf("--config %s: %s and access both set --grant; keep one", path, e.Key)
 		case e.Flag == "config" || e.Flag == "help":
-			return nil, fmt.Errorf("--config %s: %s: there is no flag --%s", path, e.Key, e.Flag)
+			return nil, nil, fmt.Errorf("--config %s: %s: there is no flag --%s", path, e.Key, e.Flag)
 		case local.Lookup(e.Flag) == nil && cmd.Flags().Lookup(e.Flag) != nil:
-			return nil, fmt.Errorf("--config %s: %s: --%s is read before the file, so give it as a flag or in agni.yaml", path, e.Key, e.Flag)
+			return nil, nil, fmt.Errorf("--config %s: %s: --%s is read before the file, so give it as a flag or in agni.yaml", path, e.Key, e.Flag)
 		case e.Raw == nil || cmd.Flags().Changed(e.Flag):
 			continue
 		case e.Raw.Kind == yaml.ScalarNode:
 			if err := local.Set(e.Flag, e.Raw.Value); err != nil {
-				return nil, fmt.Errorf("--config %s: %s: %w", path, e.Key, err)
+				return nil, nil, fmt.Errorf("--config %s: %s: %w", path, e.Key, err)
 			}
 		default:
 			inline, err := yaml.Marshal(e.Raw)
 			if err != nil {
-				return nil, fmt.Errorf("--config %s: %s: %w", path, e.Key, err)
+				return nil, nil, fmt.Errorf("--config %s: %s: %w", path, e.Key, err)
 			}
 			if plan, err = service.ParseBootstrap(inline); err != nil {
-				return nil, fmt.Errorf("--config %s: %s: %w", path, e.Key, err)
+				return nil, nil, fmt.Errorf("--config %s: %s: %w", path, e.Key, err)
 			}
 		}
 	}
 	if access != nil && !cmd.Flags().Changed("grant") && !cmd.Flags().Changed("grant-write") {
 		reads, writes, err := grants.Access(access.Raw)
 		if err != nil {
-			return nil, fmt.Errorf("--config %s: %w", path, err)
+			return nil, nil, fmt.Errorf("--config %s: %w", path, err)
 		}
 		for _, set := range []struct {
 			flag string
@@ -84,29 +85,29 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 		}{{"grant", reads}, {"grant-write", writes}} {
 			for _, g := range set.vs {
 				if err := local.Set(set.flag, g); err != nil {
-					return nil, fmt.Errorf("--config %s: %s: %w", path, access.Key, err)
+					return nil, nil, fmt.Errorf("--config %s: %s: %w", path, access.Key, err)
 				}
 			}
 		}
 	}
 	entries = slices.DeleteFunc(entries, func(e flagfile.Entry) bool { return e.Flag == "access" })
 	if err := flagfile.Apply(local, entries); err != nil {
-		return nil, fmt.Errorf("--config %s: %w", path, err)
+		return nil, nil, fmt.Errorf("--config %s: %w", path, err)
 	}
 	if local.Lookup("role").Value.String() == roleServe {
 		skipped, err := skipIngestKeys(local, entries, typed)
 		if err != nil {
-			return nil, fmt.Errorf("--config %s: %w", path, err)
+			return nil, nil, fmt.Errorf("--config %s: %w", path, err)
 		}
 		if len(skipped) > 0 {
 			fmt.Fprintf(cmd.ErrOrStderr(), "note: --role serve skips %s from --config %s; they belong on the ingest role\n", strings.Join(skipped, ", "), path)
 		}
-		return nil, nil
+		return nil, skipped, nil
 	}
 	if plan, err = withMounts(plan, azureMounts); err != nil {
-		return nil, fmt.Errorf("--config %s: %w", path, err)
+		return nil, nil, fmt.Errorf("--config %s: %w", path, err)
 	}
-	return plan, nil
+	return plan, nil, nil
 }
 
 // withMounts adds the azure: section's design containers to plan, making one if there is none. A

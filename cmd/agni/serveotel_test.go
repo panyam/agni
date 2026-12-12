@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -189,5 +190,37 @@ func TestATapRelaysAServersTelemetry(t *testing.T) {
 		if strings.Contains(all, leak) {
 			t.Errorf("what the collector got names %q", leak)
 		}
+	}
+}
+
+// Every export names the role the server runs and its instance, so a dashboard splits ingest from
+// serve and one pod from another with nothing in the pod's environment (agni issue 2377).
+func TestServeOTelNamesItsRoleAndInstance(t *testing.T) {
+	recv := &otlpReceiver{}
+	collector := httptest.NewServer(recv)
+	defer collector.Close()
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", collector.URL)
+	t.Setenv("OTEL_RESOURCE_ATTRIBUTES", "")
+	host, err := os.Hostname()
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, _ := gatewayMount(t)
+	srv, err := startServing(m, viewerOpts{otel: true, diagnostics: &diagnosticsConfig{every: time.Hour, keys: service.NewDesignKeys([]byte("k"))}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv.stop()
+	recv.mu.Lock()
+	defer recv.mu.Unlock()
+	if len(recv.metrics) == 0 {
+		t.Fatal("the collector got no metrics")
+	}
+	attrs := map[string]string{}
+	for _, a := range recv.metrics[0].GetResourceMetrics()[0].GetResource().GetAttributes() {
+		attrs[a.GetKey()] = a.GetValue().GetStringValue()
+	}
+	if attrs["agni.role"] != "both" || attrs["service.instance.id"] != host {
+		t.Errorf("the resource is %v; want agni.role both and service.instance.id %q", attrs, host)
 	}
 }

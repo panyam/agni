@@ -164,12 +164,12 @@ a namespace the platform already set up:
 Your platform's serve pods run `agni serve --config /etc/agni/serve.yaml --role=serve`, with the
 `agni-serve` ConfigMap from `agni-pieces.yaml` mounted there. The ingest pods read the same file, and
 `--role serve` skips its ingest-only keys, such as `poll` and `bootstrap`, with one note (agni issue
-2374). Three things the platform chart has to set, which agni's own chart sets for you:
+2374). What the platform chart sets, which agni's own chart sets for you:
 
-- The route hashes on the `X-Agni-Design` header, such as ingress-nginx's
+- The route hashes on the `X-Agni-Design` header if it can, such as ingress-nginx's
   `nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"`, so one design's requests
-  reach one serve pod. Without it, a board's layers can miss the pod that made its catalog
-  (agni issue 2382).
+  reach one serve pod and its caches. A route that can't still works: a serve pod answers a board's
+  layers and keys from the snapshot another pod stored (agni issue 2382).
 - The writes reach the ingest pods. The serve pods pass `--ingest-url=http://agni-ingest:80`, so a
   write or webhook that reaches one goes on to ingest, its body streaming through (agni issue 2372).
   The route can then send every path to the serve pods. Routing each write's path straight to
