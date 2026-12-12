@@ -44,8 +44,9 @@ storeURL=file://$store
 [ -n "${EXERCISE_STORE_URL:-}" ] && storeURL=$EXERCISE_STORE_URL
 
 # The tickets the checks wait on, and which of them count as closed.
-closed=" ${EXERCISE_CLOSED//,/ } "
-if [ -z "${EXERCISE_CLOSED:-}" ]; then
+want_closed=${EXERCISE_CLOSED:-}
+closed=" ${want_closed//,/ } "
+if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
     for n in 2429 2430 2431 2432 2433 2434 2435; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
@@ -143,13 +144,17 @@ board() {
     printf '$END\n'
   } >"$dir/$entry"
 }
+# sha256 FILE prints the file's SHA-256 in hex. Linux has sha256sum, and macOS has shasum.
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 # files DIR uploads every file in DIR and prints them as a SnapshotFile list.
 files() {
-  local dir=$1 f list="" b64
+  local dir=$1 f list="" b64 h
   for f in "$dir"/*; do
     b64=$(base64 <"$f" | tr -d '\n')
+    h=$(sha256 "$f")
+    [ -n "$h" ] || return 1
     rpc SnapshotService/UploadBlobs "{\"contents\":[\"$b64\"]}" || return 1
-    list+="${list:+,}{\"path\":\"$(basename "$f")\",\"sha256\":\"sha256:$(shasum -a 256 "$f" | cut -d' ' -f1)\",\"size\":$(wc -c <"$f" | tr -d ' ')}"
+    list+="${list:+,}{\"path\":\"$(basename "$f")\",\"sha256\":\"sha256:$h\",\"size\":$(wc -c <"$f" | tr -d ' ')}"
   done
   echo "[$list]"
 }
