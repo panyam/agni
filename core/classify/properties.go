@@ -76,6 +76,18 @@ func lexiconHash(lex *configpb.NamingLexicon) string {
 	return hex.EncodeToString(sum[:6])
 }
 
+// SourceKindToken is the lowercase word a query reads for a property's source kind: "name",
+// "declared" or "datasheet". An unspecified kind reads as "name", as RoleSource's contract says.
+func SourceKindToken(k ir.PropertySourceKind) string {
+	switch k {
+	case ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED:
+		return "declared"
+	case ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET:
+		return "datasheet"
+	}
+	return "name"
+}
+
 // withRule copies a shared source and names the rule that spoke.
 func withRule(src *ir.PropertySource, rule string) *ir.PropertySource {
 	out := proto.Clone(src).(*ir.PropertySource)

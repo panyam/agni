@@ -1,0 +1,48 @@
+## net.property
+
+### What it is
+
+`net.property(net, key, value, source)` yields one row per property stamped on a net. Two keys are
+stamped today. `role` has one row per role the net carries, and `volts` has the voltage its name
+states. `source` says what kind of claim set the row: `name`, `declared` or `datasheet`.
+
+The design is in `architecture/names-intent-and-properties.md`. A name, a format declaration and a
+datasheet are separate claims. Each one is kept with its source, so a rule can compare them.
+
+### For hardware engineers
+
+Take the net `PMIC_IO_3V3`. The lexicon reads it as a rail and reads 3.3 V off its name, so it has
+two rows: `role` is `rail` and `volts` is `3.3`, both from `name`. If a datasheet also types a pin on
+the net as a power input, the `role` row says `datasheet`, since a vendor's pin table is stronger
+evidence than a name.
+
+A regulator's feedback tap such as `12V_FB` gets `role` rows for `rail` and `feedback` and no
+`volts` row. The 12 in its name is the voltage of the rail the regulator makes, and the tap sits
+near the regulator's internal reference.
+
+### For software engineers
+
+The ingestion pass stamps `ir.Net.properties` once, and this relation reads them. Each property
+also carries its origin (`builtin`, `conventions`, a source format or `datasheet`), a content hash
+of the lexicon, and the pattern or pin that set it. Those are on the wire in `ir.Net.properties`, not
+in this relation. `value` is text, so `volts` is `"3.3"`. A numeric comparison reads
+`net.nominal_voltage` or `net.signal_level` until keys get types (agni 2413).
+
+### Go projector
+
+`propertyFacts` in `stdlib/relations/facts.go` walks `Model.Nets()` and emits a row per property.
+It derives nothing, so a hand-built IR that skipped ingestion has no rows.
+
+### Datalog
+
+Every rail whose role came from a name alone:
+
+```
+net.property(?n, "role", "rail", "name") => ?n
+```
+
+Every net's stated voltage:
+
+```
+net.property(?n, "volts", ?v, ?s) => ?n, ?v, ?s
+```
