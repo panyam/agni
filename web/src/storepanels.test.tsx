@@ -4,7 +4,7 @@ import { create } from "@bufbuild/protobuf";
 import { DesignSchema, ProjectSchema, SeriesSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import { MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
-import { packIsland, packsIsland, projectIsland } from "./storepanels.jsx";
+import { packIsland, packsIsland, projectIsland, projectsIsland } from "./storepanels.jsx";
 
 const fake = vi.hoisted(() => ({
   project: undefined as unknown,
@@ -19,6 +19,7 @@ const fake = vi.hoisted(() => ({
   series: [] as unknown[],
   seriesFilters: [] as string[],
   madeSeries: [] as unknown[],
+  madeProjects: [] as unknown[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -38,6 +39,11 @@ vi.mock("./api.js", () => ({
       return fake.series[fake.series.length - 1];
     },
     getProject: async () => fake.project,
+    listProjects: async () => ({ projects: [], nextPageToken: "" }),
+    createProject: async (req: unknown) => {
+      fake.madeProjects.push(req);
+      return create(ProjectSchema, { name: "projects/pk7m2qd9" });
+    },
     updateProject: async (req: { project: { defaultPacks?: string[]; designs?: string[] } }) => {
       fake.updates.push(req);
       const p = fake.project as { defaultPacks: string[]; designs: string[] };
@@ -181,5 +187,20 @@ describe("a linked pack", () => {
     expect(fake.links[0]).toEqual({ packId: "house", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/packs/house"));
     vi.unstubAllGlobals();
+  });
+});
+
+describe("the projects page", () => {
+  it("makes a project from a title alone, and the server picks its id", async () => {
+    const el = mount((e) => projectsIsland(e, null));
+    const form = el.querySelector("[data-testid=new-project]") as HTMLElement;
+    const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    const title = form.querySelector('input[name="title"]') as HTMLInputElement;
+    title.value = "MotherBoard";
+    title.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.waitFor(() => expect(submit.disabled).toBe(false));
+    submit.click();
+    await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard" } }]));
   });
 });

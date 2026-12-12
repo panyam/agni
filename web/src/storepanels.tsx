@@ -68,12 +68,12 @@ function Projects() {
       >
         <h2>New project</h2>
         <label>
-          Id <input name="id" required pattern="[a-z0-9][a-z0-9._\-]*" placeholder="bench" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
+          Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
         </label>
         <label>
           Title <input name="title" placeholder="Bring-up bench" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
         </label>
-        <button type="submit" class="lb-submit" disabled={!id()}>
+        <button type="submit" class="lb-submit" disabled={!id() && !title().trim()}>
           Create
         </button>
       </form>
