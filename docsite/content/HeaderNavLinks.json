@@ -78,6 +78,8 @@
     "icon": "book-open",
     "children": [
       { "name": "Projects and designs", "url": "architecture/projects-and-designs/" },
+      { "name": "Series and revisions", "url": "architecture/series-and-revisions/" },
+      { "name": "Names, intent and properties", "url": "architecture/names-intent-and-properties/" },
       { "name": "Ingestion and IR", "url": "architecture/ingestion-and-ir/" },
       { "name": "Net solving and hierarchy", "url": "architecture/net-solving/" },
       { "name": "Geometry and rendering", "url": "architecture/geometry-and-rendering/" },

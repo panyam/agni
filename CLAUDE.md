@@ -24,9 +24,9 @@ issues or `NEXTSTEPS.md`.
 | Driving a viewer from outside | `architecture/viewer-control.md`, `build/embedding-the-viewer.md` |
 | A client or front end in another language | `build/client-contract.md`, `build/board-geometry.md`, `build/front-end-rules.md` |
 | Net solving, hierarchy | `architecture/net-solving.md` |
-| Rules, datalog, profiles | `architecture/rules-and-checks.md`, `build/check-rule.md`, `architecture/checks-contract.md` |
+| Rules, datalog, profiles | `architecture/rules-and-checks.md`, `build/check-rule.md`, `architecture/checks-contract.md`, proposed `architecture/names-intent-and-properties.md` |
 | Pin maps, comparing identifiers | `guide/design-intent.md`, `core/ident`'s package comment |
-| Project and design config | `architecture/projects-and-designs.md` |
+| Project and design config | `architecture/projects-and-designs.md`, proposed `architecture/series-and-revisions.md` |
 | Semantic diff | `architecture/semantic-diff.md` |
 | Datasheets | `architecture/datasheet-layer.md` |
 | Extending, other languages | `build/extending.md`, `build/other-languages.md` |

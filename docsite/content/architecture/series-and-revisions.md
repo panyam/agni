@@ -1,0 +1,247 @@
+---
+title: "Series and revisions"
+description: "A proposed model in which a project holds series, a series holds a board's revisions, and each revision is one design."
+---
+
+This page is a proposal. Nothing on it is built yet. [Projects and designs](../projects-and-designs/)
+describes what runs today.
+
+Picture a team that starts a board called MotherBoard. They build the first generation, DV0, and
+save a revision every time a stretch of work is done. DV0 reaches rev 17. Then they start DV1 from
+DV0 rev 17's files. DV0 carries on too, and gets rev 18 and rev 19 for a test build. The same
+project also holds a RAM controller board, with revisions of its own.
+
+The team names four things here. There is the project, the generation, the saved revision, and the
+link from DV1 back to the DV0 revision it started from. Today agni names a design and a project, and a
+design carries a `series` string. A stored design changes in place when its files are replaced. So
+a saved revision has no name, and the link from DV1 to DV0 has no place to live.
+
+## The model
+
+```
+projects/p7k2                  "MotherBoard"      always present, and holds series
+├── series/s4qd                "DV0"              an ordered list of designs
+│   ├── @1 ... @17   designs/d81c ...             labels "r1" ... "r17"
+│   └── @18, @19     designs/d9ef, designs/da02   saved after DV1 started
+├── series/s5mn                "DV1"
+│   └── @1           designs/db77                 predecessor: designs/... (DV0 @17)
+└── series/s6tt                "RAM controller V1"
+    └── @1 ... @29                                labels "rev2" ... "rev30"
+```
+
+A **design** is one revision. It is the same design the engine reads today: one netlist, one
+schematic and one board, checked against packs. It holds its artifacts, its own intent and its
+reports, as it does now. The code keeps the name `Design`, and the UI shows a design by its labels,
+"MotherBoard · DV0 · r12".
+
+A **series** is an ordered list of designs. It is the generation the team works on for a while,
+such as DV0. Saving a revision appends a design to the series. It becomes a resource,
+`projects/{project}/series/{series}`.
+
+A **project** is always present. It holds series and names default packs. An engineer who checks
+one file on a laptop gets a project with one series and one design, and the CLI makes all three
+without being asked.
+
+## Ids and labels
+
+The server assigns every id, and an id never changes. That holds for a project, a series, a design
+and a pack. A person gives each one a label, the `title` field the records already carry. A label
+is for display and lookup only. Renaming a project, a series or a design changes its label alone,
+so no link, report, snapshot or predecessor moves.
+
+A design also has a **revision number** within its series. The server assigns it when the design is
+appended, starting at 1. It never changes, and it is never reused, even after a design is
+archived or deleted. So `series/s4qd@17` always means the same design. A team's own revision
+scheme, such as "1.1.3" or "DV0-r17", goes in the design's label, since teams name revisions in
+their own ways.
+
+So one design has two addresses, and both are ids.
+
+- `designs/{design}` names it directly.
+- `projects/{project}/series/{series}@{n}` names the nth revision of a series, and resolves to the
+  same design.
+
+The series id `s` is never a design id. A series is the list, and `@n` picks one design from it.
+
+A person types labels, so the CLI and the viewer accept a label wherever they accept an id. They
+resolve it to an id at once and refuse a label that matches more than one record, naming the
+matches. Everything the server stores names ids. Labels need not be unique, but the server warns
+when a new label repeats one already in use in the same project or series.
+
+Each series belongs to one project, and each design belongs to one series. Today a stored design
+belongs to no project, and many projects can list it (agni issue 1694). This model gives that up.
+
+## A design's predecessor
+
+Every design names at most one `predecessor`, which is another design. A diff from "the previous
+revision" reads it. So does a mark carried forward to the next revision (agni issue 1611).
+
+The server fills `predecessor` when a design is created. A design appended to a series takes the
+series' last design, unless the request names another. A request can name a design in another
+series. That is how DV1 rev 1 names DV0 rev 17, and that link records the actual branch point. A
+series-level link would say only that DV1 came after DV0, and a diff would then pick DV0 rev 19,
+which DV1 never saw.
+
+The server stores `predecessor` on the record. It never derives it from series order at read
+time. So deleting, archiving or reordering a design never changes another design's predecessor
+without a write that says so.
+
+"Series B follows series A" is never stored. It is derived. B follows A when B's first design has
+its predecessor in A. The viewer can then offer "compare with DV0 rev 17" on DV1 rev 1.
+
+The designs form a graph with one parent each, much like git commits. A series is a named, ordered
+run through that graph, much like a branch. Three rules hold.
+
+- A design has one predecessor or none. A board built from two boards would need two parents, and
+  this model waits until a team asks for that.
+- A predecessor can never be one of the design's own descendants. The server refuses a write that
+  would make a cycle.
+- A design that another design names as its predecessor cannot be deleted by a plain delete. The
+  next section covers that.
+
+## Deleting a design that has successors
+
+Picture an engineer who deletes DV0 rev 17 to tidy the list. DV1 rev 1 names it as its
+predecessor. If the delete went through, DV1's "compare with previous" would have nothing to read.
+A diff that silently picked another revision would be worse.
+
+So `DeleteDesign` refuses while any design names this one as its predecessor. The error names
+each successor. A request can choose one of two safe ways through, and both are explicit.
+
+**Archive.** The design stays, with its record, its artifacts and its reports. It drops out of
+`ListDesigns` and the series listing unless the request asks for archived designs. It still
+resolves by its id, so a successor's predecessor link and a diff against it keep working. Nothing
+can append to an archived design's series through it, and an archived design takes no new
+reports. Archiving can be undone. An archived design still counts toward its project's storage quota, since its files stay.
+
+**Unlink.** The server clears `predecessor` on every successor, then deletes the design. Each
+successor records that its predecessor was removed, with the removed design's id, label and content
+hash. A diff against "the previous revision" on a successor then says the predecessor was deleted.
+It never falls back to some other revision. An unlink cannot be undone.
+
+Archive is the default for a forced delete, since it loses nothing. Both run as one write through
+`records.Update`, so a design appended at the same moment either sees the predecessor or sees it
+gone, and never half of each.
+
+Deleting a series or a project follows the same rule. A plain delete refuses while the series or
+project holds designs, and a forced delete archives every design in it.
+
+## Resource names
+
+Designs keep their flat names, `designs/{design}`. A design's record gains `series`, `predecessor`
+and `revision`, the number within its series. A snapshot, a report, an artifact and every link
+minted today keep resolving unchanged (C32).
+
+`projects/{project}/series/{series}@{n}` takes over from `designs/{d}@{rev}` (agni issue 1725), which
+named a git ref on a linked design. A git-linked series creates one design per tag. The tag name
+becomes the design's label, so a person can still type the tag, and the CLI resolves it.
+
+| Resource | Methods |
+|---|---|
+| `projects/{project}` | Create, Get, List, Update, Delete (refuses while it holds series with designs) |
+| `projects/{project}/series/{series}` | Create, Get, List, Update, Delete (same rule) |
+| `designs/{design}` | Create (into a series), Get, List, Update, Delete (refuses with successors), Archive, Unarchive |
+
+## How a revision is saved or replaced
+
+**Saving a revision** creates a new design in the series. It copies the previous design's
+artifacts forward by hash, so nothing is uploaded twice, and the request replaces the artifacts
+that changed. `agni designs push` from a folder appends a revision this way. So does a node's push
+in the nodes mission (agni issue 2162), and so does a new tag on a git-linked series.
+
+**Replacing a revision** updates an existing design's artifacts in place, as `UpdateArtifact` does
+today. The store already builds a new view per write and never changes an old one. Code and docs
+call that internal step a version from now on, so that "revision" means only the saved one.
+Reports run before the replacement keep their hashes, and `design_changed` flags them, as it does
+today.
+
+## Packs, conventions and labels
+
+Three different things get called "naming", and they live in different places.
+
+- **Labels** name a project, a series, a design or a pack for people. They live on each record,
+  and they change nothing a check reads.
+- **Naming conventions** decide what a net called `+3V3_SYS` means to a rule. They live in a pack,
+  next to profiles, params, symbols, libraries, rules, query sets and checklists. They change
+  findings.
+- **A revision label scheme** is how a team labels its revisions, such as "DV0-r17" or "1.1.3".
+  It lives on the project as a template, with `r{n}` as the default, and a series can override
+  it. The server fills a new design's label from the template unless the request gives one. It
+  changes no finding, so it never goes in a pack.
+
+Packs answer "what is this judged against", and the grouping answers "what belongs together". They
+meet only where a pack is attached. A pack has a server-assigned id and a label, like everything
+else here. A pack can be attached to a project, to a series, or to a design. A read layers them in
+this order. Each later layer replaces conventions, intent and params and adds profiles, symbols
+and libraries, as packs do today.
+
+1. The design's own intent.
+2. The project's packs.
+3. The series' packs.
+4. The design's packs.
+5. The packs the request names.
+
+A pack changes over time, and its content hash moves with it. An attachment follows the pack's
+latest content by default, as a snapshot does today. A report pins the hash of every pack it ran
+under, so a later change to a pack flags the report with `packs_changed` and never rewrites it. An
+attachment can also pin one pack hash, so a shipped revision keeps being read under the rules it
+shipped under.
+
+Each design sits in one project, so a report no longer needs to name a project to find its default
+packs. A revision never needs its own copy of a pack.
+
+A `design.yaml` can carry its own conventions or checklists today, and a stored design keeps only
+its intent. In this model a push makes those sections a pack attached to the design. So a board
+kept under an older naming scheme keeps its scheme on the server.
+
+Series packs can come after project and design packs. Nothing needs them before a team asks.
+
+## The local folder
+
+The folder layout already has this shape. A folder's `project.yaml` becomes a pack, as `agni
+designs push` keeps it today. Each `design.yaml` names its `series`, and that becomes the series in
+the project. Each folder holding a `design.yaml` is one revision. A `design.yaml` gains an optional
+`label:` and an optional `predecessor:`, which names another design. `agni check <folder>` reads the
+folder as it does now.
+
+The `name:` in a `project.yaml` or a `design.yaml` becomes a label. A second push of the same folder
+has to find the series it pushed to before. Push looks the project and the series up by label and
+refuses a label that matches more than one record. A descriptor can also pin the ids the first push
+printed, so a rename on the server never sends the next push to a new series. Push never writes
+into the folder.
+
+## Moving existing designs
+
+- Existing designs, projects and packs keep the ids they have, since those ids already never
+  change. Each id also becomes the record's first label, unless the record has a `title`. Only new
+  records get server-assigned ids.
+- Each stored design with a `series` joins that series. A design with no series gets a series of
+  its own, labelled after the design.
+- Each series joins a project. A design that one stored project lists joins that project. A design
+  that no project lists gets a project labelled after its series.
+- A design that several stored projects list is reported, not moved. An operator picks its
+  project, and until then it stays in a project of its own.
+- Revision numbers follow each design's creation order within its series. Predecessors default to
+  the previous design in that order, and the migration writes them onto each record.
+
+## Constraints this touches
+
+C23 says "designs that name one `series` group as its versions". That sentence would say a series
+is a resource that holds an ordered list of designs, and that a design names its predecessor. C23
+also says a user "still picks its id (AIP-122)" for a stored project or design. In this model the
+server assigns ids, and the user picks a label. The rest of C23 holds. This model also reverses agni issue 1694's rule that a design belongs to no
+project.
+
+## Not covered here
+
+Checkouts are a user's private working copy of a revision, which they can later promote to a new
+revision. They need their own page, since agni has no edit operation today. They would branch off
+a design and name it as their predecessor, so they fit this graph.
+
+A design with two predecessors waits for a team that merges two boards.
+
+## Open questions
+
+- Should a pinned id in a `design.yaml` live in the descriptor, or in a file push keeps beside the
+  folder?
+- Should a pack attachment pin a hash by default once its design is marked shipped?

@@ -32,6 +32,14 @@ Last pruned 2026-12-11, at `860f7bd42`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
+- **Design: projects, series, revisions and properties** (proposals, nothing built).
+  `architecture/series-and-revisions.md` has a project holding series, each design one revision with
+  a server-assigned id and `@n`, labels for display only, and a per-design `predecessor` whose plain
+  delete is refused. `architecture/names-intent-and-properties.md` reads names, intent and datasheets
+  as `property(entity, key, value, source)` claims, with C30's amendment as proposed text only.
+  Next: a page on paths and profiles (Go walks as Datalog generators, the six requirement types as
+  templates), then the viewer and the APIs. Fold all of it into #1709 as its new outcome once
+  profiles settle. Both pages end with open questions for the user.
 - This run: mission #2378 closed at 12 of 12. `make -C exercises platform-chart` passes every step
   at `129e46e50` (PRs 2381, 2383, 2384, 2387, 2391, 2393, 2394). PR 2396 closed #2395, a sweep of the
   `snapshots/k-*` board-key records. goapplib moved to v0.8.34 (instance and pod names in
@@ -43,7 +51,7 @@ Last pruned 2026-12-11, at `860f7bd42`.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.34, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
-  ci-actions v0.1.6.** v0.18.2 is the latest release.
+  ci-actions v0.1.6.** v0.18.3 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #1709 (rule
