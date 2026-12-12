@@ -46,6 +46,7 @@ private static final long serialVersionUID = 0L;
     series_ = "";
     predecessor_ = "";
     related_ = java.util.Collections.emptyList();
+    removedRelated_ = java.util.Collections.emptyList();
     artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     packs_ =
@@ -650,6 +651,164 @@ private static final long serialVersionUID = 0L;
     return related_.get(index);
   }
 
+  public static final int ARCHIVED_FIELD_NUMBER = 23;
+  private boolean archived_ = false;
+  /**
+   * <pre>
+   * archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+   * artifacts and reports, and still resolves by name and as "series/{series}&#64;{n}", so a successor's
+   * link to it keeps working. It takes no new report and no artifact write, and no new design may name
+   * it as its predecessor. UpdateDesign changes it with update_mask "archived".
+   * </pre>
+   *
+   * <code>bool archived = 23 [json_name = "archived"];</code>
+   * @return The archived.
+   */
+  @java.lang.Override
+  public boolean getArchived() {
+    return archived_;
+  }
+
+  public static final int ARCHIVE_TIME_FIELD_NUMBER = 24;
+  private com.google.protobuf.Timestamp archiveTime_;
+  /**
+   * <pre>
+   * archive_time is when the design was archived. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+   * @return Whether the archiveTime field is set.
+   */
+  @java.lang.Override
+  public boolean hasArchiveTime() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * archive_time is when the design was archived. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+   * @return The archiveTime.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getArchiveTime() {
+    return archiveTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : archiveTime_;
+  }
+  /**
+   * <pre>
+   * archive_time is when the design was archived. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getArchiveTimeOrBuilder() {
+    return archiveTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : archiveTime_;
+  }
+
+  public static final int REMOVED_PREDECESSOR_FIELD_NUMBER = 25;
+  private io.github.panyam.agni.v1.webapi.RemovedDesign removedPredecessor_;
+  /**
+   * <pre>
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+   * @return Whether the removedPredecessor field is set.
+   */
+  @java.lang.Override
+  public boolean hasRemovedPredecessor() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+   * @return The removedPredecessor.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.RemovedDesign getRemovedPredecessor() {
+    return removedPredecessor_ == null ? io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance() : removedPredecessor_;
+  }
+  /**
+   * <pre>
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder getRemovedPredecessorOrBuilder() {
+    return removedPredecessor_ == null ? io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance() : removedPredecessor_;
+  }
+
+  public static final int REMOVED_RELATED_FIELD_NUMBER = 26;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.RemovedDesign> removedRelated_;
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.RemovedDesign> getRemovedRelatedList() {
+    return removedRelated_;
+  }
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> 
+      getRemovedRelatedOrBuilderList() {
+    return removedRelated_;
+  }
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  @java.lang.Override
+  public int getRemovedRelatedCount() {
+    return removedRelated_.size();
+  }
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.RemovedDesign getRemovedRelated(int index) {
+    return removedRelated_.get(index);
+  }
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder getRemovedRelatedOrBuilder(
+      int index) {
+    return removedRelated_.get(index);
+  }
+
   public static final int FLATTEN_HIERARCHY_FIELD_NUMBER = 9;
   private boolean flattenHierarchy_ = false;
   /**
@@ -681,7 +840,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasUpdateTime() {
-    return ((bitField0_ & 0x00000002) != 0);
+    return ((bitField0_ & 0x00000008) != 0);
   }
   /**
    * <pre>
@@ -1045,7 +1204,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(series_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 10, series_);
     }
-    if (((bitField0_ & 0x00000002) != 0)) {
+    if (((bitField0_ & 0x00000008) != 0)) {
       output.writeMessage(11, getUpdateTime());
     }
     for (int i = 0; i < artifacts_.size(); i++) {
@@ -1077,6 +1236,18 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < related_.size(); i++) {
       output.writeMessage(22, related_.get(i));
+    }
+    if (archived_ != false) {
+      output.writeBool(23, archived_);
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeMessage(24, getArchiveTime());
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(25, getRemovedPredecessor());
+    }
+    for (int i = 0; i < removedRelated_.size(); i++) {
+      output.writeMessage(26, removedRelated_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -1113,7 +1284,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(series_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(10, series_);
     }
-    if (((bitField0_ & 0x00000002) != 0)) {
+    if (((bitField0_ & 0x00000008) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getUpdateTime());
     }
@@ -1171,6 +1342,27 @@ private static final long serialVersionUID = 0L;
           }
           size += 2 * count;
         }
+    if (archived_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(23, archived_);
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(24, getArchiveTime());
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(25, getRemovedPredecessor());
+    }
+
+        {
+          final int count = removedRelated_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(removedRelated_.get(i));
+          }
+          size += 2 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -1220,6 +1412,20 @@ private static final long serialVersionUID = 0L;
         .equals(other.getPredecessor())) return false;
     if (!getRelatedList()
         .equals(other.getRelatedList())) return false;
+    if (getArchived()
+        != other.getArchived()) return false;
+    if (hasArchiveTime() != other.hasArchiveTime()) return false;
+    if (hasArchiveTime()) {
+      if (!getArchiveTime()
+          .equals(other.getArchiveTime())) return false;
+    }
+    if (hasRemovedPredecessor() != other.hasRemovedPredecessor()) return false;
+    if (hasRemovedPredecessor()) {
+      if (!getRemovedPredecessor()
+          .equals(other.getRemovedPredecessor())) return false;
+    }
+    if (!getRemovedRelatedList()
+        .equals(other.getRemovedRelatedList())) return false;
     if (getFlattenHierarchy()
         != other.getFlattenHierarchy()) return false;
     if (hasUpdateTime() != other.hasUpdateTime()) return false;
@@ -1276,6 +1482,21 @@ private static final long serialVersionUID = 0L;
     if (getRelatedCount() > 0) {
       hash = (37 * hash) + RELATED_FIELD_NUMBER;
       hash = (53 * hash) + getRelatedList().hashCode();
+    }
+    hash = (37 * hash) + ARCHIVED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getArchived());
+    if (hasArchiveTime()) {
+      hash = (37 * hash) + ARCHIVE_TIME_FIELD_NUMBER;
+      hash = (53 * hash) + getArchiveTime().hashCode();
+    }
+    if (hasRemovedPredecessor()) {
+      hash = (37 * hash) + REMOVED_PREDECESSOR_FIELD_NUMBER;
+      hash = (53 * hash) + getRemovedPredecessor().hashCode();
+    }
+    if (getRemovedRelatedCount() > 0) {
+      hash = (37 * hash) + REMOVED_RELATED_FIELD_NUMBER;
+      hash = (53 * hash) + getRemovedRelatedList().hashCode();
     }
     hash = (37 * hash) + FLATTEN_HIERARCHY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
@@ -1443,6 +1664,9 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetConfigFieldBuilder();
         internalGetRelatedFieldBuilder();
+        internalGetArchiveTimeFieldBuilder();
+        internalGetRemovedPredecessorFieldBuilder();
+        internalGetRemovedRelatedFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
       }
     }
@@ -1472,6 +1696,24 @@ private static final long serialVersionUID = 0L;
         relatedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000400);
+      archived_ = false;
+      archiveTime_ = null;
+      if (archiveTimeBuilder_ != null) {
+        archiveTimeBuilder_.dispose();
+        archiveTimeBuilder_ = null;
+      }
+      removedPredecessor_ = null;
+      if (removedPredecessorBuilder_ != null) {
+        removedPredecessorBuilder_.dispose();
+        removedPredecessorBuilder_ = null;
+      }
+      if (removedRelatedBuilder_ == null) {
+        removedRelated_ = java.util.Collections.emptyList();
+      } else {
+        removedRelated_ = null;
+        removedRelatedBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00004000);
       flattenHierarchy_ = false;
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
@@ -1529,6 +1771,15 @@ private static final long serialVersionUID = 0L;
       } else {
         result.related_ = relatedBuilder_.build();
       }
+      if (removedRelatedBuilder_ == null) {
+        if (((bitField0_ & 0x00004000) != 0)) {
+          removedRelated_ = java.util.Collections.unmodifiableList(removedRelated_);
+          bitField0_ = (bitField0_ & ~0x00004000);
+        }
+        result.removedRelated_ = removedRelated_;
+      } else {
+        result.removedRelated_ = removedRelatedBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.Design result) {
@@ -1569,33 +1820,48 @@ private static final long serialVersionUID = 0L;
         result.predecessor_ = predecessor_;
       }
       if (((from_bitField0_ & 0x00000800) != 0)) {
-        result.flattenHierarchy_ = flattenHierarchy_;
+        result.archived_ = archived_;
       }
       if (((from_bitField0_ & 0x00001000) != 0)) {
-        result.updateTime_ = updateTimeBuilder_ == null
-            ? updateTime_
-            : updateTimeBuilder_.build();
+        result.archiveTime_ = archiveTimeBuilder_ == null
+            ? archiveTime_
+            : archiveTimeBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
       if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.removedPredecessor_ = removedPredecessorBuilder_ == null
+            ? removedPredecessor_
+            : removedPredecessorBuilder_.build();
+        to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.flattenHierarchy_ = flattenHierarchy_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
+        result.updateTime_ = updateTimeBuilder_ == null
+            ? updateTime_
+            : updateTimeBuilder_.build();
+        to_bitField0_ |= 0x00000008;
+      }
+      if (((from_bitField0_ & 0x00020000) != 0)) {
         artifacts_.makeImmutable();
         result.artifacts_ = artifacts_;
       }
-      if (((from_bitField0_ & 0x00004000) != 0)) {
+      if (((from_bitField0_ & 0x00040000) != 0)) {
         result.readOnly_ = readOnly_;
       }
-      if (((from_bitField0_ & 0x00008000) != 0)) {
+      if (((from_bitField0_ & 0x00080000) != 0)) {
         packs_.makeImmutable();
         result.packs_ = packs_;
       }
-      if (((from_bitField0_ & 0x00010000) != 0)) {
+      if (((from_bitField0_ & 0x00100000) != 0)) {
         accessSources_.makeImmutable();
         result.accessSources_ = accessSources_;
       }
-      if (((from_bitField0_ & 0x00020000) != 0)) {
+      if (((from_bitField0_ & 0x00200000) != 0)) {
         result.onSourceChange_ = onSourceChange_;
       }
-      if (((from_bitField0_ & 0x00040000) != 0)) {
+      if (((from_bitField0_ & 0x00400000) != 0)) {
         result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -1690,6 +1956,41 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (other.getArchived() != false) {
+        setArchived(other.getArchived());
+      }
+      if (other.hasArchiveTime()) {
+        mergeArchiveTime(other.getArchiveTime());
+      }
+      if (other.hasRemovedPredecessor()) {
+        mergeRemovedPredecessor(other.getRemovedPredecessor());
+      }
+      if (removedRelatedBuilder_ == null) {
+        if (!other.removedRelated_.isEmpty()) {
+          if (removedRelated_.isEmpty()) {
+            removedRelated_ = other.removedRelated_;
+            bitField0_ = (bitField0_ & ~0x00004000);
+          } else {
+            ensureRemovedRelatedIsMutable();
+            removedRelated_.addAll(other.removedRelated_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.removedRelated_.isEmpty()) {
+          if (removedRelatedBuilder_.isEmpty()) {
+            removedRelatedBuilder_.dispose();
+            removedRelatedBuilder_ = null;
+            removedRelated_ = other.removedRelated_;
+            bitField0_ = (bitField0_ & ~0x00004000);
+            removedRelatedBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetRemovedRelatedFieldBuilder() : null;
+          } else {
+            removedRelatedBuilder_.addAllMessages(other.removedRelated_);
+          }
+        }
+      }
       if (other.getFlattenHierarchy() != false) {
         setFlattenHierarchy(other.getFlattenHierarchy());
       }
@@ -1699,7 +2000,7 @@ private static final long serialVersionUID = 0L;
       if (!other.artifacts_.isEmpty()) {
         if (artifacts_.isEmpty()) {
           artifacts_ = other.artifacts_;
-          bitField0_ |= 0x00002000;
+          bitField0_ |= 0x00020000;
         } else {
           ensureArtifactsIsMutable();
           artifacts_.addAll(other.artifacts_);
@@ -1712,7 +2013,7 @@ private static final long serialVersionUID = 0L;
       if (!other.packs_.isEmpty()) {
         if (packs_.isEmpty()) {
           packs_ = other.packs_;
-          bitField0_ |= 0x00008000;
+          bitField0_ |= 0x00080000;
         } else {
           ensurePacksIsMutable();
           packs_.addAll(other.packs_);
@@ -1722,7 +2023,7 @@ private static final long serialVersionUID = 0L;
       if (!other.accessSources_.isEmpty()) {
         if (accessSources_.isEmpty()) {
           accessSources_ = other.accessSources_;
-          bitField0_ |= 0x00010000;
+          bitField0_ |= 0x00100000;
         } else {
           ensureAccessSourcesIsMutable();
           accessSources_.addAll(other.accessSources_);
@@ -1734,7 +2035,7 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x00040000;
+        bitField0_ |= 0x00400000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1795,7 +2096,7 @@ private static final long serialVersionUID = 0L;
             } // case 58
             case 72: {
               flattenHierarchy_ = input.readBool();
-              bitField0_ |= 0x00000800;
+              bitField0_ |= 0x00008000;
               break;
             } // case 72
             case 82: {
@@ -1807,7 +2108,7 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00001000;
+              bitField0_ |= 0x00010000;
               break;
             } // case 90
             case 106: {
@@ -1817,7 +2118,7 @@ private static final long serialVersionUID = 0L;
             } // case 106
             case 112: {
               readOnly_ = input.readBool();
-              bitField0_ |= 0x00004000;
+              bitField0_ |= 0x00040000;
               break;
             } // case 112
             case 122: {
@@ -1832,7 +2133,7 @@ private static final long serialVersionUID = 0L;
             } // case 130
             case 136: {
               onSourceChange_ = input.readEnum();
-              bitField0_ |= 0x00020000;
+              bitField0_ |= 0x00200000;
               break;
             } // case 136
             case 146: {
@@ -1842,7 +2143,7 @@ private static final long serialVersionUID = 0L;
             } // case 146
             case 154: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00040000;
+              bitField0_ |= 0x00400000;
               break;
             } // case 154
             case 160: {
@@ -1868,6 +2169,38 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 178
+            case 184: {
+              archived_ = input.readBool();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 184
+            case 194: {
+              input.readMessage(
+                  internalGetArchiveTimeFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 194
+            case 202: {
+              input.readMessage(
+                  internalGetRemovedPredecessorFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 202
+            case 210: {
+              io.github.panyam.agni.v1.webapi.RemovedDesign m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.RemovedDesign.parser(),
+                      extensionRegistry);
+              if (removedRelatedBuilder_ == null) {
+                ensureRemovedRelatedIsMutable();
+                removedRelated_.add(m);
+              } else {
+                removedRelatedBuilder_.addMessage(m);
+              }
+              break;
+            } // case 210
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3384,6 +3717,684 @@ private static final long serialVersionUID = 0L;
       return relatedBuilder_;
     }
 
+    private boolean archived_ ;
+    /**
+     * <pre>
+     * archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+     * artifacts and reports, and still resolves by name and as "series/{series}&#64;{n}", so a successor's
+     * link to it keeps working. It takes no new report and no artifact write, and no new design may name
+     * it as its predecessor. UpdateDesign changes it with update_mask "archived".
+     * </pre>
+     *
+     * <code>bool archived = 23 [json_name = "archived"];</code>
+     * @return The archived.
+     */
+    @java.lang.Override
+    public boolean getArchived() {
+      return archived_;
+    }
+    /**
+     * <pre>
+     * archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+     * artifacts and reports, and still resolves by name and as "series/{series}&#64;{n}", so a successor's
+     * link to it keeps working. It takes no new report and no artifact write, and no new design may name
+     * it as its predecessor. UpdateDesign changes it with update_mask "archived".
+     * </pre>
+     *
+     * <code>bool archived = 23 [json_name = "archived"];</code>
+     * @param value The archived to set.
+     * @return This builder for chaining.
+     */
+    public Builder setArchived(boolean value) {
+
+      archived_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+     * artifacts and reports, and still resolves by name and as "series/{series}&#64;{n}", so a successor's
+     * link to it keeps working. It takes no new report and no artifact write, and no new design may name
+     * it as its predecessor. UpdateDesign changes it with update_mask "archived".
+     * </pre>
+     *
+     * <code>bool archived = 23 [json_name = "archived"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearArchived() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      archived_ = false;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Timestamp archiveTime_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> archiveTimeBuilder_;
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     * @return Whether the archiveTime field is set.
+     */
+    public boolean hasArchiveTime() {
+      return ((bitField0_ & 0x00001000) != 0);
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     * @return The archiveTime.
+     */
+    public com.google.protobuf.Timestamp getArchiveTime() {
+      if (archiveTimeBuilder_ == null) {
+        return archiveTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : archiveTime_;
+      } else {
+        return archiveTimeBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    public Builder setArchiveTime(com.google.protobuf.Timestamp value) {
+      if (archiveTimeBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        archiveTime_ = value;
+      } else {
+        archiveTimeBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    public Builder setArchiveTime(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (archiveTimeBuilder_ == null) {
+        archiveTime_ = builderForValue.build();
+      } else {
+        archiveTimeBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    public Builder mergeArchiveTime(com.google.protobuf.Timestamp value) {
+      if (archiveTimeBuilder_ == null) {
+        if (((bitField0_ & 0x00001000) != 0) &&
+          archiveTime_ != null &&
+          archiveTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getArchiveTimeBuilder().mergeFrom(value);
+        } else {
+          archiveTime_ = value;
+        }
+      } else {
+        archiveTimeBuilder_.mergeFrom(value);
+      }
+      if (archiveTime_ != null) {
+        bitField0_ |= 0x00001000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    public Builder clearArchiveTime() {
+      bitField0_ = (bitField0_ & ~0x00001000);
+      archiveTime_ = null;
+      if (archiveTimeBuilder_ != null) {
+        archiveTimeBuilder_.dispose();
+        archiveTimeBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getArchiveTimeBuilder() {
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return internalGetArchiveTimeFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getArchiveTimeOrBuilder() {
+      if (archiveTimeBuilder_ != null) {
+        return archiveTimeBuilder_.getMessageOrBuilder();
+      } else {
+        return archiveTime_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : archiveTime_;
+      }
+    }
+    /**
+     * <pre>
+     * archive_time is when the design was archived. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> 
+        internalGetArchiveTimeFieldBuilder() {
+      if (archiveTimeBuilder_ == null) {
+        archiveTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getArchiveTime(),
+                getParentForChildren(),
+                isClean());
+        archiveTime_ = null;
+      }
+      return archiveTimeBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.webapi.RemovedDesign removedPredecessor_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.RemovedDesign, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder, io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> removedPredecessorBuilder_;
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     * @return Whether the removedPredecessor field is set.
+     */
+    public boolean hasRemovedPredecessor() {
+      return ((bitField0_ & 0x00002000) != 0);
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     * @return The removedPredecessor.
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesign getRemovedPredecessor() {
+      if (removedPredecessorBuilder_ == null) {
+        return removedPredecessor_ == null ? io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance() : removedPredecessor_;
+      } else {
+        return removedPredecessorBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    public Builder setRemovedPredecessor(io.github.panyam.agni.v1.webapi.RemovedDesign value) {
+      if (removedPredecessorBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        removedPredecessor_ = value;
+      } else {
+        removedPredecessorBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    public Builder setRemovedPredecessor(
+        io.github.panyam.agni.v1.webapi.RemovedDesign.Builder builderForValue) {
+      if (removedPredecessorBuilder_ == null) {
+        removedPredecessor_ = builderForValue.build();
+      } else {
+        removedPredecessorBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    public Builder mergeRemovedPredecessor(io.github.panyam.agni.v1.webapi.RemovedDesign value) {
+      if (removedPredecessorBuilder_ == null) {
+        if (((bitField0_ & 0x00002000) != 0) &&
+          removedPredecessor_ != null &&
+          removedPredecessor_ != io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance()) {
+          getRemovedPredecessorBuilder().mergeFrom(value);
+        } else {
+          removedPredecessor_ = value;
+        }
+      } else {
+        removedPredecessorBuilder_.mergeFrom(value);
+      }
+      if (removedPredecessor_ != null) {
+        bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    public Builder clearRemovedPredecessor() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      removedPredecessor_ = null;
+      if (removedPredecessorBuilder_ != null) {
+        removedPredecessorBuilder_.dispose();
+        removedPredecessorBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesign.Builder getRemovedPredecessorBuilder() {
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return internalGetRemovedPredecessorFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder getRemovedPredecessorOrBuilder() {
+      if (removedPredecessorBuilder_ != null) {
+        return removedPredecessorBuilder_.getMessageOrBuilder();
+      } else {
+        return removedPredecessor_ == null ?
+            io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance() : removedPredecessor_;
+      }
+    }
+    /**
+     * <pre>
+     * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+     * previous revision" can say it was deleted rather than read another. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.RemovedDesign, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder, io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> 
+        internalGetRemovedPredecessorFieldBuilder() {
+      if (removedPredecessorBuilder_ == null) {
+        removedPredecessorBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.RemovedDesign, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder, io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder>(
+                getRemovedPredecessor(),
+                getParentForChildren(),
+                isClean());
+        removedPredecessor_ = null;
+      }
+      return removedPredecessorBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.RemovedDesign> removedRelated_ =
+      java.util.Collections.emptyList();
+    private void ensureRemovedRelatedIsMutable() {
+      if (!((bitField0_ & 0x00004000) != 0)) {
+        removedRelated_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.RemovedDesign>(removedRelated_);
+        bitField0_ |= 0x00004000;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.RemovedDesign, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder, io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> removedRelatedBuilder_;
+
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.RemovedDesign> getRemovedRelatedList() {
+      if (removedRelatedBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(removedRelated_);
+      } else {
+        return removedRelatedBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public int getRemovedRelatedCount() {
+      if (removedRelatedBuilder_ == null) {
+        return removedRelated_.size();
+      } else {
+        return removedRelatedBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesign getRemovedRelated(int index) {
+      if (removedRelatedBuilder_ == null) {
+        return removedRelated_.get(index);
+      } else {
+        return removedRelatedBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder setRemovedRelated(
+        int index, io.github.panyam.agni.v1.webapi.RemovedDesign value) {
+      if (removedRelatedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.set(index, value);
+        onChanged();
+      } else {
+        removedRelatedBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder setRemovedRelated(
+        int index, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder builderForValue) {
+      if (removedRelatedBuilder_ == null) {
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        removedRelatedBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder addRemovedRelated(io.github.panyam.agni.v1.webapi.RemovedDesign value) {
+      if (removedRelatedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.add(value);
+        onChanged();
+      } else {
+        removedRelatedBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder addRemovedRelated(
+        int index, io.github.panyam.agni.v1.webapi.RemovedDesign value) {
+      if (removedRelatedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.add(index, value);
+        onChanged();
+      } else {
+        removedRelatedBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder addRemovedRelated(
+        io.github.panyam.agni.v1.webapi.RemovedDesign.Builder builderForValue) {
+      if (removedRelatedBuilder_ == null) {
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.add(builderForValue.build());
+        onChanged();
+      } else {
+        removedRelatedBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder addRemovedRelated(
+        int index, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder builderForValue) {
+      if (removedRelatedBuilder_ == null) {
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        removedRelatedBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder addAllRemovedRelated(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.RemovedDesign> values) {
+      if (removedRelatedBuilder_ == null) {
+        ensureRemovedRelatedIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, removedRelated_);
+        onChanged();
+      } else {
+        removedRelatedBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder clearRemovedRelated() {
+      if (removedRelatedBuilder_ == null) {
+        removedRelated_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00004000);
+        onChanged();
+      } else {
+        removedRelatedBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public Builder removeRemovedRelated(int index) {
+      if (removedRelatedBuilder_ == null) {
+        ensureRemovedRelatedIsMutable();
+        removedRelated_.remove(index);
+        onChanged();
+      } else {
+        removedRelatedBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesign.Builder getRemovedRelatedBuilder(
+        int index) {
+      return internalGetRemovedRelatedFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder getRemovedRelatedOrBuilder(
+        int index) {
+      if (removedRelatedBuilder_ == null) {
+        return removedRelated_.get(index);  } else {
+        return removedRelatedBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> 
+         getRemovedRelatedOrBuilderList() {
+      if (removedRelatedBuilder_ != null) {
+        return removedRelatedBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(removedRelated_);
+      }
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesign.Builder addRemovedRelatedBuilder() {
+      return internalGetRemovedRelatedFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.RemovedDesign.Builder addRemovedRelatedBuilder(
+        int index) {
+      return internalGetRemovedRelatedFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.RemovedDesign.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * removed_related are the related designs forced deletes removed. Output only.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.RemovedDesign.Builder> 
+         getRemovedRelatedBuilderList() {
+      return internalGetRemovedRelatedFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.RemovedDesign, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder, io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> 
+        internalGetRemovedRelatedFieldBuilder() {
+      if (removedRelatedBuilder_ == null) {
+        removedRelatedBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.RemovedDesign, io.github.panyam.agni.v1.webapi.RemovedDesign.Builder, io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder>(
+                removedRelated_,
+                ((bitField0_ & 0x00004000) != 0),
+                getParentForChildren(),
+                isClean());
+        removedRelated_ = null;
+      }
+      return removedRelatedBuilder_;
+    }
+
     private boolean flattenHierarchy_ ;
     /**
      * <pre>
@@ -3415,7 +4426,7 @@ private static final long serialVersionUID = 0L;
     public Builder setFlattenHierarchy(boolean value) {
 
       flattenHierarchy_ = value;
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -3431,7 +4442,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearFlattenHierarchy() {
-      bitField0_ = (bitField0_ & ~0x00000800);
+      bitField0_ = (bitField0_ & ~0x00008000);
       flattenHierarchy_ = false;
       onChanged();
       return this;
@@ -3450,7 +4461,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the updateTime field is set.
      */
     public boolean hasUpdateTime() {
-      return ((bitField0_ & 0x00001000) != 0);
+      return ((bitField0_ & 0x00010000) != 0);
     }
     /**
      * <pre>
@@ -3483,7 +4494,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -3502,7 +4513,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -3516,7 +4527,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeUpdateTime(com.google.protobuf.Timestamp value) {
       if (updateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00001000) != 0) &&
+        if (((bitField0_ & 0x00010000) != 0) &&
           updateTime_ != null &&
           updateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getUpdateTimeBuilder().mergeFrom(value);
@@ -3527,7 +4538,7 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.mergeFrom(value);
       }
       if (updateTime_ != null) {
-        bitField0_ |= 0x00001000;
+        bitField0_ |= 0x00010000;
         onChanged();
       }
       return this;
@@ -3541,7 +4552,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public Builder clearUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00001000);
+      bitField0_ = (bitField0_ & ~0x00010000);
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
         updateTimeBuilder_.dispose();
@@ -3559,7 +4570,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getUpdateTimeBuilder() {
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return internalGetUpdateTimeFieldBuilder().getBuilder();
     }
@@ -3607,7 +4618,7 @@ private static final long serialVersionUID = 0L;
       if (!artifacts_.isModifiable()) {
         artifacts_ = new com.google.protobuf.LazyStringArrayList(artifacts_);
       }
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00020000;
     }
     /**
      * <pre>
@@ -3683,7 +4694,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.set(index, value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -3703,7 +4714,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -3723,7 +4734,7 @@ private static final long serialVersionUID = 0L;
       ensureArtifactsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, artifacts_);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -3740,7 +4751,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearArtifacts() {
       artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00002000);;
+      bitField0_ = (bitField0_ & ~0x00020000);;
       onChanged();
       return this;
     }
@@ -3761,7 +4772,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -3793,7 +4804,7 @@ private static final long serialVersionUID = 0L;
     public Builder setReadOnly(boolean value) {
 
       readOnly_ = value;
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -3807,7 +4818,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearReadOnly() {
-      bitField0_ = (bitField0_ & ~0x00004000);
+      bitField0_ = (bitField0_ & ~0x00040000);
       readOnly_ = false;
       onChanged();
       return this;
@@ -3819,7 +4830,7 @@ private static final long serialVersionUID = 0L;
       if (!packs_.isModifiable()) {
         packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
       }
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00080000;
     }
     /**
      * <pre>
@@ -3905,7 +4916,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePacksIsMutable();
       packs_.set(index, value);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -3927,7 +4938,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePacksIsMutable();
       packs_.add(value);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -3949,7 +4960,7 @@ private static final long serialVersionUID = 0L;
       ensurePacksIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, packs_);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -3968,7 +4979,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearPacks() {
       packs_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00008000);;
+      bitField0_ = (bitField0_ & ~0x00080000);;
       onChanged();
       return this;
     }
@@ -3991,7 +5002,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensurePacksIsMutable();
       packs_.add(value);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -4002,7 +5013,7 @@ private static final long serialVersionUID = 0L;
       if (!accessSources_.isModifiable()) {
         accessSources_ = new com.google.protobuf.LazyStringArrayList(accessSources_);
       }
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00100000;
     }
     /**
      * <pre>
@@ -4083,7 +5094,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.set(index, value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -4104,7 +5115,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -4125,7 +5136,7 @@ private static final long serialVersionUID = 0L;
       ensureAccessSourcesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, accessSources_);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -4143,7 +5154,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearAccessSources() {
       accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00010000);;
+      bitField0_ = (bitField0_ & ~0x00100000);;
       onChanged();
       return this;
     }
@@ -4165,7 +5176,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -4197,7 +5208,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChangeValue(int value) {
       onSourceChange_ = value;
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -4230,7 +5241,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChange(io.github.panyam.agni.v1.webapi.SourceChange value) {
       java.util.Objects.requireNonNull(value);
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00200000;
       onSourceChange_ = value.getNumber();
       onChanged();
       return this;
@@ -4246,7 +5257,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearOnSourceChange() {
-      bitField0_ = (bitField0_ & ~0x00020000);
+      bitField0_ = (bitField0_ & ~0x00200000);
       onSourceChange_ = 0;
       onChanged();
       return this;
@@ -4322,7 +5333,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00400000;
       onChanged();
       return this;
     }
@@ -4341,7 +5352,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x00040000);
+      bitField0_ = (bitField0_ & ~0x00400000);
       onChanged();
       return this;
     }
@@ -4364,7 +5375,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00400000;
       onChanged();
       return this;
     }

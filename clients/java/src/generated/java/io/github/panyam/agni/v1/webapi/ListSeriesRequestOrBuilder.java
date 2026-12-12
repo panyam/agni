@@ -61,4 +61,14 @@ public interface ListSeriesRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getFilterBytes();
+
+  /**
+   * <pre>
+   * show_archived lists archived series too (AIP-164's show_deleted).
+   * </pre>
+   *
+   * <code>bool show_archived = 4 [json_name = "showArchived"];</code>
+   * @return The showArchived.
+   */
+  boolean getShowArchived();
 }

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/project.proto.
  */
 export const file_agni_v1_webapi_project: GenFile = /*@__PURE__*/
-  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9wcm9qZWN0LnByb3RvEg5hZ25pLnYxLndlYmFwaSKpAQoHUHJvamVjdBIMCgRuYW1lGAEgASgJEg0KBXRpdGxlGAIgASgJEgsKA3VyaRgDIAEoCRIuCgZjb25maWcYCSABKAsyHi5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZxIPCgdkZXNpZ25zGAogAygJEhUKDWRlZmF1bHRfcGFja3MYCyADKAlKBAgEEAVKBAgFEAZKBAgGEAdKBAgHEAhKBAgIEAkilwQKBkRlc2lnbhIMCgRuYW1lGAEgASgJEg0KBXRpdGxlGAIgASgJEgsKA3VyaRgDIAEoCRIRCgllbnRyeV91cmkYBCABKAkSFgoOY29tcGFuaW9uX3VyaXMYBSADKAkSDwoHYm9tX3VyaRgSIAEoCRIuCgZjb25maWcYByABKAsyHi5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZxIOCgZzZXJpZXMYCiABKAkSEAoIcmV2aXNpb24YFCABKAUSEwoLcHJlZGVjZXNzb3IYFSABKAkSLgoHcmVsYXRlZBgWIAMoCzIdLmFnbmkudjEud2ViYXBpLlJlbGF0ZWREZXNpZ24SGQoRZmxhdHRlbl9oaWVyYXJjaHkYCSABKAgSLwoLdXBkYXRlX3RpbWUYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCWFydGlmYWN0cxgNIAMoCRIRCglyZWFkX29ubHkYDiABKAgSDQoFcGFja3MYDyADKAkSFgoOYWNjZXNzX3NvdXJjZXMYECADKAkSNgoQb25fc291cmNlX2NoYW5nZRgRIAEoDjIcLmFnbmkudjEud2ViYXBpLlNvdXJjZUNoYW5nZRITCgtyb3V0aW5nX2tleRgTIAEoCUoECAYQB0oECAgQCUoECAwQDVIJcmV2aXNpb25zUg1zZXJpZXNfbGF0ZXN0IkoKDVJlbGF0ZWREZXNpZ24SDgoGZGVzaWduGAEgASgJEikKBGtpbmQYAiABKA4yGy5hZ25pLnYxLndlYmFwaS5SZWxhdGVkS2luZCKAAQoGU2VyaWVzEgwKBG5hbWUYASABKAkSDQoFdGl0bGUYAiABKAkSDwoHcHJvamVjdBgDIAEoCRIXCg9sYXRlc3RfcmV2aXNpb24YBCABKAUSLwoLdXBkYXRlX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlAKE0NyZWF0ZVNlcmllc1JlcXVlc3QSEQoJc2VyaWVzX2lkGAEgASgJEiYKBnNlcmllcxgCIAEoCzIWLmFnbmkudjEud2ViYXBpLlNlcmllcyIgChBHZXRTZXJpZXNSZXF1ZXN0EgwKBG5hbWUYASABKAkiSgoRTGlzdFNlcmllc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDgoGZmlsdGVyGAMgASgJIlUKEkxpc3RTZXJpZXNSZXNwb25zZRImCgZzZXJpZXMYASADKAsyFi5hZ25pLnYxLndlYmFwaS5TZXJpZXMSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIm4KE1VwZGF0ZVNlcmllc1JlcXVlc3QSJgoGc2VyaWVzGAEgASgLMhYuYWduaS52MS53ZWJhcGkuU2VyaWVzEi8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzayIjChNEZWxldGVTZXJpZXNSZXF1ZXN0EgwKBG5hbWUYASABKAkiIQoRR2V0UHJvamVjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJMChNMaXN0UHJvamVjdHNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJEg4KBmZpbHRlchgDIAEoCSJaChRMaXN0UHJvamVjdHNSZXNwb25zZRIpCghwcm9qZWN0cxgBIAMoCzIXLmFnbmkudjEud2ViYXBpLlByb2plY3QSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIlQKFENyZWF0ZVByb2plY3RSZXF1ZXN0EhIKCnByb2plY3RfaWQYASABKAkSKAoHcHJvamVjdBgCIAEoCzIXLmFnbmkudjEud2ViYXBpLlByb2plY3QicQoUVXBkYXRlUHJvamVjdFJlcXVlc3QSKAoHcHJvamVjdBgBIAEoCzIXLmFnbmkudjEud2ViYXBpLlByb2plY3QSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiQKFERlbGV0ZVByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiIwoUUmVzb2x2ZURlc2lnblJlcXVlc3QSCwoDdXJpGAEgASgJImkKFVJlc29sdmVEZXNpZ25SZXNwb25zZRImCgZkZXNpZ24YASABKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SKAoHcHJvamVjdBgCIAEoCzIXLmFnbmkudjEud2ViYXBpLlByb2plY3QqZwoLUmVsYXRlZEtpbmQSHAoYUkVMQVRFRF9LSU5EX1VOU1BFQ0lGSUVEEAASHQoZUkVMQVRFRF9LSU5EX0lOQ09SUE9SQVRFUxABEhsKF1JFTEFURURfS0lORF9WQVJJQU5UX09GEAIqXQoMU291cmNlQ2hhbmdlEh0KGVNPVVJDRV9DSEFOR0VfVU5TUEVDSUZJRUQQABIWChJTT1VSQ0VfQ0hBTkdFX1NZTkMQARIWChJTT1VSQ0VfQ0hBTkdFX01BUksQAjKFBwoOUHJvamVjdFNlcnZpY2USSAoKR2V0UHJvamVjdBIhLmFnbmkudjEud2ViYXBpLkdldFByb2plY3RSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuUHJvamVjdBJZCgxMaXN0UHJvamVjdHMSIy5hZ25pLnYxLndlYmFwaS5MaXN0UHJvamVjdHNSZXF1ZXN0GiQuYWduaS52MS53ZWJhcGkuTGlzdFByb2plY3RzUmVzcG9uc2USTgoNQ3JlYXRlUHJvamVjdBIkLmFnbmkudjEud2ViYXBpLkNyZWF0ZVByb2plY3RSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuUHJvamVjdBJOCg1VcGRhdGVQcm9qZWN0EiQuYWduaS52MS53ZWJhcGkuVXBkYXRlUHJvamVjdFJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5Qcm9qZWN0Ek0KDURlbGV0ZVByb2plY3QSJC5hZ25pLnYxLndlYmFwaS5EZWxldGVQcm9qZWN0UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJLCgxDcmVhdGVTZXJpZXMSIy5hZ25pLnYxLndlYmFwaS5DcmVhdGVTZXJpZXNSZXF1ZXN0GhYuYWduaS52MS53ZWJhcGkuU2VyaWVzEkUKCUdldFNlcmllcxIgLmFnbmkudjEud2ViYXBpLkdldFNlcmllc1JlcXVlc3QaFi5hZ25pLnYxLndlYmFwaS5TZXJpZXMSUwoKTGlzdFNlcmllcxIhLmFnbmkudjEud2ViYXBpLkxpc3RTZXJpZXNSZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuTGlzdFNlcmllc1Jlc3BvbnNlEksKDFVwZGF0ZVNlcmllcxIjLmFnbmkudjEud2ViYXBpLlVwZGF0ZVNlcmllc1JlcXVlc3QaFi5hZ25pLnYxLndlYmFwaS5TZXJpZXMSSwoMRGVsZXRlU2VyaWVzEiMuYWduaS52MS53ZWJhcGkuRGVsZXRlU2VyaWVzUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJcCg1SZXNvbHZlRGVzaWduEiQuYWduaS52MS53ZWJhcGkuUmVzb2x2ZURlc2lnblJlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5SZXNvbHZlRGVzaWduUmVzcG9uc2VCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_webapi_config, file_google_protobuf_field_mask, file_google_protobuf_empty, file_google_protobuf_timestamp]);
+  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9wcm9qZWN0LnByb3RvEg5hZ25pLnYxLndlYmFwaSKpAQoHUHJvamVjdBIMCgRuYW1lGAEgASgJEg0KBXRpdGxlGAIgASgJEgsKA3VyaRgDIAEoCRIuCgZjb25maWcYCSABKAsyHi5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZxIPCgdkZXNpZ25zGAogAygJEhUKDWRlZmF1bHRfcGFja3MYCyADKAlKBAgEEAVKBAgFEAZKBAgGEAdKBAgHEAhKBAgIEAkizwUKBkRlc2lnbhIMCgRuYW1lGAEgASgJEg0KBXRpdGxlGAIgASgJEgsKA3VyaRgDIAEoCRIRCgllbnRyeV91cmkYBCABKAkSFgoOY29tcGFuaW9uX3VyaXMYBSADKAkSDwoHYm9tX3VyaRgSIAEoCRIuCgZjb25maWcYByABKAsyHi5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZxIOCgZzZXJpZXMYCiABKAkSEAoIcmV2aXNpb24YFCABKAUSEwoLcHJlZGVjZXNzb3IYFSABKAkSLgoHcmVsYXRlZBgWIAMoCzIdLmFnbmkudjEud2ViYXBpLlJlbGF0ZWREZXNpZ24SEAoIYXJjaGl2ZWQYFyABKAgSMAoMYXJjaGl2ZV90aW1lGBggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI6ChNyZW1vdmVkX3ByZWRlY2Vzc29yGBkgASgLMh0uYWduaS52MS53ZWJhcGkuUmVtb3ZlZERlc2lnbhI2Cg9yZW1vdmVkX3JlbGF0ZWQYGiADKAsyHS5hZ25pLnYxLndlYmFwaS5SZW1vdmVkRGVzaWduEhkKEWZsYXR0ZW5faGllcmFyY2h5GAkgASgIEi8KC3VwZGF0ZV90aW1lGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglhcnRpZmFjdHMYDSADKAkSEQoJcmVhZF9vbmx5GA4gASgIEg0KBXBhY2tzGA8gAygJEhYKDmFjY2Vzc19zb3VyY2VzGBAgAygJEjYKEG9uX3NvdXJjZV9jaGFuZ2UYESABKA4yHC5hZ25pLnYxLndlYmFwaS5Tb3VyY2VDaGFuZ2USEwoLcm91dGluZ19rZXkYEyABKAlKBAgGEAdKBAgIEAlKBAgMEA1SCXJldmlzaW9uc1INc2VyaWVzX2xhdGVzdCJKCg1SZWxhdGVkRGVzaWduEg4KBmRlc2lnbhgBIAEoCRIpCgRraW5kGAIgASgOMhsuYWduaS52MS53ZWJhcGkuUmVsYXRlZEtpbmQioAEKDVJlbW92ZWREZXNpZ24SDgoGZGVzaWduGAEgASgJEg0KBXRpdGxlGAIgASgJEhQKDGNvbnRlbnRfaGFzaBgDIAEoCRIpCgRraW5kGAQgASgOMhsuYWduaS52MS53ZWJhcGkuUmVsYXRlZEtpbmQSLwoLcmVtb3ZlX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpIBCgZTZXJpZXMSDAoEbmFtZRgBIAEoCRINCgV0aXRsZRgCIAEoCRIPCgdwcm9qZWN0GAMgASgJEhcKD2xhdGVzdF9yZXZpc2lvbhgEIAEoBRIvCgt1cGRhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIYXJjaGl2ZWQYBiABKAgiUAoTQ3JlYXRlU2VyaWVzUmVxdWVzdBIRCglzZXJpZXNfaWQYASABKAkSJgoGc2VyaWVzGAIgASgLMhYuYWduaS52MS53ZWJhcGkuU2VyaWVzIiAKEEdldFNlcmllc1JlcXVlc3QSDAoEbmFtZRgBIAEoCSJhChFMaXN0U2VyaWVzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIOCgZmaWx0ZXIYAyABKAkSFQoNc2hvd19hcmNoaXZlZBgEIAEoCCJVChJMaXN0U2VyaWVzUmVzcG9uc2USJgoGc2VyaWVzGAEgAygLMhYuYWduaS52MS53ZWJhcGkuU2VyaWVzEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJuChNVcGRhdGVTZXJpZXNSZXF1ZXN0EiYKBnNlcmllcxgBIAEoCzIWLmFnbmkudjEud2ViYXBpLlNlcmllcxIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2siMgoTRGVsZXRlU2VyaWVzUmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWZvcmNlGAIgASgIIiEKEUdldFByb2plY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiTAoTTGlzdFByb2plY3RzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIOCgZmaWx0ZXIYAyABKAkiWgoUTGlzdFByb2plY3RzUmVzcG9uc2USKQoIcHJvamVjdHMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5Qcm9qZWN0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJUChRDcmVhdGVQcm9qZWN0UmVxdWVzdBISCgpwcm9qZWN0X2lkGAEgASgJEigKB3Byb2plY3QYAiABKAsyFy5hZ25pLnYxLndlYmFwaS5Qcm9qZWN0InEKFFVwZGF0ZVByb2plY3RSZXF1ZXN0EigKB3Byb2plY3QYASABKAsyFy5hZ25pLnYxLndlYmFwaS5Qcm9qZWN0Ei8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzayIzChREZWxldGVQcm9qZWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWZvcmNlGAIgASgIIiMKFFJlc29sdmVEZXNpZ25SZXF1ZXN0EgsKA3VyaRgBIAEoCSJpChVSZXNvbHZlRGVzaWduUmVzcG9uc2USJgoGZGVzaWduGAEgASgLMhYuYWduaS52MS53ZWJhcGkuRGVzaWduEigKB3Byb2plY3QYAiABKAsyFy5hZ25pLnYxLndlYmFwaS5Qcm9qZWN0KmcKC1JlbGF0ZWRLaW5kEhwKGFJFTEFURURfS0lORF9VTlNQRUNJRklFRBAAEh0KGVJFTEFURURfS0lORF9JTkNPUlBPUkFURVMQARIbChdSRUxBVEVEX0tJTkRfVkFSSUFOVF9PRhACKl0KDFNvdXJjZUNoYW5nZRIdChlTT1VSQ0VfQ0hBTkdFX1VOU1BFQ0lGSUVEEAASFgoSU09VUkNFX0NIQU5HRV9TWU5DEAESFgoSU09VUkNFX0NIQU5HRV9NQVJLEAIyhQcKDlByb2plY3RTZXJ2aWNlEkgKCkdldFByb2plY3QSIS5hZ25pLnYxLndlYmFwaS5HZXRQcm9qZWN0UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlByb2plY3QSWQoMTGlzdFByb2plY3RzEiMuYWduaS52MS53ZWJhcGkuTGlzdFByb2plY3RzUmVxdWVzdBokLmFnbmkudjEud2ViYXBpLkxpc3RQcm9qZWN0c1Jlc3BvbnNlEk4KDUNyZWF0ZVByb2plY3QSJC5hZ25pLnYxLndlYmFwaS5DcmVhdGVQcm9qZWN0UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlByb2plY3QSTgoNVXBkYXRlUHJvamVjdBIkLmFnbmkudjEud2ViYXBpLlVwZGF0ZVByb2plY3RSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuUHJvamVjdBJNCg1EZWxldGVQcm9qZWN0EiQuYWduaS52MS53ZWJhcGkuRGVsZXRlUHJvamVjdFJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSSwoMQ3JlYXRlU2VyaWVzEiMuYWduaS52MS53ZWJhcGkuQ3JlYXRlU2VyaWVzUmVxdWVzdBoWLmFnbmkudjEud2ViYXBpLlNlcmllcxJFCglHZXRTZXJpZXMSIC5hZ25pLnYxLndlYmFwaS5HZXRTZXJpZXNSZXF1ZXN0GhYuYWduaS52MS53ZWJhcGkuU2VyaWVzElMKCkxpc3RTZXJpZXMSIS5hZ25pLnYxLndlYmFwaS5MaXN0U2VyaWVzUmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLkxpc3RTZXJpZXNSZXNwb25zZRJLCgxVcGRhdGVTZXJpZXMSIy5hZ25pLnYxLndlYmFwaS5VcGRhdGVTZXJpZXNSZXF1ZXN0GhYuYWduaS52MS53ZWJhcGkuU2VyaWVzEksKDERlbGV0ZVNlcmllcxIjLmFnbmkudjEud2ViYXBpLkRlbGV0ZVNlcmllc1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSXAoNUmVzb2x2ZURlc2lnbhIkLmFnbmkudjEud2ViYXBpLlJlc29sdmVEZXNpZ25SZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuUmVzb2x2ZURlc2lnblJlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_webapi_config, file_google_protobuf_field_mask, file_google_protobuf_empty, file_google_protobuf_timestamp]);
 
 /**
  * Project groups designs. One declared in a mounted folder also carries the configuration its
@@ -222,6 +222,38 @@ export type Design = Message<"agni.v1.webapi.Design"> & {
   related: RelatedDesign[];
 
   /**
+   * archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+   * artifacts and reports, and still resolves by name and as "series/{series}@{n}", so a successor's
+   * link to it keeps working. It takes no new report and no artifact write, and no new design may name
+   * it as its predecessor. UpdateDesign changes it with update_mask "archived".
+   *
+   * @generated from field: bool archived = 23;
+   */
+  archived: boolean;
+
+  /**
+   * archive_time is when the design was archived. Output only.
+   *
+   * @generated from field: google.protobuf.Timestamp archive_time = 24;
+   */
+  archiveTime?: Timestamp | undefined;
+
+  /**
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   *
+   * @generated from field: agni.v1.webapi.RemovedDesign removed_predecessor = 25;
+   */
+  removedPredecessor?: RemovedDesign | undefined;
+
+  /**
+   * removed_related are the related designs forced deletes removed. Output only.
+   *
+   * @generated from field: repeated agni.v1.webapi.RemovedDesign removed_related = 26;
+   */
+  removedRelated: RemovedDesign[];
+
+  /**
    * flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
    * that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
    * 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -335,6 +367,57 @@ export const RelatedDesignSchema: GenMessage<RelatedDesign> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_project, 2);
 
 /**
+ * RemovedDesign records a design a forced DeleteDesign removed, on each design that linked to it
+ * (agni issue 2431).
+ *
+ * @generated from message agni.v1.webapi.RemovedDesign
+ */
+export type RemovedDesign = Message<"agni.v1.webapi.RemovedDesign"> & {
+  /**
+   * design is the removed design's name, "designs/{design}", which names nothing now.
+   *
+   * @generated from field: string design = 1;
+   */
+  design: string;
+
+  /**
+   * title is its title when it was removed.
+   *
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * content_hash is "sha256:<hex>" over its artifacts' file hashes, so a client holding a copy can
+   * tell whether it is the one removed.
+   *
+   * @generated from field: string content_hash = 3;
+   */
+  contentHash: string;
+
+  /**
+   * kind is how the link named it, for a related design. A predecessor's is unspecified.
+   *
+   * @generated from field: agni.v1.webapi.RelatedKind kind = 4;
+   */
+  kind: RelatedKind;
+
+  /**
+   * remove_time is when it was removed.
+   *
+   * @generated from field: google.protobuf.Timestamp remove_time = 5;
+   */
+  removeTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RemovedDesign.
+ * Use `create(RemovedDesignSchema)` to create a new message.
+ */
+export const RemovedDesignSchema: GenMessage<RemovedDesign> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_project, 3);
+
+/**
  * Series is an ordered list of one board's revisions, such as a generation called "DV0" (agni issue
  * 2429). Each revision is a design, and the series holds them by number. A series belongs to one
  * project, which it names. Its id is the server's and never changes, and its title is a label that
@@ -378,6 +461,15 @@ export type Series = Message<"agni.v1.webapi.Series"> & {
    * @generated from field: google.protobuf.Timestamp update_time = 5;
    */
   updateTime?: Timestamp | undefined;
+
+  /**
+   * archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+   * It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+   * for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+   *
+   * @generated from field: bool archived = 6;
+   */
+  archived: boolean;
 };
 
 /**
@@ -385,7 +477,7 @@ export type Series = Message<"agni.v1.webapi.Series"> & {
  * Use `create(SeriesSchema)` to create a new message.
  */
 export const SeriesSchema: GenMessage<Series> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 3);
+  messageDesc(file_agni_v1_webapi_project, 4);
 
 /**
  * @generated from message agni.v1.webapi.CreateSeriesRequest
@@ -412,7 +504,7 @@ export type CreateSeriesRequest = Message<"agni.v1.webapi.CreateSeriesRequest"> 
  * Use `create(CreateSeriesRequestSchema)` to create a new message.
  */
 export const CreateSeriesRequestSchema: GenMessage<CreateSeriesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 4);
+  messageDesc(file_agni_v1_webapi_project, 5);
 
 /**
  * @generated from message agni.v1.webapi.GetSeriesRequest
@@ -431,7 +523,7 @@ export type GetSeriesRequest = Message<"agni.v1.webapi.GetSeriesRequest"> & {
  * Use `create(GetSeriesRequestSchema)` to create a new message.
  */
 export const GetSeriesRequestSchema: GenMessage<GetSeriesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 5);
+  messageDesc(file_agni_v1_webapi_project, 6);
 
 /**
  * @generated from message agni.v1.webapi.ListSeriesRequest
@@ -458,6 +550,13 @@ export type ListSeriesRequest = Message<"agni.v1.webapi.ListSeriesRequest"> & {
    * @generated from field: string filter = 3;
    */
   filter: string;
+
+  /**
+   * show_archived lists archived series too (AIP-164's show_deleted).
+   *
+   * @generated from field: bool show_archived = 4;
+   */
+  showArchived: boolean;
 };
 
 /**
@@ -465,7 +564,7 @@ export type ListSeriesRequest = Message<"agni.v1.webapi.ListSeriesRequest"> & {
  * Use `create(ListSeriesRequestSchema)` to create a new message.
  */
 export const ListSeriesRequestSchema: GenMessage<ListSeriesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 6);
+  messageDesc(file_agni_v1_webapi_project, 7);
 
 /**
  * @generated from message agni.v1.webapi.ListSeriesResponse
@@ -489,7 +588,7 @@ export type ListSeriesResponse = Message<"agni.v1.webapi.ListSeriesResponse"> & 
  * Use `create(ListSeriesResponseSchema)` to create a new message.
  */
 export const ListSeriesResponseSchema: GenMessage<ListSeriesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 7);
+  messageDesc(file_agni_v1_webapi_project, 8);
 
 /**
  * @generated from message agni.v1.webapi.UpdateSeriesRequest
@@ -503,7 +602,8 @@ export type UpdateSeriesRequest = Message<"agni.v1.webapi.UpdateSeriesRequest"> 
   series?: Series | undefined;
 
   /**
-   * update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+   * update_mask names the fields to change, `title`, `project` or `archived`. An empty mask changes
+   * the title.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 2;
    */
@@ -515,7 +615,7 @@ export type UpdateSeriesRequest = Message<"agni.v1.webapi.UpdateSeriesRequest"> 
  * Use `create(UpdateSeriesRequestSchema)` to create a new message.
  */
 export const UpdateSeriesRequestSchema: GenMessage<UpdateSeriesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 8);
+  messageDesc(file_agni_v1_webapi_project, 9);
 
 /**
  * @generated from message agni.v1.webapi.DeleteSeriesRequest
@@ -527,6 +627,13 @@ export type DeleteSeriesRequest = Message<"agni.v1.webapi.DeleteSeriesRequest"> 
    * @generated from field: string name = 1;
    */
   name: string;
+
+  /**
+   * force archives a series that holds designs, and every design in it, instead of refusing.
+   *
+   * @generated from field: bool force = 2;
+   */
+  force: boolean;
 };
 
 /**
@@ -534,7 +641,7 @@ export type DeleteSeriesRequest = Message<"agni.v1.webapi.DeleteSeriesRequest"> 
  * Use `create(DeleteSeriesRequestSchema)` to create a new message.
  */
 export const DeleteSeriesRequestSchema: GenMessage<DeleteSeriesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 9);
+  messageDesc(file_agni_v1_webapi_project, 10);
 
 /**
  * @generated from message agni.v1.webapi.GetProjectRequest
@@ -553,7 +660,7 @@ export type GetProjectRequest = Message<"agni.v1.webapi.GetProjectRequest"> & {
  * Use `create(GetProjectRequestSchema)` to create a new message.
  */
 export const GetProjectRequestSchema: GenMessage<GetProjectRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 10);
+  messageDesc(file_agni_v1_webapi_project, 11);
 
 /**
  * @generated from message agni.v1.webapi.ListProjectsRequest
@@ -590,7 +697,7 @@ export type ListProjectsRequest = Message<"agni.v1.webapi.ListProjectsRequest"> 
  * Use `create(ListProjectsRequestSchema)` to create a new message.
  */
 export const ListProjectsRequestSchema: GenMessage<ListProjectsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 11);
+  messageDesc(file_agni_v1_webapi_project, 12);
 
 /**
  * @generated from message agni.v1.webapi.ListProjectsResponse
@@ -616,7 +723,7 @@ export type ListProjectsResponse = Message<"agni.v1.webapi.ListProjectsResponse"
  * Use `create(ListProjectsResponseSchema)` to create a new message.
  */
 export const ListProjectsResponseSchema: GenMessage<ListProjectsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 12);
+  messageDesc(file_agni_v1_webapi_project, 13);
 
 /**
  * @generated from message agni.v1.webapi.CreateProjectRequest
@@ -643,7 +750,7 @@ export type CreateProjectRequest = Message<"agni.v1.webapi.CreateProjectRequest"
  * Use `create(CreateProjectRequestSchema)` to create a new message.
  */
 export const CreateProjectRequestSchema: GenMessage<CreateProjectRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 13);
+  messageDesc(file_agni_v1_webapi_project, 14);
 
 /**
  * @generated from message agni.v1.webapi.UpdateProjectRequest
@@ -670,7 +777,7 @@ export type UpdateProjectRequest = Message<"agni.v1.webapi.UpdateProjectRequest"
  * Use `create(UpdateProjectRequestSchema)` to create a new message.
  */
 export const UpdateProjectRequestSchema: GenMessage<UpdateProjectRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 14);
+  messageDesc(file_agni_v1_webapi_project, 15);
 
 /**
  * @generated from message agni.v1.webapi.DeleteProjectRequest
@@ -682,6 +789,14 @@ export type DeleteProjectRequest = Message<"agni.v1.webapi.DeleteProjectRequest"
    * @generated from field: string name = 1;
    */
   name: string;
+
+  /**
+   * force archives every series naming the project, and their designs, instead of refusing, and
+   * keeps the project.
+   *
+   * @generated from field: bool force = 2;
+   */
+  force: boolean;
 };
 
 /**
@@ -689,7 +804,7 @@ export type DeleteProjectRequest = Message<"agni.v1.webapi.DeleteProjectRequest"
  * Use `create(DeleteProjectRequestSchema)` to create a new message.
  */
 export const DeleteProjectRequestSchema: GenMessage<DeleteProjectRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 15);
+  messageDesc(file_agni_v1_webapi_project, 16);
 
 /**
  * @generated from message agni.v1.webapi.ResolveDesignRequest
@@ -709,7 +824,7 @@ export type ResolveDesignRequest = Message<"agni.v1.webapi.ResolveDesignRequest"
  * Use `create(ResolveDesignRequestSchema)` to create a new message.
  */
 export const ResolveDesignRequestSchema: GenMessage<ResolveDesignRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 16);
+  messageDesc(file_agni_v1_webapi_project, 17);
 
 /**
  * @generated from message agni.v1.webapi.ResolveDesignResponse
@@ -749,7 +864,7 @@ export type ResolveDesignResponse = Message<"agni.v1.webapi.ResolveDesignRespons
  * Use `create(ResolveDesignResponseSchema)` to create a new message.
  */
 export const ResolveDesignResponseSchema: GenMessage<ResolveDesignResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_project, 17);
+  messageDesc(file_agni_v1_webapi_project, 18);
 
 /**
  * RelatedKind is how a design draws on a related one.
@@ -890,7 +1005,9 @@ export const ProjectService: GenService<{
   },
   /**
    * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-   * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+   * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+   * request forces it, which archives every series naming the project and keeps the project
+   * (agni issue 2431).
    *
    * @generated from rpc agni.v1.webapi.ProjectService.DeleteProject
    */
@@ -944,7 +1061,8 @@ export const ProjectService: GenService<{
   },
   /**
    * DeleteSeries removes a series that holds no designs. One that holds designs is
-   * FAILED_PRECONDITION, naming them.
+   * FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+   * every design in it and keeps them, so every link to them still resolves (agni issue 2431).
    *
    * @generated from rpc agni.v1.webapi.ProjectService.DeleteSeries
    */

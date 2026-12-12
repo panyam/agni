@@ -120,7 +120,11 @@ type DesignServiceClient interface {
 	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
 	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
-	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+	// design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+	// them, unless the request forces it. A forced delete clears the link on each of them, records the
+	// removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+	// To keep a design out of the way and every link working, archive it with UpdateDesign instead.
 	DeleteDesign(context.Context, *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error)
 	// GetArtifact returns one artifact of a stored design.
 	GetArtifact(context.Context, *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error)
@@ -564,7 +568,11 @@ type DesignServiceHandler interface {
 	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
 	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
-	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+	// design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+	// them, unless the request forces it. A forced delete clears the link on each of them, records the
+	// removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+	// To keep a design out of the way and every link working, archive it with UpdateDesign instead.
 	DeleteDesign(context.Context, *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error)
 	// GetArtifact returns one artifact of a stored design.
 	GetArtifact(context.Context, *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error)

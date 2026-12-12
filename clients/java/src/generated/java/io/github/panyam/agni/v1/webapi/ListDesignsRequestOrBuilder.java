@@ -65,4 +65,14 @@ public interface ListDesignsRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getFilterBytes();
+
+  /**
+   * <pre>
+   * show_archived lists archived designs too (AIP-164's show_deleted, agni issue 2431).
+   * </pre>
+   *
+   * <code>bool show_archived = 4 [json_name = "showArchived"];</code>
+   * @return The showArchived.
+   */
+  boolean getShowArchived();
 }

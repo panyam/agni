@@ -39,7 +39,8 @@ public interface UpdateSeriesRequestOrBuilder extends
 
   /**
    * <pre>
-   * update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+   * update_mask names the fields to change, `title`, `project` or `archived`. An empty mask changes
+   * the title.
    * </pre>
    *
    * <code>.google.protobuf.FieldMask update_mask = 2 [json_name = "updateMask"];</code>
@@ -48,7 +49,8 @@ public interface UpdateSeriesRequestOrBuilder extends
   boolean hasUpdateMask();
   /**
    * <pre>
-   * update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+   * update_mask names the fields to change, `title`, `project` or `archived`. An empty mask changes
+   * the title.
    * </pre>
    *
    * <code>.google.protobuf.FieldMask update_mask = 2 [json_name = "updateMask"];</code>
@@ -57,7 +59,8 @@ public interface UpdateSeriesRequestOrBuilder extends
   com.google.protobuf.FieldMask getUpdateMask();
   /**
    * <pre>
-   * update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+   * update_mask names the fields to change, `title`, `project` or `archived`. An empty mask changes
+   * the title.
    * </pre>
    *
    * <code>.google.protobuf.FieldMask update_mask = 2 [json_name = "updateMask"];</code>

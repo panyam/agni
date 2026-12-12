@@ -83,7 +83,9 @@ type ProjectServiceClient interface {
 	// project declared in a mounted folder is read-only, and a write to it is FAILED_PRECONDITION.
 	UpdateProject(context.Context, *connect.Request[webapi.UpdateProjectRequest]) (*connect.Response[webapi.Project], error)
 	// DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-	// project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+	// project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+	// request forces it, which archives every series naming the project and keeps the project
+	// (agni issue 2431).
 	DeleteProject(context.Context, *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error)
 	// CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
 	// series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
@@ -97,7 +99,8 @@ type ProjectServiceClient interface {
 	// revisions and every link to them stay.
 	UpdateSeries(context.Context, *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error)
 	// DeleteSeries removes a series that holds no designs. One that holds designs is
-	// FAILED_PRECONDITION, naming them.
+	// FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+	// every design in it and keeps them, so every link to them still resolves (agni issue 2431).
 	DeleteSeries(context.Context, *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error)
 	// ResolveDesign answers a viewer's question when it opens a file. Is this file part of a declared
 	// design, and if so which one? This rpc keeps resolution an INTERFACE rather than a path
@@ -275,7 +278,9 @@ type ProjectServiceHandler interface {
 	// project declared in a mounted folder is read-only, and a write to it is FAILED_PRECONDITION.
 	UpdateProject(context.Context, *connect.Request[webapi.UpdateProjectRequest]) (*connect.Response[webapi.Project], error)
 	// DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-	// project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+	// project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+	// request forces it, which archives every series naming the project and keeps the project
+	// (agni issue 2431).
 	DeleteProject(context.Context, *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error)
 	// CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
 	// series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
@@ -289,7 +294,8 @@ type ProjectServiceHandler interface {
 	// revisions and every link to them stay.
 	UpdateSeries(context.Context, *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error)
 	// DeleteSeries removes a series that holds no designs. One that holds designs is
-	// FAILED_PRECONDITION, naming them.
+	// FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+	// every design in it and keeps them, so every link to them still resolves (agni issue 2431).
 	DeleteSeries(context.Context, *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error)
 	// ResolveDesign answers a viewer's question when it opens a file. Is this file part of a declared
 	// design, and if so which one? This rpc keeps resolution an INTERFACE rather than a path
