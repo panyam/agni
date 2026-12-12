@@ -9,7 +9,6 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/query"
 	"github.com/panyam/agni/core/review"
@@ -17,6 +16,7 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -104,16 +104,16 @@ func (m memWS) ListDir(context.Context, mounts.URI) ([]service.DirEntry, error) 
 // adapter method is the same three lines, so one probe stands for the pattern.
 func TestAdapterRoundTrip(t *testing.T) {
 	a := NewWorkspace(service.NewWorkspaceService(memWS{}))
-	resp, err := a.ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{}))
+	resp, err := a.ListMounts(context.Background(), &webapi.ListMountsRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := resp.Msg.GetMounts(); len(got) != 1 || got[0].GetName() != "m" {
+	if got := resp.GetMounts(); len(got) != 1 || got[0].GetName() != "m" {
 		t.Fatalf("mounts = %+v, want [m]", got)
 	}
 
 	failing := NewWorkspace(service.NewWorkspaceService(memWS{err: errors.New("boom")}))
-	_, err = failing.ListDir(context.Background(), connect.NewRequest(&webapi.ListDirRequest{Uri: "mount://m"}))
+	_, err = failing.ListDir(context.Background(), &webapi.ListDirRequest{Uri: "mount://m"})
 	if connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("want NotFound (the service classifies unknown workspace errors), got %v", err)
 	}
@@ -149,14 +149,14 @@ func TestReviewAdapterRoundTrip(t *testing.T) {
 	}}}
 	svc := service.NewReviewService(memReviewLoader{design: &ir.Design{}, man: man}, service.NewMemReviewStore(), check.DefaultCatalog(), nil, nil, service.ReviewEnv{ProducerVersion: "test"}, "", nil)
 	a := NewReview(svc)
-	resp, err := a.CreateReview(context.Background(), connect.NewRequest(&webapi.CreateReviewRequest{
+	resp, err := a.CreateReview(context.Background(), &webapi.CreateReviewRequest{
 		Manifest: service.ManifestProto(man), Snapshot: snapOf(t, svc.Snapshots(), "mount://m/d.edn"),
-	}))
+	})
 	if err != nil {
 		t.Fatalf("CreateReview: %v", err)
 	}
-	if resp.Msg.GetName() == "" || resp.Msg.GetResults().GetManifest() != "M" {
-		t.Fatalf("created review = %+v", resp.Msg)
+	if resp.GetName() == "" || resp.GetResults().GetManifest() != "M" {
+		t.Fatalf("created review = %+v", resp)
 	}
 
 	// The loader fails once the design is ingested, so the error comes from the review's own read.
@@ -165,7 +165,7 @@ func TestReviewAdapterRoundTrip(t *testing.T) {
 	snap := snapOf(t, fsvc.Snapshots(), "mount://m/d.edn")
 	fl.design, fl.err = nil, fmt.Errorf("no netlist: %w", service.ErrInvalidArgument)
 	failing := NewReview(fsvc)
-	_, err = failing.CreateReview(context.Background(), connect.NewRequest(&webapi.CreateReviewRequest{Manifest: service.ManifestProto(man), Snapshot: snap}))
+	_, err = failing.CreateReview(context.Background(), &webapi.CreateReviewRequest{Manifest: service.ManifestProto(man), Snapshot: snap})
 	if connect.CodeOf(err) != connect.CodeInvalidArgument {
 		t.Fatalf("want InvalidArgument, got %v", err)
 	}
@@ -181,16 +181,16 @@ func TestGetReviewManifestAdapter(t *testing.T) {
 		Items: []review.Item{{ID: "1", Title: "t1", Note: "manual"}},
 	}}}
 	a := NewReview(service.NewReviewService(memReviewLoader{man: man}, service.NewMemReviewStore(), check.DefaultCatalog(), nil, nil, service.ReviewEnv{ProducerVersion: "test"}, "", nil))
-	resp, err := a.GetReviewManifest(context.Background(), connect.NewRequest(&webapi.GetReviewManifestRequest{Uri: "mount://m/m.yaml"}))
+	resp, err := a.GetReviewManifest(context.Background(), &webapi.GetReviewManifestRequest{Uri: "mount://m/m.yaml"})
 	if err != nil {
 		t.Fatalf("GetReviewManifest: %v", err)
 	}
-	if got := resp.Msg.GetManifest(); got.GetName() != "M" || len(got.GetAreas()) != 1 {
+	if got := resp.GetManifest(); got.GetName() != "M" || len(got.GetAreas()) != 1 {
 		t.Fatalf("manifest = %+v", got)
 	}
 
 	failing := NewReview(service.NewReviewService(memReviewLoader{err: fmt.Errorf("no such file: %w", service.ErrNotFound)}, service.NewMemReviewStore(), check.DefaultCatalog(), nil, nil, service.ReviewEnv{ProducerVersion: "test"}, "", nil))
-	_, err = failing.GetReviewManifest(context.Background(), connect.NewRequest(&webapi.GetReviewManifestRequest{Uri: "mount://m/m.yaml"}))
+	_, err = failing.GetReviewManifest(context.Background(), &webapi.GetReviewManifestRequest{Uri: "mount://m/m.yaml"})
 	if connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("want NotFound, got %v", err)
 	}

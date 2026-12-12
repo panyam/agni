@@ -46,7 +46,7 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		return &webapi.Pack{Name: "packs/strict", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "strict",
 			Rules: []*configpb.NamingRule{{Name: "no-pmic", Severity: "warning", Why: "a test convention", Allow: []string{pattern}}}}}}
 	}
-	if _, err := packs.CreatePack(ctx, connect.NewRequest(&webapi.CreatePackRequest{PackId: "strict", Pack: strict("^CAN")})); err != nil {
+	if _, err := packs.CreatePack(ctx, &webapi.CreatePackRequest{PackId: "strict", Pack: strict("^CAN")}); err != nil {
 		t.Fatal(err)
 	}
 	design := filepath.Join(project, "boards", "gw")
@@ -65,12 +65,12 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	list := func(designs webapiconnect.DesignServiceClient) map[string]*webapi.Report {
 		t.Helper()
-		resp, err := designs.ListReports(ctx, connect.NewRequest(&webapi.ListReportsRequest{Parent: "designs/gw", View: webapi.ReportView_REPORT_VIEW_FULL}))
+		resp, err := designs.ListReports(ctx, &webapi.ListReportsRequest{Parent: "designs/gw", View: webapi.ReportView_REPORT_VIEW_FULL})
 		if err != nil {
 			t.Fatal(err)
 		}
 		out := map[string]*webapi.Report{}
-		for _, r := range resp.Msg.GetReports() {
+		for _, r := range resp.GetReports() {
 			out[strings.TrimPrefix(r.GetName(), "designs/gw/reports/")] = r
 		}
 		return out
@@ -93,7 +93,7 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		}
 	}
 
-	if _, err := packs.UpdatePack(ctx, connect.NewRequest(&webapi.UpdatePackRequest{Pack: strict("^(CAN|PMIC)"), UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})); err != nil {
+	if _, err := packs.UpdatePack(ctx, &webapi.UpdatePackRequest{Pack: strict("^(CAN|PMIC)"), UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}}); err != nil {
 		t.Fatal(err)
 	}
 	got = list(designs)
@@ -136,7 +136,7 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
-	if _, err := projects.CreateProject(ctx, connect.NewRequest(&webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Designs: []string{"designs/gw"}}})); err != nil {
+	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Designs: []string{"designs/gw"}}}); err != nil {
 		t.Fatal(err)
 	}
 	if out, err := runProjects(t, srv.URL, "packs", "lab", "gateway"); err != nil || !strings.Contains(out, "projects/lab\tpacks/gateway") {
@@ -146,11 +146,11 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 		t.Errorf("projects get = %q, %v; want its design and its default pack", out, err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	resp, err := designs.CreateReport(ctx, connect.NewRequest(&webapi.CreateReportRequest{Parent: "designs/gw", Project: "projects/lab", Report: &webapi.Report{Packs: []string{"packs/gateway"}}}))
+	resp, err := designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/gw", Project: "projects/lab", Report: &webapi.Report{Packs: []string{"packs/gateway"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r := resp.Msg; !slices.Equal(r.GetPacks(), []string{"packs/gateway"}) || r.GetProject() != "projects/lab" || !hasRulePrefix(reportKeys(r), "gateway/") {
+	if r := resp; !slices.Equal(r.GetPacks(), []string{"packs/gateway"}) || r.GetProject() != "projects/lab" || !hasRulePrefix(reportKeys(r), "gateway/") {
 		t.Errorf("report = packs %v, project %q, findings %v; want packs/gateway once, from projects/lab, its convention applied", r.GetPacks(), r.GetProject(), reportKeys(r))
 	}
 	for name, req := range map[string]*webapi.CreateReportRequest{
@@ -158,17 +158,17 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 		"a missing pack":   {Parent: "designs/gw", Report: &webapi.Report{Packs: []string{"packs/none"}}},
 		"a bad pack name":  {Parent: "designs/gw", Report: &webapi.Report{Packs: []string{"projects/lab"}}},
 	} {
-		if _, err := designs.CreateReport(ctx, connect.NewRequest(req)); err == nil {
+		if _, err := designs.CreateReport(ctx, req); err == nil {
 			t.Errorf("CreateReport with %s succeeded; want it refused", name)
 		}
 	}
-	if _, err := designs.ListReports(ctx, connect.NewRequest(&webapi.ListReportsRequest{Parent: "designs/gw", Filter: `project = "projects/lab"`})); connect.CodeOf(err) != connect.CodeInvalidArgument {
+	if _, err := designs.ListReports(ctx, &webapi.ListReportsRequest{Parent: "designs/gw", Filter: `project = "projects/lab"`}); connect.CodeOf(err) != connect.CodeInvalidArgument {
 		t.Errorf("ListReports with a filter = %v; want INVALID_ARGUMENT, as none is implemented", err)
 	}
-	if _, err := designs.DeleteDesign(ctx, connect.NewRequest(&webapi.DeleteDesignRequest{Name: "designs/gw"})); err != nil {
+	if _, err := designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/gw"}); err != nil {
 		t.Fatal(err)
 	}
-	if left, err := designs.ListReports(ctx, connect.NewRequest(&webapi.ListReportsRequest{Parent: "designs/gw"})); err != nil || len(left.Msg.GetReports()) != 0 {
+	if left, err := designs.ListReports(ctx, &webapi.ListReportsRequest{Parent: "designs/gw"}); err != nil || len(left.GetReports()) != 0 {
 		t.Errorf("after DeleteDesign, reports = %v, %v; want none", left, err)
 	}
 }
@@ -185,24 +185,24 @@ func TestAReportListingLeavesTheRunOut(t *testing.T) {
 		t.Fatalf("reports create: %v\n%s", err, out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	full, err := designs.GetReport(ctx, connect.NewRequest(&webapi.GetReportRequest{Name: "designs/gw/reports/r"}))
+	full, err := designs.GetReport(ctx, &webapi.GetReportRequest{Name: "designs/gw/reports/r"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	n := len(full.Msg.GetResults().GetFindings())
-	if n == 0 || int(full.Msg.GetFindingCount()) != n || len(full.Msg.GetResults().GetVerdicts()) == 0 {
-		t.Fatalf("GetReport = %d findings, count %d, %d verdicts; want the whole run, counted", n, full.Msg.GetFindingCount(), len(full.Msg.GetResults().GetVerdicts()))
+	n := len(full.GetResults().GetFindings())
+	if n == 0 || int(full.GetFindingCount()) != n || len(full.GetResults().GetVerdicts()) == 0 {
+		t.Fatalf("GetReport = %d findings, count %d, %d verdicts; want the whole run, counted", n, full.GetFindingCount(), len(full.GetResults().GetVerdicts()))
 	}
-	list, err := designs.ListReports(ctx, connect.NewRequest(&webapi.ListReportsRequest{Parent: "designs/gw"}))
-	if err != nil || len(list.Msg.GetReports()) != 1 {
+	list, err := designs.ListReports(ctx, &webapi.ListReportsRequest{Parent: "designs/gw"})
+	if err != nil || len(list.GetReports()) != 1 {
 		t.Fatalf("ListReports = %v, %v; want one report", list, err)
 	}
-	if r := list.Msg.GetReports()[0]; r.GetResults() != nil || int(r.GetFindingCount()) != n {
+	if r := list.GetReports()[0]; r.GetResults() != nil || int(r.GetFindingCount()) != n {
 		t.Errorf("a listed report = results %v, count %d; want no results and the count %d", r.GetResults() != nil, r.GetFindingCount(), n)
 	}
-	basic, err := designs.GetReport(ctx, connect.NewRequest(&webapi.GetReportRequest{Name: "designs/gw/reports/r", View: webapi.ReportView_REPORT_VIEW_BASIC}))
-	if err != nil || basic.Msg.GetResults() != nil || int(basic.Msg.GetFindingCount()) != n {
-		t.Errorf("GetReport BASIC = results %v, count %d, %v; want no results and the count", basic.Msg.GetResults() != nil, basic.Msg.GetFindingCount(), err)
+	basic, err := designs.GetReport(ctx, &webapi.GetReportRequest{Name: "designs/gw/reports/r", View: webapi.ReportView_REPORT_VIEW_BASIC})
+	if err != nil || basic.GetResults() != nil || int(basic.GetFindingCount()) != n {
+		t.Errorf("GetReport BASIC = results %v, count %d, %v; want no results and the count", basic.GetResults() != nil, basic.GetFindingCount(), err)
 	}
 	if out, err := runReports(t, srv.URL, "list", "gw"); err != nil || !strings.Contains(out, fmt.Sprintf("\t%d findings\t", n)) {
 		t.Errorf("reports list = %q, %v; want the count %d", out, err, n)

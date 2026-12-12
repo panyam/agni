@@ -77,24 +77,24 @@ func TestPublishingIntoAnS3MountByHashWithGuards(t *testing.T) {
 	ctx := context.Background()
 	ws := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, url, bearer(alice))
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, url, bearer(alice))
-	stat, err := ws.StatMountFiles(ctx, connect.NewRequest(&webapi.StatMountFilesRequest{Uri: "mount://boards/gw", Paths: []string{"gw.kicad_sch", "gw.kicad_pcb"}}))
+	stat, err := ws.StatMountFiles(ctx, &webapi.StatMountFilesRequest{Uri: "mount://boards/gw", Paths: []string{"gw.kicad_sch", "gw.kicad_pcb"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	sheet, board := stat.Msg.GetFiles()[0].GetVersion(), stat.Msg.GetFiles()[1].GetVersion()
+	sheet, board := stat.GetFiles()[0].GetVersion(), stat.GetFiles()[1].GetVersion()
 	if sheet == "" || board != "" {
-		t.Fatalf("StatMountFiles = %v; want the sheet's ETag and none for the board", stat.Msg.GetFiles())
+		t.Fatalf("StatMountFiles = %v; want the sheet's ETag and none for the board", stat.GetFiles())
 	}
-	up, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{[]byte("(kicad_sch (version 2))"), []byte("(kicad_pcb)")}}))
+	up, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{[]byte("(kicad_sch (version 2))"), []byte("(kicad_pcb)")}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	hashes := up.Msg.GetSha256()
+	hashes := up.GetSha256()
 	write := func(sheetVersion string) error {
-		_, err := ws.WriteMountFiles(ctx, connect.NewRequest(&webapi.WriteMountFilesRequest{Uri: "mount://boards/gw", Message: "rev 2", Files: []*webapi.MountFileWrite{
+		_, err := ws.WriteMountFiles(ctx, &webapi.WriteMountFilesRequest{Uri: "mount://boards/gw", Message: "rev 2", Files: []*webapi.MountFileWrite{
 			{Path: "gw.kicad_pcb", Sha256: hashes[1], IfAbsent: true},
 			{Path: "gw.kicad_sch", Sha256: hashes[0], IfMatch: sheetVersion},
-		}}))
+		}})
 		return err
 	}
 
@@ -109,11 +109,11 @@ func TestPublishingIntoAnS3MountByHashWithGuards(t *testing.T) {
 		t.Error("the aborted write wrote the board, which came before the stale sheet")
 	}
 
-	stat, err = ws.StatMountFiles(ctx, connect.NewRequest(&webapi.StatMountFilesRequest{Uri: "mount://boards/gw", Paths: []string{"gw.kicad_sch"}}))
+	stat, err = ws.StatMountFiles(ctx, &webapi.StatMountFilesRequest{Uri: "mount://boards/gw", Paths: []string{"gw.kicad_sch"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := write(stat.Msg.GetFiles()[0].GetVersion()); err != nil {
+	if err := write(stat.GetFiles()[0].GetVersion()); err != nil {
 		t.Fatalf("the guarded write gave %v", err)
 	}
 	if got := getS3(t, s3c, "boards/gw/gw.kicad_sch"); got != "(kicad_sch (version 2))" {
@@ -128,7 +128,7 @@ func TestPublishingIntoAnS3MountByHashWithGuards(t *testing.T) {
 	}
 
 	mws := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, url, bearer(mallory))
-	if _, err := mws.StatMountFiles(ctx, connect.NewRequest(&webapi.StatMountFilesRequest{Uri: "mount://boards/gw", Paths: []string{"gw.kicad_sch"}})); connect.CodeOf(err) != connect.CodePermissionDenied {
+	if _, err := mws.StatMountFiles(ctx, &webapi.StatMountFilesRequest{Uri: "mount://boards/gw", Paths: []string{"gw.kicad_sch"}}); connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Errorf("mallory's StatMountFiles gave %v; want permission denied", err)
 	}
 }

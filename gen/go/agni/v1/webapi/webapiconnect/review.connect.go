@@ -70,23 +70,23 @@ type ReviewServiceClient interface {
 	// One review is about ONE design. A project rollup is several Reviews. A document holds a single
 	// DesignRef on purpose, because averaging several designs into one document would misrepresent
 	// every one of them.
-	CreateReview(context.Context, *connect.Request[webapi.CreateReviewRequest]) (*connect.Response[webapi.Review], error)
+	CreateReview(context.Context, *webapi.CreateReviewRequest) (*webapi.Review, error)
 	// GetReview returns a stored run by name. The document is self-contained, so this needs neither the
 	// design nor the checklist to still exist.
-	GetReview(context.Context, *connect.Request[webapi.GetReviewRequest]) (*connect.Response[webapi.Review], error)
+	GetReview(context.Context, *webapi.GetReviewRequest) (*webapi.Review, error)
 	// ListReviews returns stored runs, newest first. Results are paginated. `filter` narrows them to
 	// one design, so a client can ask the question it actually has ("how has THIS board been
 	// trending").
-	ListReviews(context.Context, *connect.Request[webapi.ListReviewsRequest]) (*connect.Response[webapi.ListReviewsResponse], error)
+	ListReviews(context.Context, *webapi.ListReviewsRequest) (*webapi.ListReviewsResponse, error)
 	// DeleteReview removes a stored run. Deleting a run that is already absent is an error, not a
 	// silent success. A client asking to delete something that is not there has a stale view, and
 	// should be told so.
-	DeleteReview(context.Context, *connect.Request[webapi.DeleteReviewRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteReview(context.Context, *webapi.DeleteReviewRequest) (*emptypb.Empty, error)
 	// GetReviewManifest resolves a stored checklist into a value for CreateReview. It parses AND
 	// validates. So a client learns once, here, that its manifest is malformed, and not on every run.
 	// A caller that already holds a manifest skips this call. The CLI is one, since it reads the YAML
 	// the user named.
-	GetReviewManifest(context.Context, *connect.Request[webapi.GetReviewManifestRequest]) (*connect.Response[webapi.GetReviewManifestResponse], error)
+	GetReviewManifest(context.Context, *webapi.GetReviewManifestRequest) (*webapi.GetReviewManifestResponse, error)
 	// ListChecklists returns the checklists a design's project declares, inherited ones included
 	// (agni issue 859). They come in the order the project writes them, so the first is the
 	// project's default. Every surface asks this rpc which checklists a design has. `agni review
@@ -95,14 +95,14 @@ type ReviewServiceClient interface {
 	// and no checklists. The two answers differ because the fixes differ. The first sends a manifest,
 	// and the second adds a checklists section. A descriptor that exists and does not parse is an
 	// error. The checklists are values, so a client runs one by sending it to CreateReview.
-	ListChecklists(context.Context, *connect.Request[webapi.ListChecklistsRequest]) (*connect.Response[webapi.ListChecklistsResponse], error)
+	ListChecklists(context.Context, *webapi.ListChecklistsRequest) (*webapi.ListChecklistsResponse, error)
 	// RenderReviewReport takes a review the caller already holds and writes it as a checklist page
 	// (agni issue 1030). `agni review --format html` writes the same page. The page lists the
 	// manifest's areas and items in the manifest's order, each with its outcome and every finding
 	// behind it. It runs nothing and reads no store. So a run that was never stored (validate_only)
 	// renders as a stored one does. The CLI's page and the viewer's saved page both come from this
 	// one renderer.
-	RenderReviewReport(context.Context, *connect.Request[webapi.RenderReviewReportRequest]) (*connect.Response[webapi.RenderReviewReportResponse], error)
+	RenderReviewReport(context.Context, *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error)
 }
 
 // NewReviewServiceClient constructs a client for the agni.v1.webapi.ReviewService service. By
@@ -173,38 +173,66 @@ type reviewServiceClient struct {
 }
 
 // CreateReview calls agni.v1.webapi.ReviewService.CreateReview.
-func (c *reviewServiceClient) CreateReview(ctx context.Context, req *connect.Request[webapi.CreateReviewRequest]) (*connect.Response[webapi.Review], error) {
-	return c.createReview.CallUnary(ctx, req)
+func (c *reviewServiceClient) CreateReview(ctx context.Context, req *webapi.CreateReviewRequest) (*webapi.Review, error) {
+	response, err := c.createReview.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetReview calls agni.v1.webapi.ReviewService.GetReview.
-func (c *reviewServiceClient) GetReview(ctx context.Context, req *connect.Request[webapi.GetReviewRequest]) (*connect.Response[webapi.Review], error) {
-	return c.getReview.CallUnary(ctx, req)
+func (c *reviewServiceClient) GetReview(ctx context.Context, req *webapi.GetReviewRequest) (*webapi.Review, error) {
+	response, err := c.getReview.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListReviews calls agni.v1.webapi.ReviewService.ListReviews.
-func (c *reviewServiceClient) ListReviews(ctx context.Context, req *connect.Request[webapi.ListReviewsRequest]) (*connect.Response[webapi.ListReviewsResponse], error) {
-	return c.listReviews.CallUnary(ctx, req)
+func (c *reviewServiceClient) ListReviews(ctx context.Context, req *webapi.ListReviewsRequest) (*webapi.ListReviewsResponse, error) {
+	response, err := c.listReviews.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteReview calls agni.v1.webapi.ReviewService.DeleteReview.
-func (c *reviewServiceClient) DeleteReview(ctx context.Context, req *connect.Request[webapi.DeleteReviewRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteReview.CallUnary(ctx, req)
+func (c *reviewServiceClient) DeleteReview(ctx context.Context, req *webapi.DeleteReviewRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteReview.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetReviewManifest calls agni.v1.webapi.ReviewService.GetReviewManifest.
-func (c *reviewServiceClient) GetReviewManifest(ctx context.Context, req *connect.Request[webapi.GetReviewManifestRequest]) (*connect.Response[webapi.GetReviewManifestResponse], error) {
-	return c.getReviewManifest.CallUnary(ctx, req)
+func (c *reviewServiceClient) GetReviewManifest(ctx context.Context, req *webapi.GetReviewManifestRequest) (*webapi.GetReviewManifestResponse, error) {
+	response, err := c.getReviewManifest.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListChecklists calls agni.v1.webapi.ReviewService.ListChecklists.
-func (c *reviewServiceClient) ListChecklists(ctx context.Context, req *connect.Request[webapi.ListChecklistsRequest]) (*connect.Response[webapi.ListChecklistsResponse], error) {
-	return c.listChecklists.CallUnary(ctx, req)
+func (c *reviewServiceClient) ListChecklists(ctx context.Context, req *webapi.ListChecklistsRequest) (*webapi.ListChecklistsResponse, error) {
+	response, err := c.listChecklists.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // RenderReviewReport calls agni.v1.webapi.ReviewService.RenderReviewReport.
-func (c *reviewServiceClient) RenderReviewReport(ctx context.Context, req *connect.Request[webapi.RenderReviewReportRequest]) (*connect.Response[webapi.RenderReviewReportResponse], error) {
-	return c.renderReviewReport.CallUnary(ctx, req)
+func (c *reviewServiceClient) RenderReviewReport(ctx context.Context, req *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error) {
+	response, err := c.renderReviewReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ReviewServiceHandler is an implementation of the agni.v1.webapi.ReviewService service.
@@ -221,23 +249,23 @@ type ReviewServiceHandler interface {
 	// One review is about ONE design. A project rollup is several Reviews. A document holds a single
 	// DesignRef on purpose, because averaging several designs into one document would misrepresent
 	// every one of them.
-	CreateReview(context.Context, *connect.Request[webapi.CreateReviewRequest]) (*connect.Response[webapi.Review], error)
+	CreateReview(context.Context, *webapi.CreateReviewRequest) (*webapi.Review, error)
 	// GetReview returns a stored run by name. The document is self-contained, so this needs neither the
 	// design nor the checklist to still exist.
-	GetReview(context.Context, *connect.Request[webapi.GetReviewRequest]) (*connect.Response[webapi.Review], error)
+	GetReview(context.Context, *webapi.GetReviewRequest) (*webapi.Review, error)
 	// ListReviews returns stored runs, newest first. Results are paginated. `filter` narrows them to
 	// one design, so a client can ask the question it actually has ("how has THIS board been
 	// trending").
-	ListReviews(context.Context, *connect.Request[webapi.ListReviewsRequest]) (*connect.Response[webapi.ListReviewsResponse], error)
+	ListReviews(context.Context, *webapi.ListReviewsRequest) (*webapi.ListReviewsResponse, error)
 	// DeleteReview removes a stored run. Deleting a run that is already absent is an error, not a
 	// silent success. A client asking to delete something that is not there has a stale view, and
 	// should be told so.
-	DeleteReview(context.Context, *connect.Request[webapi.DeleteReviewRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteReview(context.Context, *webapi.DeleteReviewRequest) (*emptypb.Empty, error)
 	// GetReviewManifest resolves a stored checklist into a value for CreateReview. It parses AND
 	// validates. So a client learns once, here, that its manifest is malformed, and not on every run.
 	// A caller that already holds a manifest skips this call. The CLI is one, since it reads the YAML
 	// the user named.
-	GetReviewManifest(context.Context, *connect.Request[webapi.GetReviewManifestRequest]) (*connect.Response[webapi.GetReviewManifestResponse], error)
+	GetReviewManifest(context.Context, *webapi.GetReviewManifestRequest) (*webapi.GetReviewManifestResponse, error)
 	// ListChecklists returns the checklists a design's project declares, inherited ones included
 	// (agni issue 859). They come in the order the project writes them, so the first is the
 	// project's default. Every surface asks this rpc which checklists a design has. `agni review
@@ -246,14 +274,14 @@ type ReviewServiceHandler interface {
 	// and no checklists. The two answers differ because the fixes differ. The first sends a manifest,
 	// and the second adds a checklists section. A descriptor that exists and does not parse is an
 	// error. The checklists are values, so a client runs one by sending it to CreateReview.
-	ListChecklists(context.Context, *connect.Request[webapi.ListChecklistsRequest]) (*connect.Response[webapi.ListChecklistsResponse], error)
+	ListChecklists(context.Context, *webapi.ListChecklistsRequest) (*webapi.ListChecklistsResponse, error)
 	// RenderReviewReport takes a review the caller already holds and writes it as a checklist page
 	// (agni issue 1030). `agni review --format html` writes the same page. The page lists the
 	// manifest's areas and items in the manifest's order, each with its outcome and every finding
 	// behind it. It runs nothing and reads no store. So a run that was never stored (validate_only)
 	// renders as a stored one does. The CLI's page and the viewer's saved page both come from this
 	// one renderer.
-	RenderReviewReport(context.Context, *connect.Request[webapi.RenderReviewReportRequest]) (*connect.Response[webapi.RenderReviewReportResponse], error)
+	RenderReviewReport(context.Context, *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error)
 }
 
 // NewReviewServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -263,43 +291,43 @@ type ReviewServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewReviewServiceHandler(svc ReviewServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	reviewServiceMethods := webapi.File_agni_v1_webapi_review_proto.Services().ByName("ReviewService").Methods()
-	reviewServiceCreateReviewHandler := connect.NewUnaryHandler(
+	reviewServiceCreateReviewHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceCreateReviewProcedure,
 		svc.CreateReview,
 		connect.WithSchema(reviewServiceMethods.ByName("CreateReview")),
 		connect.WithHandlerOptions(opts...),
 	)
-	reviewServiceGetReviewHandler := connect.NewUnaryHandler(
+	reviewServiceGetReviewHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceGetReviewProcedure,
 		svc.GetReview,
 		connect.WithSchema(reviewServiceMethods.ByName("GetReview")),
 		connect.WithHandlerOptions(opts...),
 	)
-	reviewServiceListReviewsHandler := connect.NewUnaryHandler(
+	reviewServiceListReviewsHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceListReviewsProcedure,
 		svc.ListReviews,
 		connect.WithSchema(reviewServiceMethods.ByName("ListReviews")),
 		connect.WithHandlerOptions(opts...),
 	)
-	reviewServiceDeleteReviewHandler := connect.NewUnaryHandler(
+	reviewServiceDeleteReviewHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceDeleteReviewProcedure,
 		svc.DeleteReview,
 		connect.WithSchema(reviewServiceMethods.ByName("DeleteReview")),
 		connect.WithHandlerOptions(opts...),
 	)
-	reviewServiceGetReviewManifestHandler := connect.NewUnaryHandler(
+	reviewServiceGetReviewManifestHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceGetReviewManifestProcedure,
 		svc.GetReviewManifest,
 		connect.WithSchema(reviewServiceMethods.ByName("GetReviewManifest")),
 		connect.WithHandlerOptions(opts...),
 	)
-	reviewServiceListChecklistsHandler := connect.NewUnaryHandler(
+	reviewServiceListChecklistsHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceListChecklistsProcedure,
 		svc.ListChecklists,
 		connect.WithSchema(reviewServiceMethods.ByName("ListChecklists")),
 		connect.WithHandlerOptions(opts...),
 	)
-	reviewServiceRenderReviewReportHandler := connect.NewUnaryHandler(
+	reviewServiceRenderReviewReportHandler := connect.NewUnaryHandlerSimple(
 		ReviewServiceRenderReviewReportProcedure,
 		svc.RenderReviewReport,
 		connect.WithSchema(reviewServiceMethods.ByName("RenderReviewReport")),
@@ -330,30 +358,30 @@ func NewReviewServiceHandler(svc ReviewServiceHandler, opts ...connect.HandlerOp
 // UnimplementedReviewServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedReviewServiceHandler struct{}
 
-func (UnimplementedReviewServiceHandler) CreateReview(context.Context, *connect.Request[webapi.CreateReviewRequest]) (*connect.Response[webapi.Review], error) {
+func (UnimplementedReviewServiceHandler) CreateReview(context.Context, *webapi.CreateReviewRequest) (*webapi.Review, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.CreateReview is not implemented"))
 }
 
-func (UnimplementedReviewServiceHandler) GetReview(context.Context, *connect.Request[webapi.GetReviewRequest]) (*connect.Response[webapi.Review], error) {
+func (UnimplementedReviewServiceHandler) GetReview(context.Context, *webapi.GetReviewRequest) (*webapi.Review, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.GetReview is not implemented"))
 }
 
-func (UnimplementedReviewServiceHandler) ListReviews(context.Context, *connect.Request[webapi.ListReviewsRequest]) (*connect.Response[webapi.ListReviewsResponse], error) {
+func (UnimplementedReviewServiceHandler) ListReviews(context.Context, *webapi.ListReviewsRequest) (*webapi.ListReviewsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.ListReviews is not implemented"))
 }
 
-func (UnimplementedReviewServiceHandler) DeleteReview(context.Context, *connect.Request[webapi.DeleteReviewRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedReviewServiceHandler) DeleteReview(context.Context, *webapi.DeleteReviewRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.DeleteReview is not implemented"))
 }
 
-func (UnimplementedReviewServiceHandler) GetReviewManifest(context.Context, *connect.Request[webapi.GetReviewManifestRequest]) (*connect.Response[webapi.GetReviewManifestResponse], error) {
+func (UnimplementedReviewServiceHandler) GetReviewManifest(context.Context, *webapi.GetReviewManifestRequest) (*webapi.GetReviewManifestResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.GetReviewManifest is not implemented"))
 }
 
-func (UnimplementedReviewServiceHandler) ListChecklists(context.Context, *connect.Request[webapi.ListChecklistsRequest]) (*connect.Response[webapi.ListChecklistsResponse], error) {
+func (UnimplementedReviewServiceHandler) ListChecklists(context.Context, *webapi.ListChecklistsRequest) (*webapi.ListChecklistsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.ListChecklists is not implemented"))
 }
 
-func (UnimplementedReviewServiceHandler) RenderReviewReport(context.Context, *connect.Request[webapi.RenderReviewReportRequest]) (*connect.Response[webapi.RenderReviewReportResponse], error) {
+func (UnimplementedReviewServiceHandler) RenderReviewReport(context.Context, *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ReviewService.RenderReviewReport is not implemented"))
 }

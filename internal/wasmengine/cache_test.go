@@ -6,7 +6,6 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -75,34 +74,34 @@ type request func(s *httptest.Server, snap string) (proto.Message, error)
 // add to it.
 var requests = []request{
 	func(s *httptest.Server, snap string) (proto.Message, error) {
-		r, err := webapiconnect.NewQueryServiceClient(s.Client(), s.URL).RunQuery(context.Background(), connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: `entity(?n, "net") => count(?n)`}))
+		r, err := webapiconnect.NewQueryServiceClient(s.Client(), s.URL).RunQuery(context.Background(), &webapi.RunQueryRequest{Snapshot: snap, Query: `entity(?n, "net") => count(?n)`})
 		if err != nil {
 			return nil, err
 		}
-		r.Msg.Work = 0
-		return r.Msg, nil
+		r.Work = 0
+		return r, nil
 	},
 	func(s *httptest.Server, snap string) (proto.Message, error) {
-		r, err := webapiconnect.NewQueryServiceClient(s.Client(), s.URL).RunQuery(context.Background(), connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: `component.net(?r, ?n) => ?r, ?n`}))
+		r, err := webapiconnect.NewQueryServiceClient(s.Client(), s.URL).RunQuery(context.Background(), &webapi.RunQueryRequest{Snapshot: snap, Query: `component.net(?r, ?n) => ?r, ?n`})
 		if err != nil {
 			return nil, err
 		}
-		r.Msg.Work = 0
-		return r.Msg, nil
+		r.Work = 0
+		return r, nil
 	},
 	func(s *httptest.Server, snap string) (proto.Message, error) {
-		r, err := webapiconnect.NewCheckServiceClient(s.Client(), s.URL).CheckDesign(context.Background(), connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap}))
+		r, err := webapiconnect.NewCheckServiceClient(s.Client(), s.URL).CheckDesign(context.Background(), &webapi.CheckDesignRequest{Snapshot: snap})
 		if err != nil {
 			return nil, err
 		}
-		return r.Msg, nil
+		return r, nil
 	},
 	func(s *httptest.Server, snap string) (proto.Message, error) {
-		r, err := webapiconnect.NewCheckServiceClient(s.Client(), s.URL).GetCheckReport(context.Background(), connect.NewRequest(&webapi.GetCheckReportRequest{Snapshot: snap}))
+		r, err := webapiconnect.NewCheckServiceClient(s.Client(), s.URL).GetCheckReport(context.Background(), &webapi.GetCheckReportRequest{Snapshot: snap})
 		if err != nil {
 			return nil, err
 		}
-		return r.Msg, nil
+		return r, nil
 	},
 }
 
@@ -123,14 +122,14 @@ func TestTwoLibrariesOnOneKeptDesignAnswerApart(t *testing.T) {
 			Uri:     "mount://m",
 			Overlay: &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{LibraryModules: []*webapi.LibraryModule{{Path: "probe", Text: body}}}},
 		})
-		r, err := q.RunQuery(context.Background(), connect.NewRequest(&webapi.RunQueryRequest{
+		r, err := q.RunQuery(context.Background(), &webapi.RunQueryRequest{
 			Snapshot: snap,
 			Query:    `probe.picked(?n) => count(?n)`,
-		}))
+		})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return r.Msg.GetRows()[0].GetCells()[0]
+		return r.GetRows()[0].GetCells()[0]
 	}
 	all := count(`picked(?n: net) :- entity(?n, "net");`)
 	none := count(`picked(?n: net) :- entity(?n, "net"), ?n = "no such net";`)

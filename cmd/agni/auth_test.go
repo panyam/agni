@@ -147,29 +147,29 @@ func TestASharedServerChecksTokensOverTLS(t *testing.T) {
 			}
 			return o
 		}
-		info, err := webapiconnect.NewServerServiceClient(client, url, opts(token)...).GetServerInfo(context.Background(), connect.NewRequest(&webapi.GetServerInfoRequest{}))
+		info, err := webapiconnect.NewServerServiceClient(client, url, opts(token)...).GetServerInfo(context.Background(), &webapi.GetServerInfoRequest{})
 		if err != nil {
 			t.Fatalf("%s: GetServerInfo with alice's token: %v", p.name, err)
 		}
-		if !slices.Contains(info.Msg.GetFeatures(), "auth") {
-			t.Errorf("%s: features %v, want auth among them", p.name, info.Msg.GetFeatures())
+		if !slices.Contains(info.GetFeatures(), "auth") {
+			t.Errorf("%s: features %v, want auth among them", p.name, info.GetFeatures())
 		}
 		for _, bad := range []string{"", "oa_0123_not-a-token"} {
-			_, err := webapiconnect.NewServerServiceClient(client, url, opts(bad)...).GetServerInfo(context.Background(), connect.NewRequest(&webapi.GetServerInfoRequest{}))
+			_, err := webapiconnect.NewServerServiceClient(client, url, opts(bad)...).GetServerInfo(context.Background(), &webapi.GetServerInfoRequest{})
 			if connect.CodeOf(err) != connect.CodeUnauthenticated {
 				t.Errorf("%s: GetServerInfo with token %q = %v, want unauthenticated", p.name, bad, err)
 			}
 		}
 	}
 
-	mounts, err := webapiconnect.NewWorkspaceServiceClient(client, url, bearer(token)).ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{}))
+	mounts, err := webapiconnect.NewWorkspaceServiceClient(client, url, bearer(token)).ListMounts(context.Background(), &webapi.ListMountsRequest{})
 	if err != nil {
 		t.Fatalf("ListMounts: %v", err)
 	}
-	if len(mounts.Msg.GetMounts()) == 0 {
+	if len(mounts.GetMounts()) == 0 {
 		t.Fatal("ListMounts answered no mounts, so the root check below proves nothing")
 	}
-	for _, m := range mounts.Msg.GetMounts() {
+	for _, m := range mounts.GetMounts() {
 		if m.GetRoot() != "" {
 			t.Errorf("mount %s answered root %q to a caller on a shared server, want it empty", m.GetName(), m.GetRoot())
 		}
@@ -180,7 +180,7 @@ func TestASharedServerChecksTokensOverTLS(t *testing.T) {
 		t.Fatalf("agni token revoke: %v", err)
 	}
 	time.Sleep(10 * time.Millisecond)
-	_, err = webapiconnect.NewServerServiceClient(client, url, bearer(token)).GetServerInfo(context.Background(), connect.NewRequest(&webapi.GetServerInfoRequest{}))
+	_, err = webapiconnect.NewServerServiceClient(client, url, bearer(token)).GetServerInfo(context.Background(), &webapi.GetServerInfoRequest{})
 	if connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Errorf("GetServerInfo with a revoked token = %v, want unauthenticated", err)
 	}
@@ -239,12 +239,12 @@ func TestABrowserSignsInWithAToken(t *testing.T) {
 	}
 
 	jar := &cookieClient{cookie: session}
-	info, err := webapiconnect.NewServerServiceClient(jar, url).GetServerInfo(context.Background(), connect.NewRequest(&webapi.GetServerInfoRequest{}))
+	info, err := webapiconnect.NewServerServiceClient(jar, url).GetServerInfo(context.Background(), &webapi.GetServerInfoRequest{})
 	if err != nil {
 		t.Fatalf("a call with the session cookie: %v", err)
 	}
-	if !slices.Contains(info.Msg.GetFeatures(), "auth") {
-		t.Errorf("features %v, want auth", info.Msg.GetFeatures())
+	if !slices.Contains(info.GetFeatures(), "auth") {
+		t.Errorf("features %v, want auth", info.GetFeatures())
 	}
 }
 
@@ -284,21 +284,21 @@ func TestALocalServerWithoutAuthIsUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	url := serveViewer(t, viewerOpts{mountRoot: dir, store: testStore(t, filepath.Join(dir, "store"))})
-	info, err := webapiconnect.NewServerServiceClient(http.DefaultClient, url).GetServerInfo(context.Background(), connect.NewRequest(&webapi.GetServerInfoRequest{}))
+	info, err := webapiconnect.NewServerServiceClient(http.DefaultClient, url).GetServerInfo(context.Background(), &webapi.GetServerInfoRequest{})
 	if err != nil {
 		t.Fatalf("GetServerInfo with no token: %v", err)
 	}
-	if slices.Contains(info.Msg.GetFeatures(), "auth") {
-		t.Errorf("features %v on a server with no --auth, want no auth", info.Msg.GetFeatures())
+	if slices.Contains(info.GetFeatures(), "auth") {
+		t.Errorf("features %v on a server with no --auth, want no auth", info.GetFeatures())
 	}
-	mounts, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, url).ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{}))
+	mounts, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, url).ListMounts(context.Background(), &webapi.ListMountsRequest{})
 	if err != nil {
 		t.Fatalf("ListMounts with no token: %v", err)
 	}
-	if len(mounts.Msg.GetMounts()) == 0 {
+	if len(mounts.GetMounts()) == 0 {
 		t.Fatal("ListMounts answered no mounts, so the root check below proves nothing")
 	}
-	for _, m := range mounts.Msg.GetMounts() {
+	for _, m := range mounts.GetMounts() {
 		if m.GetRoot() == "" {
 			t.Errorf("mount %s answered no root on a local server, want its folder", m.GetName())
 		}

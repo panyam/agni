@@ -14,7 +14,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/andybalholm/brotli"
 	"google.golang.org/protobuf/proto"
 
@@ -36,19 +35,19 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 	ctx := context.Background()
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
-	snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}, ReadBoard: true}))
+	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}, ReadBoard: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp, err := view.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: snap.Msg.GetName(), Kind: boardKind}))
+	resp, err := view.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap.GetName(), Kind: boardKind})
 	if err != nil {
 		t.Fatal(err)
 	}
-	cat := resp.Msg.GetBoard()
+	cat := resp.GetBoard()
 	if len(cat.GetLayers()) < 4 {
 		t.Fatalf("the gateway's catalog lists %d layers, want its copper, silk and more", len(cat.GetLayers()))
 	}
-	tokens := resp.Msg.GetTokens()
+	tokens := resp.GetTokens()
 	get := func(key, token string, header http.Header) *http.Response {
 		t.Helper()
 		req, err := http.NewRequest(http.MethodGet, s.url+"/parts/"+key+"?t="+token, nil)
@@ -91,11 +90,11 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 		if err := proto.Unmarshal(b, &got); err != nil {
 			t.Fatal(err)
 		}
-		layers, err := view.GetBoardLayers(ctx, connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{lp.GetLayer()}}))
+		layers, err := view.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{lp.GetLayer()}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(layers.Msg.GetLayerSheets()) != 1 || !proto.Equal(&got, layers.Msg.GetLayerSheets()[0]) {
+		if len(layers.GetLayerSheets()) != 1 || !proto.Equal(&got, layers.GetLayerSheets()[0]) {
 			t.Errorf("%s: the fetched part differs from GetBoardLayers' chunk", lp.GetLayer())
 		}
 		if again := get(ref.GetHash(), tokens[ref.GetHash()], http.Header{"If-None-Match": {r.Header.Get("ETag")}}); again.StatusCode != http.StatusNotModified {
@@ -143,15 +142,15 @@ func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 		t.Helper()
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
-		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+		snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: gateway, ReadBoard: true})
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp, err := view.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: snap.Msg.GetName(), Kind: boardKind}))
+		resp, err := view.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap.GetName(), Kind: boardKind})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return resp.Msg
+		return resp
 	}
 	packed := []string{"packedboardread", "packedboardkeys", "packedboardrows"}
 
@@ -221,16 +220,16 @@ func TestAPartTokenFromOneReplicaPassesOnAnotherWithTheSameKeyFile(t *testing.T)
 		a, b := serveAnswers(t, o), serveAnswers(t, o)
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, a.url)
 		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, a.url)
-		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+		snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: gateway, ReadBoard: true})
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp, err := view.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: snap.Msg.GetName(), Kind: boardKind}))
+		resp, err := view.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap.GetName(), Kind: boardKind})
 		if err != nil {
 			t.Fatal(err)
 		}
-		h := resp.Msg.GetBoard().GetOutline().GetHash()
-		r, err := http.Get(b.url + "/parts/" + h + "?t=" + resp.Msg.GetTokens()[h])
+		h := resp.GetBoard().GetOutline().GetHash()
+		r, err := http.Get(b.url + "/parts/" + h + "?t=" + resp.GetTokens()[h])
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -9,7 +9,6 @@ import (
 	"os"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -37,11 +36,11 @@ func holdBoard(files map[string][]byte) {
 }
 
 func boardSheet(srv *httptest.Server, snap string) (*webapi.GetSheetResponse, error) {
-	r, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSheet(context.Background(), connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board"}))
+	r, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSheet(context.Background(), &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board"})
 	if err != nil {
 		return nil, err
 	}
-	return r.Msg, nil
+	return r, nil
 }
 
 // TestAHeldBackBoardRestoresByItsListedHash runs the page's shape. The prepare worker reads the

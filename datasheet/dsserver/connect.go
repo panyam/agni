@@ -45,12 +45,12 @@ func toConnectErr(err error) error {
 
 // unary runs one rpc: it hands the message to the service, maps a failure to a Connect code with this
 // package's own mapping, and wraps the answer.
-func unary[Req, Resp any](ctx context.Context, req *connect.Request[Req], call func(context.Context, *Req) (*Resp, error)) (*connect.Response[Resp], error) {
-	resp, err := call(ctx, req.Msg)
+func unary[Req, Resp any](ctx context.Context, req *Req, call func(context.Context, *Req) (*Resp, error)) (*Resp, error) {
+	resp, err := call(ctx, req)
 	if err != nil {
 		return nil, toConnectErr(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }
 
 // Datasheet adapts dsservice.DatasheetService to the generated Connect handler interface (the
@@ -63,35 +63,35 @@ type Datasheet struct {
 // NewDatasheet wraps svc for Connect.
 func NewDatasheet(svc *dsservice.DatasheetService) *Datasheet { return &Datasheet{svc: svc} }
 
-func (a *Datasheet) GetDocument(ctx context.Context, req *connect.Request[dsapi.GetDocumentRequest]) (*connect.Response[dsapi.GetDocumentResponse], error) {
+func (a *Datasheet) GetDocument(ctx context.Context, req *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error) {
 	return unary(ctx, req, a.svc.GetDocument)
 }
 
-func (a *Datasheet) GetDraft(ctx context.Context, req *connect.Request[dsapi.GetDraftRequest]) (*connect.Response[dsapi.GetDraftResponse], error) {
+func (a *Datasheet) GetDraft(ctx context.Context, req *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error) {
 	return unary(ctx, req, a.svc.GetDraft)
 }
 
-func (a *Datasheet) ListDrafts(ctx context.Context, req *connect.Request[dsapi.ListDraftsRequest]) (*connect.Response[dsapi.ListDraftsResponse], error) {
+func (a *Datasheet) ListDrafts(ctx context.Context, req *dsapi.ListDraftsRequest) (*dsapi.ListDraftsResponse, error) {
 	return unary(ctx, req, a.svc.ListDrafts)
 }
 
-func (a *Datasheet) SaveDraft(ctx context.Context, req *connect.Request[dsapi.SaveDraftRequest]) (*connect.Response[dsapi.SaveDraftResponse], error) {
+func (a *Datasheet) SaveDraft(ctx context.Context, req *dsapi.SaveDraftRequest) (*dsapi.SaveDraftResponse, error) {
 	return unary(ctx, req, a.svc.SaveDraft)
 }
 
-func (a *Datasheet) PublishDraft(ctx context.Context, req *connect.Request[dsapi.PublishDraftRequest]) (*connect.Response[dsapi.PublishDraftResponse], error) {
+func (a *Datasheet) PublishDraft(ctx context.Context, req *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error) {
 	return unary(ctx, req, a.svc.PublishDraft)
 }
 
-func (a *Datasheet) ExtractDocIR(ctx context.Context, req *connect.Request[dsapi.ExtractDocIRRequest]) (*connect.Response[dsapi.ExtractDocIRResponse], error) {
+func (a *Datasheet) ExtractDocIR(ctx context.Context, req *dsapi.ExtractDocIRRequest) (*dsapi.ExtractDocIRResponse, error) {
 	return unary(ctx, req, a.svc.ExtractDocIR)
 }
 
-func (a *Datasheet) GetAnnotations(ctx context.Context, req *connect.Request[dsapi.GetAnnotationsRequest]) (*connect.Response[dsapi.GetAnnotationsResponse], error) {
+func (a *Datasheet) GetAnnotations(ctx context.Context, req *dsapi.GetAnnotationsRequest) (*dsapi.GetAnnotationsResponse, error) {
 	return unary(ctx, req, a.svc.GetAnnotations)
 }
 
-func (a *Datasheet) SaveAnnotations(ctx context.Context, req *connect.Request[dsapi.SaveAnnotationsRequest]) (*connect.Response[dsapi.SaveAnnotationsResponse], error) {
+func (a *Datasheet) SaveAnnotations(ctx context.Context, req *dsapi.SaveAnnotationsRequest) (*dsapi.SaveAnnotationsResponse, error) {
 	return unary(ctx, req, a.svc.SaveAnnotations)
 }
 
@@ -105,10 +105,10 @@ type PartSpec struct {
 // NewPartSpec wraps svc for Connect.
 func NewPartSpec(svc *dsservice.PartSpecService) *PartSpec { return &PartSpec{svc: svc} }
 
-func (a *PartSpec) BatchGetPartSpecs(ctx context.Context, req *connect.Request[parampb.BatchGetPartSpecsRequest]) (*connect.Response[parampb.BatchGetPartSpecsResponse], error) {
+func (a *PartSpec) BatchGetPartSpecs(ctx context.Context, req *parampb.BatchGetPartSpecsRequest) (*parampb.BatchGetPartSpecsResponse, error) {
 	return unary(ctx, req, a.svc.BatchGetPartSpecs)
 }
 
-func (a *PartSpec) GetGeneration(ctx context.Context, req *connect.Request[parampb.GetGenerationRequest]) (*connect.Response[parampb.GetGenerationResponse], error) {
+func (a *PartSpec) GetGeneration(ctx context.Context, req *parampb.GetGenerationRequest) (*parampb.GetGenerationResponse, error) {
 	return unary(ctx, req, a.svc.GetGeneration)
 }

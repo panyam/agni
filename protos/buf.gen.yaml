@@ -15,4 +15,4 @@ plugins:
   # HTTP/1.1. Only files that declare a service emit *connect code, so ir/geom are unaffected.
   - local: ["go", "tool", "protoc-gen-connect-go"]
     out: ../gen/go
-    opt: paths=source_relative
+    opt: paths=source_relative,simple=true

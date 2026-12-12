@@ -61,16 +61,16 @@ type PackServiceClient interface {
 	// without --store answers FAILED_PRECONDITION. A pack with files needs --uploads too, and contents
 	// the server lacks are FAILED_PRECONDITION with a BlobsMissing detail, as UpdateArtifact reports
 	// them.
-	CreatePack(context.Context, *connect.Request[webapi.CreatePackRequest]) (*connect.Response[webapi.Pack], error)
+	CreatePack(context.Context, *webapi.CreatePackRequest) (*webapi.Pack, error)
 	// GetPack returns one pack by resource name.
-	GetPack(context.Context, *connect.Request[webapi.GetPackRequest]) (*connect.Response[webapi.Pack], error)
+	GetPack(context.Context, *webapi.GetPackRequest) (*webapi.Pack, error)
 	// ListPacks returns the packs this server holds, ordered by name.
-	ListPacks(context.Context, *connect.Request[webapi.ListPacksRequest]) (*connect.Response[webapi.ListPacksResponse], error)
+	ListPacks(context.Context, *webapi.ListPacksRequest) (*webapi.ListPacksResponse, error)
 	// UpdatePack changes a pack's title, config or files, the fields update_mask names. A pack's hash
 	// moves whenever its config or its files change.
-	UpdatePack(context.Context, *connect.Request[webapi.UpdatePackRequest]) (*connect.Response[webapi.Pack], error)
+	UpdatePack(context.Context, *webapi.UpdatePackRequest) (*webapi.Pack, error)
 	// DeletePack removes a pack. A snapshot that names it then fails to read, naming the pack.
-	DeletePack(context.Context, *connect.Request[webapi.DeletePackRequest]) (*connect.Response[emptypb.Empty], error)
+	DeletePack(context.Context, *webapi.DeletePackRequest) (*emptypb.Empty, error)
 	// ImportPackFiles keeps the pack a project folder's files make, creating it or replacing it whole
 	// (agni issues 1697, 1746). The server reads the folder's project.yaml and keeps the files its
 	// profile, param, symbol, library and query tiers name. The folder's other files, such as its
@@ -78,7 +78,7 @@ type PackServiceClient interface {
 	// FAILED_PRECONDITION with a BlobsMissing detail, project.yaml's first and then the tiers' files,
 	// so a client sends what is named and asks again until the call succeeds. A folder with no
 	// project.yaml, or one that extends another, is INVALID_ARGUMENT.
-	ImportPackFiles(context.Context, *connect.Request[webapi.ImportPackFilesRequest]) (*connect.Response[webapi.Pack], error)
+	ImportPackFiles(context.Context, *webapi.ImportPackFilesRequest) (*webapi.Pack, error)
 	// LinkPack points a pack at a project folder in a mount, at a ref, and reads it as ImportPackFiles
 	// reads an uploaded folder (agni issue 1801). It creates the pack, or replaces one whole. The folder
 	// must hold a project.yaml. A ref that names a branch, or none, is followed: a push webhook, a poll
@@ -86,14 +86,14 @@ type PackServiceClient interface {
 	// must be able to read the mount, and a pack read through a connection then opens only for a caller
 	// whose own connection can read the same source. An unknown mount or path is NOT_FOUND, the uploads
 	// mount is INVALID_ARGUMENT, and a source the server can't reach is UNAVAILABLE.
-	LinkPack(context.Context, *connect.Request[webapi.LinkPackRequest]) (*connect.Response[webapi.Pack], error)
+	LinkPack(context.Context, *webapi.LinkPackRequest) (*webapi.Pack, error)
 	// UnlinkPack makes a linked pack an uploaded one. Its config and files stay as they are, and no push
 	// moves it again. A pack read from a private source stays guarded by it. An uploaded pack is
 	// returned unchanged.
-	UnlinkPack(context.Context, *connect.Request[webapi.UnlinkPackRequest]) (*connect.Response[webapi.Pack], error)
+	UnlinkPack(context.Context, *webapi.UnlinkPackRequest) (*webapi.Pack, error)
 	// SyncPack brings a followed pack to its source's current version. A pinned pack, or one whose
 	// source hasn't moved, is left as it is. An uploaded pack is INVALID_ARGUMENT.
-	SyncPack(context.Context, *connect.Request[webapi.SyncPackRequest]) (*connect.Response[webapi.SyncPackResponse], error)
+	SyncPack(context.Context, *webapi.SyncPackRequest) (*webapi.SyncPackResponse, error)
 }
 
 // NewPackServiceClient constructs a client for the agni.v1.webapi.PackService service. By default,
@@ -178,48 +178,84 @@ type packServiceClient struct {
 }
 
 // CreatePack calls agni.v1.webapi.PackService.CreatePack.
-func (c *packServiceClient) CreatePack(ctx context.Context, req *connect.Request[webapi.CreatePackRequest]) (*connect.Response[webapi.Pack], error) {
-	return c.createPack.CallUnary(ctx, req)
+func (c *packServiceClient) CreatePack(ctx context.Context, req *webapi.CreatePackRequest) (*webapi.Pack, error) {
+	response, err := c.createPack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetPack calls agni.v1.webapi.PackService.GetPack.
-func (c *packServiceClient) GetPack(ctx context.Context, req *connect.Request[webapi.GetPackRequest]) (*connect.Response[webapi.Pack], error) {
-	return c.getPack.CallUnary(ctx, req)
+func (c *packServiceClient) GetPack(ctx context.Context, req *webapi.GetPackRequest) (*webapi.Pack, error) {
+	response, err := c.getPack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListPacks calls agni.v1.webapi.PackService.ListPacks.
-func (c *packServiceClient) ListPacks(ctx context.Context, req *connect.Request[webapi.ListPacksRequest]) (*connect.Response[webapi.ListPacksResponse], error) {
-	return c.listPacks.CallUnary(ctx, req)
+func (c *packServiceClient) ListPacks(ctx context.Context, req *webapi.ListPacksRequest) (*webapi.ListPacksResponse, error) {
+	response, err := c.listPacks.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdatePack calls agni.v1.webapi.PackService.UpdatePack.
-func (c *packServiceClient) UpdatePack(ctx context.Context, req *connect.Request[webapi.UpdatePackRequest]) (*connect.Response[webapi.Pack], error) {
-	return c.updatePack.CallUnary(ctx, req)
+func (c *packServiceClient) UpdatePack(ctx context.Context, req *webapi.UpdatePackRequest) (*webapi.Pack, error) {
+	response, err := c.updatePack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeletePack calls agni.v1.webapi.PackService.DeletePack.
-func (c *packServiceClient) DeletePack(ctx context.Context, req *connect.Request[webapi.DeletePackRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deletePack.CallUnary(ctx, req)
+func (c *packServiceClient) DeletePack(ctx context.Context, req *webapi.DeletePackRequest) (*emptypb.Empty, error) {
+	response, err := c.deletePack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ImportPackFiles calls agni.v1.webapi.PackService.ImportPackFiles.
-func (c *packServiceClient) ImportPackFiles(ctx context.Context, req *connect.Request[webapi.ImportPackFilesRequest]) (*connect.Response[webapi.Pack], error) {
-	return c.importPackFiles.CallUnary(ctx, req)
+func (c *packServiceClient) ImportPackFiles(ctx context.Context, req *webapi.ImportPackFilesRequest) (*webapi.Pack, error) {
+	response, err := c.importPackFiles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LinkPack calls agni.v1.webapi.PackService.LinkPack.
-func (c *packServiceClient) LinkPack(ctx context.Context, req *connect.Request[webapi.LinkPackRequest]) (*connect.Response[webapi.Pack], error) {
-	return c.linkPack.CallUnary(ctx, req)
+func (c *packServiceClient) LinkPack(ctx context.Context, req *webapi.LinkPackRequest) (*webapi.Pack, error) {
+	response, err := c.linkPack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UnlinkPack calls agni.v1.webapi.PackService.UnlinkPack.
-func (c *packServiceClient) UnlinkPack(ctx context.Context, req *connect.Request[webapi.UnlinkPackRequest]) (*connect.Response[webapi.Pack], error) {
-	return c.unlinkPack.CallUnary(ctx, req)
+func (c *packServiceClient) UnlinkPack(ctx context.Context, req *webapi.UnlinkPackRequest) (*webapi.Pack, error) {
+	response, err := c.unlinkPack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SyncPack calls agni.v1.webapi.PackService.SyncPack.
-func (c *packServiceClient) SyncPack(ctx context.Context, req *connect.Request[webapi.SyncPackRequest]) (*connect.Response[webapi.SyncPackResponse], error) {
-	return c.syncPack.CallUnary(ctx, req)
+func (c *packServiceClient) SyncPack(ctx context.Context, req *webapi.SyncPackRequest) (*webapi.SyncPackResponse, error) {
+	response, err := c.syncPack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // PackServiceHandler is an implementation of the agni.v1.webapi.PackService service.
@@ -228,16 +264,16 @@ type PackServiceHandler interface {
 	// without --store answers FAILED_PRECONDITION. A pack with files needs --uploads too, and contents
 	// the server lacks are FAILED_PRECONDITION with a BlobsMissing detail, as UpdateArtifact reports
 	// them.
-	CreatePack(context.Context, *connect.Request[webapi.CreatePackRequest]) (*connect.Response[webapi.Pack], error)
+	CreatePack(context.Context, *webapi.CreatePackRequest) (*webapi.Pack, error)
 	// GetPack returns one pack by resource name.
-	GetPack(context.Context, *connect.Request[webapi.GetPackRequest]) (*connect.Response[webapi.Pack], error)
+	GetPack(context.Context, *webapi.GetPackRequest) (*webapi.Pack, error)
 	// ListPacks returns the packs this server holds, ordered by name.
-	ListPacks(context.Context, *connect.Request[webapi.ListPacksRequest]) (*connect.Response[webapi.ListPacksResponse], error)
+	ListPacks(context.Context, *webapi.ListPacksRequest) (*webapi.ListPacksResponse, error)
 	// UpdatePack changes a pack's title, config or files, the fields update_mask names. A pack's hash
 	// moves whenever its config or its files change.
-	UpdatePack(context.Context, *connect.Request[webapi.UpdatePackRequest]) (*connect.Response[webapi.Pack], error)
+	UpdatePack(context.Context, *webapi.UpdatePackRequest) (*webapi.Pack, error)
 	// DeletePack removes a pack. A snapshot that names it then fails to read, naming the pack.
-	DeletePack(context.Context, *connect.Request[webapi.DeletePackRequest]) (*connect.Response[emptypb.Empty], error)
+	DeletePack(context.Context, *webapi.DeletePackRequest) (*emptypb.Empty, error)
 	// ImportPackFiles keeps the pack a project folder's files make, creating it or replacing it whole
 	// (agni issues 1697, 1746). The server reads the folder's project.yaml and keeps the files its
 	// profile, param, symbol, library and query tiers name. The folder's other files, such as its
@@ -245,7 +281,7 @@ type PackServiceHandler interface {
 	// FAILED_PRECONDITION with a BlobsMissing detail, project.yaml's first and then the tiers' files,
 	// so a client sends what is named and asks again until the call succeeds. A folder with no
 	// project.yaml, or one that extends another, is INVALID_ARGUMENT.
-	ImportPackFiles(context.Context, *connect.Request[webapi.ImportPackFilesRequest]) (*connect.Response[webapi.Pack], error)
+	ImportPackFiles(context.Context, *webapi.ImportPackFilesRequest) (*webapi.Pack, error)
 	// LinkPack points a pack at a project folder in a mount, at a ref, and reads it as ImportPackFiles
 	// reads an uploaded folder (agni issue 1801). It creates the pack, or replaces one whole. The folder
 	// must hold a project.yaml. A ref that names a branch, or none, is followed: a push webhook, a poll
@@ -253,14 +289,14 @@ type PackServiceHandler interface {
 	// must be able to read the mount, and a pack read through a connection then opens only for a caller
 	// whose own connection can read the same source. An unknown mount or path is NOT_FOUND, the uploads
 	// mount is INVALID_ARGUMENT, and a source the server can't reach is UNAVAILABLE.
-	LinkPack(context.Context, *connect.Request[webapi.LinkPackRequest]) (*connect.Response[webapi.Pack], error)
+	LinkPack(context.Context, *webapi.LinkPackRequest) (*webapi.Pack, error)
 	// UnlinkPack makes a linked pack an uploaded one. Its config and files stay as they are, and no push
 	// moves it again. A pack read from a private source stays guarded by it. An uploaded pack is
 	// returned unchanged.
-	UnlinkPack(context.Context, *connect.Request[webapi.UnlinkPackRequest]) (*connect.Response[webapi.Pack], error)
+	UnlinkPack(context.Context, *webapi.UnlinkPackRequest) (*webapi.Pack, error)
 	// SyncPack brings a followed pack to its source's current version. A pinned pack, or one whose
 	// source hasn't moved, is left as it is. An uploaded pack is INVALID_ARGUMENT.
-	SyncPack(context.Context, *connect.Request[webapi.SyncPackRequest]) (*connect.Response[webapi.SyncPackResponse], error)
+	SyncPack(context.Context, *webapi.SyncPackRequest) (*webapi.SyncPackResponse, error)
 }
 
 // NewPackServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -270,55 +306,55 @@ type PackServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewPackServiceHandler(svc PackServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	packServiceMethods := webapi.File_agni_v1_webapi_packs_proto.Services().ByName("PackService").Methods()
-	packServiceCreatePackHandler := connect.NewUnaryHandler(
+	packServiceCreatePackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceCreatePackProcedure,
 		svc.CreatePack,
 		connect.WithSchema(packServiceMethods.ByName("CreatePack")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceGetPackHandler := connect.NewUnaryHandler(
+	packServiceGetPackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceGetPackProcedure,
 		svc.GetPack,
 		connect.WithSchema(packServiceMethods.ByName("GetPack")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceListPacksHandler := connect.NewUnaryHandler(
+	packServiceListPacksHandler := connect.NewUnaryHandlerSimple(
 		PackServiceListPacksProcedure,
 		svc.ListPacks,
 		connect.WithSchema(packServiceMethods.ByName("ListPacks")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceUpdatePackHandler := connect.NewUnaryHandler(
+	packServiceUpdatePackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceUpdatePackProcedure,
 		svc.UpdatePack,
 		connect.WithSchema(packServiceMethods.ByName("UpdatePack")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceDeletePackHandler := connect.NewUnaryHandler(
+	packServiceDeletePackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceDeletePackProcedure,
 		svc.DeletePack,
 		connect.WithSchema(packServiceMethods.ByName("DeletePack")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceImportPackFilesHandler := connect.NewUnaryHandler(
+	packServiceImportPackFilesHandler := connect.NewUnaryHandlerSimple(
 		PackServiceImportPackFilesProcedure,
 		svc.ImportPackFiles,
 		connect.WithSchema(packServiceMethods.ByName("ImportPackFiles")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceLinkPackHandler := connect.NewUnaryHandler(
+	packServiceLinkPackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceLinkPackProcedure,
 		svc.LinkPack,
 		connect.WithSchema(packServiceMethods.ByName("LinkPack")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceUnlinkPackHandler := connect.NewUnaryHandler(
+	packServiceUnlinkPackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceUnlinkPackProcedure,
 		svc.UnlinkPack,
 		connect.WithSchema(packServiceMethods.ByName("UnlinkPack")),
 		connect.WithHandlerOptions(opts...),
 	)
-	packServiceSyncPackHandler := connect.NewUnaryHandler(
+	packServiceSyncPackHandler := connect.NewUnaryHandlerSimple(
 		PackServiceSyncPackProcedure,
 		svc.SyncPack,
 		connect.WithSchema(packServiceMethods.ByName("SyncPack")),
@@ -353,38 +389,38 @@ func NewPackServiceHandler(svc PackServiceHandler, opts ...connect.HandlerOption
 // UnimplementedPackServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPackServiceHandler struct{}
 
-func (UnimplementedPackServiceHandler) CreatePack(context.Context, *connect.Request[webapi.CreatePackRequest]) (*connect.Response[webapi.Pack], error) {
+func (UnimplementedPackServiceHandler) CreatePack(context.Context, *webapi.CreatePackRequest) (*webapi.Pack, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.CreatePack is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) GetPack(context.Context, *connect.Request[webapi.GetPackRequest]) (*connect.Response[webapi.Pack], error) {
+func (UnimplementedPackServiceHandler) GetPack(context.Context, *webapi.GetPackRequest) (*webapi.Pack, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.GetPack is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) ListPacks(context.Context, *connect.Request[webapi.ListPacksRequest]) (*connect.Response[webapi.ListPacksResponse], error) {
+func (UnimplementedPackServiceHandler) ListPacks(context.Context, *webapi.ListPacksRequest) (*webapi.ListPacksResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.ListPacks is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) UpdatePack(context.Context, *connect.Request[webapi.UpdatePackRequest]) (*connect.Response[webapi.Pack], error) {
+func (UnimplementedPackServiceHandler) UpdatePack(context.Context, *webapi.UpdatePackRequest) (*webapi.Pack, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.UpdatePack is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) DeletePack(context.Context, *connect.Request[webapi.DeletePackRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedPackServiceHandler) DeletePack(context.Context, *webapi.DeletePackRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.DeletePack is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) ImportPackFiles(context.Context, *connect.Request[webapi.ImportPackFilesRequest]) (*connect.Response[webapi.Pack], error) {
+func (UnimplementedPackServiceHandler) ImportPackFiles(context.Context, *webapi.ImportPackFilesRequest) (*webapi.Pack, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.ImportPackFiles is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) LinkPack(context.Context, *connect.Request[webapi.LinkPackRequest]) (*connect.Response[webapi.Pack], error) {
+func (UnimplementedPackServiceHandler) LinkPack(context.Context, *webapi.LinkPackRequest) (*webapi.Pack, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.LinkPack is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) UnlinkPack(context.Context, *connect.Request[webapi.UnlinkPackRequest]) (*connect.Response[webapi.Pack], error) {
+func (UnimplementedPackServiceHandler) UnlinkPack(context.Context, *webapi.UnlinkPackRequest) (*webapi.Pack, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.UnlinkPack is not implemented"))
 }
 
-func (UnimplementedPackServiceHandler) SyncPack(context.Context, *connect.Request[webapi.SyncPackRequest]) (*connect.Response[webapi.SyncPackResponse], error) {
+func (UnimplementedPackServiceHandler) SyncPack(context.Context, *webapi.SyncPackRequest) (*webapi.SyncPackResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackService.SyncPack is not implemented"))
 }

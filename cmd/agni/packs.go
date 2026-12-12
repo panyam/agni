@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"connectrpc.com/connect"
 	"github.com/spf13/cobra"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -82,7 +81,7 @@ The pack is created when the server lacks it, and replaced whole when it has it.
 				return err
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := unary(cmd.Context(), c.packs.ListPacks, &webapi.ListPacksRequest{PageToken: token})
+				resp, err := c.packs.ListPacks(cmd.Context(), &webapi.ListPacksRequest{PageToken: token})
 				if err != nil {
 					return err
 				}
@@ -108,7 +107,7 @@ The pack is created when the server lacks it, and replaced whole when it has it.
 			if err != nil {
 				return err
 			}
-			p, err := unary(cmd.Context(), c.packs.GetPack, &webapi.GetPackRequest{Name: packName(args[0])})
+			p, err := c.packs.GetPack(cmd.Context(), &webapi.GetPackRequest{Name: packName(args[0])})
 			if err != nil {
 				return err
 			}
@@ -127,7 +126,7 @@ The pack is created when the server lacks it, and replaced whole when it has it.
 			if err != nil {
 				return err
 			}
-			_, err = unary(cmd.Context(), c.packs.DeletePack, &webapi.DeletePackRequest{Name: packName(args[0])})
+			_, err = c.packs.DeletePack(cmd.Context(), &webapi.DeletePackRequest{Name: packName(args[0])})
 			return err
 		},
 	}
@@ -154,7 +153,7 @@ names the commit its packs were read at. Linking again replaces the source.
 			if err != nil {
 				return err
 			}
-			p, err := unary(cmd.Context(), c.packs.LinkPack, &webapi.LinkPackRequest{PackId: strings.TrimPrefix(args[0], "packs/"), Source: src, Title: linkTitle})
+			p, err := c.packs.LinkPack(cmd.Context(), &webapi.LinkPackRequest{PackId: strings.TrimPrefix(args[0], "packs/"), Source: src, Title: linkTitle})
 			if err != nil {
 				return err
 			}
@@ -174,7 +173,7 @@ names the commit its packs were read at. Linking again replaces the source.
 			if err != nil {
 				return err
 			}
-			p, err := unary(cmd.Context(), c.packs.UnlinkPack, &webapi.UnlinkPackRequest{Name: packName(args[0])})
+			p, err := c.packs.UnlinkPack(cmd.Context(), &webapi.UnlinkPackRequest{Name: packName(args[0])})
 			if err != nil {
 				return err
 			}
@@ -192,7 +191,7 @@ names the commit its packs were read at. Linking again replaces the source.
 			if err != nil {
 				return err
 			}
-			resp, err := unary(cmd.Context(), c.packs.SyncPack, &webapi.SyncPackRequest{Name: packName(args[0])})
+			resp, err := c.packs.SyncPack(cmd.Context(), &webapi.SyncPackRequest{Name: packName(args[0])})
 			if err != nil {
 				return err
 			}
@@ -329,7 +328,7 @@ func localPack(arg, id, title string) (*webapi.Pack, fileSet, string, error) {
 // uploads the contents the server asks for.
 func (c *packsClient) write(ctx context.Context, pack *webapi.Pack, files fileSet) (*webapi.Pack, error) {
 	return retryUpload(ctx, c.up, files, func() (*webapi.Pack, error) {
-		return unary(ctx, c.packs.ImportPackFiles, &webapi.ImportPackFilesRequest{
+		return c.packs.ImportPackFiles(ctx, &webapi.ImportPackFilesRequest{
 			PackId: strings.TrimPrefix(pack.GetName(), "packs/"), Title: pack.GetTitle(), Files: files.files,
 		})
 	})
@@ -337,9 +336,9 @@ func (c *packsClient) write(ctx context.Context, pack *webapi.Pack, files fileSe
 
 // getPack reads one pack the server keeps, by resource name.
 func (r *remoteServer) getPack(ctx context.Context, name string) (*webapi.Pack, error) {
-	resp, err := webapiconnect.NewPackServiceClient(r.http, r.url).GetPack(ctx, connect.NewRequest(&webapi.GetPackRequest{Name: name}))
+	resp, err := webapiconnect.NewPackServiceClient(r.http, r.url).GetPack(ctx, &webapi.GetPackRequest{Name: name})
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }

@@ -40,11 +40,11 @@ func heldBackGateway(t *testing.T) (*httptest.Server, string) {
 }
 
 func runQuery(srv *httptest.Server, snap, q string) (*webapi.RunQueryResponse, error) {
-	r, err := webapiconnect.NewQueryServiceClient(srv.Client(), srv.URL).RunQuery(context.Background(), connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: q}))
+	r, err := webapiconnect.NewQueryServiceClient(srv.Client(), srv.URL).RunQuery(context.Background(), &webapi.RunQueryRequest{Snapshot: snap, Query: q})
 	if err != nil {
 		return nil, err
 	}
-	return r.Msg, nil
+	return r, nil
 }
 
 // wantWithheld fails unless err is the refusal naming hash.
@@ -121,11 +121,11 @@ func TestAQuestionThatReadsTheBoardAsksForIt(t *testing.T) {
 			return err
 		},
 		"the Board sheet": func(srv *httptest.Server, snap string) error {
-			_, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSheet(context.Background(), connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board"}))
+			_, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSheet(context.Background(), &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board"})
 			return err
 		},
 		"a checks run": func(srv *httptest.Server, snap string) error {
-			_, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(context.Background(), connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap}))
+			_, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(context.Background(), &webapi.CheckDesignRequest{Snapshot: snap})
 			return err
 		},
 	}
@@ -135,12 +135,12 @@ func TestAQuestionThatReadsTheBoardAsksForIt(t *testing.T) {
 			snap := snapAt(t, srv)
 			// The open and a netlist query read no board, so they are answered with it held back, and
 			// the design still offers its Board sheet.
-			d, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSummary(context.Background(), connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snap}))
+			d, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSummary(context.Background(), &webapi.GetSummaryRequest{Snapshot: snap})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !slices.ContainsFunc(d.Msg.GetSheets(), func(s *webapi.SheetRef) bool { return s.GetId() == "board" }) {
-				t.Errorf("the design lost its Board sheet: %v", d.Msg.GetSheets())
+			if !slices.ContainsFunc(d.GetSheets(), func(s *webapi.SheetRef) bool { return s.GetId() == "board" }) {
+				t.Errorf("the design lost its Board sheet: %v", d.GetSheets())
 			}
 			if r, err := runQuery(srv, snap, "net.rail(?n) => ?n"); err != nil || len(r.GetRows()) == 0 {
 				t.Fatalf("a netlist query with the board held back: %v", err)

@@ -18,7 +18,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/viewerrooms"
@@ -115,7 +114,7 @@ func (tb *tab) seen() []string {
 func openTab(t *testing.T, srv string) *tab {
 	t.Helper()
 	joined, err := webapiconnect.NewViewerRoomServiceClient(http.DefaultClient, srv).
-		JoinViewerRoom(t.Context(), connect.NewRequest(&webapi.JoinViewerRoomRequest{Design: design}))
+		JoinViewerRoom(t.Context(), &webapi.JoinViewerRoomRequest{Design: design})
 	if err != nil {
 		t.Fatalf("joining the viewer room: %v", err)
 	}
@@ -127,7 +126,7 @@ func openTab(t *testing.T, srv string) *tab {
 		proxy.ServeHTTP(w, r)
 	}))
 	t.Cleanup(browser.Close)
-	page, err := rooms.JoinPage(t.Context(), massrelay.Dial(browser.URL+strings.TrimSuffix(joined.Msg.GetRelayUrl(), "/"), joined.Msg.GetToken()), joined.Msg.GetRoom())
+	page, err := rooms.JoinPage(t.Context(), massrelay.Dial(browser.URL+strings.TrimSuffix(joined.GetRelayUrl(), "/"), joined.GetToken()), joined.GetRoom())
 	if err != nil {
 		t.Fatalf("the tab joins its room: %v", err)
 	}

@@ -65,7 +65,7 @@ keep reading through the connection.
 			if err != nil {
 				return err
 			}
-			resp, err := unary(cmd.Context(), c.ListConnections, &webapi.ListConnectionsRequest{})
+			resp, err := c.ListConnections(cmd.Context(), &webapi.ListConnectionsRequest{})
 			if err != nil {
 				return err
 			}
@@ -198,7 +198,7 @@ machine can't name (agni issue 1802). A managed or workload identity has no secr
 			if err != nil {
 				return err
 			}
-			out, err := unary(cmd.Context(), c.CreateConnection, req)
+			out, err := c.CreateConnection(cmd.Context(), req)
 			if err != nil {
 				return err
 			}
@@ -233,7 +233,7 @@ machine can't name (agni issue 1802). A managed or workload identity has no secr
 			if err != nil {
 				return err
 			}
-			if _, err := unary(cmd.Context(), c.DeleteConnection, &webapi.DeleteConnectionRequest{Name: service.ConnectionName(service.ConnectionID(args[0]))}); err != nil {
+			if _, err := c.DeleteConnection(cmd.Context(), &webapi.DeleteConnectionRequest{Name: service.ConnectionName(service.ConnectionID(args[0]))}); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "removed %s\n", service.ConnectionID(args[0]))
@@ -266,7 +266,7 @@ machine can't name (agni issue 1802). A managed or workload identity has no secr
 			if err != nil {
 				return err
 			}
-			out, err := unary(cmd.Context(), c.RotateConnection, &webapi.RotateConnectionRequest{
+			out, err := c.RotateConnection(cmd.Context(), &webapi.RotateConnectionRequest{
 				Name: service.ConnectionName(service.ConnectionID(args[0])), ServerSecret: secret,
 			})
 			if err != nil {

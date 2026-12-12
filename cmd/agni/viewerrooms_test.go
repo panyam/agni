@@ -14,7 +14,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/mcpserver"
@@ -96,15 +95,15 @@ func TestViewerRoomsServesTheViewerToolsBesideAgnis(t *testing.T) {
 
 	rooms := webapiconnect.NewViewerRoomServiceClient(http.DefaultClient, srv.URL)
 	for _, design := range []string{mcpGateway, mcpGateway + "/gateway.edn"} {
-		resp, err := rooms.JoinViewerRoom(context.Background(), connect.NewRequest(&webapi.JoinViewerRoomRequest{Design: design}))
+		resp, err := rooms.JoinViewerRoom(context.Background(), &webapi.JoinViewerRoomRequest{Design: design})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := resp.Msg.GetRoom(); got != "design:"+mcpGateway+"/gateway.edn" {
+		if got := resp.GetRoom(); got != "design:"+mcpGateway+"/gateway.edn" {
 			t.Errorf("%s joins room %q", design, got)
 		}
-		if resp.Msg.GetToken() == "" || !strings.HasPrefix(resp.Msg.GetRelayUrl(), "/relay") {
-			t.Errorf("%s: %v", design, resp.Msg)
+		if resp.GetToken() == "" || !strings.HasPrefix(resp.GetRelayUrl(), "/relay") {
+			t.Errorf("%s: %v", design, resp)
 		}
 	}
 }
@@ -138,11 +137,11 @@ func TestARoomsChannelHearsATabsQuestion(t *testing.T) {
 func roomsChannelHearsATabsQuestion(t *testing.T, attachArgs func(room string) map[string]any) {
 	srv := viewerRoomsServer(t)
 	joined, err := webapiconnect.NewViewerRoomServiceClient(http.DefaultClient, srv.URL).
-		JoinViewerRoom(t.Context(), connect.NewRequest(&webapi.JoinViewerRoomRequest{Design: mcpGateway}))
+		JoinViewerRoom(t.Context(), &webapi.JoinViewerRoomRequest{Design: mcpGateway})
 	if err != nil {
 		t.Fatal(err)
 	}
-	room := joined.Msg.GetRoom()
+	room := joined.GetRoom()
 
 	f, err := channel.New(t.Context(), channel.Config{BridgeURL: srv.URL + "/mcp", Logf: t.Logf})
 	if err != nil {
@@ -157,7 +156,7 @@ func roomsChannelHearsATabsQuestion(t *testing.T, attachArgs func(room string) m
 		t.Fatalf("attach %v: %s", attachArgs(room), res["content"])
 	}
 
-	tab, err := rooms.JoinPage(t.Context(), massrelay.Dial(srv.URL+strings.TrimSuffix(joined.Msg.GetRelayUrl(), "/"), joined.Msg.GetToken()), room)
+	tab, err := rooms.JoinPage(t.Context(), massrelay.Dial(srv.URL+strings.TrimSuffix(joined.GetRelayUrl(), "/"), joined.GetToken()), room)
 	if err != nil {
 		t.Fatal(err)
 	}

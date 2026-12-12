@@ -76,7 +76,7 @@ func dialRemote(ctx context.Context, raw string) (*remoteServer, error) {
 	ctx, cancel := context.WithTimeout(ctx, remoteMountTimeout)
 	defer cancel()
 	if _, err := webapiconnect.NewWorkspaceServiceClient(r.http, r.url).
-		ListMounts(ctx, connect.NewRequest(&webapi.ListMountsRequest{})); err != nil {
+		ListMounts(ctx, &webapi.ListMountsRequest{}); err != nil {
 		return nil, fmt.Errorf("--remote %s: could not reach the server: %w", r.url, err)
 	}
 	return r, nil
@@ -85,11 +85,11 @@ func dialRemote(ctx context.Context, raw string) (*remoteServer, error) {
 // brand is what the server calls itself on its pages, or "" for agni's own name or a server too old
 // to say (agni issue 1988). A page this process renders for the server's answer carries it.
 func (r *remoteServer) brand(ctx context.Context) string {
-	resp, err := webapiconnect.NewServerServiceClient(r.http, r.url).GetServerInfo(ctx, connect.NewRequest(&webapi.GetServerInfoRequest{}))
+	resp, err := webapiconnect.NewServerServiceClient(r.http, r.url).GetServerInfo(ctx, &webapi.GetServerInfoRequest{})
 	if err != nil {
 		return ""
 	}
-	return resp.Msg.GetBrand()
+	return resp.GetBrand()
 }
 
 // uri names a command-line argument as this process does (cliArgURI), with this machine's own
@@ -237,7 +237,7 @@ func (r remoteSnapshot) Ingest(ctx context.Context, req *webapi.IngestRequest) (
 		return snap, nil
 	}
 	// The delete goes before the key, so it reaches the replica holding the snapshot.
-	_, _ = unary(context.WithoutCancel(ctx), r.c.DeleteSnapshot, &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
+	_, _ = r.c.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
 	r.route.learn(key)
 	return r.send(ctx, req)
 }
@@ -250,13 +250,13 @@ func (r remoteSnapshot) send(ctx context.Context, req *webapi.IngestRequest) (*w
 	if def := req.GetSnapshot(); storedDesignPattern.MatchString(def.GetUri()) {
 		// A design the server holds is named, and the server reads its own files (agni issue 1695).
 		def.Design, def.Uri = def.GetUri(), ""
-		return unary(ctx, r.c.Ingest, req)
+		return r.c.Ingest(ctx, req)
 	}
 	read, err := sendFiles(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err
 	}
-	snap, err := unary(ctx, r.c.Ingest, req)
+	snap, err := r.c.Ingest(ctx, req)
 	var ce *connect.Error
 	if err == nil || !errors.As(err, &ce) {
 		return snap, err
@@ -275,7 +275,7 @@ func (r remoteSnapshot) send(ctx context.Context, req *webapi.IngestRequest) (*w
 	if err := r.upload(ctx, missing, read); err != nil {
 		return nil, err
 	}
-	return unary(ctx, r.c.Ingest, req)
+	return r.c.Ingest(ctx, req)
 }
 
 // uploadBatchBytes bounds one UploadBlobs request, so a large board goes in several.
@@ -289,7 +289,7 @@ func (r remoteSnapshot) upload(ctx context.Context, hashes []string, read func(s
 		if len(batch) == 0 {
 			return nil
 		}
-		_, err := unary(ctx, r.c.UploadBlobs, &webapi.UploadBlobsRequest{Contents: batch})
+		_, err := r.c.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: batch})
 		batch, size = nil, 0
 		return err
 	}
@@ -369,17 +369,7 @@ func sendFiles(ctx context.Context, def *webapi.Snapshot) (func(sha string) ([]b
 }
 
 func (r remoteSnapshot) DeleteSnapshot(ctx context.Context, req *webapi.DeleteSnapshotRequest) (*emptypb.Empty, error) {
-	return unary(ctx, r.c.DeleteSnapshot, req)
-}
-
-// unary calls one Connect method and returns the bare message, so a remote call reads like the
-// in-process one.
-func unary[Req, Resp any](ctx context.Context, call func(context.Context, *connect.Request[Req]) (*connect.Response[Resp], error), req *Req) (*Resp, error) {
-	resp, err := call(ctx, connect.NewRequest(req))
-	if err != nil {
-		return nil, err
-	}
-	return resp.Msg, nil
+	return r.c.DeleteSnapshot(ctx, req)
 }
 
 type remoteDiff struct {
@@ -391,7 +381,7 @@ func (r *remoteServer) diff() diffAPI {
 }
 
 func (r remoteDiff) DiffDesigns(ctx context.Context, req *webapi.DiffDesignsRequest) (*webapi.DiffDesignsResponse, error) {
-	return unary(ctx, r.c.DiffDesigns, req)
+	return r.c.DiffDesigns(ctx, req)
 }
 
 type remoteCheck struct {
@@ -403,19 +393,19 @@ func (r *remoteServer) check() checkAPI {
 }
 
 func (r remoteCheck) ListRules(ctx context.Context, req *webapi.ListRulesRequest) (*webapi.ListRulesResponse, error) {
-	return unary(ctx, r.c.ListRules, req)
+	return r.c.ListRules(ctx, req)
 }
 
 func (r remoteCheck) CheckDesign(ctx context.Context, req *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error) {
-	return unary(ctx, r.c.CheckDesign, req)
+	return r.c.CheckDesign(ctx, req)
 }
 
 func (r remoteCheck) GetCheckReport(ctx context.Context, req *webapi.GetCheckReportRequest) (*webapi.GetCheckReportResponse, error) {
-	return unary(ctx, r.c.GetCheckReport, req)
+	return r.c.GetCheckReport(ctx, req)
 }
 
 func (r remoteCheck) RenderCheckReport(ctx context.Context, req *webapi.RenderCheckReportRequest) (*webapi.RenderCheckReportResponse, error) {
-	return unary(ctx, r.c.RenderCheckReport, req)
+	return r.c.RenderCheckReport(ctx, req)
 }
 
 type remoteQuery struct {
@@ -427,15 +417,15 @@ func (r *remoteServer) query() queryAPI {
 }
 
 func (r remoteQuery) RunQuery(ctx context.Context, req *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error) {
-	return unary(ctx, r.c.RunQuery, req)
+	return r.c.RunQuery(ctx, req)
 }
 
 func (r remoteQuery) RunQueries(ctx context.Context, req *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error) {
-	return unary(ctx, r.c.RunQueries, req)
+	return r.c.RunQueries(ctx, req)
 }
 
 func (r remoteQuery) ListQuerySets(ctx context.Context, req *webapi.ListQuerySetsRequest) (*webapi.ListQuerySetsResponse, error) {
-	return unary(ctx, r.c.ListQuerySets, req)
+	return r.c.ListQuerySets(ctx, req)
 }
 
 type remoteTrace struct {
@@ -447,11 +437,11 @@ func (r *remoteServer) trace() traceAPI {
 }
 
 func (r remoteTrace) TraceDesign(ctx context.Context, req *webapi.TraceDesignRequest) (*webapi.TraceDesignResponse, error) {
-	return unary(ctx, r.c.TraceDesign, req)
+	return r.c.TraceDesign(ctx, req)
 }
 
 func (r remoteTrace) ReachablePins(ctx context.Context, req *webapi.ReachablePinsRequest) (*webapi.ReachablePinsResponse, error) {
-	return unary(ctx, r.c.ReachablePins, req)
+	return r.c.ReachablePins(ctx, req)
 }
 
 func (r *remoteServer) walk() walkAPI {
@@ -459,7 +449,7 @@ func (r *remoteServer) walk() walkAPI {
 }
 
 func (r remoteTrace) WalkDesign(ctx context.Context, req *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error) {
-	return unary(ctx, r.c.WalkDesign, req)
+	return r.c.WalkDesign(ctx, req)
 }
 
 func (r *remoteServer) lengths() lengthsAPI {
@@ -467,7 +457,7 @@ func (r *remoteServer) lengths() lengthsAPI {
 }
 
 func (r remoteTrace) MeasureNetLengths(ctx context.Context, req *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error) {
-	return unary(ctx, r.c.MeasureNetLengths, req)
+	return r.c.MeasureNetLengths(ctx, req)
 }
 
 type remoteReview struct {
@@ -479,11 +469,11 @@ func (r *remoteServer) review() reviewAPI {
 }
 
 func (r remoteReview) CreateReview(ctx context.Context, req *webapi.CreateReviewRequest) (*webapi.Review, error) {
-	return unary(ctx, r.c.CreateReview, req)
+	return r.c.CreateReview(ctx, req)
 }
 
 func (r remoteReview) RenderReviewReport(ctx context.Context, req *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error) {
-	return unary(ctx, r.c.RenderReviewReport, req)
+	return r.c.RenderReviewReport(ctx, req)
 }
 
 type remoteLexicon struct {
@@ -495,15 +485,15 @@ func (r *remoteServer) lexicon() lexiconAPI {
 }
 
 func (r remoteLexicon) GetLexicon(ctx context.Context, req *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
-	return unary(ctx, r.c.GetLexicon, req)
+	return r.c.GetLexicon(ctx, req)
 }
 
 func (r remoteLexicon) ExplainNet(ctx context.Context, req *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {
-	return unary(ctx, r.c.ExplainNet, req)
+	return r.c.ExplainNet(ctx, req)
 }
 
 func (r remoteLexicon) CompareLexicons(ctx context.Context, req *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error) {
-	return unary(ctx, r.c.CompareLexicons, req)
+	return r.c.CompareLexicons(ctx, req)
 }
 
 // storedDesignPacks is the packs a stored design reads under by default, when check or review names
@@ -518,11 +508,11 @@ func storedDesignPacks(cmd *cobra.Command, remoteURL, arg string) ([]string, err
 	if err != nil {
 		return nil, err
 	}
-	d, err := webapiconnect.NewDesignServiceClient(r.http, r.url).GetDesign(cmd.Context(), connect.NewRequest(&webapi.GetDesignRequest{Name: service.StandaloneDesignName(strings.TrimPrefix(arg, "designs/"))}))
+	d, err := webapiconnect.NewDesignServiceClient(r.http, r.url).GetDesign(cmd.Context(), &webapi.GetDesignRequest{Name: service.StandaloneDesignName(strings.TrimPrefix(arg, "designs/"))})
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	packs := d.Msg.GetPacks()
+	packs := d.GetPacks()
 	if len(packs) > 0 {
 		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its packs %s; pass --pack to name others\n", arg, strings.Join(packs, ", "))
 	}

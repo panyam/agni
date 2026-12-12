@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -70,12 +69,12 @@ func TestAGRPCClientCallsTheServer(t *testing.T) {
 	if len(viaGRPC.GetRows()) == 0 {
 		t.Fatal("RunQuery over gRPC found no resistor on the tutorial gateway")
 	}
-	viaConnect, err := webapiconnect.NewQueryServiceClient(http.DefaultClient, "http://"+ln.Addr().String()).RunQuery(ctx, connect.NewRequest(query))
+	viaConnect, err := webapiconnect.NewQueryServiceClient(http.DefaultClient, "http://"+ln.Addr().String()).RunQuery(ctx, query)
 	if err != nil {
 		t.Fatalf("RunQuery over Connect: %v", err)
 	}
-	if !proto.Equal(viaGRPC, viaConnect.Msg) {
-		t.Errorf("gRPC answered %d rows and Connect %d, or the messages differ otherwise", len(viaGRPC.GetRows()), len(viaConnect.Msg.GetRows()))
+	if !proto.Equal(viaGRPC, viaConnect) {
+		t.Errorf("gRPC answered %d rows and Connect %d, or the messages differ otherwise", len(viaGRPC.GetRows()), len(viaConnect.GetRows()))
 	}
 
 	// A client checks the server first (agni issue 1629).

@@ -27,19 +27,19 @@ func TestAServiceErrorReachesTheClientCoded(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	resp, err := serve(memWS{}).ListMounts(ctx, connect.NewRequest(&webapi.ListMountsRequest{}))
+	resp, err := serve(memWS{}).ListMounts(ctx, &webapi.ListMountsRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := resp.Msg.GetMounts(); len(got) != 1 || got[0].GetName() != "m" {
+	if got := resp.GetMounts(); len(got) != 1 || got[0].GetName() != "m" {
 		t.Fatalf("mounts = %+v, want [m]", got)
 	}
 
-	_, err = serve(memWS{err: errors.New("boom")}).ListDir(ctx, connect.NewRequest(&webapi.ListDirRequest{Uri: "mount://m"}))
+	_, err = serve(memWS{err: errors.New("boom")}).ListDir(ctx, &webapi.ListDirRequest{Uri: "mount://m"})
 	if connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("ListDir on a failing workspace = %v, want NOT_FOUND", err)
 	}
-	_, err = serve(memWS{}).ListDir(ctx, connect.NewRequest(&webapi.ListDirRequest{Uri: "mount://m/../../etc"}))
+	_, err = serve(memWS{}).ListDir(ctx, &webapi.ListDirRequest{Uri: "mount://m/../../etc"})
 	if connect.CodeOf(err) != connect.CodeInvalidArgument {
 		t.Fatalf("ListDir escaping its mount = %v, want INVALID_ARGUMENT", err)
 	}

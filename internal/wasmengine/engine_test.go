@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -144,19 +143,19 @@ func TestADesignInNoProjectDrawsWithItsOwnSymbols(t *testing.T) {
 	defer srv.Close()
 	ctx := context.Background()
 	snap := snapAt(t, srv)
-	d, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snap}))
+	d, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := len(d.Msg.GetUndrawn()); n != 0 {
+	if n := len(d.GetUndrawn()); n != 0 {
 		t.Errorf("%d placements undrawn, so the design's own symbols/ did not reach the read", n)
 	}
-	c, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).GetCheckReport(ctx, connect.NewRequest(&webapi.GetCheckReportRequest{Snapshot: snap}))
+	c, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).GetCheckReport(ctx, &webapi.GetCheckReportRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
 	intent := 0
-	for _, s := range c.Msg.GetReport().GetSections() {
+	for _, s := range c.GetReport().GetSections() {
 		for _, g := range s.GetRules() {
 			if strings.HasPrefix(g.GetRule(), "intent/") {
 				intent++

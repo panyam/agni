@@ -30,8 +30,6 @@ func TestEveryDesignViewRPCHasAnAdapter(t *testing.T) {
 			continue // a streaming rpc takes a stream, not a request
 		}
 		req := reflect.New(fn.Type().In(1).Elem())
-		msg := req.Elem().FieldByName("Msg")
-		msg.Set(reflect.New(msg.Type().Elem()))
 		called++
 		func() {
 			defer func() { _ = recover() }()

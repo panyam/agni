@@ -19,11 +19,11 @@ import (
 
 func catalog(t *testing.T, c webapiconnect.DesignViewServiceClient, snap string) *webapi.GetBoardCatalogResponse {
 	t.Helper()
-	resp, err := c.GetBoardCatalog(context.Background(), connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap}))
+	resp, err := c.GetBoardCatalog(context.Background(), &webapi.GetBoardCatalogRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return resp.Msg
+	return resp
 }
 
 // renameCANH renames the CAN-high net in the gateway's netlist alone. The board still names it
@@ -87,12 +87,12 @@ func TestASchematicEditKeepsTheBoardsGeometry(t *testing.T) {
 	for _, r := range after.GetBoardLayers() {
 		every = append(every, r.GetName())
 	}
-	keys, err := c.GetBoardKeys(context.Background(), connect.NewRequest(&webapi.GetBoardKeysRequest{KeysKey: after.GetKeysKey(), Layers: append([]string{"(other)"}, every...)}))
+	keys, err := c.GetBoardKeys(context.Background(), &webapi.GetBoardKeysRequest{KeysKey: after.GetKeysKey(), Layers: append([]string{"(other)"}, every...)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	var names []string
-	for _, lk := range keys.Msg.GetLayerKeys() {
+	for _, lk := range keys.GetLayerKeys() {
 		names = append(names, lk.GetKeys().GetStrings()...)
 	}
 	if !slices.Contains(names, "CAN1_HIGH") || slices.Contains(names, "CAN1_CANH") {
@@ -109,39 +109,41 @@ func TestBoardLayersAndKeysAnswerByKeyOverAGet(t *testing.T) {
 	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL, connect.WithHTTPGet())
 	cat := catalog(t, c, snap)
 	names := []string{"(other)", cat.GetBoardLayers()[0].GetName()}
-	layers, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names, StackData: true}))
+	layersCtx, layersCall := connect.NewClientContext(context.Background())
+	layers, err := c.GetBoardLayers(layersCtx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names, StackData: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, err := c.GetBoardKeys(context.Background(), connect.NewRequest(&webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Layers: names, Stack: true}))
+	keysCtx, keysCall := connect.NewClientContext(context.Background())
+	keys, err := c.GetBoardKeys(keysCtx, &webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Layers: names, Stack: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(layers.Msg.GetLayerSheets()) == 0 || len(keys.Msg.GetLayerKeys()) != len(layers.Msg.GetLayerSheets()) {
-		t.Fatalf("answered %d chunks and %d keys, want a key for each chunk", len(layers.Msg.GetLayerSheets()), len(keys.Msg.GetLayerKeys()))
+	if len(layers.GetLayerSheets()) == 0 || len(keys.GetLayerKeys()) != len(layers.GetLayerSheets()) {
+		t.Fatalf("answered %d chunks and %d keys, want a key for each chunk", len(layers.GetLayerSheets()), len(keys.GetLayerKeys()))
 	}
-	for i, ch := range layers.Msg.GetLayerSheets() {
+	for i, ch := range layers.GetLayerSheets() {
 		if ch.GetKeyColumns() != nil {
 			t.Errorf("chunk %s carries keys", ch.GetLayer())
 		}
-		if lk := keys.Msg.GetLayerKeys()[i]; lk.GetLayer() != ch.GetLayer() || len(lk.GetKeys().GetRecords()) == 0 {
+		if lk := keys.GetLayerKeys()[i]; lk.GetLayer() != ch.GetLayer() || len(lk.GetKeys().GetRecords()) == 0 {
 			t.Errorf("keys %d are %q with %d bytes, want %q's", i, lk.GetLayer(), len(lk.GetKeys().GetRecords()), ch.GetLayer())
 		}
 	}
-	rows, err := c.GetSheet(context.Background(), connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", LayersOnly: true}))
+	rows, err := c.GetSheet(context.Background(), &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", LayersOnly: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if (layers.Msg.GetStackData() != nil) != (rows.Msg.GetBoardStack() != nil) || keys.Msg.GetBoardStack() != nil {
+	if (layers.GetStackData() != nil) != (rows.GetBoardStack() != nil) || keys.GetBoardStack() != nil {
 		t.Errorf("the layers answered stack data %v and the keys a stack %v, want the stack layers_only answers (%v) in the layers alone (agni issue 2051)",
-			layers.Msg.GetStackData() != nil, keys.Msg.GetBoardStack() != nil, rows.Msg.GetBoardStack() != nil)
+			layers.GetStackData() != nil, keys.GetBoardStack() != nil, rows.GetBoardStack() != nil)
 	}
-	for name, h := range map[string]string{"layers": layers.Header().Get("Cache-Control"), "keys": keys.Header().Get("Cache-Control")} {
+	for name, h := range map[string]string{"layers": layersCall.ResponseHeader().Get("Cache-Control"), "keys": keysCall.ResponseHeader().Get("Cache-Control")} {
 		if h != "private, max-age=31536000, immutable" {
 			t.Errorf("the %s answer's Cache-Control is %q, want private and immutable", name, h)
 		}
 	}
-	_, err = c.GetBoardKeys(context.Background(), connect.NewRequest(&webapi.GetBoardKeysRequest{KeysKey: "0000", Layers: names}))
+	_, err = c.GetBoardKeys(context.Background(), &webapi.GetBoardKeysRequest{KeysKey: "0000", Layers: names})
 	var ce *connect.Error
 	if !errors.As(err, &ce) || ce.Code() != connect.CodeNotFound {
 		t.Fatalf("a key never handed out answered %v, want NOT_FOUND", err)
@@ -159,7 +161,7 @@ func TestBoardLayersKeyIsHeldOnlyWhereItWasHandedOut(t *testing.T) {
 	second := serving(t, gatewayEngine(t, nil, "", nil))
 	c := webapiconnect.NewDesignViewServiceClient(second.Client(), second.URL, connect.WithHTTPGet())
 	req := func() error {
-		_, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: key, Layers: []string{"(other)"}}))
+		_, err := c.GetBoardLayers(context.Background(), &webapi.GetBoardLayersRequest{GeometryKey: key, Layers: []string{"(other)"}})
 		return err
 	}
 	if err := req(); connect.CodeOf(err) != connect.CodeNotFound {
@@ -179,12 +181,13 @@ func TestBoardFeaturesAnswerByTheGeometrysKey(t *testing.T) {
 	srv := serving(t, gatewayEngine(t, nil, "", nil))
 	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL, connect.WithHTTPGet())
 	cat := catalog(t, c, snapAt(t, srv))
-	resp, err := c.GetBoardFeatures(context.Background(), connect.NewRequest(&webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu", "Through"}}))
+	ctx, call := connect.NewClientContext(context.Background())
+	resp, err := c.GetBoardFeatures(ctx, &webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu", "Through"}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	kinds := map[string]int{}
-	for _, f := range resp.Msg.GetFeatures() {
+	for _, f := range resp.GetFeatures() {
 		if f.GetLayer() != "F.Cu" && f.GetLayer() != "Through" {
 			t.Errorf("a feature on %q, which the request did not name", f.GetLayer())
 		}
@@ -193,10 +196,10 @@ func TestBoardFeaturesAnswerByTheGeometrysKey(t *testing.T) {
 	if kinds["KIND_TRACK"] == 0 || kinds["KIND_PAD"] == 0 {
 		t.Errorf("features by kind %v, want tracks and pads", kinds)
 	}
-	if len(resp.Msg.GetOutline()) == 0 || resp.Msg.GetUnitsPerMm() != 1e6 {
-		t.Errorf("outline %d paths at %g units per mm, want the outline in KiCad's nanometres", len(resp.Msg.GetOutline()), resp.Msg.GetUnitsPerMm())
+	if len(resp.GetOutline()) == 0 || resp.GetUnitsPerMm() != 1e6 {
+		t.Errorf("outline %d paths at %g units per mm, want the outline in KiCad's nanometres", len(resp.GetOutline()), resp.GetUnitsPerMm())
 	}
-	if got := resp.Header().Get("Cache-Control"); got != "private, max-age=31536000, immutable" {
+	if got := call.ResponseHeader().Get("Cache-Control"); got != "private, max-age=31536000, immutable" {
 		t.Errorf("Cache-Control %q, want private and immutable", got)
 	}
 }
@@ -216,14 +219,14 @@ func TestTheCatalogCountsEachLayersChunk(t *testing.T) {
 	if len(names) < 2 {
 		t.Fatalf("the catalog counted chunks %v, want each row's chunk", names)
 	}
-	layers, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names}))
+	layers, err := c.GetBoardLayers(context.Background(), &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(layers.Msg.GetLayerSheets()) != len(names) {
-		t.Fatalf("GetBoardLayers answered %d chunks for %d counted", len(layers.Msg.GetLayerSheets()), len(names))
+	if len(layers.GetLayerSheets()) != len(names) {
+		t.Fatalf("GetBoardLayers answered %d chunks for %d counted", len(layers.GetLayerSheets()), len(names))
 	}
-	for _, ch := range layers.Msg.GetLayerSheets() {
+	for _, ch := range layers.GetLayerSheets() {
 		st := stats[ch.GetLayer()]
 		if want := int64(proto.Size(ch)); st.GetBytes() != want || want == 0 {
 			t.Errorf("%s: counted %d bytes, GetBoardLayers sent %d", ch.GetLayer(), st.GetBytes(), want)

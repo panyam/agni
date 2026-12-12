@@ -76,21 +76,21 @@ type WorkspaceServiceClient interface {
 	// ListMounts returns the mounts the server is serving, in the order they were configured. It
 	// never fails for a running server. Set opens to leave out each mount that holds nothing the
 	// caller can open.
-	ListMounts(context.Context, *connect.Request[webapi.ListMountsRequest]) (*connect.Response[webapi.ListMountsResponse], error)
+	ListMounts(context.Context, *webapi.ListMountsRequest) (*webapi.ListMountsResponse, error)
 	// GetMount returns one mount by its name, the handle ListMounts gives (agni issue 1734). A page
 	// that opens on a mount's address reads that mount alone. A name the server does not serve is
 	// NOT_FOUND.
-	GetMount(context.Context, *connect.Request[webapi.GetMountRequest]) (*connect.Response[webapi.Mount], error)
+	GetMount(context.Context, *webapi.GetMountRequest) (*webapi.Mount, error)
 	// CreateMount makes a mount at runtime over a source the request names, and the server keeps it
 	// in --store so it is served again after a restart (agni issue 1735). A github:// source is
 	// snapshotted at the commit its ref names, into --uploads, and served read-only. A server with no
 	// --store or no --uploads is FAILED_PRECONDITION. A name already served is ALREADY_EXISTS. A
 	// folder on the server's disk cannot be named here, since a client must not choose which host
 	// path the server exposes, so a file:// source is INVALID_ARGUMENT. Use --mount for a folder.
-	CreateMount(context.Context, *connect.Request[webapi.CreateMountRequest]) (*connect.Response[webapi.Mount], error)
+	CreateMount(context.Context, *webapi.CreateMountRequest) (*webapi.Mount, error)
 	// DeleteMount stops serving a mount CreateMount made and forgets its record. A mount from the
 	// server's flags is FAILED_PRECONDITION, and an unknown name is NOT_FOUND.
-	DeleteMount(context.Context, *connect.Request[webapi.DeleteMountRequest]) (*connect.Response[webapi.DeleteMountResponse], error)
+	DeleteMount(context.Context, *webapi.DeleteMountRequest) (*webapi.DeleteMountResponse, error)
 	// CreateMountWebhook asks GitHub to send the pushes of a github mount's repo to url, signed with
 	// the server's --github-webhook-secret (agni issue 1726). It goes through the mount's connection,
 	// whose token must be allowed to manage the repo's webhooks. A hook already sending to url gets the
@@ -102,14 +102,14 @@ type WorkspaceServiceClient interface {
 	// instead, with the server's --msgraph-client-state, and the server renews the subscription
 	// before Graph ends it (agni issue 1729). Graph checks url at once, so the server must already be
 	// reachable there over https. A second call for the same url renews the one subscription.
-	CreateMountWebhook(context.Context, *connect.Request[webapi.CreateMountWebhookRequest]) (*connect.Response[webapi.MountWebhook], error)
+	CreateMountWebhook(context.Context, *webapi.CreateMountWebhookRequest) (*webapi.MountWebhook, error)
 	// ListDir lists one directory level inside a mount, with its subdirectories and its files. Each
 	// file is labeled with the reader that would open it. The client addresses a location by an
 	// artifact URI. The URI's authority is a mount, never an absolute host path, and the server
 	// resolves it inside that mount. It is lazy, one level per call, so large trees remain
 	// responsive. Set opens to leave out each subdirectory that holds nothing the caller can open,
 	// at any depth.
-	ListDir(context.Context, *connect.Request[webapi.ListDirRequest]) (*connect.Response[webapi.ListDirResponse], error)
+	ListDir(context.Context, *webapi.ListDirRequest) (*webapi.ListDirResponse, error)
 	// ListDesignFiles lists every file a design's analysis reads (agni issue 853). A client may
 	// analyse the design somewhere else, and the in-browser engine is the first such client. It can
 	// then fetch exactly those files and nothing more. The list covers the design's folder, its
@@ -117,32 +117,32 @@ type WorkspaceServiceClient interface {
 	// file by its path under the server's read-only `/raw/<mount>/<path>` route. A set larger than
 	// the server's bound (256 MB) is refused with its size. A board that big belongs on the server's
 	// own engine.
-	ListDesignFiles(context.Context, *connect.Request[webapi.ListDesignFilesRequest]) (*connect.Response[webapi.ListDesignFilesResponse], error)
+	ListDesignFiles(context.Context, *webapi.ListDesignFilesRequest) (*webapi.ListDesignFilesResponse, error)
 	// ProposeDesigns takes a folder that declares no design, and groups its files into the designs
 	// they make (agni issue 854). Imagine a page handed a drop of files. It must show what it will
 	// read before it reads it. A folder already holding a `design.yaml` is reported as declared, and
 	// the server does not guess again. Each proposal includes the `design.yaml` that would declare
 	// it. Every file that no proposal reads is listed with the reason, so nothing is dropped silently.
-	ProposeDesigns(context.Context, *connect.Request[webapi.ProposeDesignsRequest]) (*connect.Response[webapi.ProposeDesignsResponse], error)
+	ProposeDesigns(context.Context, *webapi.ProposeDesignsRequest) (*webapi.ProposeDesignsResponse, error)
 	// DeclareCompanion answers the design.yaml that declares a file as one of a design's companions,
 	// such as a board a page attached with Snapshot.board_uri (agni issue 1367). It writes nothing.
 	// A host whose mount a page can write, such as the browser's drop mount, saves the text, and on
 	// any other the reader commits it. An existing descriptor keeps its comments and other keys, and
 	// a new one names the design's entry and extends a project.yaml above it.
-	DeclareCompanion(context.Context, *connect.Request[webapi.DeclareCompanionRequest]) (*connect.Response[webapi.DeclareCompanionResponse], error)
+	DeclareCompanion(context.Context, *webapi.DeclareCompanionRequest) (*webapi.DeclareCompanionResponse, error)
 	// WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
 	// on the storage itself can still publish a board (agni issue 1910). The caller must match a write
 	// grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
 	// with the mount's own connection, records who wrote what, and then moves the designs that follow
 	// the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
-	WriteMountFiles(context.Context, *connect.Request[webapi.WriteMountFilesRequest]) (*connect.Response[webapi.WriteMountFilesResponse], error)
+	WriteMountFiles(context.Context, *webapi.WriteMountFilesRequest) (*webapi.WriteMountFilesResponse, error)
 	// ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
 	// record of who published what (agni issue 1910).
-	ListMountWrites(context.Context, *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error)
+	ListMountWrites(context.Context, *webapi.ListMountWritesRequest) (*webapi.ListMountWritesResponse, error)
 	// StatMountFiles answers the current version of each file under a mount folder, so a client can
 	// say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
 	// needs the same write grant WriteMountFiles does.
-	StatMountFiles(context.Context, *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error)
+	StatMountFiles(context.Context, *webapi.StatMountFilesRequest) (*webapi.StatMountFilesResponse, error)
 }
 
 // NewWorkspaceServiceClient constructs a client for the agni.v1.webapi.WorkspaceService service. By
@@ -248,63 +248,111 @@ type workspaceServiceClient struct {
 }
 
 // ListMounts calls agni.v1.webapi.WorkspaceService.ListMounts.
-func (c *workspaceServiceClient) ListMounts(ctx context.Context, req *connect.Request[webapi.ListMountsRequest]) (*connect.Response[webapi.ListMountsResponse], error) {
-	return c.listMounts.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListMounts(ctx context.Context, req *webapi.ListMountsRequest) (*webapi.ListMountsResponse, error) {
+	response, err := c.listMounts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetMount calls agni.v1.webapi.WorkspaceService.GetMount.
-func (c *workspaceServiceClient) GetMount(ctx context.Context, req *connect.Request[webapi.GetMountRequest]) (*connect.Response[webapi.Mount], error) {
-	return c.getMount.CallUnary(ctx, req)
+func (c *workspaceServiceClient) GetMount(ctx context.Context, req *webapi.GetMountRequest) (*webapi.Mount, error) {
+	response, err := c.getMount.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CreateMount calls agni.v1.webapi.WorkspaceService.CreateMount.
-func (c *workspaceServiceClient) CreateMount(ctx context.Context, req *connect.Request[webapi.CreateMountRequest]) (*connect.Response[webapi.Mount], error) {
-	return c.createMount.CallUnary(ctx, req)
+func (c *workspaceServiceClient) CreateMount(ctx context.Context, req *webapi.CreateMountRequest) (*webapi.Mount, error) {
+	response, err := c.createMount.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteMount calls agni.v1.webapi.WorkspaceService.DeleteMount.
-func (c *workspaceServiceClient) DeleteMount(ctx context.Context, req *connect.Request[webapi.DeleteMountRequest]) (*connect.Response[webapi.DeleteMountResponse], error) {
-	return c.deleteMount.CallUnary(ctx, req)
+func (c *workspaceServiceClient) DeleteMount(ctx context.Context, req *webapi.DeleteMountRequest) (*webapi.DeleteMountResponse, error) {
+	response, err := c.deleteMount.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CreateMountWebhook calls agni.v1.webapi.WorkspaceService.CreateMountWebhook.
-func (c *workspaceServiceClient) CreateMountWebhook(ctx context.Context, req *connect.Request[webapi.CreateMountWebhookRequest]) (*connect.Response[webapi.MountWebhook], error) {
-	return c.createMountWebhook.CallUnary(ctx, req)
+func (c *workspaceServiceClient) CreateMountWebhook(ctx context.Context, req *webapi.CreateMountWebhookRequest) (*webapi.MountWebhook, error) {
+	response, err := c.createMountWebhook.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListDir calls agni.v1.webapi.WorkspaceService.ListDir.
-func (c *workspaceServiceClient) ListDir(ctx context.Context, req *connect.Request[webapi.ListDirRequest]) (*connect.Response[webapi.ListDirResponse], error) {
-	return c.listDir.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListDir(ctx context.Context, req *webapi.ListDirRequest) (*webapi.ListDirResponse, error) {
+	response, err := c.listDir.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListDesignFiles calls agni.v1.webapi.WorkspaceService.ListDesignFiles.
-func (c *workspaceServiceClient) ListDesignFiles(ctx context.Context, req *connect.Request[webapi.ListDesignFilesRequest]) (*connect.Response[webapi.ListDesignFilesResponse], error) {
-	return c.listDesignFiles.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListDesignFiles(ctx context.Context, req *webapi.ListDesignFilesRequest) (*webapi.ListDesignFilesResponse, error) {
+	response, err := c.listDesignFiles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ProposeDesigns calls agni.v1.webapi.WorkspaceService.ProposeDesigns.
-func (c *workspaceServiceClient) ProposeDesigns(ctx context.Context, req *connect.Request[webapi.ProposeDesignsRequest]) (*connect.Response[webapi.ProposeDesignsResponse], error) {
-	return c.proposeDesigns.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ProposeDesigns(ctx context.Context, req *webapi.ProposeDesignsRequest) (*webapi.ProposeDesignsResponse, error) {
+	response, err := c.proposeDesigns.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeclareCompanion calls agni.v1.webapi.WorkspaceService.DeclareCompanion.
-func (c *workspaceServiceClient) DeclareCompanion(ctx context.Context, req *connect.Request[webapi.DeclareCompanionRequest]) (*connect.Response[webapi.DeclareCompanionResponse], error) {
-	return c.declareCompanion.CallUnary(ctx, req)
+func (c *workspaceServiceClient) DeclareCompanion(ctx context.Context, req *webapi.DeclareCompanionRequest) (*webapi.DeclareCompanionResponse, error) {
+	response, err := c.declareCompanion.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WriteMountFiles calls agni.v1.webapi.WorkspaceService.WriteMountFiles.
-func (c *workspaceServiceClient) WriteMountFiles(ctx context.Context, req *connect.Request[webapi.WriteMountFilesRequest]) (*connect.Response[webapi.WriteMountFilesResponse], error) {
-	return c.writeMountFiles.CallUnary(ctx, req)
+func (c *workspaceServiceClient) WriteMountFiles(ctx context.Context, req *webapi.WriteMountFilesRequest) (*webapi.WriteMountFilesResponse, error) {
+	response, err := c.writeMountFiles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListMountWrites calls agni.v1.webapi.WorkspaceService.ListMountWrites.
-func (c *workspaceServiceClient) ListMountWrites(ctx context.Context, req *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error) {
-	return c.listMountWrites.CallUnary(ctx, req)
+func (c *workspaceServiceClient) ListMountWrites(ctx context.Context, req *webapi.ListMountWritesRequest) (*webapi.ListMountWritesResponse, error) {
+	response, err := c.listMountWrites.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // StatMountFiles calls agni.v1.webapi.WorkspaceService.StatMountFiles.
-func (c *workspaceServiceClient) StatMountFiles(ctx context.Context, req *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error) {
-	return c.statMountFiles.CallUnary(ctx, req)
+func (c *workspaceServiceClient) StatMountFiles(ctx context.Context, req *webapi.StatMountFilesRequest) (*webapi.StatMountFilesResponse, error) {
+	response, err := c.statMountFiles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WorkspaceServiceHandler is an implementation of the agni.v1.webapi.WorkspaceService service.
@@ -312,21 +360,21 @@ type WorkspaceServiceHandler interface {
 	// ListMounts returns the mounts the server is serving, in the order they were configured. It
 	// never fails for a running server. Set opens to leave out each mount that holds nothing the
 	// caller can open.
-	ListMounts(context.Context, *connect.Request[webapi.ListMountsRequest]) (*connect.Response[webapi.ListMountsResponse], error)
+	ListMounts(context.Context, *webapi.ListMountsRequest) (*webapi.ListMountsResponse, error)
 	// GetMount returns one mount by its name, the handle ListMounts gives (agni issue 1734). A page
 	// that opens on a mount's address reads that mount alone. A name the server does not serve is
 	// NOT_FOUND.
-	GetMount(context.Context, *connect.Request[webapi.GetMountRequest]) (*connect.Response[webapi.Mount], error)
+	GetMount(context.Context, *webapi.GetMountRequest) (*webapi.Mount, error)
 	// CreateMount makes a mount at runtime over a source the request names, and the server keeps it
 	// in --store so it is served again after a restart (agni issue 1735). A github:// source is
 	// snapshotted at the commit its ref names, into --uploads, and served read-only. A server with no
 	// --store or no --uploads is FAILED_PRECONDITION. A name already served is ALREADY_EXISTS. A
 	// folder on the server's disk cannot be named here, since a client must not choose which host
 	// path the server exposes, so a file:// source is INVALID_ARGUMENT. Use --mount for a folder.
-	CreateMount(context.Context, *connect.Request[webapi.CreateMountRequest]) (*connect.Response[webapi.Mount], error)
+	CreateMount(context.Context, *webapi.CreateMountRequest) (*webapi.Mount, error)
 	// DeleteMount stops serving a mount CreateMount made and forgets its record. A mount from the
 	// server's flags is FAILED_PRECONDITION, and an unknown name is NOT_FOUND.
-	DeleteMount(context.Context, *connect.Request[webapi.DeleteMountRequest]) (*connect.Response[webapi.DeleteMountResponse], error)
+	DeleteMount(context.Context, *webapi.DeleteMountRequest) (*webapi.DeleteMountResponse, error)
 	// CreateMountWebhook asks GitHub to send the pushes of a github mount's repo to url, signed with
 	// the server's --github-webhook-secret (agni issue 1726). It goes through the mount's connection,
 	// whose token must be allowed to manage the repo's webhooks. A hook already sending to url gets the
@@ -338,14 +386,14 @@ type WorkspaceServiceHandler interface {
 	// instead, with the server's --msgraph-client-state, and the server renews the subscription
 	// before Graph ends it (agni issue 1729). Graph checks url at once, so the server must already be
 	// reachable there over https. A second call for the same url renews the one subscription.
-	CreateMountWebhook(context.Context, *connect.Request[webapi.CreateMountWebhookRequest]) (*connect.Response[webapi.MountWebhook], error)
+	CreateMountWebhook(context.Context, *webapi.CreateMountWebhookRequest) (*webapi.MountWebhook, error)
 	// ListDir lists one directory level inside a mount, with its subdirectories and its files. Each
 	// file is labeled with the reader that would open it. The client addresses a location by an
 	// artifact URI. The URI's authority is a mount, never an absolute host path, and the server
 	// resolves it inside that mount. It is lazy, one level per call, so large trees remain
 	// responsive. Set opens to leave out each subdirectory that holds nothing the caller can open,
 	// at any depth.
-	ListDir(context.Context, *connect.Request[webapi.ListDirRequest]) (*connect.Response[webapi.ListDirResponse], error)
+	ListDir(context.Context, *webapi.ListDirRequest) (*webapi.ListDirResponse, error)
 	// ListDesignFiles lists every file a design's analysis reads (agni issue 853). A client may
 	// analyse the design somewhere else, and the in-browser engine is the first such client. It can
 	// then fetch exactly those files and nothing more. The list covers the design's folder, its
@@ -353,32 +401,32 @@ type WorkspaceServiceHandler interface {
 	// file by its path under the server's read-only `/raw/<mount>/<path>` route. A set larger than
 	// the server's bound (256 MB) is refused with its size. A board that big belongs on the server's
 	// own engine.
-	ListDesignFiles(context.Context, *connect.Request[webapi.ListDesignFilesRequest]) (*connect.Response[webapi.ListDesignFilesResponse], error)
+	ListDesignFiles(context.Context, *webapi.ListDesignFilesRequest) (*webapi.ListDesignFilesResponse, error)
 	// ProposeDesigns takes a folder that declares no design, and groups its files into the designs
 	// they make (agni issue 854). Imagine a page handed a drop of files. It must show what it will
 	// read before it reads it. A folder already holding a `design.yaml` is reported as declared, and
 	// the server does not guess again. Each proposal includes the `design.yaml` that would declare
 	// it. Every file that no proposal reads is listed with the reason, so nothing is dropped silently.
-	ProposeDesigns(context.Context, *connect.Request[webapi.ProposeDesignsRequest]) (*connect.Response[webapi.ProposeDesignsResponse], error)
+	ProposeDesigns(context.Context, *webapi.ProposeDesignsRequest) (*webapi.ProposeDesignsResponse, error)
 	// DeclareCompanion answers the design.yaml that declares a file as one of a design's companions,
 	// such as a board a page attached with Snapshot.board_uri (agni issue 1367). It writes nothing.
 	// A host whose mount a page can write, such as the browser's drop mount, saves the text, and on
 	// any other the reader commits it. An existing descriptor keeps its comments and other keys, and
 	// a new one names the design's entry and extends a project.yaml above it.
-	DeclareCompanion(context.Context, *connect.Request[webapi.DeclareCompanionRequest]) (*connect.Response[webapi.DeclareCompanionResponse], error)
+	DeclareCompanion(context.Context, *webapi.DeclareCompanionRequest) (*webapi.DeclareCompanionResponse, error)
 	// WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
 	// on the storage itself can still publish a board (agni issue 1910). The caller must match a write
 	// grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
 	// with the mount's own connection, records who wrote what, and then moves the designs that follow
 	// the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
-	WriteMountFiles(context.Context, *connect.Request[webapi.WriteMountFilesRequest]) (*connect.Response[webapi.WriteMountFilesResponse], error)
+	WriteMountFiles(context.Context, *webapi.WriteMountFilesRequest) (*webapi.WriteMountFilesResponse, error)
 	// ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
 	// record of who published what (agni issue 1910).
-	ListMountWrites(context.Context, *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error)
+	ListMountWrites(context.Context, *webapi.ListMountWritesRequest) (*webapi.ListMountWritesResponse, error)
 	// StatMountFiles answers the current version of each file under a mount folder, so a client can
 	// say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
 	// needs the same write grant WriteMountFiles does.
-	StatMountFiles(context.Context, *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error)
+	StatMountFiles(context.Context, *webapi.StatMountFilesRequest) (*webapi.StatMountFilesResponse, error)
 }
 
 // NewWorkspaceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -388,73 +436,73 @@ type WorkspaceServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	workspaceServiceMethods := webapi.File_agni_v1_webapi_workspace_proto.Services().ByName("WorkspaceService").Methods()
-	workspaceServiceListMountsHandler := connect.NewUnaryHandler(
+	workspaceServiceListMountsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListMountsProcedure,
 		svc.ListMounts,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListMounts")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceGetMountHandler := connect.NewUnaryHandler(
+	workspaceServiceGetMountHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceGetMountProcedure,
 		svc.GetMount,
 		connect.WithSchema(workspaceServiceMethods.ByName("GetMount")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceCreateMountHandler := connect.NewUnaryHandler(
+	workspaceServiceCreateMountHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceCreateMountProcedure,
 		svc.CreateMount,
 		connect.WithSchema(workspaceServiceMethods.ByName("CreateMount")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceDeleteMountHandler := connect.NewUnaryHandler(
+	workspaceServiceDeleteMountHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceDeleteMountProcedure,
 		svc.DeleteMount,
 		connect.WithSchema(workspaceServiceMethods.ByName("DeleteMount")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceCreateMountWebhookHandler := connect.NewUnaryHandler(
+	workspaceServiceCreateMountWebhookHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceCreateMountWebhookProcedure,
 		svc.CreateMountWebhook,
 		connect.WithSchema(workspaceServiceMethods.ByName("CreateMountWebhook")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListDirHandler := connect.NewUnaryHandler(
+	workspaceServiceListDirHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListDirProcedure,
 		svc.ListDir,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListDir")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListDesignFilesHandler := connect.NewUnaryHandler(
+	workspaceServiceListDesignFilesHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListDesignFilesProcedure,
 		svc.ListDesignFiles,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListDesignFiles")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceProposeDesignsHandler := connect.NewUnaryHandler(
+	workspaceServiceProposeDesignsHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceProposeDesignsProcedure,
 		svc.ProposeDesigns,
 		connect.WithSchema(workspaceServiceMethods.ByName("ProposeDesigns")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceDeclareCompanionHandler := connect.NewUnaryHandler(
+	workspaceServiceDeclareCompanionHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceDeclareCompanionProcedure,
 		svc.DeclareCompanion,
 		connect.WithSchema(workspaceServiceMethods.ByName("DeclareCompanion")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceWriteMountFilesHandler := connect.NewUnaryHandler(
+	workspaceServiceWriteMountFilesHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceWriteMountFilesProcedure,
 		svc.WriteMountFiles,
 		connect.WithSchema(workspaceServiceMethods.ByName("WriteMountFiles")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceListMountWritesHandler := connect.NewUnaryHandler(
+	workspaceServiceListMountWritesHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceListMountWritesProcedure,
 		svc.ListMountWrites,
 		connect.WithSchema(workspaceServiceMethods.ByName("ListMountWrites")),
 		connect.WithHandlerOptions(opts...),
 	)
-	workspaceServiceStatMountFilesHandler := connect.NewUnaryHandler(
+	workspaceServiceStatMountFilesHandler := connect.NewUnaryHandlerSimple(
 		WorkspaceServiceStatMountFilesProcedure,
 		svc.StatMountFiles,
 		connect.WithSchema(workspaceServiceMethods.ByName("StatMountFiles")),
@@ -495,50 +543,50 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 // UnimplementedWorkspaceServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedWorkspaceServiceHandler struct{}
 
-func (UnimplementedWorkspaceServiceHandler) ListMounts(context.Context, *connect.Request[webapi.ListMountsRequest]) (*connect.Response[webapi.ListMountsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListMounts(context.Context, *webapi.ListMountsRequest) (*webapi.ListMountsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.ListMounts is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) GetMount(context.Context, *connect.Request[webapi.GetMountRequest]) (*connect.Response[webapi.Mount], error) {
+func (UnimplementedWorkspaceServiceHandler) GetMount(context.Context, *webapi.GetMountRequest) (*webapi.Mount, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.GetMount is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) CreateMount(context.Context, *connect.Request[webapi.CreateMountRequest]) (*connect.Response[webapi.Mount], error) {
+func (UnimplementedWorkspaceServiceHandler) CreateMount(context.Context, *webapi.CreateMountRequest) (*webapi.Mount, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.CreateMount is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeleteMount(context.Context, *connect.Request[webapi.DeleteMountRequest]) (*connect.Response[webapi.DeleteMountResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) DeleteMount(context.Context, *webapi.DeleteMountRequest) (*webapi.DeleteMountResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.DeleteMount is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) CreateMountWebhook(context.Context, *connect.Request[webapi.CreateMountWebhookRequest]) (*connect.Response[webapi.MountWebhook], error) {
+func (UnimplementedWorkspaceServiceHandler) CreateMountWebhook(context.Context, *webapi.CreateMountWebhookRequest) (*webapi.MountWebhook, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.CreateMountWebhook is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ListDir(context.Context, *connect.Request[webapi.ListDirRequest]) (*connect.Response[webapi.ListDirResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListDir(context.Context, *webapi.ListDirRequest) (*webapi.ListDirResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.ListDir is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ListDesignFiles(context.Context, *connect.Request[webapi.ListDesignFilesRequest]) (*connect.Response[webapi.ListDesignFilesResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListDesignFiles(context.Context, *webapi.ListDesignFilesRequest) (*webapi.ListDesignFilesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.ListDesignFiles is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ProposeDesigns(context.Context, *connect.Request[webapi.ProposeDesignsRequest]) (*connect.Response[webapi.ProposeDesignsResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ProposeDesigns(context.Context, *webapi.ProposeDesignsRequest) (*webapi.ProposeDesignsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.ProposeDesigns is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) DeclareCompanion(context.Context, *connect.Request[webapi.DeclareCompanionRequest]) (*connect.Response[webapi.DeclareCompanionResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) DeclareCompanion(context.Context, *webapi.DeclareCompanionRequest) (*webapi.DeclareCompanionResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.DeclareCompanion is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) WriteMountFiles(context.Context, *connect.Request[webapi.WriteMountFilesRequest]) (*connect.Response[webapi.WriteMountFilesResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) WriteMountFiles(context.Context, *webapi.WriteMountFilesRequest) (*webapi.WriteMountFilesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.WriteMountFiles is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) ListMountWrites(context.Context, *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) ListMountWrites(context.Context, *webapi.ListMountWritesRequest) (*webapi.ListMountWritesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.ListMountWrites is not implemented"))
 }
 
-func (UnimplementedWorkspaceServiceHandler) StatMountFiles(context.Context, *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error) {
+func (UnimplementedWorkspaceServiceHandler) StatMountFiles(context.Context, *webapi.StatMountFilesRequest) (*webapi.StatMountFilesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.StatMountFiles is not implemented"))
 }

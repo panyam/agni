@@ -27,7 +27,6 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -120,12 +119,12 @@ func Run(dir, design string) (Result, error) {
 
 	// The read is the ingest and the open's GetSummary. A page waits on both before its first sheet.
 	t = time.Now()
-	snap, err := ss.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}}))
+	snap, err := ss.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}})
 	if err != nil {
 		return res, fmt.Errorf("ingest: %w", err)
 	}
-	name := snap.Msg.GetName()
-	d, err := ds.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: name}))
+	name := snap.GetName()
+	d, err := ds.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: name})
 	if err != nil {
 		return res, fmt.Errorf("GetSummary: %w", err)
 	}
@@ -137,34 +136,34 @@ func Run(dir, design string) (Result, error) {
 		q   string
 		out *int32
 	}{{CountComponents, &res.Components}, {CountNets, &res.Nets}} {
-		r, err := qs.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: name, Query: c.q}))
+		r, err := qs.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: name, Query: c.q})
 		if err != nil {
 			return res, fmt.Errorf("%s: %w", c.q, err)
 		}
-		if rows := r.Msg.GetRows(); len(rows) == 1 && len(rows[0].GetCells()) == 1 {
+		if rows := r.GetRows(); len(rows) == 1 && len(rows[0].GetCells()) == 1 {
 			n, _ := strconv.ParseInt(rows[0].GetCells()[0], 10, 32)
 			*c.out = int32(n)
 		}
 	}
 
 	t = time.Now()
-	c, err := cs.GetCheckReport(ctx, connect.NewRequest(&webapi.GetCheckReportRequest{Snapshot: name}))
+	c, err := cs.GetCheckReport(ctx, &webapi.GetCheckReportRequest{Snapshot: name})
 	if err != nil {
 		return res, fmt.Errorf("GetCheckReport: %w", err)
 	}
 	res.CheckMS = time.Since(t).Milliseconds()
-	res.Rules = c.Msg.GetReport().GetRulesRun()
-	for _, s := range c.Msg.GetReport().GetSections() {
+	res.Rules = c.GetReport().GetRulesRun()
+	for _, s := range c.GetReport().GetSections() {
 		res.Findings += int(s.GetCount())
 	}
 
 	t = time.Now()
-	q, err := qs.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: name, Query: Query}))
+	q, err := qs.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: name, Query: Query})
 	if err != nil {
 		return res, fmt.Errorf("RunQuery: %w", err)
 	}
 	res.QueryMS = time.Since(t).Milliseconds()
-	res.QueryRows = len(q.Msg.GetRows())
+	res.QueryRows = len(q.GetRows())
 
 	res.PeakMB = peakMB()
 	return res, nil

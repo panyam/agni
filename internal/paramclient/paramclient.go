@@ -41,18 +41,18 @@ func New(baseURL, token string) *Client {
 
 // BatchGet implements param.Fetcher.
 func (c *Client) BatchGet(ctx context.Context, mpns []string) ([]*parampb.PartSpec, uint64, error) {
-	resp, err := c.rpc.BatchGetPartSpecs(ctx, connect.NewRequest(&parampb.BatchGetPartSpecsRequest{Mpns: mpns}))
+	resp, err := c.rpc.BatchGetPartSpecs(ctx, &parampb.BatchGetPartSpecsRequest{Mpns: mpns})
 	if err != nil {
 		return nil, 0, err
 	}
-	return resp.Msg.GetSpecs(), resp.Msg.GetGeneration(), nil
+	return resp.GetSpecs(), resp.GetGeneration(), nil
 }
 
 // Generation implements param.Fetcher.
 func (c *Client) Generation(ctx context.Context) (uint64, error) {
-	resp, err := c.rpc.GetGeneration(ctx, connect.NewRequest(&parampb.GetGenerationRequest{}))
+	resp, err := c.rpc.GetGeneration(ctx, &parampb.GetGenerationRequest{})
 	if err != nil {
 		return 0, err
 	}
-	return resp.Msg.GetGeneration(), nil
+	return resp.GetGeneration(), nil
 }

@@ -54,7 +54,7 @@ func twoBoards(t *testing.T) string {
 func labSeries(t *testing.T, url string) {
 	t.Helper()
 	p := webapiconnect.NewProjectServiceClient(http.DefaultClient, url)
-	if _, err := p.CreateSeries(context.Background(), connect.NewRequest(&webapi.CreateSeriesRequest{SeriesId: "lab", Series: &webapi.Series{Title: "Lab"}})); err != nil {
+	if _, err := p.CreateSeries(context.Background(), &webapi.CreateSeriesRequest{SeriesId: "lab", Series: &webapi.Series{Title: "Lab"}}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -69,18 +69,18 @@ func TestAddingAFolderKeepsOneDesignPerBoard(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	count := func() int {
 		t.Helper()
-		list, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{}))
+		list, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return len(list.Msg.GetDesigns())
+		return len(list.GetDesigns())
 	}
 
 	out, err := runDesigns(t, srv.URL, "add", "lab/boards")
 	if err != nil || strings.Count(out, "proposed\t") != 2 || count() != 0 {
 		t.Fatalf("designs add with no --yes = %q, %v, %d designs; want two proposals listed and none kept", out, err, count())
 	}
-	if _, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/cut"}}, ValidateOnly: true})); err != nil || count() != 0 {
+	if _, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/cut"}}, ValidateOnly: true}); err != nil || count() != 0 {
 		t.Fatalf("AddDesigns validate_only = %v, %d designs; want none kept", err, count())
 	}
 	labSeries(t, srv.URL)
@@ -97,11 +97,11 @@ func TestAddingAFolderKeepsOneDesignPerBoard(t *testing.T) {
 	}
 
 	for id, folder := range map[string]string{"gw": "boards/gw", "cut": "boards/cut"} {
-		arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/" + id}))
-		if err != nil || len(arts.Msg.GetArtifacts()) == 0 {
+		arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/" + id})
+		if err != nil || len(arts.GetArtifacts()) == 0 {
 			t.Fatalf("artifacts of %s = %v, %v; want some", id, arts, err)
 		}
-		for _, a := range arts.Msg.GetArtifacts() {
+		for _, a := range arts.GetArtifacts() {
 			if src := a.GetSource(); src.GetMount() != "lab" || src.GetPath() != folder {
 				t.Errorf("%s's source = %v; want lab at %s", a.GetName(), src, folder)
 			}
@@ -112,11 +112,11 @@ func TestAddingAFolderKeepsOneDesignPerBoard(t *testing.T) {
 			t.Errorf("check designs/%s = %d findings, check on its folder = %d; want the same set\nonly stored: %v\nonly on the folder: %v", id, len(stored), len(local), minus(stored, local), minus(local, stored))
 		}
 	}
-	found, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{Filter: `source = "mount://lab/boards/cut"`}))
-	if err != nil || len(found.Msg.GetDesigns()) != 1 || found.Msg.GetDesigns()[0].GetName() != "designs/cut" {
+	found, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `source = "mount://lab/boards/cut"`})
+	if err != nil || len(found.GetDesigns()) != 1 || found.GetDesigns()[0].GetName() != "designs/cut" {
 		t.Errorf("designs from mount://lab/boards/cut = %v, %v; want cut alone", found, err)
 	}
-	if all, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{Filter: `source = "mount://lab"`})); err != nil || len(all.Msg.GetDesigns()) != 2 {
+	if all, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `source = "mount://lab"`}); err != nil || len(all.GetDesigns()) != 2 {
 		t.Errorf("designs from mount://lab = %v, %v; want both", all, err)
 	}
 }
@@ -196,33 +196,33 @@ func TestTwoBoardsInOneFolderAreAddedByEntry(t *testing.T) {
 	}
 	srv := designServer(t, t.TempDir(), t.TempDir(), mountset.Folder("lab", lab))
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	proposed, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, srv.URL).ProposeDesigns(ctx, connect.NewRequest(&webapi.ProposeDesignsRequest{Uri: "mount://lab"}))
-	if err != nil || len(proposed.Msg.GetDesigns()) != 2 {
+	proposed, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, srv.URL).ProposeDesigns(ctx, &webapi.ProposeDesignsRequest{Uri: "mount://lab"})
+	if err != nil || len(proposed.GetDesigns()) != 2 {
 		t.Fatalf("ProposeDesigns = %v, %v; want two proposals", proposed, err)
 	}
 	var spare string
-	for _, p := range proposed.Msg.GetDesigns() {
+	for _, p := range proposed.GetDesigns() {
 		if strings.HasSuffix(p.GetDesign().GetEntryUri(), "/spare.edn") {
 			spare = p.GetDesign().GetEntryUri()
 		}
 	}
 	if spare == "" {
-		t.Fatalf("ProposeDesigns = %v; want one entry at spare.edn", proposed.Msg.GetDesigns())
+		t.Fatalf("ProposeDesigns = %v; want one entry at spare.edn", proposed.GetDesigns())
 	}
 
-	_, err = designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab", Designs: []*webapi.DesignToAdd{{Folder: ""}}}))
+	_, err = designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://lab", Designs: []*webapi.DesignToAdd{{Folder: ""}}})
 	if connect.CodeOf(err) != connect.CodeInvalidArgument || !strings.Contains(err.Error(), "spare.edn") || !strings.Contains(err.Error(), "gateway.edn") {
 		t.Fatalf("AddDesigns naming only a shared folder = %v; want INVALID_ARGUMENT naming both entries", err)
 	}
-	added, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab", Designs: []*webapi.DesignToAdd{{Folder: "", Entry: spare}}}))
-	if err != nil || len(added.Msg.GetDesigns()) != 1 || added.Msg.GetDesigns()[0].GetName() != "designs/spare" {
+	added, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://lab", Designs: []*webapi.DesignToAdd{{Folder: "", Entry: spare}}})
+	if err != nil || len(added.GetDesigns()) != 1 || added.GetDesigns()[0].GetName() != "designs/spare" {
 		t.Fatalf("AddDesigns naming spare.edn = %v, %v; want designs/spare", added, err)
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/spare"}))
-	if err != nil || len(arts.Msg.GetArtifacts()) != 1 {
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/spare"})
+	if err != nil || len(arts.GetArtifacts()) != 1 {
 		t.Fatalf("ListArtifacts(designs/spare) = %v, %v; want one artifact", arts, err)
 	}
-	if files := arts.Msg.GetArtifacts()[0].GetFiles(); len(files) != 1 || !strings.HasSuffix(files[0].GetPath(), "spare.edn") {
+	if files := arts.GetArtifacts()[0].GetFiles(); len(files) != 1 || !strings.HasSuffix(files[0].GetPath(), "spare.edn") {
 		t.Fatalf("designs/spare's files = %v; want spare.edn alone", files)
 	}
 }
@@ -280,12 +280,12 @@ func boardAndSchematic(t *testing.T, descriptor bool) string {
 // artifactTypes lists a stored design's artifacts by type.
 func artifactTypes(t *testing.T, url, design string) []string {
 	t.Helper()
-	list, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).ListArtifacts(context.Background(), connect.NewRequest(&webapi.ListArtifactsRequest{Parent: design}))
+	list, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).ListArtifacts(context.Background(), &webapi.ListArtifactsRequest{Parent: design})
 	if err != nil {
 		t.Fatalf("artifacts of %s: %v", design, err)
 	}
 	var got []string
-	for _, a := range list.Msg.GetArtifacts() {
+	for _, a := range list.GetArtifacts() {
 		got = append(got, strings.ToLower(strings.TrimPrefix(a.GetType().String(), "ARTIFACT_TYPE_")))
 	}
 	slices.Sort(got)
@@ -318,7 +318,7 @@ func TestPushAndAddKeepTheCompanionsADescriptorDeclares(t *testing.T) {
 	checksAsTheFolder(pushed.URL)
 
 	added := designServer(t, t.TempDir(), t.TempDir(), mountset.Folder("lab", folder))
-	_, err = webapiconnect.NewDesignServiceClient(http.DefaultClient, added.URL).AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab", Designs: []*webapi.DesignToAdd{{Folder: "", DesignId: "gw"}}}))
+	_, err = webapiconnect.NewDesignServiceClient(http.DefaultClient, added.URL).AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://lab", Designs: []*webapi.DesignToAdd{{Folder: "", DesignId: "gw"}}})
 	if err != nil {
 		t.Fatalf("AddDesigns = %v; want the declared design added", err)
 	}
@@ -362,13 +362,13 @@ func TestAddKeepsTheIntentItsDesignYAMLDeclares(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	add := func(on webapi.OnExists) (map[string]string, error) {
 		t.Helper()
-		resp, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{
+		resp, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{
 			Uri: "mount://lab/hw", Designs: []*webapi.DesignToAdd{{Folder: "hw", DesignId: "gw"}}, OnExists: on,
-		}))
+		})
 		if err != nil {
 			return nil, err
 		}
-		return outcomes(resp.Msg), nil
+		return outcomes(resp), nil
 	}
 	checksAsTheFolder := func(when string) {
 		t.Helper()
@@ -417,13 +417,13 @@ func TestARefusedBoardsReasonNamesNoServerFolder(t *testing.T) {
 	}
 	writeFiles(t, broken, map[string]string{"gateway.edn": string(b), "design.yaml": "entry: gateway.edn\nsymbols: [symbols]\n"})
 	srv := designServer(t, t.TempDir(), t.TempDir(), mountset.Folder("lab", lab))
-	resp, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL).AddDesigns(context.Background(), connect.NewRequest(&webapi.AddDesignsRequest{
+	resp, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL).AddDesigns(context.Background(), &webapi.AddDesignsRequest{
 		Uri: "mount://lab/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/broken"}}, AllowPartial: true,
-	}))
-	if err != nil || len(resp.Msg.GetResults()) != 1 {
+	})
+	if err != nil || len(resp.GetResults()) != 1 {
 		t.Fatalf("AddDesigns = %v, %v; want one result", resp, err)
 	}
-	reason := resp.Msg.GetResults()[0].GetReason()
+	reason := resp.GetResults()[0].GetReason()
 	real, _ := filepath.EvalSymlinks(lab)
 	if !strings.Contains(reason, "mount://lab/boards/broken/symbols") || strings.Contains(reason, lab) || strings.Contains(reason, real) {
 		t.Errorf("the refused board's reason = %q; want the symbol folder named mount://lab/boards/broken/symbols, and no part of %s", reason, lab)

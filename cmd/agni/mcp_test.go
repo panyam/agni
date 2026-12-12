@@ -14,12 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	viewerpb "github.com/panyam/agni/gen/go/agni/v1/viewer"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/mcpserver"
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/mcpkit/client"
 	"github.com/panyam/mcpkit/core"
 	"github.com/panyam/mcpkit/server/stateless"
@@ -178,20 +177,20 @@ func tablesOf(t *testing.T, a mcpAnswer) []*webapi.Table {
 
 func ingestConnect(t *testing.T, s mcpServed, uri string) string {
 	t.Helper()
-	snap, err := s.api.snap.Ingest(context.Background(), connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://" + uri}}))
+	snap, err := s.api.snap.Ingest(context.Background(), &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://" + uri}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return snap.Msg.GetName()
+	return snap.GetName()
 }
 
 func tabulateConnect(t *testing.T, s mcpServed, req *webapi.TabulateRequest) []*webapi.Table {
 	t.Helper()
-	resp, err := s.api.table.Tabulate(context.Background(), connect.NewRequest(req))
+	resp, err := s.api.table.Tabulate(context.Background(), req)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return resp.Msg.GetTables()
+	return resp.GetTables()
 }
 
 // sameTables fails unless the MCP answer's tables are the Connect answer's, and holds a row count
@@ -226,11 +225,11 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 		t.Run("query", func(t *testing.T) {
 			const program = `net.rail(?net), not net.has_test_point(?net) => ?net`
 			res, a := callMCP(t, s.mcp, "query", map[string]any{"design": mcpGateway, "program": program})
-			resp, err := s.api.query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: program}))
+			resp, err := s.api.query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snap, Query: program})
 			if err != nil {
 				t.Fatal(err)
 			}
-			sameTables(t, "query", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Query{Query: resp.Msg}}))
+			sameTables(t, "query", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Query{Query: resp}}))
 			if !strings.Contains(a.Link, "/mounts/tut/boards/gateway/gateway.edn/view?") || !strings.Contains(a.Link, "query=") {
 				t.Errorf("the link opens %q, want the design's entry with the query", a.Link)
 			}
@@ -258,11 +257,11 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 			if err := protojson.Unmarshal(a.Answer, got); err != nil {
 				t.Fatal(err)
 			}
-			resp, err := s.api.query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: program, Witnesses: true}))
+			resp, err := s.api.query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snap, Query: program, Witnesses: true})
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := resp.Msg
+			want := resp
 			want.Work = 0 // what RunQuery's own evaluation cost, which the MCP answer did not run
 			if len(want.GetRows()) == 0 || len(want.GetRows()[0].GetWitnesses()) != 2 {
 				t.Fatalf("Connect answered %d rows without the two witnesses each, so the comparison proves nothing", len(want.GetRows()))
@@ -297,12 +296,12 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 		t.Run("query with a binding", func(t *testing.T) {
 			const program = `pin.net(?ref, ?pin, ?net) => ?ref, ?pin`
 			_, a := callMCP(t, s.mcp, "query", map[string]any{"design": mcpGateway, "program": program, "bind": map[string]any{"net": "I2C_SDA"}})
-			resp, err := s.api.query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: program,
-				Bindings: map[string]*webapi.QueryValue{"net": {Kind: &webapi.QueryValue_Text{Text: "I2C_SDA"}}}}))
+			resp, err := s.api.query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snap, Query: program,
+				Bindings: map[string]*webapi.QueryValue{"net": {Kind: &webapi.QueryValue_Text{Text: "I2C_SDA"}}}})
 			if err != nil {
 				t.Fatal(err)
 			}
-			sameTables(t, "bound query", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Query{Query: resp.Msg}}))
+			sameTables(t, "bound query", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Query{Query: resp}}))
 			if !strings.Contains(a.Link, "bind=net%3DI2C_SDA") {
 				t.Errorf("the link %q doesn't carry the binding", a.Link)
 			}
@@ -312,19 +311,19 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 			const program = `pin.net(?ref, ?pin, ?net) => ?ref, ?pin, ?net`
 			_, a := callMCP(t, s.mcp, "query", map[string]any{"design": mcpGateway, "program": program, "bind": map[string]any{"net": []any{"I2C_SDA", "I2C_SCL"}}})
 			text := func(v string) *webapi.QueryValue { return &webapi.QueryValue{Kind: &webapi.QueryValue_Text{Text: v}} }
-			resp, err := s.api.query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snap, Query: program,
-				Bindings: map[string]*webapi.QueryValue{"net": {Kind: &webapi.QueryValue_List{List: &webapi.QueryValueList{Values: []*webapi.QueryValue{text("I2C_SDA"), text("I2C_SCL")}}}}}}))
+			resp, err := s.api.query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snap, Query: program,
+				Bindings: map[string]*webapi.QueryValue{"net": {Kind: &webapi.QueryValue_List{List: &webapi.QueryValueList{Values: []*webapi.QueryValue{text("I2C_SDA"), text("I2C_SCL")}}}}}})
 			if err != nil {
 				t.Fatal(err)
 			}
 			nets := map[string]bool{}
-			for _, r := range resp.Msg.GetRows() {
+			for _, r := range resp.GetRows() {
 				nets[r.GetCells()[2]] = true
 			}
 			if !nets["I2C_SDA"] || !nets["I2C_SCL"] || len(nets) != 2 {
 				t.Fatalf("Connect answered nets %v, want both I2C nets and nothing else", nets)
 			}
-			sameTables(t, "list-bound query", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Query{Query: resp.Msg}}))
+			sameTables(t, "list-bound query", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Query{Query: resp}}))
 			if !strings.Contains(a.Link, "bind=net%3DI2C_SDA") || !strings.Contains(a.Link, "bind=net%3DI2C_SCL") {
 				t.Errorf("the link %q doesn't carry both values", a.Link)
 			}
@@ -332,11 +331,11 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 
 		t.Run("check", func(t *testing.T) {
 			res, a := callMCP(t, s.mcp, "check", map[string]any{"design": mcpGateway})
-			resp, err := s.api.check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap}))
+			resp, err := s.api.check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap})
 			if err != nil {
 				t.Fatal(err)
 			}
-			sameTables(t, "check", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Check{Check: resp.Msg}}))
+			sameTables(t, "check", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Check{Check: resp}}))
 			var links []struct {
 				Verdict  string   `json:"verdict"`
 				Rule     string   `json:"rule"`
@@ -372,8 +371,8 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 
 		t.Run("trace", func(t *testing.T) {
 			_, a := callMCP(t, s.mcp, "trace", map[string]any{"design": mcpGateway, "from": "J1.1", "to": "U1.1"})
-			resp, err := s.api.design.TraceDesign(ctx, connect.NewRequest(&webapi.TraceDesignRequest{Snapshot: snap,
-				From: &webapi.TraceEndpoint{RefDes: "J1", Pin: "1"}, To: &webapi.TraceEndpoint{RefDes: "U1", Pin: "1"}}))
+			resp, err := s.api.design.TraceDesign(ctx, &webapi.TraceDesignRequest{Snapshot: snap,
+				From: &webapi.TraceEndpoint{RefDes: "J1", Pin: "1"}, To: &webapi.TraceEndpoint{RefDes: "U1", Pin: "1"}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -381,8 +380,8 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 			if err := protojson.Unmarshal(a.Answer, got); err != nil {
 				t.Fatal(err)
 			}
-			if len(resp.Msg.GetTrace().GetNets()) == 0 || !proto.Equal(got, resp.Msg) {
-				t.Errorf("trace over MCP %v\nover Connect %v", got, resp.Msg)
+			if len(resp.GetTrace().GetNets()) == 0 || !proto.Equal(got, resp) {
+				t.Errorf("trace over MCP %v\nover Connect %v", got, resp)
 			}
 			if !strings.Contains(a.Link, "trace=J1.1%2CU1.1") {
 				t.Errorf("trace link %q", a.Link)
@@ -392,8 +391,8 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 
 		t.Run("walk", func(t *testing.T) {
 			res, a := callMCP(t, s.mcp, "walk", map[string]any{"design": mcpGateway, "from": "Y1", "kind": "small-parts", "hops": 3})
-			resp, err := s.api.design.WalkDesign(ctx, connect.NewRequest(&webapi.WalkDesignRequest{Snapshot: snap,
-				From: &webapi.TraceEndpoint{RefDes: "Y1"}, Kind: "small-parts", Hops: 3}))
+			resp, err := s.api.design.WalkDesign(ctx, &webapi.WalkDesignRequest{Snapshot: snap,
+				From: &webapi.TraceEndpoint{RefDes: "Y1"}, Kind: "small-parts", Hops: 3})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -401,8 +400,8 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 			if err := protojson.Unmarshal(a.Answer, got); err != nil {
 				t.Fatal(err)
 			}
-			if len(resp.Msg.GetWalk().GetNets()) < 3 || !proto.Equal(got, resp.Msg) {
-				t.Errorf("walk over MCP %v\nover Connect %v", got, resp.Msg)
+			if len(resp.GetWalk().GetNets()) < 3 || !proto.Equal(got, resp) {
+				t.Errorf("walk over MCP %v\nover Connect %v", got, resp)
 			}
 			if txt := res.Content[0].Text; !strings.HasPrefix(txt, "design: ") || !strings.Contains(txt, "no viewer link: ") {
 				t.Errorf("the walk reply opens or ends unlike every other tool's:\n%s", txt)
@@ -411,8 +410,8 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 
 		t.Run("walk goal", func(t *testing.T) {
 			_, a := callMCP(t, s.mcp, "walk", map[string]any{"design": mcpGateway, "from": "Y1", "kind": "small-parts", "hops": 2, "goal": "rail"})
-			resp, err := s.api.design.WalkDesign(ctx, connect.NewRequest(&webapi.WalkDesignRequest{Snapshot: snap,
-				From: &webapi.TraceEndpoint{RefDes: "Y1"}, Kind: "small-parts", Hops: 2, Goal: &webapi.WalkGoal{Kind: "rail"}}))
+			resp, err := s.api.design.WalkDesign(ctx, &webapi.WalkDesignRequest{Snapshot: snap,
+				From: &webapi.TraceEndpoint{RefDes: "Y1"}, Kind: "small-parts", Hops: 2, Goal: &webapi.WalkGoal{Kind: "rail"}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -420,19 +419,19 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 			if err := protojson.Unmarshal(a.Answer, got); err != nil {
 				t.Fatal(err)
 			}
-			if resp.Msg.GetWalk().GetGoal().GetOutcome() == webapi.TraceOutcome_TRACE_OUTCOME_UNSPECIFIED || !proto.Equal(got, resp.Msg) {
-				t.Errorf("walk goal over MCP %v\nover Connect %v", got, resp.Msg)
+			if resp.GetWalk().GetGoal().GetOutcome() == webapi.TraceOutcome_TRACE_OUTCOME_UNSPECIFIED || !proto.Equal(got, resp) {
+				t.Errorf("walk goal over MCP %v\nover Connect %v", got, resp)
 			}
 		})
 
 		t.Run("diff", func(t *testing.T) {
 			const a1, b1 = mcpGateway + "/gateway.edn", "tut/boards/gateway-rev-b/gateway-rev-b.edn"
 			res, a := callMCP(t, s.mcp, "diff", map[string]any{"design": a1, "against": b1})
-			resp, err := s.api.diff.DiffDesigns(ctx, connect.NewRequest(&webapi.DiffDesignsRequest{ASnapshot: ingestConnect(t, s, a1), BSnapshot: ingestConnect(t, s, b1)}))
+			resp, err := s.api.diff.DiffDesigns(ctx, &webapi.DiffDesignsRequest{ASnapshot: ingestConnect(t, s, a1), BSnapshot: ingestConnect(t, s, b1)})
 			if err != nil {
 				t.Fatal(err)
 			}
-			sameTables(t, "diff", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Diff{Diff: resp.Msg}}))
+			sameTables(t, "diff", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Diff{Diff: resp}}))
 			// One link opens the earlier revision comparing against the later (agni issue 1126).
 			want := s.url + "/mounts/" + a1 + "/view?against=" + url.QueryEscape(b1)
 			if a.Link != want || a.NoLink != "" || !strings.Contains(res.Content[0].Text, "open in the viewer: "+want+"\n") {
@@ -447,20 +446,20 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 
 		t.Run("review", func(t *testing.T) {
 			_, a := callMCP(t, s.mcp, "review", map[string]any{"design": mcpGateway})
-			list, err := s.api.review.ListChecklists(ctx, connect.NewRequest(&webapi.ListChecklistsRequest{Snapshot: snap}))
-			if err != nil || len(list.Msg.GetChecklists()) == 0 {
+			list, err := s.api.review.ListChecklists(ctx, &webapi.ListChecklistsRequest{Snapshot: snap})
+			if err != nil || len(list.GetChecklists()) == 0 {
 				t.Fatalf("checklists %v %v", list, err)
 			}
-			resp, err := s.api.review.CreateReview(ctx, connect.NewRequest(&webapi.CreateReviewRequest{Snapshot: snap, Manifest: list.Msg.GetChecklists()[0].GetManifest(), ValidateOnly: true}))
+			resp, err := s.api.review.CreateReview(ctx, &webapi.CreateReviewRequest{Snapshot: snap, Manifest: list.GetChecklists()[0].GetManifest(), ValidateOnly: true})
 			if err != nil {
 				t.Fatal(err)
 			}
-			sameTables(t, "review", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Review{Review: resp.Msg}}))
+			sameTables(t, "review", tablesOf(t, a), tabulateConnect(t, s, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Review{Review: resp}}))
 		})
 
 		t.Run("design", func(t *testing.T) {
 			_, a := callMCP(t, s.mcp, "design", map[string]any{"design": mcpGateway, "read_mask": []string{"design.nets"}, "nets": []string{"I2C_SDA"}})
-			resp, err := s.api.design.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snap, ReadMask: &fieldmaskpb.FieldMask{Paths: []string{"design.nets"}}, Nets: []string{"I2C_SDA"}}))
+			resp, err := s.api.design.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: snap, ReadMask: &fieldmaskpb.FieldMask{Paths: []string{"design.nets"}}, Nets: []string{"I2C_SDA"}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -468,8 +467,8 @@ func TestMCPAnswersAsConnectDoes(t *testing.T) {
 			if err := protojson.Unmarshal(a.Answer, got); err != nil {
 				t.Fatal(err)
 			}
-			if len(resp.Msg.GetDesign().GetNets()) != 1 || !proto.Equal(got, resp.Msg) {
-				t.Errorf("design over MCP %v\nover Connect %v", got, resp.Msg)
+			if len(resp.GetDesign().GetNets()) != 1 || !proto.Equal(got, resp) {
+				t.Errorf("design over MCP %v\nover Connect %v", got, resp)
 			}
 		})
 	})
@@ -530,12 +529,12 @@ func TestMCPIngestsADroppedSnapshotAgain(t *testing.T) {
 		ctx := context.Background()
 		args := map[string]any{"design": mcpGateway, "program": `net.rail(?net) => ?net`}
 		_, first := callMCP(t, s.mcp, "query", args)
-		list, err := s.api.snap.ListSnapshots(ctx, connect.NewRequest(&webapi.ListSnapshotsRequest{}))
-		if err != nil || len(list.Msg.GetSnapshots()) == 0 {
+		list, err := s.api.snap.ListSnapshots(ctx, &webapi.ListSnapshotsRequest{})
+		if err != nil || len(list.GetSnapshots()) == 0 {
 			t.Fatalf("the query held no snapshot: %v %v", list, err)
 		}
-		for _, sn := range list.Msg.GetSnapshots() {
-			if _, err := s.api.snap.DeleteSnapshot(ctx, connect.NewRequest(&webapi.DeleteSnapshotRequest{Name: sn.GetName()})); err != nil {
+		for _, sn := range list.GetSnapshots() {
+			if _, err := s.api.snap.DeleteSnapshot(ctx, &webapi.DeleteSnapshotRequest{Name: sn.GetName()}); err != nil {
 				t.Fatal(err)
 			}
 		}

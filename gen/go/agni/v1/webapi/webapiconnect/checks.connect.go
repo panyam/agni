@@ -65,32 +65,32 @@ type CheckServiceClient interface {
 	// and the client groups and filters by them. A rule is available exactly when a whole CheckDesign
 	// of the same snapshot would not report it in skipped (agni issue 950). Deciding that reads the
 	// netlist and not the board. A CheckDesign call names the subset to actually run.
-	ListRules(context.Context, *connect.Request[webapi.ListRulesRequest]) (*connect.Response[webapi.ListRulesResponse], error)
+	ListRules(context.Context, *webapi.ListRulesRequest) (*webapi.ListRulesResponse, error)
 	// CheckDesign runs the rule checks over a loaded design and returns the findings. Checks
 	// run on demand and can be slower than a metadata fetch, so loading a design and validating it
 	// are separate calls. request.rules selects the subset to run (empty = all). The viewer joins
 	// on each finding's subject (kind + ref) to highlight the offending element, since the subject
 	// matches PackedSheet primitive keys.
-	CheckDesign(context.Context, *connect.Request[webapi.CheckDesignRequest]) (*connect.Response[webapi.CheckDesignResponse], error)
+	CheckDesign(context.Context, *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error)
 	// GetExpectations returns a design's expected findings from its `<design>.expect.yaml` sidecar
 	// (WS6-006), if one sits beside the file. Expectations are static per design. They do not depend
 	// on the rule subset a CheckDesign run uses, so they are their own resource. The viewer fetches
 	// them once and reconciles them client-side against the CheckDesign findings. It shows each
 	// expected rule as matched, missing (not yet implemented) or pending. A design with no sidecar
 	// returns an empty list rather than an error, so the panel degrades gracefully.
-	GetExpectations(context.Context, *connect.Request[webapi.GetExpectationsRequest]) (*connect.Response[webapi.GetExpectationsResponse], error)
+	GetExpectations(context.Context, *webapi.GetExpectationsRequest) (*webapi.GetExpectationsResponse, error)
 	// GetCheckReport runs the same checks as CheckDesign and returns the severity-organized report
 	// (WS3-022). Sections come worst-severity first. Findings are grouped by rule, and each group
 	// includes the catalog summary. The report is its own message rather than a client-side pivot
 	// of CheckDesign. So the CLI's markdown/report formats and the web report panel render one
 	// canonical shape.
-	GetCheckReport(context.Context, *connect.Request[webapi.GetCheckReportRequest]) (*connect.Response[webapi.GetCheckReportResponse], error)
+	GetCheckReport(context.Context, *webapi.GetCheckReportRequest) (*webapi.GetCheckReportResponse, error)
 	// RenderCheckReport writes a check run as a file to keep (agni issue 127). The caller already
 	// holds the run. The file is either the CheckResults document from `agni check --results-out` or
 	// the verdict report from `agni check --verdicts --format html`. It runs no rules. The engine
 	// renders the bytes. So a report saved from the viewer and one written by the CLI are the same
 	// file apart from their timestamps, and no second renderer exists to drift from this one.
-	RenderCheckReport(context.Context, *connect.Request[webapi.RenderCheckReportRequest]) (*connect.Response[webapi.RenderCheckReportResponse], error)
+	RenderCheckReport(context.Context, *webapi.RenderCheckReportRequest) (*webapi.RenderCheckReportResponse, error)
 	// GetInterfaceCoverage projects the interface-profile mechanism (WS3-034) into a per-interface
 	// coverage matrix (WS9-041). A profile is DETECTED when its in-use confidence gate holds, so two
 	// of its signals are present or a host declares it. For every detected profile, the matrix lists
@@ -98,14 +98,14 @@ type CheckServiceClient interface {
 	// pullup_missing). It reuses the datalog that the profile rules compile to, so the panel and the
 	// findings cannot disagree. A design with no detected interface returns an empty list rather than
 	// an error. It is silent by construction, like the rules themselves.
-	GetInterfaceCoverage(context.Context, *connect.Request[webapi.GetInterfaceCoverageRequest]) (*connect.Response[webapi.GetInterfaceCoverageResponse], error)
+	GetInterfaceCoverage(context.Context, *webapi.GetInterfaceCoverageRequest) (*webapi.GetInterfaceCoverageResponse, error)
 	// GetComponentParams shows the datasheet join (WS10-003) read-only, per design. It lists every
 	// component whose MPN resolves to a seeded PartSpec, with that spec's parameters. It is the browse
 	// surface for "what does the engine know about my parts" (WS9-035). The datasheet rules read the
 	// same join, and this rpc exposes it for a UI tree rather than querying it again. An empty list
 	// comes back, rather than an error, for a design with no joined specs or a serve started without
 	// --params. So the panel degrades gracefully.
-	GetComponentParams(context.Context, *connect.Request[webapi.GetComponentParamsRequest]) (*connect.Response[webapi.GetComponentParamsResponse], error)
+	GetComponentParams(context.Context, *webapi.GetComponentParamsRequest) (*webapi.GetComponentParamsResponse, error)
 	// GetNamingConvention resolves a stored convention config into a VALUE for an OverlayConfig
 	// (WS9-128). It parses and validates, so a client learns once, here, that its config is malformed,
 	// rather than on every run that sends it.
@@ -116,7 +116,7 @@ type CheckServiceClient interface {
 	// the bridge keeps the read named in the contract instead of hidden inside a check run. A caller
 	// that already holds a convention never calls it. The CLI is one, since it reads the YAML the user
 	// named.
-	GetNamingConvention(context.Context, *connect.Request[webapi.GetNamingConventionRequest]) (*connect.Response[webapi.GetNamingConventionResponse], error)
+	GetNamingConvention(context.Context, *webapi.GetNamingConventionRequest) (*webapi.GetNamingConventionResponse, error)
 }
 
 // NewCheckServiceClient constructs a client for the agni.v1.webapi.CheckService service. By
@@ -194,43 +194,75 @@ type checkServiceClient struct {
 }
 
 // ListRules calls agni.v1.webapi.CheckService.ListRules.
-func (c *checkServiceClient) ListRules(ctx context.Context, req *connect.Request[webapi.ListRulesRequest]) (*connect.Response[webapi.ListRulesResponse], error) {
-	return c.listRules.CallUnary(ctx, req)
+func (c *checkServiceClient) ListRules(ctx context.Context, req *webapi.ListRulesRequest) (*webapi.ListRulesResponse, error) {
+	response, err := c.listRules.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CheckDesign calls agni.v1.webapi.CheckService.CheckDesign.
-func (c *checkServiceClient) CheckDesign(ctx context.Context, req *connect.Request[webapi.CheckDesignRequest]) (*connect.Response[webapi.CheckDesignResponse], error) {
-	return c.checkDesign.CallUnary(ctx, req)
+func (c *checkServiceClient) CheckDesign(ctx context.Context, req *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error) {
+	response, err := c.checkDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetExpectations calls agni.v1.webapi.CheckService.GetExpectations.
-func (c *checkServiceClient) GetExpectations(ctx context.Context, req *connect.Request[webapi.GetExpectationsRequest]) (*connect.Response[webapi.GetExpectationsResponse], error) {
-	return c.getExpectations.CallUnary(ctx, req)
+func (c *checkServiceClient) GetExpectations(ctx context.Context, req *webapi.GetExpectationsRequest) (*webapi.GetExpectationsResponse, error) {
+	response, err := c.getExpectations.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetCheckReport calls agni.v1.webapi.CheckService.GetCheckReport.
-func (c *checkServiceClient) GetCheckReport(ctx context.Context, req *connect.Request[webapi.GetCheckReportRequest]) (*connect.Response[webapi.GetCheckReportResponse], error) {
-	return c.getCheckReport.CallUnary(ctx, req)
+func (c *checkServiceClient) GetCheckReport(ctx context.Context, req *webapi.GetCheckReportRequest) (*webapi.GetCheckReportResponse, error) {
+	response, err := c.getCheckReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // RenderCheckReport calls agni.v1.webapi.CheckService.RenderCheckReport.
-func (c *checkServiceClient) RenderCheckReport(ctx context.Context, req *connect.Request[webapi.RenderCheckReportRequest]) (*connect.Response[webapi.RenderCheckReportResponse], error) {
-	return c.renderCheckReport.CallUnary(ctx, req)
+func (c *checkServiceClient) RenderCheckReport(ctx context.Context, req *webapi.RenderCheckReportRequest) (*webapi.RenderCheckReportResponse, error) {
+	response, err := c.renderCheckReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetInterfaceCoverage calls agni.v1.webapi.CheckService.GetInterfaceCoverage.
-func (c *checkServiceClient) GetInterfaceCoverage(ctx context.Context, req *connect.Request[webapi.GetInterfaceCoverageRequest]) (*connect.Response[webapi.GetInterfaceCoverageResponse], error) {
-	return c.getInterfaceCoverage.CallUnary(ctx, req)
+func (c *checkServiceClient) GetInterfaceCoverage(ctx context.Context, req *webapi.GetInterfaceCoverageRequest) (*webapi.GetInterfaceCoverageResponse, error) {
+	response, err := c.getInterfaceCoverage.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetComponentParams calls agni.v1.webapi.CheckService.GetComponentParams.
-func (c *checkServiceClient) GetComponentParams(ctx context.Context, req *connect.Request[webapi.GetComponentParamsRequest]) (*connect.Response[webapi.GetComponentParamsResponse], error) {
-	return c.getComponentParams.CallUnary(ctx, req)
+func (c *checkServiceClient) GetComponentParams(ctx context.Context, req *webapi.GetComponentParamsRequest) (*webapi.GetComponentParamsResponse, error) {
+	response, err := c.getComponentParams.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetNamingConvention calls agni.v1.webapi.CheckService.GetNamingConvention.
-func (c *checkServiceClient) GetNamingConvention(ctx context.Context, req *connect.Request[webapi.GetNamingConventionRequest]) (*connect.Response[webapi.GetNamingConventionResponse], error) {
-	return c.getNamingConvention.CallUnary(ctx, req)
+func (c *checkServiceClient) GetNamingConvention(ctx context.Context, req *webapi.GetNamingConventionRequest) (*webapi.GetNamingConventionResponse, error) {
+	response, err := c.getNamingConvention.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CheckServiceHandler is an implementation of the agni.v1.webapi.CheckService service.
@@ -240,32 +272,32 @@ type CheckServiceHandler interface {
 	// and the client groups and filters by them. A rule is available exactly when a whole CheckDesign
 	// of the same snapshot would not report it in skipped (agni issue 950). Deciding that reads the
 	// netlist and not the board. A CheckDesign call names the subset to actually run.
-	ListRules(context.Context, *connect.Request[webapi.ListRulesRequest]) (*connect.Response[webapi.ListRulesResponse], error)
+	ListRules(context.Context, *webapi.ListRulesRequest) (*webapi.ListRulesResponse, error)
 	// CheckDesign runs the rule checks over a loaded design and returns the findings. Checks
 	// run on demand and can be slower than a metadata fetch, so loading a design and validating it
 	// are separate calls. request.rules selects the subset to run (empty = all). The viewer joins
 	// on each finding's subject (kind + ref) to highlight the offending element, since the subject
 	// matches PackedSheet primitive keys.
-	CheckDesign(context.Context, *connect.Request[webapi.CheckDesignRequest]) (*connect.Response[webapi.CheckDesignResponse], error)
+	CheckDesign(context.Context, *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error)
 	// GetExpectations returns a design's expected findings from its `<design>.expect.yaml` sidecar
 	// (WS6-006), if one sits beside the file. Expectations are static per design. They do not depend
 	// on the rule subset a CheckDesign run uses, so they are their own resource. The viewer fetches
 	// them once and reconciles them client-side against the CheckDesign findings. It shows each
 	// expected rule as matched, missing (not yet implemented) or pending. A design with no sidecar
 	// returns an empty list rather than an error, so the panel degrades gracefully.
-	GetExpectations(context.Context, *connect.Request[webapi.GetExpectationsRequest]) (*connect.Response[webapi.GetExpectationsResponse], error)
+	GetExpectations(context.Context, *webapi.GetExpectationsRequest) (*webapi.GetExpectationsResponse, error)
 	// GetCheckReport runs the same checks as CheckDesign and returns the severity-organized report
 	// (WS3-022). Sections come worst-severity first. Findings are grouped by rule, and each group
 	// includes the catalog summary. The report is its own message rather than a client-side pivot
 	// of CheckDesign. So the CLI's markdown/report formats and the web report panel render one
 	// canonical shape.
-	GetCheckReport(context.Context, *connect.Request[webapi.GetCheckReportRequest]) (*connect.Response[webapi.GetCheckReportResponse], error)
+	GetCheckReport(context.Context, *webapi.GetCheckReportRequest) (*webapi.GetCheckReportResponse, error)
 	// RenderCheckReport writes a check run as a file to keep (agni issue 127). The caller already
 	// holds the run. The file is either the CheckResults document from `agni check --results-out` or
 	// the verdict report from `agni check --verdicts --format html`. It runs no rules. The engine
 	// renders the bytes. So a report saved from the viewer and one written by the CLI are the same
 	// file apart from their timestamps, and no second renderer exists to drift from this one.
-	RenderCheckReport(context.Context, *connect.Request[webapi.RenderCheckReportRequest]) (*connect.Response[webapi.RenderCheckReportResponse], error)
+	RenderCheckReport(context.Context, *webapi.RenderCheckReportRequest) (*webapi.RenderCheckReportResponse, error)
 	// GetInterfaceCoverage projects the interface-profile mechanism (WS3-034) into a per-interface
 	// coverage matrix (WS9-041). A profile is DETECTED when its in-use confidence gate holds, so two
 	// of its signals are present or a host declares it. For every detected profile, the matrix lists
@@ -273,14 +305,14 @@ type CheckServiceHandler interface {
 	// pullup_missing). It reuses the datalog that the profile rules compile to, so the panel and the
 	// findings cannot disagree. A design with no detected interface returns an empty list rather than
 	// an error. It is silent by construction, like the rules themselves.
-	GetInterfaceCoverage(context.Context, *connect.Request[webapi.GetInterfaceCoverageRequest]) (*connect.Response[webapi.GetInterfaceCoverageResponse], error)
+	GetInterfaceCoverage(context.Context, *webapi.GetInterfaceCoverageRequest) (*webapi.GetInterfaceCoverageResponse, error)
 	// GetComponentParams shows the datasheet join (WS10-003) read-only, per design. It lists every
 	// component whose MPN resolves to a seeded PartSpec, with that spec's parameters. It is the browse
 	// surface for "what does the engine know about my parts" (WS9-035). The datasheet rules read the
 	// same join, and this rpc exposes it for a UI tree rather than querying it again. An empty list
 	// comes back, rather than an error, for a design with no joined specs or a serve started without
 	// --params. So the panel degrades gracefully.
-	GetComponentParams(context.Context, *connect.Request[webapi.GetComponentParamsRequest]) (*connect.Response[webapi.GetComponentParamsResponse], error)
+	GetComponentParams(context.Context, *webapi.GetComponentParamsRequest) (*webapi.GetComponentParamsResponse, error)
 	// GetNamingConvention resolves a stored convention config into a VALUE for an OverlayConfig
 	// (WS9-128). It parses and validates, so a client learns once, here, that its config is malformed,
 	// rather than on every run that sends it.
@@ -291,7 +323,7 @@ type CheckServiceHandler interface {
 	// the bridge keeps the read named in the contract instead of hidden inside a check run. A caller
 	// that already holds a convention never calls it. The CLI is one, since it reads the YAML the user
 	// named.
-	GetNamingConvention(context.Context, *connect.Request[webapi.GetNamingConventionRequest]) (*connect.Response[webapi.GetNamingConventionResponse], error)
+	GetNamingConvention(context.Context, *webapi.GetNamingConventionRequest) (*webapi.GetNamingConventionResponse, error)
 }
 
 // NewCheckServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -301,49 +333,49 @@ type CheckServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewCheckServiceHandler(svc CheckServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	checkServiceMethods := webapi.File_agni_v1_webapi_checks_proto.Services().ByName("CheckService").Methods()
-	checkServiceListRulesHandler := connect.NewUnaryHandler(
+	checkServiceListRulesHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceListRulesProcedure,
 		svc.ListRules,
 		connect.WithSchema(checkServiceMethods.ByName("ListRules")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceCheckDesignHandler := connect.NewUnaryHandler(
+	checkServiceCheckDesignHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceCheckDesignProcedure,
 		svc.CheckDesign,
 		connect.WithSchema(checkServiceMethods.ByName("CheckDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceGetExpectationsHandler := connect.NewUnaryHandler(
+	checkServiceGetExpectationsHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceGetExpectationsProcedure,
 		svc.GetExpectations,
 		connect.WithSchema(checkServiceMethods.ByName("GetExpectations")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceGetCheckReportHandler := connect.NewUnaryHandler(
+	checkServiceGetCheckReportHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceGetCheckReportProcedure,
 		svc.GetCheckReport,
 		connect.WithSchema(checkServiceMethods.ByName("GetCheckReport")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceRenderCheckReportHandler := connect.NewUnaryHandler(
+	checkServiceRenderCheckReportHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceRenderCheckReportProcedure,
 		svc.RenderCheckReport,
 		connect.WithSchema(checkServiceMethods.ByName("RenderCheckReport")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceGetInterfaceCoverageHandler := connect.NewUnaryHandler(
+	checkServiceGetInterfaceCoverageHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceGetInterfaceCoverageProcedure,
 		svc.GetInterfaceCoverage,
 		connect.WithSchema(checkServiceMethods.ByName("GetInterfaceCoverage")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceGetComponentParamsHandler := connect.NewUnaryHandler(
+	checkServiceGetComponentParamsHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceGetComponentParamsProcedure,
 		svc.GetComponentParams,
 		connect.WithSchema(checkServiceMethods.ByName("GetComponentParams")),
 		connect.WithHandlerOptions(opts...),
 	)
-	checkServiceGetNamingConventionHandler := connect.NewUnaryHandler(
+	checkServiceGetNamingConventionHandler := connect.NewUnaryHandlerSimple(
 		CheckServiceGetNamingConventionProcedure,
 		svc.GetNamingConvention,
 		connect.WithSchema(checkServiceMethods.ByName("GetNamingConvention")),
@@ -376,34 +408,34 @@ func NewCheckServiceHandler(svc CheckServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedCheckServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCheckServiceHandler struct{}
 
-func (UnimplementedCheckServiceHandler) ListRules(context.Context, *connect.Request[webapi.ListRulesRequest]) (*connect.Response[webapi.ListRulesResponse], error) {
+func (UnimplementedCheckServiceHandler) ListRules(context.Context, *webapi.ListRulesRequest) (*webapi.ListRulesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.ListRules is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) CheckDesign(context.Context, *connect.Request[webapi.CheckDesignRequest]) (*connect.Response[webapi.CheckDesignResponse], error) {
+func (UnimplementedCheckServiceHandler) CheckDesign(context.Context, *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.CheckDesign is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) GetExpectations(context.Context, *connect.Request[webapi.GetExpectationsRequest]) (*connect.Response[webapi.GetExpectationsResponse], error) {
+func (UnimplementedCheckServiceHandler) GetExpectations(context.Context, *webapi.GetExpectationsRequest) (*webapi.GetExpectationsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.GetExpectations is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) GetCheckReport(context.Context, *connect.Request[webapi.GetCheckReportRequest]) (*connect.Response[webapi.GetCheckReportResponse], error) {
+func (UnimplementedCheckServiceHandler) GetCheckReport(context.Context, *webapi.GetCheckReportRequest) (*webapi.GetCheckReportResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.GetCheckReport is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) RenderCheckReport(context.Context, *connect.Request[webapi.RenderCheckReportRequest]) (*connect.Response[webapi.RenderCheckReportResponse], error) {
+func (UnimplementedCheckServiceHandler) RenderCheckReport(context.Context, *webapi.RenderCheckReportRequest) (*webapi.RenderCheckReportResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.RenderCheckReport is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) GetInterfaceCoverage(context.Context, *connect.Request[webapi.GetInterfaceCoverageRequest]) (*connect.Response[webapi.GetInterfaceCoverageResponse], error) {
+func (UnimplementedCheckServiceHandler) GetInterfaceCoverage(context.Context, *webapi.GetInterfaceCoverageRequest) (*webapi.GetInterfaceCoverageResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.GetInterfaceCoverage is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) GetComponentParams(context.Context, *connect.Request[webapi.GetComponentParamsRequest]) (*connect.Response[webapi.GetComponentParamsResponse], error) {
+func (UnimplementedCheckServiceHandler) GetComponentParams(context.Context, *webapi.GetComponentParamsRequest) (*webapi.GetComponentParamsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.GetComponentParams is not implemented"))
 }
 
-func (UnimplementedCheckServiceHandler) GetNamingConvention(context.Context, *connect.Request[webapi.GetNamingConventionRequest]) (*connect.Response[webapi.GetNamingConventionResponse], error) {
+func (UnimplementedCheckServiceHandler) GetNamingConvention(context.Context, *webapi.GetNamingConventionRequest) (*webapi.GetNamingConventionResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.CheckService.GetNamingConvention is not implemented"))
 }

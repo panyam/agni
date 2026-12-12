@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/blobs"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -38,17 +37,17 @@ func TestAServerPreparesAStoredDesignWithNoManifestWhenItStarts(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 			t.Fatal(err)
 		}
 		sum := sha256.Sum256(b)
 		file := &webapi.SnapshotFile{Path: f.name, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}
 		arts = append(arts, &webapi.UpdateArtifactRequest{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/" + f.artifact, Files: []*webapi.SnapshotFile{file}}, AllowMissing: true})
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: arts})); err != nil {
+	if _, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: arts}); err != nil {
 		t.Fatal(err)
 	}
 	old.stop()
@@ -75,12 +74,12 @@ func TestAServerPreparesAStoredDesignWithNoManifestWhenItStarts(t *testing.T) {
 		t.Fatalf("the start queued %v, want the stored design with no manifest", queued)
 	}
 	designs = webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
-	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	catalogs := map[string]string{}
-	for _, e := range m.Msg.GetEntries() {
+	for _, e := range m.GetEntries() {
 		if e.GetState() != webapi.PartsState_PARTS_STATE_DONE || e.GetCatalog() == nil {
 			t.Errorf("after the start's backfill, the %s entry is %v, want a done catalog", e.GetProducer(), e)
 		}

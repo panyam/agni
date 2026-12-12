@@ -20,17 +20,18 @@ import (
 // which tier served each layer.
 func timedBoardSheet(t *testing.T, srv *httptest.Server, snap string) (*webapi.GetSheetResponse, *webapi.RequestTiming) {
 	t.Helper()
-	req := connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})
-	req.Header().Set("Agni-Timing", "1")
-	resp, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSheet(context.Background(), req)
+	callCtx, call := connect.NewClientContext(context.Background())
+	req := &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED}
+	call.RequestHeader().Set("Agni-Timing", "1")
+	resp, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSheet(callCtx, req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var rt webapi.RequestTiming
-	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+	if err := protojson.Unmarshal([]byte(call.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 		t.Fatalf("the Agni-Timing header is not a RequestTiming: %v", err)
 	}
-	return resp.Msg, &rt
+	return resp, &rt
 }
 
 func serving(t *testing.T, eng *Engine) *httptest.Server {

@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -38,8 +36,8 @@ type mountServer struct {
 	mount *webapi.Mount
 }
 
-func (s mountServer) ListMounts(context.Context, *connect.Request[webapi.ListMountsRequest]) (*connect.Response[webapi.ListMountsResponse], error) {
-	return connect.NewResponse(&webapi.ListMountsResponse{Mounts: []*webapi.Mount{s.mount}}), nil
+func (s mountServer) ListMounts(context.Context, *webapi.ListMountsRequest) (*webapi.ListMountsResponse, error) {
+	return &webapi.ListMountsResponse{Mounts: []*webapi.Mount{s.mount}}, nil
 }
 
 func newMountServer(t *testing.T, name, root string) string {

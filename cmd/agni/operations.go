@@ -59,7 +59,7 @@ func operationsCmd() *cobra.Command {
 			resp := &webapi.ListOperationsResponse{}
 			token := ""
 			for {
-				page, err := unary(cmd.Context(), c.ListOperations, &webapi.ListOperationsRequest{Filter: filter, PageToken: token})
+				page, err := c.ListOperations(cmd.Context(), &webapi.ListOperationsRequest{Filter: filter, PageToken: token})
 				if err != nil {
 					return rpcFailed(err)
 				}
@@ -115,7 +115,7 @@ func operationsCmd() *cobra.Command {
 // saying how far it has got each time it reads one that isn't.
 func waitOperation(ctx context.Context, c webapiconnect.OperationServiceClient, name string, w io.Writer) (*webapi.Operation, error) {
 	for {
-		op, err := unary(ctx, c.WaitOperation, &webapi.WaitOperationRequest{Name: name, TimeoutMs: int64(30 * time.Second / time.Millisecond)})
+		op, err := c.WaitOperation(ctx, &webapi.WaitOperationRequest{Name: name, TimeoutMs: int64(30 * time.Second / time.Millisecond)})
 		if err != nil {
 			return nil, rpcFailed(err)
 		}

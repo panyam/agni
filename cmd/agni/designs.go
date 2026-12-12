@@ -74,7 +74,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			if err != nil {
 				return err
 			}
-			d, err := unary(cmd.Context(), c.designs.CreateDesign, &webapi.CreateDesignRequest{DesignId: args[0], Design: &webapi.Design{Title: title, Series: series}})
+			d, err := c.designs.CreateDesign(cmd.Context(), &webapi.CreateDesignRequest{DesignId: args[0], Design: &webapi.Design{Title: title, Series: series}})
 			if err != nil {
 				return err
 			}
@@ -105,7 +105,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 				filter = fmt.Sprintf("project = %q", projectName(listProject))
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := unary(cmd.Context(), c.designs.ListDesigns, &webapi.ListDesignsRequest{Filter: filter, PageToken: token})
+				resp, err := c.designs.ListDesigns(cmd.Context(), &webapi.ListDesignsRequest{Filter: filter, PageToken: token})
 				if err != nil {
 					return err
 				}
@@ -136,7 +136,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			if err != nil {
 				return err
 			}
-			d, err := unary(cmd.Context(), c.designs.GetDesign, &webapi.GetDesignRequest{Name: designName(args[0])})
+			d, err := c.designs.GetDesign(cmd.Context(), &webapi.GetDesignRequest{Name: designName(args[0])})
 			if err != nil {
 				return err
 			}
@@ -180,7 +180,7 @@ whether the server has read them or not. A tag it hasn't read says "not read yet
 				req.Source = webapi.DesignRevisionSource_DESIGN_REVISION_SOURCE_COMMITS
 			}
 			for {
-				resp, err := unary(cmd.Context(), c.designs.ListDesignRevisions, req)
+				resp, err := c.designs.ListDesignRevisions(cmd.Context(), req)
 				if err != nil {
 					return err
 				}
@@ -232,7 +232,7 @@ refuses files that read as another type, and writes nothing.`,
 				return err
 			}
 			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true, ExpectType: expect, WaitPrepared: true}
-			a, err := retryUpload(cmd.Context(), c, files, func() (*webapi.Artifact, error) { return unary(cmd.Context(), c.designs.UpdateArtifact, req) })
+			a, err := retryUpload(cmd.Context(), c, files, func() (*webapi.Artifact, error) { return c.designs.UpdateArtifact(cmd.Context(), req) })
 			if err != nil {
 				return err
 			}
@@ -252,9 +252,9 @@ refuses files that read as another type, and writes nothing.`,
 				return err
 			}
 			if len(args) == 2 {
-				_, err = unary(cmd.Context(), c.designs.DeleteArtifact, &webapi.DeleteArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
+				_, err = c.designs.DeleteArtifact(cmd.Context(), &webapi.DeleteArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
 			} else {
-				_, err = unary(cmd.Context(), c.designs.DeleteDesign, &webapi.DeleteDesignRequest{Name: designName(args[0])})
+				_, err = c.designs.DeleteDesign(cmd.Context(), &webapi.DeleteDesignRequest{Name: designName(args[0])})
 			}
 			return err
 		},
@@ -352,7 +352,7 @@ shared by every design added from it rather than copied.`,
 				return err
 			}
 			uri := "mount://" + strings.Trim(strings.TrimPrefix(args[0], "mount://"), "/")
-			proposed, err := unary(cmd.Context(), webapiconnect.NewWorkspaceServiceClient(r.http, r.url).ProposeDesigns, &webapi.ProposeDesignsRequest{Uri: uri})
+			proposed, err := webapiconnect.NewWorkspaceServiceClient(r.http, r.url).ProposeDesigns(cmd.Context(), &webapi.ProposeDesignsRequest{Uri: uri})
 			if err != nil {
 				return err
 			}
@@ -392,7 +392,7 @@ shared by every design added from it rather than copied.`,
 				fmt.Fprintln(cmd.ErrOrStderr(), "note: nothing kept; pass --yes to keep every proposal, or --only <folder or id>")
 				return nil
 			}
-			resp, err := unary(cmd.Context(), c.designs.AddDesigns, &webapi.AddDesignsRequest{Uri: uri, Designs: picks, NoSymbolCopy: noSymbolCopy, OnExists: onExists, AllowPartial: true})
+			resp, err := c.designs.AddDesigns(cmd.Context(), &webapi.AddDesignsRequest{Uri: uri, Designs: picks, NoSymbolCopy: noSymbolCopy, OnExists: onExists, AllowPartial: true})
 			if err != nil {
 				return err
 			}
@@ -447,7 +447,7 @@ agni designs sync moves it. A tag or commit is pinned. Linking again replaces th
 			if err != nil {
 				return err
 			}
-			a, err := unary(cmd.Context(), c.designs.LinkArtifact, &webapi.LinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1]), Source: src, AllowMissing: true})
+			a, err := c.designs.LinkArtifact(cmd.Context(), &webapi.LinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1]), Source: src, AllowMissing: true})
 			if err != nil {
 				return err
 			}
@@ -475,7 +475,7 @@ connect GitHub in a browser; connect there and run it again.
 				return err
 			}
 			repo, ref, _ := strings.Cut(args[1], "@")
-			resp, err := unary(cmd.Context(), c.designs.ImportDesign, &webapi.ImportDesignRequest{
+			resp, err := c.designs.ImportDesign(cmd.Context(), &webapi.ImportDesignRequest{
 				DesignId: designID(args[0]), Source: repo, Ref: ref, Folder: importFolder, Entry: importEntry,
 			})
 			if cg := connectGitHubDetail(err); cg != nil && cg.GetUrl() != "" {
@@ -506,7 +506,7 @@ connect GitHub in a browser; connect there and run it again.
 			if err != nil {
 				return err
 			}
-			a, err := unary(cmd.Context(), c.designs.UnlinkArtifact, &webapi.UnlinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
+			a, err := c.designs.UnlinkArtifact(cmd.Context(), &webapi.UnlinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
 			if err != nil {
 				return err
 			}
@@ -528,7 +528,7 @@ is listed and never moved. --dry-run says what a sync would change and writes no
 			if err != nil {
 				return err
 			}
-			resp, err := unary(cmd.Context(), c.designs.SyncDesign, &webapi.SyncDesignRequest{Name: designName(args[0]), Artifacts: args[1:], ValidateOnly: dryRun})
+			resp, err := c.designs.SyncDesign(cmd.Context(), &webapi.SyncDesignRequest{Name: designName(args[0]), Artifacts: args[1:], ValidateOnly: dryRun})
 			if err != nil {
 				return err
 			}
@@ -559,7 +559,7 @@ so the design stays at what someone reviewed until a person runs agni designs sy
 				return err
 			}
 			in := &webapi.Design{Name: designName(args[0]), OnSourceChange: webapi.SourceChange(v)}
-			d, err := unary(cmd.Context(), c.designs.UpdateDesign, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"on_source_change"}}})
+			d, err := c.designs.UpdateDesign(cmd.Context(), &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"on_source_change"}}})
 			if err != nil {
 				return err
 			}
@@ -605,7 +605,7 @@ records who published what (agni mounts writes).
 			for _, f := range files.files {
 				req.Files = append(req.Files, &webapi.MountFileWrite{Path: f.GetPath(), Content: files.byHash[f.GetSha256()]})
 			}
-			resp, err := unary(cmd.Context(), c.ws.WriteMountFiles, req)
+			resp, err := c.ws.WriteMountFiles(cmd.Context(), req)
 			if err != nil {
 				return err
 			}
@@ -649,7 +649,7 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 	if err != nil {
 		return "", fmt.Errorf("the design's extends: %w (pass --no-pack to push the design alone)", err)
 	}
-	have, err := unary(ctx, c.packs.GetPack, &webapi.GetPackRequest{Name: pack.GetName()})
+	have, err := c.packs.GetPack(ctx, &webapi.GetPackRequest{Name: pack.GetName()})
 	switch {
 	case err == nil && have.GetHash() == service.PackHash(pack):
 		fmt.Fprintf(w, "%s\tunchanged\n", pack.GetName())
@@ -853,7 +853,7 @@ func artifactDigest(a *webapi.Artifact) string {
 
 func (c *designsClient) printArtifacts(ctx context.Context, w io.Writer, design string) error {
 	for token, pages := "", 0; ; pages++ {
-		resp, err := unary(ctx, c.designs.ListArtifacts, &webapi.ListArtifactsRequest{Parent: design, PageToken: token})
+		resp, err := c.designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: design, PageToken: token})
 		if err != nil {
 			return err
 		}
@@ -1040,12 +1040,12 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	}
 	name := designName(id)
 	created := false
-	if _, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: name}); connect.CodeOf(err) == connect.CodeNotFound {
+	if _, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name}); connect.CodeOf(err) == connect.CodeNotFound {
 		var cfg *webapi.AnalysisConfig
 		if declaredIntent != nil {
 			cfg = &webapi.AnalysisConfig{Intent: declaredIntent}
 		}
-		if _, err := unary(ctx, c.designs.CreateDesign, &webapi.CreateDesignRequest{DesignId: designID(id), Design: &webapi.Design{Title: title, Series: series, Config: cfg}}); err != nil {
+		if _, err := c.designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: designID(id), Design: &webapi.Design{Title: title, Series: series, Config: cfg}}); err != nil {
 			return err
 		}
 		created = true
@@ -1062,7 +1062,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 			paths = append(paths, "config.intent")
 			in.Config = &webapi.AnalysisConfig{Intent: declaredIntent}
 		}
-		if _, err := unary(ctx, c.designs.UpdateDesign, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: paths}}); err != nil {
+		if _, err := c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: paths}}); err != nil {
 			return err
 		}
 	}
@@ -1072,16 +1072,16 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	// --prepare-wait, so the first open after a push finds them.
 	req := &webapi.ImportDesignFilesRequest{Parent: name, Files: all.files, WaitPrepared: true}
 	resp, err := retryUpload(ctx, c, all, func() (*webapi.ImportDesignFilesResponse, error) {
-		return unary(ctx, c.designs.ImportDesignFiles, req)
+		return c.designs.ImportDesignFiles(ctx, req)
 	})
 	if err != nil {
 		if created {
 			// A design this push made and could not fill would be left empty, so it goes too.
-			_, _ = unary(context.WithoutCancel(ctx), c.designs.DeleteDesign, &webapi.DeleteDesignRequest{Name: name})
+			_, _ = c.designs.DeleteDesign(context.WithoutCancel(ctx), &webapi.DeleteDesignRequest{Name: name})
 		}
 		return fmt.Errorf("%s: %w", dir, err)
 	}
-	d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: name})
+	d, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
 	if err != nil {
 		return err
 	}
@@ -1089,7 +1089,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	// 2114). A pack the design already names, or one a person added, stays where it is.
 	if pack != "" && !slices.Contains(d.GetPacks(), pack) {
 		in := &webapi.Design{Name: name, Packs: append(slices.Clone(d.GetPacks()), pack)}
-		if d, err = unary(ctx, c.designs.UpdateDesign, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
+		if d, err = c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
 			return err
 		}
 	}
@@ -1109,7 +1109,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 		} else if done.GetState() == webapi.OperationState_OPERATION_STATE_FAILED {
 			fmt.Fprintf(w, "%s failed: %s\n", op, done.GetError())
 		}
-		if got, err := unary(ctx, c.designs.GetPartsManifest, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
+		if got, err := c.designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
 			m = got
 		}
 	}
