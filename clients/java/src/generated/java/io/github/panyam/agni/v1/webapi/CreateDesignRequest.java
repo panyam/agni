@@ -55,7 +55,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object designId_ = "";
   /**
    * <pre>
-   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    * </pre>
    *
    * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -76,7 +77,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    * </pre>
    *
    * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -101,8 +103,9 @@ private static final long serialVersionUID = 0L;
   private io.github.panyam.agni.v1.webapi.Design design_;
   /**
    * <pre>
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    * </pre>
    *
    * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -114,8 +117,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    * </pre>
    *
    * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -127,8 +131,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    * </pre>
    *
    * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -482,7 +487,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object designId_ = "";
     /**
      * <pre>
-     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -502,7 +508,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -523,7 +530,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -540,7 +548,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -554,7 +563,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+     * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -576,8 +586,9 @@ private static final long serialVersionUID = 0L;
         io.github.panyam.agni.v1.webapi.Design, io.github.panyam.agni.v1.webapi.Design.Builder, io.github.panyam.agni.v1.webapi.DesignOrBuilder> designBuilder_;
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -588,8 +599,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -604,8 +616,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -623,8 +636,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -642,8 +656,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -668,8 +683,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -686,8 +702,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -699,8 +716,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -715,8 +733,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-     * (agni issue 1704). Its name is ignored.
+     * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+     * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+     * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
      * </pre>
      *
      * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>

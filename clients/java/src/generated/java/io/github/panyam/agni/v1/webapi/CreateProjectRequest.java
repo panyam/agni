@@ -55,7 +55,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object projectId_ = "";
   /**
    * <pre>
-   * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+   * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    * </pre>
    *
    * <code>string project_id = 1 [json_name = "projectId"];</code>
@@ -76,7 +77,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+   * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    * </pre>
    *
    * <code>string project_id = 1 [json_name = "projectId"];</code>
@@ -479,7 +481,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object projectId_ = "";
     /**
      * <pre>
-     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string project_id = 1 [json_name = "projectId"];</code>
@@ -499,7 +502,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string project_id = 1 [json_name = "projectId"];</code>
@@ -520,7 +524,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string project_id = 1 [json_name = "projectId"];</code>
@@ -537,7 +542,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string project_id = 1 [json_name = "projectId"];</code>
@@ -551,7 +557,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+     * project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+     * server assign one (agni issue 2429).
      * </pre>
      *
      * <code>string project_id = 1 [json_name = "projectId"];</code>

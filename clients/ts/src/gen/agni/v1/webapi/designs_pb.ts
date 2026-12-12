@@ -460,15 +460,17 @@ export const DeleteReportRequestSchema: GenMessage<DeleteReportRequest> = /*@__P
  */
 export type CreateDesignRequest = Message<"agni.v1.webapi.CreateDesignRequest"> & {
   /**
-   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    *
    * @generated from field: string design_id = 1;
    */
   designId: string;
 
   /**
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    *
    * @generated from field: agni.v1.webapi.Design design = 3;
    */
@@ -487,7 +489,8 @@ export const CreateDesignRequestSchema: GenMessage<CreateDesignRequest> = /*@__P
  */
 export type GetDesignRequest = Message<"agni.v1.webapi.GetDesignRequest"> & {
   /**
-   * "designs/{design}"
+   * name is "designs/{design}", or "series/{series}@{n}" for a series' nth revision (agni issue 2430).
+   * Either way the answer carries the design's own name.
    *
    * @generated from field: string name = 1;
    */
@@ -520,8 +523,9 @@ export type ListDesignsRequest = Message<"agni.v1.webapi.ListDesignsRequest"> & 
   pageToken: string;
 
   /**
-   * filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-   * `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+   * filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"`,
+   * ordered by revision, and `project = "projects/b200"`, the second keeping the designs that project
+   * lists. Any other filter
    * is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
    *
    * @generated from field: string filter = 3;
@@ -581,9 +585,10 @@ export type UpdateDesignRequest = Message<"agni.v1.webapi.UpdateDesignRequest"> 
   design?: Design | undefined;
 
   /**
-   * update_mask names the fields to change, among `title`, `series`, `flatten_hierarchy`,
-   * `config.intent` (agni issue 1704), `packs` and `on_source_change` (agni issue 1726). An empty
-   * mask changes the first three. Any other path is INVALID_ARGUMENT, since the rest of a stored
+   * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
+   * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 4;
@@ -2343,8 +2348,8 @@ export const DesignService: GenService<{
     output: typeof ListDesignsResponseSchema;
   },
   /**
-   * UpdateDesign changes a stored design's title, series, flatten_hierarchy or intent, the fields
-   * update_mask names. A design declared in a mounted folder is read-only, and a write to it is
+   * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+   * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
    * FAILED_PRECONDITION.
    *
    * @generated from rpc agni.v1.webapi.DesignService.UpdateDesign

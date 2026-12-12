@@ -240,10 +240,10 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
-   * series groups designs that are versions of one board, such as `memory_unit` (agni issue 1692).
-   * Each version is its own design, in its own folder, with its own entry and companions. Designs that
-   * name one series are listed together, and an empty series means the design stands alone. It is
-   * `series:` in design.yaml.
+   * series names the series holding this design as one revision, "series/{series}" (agni issue 2429).
+   * A stored design is always in one. CreateDesign appends to the series named here, and one created
+   * with none gets a series of its own in the project `global`. Any other value is INVALID_ARGUMENT.
+   * A design in a mounted folder has none.
    * </pre>
    *
    * <code>string series = 10 [json_name = "series"];</code>
@@ -252,10 +252,10 @@ public interface DesignOrBuilder extends
   java.lang.String getSeries();
   /**
    * <pre>
-   * series groups designs that are versions of one board, such as `memory_unit` (agni issue 1692).
-   * Each version is its own design, in its own folder, with its own entry and companions. Designs that
-   * name one series are listed together, and an empty series means the design stands alone. It is
-   * `series:` in design.yaml.
+   * series names the series holding this design as one revision, "series/{series}" (agni issue 2429).
+   * A stored design is always in one. CreateDesign appends to the series named here, and one created
+   * with none gets a series of its own in the project `global`. Any other value is INVALID_ARGUMENT.
+   * A design in a mounted folder has none.
    * </pre>
    *
    * <code>string series = 10 [json_name = "series"];</code>
@@ -263,6 +263,104 @@ public interface DesignOrBuilder extends
    */
   com.google.protobuf.ByteString
       getSeriesBytes();
+
+  /**
+   * <pre>
+   * revision is this design's number in its series, from 1, assigned when it is created (agni issue
+   * 2430). It never changes and is never reused, so "series/{series}&#64;{revision}" always names this
+   * design. Output only.
+   * </pre>
+   *
+   * <code>int32 revision = 20 [json_name = "revision"];</code>
+   * @return The revision.
+   */
+  int getRevision();
+
+  /**
+   * <pre>
+   * predecessor names the design this one was made from, "designs/{design}". CreateDesign stores it,
+   * defaulting to the series' highest revision, and a request may name a design in any series. It is
+   * never derived from series order, so deleting or reordering another design never changes it. A
+   * predecessor that would make this design its own ancestor is INVALID_ARGUMENT. Empty means none.
+   * </pre>
+   *
+   * <code>string predecessor = 21 [json_name = "predecessor"];</code>
+   * @return The predecessor.
+   */
+  java.lang.String getPredecessor();
+  /**
+   * <pre>
+   * predecessor names the design this one was made from, "designs/{design}". CreateDesign stores it,
+   * defaulting to the series' highest revision, and a request may name a design in any series. It is
+   * never derived from series order, so deleting or reordering another design never changes it. A
+   * predecessor that would make this design its own ancestor is INVALID_ARGUMENT. Empty means none.
+   * </pre>
+   *
+   * <code>string predecessor = 21 [json_name = "predecessor"];</code>
+   * @return The bytes for predecessor.
+   */
+  com.google.protobuf.ByteString
+      getPredecessorBytes();
+
+  /**
+   * <pre>
+   * related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+   * forward through a related link.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RelatedDesign related = 22 [json_name = "related"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.RelatedDesign> 
+      getRelatedList();
+  /**
+   * <pre>
+   * related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+   * forward through a related link.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RelatedDesign related = 22 [json_name = "related"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.RelatedDesign getRelated(int index);
+  /**
+   * <pre>
+   * related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+   * forward through a related link.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RelatedDesign related = 22 [json_name = "related"];</code>
+   */
+  int getRelatedCount();
+  /**
+   * <pre>
+   * related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+   * forward through a related link.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RelatedDesign related = 22 [json_name = "related"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.RelatedDesignOrBuilder> 
+      getRelatedOrBuilderList();
+  /**
+   * <pre>
+   * related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+   * forward through a related link.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RelatedDesign related = 22 [json_name = "related"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.RelatedDesignOrBuilder getRelatedOrBuilder(
+      int index);
+
+  /**
+   * <pre>
+   * series_latest is true on the design a series updated last, and false on the others and on a
+   * design with no series. Output only.
+   * </pre>
+   *
+   * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
+   * @return The seriesLatest.
+   */
+  boolean getSeriesLatest();
 
   /**
    * <pre>
@@ -306,17 +404,6 @@ public interface DesignOrBuilder extends
    * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
    */
   com.google.protobuf.TimestampOrBuilder getUpdateTimeOrBuilder();
-
-  /**
-   * <pre>
-   * series_latest is true on the design a series updated last, and false on the others and on a
-   * design with no series. Output only.
-   * </pre>
-   *
-   * <code>bool series_latest = 12 [json_name = "seriesLatest"];</code>
-   * @return The seriesLatest.
-   */
-  boolean getSeriesLatest();
 
   /**
    * <pre>

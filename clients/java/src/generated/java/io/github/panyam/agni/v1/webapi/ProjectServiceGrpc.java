@@ -186,6 +186,161 @@ public final class ProjectServiceGrpc {
     return getDeleteProjectMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateSeriesRequest,
+      io.github.panyam.agni.v1.webapi.Series> getCreateSeriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CreateSeries",
+      requestType = io.github.panyam.agni.v1.webapi.CreateSeriesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Series.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateSeriesRequest,
+      io.github.panyam.agni.v1.webapi.Series> getCreateSeriesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateSeriesRequest, io.github.panyam.agni.v1.webapi.Series> getCreateSeriesMethod;
+    if ((getCreateSeriesMethod = ProjectServiceGrpc.getCreateSeriesMethod) == null) {
+      synchronized (ProjectServiceGrpc.class) {
+        if ((getCreateSeriesMethod = ProjectServiceGrpc.getCreateSeriesMethod) == null) {
+          ProjectServiceGrpc.getCreateSeriesMethod = getCreateSeriesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.CreateSeriesRequest, io.github.panyam.agni.v1.webapi.Series>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CreateSeries"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.CreateSeriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Series.getDefaultInstance()))
+              .setSchemaDescriptor(new ProjectServiceMethodDescriptorSupplier("CreateSeries"))
+              .build();
+        }
+      }
+    }
+    return getCreateSeriesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetSeriesRequest,
+      io.github.panyam.agni.v1.webapi.Series> getGetSeriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetSeries",
+      requestType = io.github.panyam.agni.v1.webapi.GetSeriesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Series.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetSeriesRequest,
+      io.github.panyam.agni.v1.webapi.Series> getGetSeriesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetSeriesRequest, io.github.panyam.agni.v1.webapi.Series> getGetSeriesMethod;
+    if ((getGetSeriesMethod = ProjectServiceGrpc.getGetSeriesMethod) == null) {
+      synchronized (ProjectServiceGrpc.class) {
+        if ((getGetSeriesMethod = ProjectServiceGrpc.getGetSeriesMethod) == null) {
+          ProjectServiceGrpc.getGetSeriesMethod = getGetSeriesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetSeriesRequest, io.github.panyam.agni.v1.webapi.Series>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetSeries"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetSeriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Series.getDefaultInstance()))
+              .setSchemaDescriptor(new ProjectServiceMethodDescriptorSupplier("GetSeries"))
+              .build();
+        }
+      }
+    }
+    return getGetSeriesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListSeriesRequest,
+      io.github.panyam.agni.v1.webapi.ListSeriesResponse> getListSeriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListSeries",
+      requestType = io.github.panyam.agni.v1.webapi.ListSeriesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListSeriesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListSeriesRequest,
+      io.github.panyam.agni.v1.webapi.ListSeriesResponse> getListSeriesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListSeriesRequest, io.github.panyam.agni.v1.webapi.ListSeriesResponse> getListSeriesMethod;
+    if ((getListSeriesMethod = ProjectServiceGrpc.getListSeriesMethod) == null) {
+      synchronized (ProjectServiceGrpc.class) {
+        if ((getListSeriesMethod = ProjectServiceGrpc.getListSeriesMethod) == null) {
+          ProjectServiceGrpc.getListSeriesMethod = getListSeriesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListSeriesRequest, io.github.panyam.agni.v1.webapi.ListSeriesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListSeries"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListSeriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListSeriesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new ProjectServiceMethodDescriptorSupplier("ListSeries"))
+              .build();
+        }
+      }
+    }
+    return getListSeriesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateSeriesRequest,
+      io.github.panyam.agni.v1.webapi.Series> getUpdateSeriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "UpdateSeries",
+      requestType = io.github.panyam.agni.v1.webapi.UpdateSeriesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Series.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateSeriesRequest,
+      io.github.panyam.agni.v1.webapi.Series> getUpdateSeriesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateSeriesRequest, io.github.panyam.agni.v1.webapi.Series> getUpdateSeriesMethod;
+    if ((getUpdateSeriesMethod = ProjectServiceGrpc.getUpdateSeriesMethod) == null) {
+      synchronized (ProjectServiceGrpc.class) {
+        if ((getUpdateSeriesMethod = ProjectServiceGrpc.getUpdateSeriesMethod) == null) {
+          ProjectServiceGrpc.getUpdateSeriesMethod = getUpdateSeriesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.UpdateSeriesRequest, io.github.panyam.agni.v1.webapi.Series>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "UpdateSeries"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.UpdateSeriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Series.getDefaultInstance()))
+              .setSchemaDescriptor(new ProjectServiceMethodDescriptorSupplier("UpdateSeries"))
+              .build();
+        }
+      }
+    }
+    return getUpdateSeriesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteSeriesRequest,
+      com.google.protobuf.Empty> getDeleteSeriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DeleteSeries",
+      requestType = io.github.panyam.agni.v1.webapi.DeleteSeriesRequest.class,
+      responseType = com.google.protobuf.Empty.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteSeriesRequest,
+      com.google.protobuf.Empty> getDeleteSeriesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteSeriesRequest, com.google.protobuf.Empty> getDeleteSeriesMethod;
+    if ((getDeleteSeriesMethod = ProjectServiceGrpc.getDeleteSeriesMethod) == null) {
+      synchronized (ProjectServiceGrpc.class) {
+        if ((getDeleteSeriesMethod = ProjectServiceGrpc.getDeleteSeriesMethod) == null) {
+          ProjectServiceGrpc.getDeleteSeriesMethod = getDeleteSeriesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.DeleteSeriesRequest, com.google.protobuf.Empty>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DeleteSeries"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.DeleteSeriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.google.protobuf.Empty.getDefaultInstance()))
+              .setSchemaDescriptor(new ProjectServiceMethodDescriptorSupplier("DeleteSeries"))
+              .build();
+        }
+      }
+    }
+    return getDeleteSeriesMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ResolveDesignRequest,
       io.github.panyam.agni.v1.webapi.ResolveDesignResponse> getResolveDesignMethod;
 
@@ -321,9 +476,9 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * CreateProject stores a new project, a list of designs (agni issue 1694). The caller picks its id
-     * (AIP-122). An id a mounted project already declares is ALREADY_EXISTS, and a server started
-     * without --store answers FAILED_PRECONDITION.
+     * CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
+     * when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
+     * ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
      * </pre>
      */
     default void createProject(io.github.panyam.agni.v1.webapi.CreateProjectRequest request,
@@ -344,12 +499,67 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * DeleteProject removes a stored project. Its designs stay, since a project only lists them.
+     * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
      * </pre>
      */
     default void deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request,
         io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteProjectMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
+     * series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
+     * NOT_FOUND.
+     * </pre>
+     */
+    default void createSeries(io.github.panyam.agni.v1.webapi.CreateSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateSeriesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetSeries returns one series by resource name.
+     * </pre>
+     */
+    default void getSeries(io.github.panyam.agni.v1.webapi.GetSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetSeriesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListSeries returns the stored series, ordered by resource name.
+     * </pre>
+     */
+    default void listSeries(io.github.panyam.agni.v1.webapi.ListSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListSeriesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListSeriesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
+     * revisions and every link to them stay.
+     * </pre>
+     */
+    default void updateSeries(io.github.panyam.agni.v1.webapi.UpdateSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getUpdateSeriesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * DeleteSeries removes a series that holds no designs. One that holds designs is
+     * FAILED_PRECONDITION, naming them.
+     * </pre>
+     */
+    default void deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteSeriesMethod(), responseObserver);
     }
 
     /**
@@ -459,9 +669,9 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * CreateProject stores a new project, a list of designs (agni issue 1694). The caller picks its id
-     * (AIP-122). An id a mounted project already declares is ALREADY_EXISTS, and a server started
-     * without --store answers FAILED_PRECONDITION.
+     * CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
+     * when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
+     * ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
      * </pre>
      */
     public void createProject(io.github.panyam.agni.v1.webapi.CreateProjectRequest request,
@@ -484,13 +694,73 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * DeleteProject removes a stored project. Its designs stay, since a project only lists them.
+     * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
      * </pre>
      */
     public void deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request,
         io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getDeleteProjectMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
+     * series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
+     * NOT_FOUND.
+     * </pre>
+     */
+    public void createSeries(io.github.panyam.agni.v1.webapi.CreateSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCreateSeriesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetSeries returns one series by resource name.
+     * </pre>
+     */
+    public void getSeries(io.github.panyam.agni.v1.webapi.GetSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetSeriesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListSeries returns the stored series, ordered by resource name.
+     * </pre>
+     */
+    public void listSeries(io.github.panyam.agni.v1.webapi.ListSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListSeriesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListSeriesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
+     * revisions and every link to them stay.
+     * </pre>
+     */
+    public void updateSeries(io.github.panyam.agni.v1.webapi.UpdateSeriesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getUpdateSeriesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * DeleteSeries removes a series that holds no designs. One that holds designs is
+     * FAILED_PRECONDITION, naming them.
+     * </pre>
+     */
+    public void deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDeleteSeriesMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -569,9 +839,9 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * CreateProject stores a new project, a list of designs (agni issue 1694). The caller picks its id
-     * (AIP-122). An id a mounted project already declares is ALREADY_EXISTS, and a server started
-     * without --store answers FAILED_PRECONDITION.
+     * CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
+     * when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
+     * ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Project createProject(io.github.panyam.agni.v1.webapi.CreateProjectRequest request) throws io.grpc.StatusException {
@@ -592,12 +862,67 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * DeleteProject removes a stored project. Its designs stay, since a project only lists them.
+     * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
      * </pre>
      */
     public com.google.protobuf.Empty deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getDeleteProjectMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
+     * series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
+     * NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Series createSeries(io.github.panyam.agni.v1.webapi.CreateSeriesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getCreateSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetSeries returns one series by resource name.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Series getSeries(io.github.panyam.agni.v1.webapi.GetSeriesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListSeries returns the stored series, ordered by resource name.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListSeriesResponse listSeries(io.github.panyam.agni.v1.webapi.ListSeriesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
+     * revisions and every link to them stay.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Series updateSeries(io.github.panyam.agni.v1.webapi.UpdateSeriesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getUpdateSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteSeries removes a series that holds no designs. One that holds designs is
+     * FAILED_PRECONDITION, naming them.
+     * </pre>
+     */
+    public com.google.protobuf.Empty deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getDeleteSeriesMethod(), getCallOptions(), request);
     }
 
     /**
@@ -675,9 +1000,9 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * CreateProject stores a new project, a list of designs (agni issue 1694). The caller picks its id
-     * (AIP-122). An id a mounted project already declares is ALREADY_EXISTS, and a server started
-     * without --store answers FAILED_PRECONDITION.
+     * CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
+     * when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
+     * ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Project createProject(io.github.panyam.agni.v1.webapi.CreateProjectRequest request) {
@@ -698,12 +1023,67 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * DeleteProject removes a stored project. Its designs stay, since a project only lists them.
+     * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
      * </pre>
      */
     public com.google.protobuf.Empty deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getDeleteProjectMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
+     * series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
+     * NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Series createSeries(io.github.panyam.agni.v1.webapi.CreateSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCreateSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetSeries returns one series by resource name.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Series getSeries(io.github.panyam.agni.v1.webapi.GetSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListSeries returns the stored series, ordered by resource name.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListSeriesResponse listSeries(io.github.panyam.agni.v1.webapi.ListSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
+     * revisions and every link to them stay.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Series updateSeries(io.github.panyam.agni.v1.webapi.UpdateSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getUpdateSeriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteSeries removes a series that holds no designs. One that holds designs is
+     * FAILED_PRECONDITION, naming them.
+     * </pre>
+     */
+    public com.google.protobuf.Empty deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDeleteSeriesMethod(), getCallOptions(), request);
     }
 
     /**
@@ -783,9 +1163,9 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * CreateProject stores a new project, a list of designs (agni issue 1694). The caller picks its id
-     * (AIP-122). An id a mounted project already declares is ALREADY_EXISTS, and a server started
-     * without --store answers FAILED_PRECONDITION.
+     * CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
+     * when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
+     * ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Project> createProject(
@@ -808,13 +1188,73 @@ public final class ProjectServiceGrpc {
 
     /**
      * <pre>
-     * DeleteProject removes a stored project. Its designs stay, since a project only lists them.
+     * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteProject(
         io.github.panyam.agni.v1.webapi.DeleteProjectRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getDeleteProjectMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
+     * series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
+     * NOT_FOUND.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Series> createSeries(
+        io.github.panyam.agni.v1.webapi.CreateSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCreateSeriesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetSeries returns one series by resource name.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Series> getSeries(
+        io.github.panyam.agni.v1.webapi.GetSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetSeriesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListSeries returns the stored series, ordered by resource name.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListSeriesResponse> listSeries(
+        io.github.panyam.agni.v1.webapi.ListSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListSeriesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
+     * revisions and every link to them stay.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Series> updateSeries(
+        io.github.panyam.agni.v1.webapi.UpdateSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getUpdateSeriesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteSeries removes a series that holds no designs. One that holds designs is
+     * FAILED_PRECONDITION, naming them.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteSeries(
+        io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDeleteSeriesMethod(), getCallOptions()), request);
     }
 
     /**
@@ -841,7 +1281,12 @@ public final class ProjectServiceGrpc {
   private static final int METHODID_CREATE_PROJECT = 2;
   private static final int METHODID_UPDATE_PROJECT = 3;
   private static final int METHODID_DELETE_PROJECT = 4;
-  private static final int METHODID_RESOLVE_DESIGN = 5;
+  private static final int METHODID_CREATE_SERIES = 5;
+  private static final int METHODID_GET_SERIES = 6;
+  private static final int METHODID_LIST_SERIES = 7;
+  private static final int METHODID_UPDATE_SERIES = 8;
+  private static final int METHODID_DELETE_SERIES = 9;
+  private static final int METHODID_RESOLVE_DESIGN = 10;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -878,6 +1323,26 @@ public final class ProjectServiceGrpc {
           break;
         case METHODID_DELETE_PROJECT:
           serviceImpl.deleteProject((io.github.panyam.agni.v1.webapi.DeleteProjectRequest) request,
+              (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
+          break;
+        case METHODID_CREATE_SERIES:
+          serviceImpl.createSeries((io.github.panyam.agni.v1.webapi.CreateSeriesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series>) responseObserver);
+          break;
+        case METHODID_GET_SERIES:
+          serviceImpl.getSeries((io.github.panyam.agni.v1.webapi.GetSeriesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series>) responseObserver);
+          break;
+        case METHODID_LIST_SERIES:
+          serviceImpl.listSeries((io.github.panyam.agni.v1.webapi.ListSeriesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListSeriesResponse>) responseObserver);
+          break;
+        case METHODID_UPDATE_SERIES:
+          serviceImpl.updateSeries((io.github.panyam.agni.v1.webapi.UpdateSeriesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Series>) responseObserver);
+          break;
+        case METHODID_DELETE_SERIES:
+          serviceImpl.deleteSeries((io.github.panyam.agni.v1.webapi.DeleteSeriesRequest) request,
               (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
           break;
         case METHODID_RESOLVE_DESIGN:
@@ -938,6 +1403,41 @@ public final class ProjectServiceGrpc {
               com.google.protobuf.Empty>(
                 service, METHODID_DELETE_PROJECT)))
         .addMethod(
+          getCreateSeriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.CreateSeriesRequest,
+              io.github.panyam.agni.v1.webapi.Series>(
+                service, METHODID_CREATE_SERIES)))
+        .addMethod(
+          getGetSeriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetSeriesRequest,
+              io.github.panyam.agni.v1.webapi.Series>(
+                service, METHODID_GET_SERIES)))
+        .addMethod(
+          getListSeriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListSeriesRequest,
+              io.github.panyam.agni.v1.webapi.ListSeriesResponse>(
+                service, METHODID_LIST_SERIES)))
+        .addMethod(
+          getUpdateSeriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.UpdateSeriesRequest,
+              io.github.panyam.agni.v1.webapi.Series>(
+                service, METHODID_UPDATE_SERIES)))
+        .addMethod(
+          getDeleteSeriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.DeleteSeriesRequest,
+              com.google.protobuf.Empty>(
+                service, METHODID_DELETE_SERIES)))
+        .addMethod(
           getResolveDesignMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
@@ -997,6 +1497,11 @@ public final class ProjectServiceGrpc {
               .addMethod(getCreateProjectMethod())
               .addMethod(getUpdateProjectMethod())
               .addMethod(getDeleteProjectMethod())
+              .addMethod(getCreateSeriesMethod())
+              .addMethod(getGetSeriesMethod())
+              .addMethod(getListSeriesMethod())
+              .addMethod(getUpdateSeriesMethod())
+              .addMethod(getDeleteSeriesMethod())
               .addMethod(getResolveDesignMethod())
               .build();
         }

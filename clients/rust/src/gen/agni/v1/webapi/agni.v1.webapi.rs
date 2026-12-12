@@ -2902,12 +2902,31 @@ pub struct Design {
     /// without knowing which tier it holds.
     #[prost(message, optional, tag="7")]
     pub config: ::core::option::Option<AnalysisConfig>,
-    /// series groups designs that are versions of one board, such as `memory_unit` (agni issue 1692).
-    /// Each version is its own design, in its own folder, with its own entry and companions. Designs that
-    /// name one series are listed together, and an empty series means the design stands alone. It is
-    /// `series:` in design.yaml.
+    /// series names the series holding this design as one revision, "series/{series}" (agni issue 2429).
+    /// A stored design is always in one. CreateDesign appends to the series named here, and one created
+    /// with none gets a series of its own in the project `global`. Any other value is INVALID_ARGUMENT.
+    /// A design in a mounted folder has none.
     #[prost(string, tag="10")]
     pub series: ::prost::alloc::string::String,
+    /// revision is this design's number in its series, from 1, assigned when it is created (agni issue
+    /// 2430). It never changes and is never reused, so "series/{series}@{revision}" always names this
+    /// design. Output only.
+    #[prost(int32, tag="20")]
+    pub revision: i32,
+    /// predecessor names the design this one was made from, "designs/{design}". CreateDesign stores it,
+    /// defaulting to the series' highest revision, and a request may name a design in any series. It is
+    /// never derived from series order, so deleting or reordering another design never changes it. A
+    /// predecessor that would make this design its own ancestor is INVALID_ARGUMENT. Empty means none.
+    #[prost(string, tag="21")]
+    pub predecessor: ::prost::alloc::string::String,
+    /// related lists other designs this one draws on, each with how (agni issue 2430). Nothing carries
+    /// forward through a related link.
+    #[prost(message, repeated, tag="22")]
+    pub related: ::prost::alloc::vec::Vec<RelatedDesign>,
+    /// series_latest is true on the design a series updated last, and false on the others and on a
+    /// design with no series. Output only.
+    #[prost(bool, tag="12")]
+    pub series_latest: bool,
     /// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
     /// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
     /// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -2918,10 +2937,6 @@ pub struct Design {
     /// is its last write, and a mounted design's is its `design.yaml`'s modification time. Output only.
     #[prost(message, optional, tag="11")]
     pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// series_latest is true on the design a series updated last, and false on the others and on a
-    /// design with no series. Output only.
-    #[prost(bool, tag="12")]
-    pub series_latest: bool,
     /// artifacts names a stored design's artifacts, each "designs/{design}/artifacts/{artifact}", ordered
     /// by name (agni issue 1696). A mounted design has none, since its folder names its files. Output
     /// only.
@@ -2958,6 +2973,91 @@ pub struct Design {
     #[prost(string, tag="19")]
     pub routing_key: ::prost::alloc::string::String,
 }
+/// RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RelatedDesign {
+    /// design names the other design, "designs/{design}".
+    #[prost(string, tag="1")]
+    pub design: ::prost::alloc::string::String,
+    /// kind says how this design draws on it.
+    #[prost(enumeration="RelatedKind", tag="2")]
+    pub kind: i32,
+}
+/// Series is an ordered list of one board's revisions, such as a generation called "DV0" (agni issue
+/// 2429). Each revision is a design, and the series holds them by number. A series belongs to one
+/// project, which it names. Its id is the server's and never changes, and its title is a label that
+/// changes freely.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Series {
+    /// name is the resource name, "series/{series}".
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// title is the label people know the series by. It finds a series through ListSeries's filter, and
+    /// nothing stores it as a reference.
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// project names the project the series belongs to, "projects/{project}".
+    #[prost(string, tag="3")]
+    pub project: ::prost::alloc::string::String,
+    /// latest_revision is the highest revision number given out, 0 before the first. Output only.
+    #[prost(int32, tag="4")]
+    pub latest_revision: i32,
+    /// update_time is when the series last changed. Output only.
+    #[prost(message, optional, tag="5")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateSeriesRequest {
+    /// series_id is the new series' id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+    /// server assign one.
+    #[prost(string, tag="1")]
+    pub series_id: ::prost::alloc::string::String,
+    /// series carries the title and the project. Its name is ignored.
+    #[prost(message, optional, tag="2")]
+    pub series: ::core::option::Option<Series>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSeriesRequest {
+    /// "series/{series}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSeriesRequest {
+    /// page_size is the maximum number of series to return. 0 uses the server default.
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    /// page_token continues a previous call. An empty token starts at the first series.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    /// filter narrows the listing (AIP-160). Two forms are supported, `project = "projects/p7k2qd9x"`
+    /// and `title = "DV0"`. Any other filter is INVALID_ARGUMENT.
+    #[prost(string, tag="3")]
+    pub filter: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSeriesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub series: ::prost::alloc::vec::Vec<Series>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateSeriesRequest {
+    /// series names the series and carries the new values.
+    #[prost(message, optional, tag="1")]
+    pub series: ::core::option::Option<Series>,
+    /// update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteSeriesRequest {
+    /// "series/{series}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetProjectRequest {
     /// "projects/{project}"
@@ -2973,8 +3073,8 @@ pub struct ListProjectsRequest {
     /// page_token continues a previous call. An empty token starts at the first project.
     #[prost(string, tag="2")]
     pub page_token: ::prost::alloc::string::String,
-    /// filter narrows the listing (AIP-160). Only `mount` is supported, as in `mount="boards"`, matched
-    /// against the authority of the project's URI. An unsupported filter is an error rather than a
+    /// filter narrows the listing (AIP-160). Two forms are supported, `mount="boards"`, matched against
+    /// the authority of the project's URI, and `title = "MotherBoard"` (agni issue 2429). An unsupported filter is an error rather than a
     /// silently ignored argument. A client that believed it had filtered, and had not, would read
     /// another mount's projects as its own.
     #[prost(string, tag="3")]
@@ -2991,7 +3091,8 @@ pub struct ListProjectsResponse {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateProjectRequest {
-    /// project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'.
+    /// project_id is the new project's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+    /// server assign one (agni issue 2429).
     #[prost(string, tag="1")]
     pub project_id: ::prost::alloc::string::String,
     /// project carries the title and designs. Its name is ignored.
@@ -3043,6 +3144,38 @@ pub struct ResolveDesignResponse {
     /// project's rules. The structure enforces that.
     #[prost(message, optional, tag="2")]
     pub project: ::core::option::Option<Project>,
+}
+/// RelatedKind is how a design draws on a related one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RelatedKind {
+    Unspecified = 0,
+    /// RELATED_KIND_INCORPORATES: this design takes in the other, as a mainboard takes in a power board.
+    Incorporates = 1,
+    /// RELATED_KIND_VARIANT_OF: this design is a variant of the other, such as a lower-cost build.
+    VariantOf = 2,
+}
+impl RelatedKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RELATED_KIND_UNSPECIFIED",
+            Self::Incorporates => "RELATED_KIND_INCORPORATES",
+            Self::VariantOf => "RELATED_KIND_VARIANT_OF",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RELATED_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "RELATED_KIND_INCORPORATES" => Some(Self::Incorporates),
+            "RELATED_KIND_VARIANT_OF" => Some(Self::VariantOf),
+            _ => None,
+        }
+    }
 }
 /// SourceChange is what a stored design does when a branch or folder its linked artifacts follow
 /// moves (agni issue 1726).
@@ -3543,17 +3676,20 @@ pub struct DeleteReportRequest {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateDesignRequest {
-    /// design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+    /// design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+    /// server assign one (agni issue 2429).
     #[prost(string, tag="1")]
     pub design_id: ::prost::alloc::string::String,
-    /// design carries the new design's title, series and flatten_hierarchy, and its config's intent
-    /// (agni issue 1704). Its name is ignored.
+    /// design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+    /// and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+    /// starts with its predecessor's artifacts, copied by hash (agni issue 2430).
     #[prost(message, optional, tag="3")]
     pub design: ::core::option::Option<Design>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetDesignRequest {
-    /// "designs/{design}"
+    /// name is "designs/{design}", or "series/{series}@{n}" for a series' nth revision (agni issue 2430).
+    /// Either way the answer carries the design's own name.
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
 }
@@ -3565,8 +3701,9 @@ pub struct ListDesignsRequest {
     /// page_token continues a previous call. An empty token starts at the first design.
     #[prost(string, tag="2")]
     pub page_token: ::prost::alloc::string::String,
-    /// filter narrows the listing (AIP-160). Two forms are supported, `series = "memory_unit"` and
-    /// `project = "projects/b200"`, the second keeping the designs that project lists. Any other filter
+    /// filter narrows the listing (AIP-160). Two forms are supported, `series = "series/s4qd2m7x"`,
+    /// ordered by revision, and `project = "projects/b200"`, the second keeping the designs that project
+    /// lists. Any other filter
     /// is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
     #[prost(string, tag="3")]
     pub filter: ::prost::alloc::string::String,
@@ -3589,9 +3726,10 @@ pub struct UpdateDesignRequest {
     /// design names the design to change, "designs/{design}", and carries the new values.
     #[prost(message, optional, tag="3")]
     pub design: ::core::option::Option<Design>,
-    /// update_mask names the fields to change, among `title`, `series`, `flatten_hierarchy`,
-    /// `config.intent` (agni issue 1704), `packs` and `on_source_change` (agni issue 1726). An empty
-    /// mask changes the first three. Any other path is INVALID_ARGUMENT, since the rest of a stored
+    /// update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
+    /// (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+    /// (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+    /// change. Any other path is INVALID_ARGUMENT, since the rest of a stored
     /// design's config comes from the packs it is read under.
     #[prost(message, optional, tag="4")]
     pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,

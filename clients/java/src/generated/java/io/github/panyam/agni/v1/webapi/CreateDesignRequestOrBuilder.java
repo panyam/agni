@@ -12,7 +12,8 @@ public interface CreateDesignRequestOrBuilder extends
 
   /**
    * <pre>
-   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    * </pre>
    *
    * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -21,7 +22,8 @@ public interface CreateDesignRequestOrBuilder extends
   java.lang.String getDesignId();
   /**
    * <pre>
-   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'.
+   * design_id is the new design's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
+   * server assign one (agni issue 2429).
    * </pre>
    *
    * <code>string design_id = 1 [json_name = "designId"];</code>
@@ -32,8 +34,9 @@ public interface CreateDesignRequestOrBuilder extends
 
   /**
    * <pre>
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    * </pre>
    *
    * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -42,8 +45,9 @@ public interface CreateDesignRequestOrBuilder extends
   boolean hasDesign();
   /**
    * <pre>
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    * </pre>
    *
    * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
@@ -52,8 +56,9 @@ public interface CreateDesignRequestOrBuilder extends
   io.github.panyam.agni.v1.webapi.Design getDesign();
   /**
    * <pre>
-   * design carries the new design's title, series and flatten_hierarchy, and its config's intent
-   * (agni issue 1704). Its name is ignored.
+   * design carries the new design's title, series, predecessor, related links and flatten_hierarchy,
+   * and its config's intent (agni issue 1704). Its name is ignored. A design created into a series
+   * starts with its predecessor's artifacts, copied by hash (agni issue 2430).
    * </pre>
    *
    * <code>.agni.v1.webapi.Design design = 3 [json_name = "design"];</code>
