@@ -16,11 +16,6 @@ Last pruned 2026-12-11, at `860f7bd42`.
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (13 of 13; #2266 closed, its kind run passing). PR 2330 closed #2327 at
-  `58081b8f`: goapplib v0.8.25 marks a cache read on the atime, so a view file's mtime stays put and
-  a snapshot no longer reads as stale after a restart. #2309 closed with its cause unexplained. Left: the
-  done-when's `AZURE=live` run on a real sandbox (`DRY_RUN=1` first), logged on the mission. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
-  list` and the library page show; #2335 (waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
 - **#2191, inspect a board quickly with no more server memory** (48 of 57). Its exercise last ran
   10 merged PRs ago, so run it before picking a ticket. `make -C exercises
   viewer-review` passed all 18 rows headed three times at `02878686`'s tree; the pour board's row is
@@ -32,15 +27,16 @@ Last pruned 2026-12-11, at `860f7bd42`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **Design: projects, series, revisions and properties** (four proposal pages on main, reviewed
-  2026-12-12, nothing built). `architecture/series-and-revisions.md`,
-  `names-intent-and-properties.md`, `paths-and-profiles.md` and
-  `viewer-and-apis-for-properties.md`. Work is split into mission #2409 (properties, 18 tickets
-  filed, #2410 the exercise first) and mission #1709 (rule authoring, rewritten, tickets unfiled
-  until #2411 to #2414, #2417 and #2419 land). A transceiver bus is a line group plus one node
-  group per controller. The series page has no mission yet. C23 and C30 amend with their first tickets.
-- This run: filed mission #2409 and its tickets #2410 to #2426, reopened #193 under it, and
-  rewrote #1709's outcome. Committed the four design pages (`ed763cf4e` to `cd8598a1f`).
+- **#2409, properties** (1 of 18, active). PR 2437 closed #2410: `make -C exercises properties`
+  passes its fixture sanity row at `745b07c8f`, and steps 1 to 7 wait on their tickets. No P1 is
+  left on the mission. Next by the queue: #2411 (property facts), then #2412, #2414 and #2420. The
+  built-in `^[0-9]+V` rail pattern overlaps `_FB$` and `_SW$` (noted on #2414). #1709 (rule
+  authoring) waits on #2411 to #2414, #2417 and #2419.
+- **#2427, series** (0 of 9, active, worked in another session). Design:
+  `architecture/series-and-revisions.md`. #2428, its exercise, comes first.
+- This run: PR 2437 merged (#2410). Filed mission #2427 (series) with #2428 to #2436. Mission
+  #2409 is active. Four design proposals are on `docsite/content/architecture/`, each with no open
+  questions.
 
 ## Across threads
 
@@ -50,8 +46,8 @@ Last pruned 2026-12-11, at `860f7bd42`.
   ci-actions v0.1.6.** v0.18.3 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
-- **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #2409 (properties)
-  starts at #2410. #1709 (rule authoring) waits on #2411 to #2414 and #2419. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
+- **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #1709 (rule
+  authoring) waits on #2409's tickets. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
 

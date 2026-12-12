@@ -22,6 +22,12 @@ table. They live here (agni issue 2284).
   variables it takes. A rule in the root Makefile fails `make exercises-check`, in the gate.
 - Write under `$(EXERCISE_OUT)`, which is `/tmp/agni-exercise` by default, never into the repo.
 - Its first version may fail. Each failing step is a ticket on the mission.
+- A step that waits on open tickets prints `WAIT #N` through a `waits` helper, and `FAIL` once gh
+  reports them closed (`platform_chart.sh`, `properties.sh`). Check the fixture in one sanity row
+  first, and never add a row that pins today's wrong answer, since the ticket that fixes it would
+  have to edit the exercise.
+- Run `make pipefail-grep-check` before pushing a script. `scan` refuses a pipe into `grep -q` under
+  pipefail (CONTRIBUTING.md), so grep a file or a here-string.
 - An exercise that needs a fake only a test can start, such as oidctest's issuer, is a Go test its rule runs with `-run`, as `rules` and `mcp-oauth` are. The gate runs it too.
 - The mission issue's Exercise section names it by its short form, `make -C exercises <name>`.
 
