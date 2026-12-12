@@ -164,7 +164,7 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 	d := derived{mounts: ms, guard: guard, corpus: corpusDir}
 	svc := dsservice.NewDatasheetService(&osDocLoader{derived: d}, drafts,
 		&osDocExtractor{derived: d, cmd: pdf2doc}, &osAnnotationStore{derived: d})
-	path, handler := dsapiconnect.NewDatasheetServiceHandler(dsserver.NewDatasheet(svc))
+	path, handler := dsapiconnect.NewDatasheetServiceHandler(svc, dsserver.CodedErrors())
 	mux.Handle(path, handler)
 	// The workbench lists its folders through the engine's own WorkspaceService, over these mounts.
 	workspace := service.NewWorkspaceService(mountset.NewWorkspace(ms)).WithGuard(guard)
@@ -177,7 +177,7 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 	mux.Handle(wpath, whandler)
 	// The published corpus's read side, for `agni serve --params-url`. Registered with no corpus too,
 	// so a caller is told to start agnids with --corpus rather than getting a 404.
-	ppath, phandler := paramconnect.NewPartSpecServiceHandler(dsserver.NewPartSpec(dsservice.NewPartSpecService(corpusStore)))
+	ppath, phandler := paramconnect.NewPartSpecServiceHandler(dsservice.NewPartSpecService(corpusStore), dsserver.CodedErrors())
 	mux.Handle(ppath, phandler)
 	// The workbench renders the source PDF with pdf.js, so its raw bytes are served from the mounts.
 	// The prefix is more specific than the page's, so ServeMux routes it here.
