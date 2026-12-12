@@ -368,7 +368,12 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 // UpdateDesign changes a stored design's title, series, flatten_hierarchy, intent, packs or
 // on_source_change, as update_mask names. The intent's path is `config.intent`, and an empty mask leaves the intent alone.
 func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
-	in := req.GetDesign()
+	in := proto.CloneOf(req.GetDesign())
+	name, err := s.catalog.Resolve(ctx, in.GetName())
+	if err != nil {
+		return nil, err
+	}
+	in.Name = name
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
 		paths = []string{"title", "series", "flatten_hierarchy"}
@@ -454,16 +459,16 @@ func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesi
 	if err != nil {
 		return err
 	}
-	if err := s.catalog.DeleteDesign(ctx, req.GetName()); err != nil {
+	if err := s.catalog.DeleteDesign(ctx, d.GetName()); err != nil {
 		return err
 	}
-	if err := s.dropRevision(ctx, d.GetSeries(), req.GetName()); err != nil {
+	if err := s.dropRevision(ctx, d.GetSeries(), d.GetName()); err != nil {
 		return err
 	}
 	if s.reports == nil {
 		return nil
 	}
-	id, _ := StandaloneDesignID(req.GetName())
+	id, _ := StandaloneDesignID(d.GetName())
 	return s.reports.DeleteReports(ctx, id)
 }
 

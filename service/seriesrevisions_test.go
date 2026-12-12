@@ -163,3 +163,36 @@ func TestANewRevisionStartsWithItsPredecessorsArtifacts(t *testing.T) {
 		t.Errorf("@1 after @2's netlist was replaced = %v, %v; want @1 unchanged", again.GetArtifacts(), err)
 	}
 }
+
+func TestASeriesRevisionNameStandsForItsDesign(t *testing.T) {
+	svc, _, dv0, _ := seriesDesigns(t)
+	ctx := context.Background()
+	save(t, svc, &webapi.Design{Series: dv0})
+	d2 := save(t, svc, &webapi.Design{Series: dv0, Title: "second"})
+	got, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@2"})
+	if err != nil || got.GetName() != d2.GetName() {
+		t.Fatalf("GetDesign(%s@2) = %v, %v; want %s", dv0, got, err, d2.GetName())
+	}
+	renamed, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: dv0 + "@2", Title: "renamed"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"title"}}})
+	if err != nil || renamed.GetName() != d2.GetName() || renamed.GetTitle() != "renamed" {
+		t.Errorf("UpdateDesign(%s@2) = %v, %v; want %s renamed", dv0, renamed, err, d2.GetName())
+	}
+	for name, want := range map[string]error{
+		dv0:                     service.ErrInvalidArgument,
+		dv0 + "@0":              service.ErrInvalidArgument,
+		dv0 + "@two":            service.ErrInvalidArgument,
+		dv0 + "@9":              service.ErrNotFound,
+		"series/none@1":         service.ErrNotFound,
+		"projects/x/series/y@1": service.ErrInvalidArgument,
+	} {
+		if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: name}); !errors.Is(err, want) {
+			t.Errorf("GetDesign(%s) = %v, want %v", name, err, want)
+		}
+	}
+	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: dv0 + "@2"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@2"}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("GetDesign(%s@2) after deleting it = %v, want ErrNotFound", dv0, err)
+	}
+}

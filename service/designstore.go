@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -204,6 +205,48 @@ type DesignCatalog struct {
 	revise func(ctx context.Context, name, rev string) (*webapi.Design, error)
 	// changed hears the name of each stored design a write changed (see OnChange). Nil hears none.
 	changed func(name string)
+	// series resolves "series/{series}@{n}" to the design holding that revision (WithSeries, agni
+	// issue 2430). Nil resolves none.
+	series SeriesRecords
+}
+
+// WithSeries has the catalog take "series/{series}@{n}" wherever it takes "designs/{design}", and
+// returns c.
+func (c *DesignCatalog) WithSeries(records SeriesRecords) *DesignCatalog {
+	c.series = records
+	return c
+}
+
+// Resolve returns the design name that name stands for. "series/{series}@{n}" is the design holding
+// revision n of the series, and any other name is itself. A series or a number the server lacks is
+// ErrNotFound, and a series name with no "@{n}" is ErrInvalidArgument, since a series is a list and
+// not a design.
+func (c *DesignCatalog) Resolve(ctx context.Context, name string) (string, error) {
+	if !strings.HasPrefix(name, seriesNamePrefix) {
+		return name, nil
+	}
+	series, at, ok := strings.Cut(name, "@")
+	n, err := strconv.ParseInt(at, 10, 32)
+	if !ok || err != nil || n < 1 {
+		return "", fmt.Errorf("%w: %q names a series, not a design; name one revision as series/{series}@{n}, from 1", ErrInvalidArgument, name)
+	}
+	id, ok := SeriesID(series)
+	if !ok {
+		return "", fmt.Errorf("%w: %q is not a series resource name, series/{series}", ErrInvalidArgument, series)
+	}
+	if c.series == nil {
+		return "", errNoSeriesStore
+	}
+	r, err := c.series.Get(ctx, id)
+	if err != nil {
+		return "", err
+	}
+	for _, v := range r.Revisions {
+		if v.N == int32(n) {
+			return v.Design, nil
+		}
+	}
+	return "", fmt.Errorf("%w: %s has no revision %d", ErrNotFound, series, n)
 }
 
 // NewDesignCatalog returns a catalog writing through store, which may be nil, and reading through
@@ -282,6 +325,10 @@ func (c *DesignCatalog) readers() []DesignReader {
 // Design returns one design by resource name, "designs/{design}", or a stored design at a revision,
 // "designs/{design}@{rev}" (agni issue 1725).
 func (c *DesignCatalog) Design(ctx context.Context, name string) (*webapi.Design, error) {
+	name, err := c.Resolve(ctx, name)
+	if err != nil {
+		return nil, err
+	}
 	base, rev := SplitRevision(name)
 	d, stored, err := c.holder(ctx, base)
 	if err != nil || rev == "" && !strings.Contains(name, "@") {
@@ -379,6 +426,10 @@ func (c *DesignCatalog) DeleteDesign(ctx context.Context, name string) error {
 // Artifacts returns the artifacts of the design named "designs/{design}", or of a kept revision of
 // it, "designs/{design}@{rev}" (agni issue 1774). A mounted design has none.
 func (c *DesignCatalog) Artifacts(ctx context.Context, name string) ([]*webapi.Artifact, error) {
+	name, err := c.Resolve(ctx, name)
+	if err != nil {
+		return nil, err
+	}
 	if base, rev := SplitRevision(name); rev != "" {
 		if _, _, err := c.find(ctx, base); err != nil {
 			return nil, err
@@ -447,6 +498,10 @@ var errNoStore = fmt.Errorf("%w: this server keeps no designs; start it with --s
 func (c *DesignCatalog) writable(ctx context.Context, name string) (string, error) {
 	if c.store == nil {
 		return "", errNoStore
+	}
+	name, err := c.Resolve(ctx, name)
+	if err != nil {
+		return "", err
 	}
 	_, r, err := c.find(ctx, name)
 	if err != nil {

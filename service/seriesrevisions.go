@@ -18,8 +18,10 @@ import (
 
 // WithSeries has the service append a design created into a series as its next revision, from
 // records, and returns s. Without it, a create naming a series answers ErrFailedPrecondition.
+// Its catalog then takes "series/{series}@{n}" wherever it takes a design's name.
 func (s *DesignService) WithSeries(records SeriesRecords) *DesignService {
 	s.series = records
+	s.catalog.WithSeries(records)
 	return s
 }
 
