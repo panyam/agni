@@ -37,9 +37,8 @@ Last pruned 2026-12-11, at `860f7bd42`.
   `names-intent-and-properties.md`, `paths-and-profiles.md` and
   `viewer-and-apis-for-properties.md`. Work is split into mission #2409 (properties, 18 tickets
   filed, #2410 the exercise first) and mission #1709 (rule authoring, rewritten, tickets unfiled
-  until #2411 to #2414 and #2419 land). Open: whether a CAN bus is one group or a line plus its
-  nodes, parked on `paths-and-profiles.md`; review it from a drawing of a two-MCU gateway.
-  The series page has no mission yet. C23 and C30 amend with their first tickets.
+  until #2411 to #2414, #2417 and #2419 land). A transceiver bus is a line group plus one node
+  group per controller. The series page has no mission yet. C23 and C30 amend with their first tickets.
 - This run: filed mission #2409 and its tickets #2410 to #2426, reopened #193 under it, and
   rewrote #1709's outcome. Committed the four design pages (`ed763cf4e` to `cd8598a1f`).
 

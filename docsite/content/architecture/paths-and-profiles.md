@@ -161,9 +161,9 @@ pullups(N, count(distinct X)) :- path(Pullup, N, _, M), path_step(M, 1, X).
 
 ## Interfaces are groups
 
-A CAN bus is more than its nets. It is CANH and CANL on the line side, TXD and RXD on the logic
-side, a controller, a transceiver, a terminator, and maybe a connector. Each member plays a role.
-Board CAN1 and board CAN2 are two instances of the same kind of thing.
+An SPI flash interface is more than its nets. It is a clock, a chip select and data lines, a
+controller and a flash part, and each member plays a role. A board with two flash parts has two
+instances of the same kind of thing.
 
 A property belongs to one entity. An interface is the first case where a check needs a set of
 entities, each with a role, treated as one thing. So the model adds a **group**.
@@ -175,13 +175,10 @@ entities, each with a role, treated as one thing. So the model adds a **group**.
 
 ```yaml
 group_kinds:
-  can-bus:
-    key: bus                 # entities with bus=CAN1 form one group
+  spi-flash:
+    key: bus                 # entities with bus=QSPI0 form one group
     role: signal             # each member's role
-    roles:
-      line:  [CANH, CANL]
-      logic: [TXD, RXD]
-      parts: [controller, transceiver, terminator]
+    roles: [SCK, CS, IO0, IO1, IO2, IO3, controller, flash]
 ```
 
 The members get their properties from producers, as any property does. Net names give a net its
@@ -189,15 +186,75 @@ The members get their properties from producers, as any property does. Net names
 
 ```yaml
 patterns:
-  - match: '^(?P<bus>CAN\d*)_(?P<signal>CANH|CANL|TXD|RXD)$'
+  - match: '^(?P<bus>QSPI\d*)_(?P<signal>SCK|CS|IO[0-3])$'
     applies_to: net
-    sets: {interface: CAN}
+    sets: {interface: SPI_NOR}
 ```
 
-A pin table gives the same properties from the part's side. `(TJA1051, CANH) → {interface: CAN,
-signal: CANH}` says the transceiver's pin plays CANH, whatever the net is called. C20 prefers
-structural evidence over names, and a pin role is structural. When a net's name and the pin on it
-disagree about `signal`, the agreement rule from the properties page reports it.
+A pin table gives the same properties from the part's side. A flash part's record says which pin
+plays SCK, whatever the net is called. C20 prefers structural evidence over names, and a pin role is
+structural. When a net's name and the pin on it disagree about `signal`, the agreement rule from the
+properties page reports it.
+
+A template runs once per group, so a group has to match what should be checked on its own. That
+decides how an interface is split into groups.
+
+## A bus with transceivers is a line and its nodes
+
+Picture a gateway board with two MCUs on one CAN bus.
+
+```
+  ┌ ─ node MCU1 ─ ─ ─ ─ ─ ─ ─ ─ ┐
+    MCU1 ─FDCAN1_TX─▶ U12 TXD   │ U12 CANH ─┬─────────────┬──────────┐      ┌ ─ line CANBUS_A ─ ┐
+  │ MCU1 ◀FDCAN1_RX── U12 RXD     U12 CANL ─┼──┬──────────┼──┬───────┼──┐
+  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘           │  │          │  │       │  │     CANBUS_A_H, CANBUS_A_L
+  ┌ ─ node MCU2 ─ ─ ─ ─ ─ ─ ─ ─ ┐           │  │       R40 120 Ω   J5 connector, D9 clamp
+    MCU2 ─FDCAN2_TX─▶ U13 TXD   │ U13 CANH ─┘  │
+  │ MCU2    (RX not wired)        U13 CANL ────┘                            └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+```
+
+The cable side, `CANBUS_A_H` and `CANBUS_A_L`, is one pair of wires that every device shares, along
+with the terminator, the connector and the clamp. The chip side exists once per MCU: each MCU's TX and
+RX run to its own transceiver. A transceiver translates between the two, so each one has pins on
+both sides.
+
+One group for the whole bus would hold two TXD nets and one RXD net. "RXD has a member" would find
+MCU1's RX and pass, and MCU2's missing RX would never be asked about. The rule meant "for each MCU,
+its RX is wired", and one group can only ask "some RX exists". The names do not help either.
+`FDCAN1_*`, `FDCAN2_*` and `CANBUS_A_*` share no prefix, so name patterns alone give three groups.
+
+So a bus whose devices each reach the cable through a transceiver has two group kinds.
+
+- A **line** is the shared cable side: its two wires, the terminators, the clamps and the
+  connector. Its templates ask whether it is terminated, protected and complete.
+- A **node** is one device's private side: the controller, its TX and RX, and its transceiver. Its
+  templates ask whether TX and RX are wired and a transceiver is present.
+- A node **attaches** to a line through its transceiver. The transceiver's part record says which of
+  its logic pins pair with which of its cable pins, per channel, so a dual transceiver attaches two
+  nodes. The link comes from the part, never from net names.
+
+```yaml
+group_kinds:
+  can-line:
+    key: bus
+    role: signal
+    roles: [CANH, CANL, terminator, connector, clamp]
+  can-node:
+    key: controller          # one group per controller
+    role: signal
+    roles: [TXD, RXD, controller, transceiver]
+    links: {attaches: can-line, through: transceiver}
+```
+
+A template can follow a link, as in "every node attaches to exactly one line, and that line is
+terminated". On the gateway board, `roles-present` over `can-node` reports "MCU2's CAN node has no
+RXD". On a board with one MCU and one transceiver, the split gives one line and one node, and the
+same findings one group would give.
+
+CAN, LIN, RS-485 and A2B use a line and nodes. Point-to-point interfaces, such as SPI flash, eMMC, SD
+and PCIe, have one host and one device and use one group. I2C and MDIO have no transceiver, since
+every device sits on the shared nets, so the bus is one group and each device is a member.
 
 So an interface has no special status in the engine. It is a group kind that a pack declares.
 Groups also cover what other features hand-code today. A differential pair is a group of two nets.
@@ -228,7 +285,7 @@ in domain B crosses a part of class level-shifter" is one path atom over two gro
 
 A template is a rule with parameters. It applies to every group of a kind, or to entities a
 selector returns. The six requirement types that profiles have today become six shipped templates,
-and none of them is specific to one interface.
+and none of them is specific to one interface. A seventh, `attached`, checks links between groups.
 
 | Template | Asserts | Parameters |
 |---|---|---|
@@ -238,6 +295,7 @@ and none of them is specific to one interface.
 | `not-dangling` | each member net reaches a pin other than its own driver | group kind |
 | `terminated` | a terminating part crosses between two members | group kind, high role, low role |
 | `esd-protected` | each member that reaches a connector reaches a clamp first | group kind, clamp edge class |
+| `attached` | each group links to the stated number of groups of another kind | group kind, link target, count |
 
 Each template has a reference implementation in Datalog over `path` and the group relations. A
 template that is too slow gets a fast one in Go, and the parity gate from the properties page holds
@@ -253,14 +311,16 @@ explicit.
 
 ```yaml
 module: can
-group_kinds: {can-bus: {...}}           # as above
-patterns: [...]                         # binding, as properties
+group_kinds: {can-line: {...}, can-node: {...}}   # as above
+patterns: [...]                                   # binding, as properties
 assert:
-  - {template: roles-present, params: {kind: can-bus, roles: [CANH, CANL, TXD, RXD]}}
-  - {template: host-present,  params: {kind: can-bus, host: controller}}
-  - {template: terminated,    params: {kind: can-bus, high: CANH, low: CANL}}
-  - {template: not-dangling,  params: {kind: can-bus}}
-  - {template: esd-protected, params: {kind: can-bus, clamp: tvs}}
+  - {template: roles-present, params: {kind: can-line, roles: [CANH, CANL]}}
+  - {template: terminated,    params: {kind: can-line, high: CANH, low: CANL}}
+  - {template: esd-protected, params: {kind: can-line, clamp: tvs}}
+  - {template: roles-present, params: {kind: can-node, roles: [TXD, RXD]}}
+  - {template: host-present,  params: {kind: can-node, host: controller}}
+  - {template: not-dangling,  params: {kind: can-node}}
+  - {template: attached,      params: {kind: can-node, to: can-line, count: 1}}
 ```
 
 A module sits in a pack. Today's `suffix:` matcher, the anchor-stem instancing in
@@ -287,7 +347,4 @@ properties page covers templates and their parity gate.
 
 ## Open questions
 
-- A CAN group spans a transceiver, with a logic side and a line side. Is it one group with two role
-  sets, or a line group shared by every node and a node group per controller, linked through the
-  transceiver's pin table? A gateway with two MCUs on one bus has one line and two nodes. Parked for
-  a later review.
+None at the moment. The decisions on this page were taken in review on 2026-12-12.
