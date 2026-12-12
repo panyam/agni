@@ -105,7 +105,7 @@ func TestListProjectsFilter(t *testing.T) {
 	// A filter the service does not implement must be refused, not ignored. A client that believed it
 	// had narrowed to its own mount and silently got every mount would read another team's projects
 	// as its own.
-	if _, err := svc.ListProjects(ctx, &webapi.ListProjectsRequest{Filter: `title="x"`}); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := svc.ListProjects(ctx, &webapi.ListProjectsRequest{Filter: `uri="x"`}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("unsupported filter error = %v, want ErrInvalidArgument", err)
 	}
 	if _, err := svc.ListProjects(ctx, &webapi.ListProjectsRequest{Filter: `mount=""`}); !errors.Is(err, ErrInvalidArgument) {

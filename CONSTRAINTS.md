@@ -788,7 +788,9 @@ standard methods and no bespoke mutator, meaning the four of them for a server-a
 five for a stored project or design, where a write to a mounted one is refused
 (`TestADesignServiceRefusesWhatItCannotWrite`, `TestAProjectServiceRefusesWhatItCannotWrite`), and
 for a pack, with a report's four nested under its design (`TestReportsKeepEachRunAndSayWhatChanged`,
-`TestAReportAppliesItsProjectsDefaultPacks`); every rpc
+`TestAReportAppliesItsProjectsDefaultPacks`), and for a series, whose id the server assigns
+unless the request gives one (`TestASeriesIsCreatedRenamedListedAndDeleted`,
+`TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`); every rpc
 that reads a design and returns a derived view takes a snapshot and returns no `name`
 (`TestC22AnalysisRequestsNameASnapshot`); a resource's `List` carries `page_size`, `page_token`, and
 `filter`, and its service rejects a filter it does not implement rather than ignoring it

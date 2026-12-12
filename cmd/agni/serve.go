@@ -1706,8 +1706,10 @@ const uploadsMount = "uploads"
 
 // The folders inside --store. Each holds one kind of record, and none holds a file's bytes.
 const (
-	storeDesignsDir   = "designs"
-	storeProjectsDir  = "projects"
+	storeDesignsDir  = "designs"
+	storeProjectsDir = "projects"
+	// storeSeriesDir holds the stored series (agni issue 2429).
+	storeSeriesDir    = "series"
 	storeSnapshotsDir = "snapshots"
 	// storeOperationsDir holds the server's operations (agni issue 2318).
 	storeOperationsDir = "operations"

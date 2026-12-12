@@ -210,6 +210,8 @@ const (
 type ProjectService struct {
 	store   ProjectStore
 	records ProjectRecords
+	// series keeps the stored series, set by WithSeries (agni issue 2429).
+	series SeriesRecords
 	// sourcedFrom lists the stored designs read from a mounted project's folder, and is set by
 	// WithSourcedDesigns.
 	sourcedFrom func(ctx context.Context, mount, dir string) ([]string, error)
@@ -306,7 +308,7 @@ func (s *ProjectService) sourced(ctx context.Context, p *webapi.Project) (*webap
 // ListProjects returns the projects declared in mounted folders and the ones the server stores,
 // ordered by resource name. A stored project carries no URI, so a mount filter leaves it out.
 func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProjectsRequest) (*webapi.ListProjectsResponse, error) {
-	mount, err := parseProjectFilter(req.GetFilter())
+	mount, title, err := parseProjectFilter(req.GetFilter())
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +337,7 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 			return nil, fmt.Errorf("%s is both declared in a mounted folder and stored; a project id is unique per server", p.GetName())
 		}
 		seen[p.GetName()] = true
-		if mount == "" || uriMount(p.GetUri()) == mount {
+		if (mount == "" || uriMount(p.GetUri()) == mount) && (title == "" || p.GetTitle() == title) {
 			kept = append(kept, p)
 		}
 	}
@@ -431,11 +433,19 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 	})
 }
 
-// DeleteProject removes a stored project. The designs it lists stay.
+// DeleteProject removes a stored project. The designs it lists stay. A project a series names is
+// refused, naming the series, since the series would then belong to nothing.
 func (s *ProjectService) DeleteProject(ctx context.Context, req *webapi.DeleteProjectRequest) error {
 	id, _, err := s.stored(ctx, req.GetName())
 	if err != nil {
 		return err
+	}
+	held, err := s.seriesOf(ctx, req.GetName())
+	if err != nil {
+		return err
+	}
+	if len(held) > 0 {
+		return fmt.Errorf("%w: %s holds %s; delete or move its series first", ErrFailedPrecondition, req.GetName(), strings.Join(held, ", "))
 	}
 	return s.records.Delete(ctx, id)
 }
@@ -516,21 +526,28 @@ func (s *ProjectService) ResolveDesign(ctx context.Context, req *webapi.ResolveD
 // An unsupported filter is an ERROR rather than an ignored argument, as in parseReviewFilter. A
 // client that believed it had narrowed to one mount and silently got every mount would read another
 // team's projects as its own.
-func parseProjectFilter(filter string) (string, error) {
+func parseProjectFilter(filter string) (mount, title string, err error) {
 	f := strings.TrimSpace(filter)
 	if f == "" {
-		return "", nil
+		return "", "", nil
+	}
+	if m := titleFilterPattern.FindStringSubmatch(f); m != nil {
+		return "", m[1], nil
 	}
 	value, ok := strings.CutPrefix(f, "mount=")
 	if !ok {
-		return "", fmt.Errorf("%w: filter %q is not supported; the only supported filter is mount=\"<name>\"", ErrInvalidArgument, filter)
+		return "", "", fmt.Errorf("%w: filter %q is not supported; the supported filters are mount=\"<name>\" and title = \"<title>\"", ErrInvalidArgument, filter)
 	}
 	value = strings.Trim(strings.TrimSpace(value), `"`)
 	if value == "" {
-		return "", fmt.Errorf("%w: filter %q has an empty mount", ErrInvalidArgument, filter)
+		return "", "", fmt.Errorf("%w: filter %q has an empty mount", ErrInvalidArgument, filter)
 	}
-	return value, nil
+	return value, "", nil
 }
+
+// titleFilterPattern is the AIP-160 filter `title = "..."`, which finds a record by its label
+// (agni issue 2429).
+var titleFilterPattern = regexp.MustCompile(`^title\s*=\s*"([^"]*)"$`)
 
 // paginate applies AIP-158 page_size / page_token to a sorted collection of n items, returning the
 // indexes on this page and the token for the next.

@@ -44,7 +44,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	var reportStore service.ReportStore
 	if st != nil {
 		recs := map[string]records.Store{}
-		for _, name := range []string{storeDesignsDir, storeProjectsDir, storePacksDir, storeReportsDir, storeSnapshotsDir} {
+		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storePacksDir, storeReportsDir, storeSnapshotsDir} {
 			r, err := storeRecords(st, name)
 			if err != nil {
 				return nil, nil, nil, err
@@ -95,7 +95,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		if sw, ok := st.Records.(records.Sweeper); ok {
 			spawn(func() { sweepRecords(ctx, sw, log) })
 		}
-		projectSvc.WithRecords(projectRecs)
+		projectSvc.WithRecords(projectRecs).WithSeries(projects.NewSeries(recs[storeSeriesDir]))
 		if blobs := dirStore.Blobs(); blobs != nil && resolver != nil {
 			resolver.Blobs = blobs
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a

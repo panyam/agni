@@ -657,6 +657,45 @@ func (a *Project) DeleteProject(ctx context.Context, req *connect.Request[webapi
 	return connect.NewResponse(&emptypb.Empty{}), nil
 }
 
+func (a *Project) CreateSeries(ctx context.Context, req *connect.Request[webapi.CreateSeriesRequest]) (*connect.Response[webapi.Series], error) {
+	resp, err := a.svc.CreateSeries(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Project) GetSeries(ctx context.Context, req *connect.Request[webapi.GetSeriesRequest]) (*connect.Response[webapi.Series], error) {
+	resp, err := a.svc.GetSeries(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Project) ListSeries(ctx context.Context, req *connect.Request[webapi.ListSeriesRequest]) (*connect.Response[webapi.ListSeriesResponse], error) {
+	resp, err := a.svc.ListSeries(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Project) UpdateSeries(ctx context.Context, req *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error) {
+	resp, err := a.svc.UpdateSeries(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Project) DeleteSeries(ctx context.Context, req *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error) {
+	if err := a.svc.DeleteSeries(ctx, req.Msg); err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(&emptypb.Empty{}), nil
+}
+
 func (a *Project) ResolveDesign(ctx context.Context, req *connect.Request[webapi.ResolveDesignRequest]) (*connect.Response[webapi.ResolveDesignResponse], error) {
 	resp, err := a.svc.ResolveDesign(ctx, req.Msg)
 	if err != nil {
