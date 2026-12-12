@@ -1,0 +1,19 @@
+# The properties mission's project (agni issue 2409). `make -C exercises properties` runs over it. It
+# holds one synthetic board in three revisions, under boards/. Every name and part number here is
+# invented.
+name: properties
+title: Properties exercise project
+
+# The regulators' datasheet parameters, seeded by hand from synthetic datasheets.
+params: [params]
+
+# The house names rails function-first, PMIC_CORE_3V3, and ends each with its voltage. The built-in
+# rail vocabulary is start-anchored on VCC, VDD and +3V3, so without this pattern it finds none of
+# them. The built-in rail pattern ^[0-9]+V also matches 12V_FB and 12V_SW, beside the feedback and
+# switching patterns, so those nets take two roles today (agni issues 2414, 2415).
+conventions:
+  name: properties
+  lexicon:
+    net:
+      rail:
+        patterns: ["_[0-9]+V[0-9]$"]

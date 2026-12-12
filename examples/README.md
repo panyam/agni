@@ -67,6 +67,13 @@ in `design.yaml`, and whose `project.yaml` maps the BOM template's columns under
 `agni check` holds the BOM to the netlist with the four `bom-*` rules, and the BOM was written with
 one disagreement of each kind.
 
+## `properties-project/`, also off the ladder
+
+[`properties-project/`](properties-project/) holds one synthetic board in three revisions, as
+Telesis netlists. Rev 2 renames `PMIC_IO_1V8` to `BLAH_3V0` and moves it to 3.0 V. Rev 2b keeps the
+name and swaps in a 3.0 V regulator. Mission #2409's exercise, `make -C exercises properties`, runs
+over it.
+
 ## Client examples, also off the ladder
 
 These are scripts over the Python client (`clients/python`) rather than Go walkthroughs, because their
