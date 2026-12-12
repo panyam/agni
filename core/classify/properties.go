@@ -112,7 +112,7 @@ func netProperties(v *RoleVocab, n *ir.Net, name *ir.PropertySource, format stri
 		num := volts
 		out = append(out, &ir.Property{
 			Key: PropVolts, Value: strconv.FormatFloat(volts, 'g', -1, 64), Num: &num, Unit: "V",
-			Source: withRule(name, why),
+			Source: withRule(name, "the name matches the voltage pattern "+why),
 		})
 	}
 	return out
@@ -164,7 +164,7 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 			continue
 		}
 		out = append(out, &ir.PinProperties{Designator: des, Properties: []*ir.Property{
-			{Key: PropRole, Value: string(role), Source: withRule(name, why)},
+			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why)},
 		}})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })
