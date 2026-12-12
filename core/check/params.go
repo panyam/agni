@@ -90,7 +90,8 @@ func (m *irModel) enrichRolesFromParams() {
 				continue
 			}
 			classify.AddNetRoleWhy(n, role, ir.RoleSource_ROLE_SOURCE_DATASHEET,
-				fmt.Sprintf("the datasheet lists %s pin %s as a power pin", c.GetComponentRef(), c.GetPinRef()))
+				fmt.Sprintf("the datasheet lists %s pin %s as a power pin", c.GetComponentRef(), c.GetPinRef()),
+				classify.ProducerDatasheet+m.ComponentMPN(c.GetComponentRef()))
 		}
 	}
 }

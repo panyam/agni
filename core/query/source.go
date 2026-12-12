@@ -165,6 +165,8 @@ func fieldValue(f facts.Row, fld facts.Field) Value {
 		return Value{S: f.Conditions}
 	case facts.FieldQualifier:
 		return Value{S: f.Qualifier}
+	case facts.FieldTag:
+		return Value{S: f.Tag}
 	case facts.FieldMin:
 		if f.Min != nil {
 			return Value{S: ftoa(*f.Min), Num: f.Min, BaseUnit: f.BaseUnit}

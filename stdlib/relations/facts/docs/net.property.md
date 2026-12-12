@@ -2,9 +2,11 @@
 
 ### What it is
 
-`net.property(net, key, value, source)` yields one row per property stamped on a net. Two keys are
-stamped today. `role` has one row per role the net carries, and `volts` has the voltage its name
-states. `source` says what kind of claim set the row: `name`, `declared` or `datasheet`.
+`net.property(net, key, value, source, producer)` yields one row per property stamped on a net. Two
+keys are stamped today. `role` has one row per role the net carries, and `volts` has the voltage its
+name states. `source` says what kind of claim set the row: `name`, `declared` or `datasheet`.
+`producer` names what made the claim, such as `vocab:voltage`, `datasheet:SYN-LDO-1V8` or
+`format:ipc2581`. Two producers that agree on a value give two rows.
 
 The design is in `architecture/names-intent-and-properties.md`. A name, a format declaration and a
 datasheet are separate claims. Each one is kept with its source, so a rule can compare them.
@@ -25,7 +27,8 @@ near the regulator's internal reference.
 The ingestion pass stamps `ir.Net.properties` once, and this relation reads them. Each property
 also carries its origin (`builtin`, `conventions`, a source format or `datasheet`), a content hash
 of the lexicon, and the pattern or pin that set it. Those are on the wire in `ir.Net.properties`, not
-in this relation. `value` is text, so `volts` is `"3.3"`. A numeric comparison reads
+in this relation. The producer is a token for a query to match on, and the pattern is a sentence for
+a person to read. `value` is text, so `volts` is `"3.3"`. A numeric comparison reads
 `net.nominal_voltage` or `net.signal_level` until keys get types (agni 2413).
 
 ### Go projector
@@ -38,11 +41,11 @@ It derives nothing, so a hand-built IR that skipped ingestion has no rows.
 Every rail whose role came from a name alone:
 
 ```
-net.property(?n, "role", "rail", "name") => ?n
+net.property(?n, "role", "rail", "name", ?p) => ?n, ?p
 ```
 
 Every net's stated voltage:
 
 ```
-net.property(?n, "volts", ?v, ?s) => ?n, ?v, ?s
+net.property(?n, "volts", ?v, ?s, ?p) => ?n, ?v, ?s, ?p
 ```

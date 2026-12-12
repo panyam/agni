@@ -242,6 +242,9 @@ func TestDatasheetEvidenceReachesTheProperties(t *testing.T) {
 	if got.GetSource().GetKind() != ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET || !strings.Contains(got.GetSource().GetRule(), "U1 pin 1") {
 		t.Errorf("role=rail source %v, want a DATASHEET source naming U1 pin 1", got.GetSource())
 	}
+	if got.GetSource().GetProducer() != "datasheet:"+mpn {
+		t.Errorf("role=rail producer %q, want datasheet:%s", got.GetSource().GetProducer(), mpn)
+	}
 }
 
 // Degrade-safe (C9). With no params tier the design classifies EXACTLY as it did before this pass

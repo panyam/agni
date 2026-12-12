@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/panyam/agni/core/model"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
@@ -28,6 +29,22 @@ const (
 	OriginBuiltin     = "builtin"
 	OriginConventions = "conventions"
 	OriginDatasheet   = "datasheet"
+)
+
+// The prefixes of PropertySource.producer (agni 2412). A producer is a prefix and a name, such as
+// "vocab:voltage", so a query can match the claims of one vocabulary, one datasheet or one format.
+const (
+	// ProducerVocab prefixes a lexicon vocabulary's name, such as "vocab:rail" or "vocab:anode".
+	ProducerVocab = "vocab:"
+	// ProducerDatasheet prefixes a part number whose datasheet made the claim.
+	ProducerDatasheet = "datasheet:"
+	// ProducerFormat prefixes the source format that declared the claim.
+	ProducerFormat = "format:"
+	// ProducerSupplyPinInference names the pass that reads a rail off a later supply token and a fed
+	// supply pin.
+	ProducerSupplyPinInference = "infer:supply_pin"
+	// ProducerClassifier names the component classifier's lexicon reading.
+	ProducerClassifier = "vocab:class"
 )
 
 // StampProperties fills each net's, component's and pin's properties from the evidence the earlier
@@ -88,10 +105,11 @@ func SourceKindToken(k ir.PropertySourceKind) string {
 	return "name"
 }
 
-// withRule copies a shared source and names the rule that spoke.
-func withRule(src *ir.PropertySource, rule string) *ir.PropertySource {
+// withRule copies a shared source and names the rule that spoke and its producer.
+func withRule(src *ir.PropertySource, rule, producer string) *ir.PropertySource {
 	out := proto.Clone(src).(*ir.PropertySource)
 	out.Rule = rule
+	out.Producer = producer
 	return out
 }
 
@@ -112,34 +130,53 @@ func netProperties(v *RoleVocab, n *ir.Net, name *ir.PropertySource, format stri
 		num := volts
 		out = append(out, &ir.Property{
 			Key: PropVolts, Value: strconv.FormatFloat(volts, 'g', -1, 64), Num: &num, Unit: "V",
-			Source: withRule(name, "the name matches the voltage pattern "+why),
+			Source: withRule(name, "the name matches the voltage pattern "+why, ProducerVocab+"voltage"),
 		})
 	}
 	return out
 }
 
 // roleSource maps a role's evidence onto a property source. A role with no stated source was a
-// convention historically, so it reads as a NAME claim, as RoleSource's contract says.
+// convention historically, so it reads as a NAME claim, as RoleSource's contract says. A role with no
+// producer, such as a declared role or one a test fixture built, takes its kind's default producer.
 func roleSource(r *ir.NetRole, name *ir.PropertySource, format string) *ir.PropertySource {
+	producer := r.GetProducer()
 	switch r.GetSource() {
 	case ir.RoleSource_ROLE_SOURCE_DECLARED:
-		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: format, Rule: r.GetReason()}
+		if producer == "" {
+			producer = ProducerFormat + format
+		}
+		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: format, Rule: r.GetReason(), Producer: producer}
 	case ir.RoleSource_ROLE_SOURCE_DATASHEET:
-		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: r.GetReason()}
+		if producer == "" {
+			producer = strings.TrimSuffix(ProducerDatasheet, ":")
+		}
+		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: r.GetReason(), Producer: producer}
 	}
-	return withRule(name, r.GetReason())
+	if producer == "" {
+		producer = ProducerVocab + RoleToken(r.GetRoleKind())
+	}
+	return withRule(name, r.GetReason(), producer)
 }
 
 func componentProperties(c *ir.Component, name *ir.PropertySource) []*ir.Property {
 	var out []*ir.Property
 	for _, t := range c.GetDeviceClasses() {
-		src := name
+		src := withRule(name, "", ProducerClassifier)
 		if t.GetSource() == ir.ClassSource_CLASS_SOURCE_DATASHEET {
-			src = &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: c.GetMpn()}
+			src = &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: c.GetMpn(), Producer: ProducerDatasheet + c.GetMpn()}
 		}
-		out = append(out, &ir.Property{Key: PropClass, Value: t.GetClass(), Source: proto.Clone(src).(*ir.PropertySource)})
+		out = append(out, &ir.Property{Key: PropClass, Value: t.GetClass(), Source: src})
 	}
 	return out
+}
+
+// pinRoleVocab names the vocabulary PinRole reads each role from. A power pin reads the net rail
+// vocabulary.
+var pinRoleVocab = map[model.PinRole]string{
+	model.RoleAnode: "anode", model.RoleCathode: "cathode",
+	model.RoleGate: "gate", model.RoleSource: "source", model.RoleDrain: "drain",
+	model.RoleGround: "ground", model.RolePower: "rail",
 }
 
 // pinProperties stamps each declared pin's role, deduplicated by designator the way check.Model
@@ -164,7 +201,7 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 			continue
 		}
 		out = append(out, &ir.PinProperties{Designator: des, Properties: []*ir.Property{
-			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why)},
+			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why, ProducerVocab+pinRoleVocab[role])},
 		}})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })

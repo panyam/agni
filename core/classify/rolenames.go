@@ -689,15 +689,16 @@ func ConventionRoles(roles ...ir.Role) []*ir.NetRole {
 // already present. Every evidence tier merges through it, both the ingestion pass (names and format
 // declarations) and the params tier (a datasheet's pin functions). A declared ground whose name also
 // spells "GND" keeps its declared source, and running a pass twice merges rather than duplicating.
-func AddNetRole(n *ir.Net, role ir.Role, src ir.RoleSource) { addNetRoleWhy(n, role, src, "") }
+func AddNetRole(n *ir.Net, role ir.Role, src ir.RoleSource) { addNetRoleWhy(n, role, src, "", "") }
 
-// AddNetRoleWhy is AddNetRole with a reason for the role. The reason goes with the stronger evidence,
-// so a role upgraded to a stronger source takes that source's reason.
-func AddNetRoleWhy(n *ir.Net, role ir.Role, src ir.RoleSource, why string) {
-	addNetRoleWhy(n, role, src, why)
+// AddNetRoleWhy is AddNetRole with a reason for the role and the producer that made the claim, in
+// PropertySource.producer's form. The reason and the producer go with the stronger evidence, so a
+// role upgraded to a stronger source takes that source's reason and producer.
+func AddNetRoleWhy(n *ir.Net, role ir.Role, src ir.RoleSource, why, producer string) {
+	addNetRoleWhy(n, role, src, why, producer)
 }
 
-func addNetRoleWhy(n *ir.Net, role ir.Role, src ir.RoleSource, why string) {
+func addNetRoleWhy(n *ir.Net, role ir.Role, src ir.RoleSource, why, producer string) {
 	if role == ir.Role_ROLE_UNSPECIFIED {
 		return
 	}
@@ -706,11 +707,12 @@ func addNetRoleWhy(n *ir.Net, role ir.Role, src ir.RoleSource, why string) {
 			if src > r.GetSource() {
 				r.Source = src
 				r.Reason = why
+				r.Producer = producer
 			}
 			return
 		}
 	}
-	n.Roles = append(n.Roles, &ir.NetRole{RoleKind: role, Source: src, Reason: why})
+	n.Roles = append(n.Roles, &ir.NetRole{RoleKind: role, Source: src, Reason: why, Producer: producer})
 }
 
 // rolesFor is the per-net projection StampNetRoles applies. It emits the role the SOURCE declared
@@ -738,7 +740,7 @@ func rolesFor(v *RoleVocab, n *ir.Net) []*ir.NetRole {
 		{ir.Role_ROLE_GATE_DRIVE, v.gateDrive},
 	} {
 		if pat := c.v.match(name); pat != "" {
-			addNetRoleWhy(stub, c.role, ir.RoleSource_ROLE_SOURCE_CONVENTION, "the name matches the "+RoleToken(c.role)+" pattern "+pat)
+			addNetRoleWhy(stub, c.role, ir.RoleSource_ROLE_SOURCE_CONVENTION, "the name matches the "+RoleToken(c.role)+" pattern "+pat, ProducerVocab+RoleToken(c.role))
 		}
 	}
 	return stub.Roles

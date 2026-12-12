@@ -48,5 +48,8 @@ type Row struct {
 	BaseUnit   string
 	Conditions string
 	Qualifier  string
-	Cites      []string
+	// Tag is a third string slot, for a relation whose Value, Qualifier and Conditions are spent, such
+	// as pin.property's producer.
+	Tag   string
+	Cites []string
 }

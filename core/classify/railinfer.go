@@ -45,7 +45,7 @@ func inferRails(d *ir.Design, v *RoleVocab) {
 			continue
 		}
 		addNetRoleWhy(n, ir.Role_ROLE_RAIL, ir.RoleSource_ROLE_SOURCE_CONVENTION,
-			fmt.Sprintf("the name's token %s is a supply word and the net feeds %s, a supply input", word, pin))
+			fmt.Sprintf("the name's token %s is a supply word and the net feeds %s, a supply input", word, pin), ProducerSupplyPinInference)
 	}
 }
 

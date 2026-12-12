@@ -97,9 +97,9 @@ const (
 	RelFeedback          = "net.feedback"           // net.feedback(net): the net is a regulator feedback/sense node (naming lexicon). doc: facts/docs/net.feedback.md
 	RelSwitching         = "net.switching"          // net.switching(net): the net is a regulator power-stage node (naming lexicon). doc: facts/docs/net.switching.md
 	RelNetRole           = "net.role"               // net.role(net, role): a role the net carries, one row per role. doc: facts/docs/net.role.md
-	RelNetProperty       = "net.property"           // net.property(net, key, value, source): a stamped property of a net. doc: facts/docs/net.property.md
-	RelComponentProperty = "component.property"     // component.property(ref_des, key, value, source): a stamped property of a component. doc: facts/docs/component.property.md
-	RelPinProperty       = "pin.property"           // pin.property(ref_des, pin, key, value, source): a stamped property of a pin. doc: facts/docs/pin.property.md
+	RelNetProperty       = "net.property"           // net.property(net, key, value, source, producer): a stamped property of a net. doc: facts/docs/net.property.md
+	RelComponentProperty = "component.property"     // component.property(ref_des, key, value, source, producer): a stamped property of a component. doc: facts/docs/component.property.md
+	RelPinProperty       = "pin.property"           // pin.property(ref_des, pin, key, value, source, producer): a stamped property of a pin. doc: facts/docs/pin.property.md
 	RelNetAttr           = "net.attr"               // net.attr(net, key, value): a net-level attribute. doc: facts/docs/net.attr.md
 	RelComponentAttr     = "component.attr"         // component.attr(ref_des, key, value): a component-level attribute. doc: facts/docs/component.attr.md
 
@@ -1053,19 +1053,19 @@ func propertyFacts(m check.Model) []facts.Row {
 	for _, n := range m.Nets() {
 		for _, p := range n.GetProperties() {
 			out = append(out, facts.Row{Relation: RelNetProperty, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
-				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Cites: cite(irCite(n.Prov))})
+				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cite(irCite(n.Prov))})
 		}
 	}
 	for _, c := range m.Components() {
 		cites := cite(irCite(c.Prov))
 		for _, p := range c.GetProperties() {
 			out = append(out, facts.Row{Relation: RelComponentProperty, Subject: c.GetRefDes(), Object: p.GetKey(), Value: p.GetValue(),
-				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Cites: cites})
+				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cites})
 		}
 		for _, pp := range c.GetPinProperties() {
 			for _, p := range pp.GetProperties() {
 				out = append(out, facts.Row{Relation: RelPinProperty, Subject: c.GetRefDes(), Object: pp.GetDesignator(), Qualifier: p.GetKey(),
-					Value: p.GetValue(), Conditions: classify.SourceKindToken(p.GetSource().GetKind()), Cites: cites})
+					Value: p.GetValue(), Conditions: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cites})
 			}
 		}
 	}

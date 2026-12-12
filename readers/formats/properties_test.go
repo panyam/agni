@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/check"
@@ -34,6 +35,21 @@ func propertyCorpus(t *testing.T) []string {
 	return out
 }
 
+// allProperties lists every property list in a design: each net's, each component's and each pin's.
+func allProperties(d *ir.Design) [][]*ir.Property {
+	var out [][]*ir.Property
+	for _, n := range d.GetNets() {
+		out = append(out, n.GetProperties())
+	}
+	for _, c := range d.GetComponents() {
+		out = append(out, c.GetProperties())
+		for _, pp := range c.GetPinProperties() {
+			out = append(out, pp.GetProperties())
+		}
+	}
+	return out
+}
+
 func propsOf(ps []*ir.Property, key string) []*ir.Property {
 	var out []*ir.Property
 	for _, p := range ps {
@@ -50,6 +66,7 @@ func propsOf(ps []*ir.Property, key string) []*ir.Property {
 // Model.PinRole and a component's "class" set is Model.Classes. Every property names a source.
 func TestPropertiesReadAsTheModelDoes(t *testing.T) {
 	var designs, nets, roles, volts, internalSkipped, pinRoles, classes int
+	producers := map[string]int{}
 	for _, path := range propertyCorpus(t) {
 		d, err := (&Loader{}).ReadDesign(path)
 		if err != nil {
@@ -57,6 +74,14 @@ func TestPropertiesReadAsTheModelDoes(t *testing.T) {
 		}
 		designs++
 		m := check.NewModel(d)
+		for _, ps := range allProperties(d) {
+			for _, p := range ps {
+				if p.GetSource().GetProducer() == "" {
+					t.Errorf("%s: property %s=%s from %q names no producer", path, p.GetKey(), p.GetValue(), p.GetSource().GetRule())
+				}
+				producers[strings.SplitN(p.GetSource().GetProducer(), ":", 2)[0]]++
+			}
+		}
 		for _, n := range d.GetNets() {
 			nets++
 			var got []string
@@ -137,6 +162,10 @@ func TestPropertiesReadAsTheModelDoes(t *testing.T) {
 	// 12V_FB reads a voltage off its name and still gets no volts.
 	t.Logf("designs %d, nets %d, roles %d, volts %d, internals skipped %d, pin roles %d, classes %d",
 		designs, nets, roles, volts, internalSkipped, pinRoles, classes)
+	t.Logf("producers by prefix %v", producers)
+	if producers["vocab"] < 1000 || producers["format"] < 1 || producers["infer"] < 1 {
+		t.Errorf("producers by prefix %v, want vocabularies, a format declaration and a supply-pin inference among them", producers)
+	}
 	if designs < 10 || nets < 1000 || roles < 100 || volts < 50 || internalSkipped < 1 || pinRoles < 200 || classes < 200 {
 		t.Fatalf("corpus too small to trust: designs %d, nets %d, roles %d, volts %d, internals skipped %d, pin roles %d, classes %d",
 			designs, nets, roles, volts, internalSkipped, pinRoles, classes)
