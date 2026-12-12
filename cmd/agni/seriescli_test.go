@@ -59,3 +59,47 @@ func TestTheSeriesCommandTakesNamesIDsAndTitles(t *testing.T) {
 		t.Errorf("series get of a title nothing holds = %v", err)
 	}
 }
+
+// The designs commands take a series by title and a design by its revision's name, refuse a delete
+// that would orphan a successor, and archive (agni issues 2431, 2432).
+func TestDesignsCommandsTakeRevisionNamesArchiveAndForceADelete(t *testing.T) {
+	url := storeServer(t, t.TempDir()).URL
+	out, err := runSeries(t, url, "create", "--title", "DV0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dv0 := strings.Fields(out)[0]
+	if out, err := runDesigns(t, url, "create", "r1", "--series", "DV0"); err != nil || !strings.Contains(out, dv0+"@1") {
+		t.Fatalf("designs create --series by title = %q, %v; want %s@1", out, err, dv0)
+	}
+	if out, err := runDesigns(t, url, "create", "r2", "--series", "DV0"); err != nil || !strings.Contains(out, dv0+"@2") || !strings.Contains(out, "after designs/r1") {
+		t.Fatalf("the second = %q, %v; want %s@2 after designs/r1", out, err, dv0)
+	}
+	if out, err := runDesigns(t, url, "get", dv0+"@2"); err != nil || !strings.HasPrefix(out, "designs/r2\t") {
+		t.Errorf("designs get %s@2 = %q, %v; want designs/r2", dv0, out, err)
+	}
+	if out, err := runDesigns(t, url, "replace", dv0+"@2", "netlist", gatewayRevA); err != nil || !strings.Contains(out, "designs/r2/artifacts/netlist") {
+		t.Errorf("designs replace %s@2 netlist = %q, %v; want r2's netlist", dv0, out, err)
+	}
+	if _, err := runDesigns(t, url, "rm", "r1"); err == nil || !strings.Contains(err.Error(), "designs/r2") {
+		t.Errorf("designs rm of r1, which r2 names = %v; want a refusal naming designs/r2", err)
+	}
+	if out, err := runDesigns(t, url, "archive", "r1"); err != nil || !strings.HasPrefix(out, "designs/r1\t") || !strings.Contains(out, "archived") {
+		t.Fatalf("designs archive r1 = %q, %v", out, err)
+	}
+	if out, _ := runDesigns(t, url, "list", "--series", "DV0"); strings.Contains(out, "designs/r1\t") || !strings.Contains(out, "designs/r2\t") {
+		t.Errorf("designs list --series DV0 = %q; want r2 alone", out)
+	}
+	if out, _ := runDesigns(t, url, "list", "--series", "DV0", "--archived"); !strings.Contains(out, "designs/r1\t") {
+		t.Errorf("designs list --archived = %q; want r1 too", out)
+	}
+	if _, err := runDesigns(t, url, "unarchive", "r1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runDesigns(t, url, "rm", "r1", "--force"); err != nil {
+		t.Fatalf("designs rm --force = %v", err)
+	}
+	if out, err := runDesigns(t, url, "get", "r2"); err != nil || !strings.Contains(out, "after designs/r1, deleted") {
+		t.Errorf("r2 after r1's forced delete = %q, %v; want it to say its predecessor designs/r1 was deleted", out, err)
+	}
+}

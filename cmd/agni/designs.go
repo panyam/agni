@@ -56,11 +56,12 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			return nil, err
 		}
 		return &designsClient{
-			designs: webapiconnect.NewDesignServiceClient(r.http, r.url),
-			snaps:   webapiconnect.NewSnapshotServiceClient(r.http, r.url),
-			packs:   webapiconnect.NewPackServiceClient(r.http, r.url),
-			ws:      webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
-			ops:     webapiconnect.NewOperationServiceClient(r.http, r.url),
+			designs:  webapiconnect.NewDesignServiceClient(r.http, r.url),
+			snaps:    webapiconnect.NewSnapshotServiceClient(r.http, r.url),
+			packs:    webapiconnect.NewPackServiceClient(r.http, r.url),
+			ws:       webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
+			ops:      webapiconnect.NewOperationServiceClient(r.http, r.url),
+			projects: webapiconnect.NewProjectServiceClient(r.http, r.url),
 		}, nil
 	}
 
@@ -74,7 +75,11 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			if err != nil {
 				return err
 			}
-			d, err := unary(cmd.Context(), c.designs.CreateDesign, &webapi.CreateDesignRequest{DesignId: args[0], Design: &webapi.Design{Title: title, Series: series}})
+			sn, err := c.seriesName(cmd.Context(), series)
+			if err != nil {
+				return err
+			}
+			d, err := unary(cmd.Context(), c.designs.CreateDesign, &webapi.CreateDesignRequest{DesignId: args[0], Design: &webapi.Design{Title: title, Series: sn}})
 			if err != nil {
 				return err
 			}
@@ -83,9 +88,10 @@ to find its type, and reads the design from its netlist, else its schematic, els
 		},
 	}
 	create.Flags().StringVar(&title, "title", "", "the design's title; the id when empty")
-	create.Flags().StringVar(&series, "series", "", "the series the design is the next revision of, series/<id>; none gives it a series of its own")
+	create.Flags().StringVar(&series, "series", "", "the series the design is the next revision of, by name, id or title; none gives it a series of its own")
 
 	var listSeries, listProject string
+	var listArchived bool
 	list := &cobra.Command{
 		Use:   "list",
 		Short: "List the designs the server holds, stored and mounted",
@@ -100,12 +106,20 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			case listSeries != "" && listProject != "":
 				return fmt.Errorf("--series and --project cannot be given together")
 			case listSeries != "":
-				filter = fmt.Sprintf("series = %q", listSeries)
+				sn, err := c.seriesName(cmd.Context(), listSeries)
+				if err != nil {
+					return err
+				}
+				filter = fmt.Sprintf("series = %q", sn)
 			case listProject != "":
-				filter = fmt.Sprintf("project = %q", projectName(listProject))
+				p, err := resolveProject(cmd.Context(), c.projects, listProject)
+				if err != nil {
+					return err
+				}
+				filter = fmt.Sprintf("project = %q", p)
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := unary(cmd.Context(), c.designs.ListDesigns, &webapi.ListDesignsRequest{Filter: filter, PageToken: token})
+				resp, err := unary(cmd.Context(), c.designs.ListDesigns, &webapi.ListDesignsRequest{Filter: filter, PageToken: token, ShowArchived: listArchived})
 				if err != nil {
 					return err
 				}
@@ -124,8 +138,9 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			}
 		},
 	}
-	list.Flags().StringVar(&listSeries, "series", "", "list only the designs in this series, series/<id>")
-	list.Flags().StringVar(&listProject, "project", "", "list only the designs this project lists, as <id> or projects/<id>")
+	list.Flags().StringVar(&listSeries, "series", "", "list only the designs in this series, by name, id or title")
+	list.Flags().StringVar(&listProject, "project", "", "list only the designs this project lists, by name, id or title")
+	list.Flags().BoolVar(&listArchived, "archived", false, "list archived designs too")
 
 	get := &cobra.Command{
 		Use:   "get <id>",
@@ -232,7 +247,11 @@ refuses files that read as another type, and writes nothing.`,
 			if err != nil {
 				return err
 			}
-			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true, ExpectType: expect, WaitPrepared: true}
+			an, err := c.artifactName(cmd.Context(), args[0], args[1])
+			if err != nil {
+				return err
+			}
+			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(an), AllowMissing: true, ExpectType: expect, WaitPrepared: true}
 			a, err := retryUpload(cmd.Context(), c, files, func() (*webapi.Artifact, error) { return unary(cmd.Context(), c.designs.UpdateArtifact, req) })
 			if err != nil {
 				return err
@@ -243,22 +262,61 @@ refuses files that read as another type, and writes nothing.`,
 	}
 	put.Flags().StringVar(&putTypeFlag, "type", "", "what the files hold: schematic, board, netlist, symbols, params or other; the server refuses files of another type")
 
+	var rmForce bool
 	rm := &cobra.Command{
-		Use:   "rm <id> [<artifact>]",
+		Use:   "rm <design> [<artifact>]",
 		Short: "Delete a design, or one of its artifacts",
-		Args:  cobra.RangeArgs(1, 2),
+		Long: `rm deletes a design, or one of its artifacts. A design another design names as its predecessor or
+a related design is refused, naming them (agni issue 2431). --force unlinks them first, and each
+records the design it lost. To keep the design and every link to it, archive it instead.`,
+		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
 			if len(args) == 2 {
-				_, err = unary(cmd.Context(), c.designs.DeleteArtifact, &webapi.DeleteArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
-			} else {
-				_, err = unary(cmd.Context(), c.designs.DeleteDesign, &webapi.DeleteDesignRequest{Name: designName(args[0])})
+				an, err := c.artifactName(cmd.Context(), args[0], args[1])
+				if err != nil {
+					return err
+				}
+				_, err = unary(cmd.Context(), c.designs.DeleteArtifact, &webapi.DeleteArtifactRequest{Name: an})
+				return err
 			}
+			_, err = unary(cmd.Context(), c.designs.DeleteDesign, &webapi.DeleteDesignRequest{Name: designName(args[0]), Force: rmForce})
 			return err
 		},
+	}
+	rm.Flags().BoolVar(&rmForce, "force", false, "unlink the designs that name this one, then delete it")
+
+	archiveDesign := func(archived bool) func(cmd *cobra.Command, args []string) error {
+		return func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			d, err := unary(cmd.Context(), c.designs.UpdateDesign, &webapi.UpdateDesignRequest{
+				Design:     &webapi.Design{Name: designName(args[0]), Archived: archived},
+				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"archived"}},
+			})
+			if err != nil {
+				return err
+			}
+			printDesign(cmd.OutOrStdout(), d)
+			return nil
+		}
+	}
+	archive := &cobra.Command{
+		Use:   "archive <design>",
+		Short: "Hide a design from listings, keeping it and every link to it; it changes nothing until unarchived",
+		Args:  cobra.ExactArgs(1),
+		RunE:  archiveDesign(true),
+	}
+	unarchive := &cobra.Command{
+		Use:   "unarchive <design>",
+		Short: "Bring an archived design back",
+		Args:  cobra.ExactArgs(1),
+		RunE:  archiveDesign(false),
 	}
 
 	var pushID, pushTitle, pushSeries string
@@ -348,6 +406,10 @@ shared by every design added from it rather than copied.`,
 			if err != nil {
 				return err
 			}
+			addSeriesName, err := c.seriesName(cmd.Context(), addSeries)
+			if err != nil {
+				return err
+			}
 			r, err := dialRemote(cmd.Context(), remoteURL)
 			if err != nil {
 				return err
@@ -384,7 +446,7 @@ shared by every design added from it rather than copied.`,
 				if named != "" {
 					id = named
 				}
-				picks = append(picks, &webapi.DesignToAdd{Folder: p.GetFolder(), Entry: p.GetDesign().GetEntryUri(), DesignId: id, Series: addSeries})
+				picks = append(picks, &webapi.DesignToAdd{Folder: p.GetFolder(), Entry: p.GetDesign().GetEntryUri(), DesignId: id, Series: addSeriesName})
 			}
 			if len(picks) == 0 {
 				if len(proposed.GetDesigns()) == 0 {
@@ -423,7 +485,7 @@ shared by every design added from it rather than copied.`,
 	}
 	add.Flags().BoolVar(&addAll, "yes", false, "keep every proposal as a design")
 	add.Flags().StringArrayVar(&addOnly, "only", nil, "keep the proposal at this folder, with this id, or with this entry, as <folder|id|entry>[=<new id>] to name its id (repeatable)")
-	add.Flags().StringVar(&addSeries, "series", "", "the series every kept design is appended to, series/<id>; none gives each a series of its own")
+	add.Flags().StringVar(&addSeries, "series", "", "the series every kept design is appended to, by name, id or title; none gives each a series of its own")
 	add.Flags().BoolVar(&noSymbolCopy, "no-symbol-copy", false, "leave out the symbol folders each design.yaml names, for a library a pack already holds")
 	add.Flags().BoolVar(&addSkipExisting, "skip-existing", false, "leave a design the server already keeps as it is, so the command can run again")
 	add.Flags().BoolVar(&addUpdate, "update", false, "rewrite a design the server already keeps when its files changed, and leave it alone when they didn't")
@@ -448,7 +510,11 @@ agni designs sync moves it. A tag or commit is pinned. Linking again replaces th
 			if err != nil {
 				return err
 			}
-			a, err := unary(cmd.Context(), c.designs.LinkArtifact, &webapi.LinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1]), Source: src, AllowMissing: true})
+			an, err := c.artifactName(cmd.Context(), args[0], args[1])
+			if err != nil {
+				return err
+			}
+			a, err := unary(cmd.Context(), c.designs.LinkArtifact, &webapi.LinkArtifactRequest{Name: an, Source: src, AllowMissing: true})
 			if err != nil {
 				return err
 			}
@@ -507,7 +573,11 @@ connect GitHub in a browser; connect there and run it again.
 			if err != nil {
 				return err
 			}
-			a, err := unary(cmd.Context(), c.designs.UnlinkArtifact, &webapi.UnlinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
+			an, err := c.artifactName(cmd.Context(), args[0], args[1])
+			if err != nil {
+				return err
+			}
+			a, err := unary(cmd.Context(), c.designs.UnlinkArtifact, &webapi.UnlinkArtifactRequest{Name: an})
 			if err != nil {
 				return err
 			}
@@ -620,7 +690,7 @@ records who published what (agni mounts writes).
 	publish.Flags().StringVar(&publishTo, "to", "", "the mount and folder to publish into, as <mount>/<path> (required)")
 	publish.Flags().StringVar(&publishMessage, "message", "", "what the publish is, kept in the server's write record and in a commit where the source commits")
 
-	cmd.AddCommand(create, list, get, update, artifacts, put, rm, push, add, link, importCmd, unlink, sync, revisions, publish)
+	cmd.AddCommand(create, list, get, update, artifacts, put, rm, archive, unarchive, push, add, link, importCmd, unlink, sync, revisions, publish)
 	return cmd
 }
 
@@ -631,6 +701,34 @@ type designsClient struct {
 	packs   webapiconnect.PackServiceClient
 	ws      webapiconnect.WorkspaceServiceClient
 	ops     webapiconnect.OperationServiceClient
+	// projects resolves a series or a project named by its title (agni issue 2432).
+	projects webapiconnect.ProjectServiceClient
+}
+
+// seriesName returns the name of the series arg names by name, id or title, or "" for "".
+func (c *designsClient) seriesName(ctx context.Context, arg string) (string, error) {
+	if arg == "" {
+		return "", nil
+	}
+	s, err := resolveSeries(ctx, c.projects, arg)
+	if err != nil {
+		return "", err
+	}
+	return s.GetName(), nil
+}
+
+// artifactName names artifact of the design arg names. A revision's name, series/{s}@{n}, is
+// resolved to its design first, since an artifact is named under the design's own id.
+func (c *designsClient) artifactName(ctx context.Context, arg, artifact string) (string, error) {
+	name := designName(arg)
+	if strings.HasPrefix(name, "series/") {
+		d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: name})
+		if err != nil {
+			return "", err
+		}
+		name = d.GetName()
+	}
+	return service.ArtifactName(designID(name), artifact), nil
 }
 
 // pushExtends keeps the project.yaml that dir's design.yaml extends as a pack, under the project's
@@ -666,7 +764,12 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 	return out.GetName(), nil
 }
 
+// designName is the design arg names: designs/{id}, a bare id, or a series' revision,
+// series/{s}@{n}, which the server resolves.
 func designName(arg string) string {
+	if strings.HasPrefix(arg, "series/") {
+		return arg
+	}
 	return service.StandaloneDesignName(designID(arg))
 }
 
@@ -691,6 +794,12 @@ func printDesign(w io.Writer, d *webapi.Design) {
 	}
 	if p := d.GetPredecessor(); p != "" {
 		notes = append(notes, "after "+p)
+	}
+	if r := d.GetRemovedPredecessor(); r.GetDesign() != "" {
+		notes = append(notes, "after "+r.GetDesign()+", deleted")
+	}
+	if d.GetArchived() {
+		notes = append(notes, "archived")
 	}
 	if t := d.GetUpdateTime(); t != nil {
 		notes = append(notes, "updated "+t.AsTime().UTC().Format("2006-01-02 15:04:05"))
