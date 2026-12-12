@@ -500,7 +500,9 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+     * request forces it, which archives every series naming the project and keeps the project
+     * (agni issue 2431).
      * </pre>
      */
     default void deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request,
@@ -554,7 +556,8 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteSeries removes a series that holds no designs. One that holds designs is
-     * FAILED_PRECONDITION, naming them.
+     * FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+     * every design in it and keeps them, so every link to them still resolves (agni issue 2431).
      * </pre>
      */
     default void deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request,
@@ -695,7 +698,9 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+     * request forces it, which archives every series naming the project and keeps the project
+     * (agni issue 2431).
      * </pre>
      */
     public void deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request,
@@ -754,7 +759,8 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteSeries removes a series that holds no designs. One that holds designs is
-     * FAILED_PRECONDITION, naming them.
+     * FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+     * every design in it and keeps them, so every link to them still resolves (agni issue 2431).
      * </pre>
      */
     public void deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request,
@@ -863,7 +869,9 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+     * request forces it, which archives every series naming the project and keeps the project
+     * (agni issue 2431).
      * </pre>
      */
     public com.google.protobuf.Empty deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request) throws io.grpc.StatusException {
@@ -917,7 +925,8 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteSeries removes a series that holds no designs. One that holds designs is
-     * FAILED_PRECONDITION, naming them.
+     * FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+     * every design in it and keeps them, so every link to them still resolves (agni issue 2431).
      * </pre>
      */
     public com.google.protobuf.Empty deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request) throws io.grpc.StatusException {
@@ -1024,7 +1033,9 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+     * request forces it, which archives every series naming the project and keeps the project
+     * (agni issue 2431).
      * </pre>
      */
     public com.google.protobuf.Empty deleteProject(io.github.panyam.agni.v1.webapi.DeleteProjectRequest request) {
@@ -1078,7 +1089,8 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteSeries removes a series that holds no designs. One that holds designs is
-     * FAILED_PRECONDITION, naming them.
+     * FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+     * every design in it and keeps them, so every link to them still resolves (agni issue 2431).
      * </pre>
      */
     public com.google.protobuf.Empty deleteSeries(io.github.panyam.agni.v1.webapi.DeleteSeriesRequest request) {
@@ -1189,7 +1201,9 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
-     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429).
+     * project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
+     * request forces it, which archives every series naming the project and keeps the project
+     * (agni issue 2431).
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteProject(
@@ -1248,7 +1262,8 @@ public final class ProjectServiceGrpc {
     /**
      * <pre>
      * DeleteSeries removes a series that holds no designs. One that holds designs is
-     * FAILED_PRECONDITION, naming them.
+     * FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
+     * every design in it and keeps them, so every link to them still resolves (agni issue 2431).
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteSeries(

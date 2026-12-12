@@ -29,4 +29,14 @@ public interface DeleteDesignRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getNameBytes();
+
+  /**
+   * <pre>
+   * force unlinks the designs that name this one, as DeleteDesign says, instead of refusing.
+   * </pre>
+   *
+   * <code>bool force = 2 [json_name = "force"];</code>
+   * @return The force.
+   */
+  boolean getForce();
 }

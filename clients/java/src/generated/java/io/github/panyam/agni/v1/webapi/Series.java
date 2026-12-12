@@ -255,6 +255,23 @@ private static final long serialVersionUID = 0L;
     return updateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : updateTime_;
   }
 
+  public static final int ARCHIVED_FIELD_NUMBER = 6;
+  private boolean archived_ = false;
+  /**
+   * <pre>
+   * archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+   * It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+   * for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+   * </pre>
+   *
+   * <code>bool archived = 6 [json_name = "archived"];</code>
+   * @return The archived.
+   */
+  @java.lang.Override
+  public boolean getArchived() {
+    return archived_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -284,6 +301,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(5, getUpdateTime());
     }
+    if (archived_ != false) {
+      output.writeBool(6, archived_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -304,6 +324,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getUpdateTime());
+    }
+    if (archived_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(6, archived_);
     }
     return size;
   }
@@ -342,6 +366,8 @@ private static final long serialVersionUID = 0L;
       if (!getUpdateTime()
           .equals(other.getUpdateTime())) return false;
     }
+    if (getArchived()
+        != other.getArchived()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -365,6 +391,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + UPDATE_TIME_FIELD_NUMBER;
       hash = (53 * hash) + getUpdateTime().hashCode();
     }
+    hash = (37 * hash) + ARCHIVED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getArchived());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -518,6 +547,7 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.dispose();
         updateTimeBuilder_ = null;
       }
+      archived_ = false;
       return this;
     }
 
@@ -570,6 +600,9 @@ private static final long serialVersionUID = 0L;
             : updateTimeBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.archived_ = archived_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -605,6 +638,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasUpdateTime()) {
         mergeUpdateTime(other.getUpdateTime());
+      }
+      if (other.getArchived() != false) {
+        setArchived(other.getArchived());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -657,6 +693,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 42
+            case 48: {
+              archived_ = input.readBool();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 48
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1152,6 +1193,56 @@ private static final long serialVersionUID = 0L;
         updateTime_ = null;
       }
       return updateTimeBuilder_;
+    }
+
+    private boolean archived_ ;
+    /**
+     * <pre>
+     * archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+     * It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+     * for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+     * </pre>
+     *
+     * <code>bool archived = 6 [json_name = "archived"];</code>
+     * @return The archived.
+     */
+    @java.lang.Override
+    public boolean getArchived() {
+      return archived_;
+    }
+    /**
+     * <pre>
+     * archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+     * It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+     * for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+     * </pre>
+     *
+     * <code>bool archived = 6 [json_name = "archived"];</code>
+     * @param value The archived to set.
+     * @return This builder for chaining.
+     */
+    public Builder setArchived(boolean value) {
+
+      archived_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+     * It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+     * for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+     * </pre>
+     *
+     * <code>bool archived = 6 [json_name = "archived"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearArchived() {
+      bitField0_ = (bitField0_ & ~0x00000020);
+      archived_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.Series)

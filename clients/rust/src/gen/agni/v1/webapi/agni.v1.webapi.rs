@@ -2923,6 +2923,22 @@ pub struct Design {
     /// forward through a related link.
     #[prost(message, repeated, tag="22")]
     pub related: ::prost::alloc::vec::Vec<RelatedDesign>,
+    /// archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+    /// artifacts and reports, and still resolves by name and as "series/{series}@{n}", so a successor's
+    /// link to it keeps working. It takes no new report and no artifact write, and no new design may name
+    /// it as its predecessor. UpdateDesign changes it with update_mask "archived".
+    #[prost(bool, tag="23")]
+    pub archived: bool,
+    /// archive_time is when the design was archived. Output only.
+    #[prost(message, optional, tag="24")]
+    pub archive_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+    /// previous revision" can say it was deleted rather than read another. Output only.
+    #[prost(message, optional, tag="25")]
+    pub removed_predecessor: ::core::option::Option<RemovedDesign>,
+    /// removed_related are the related designs forced deletes removed. Output only.
+    #[prost(message, repeated, tag="26")]
+    pub removed_related: ::prost::alloc::vec::Vec<RemovedDesign>,
     /// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
     /// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
     /// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -2979,6 +2995,27 @@ pub struct RelatedDesign {
     #[prost(enumeration="RelatedKind", tag="2")]
     pub kind: i32,
 }
+/// RemovedDesign records a design a forced DeleteDesign removed, on each design that linked to it
+/// (agni issue 2431).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RemovedDesign {
+    /// design is the removed design's name, "designs/{design}", which names nothing now.
+    #[prost(string, tag="1")]
+    pub design: ::prost::alloc::string::String,
+    /// title is its title when it was removed.
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// content_hash is "sha256:<hex>" over its artifacts' file hashes, so a client holding a copy can
+    /// tell whether it is the one removed.
+    #[prost(string, tag="3")]
+    pub content_hash: ::prost::alloc::string::String,
+    /// kind is how the link named it, for a related design. A predecessor's is unspecified.
+    #[prost(enumeration="RelatedKind", tag="4")]
+    pub kind: i32,
+    /// remove_time is when it was removed.
+    #[prost(message, optional, tag="5")]
+    pub remove_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
 /// Series is an ordered list of one board's revisions, such as a generation called "DV0" (agni issue
 /// 2429). Each revision is a design, and the series holds them by number. A series belongs to one
 /// project, which it names. Its id is the server's and never changes, and its title is a label that
@@ -3001,6 +3038,11 @@ pub struct Series {
     /// update_time is when the series last changed. Output only.
     #[prost(message, optional, tag="5")]
     pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+    /// It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+    /// for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+    #[prost(bool, tag="6")]
+    pub archived: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateSeriesRequest {
@@ -3030,6 +3072,9 @@ pub struct ListSeriesRequest {
     /// and `title = "DV0"`. Any other filter is INVALID_ARGUMENT.
     #[prost(string, tag="3")]
     pub filter: ::prost::alloc::string::String,
+    /// show_archived lists archived series too (AIP-164's show_deleted).
+    #[prost(bool, tag="4")]
+    pub show_archived: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListSeriesResponse {
@@ -3044,7 +3089,8 @@ pub struct UpdateSeriesRequest {
     /// series names the series and carries the new values.
     #[prost(message, optional, tag="1")]
     pub series: ::core::option::Option<Series>,
-    /// update_mask names the fields to change, `title` or `project`. An empty mask changes the title.
+    /// update_mask names the fields to change, `title`, `project` or `archived`. An empty mask changes
+    /// the title.
     #[prost(message, optional, tag="2")]
     pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
 }
@@ -3053,6 +3099,9 @@ pub struct DeleteSeriesRequest {
     /// "series/{series}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// force archives a series that holds designs, and every design in it, instead of refusing.
+    #[prost(bool, tag="2")]
+    pub force: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetProjectRequest {
@@ -3110,6 +3159,10 @@ pub struct DeleteProjectRequest {
     /// "projects/{project}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// force archives every series naming the project, and their designs, instead of refusing, and
+    /// keeps the project.
+    #[prost(bool, tag="2")]
+    pub force: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ResolveDesignRequest {
@@ -3703,6 +3756,9 @@ pub struct ListDesignsRequest {
     /// is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
     #[prost(string, tag="3")]
     pub filter: ::prost::alloc::string::String,
+    /// show_archived lists archived designs too (AIP-164's show_deleted, agni issue 2431).
+    #[prost(bool, tag="4")]
+    pub show_archived: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListDesignsResponse {
@@ -3724,7 +3780,7 @@ pub struct UpdateDesignRequest {
     pub design: ::core::option::Option<Design>,
     /// update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
     /// (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-    /// (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+    /// (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
     /// change. Any other path is INVALID_ARGUMENT, since the rest of a stored
     /// design's config comes from the packs it is read under.
     #[prost(message, optional, tag="4")]
@@ -3735,6 +3791,9 @@ pub struct DeleteDesignRequest {
     /// "designs/{design}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// force unlinks the designs that name this one, as DeleteDesign says, instead of refusing.
+    #[prost(bool, tag="2")]
+    pub force: bool,
 }
 /// Artifact is one source of a design, such as a schematic with its sheets, a board, or a BOM. It is
 /// named "designs/{design}/artifacts/{artifact}". It holds one file or several, and replacing it

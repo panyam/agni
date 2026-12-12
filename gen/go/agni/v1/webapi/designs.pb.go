@@ -1233,7 +1233,9 @@ type ListDesignsRequest struct {
 	// `project = "projects/b200"`, the second keeping the designs that project lists. Each design
 	// carries its revision number. Any other filter
 	// is INVALID_ARGUMENT, since a client that believed it had filtered would read the wrong designs.
-	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
+	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
+	// show_archived lists archived designs too (AIP-164's show_deleted, agni issue 2431).
+	ShowArchived  bool `protobuf:"varint,4,opt,name=show_archived,json=showArchived,proto3" json:"show_archived,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1287,6 +1289,13 @@ func (x *ListDesignsRequest) GetFilter() string {
 		return x.Filter
 	}
 	return ""
+}
+
+func (x *ListDesignsRequest) GetShowArchived() bool {
+	if x != nil {
+		return x.ShowArchived
+	}
+	return false
 }
 
 type ListDesignsResponse struct {
@@ -1359,7 +1368,7 @@ type UpdateDesignRequest struct {
 	Design *Design `protobuf:"bytes,3,opt,name=design,proto3" json:"design,omitempty"`
 	// update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
 	// (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-	// (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+	// (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
 	// change. Any other path is INVALID_ARGUMENT, since the rest of a stored
 	// design's config comes from the packs it is read under.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,4,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
@@ -1412,8 +1421,10 @@ func (x *UpdateDesignRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 }
 
 type DeleteDesignRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "designs/{design}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "designs/{design}"
+	// force unlinks the designs that name this one, as DeleteDesign says, instead of refusing.
+	Force         bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1453,6 +1464,13 @@ func (x *DeleteDesignRequest) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+func (x *DeleteDesignRequest) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
 }
 
 // Artifact is one source of a design, such as a schematic with its sheets, a board, or a BOM. It is
@@ -4001,12 +4019,13 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\tdesign_id\x18\x01 \x01(\tR\bdesignId\x12.\n" +
 	"\x06design\x18\x03 \x01(\v2\x16.agni.v1.webapi.DesignR\x06designJ\x04\b\x02\x10\x03R\x05files\"&\n" +
 	"\x10GetDesignRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"h\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\x8d\x01\n" +
 	"\x12ListDesignsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n" +
-	"\x06filter\x18\x03 \x01(\tR\x06filter\"\x91\x01\n" +
+	"\x06filter\x18\x03 \x01(\tR\x06filter\x12#\n" +
+	"\rshow_archived\x18\x04 \x01(\bR\fshowArchived\"\x91\x01\n" +
 	"\x13ListDesignsResponse\x120\n" +
 	"\adesigns\x18\x01 \x03(\v2\x16.agni.v1.webapi.DesignR\adesigns\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
@@ -4014,9 +4033,10 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x13UpdateDesignRequest\x12.\n" +
 	"\x06design\x18\x03 \x01(\v2\x16.agni.v1.webapi.DesignR\x06design\x12;\n" +
 	"\vupdate_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\x04nameR\x05files\")\n" +
+	"updateMaskJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03R\x04nameR\x05files\"?\n" +
 	"\x13DeleteDesignRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"\x8f\x02\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05force\x18\x02 \x01(\bR\x05force\"\x8f\x02\n" +
 	"\bArtifact\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x122\n" +
 	"\x05files\x18\x02 \x03(\v2\x1c.agni.v1.webapi.SnapshotFileR\x05files\x120\n" +

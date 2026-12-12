@@ -29,4 +29,15 @@ public interface DeleteProjectRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getNameBytes();
+
+  /**
+   * <pre>
+   * force archives every series naming the project, and their designs, instead of refusing, and
+   * keeps the project.
+   * </pre>
+   *
+   * <code>bool force = 2 [json_name = "force"];</code>
+   * @return The force.
+   */
+  boolean getForce();
 }

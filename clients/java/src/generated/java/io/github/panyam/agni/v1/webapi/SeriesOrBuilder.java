@@ -108,4 +108,16 @@ public interface SeriesOrBuilder extends
    * <code>.google.protobuf.Timestamp update_time = 5 [json_name = "updateTime"];</code>
    */
   com.google.protobuf.TimestampOrBuilder getUpdateTimeOrBuilder();
+
+  /**
+   * <pre>
+   * archived is true on a series a forced DeleteSeries or DeleteProject archived (agni issue 2431).
+   * It keeps its designs and its revision numbers, drops out of ListSeries unless the request asks
+   * for archived ones, and takes no new revision. UpdateSeries changes it with update_mask "archived".
+   * </pre>
+   *
+   * <code>bool archived = 6 [json_name = "archived"];</code>
+   * @return The archived.
+   */
+  boolean getArchived();
 }

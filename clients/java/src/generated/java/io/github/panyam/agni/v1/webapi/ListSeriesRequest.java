@@ -161,6 +161,21 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int SHOW_ARCHIVED_FIELD_NUMBER = 4;
+  private boolean showArchived_ = false;
+  /**
+   * <pre>
+   * show_archived lists archived series too (AIP-164's show_deleted).
+   * </pre>
+   *
+   * <code>bool show_archived = 4 [json_name = "showArchived"];</code>
+   * @return The showArchived.
+   */
+  @java.lang.Override
+  public boolean getShowArchived() {
+    return showArchived_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -184,6 +199,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(filter_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 3, filter_);
     }
+    if (showArchived_ != false) {
+      output.writeBool(4, showArchived_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -197,6 +215,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(filter_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(3, filter_);
+    }
+    if (showArchived_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, showArchived_);
     }
     return size;
   }
@@ -228,6 +250,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getPageToken())) return false;
     if (!getFilter()
         .equals(other.getFilter())) return false;
+    if (getShowArchived()
+        != other.getShowArchived()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -245,6 +269,9 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getPageToken().hashCode();
     hash = (37 * hash) + FILTER_FIELD_NUMBER;
     hash = (53 * hash) + getFilter().hashCode();
+    hash = (37 * hash) + SHOW_ARCHIVED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getShowArchived());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -379,6 +406,7 @@ private static final long serialVersionUID = 0L;
       pageSize_ = 0;
       pageToken_ = "";
       filter_ = "";
+      showArchived_ = false;
       return this;
     }
 
@@ -421,6 +449,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.filter_ = filter_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.showArchived_ = showArchived_;
+      }
     }
 
     @java.lang.Override
@@ -447,6 +478,9 @@ private static final long serialVersionUID = 0L;
         filter_ = other.filter_;
         bitField0_ |= 0x00000004;
         onChanged();
+      }
+      if (other.getShowArchived() != false) {
+        setShowArchived(other.getShowArchived());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -487,6 +521,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              showArchived_ = input.readBool();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -733,6 +772,50 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       filter_ = value;
       bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+
+    private boolean showArchived_ ;
+    /**
+     * <pre>
+     * show_archived lists archived series too (AIP-164's show_deleted).
+     * </pre>
+     *
+     * <code>bool show_archived = 4 [json_name = "showArchived"];</code>
+     * @return The showArchived.
+     */
+    @java.lang.Override
+    public boolean getShowArchived() {
+      return showArchived_;
+    }
+    /**
+     * <pre>
+     * show_archived lists archived series too (AIP-164's show_deleted).
+     * </pre>
+     *
+     * <code>bool show_archived = 4 [json_name = "showArchived"];</code>
+     * @param value The showArchived to set.
+     * @return This builder for chaining.
+     */
+    public Builder setShowArchived(boolean value) {
+
+      showArchived_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * show_archived lists archived series too (AIP-164's show_deleted).
+     * </pre>
+     *
+     * <code>bool show_archived = 4 [json_name = "showArchived"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearShowArchived() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      showArchived_ = false;
       onChanged();
       return this;
     }

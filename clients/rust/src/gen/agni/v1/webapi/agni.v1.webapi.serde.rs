@@ -7033,9 +7033,15 @@ impl serde::Serialize for DeleteDesignRequest {
         if !self.name.is_empty() {
             len += 1;
         }
+        if self.force {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.DeleteDesignRequest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
+        }
+        if self.force {
+            struct_ser.serialize_field("force", &self.force)?;
         }
         struct_ser.end()
     }
@@ -7048,11 +7054,13 @@ impl<'de> serde::Deserialize<'de> for DeleteDesignRequest {
     {
         const FIELDS: &[&str] = &[
             "name",
+            "force",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Name,
+            Force,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7075,6 +7083,7 @@ impl<'de> serde::Deserialize<'de> for DeleteDesignRequest {
                     {
                         match value {
                             "name" => Ok(GeneratedField::Name),
+                            "force" => Ok(GeneratedField::Force),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7095,6 +7104,7 @@ impl<'de> serde::Deserialize<'de> for DeleteDesignRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut name__ = None;
+                let mut force__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -7103,10 +7113,17 @@ impl<'de> serde::Deserialize<'de> for DeleteDesignRequest {
                             }
                             name__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Force => {
+                            if force__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("force"));
+                            }
+                            force__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(DeleteDesignRequest {
                     name: name__.unwrap_or_default(),
+                    force: force__.unwrap_or_default(),
                 })
             }
         }
@@ -7377,9 +7394,15 @@ impl serde::Serialize for DeleteProjectRequest {
         if !self.name.is_empty() {
             len += 1;
         }
+        if self.force {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.DeleteProjectRequest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
+        }
+        if self.force {
+            struct_ser.serialize_field("force", &self.force)?;
         }
         struct_ser.end()
     }
@@ -7392,11 +7415,13 @@ impl<'de> serde::Deserialize<'de> for DeleteProjectRequest {
     {
         const FIELDS: &[&str] = &[
             "name",
+            "force",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Name,
+            Force,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7419,6 +7444,7 @@ impl<'de> serde::Deserialize<'de> for DeleteProjectRequest {
                     {
                         match value {
                             "name" => Ok(GeneratedField::Name),
+                            "force" => Ok(GeneratedField::Force),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7439,6 +7465,7 @@ impl<'de> serde::Deserialize<'de> for DeleteProjectRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut name__ = None;
+                let mut force__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -7447,10 +7474,17 @@ impl<'de> serde::Deserialize<'de> for DeleteProjectRequest {
                             }
                             name__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Force => {
+                            if force__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("force"));
+                            }
+                            force__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(DeleteProjectRequest {
                     name: name__.unwrap_or_default(),
+                    force: force__.unwrap_or_default(),
                 })
             }
         }
@@ -7650,9 +7684,15 @@ impl serde::Serialize for DeleteSeriesRequest {
         if !self.name.is_empty() {
             len += 1;
         }
+        if self.force {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.DeleteSeriesRequest", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
+        }
+        if self.force {
+            struct_ser.serialize_field("force", &self.force)?;
         }
         struct_ser.end()
     }
@@ -7665,11 +7705,13 @@ impl<'de> serde::Deserialize<'de> for DeleteSeriesRequest {
     {
         const FIELDS: &[&str] = &[
             "name",
+            "force",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Name,
+            Force,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7692,6 +7734,7 @@ impl<'de> serde::Deserialize<'de> for DeleteSeriesRequest {
                     {
                         match value {
                             "name" => Ok(GeneratedField::Name),
+                            "force" => Ok(GeneratedField::Force),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7712,6 +7755,7 @@ impl<'de> serde::Deserialize<'de> for DeleteSeriesRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut name__ = None;
+                let mut force__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -7720,10 +7764,17 @@ impl<'de> serde::Deserialize<'de> for DeleteSeriesRequest {
                             }
                             name__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Force => {
+                            if force__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("force"));
+                            }
+                            force__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(DeleteSeriesRequest {
                     name: name__.unwrap_or_default(),
+                    force: force__.unwrap_or_default(),
                 })
             }
         }
@@ -7862,6 +7913,18 @@ impl serde::Serialize for Design {
         if !self.related.is_empty() {
             len += 1;
         }
+        if self.archived {
+            len += 1;
+        }
+        if self.archive_time.is_some() {
+            len += 1;
+        }
+        if self.removed_predecessor.is_some() {
+            len += 1;
+        }
+        if !self.removed_related.is_empty() {
+            len += 1;
+        }
         if self.flatten_hierarchy {
             len += 1;
         }
@@ -7920,6 +7983,18 @@ impl serde::Serialize for Design {
         if !self.related.is_empty() {
             struct_ser.serialize_field("related", &self.related)?;
         }
+        if self.archived {
+            struct_ser.serialize_field("archived", &self.archived)?;
+        }
+        if let Some(v) = self.archive_time.as_ref() {
+            struct_ser.serialize_field("archiveTime", v)?;
+        }
+        if let Some(v) = self.removed_predecessor.as_ref() {
+            struct_ser.serialize_field("removedPredecessor", v)?;
+        }
+        if !self.removed_related.is_empty() {
+            struct_ser.serialize_field("removedRelated", &self.removed_related)?;
+        }
         if self.flatten_hierarchy {
             struct_ser.serialize_field("flattenHierarchy", &self.flatten_hierarchy)?;
         }
@@ -7970,6 +8045,13 @@ impl<'de> serde::Deserialize<'de> for Design {
             "revision",
             "predecessor",
             "related",
+            "archived",
+            "archive_time",
+            "archiveTime",
+            "removed_predecessor",
+            "removedPredecessor",
+            "removed_related",
+            "removedRelated",
             "flatten_hierarchy",
             "flattenHierarchy",
             "update_time",
@@ -7999,6 +8081,10 @@ impl<'de> serde::Deserialize<'de> for Design {
             Revision,
             Predecessor,
             Related,
+            Archived,
+            ArchiveTime,
+            RemovedPredecessor,
+            RemovedRelated,
             FlattenHierarchy,
             UpdateTime,
             Artifacts,
@@ -8039,6 +8125,10 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "revision" => Ok(GeneratedField::Revision),
                             "predecessor" => Ok(GeneratedField::Predecessor),
                             "related" => Ok(GeneratedField::Related),
+                            "archived" => Ok(GeneratedField::Archived),
+                            "archiveTime" | "archive_time" => Ok(GeneratedField::ArchiveTime),
+                            "removedPredecessor" | "removed_predecessor" => Ok(GeneratedField::RemovedPredecessor),
+                            "removedRelated" | "removed_related" => Ok(GeneratedField::RemovedRelated),
                             "flattenHierarchy" | "flatten_hierarchy" => Ok(GeneratedField::FlattenHierarchy),
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
                             "artifacts" => Ok(GeneratedField::Artifacts),
@@ -8077,6 +8167,10 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut revision__ = None;
                 let mut predecessor__ = None;
                 let mut related__ = None;
+                let mut archived__ = None;
+                let mut archive_time__ = None;
+                let mut removed_predecessor__ = None;
+                let mut removed_related__ = None;
                 let mut flatten_hierarchy__ = None;
                 let mut update_time__ = None;
                 let mut artifacts__ = None;
@@ -8155,6 +8249,30 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             related__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Archived => {
+                            if archived__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("archived"));
+                            }
+                            archived__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ArchiveTime => {
+                            if archive_time__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("archiveTime"));
+                            }
+                            archive_time__ = map_.next_value()?;
+                        }
+                        GeneratedField::RemovedPredecessor => {
+                            if removed_predecessor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("removedPredecessor"));
+                            }
+                            removed_predecessor__ = map_.next_value()?;
+                        }
+                        GeneratedField::RemovedRelated => {
+                            if removed_related__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("removedRelated"));
+                            }
+                            removed_related__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::FlattenHierarchy => {
                             if flatten_hierarchy__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("flattenHierarchy"));
@@ -8217,6 +8335,10 @@ impl<'de> serde::Deserialize<'de> for Design {
                     revision: revision__.unwrap_or_default(),
                     predecessor: predecessor__.unwrap_or_default(),
                     related: related__.unwrap_or_default(),
+                    archived: archived__.unwrap_or_default(),
+                    archive_time: archive_time__,
+                    removed_predecessor: removed_predecessor__,
+                    removed_related: removed_related__.unwrap_or_default(),
                     flatten_hierarchy: flatten_hierarchy__.unwrap_or_default(),
                     update_time: update_time__,
                     artifacts: artifacts__.unwrap_or_default(),
@@ -21091,6 +21213,9 @@ impl serde::Serialize for ListDesignsRequest {
         if !self.filter.is_empty() {
             len += 1;
         }
+        if self.show_archived {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ListDesignsRequest", len)?;
         if self.page_size != 0 {
             struct_ser.serialize_field("pageSize", &self.page_size)?;
@@ -21100,6 +21225,9 @@ impl serde::Serialize for ListDesignsRequest {
         }
         if !self.filter.is_empty() {
             struct_ser.serialize_field("filter", &self.filter)?;
+        }
+        if self.show_archived {
+            struct_ser.serialize_field("showArchived", &self.show_archived)?;
         }
         struct_ser.end()
     }
@@ -21116,6 +21244,8 @@ impl<'de> serde::Deserialize<'de> for ListDesignsRequest {
             "page_token",
             "pageToken",
             "filter",
+            "show_archived",
+            "showArchived",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -21123,6 +21253,7 @@ impl<'de> serde::Deserialize<'de> for ListDesignsRequest {
             PageSize,
             PageToken,
             Filter,
+            ShowArchived,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -21147,6 +21278,7 @@ impl<'de> serde::Deserialize<'de> for ListDesignsRequest {
                             "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
                             "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
                             "filter" => Ok(GeneratedField::Filter),
+                            "showArchived" | "show_archived" => Ok(GeneratedField::ShowArchived),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -21169,6 +21301,7 @@ impl<'de> serde::Deserialize<'de> for ListDesignsRequest {
                 let mut page_size__ = None;
                 let mut page_token__ = None;
                 let mut filter__ = None;
+                let mut show_archived__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::PageSize => {
@@ -21191,12 +21324,19 @@ impl<'de> serde::Deserialize<'de> for ListDesignsRequest {
                             }
                             filter__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ShowArchived => {
+                            if show_archived__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("showArchived"));
+                            }
+                            show_archived__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ListDesignsRequest {
                     page_size: page_size__.unwrap_or_default(),
                     page_token: page_token__.unwrap_or_default(),
                     filter: filter__.unwrap_or_default(),
+                    show_archived: show_archived__.unwrap_or_default(),
                 })
             }
         }
@@ -24158,6 +24298,9 @@ impl serde::Serialize for ListSeriesRequest {
         if !self.filter.is_empty() {
             len += 1;
         }
+        if self.show_archived {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ListSeriesRequest", len)?;
         if self.page_size != 0 {
             struct_ser.serialize_field("pageSize", &self.page_size)?;
@@ -24167,6 +24310,9 @@ impl serde::Serialize for ListSeriesRequest {
         }
         if !self.filter.is_empty() {
             struct_ser.serialize_field("filter", &self.filter)?;
+        }
+        if self.show_archived {
+            struct_ser.serialize_field("showArchived", &self.show_archived)?;
         }
         struct_ser.end()
     }
@@ -24183,6 +24329,8 @@ impl<'de> serde::Deserialize<'de> for ListSeriesRequest {
             "page_token",
             "pageToken",
             "filter",
+            "show_archived",
+            "showArchived",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24190,6 +24338,7 @@ impl<'de> serde::Deserialize<'de> for ListSeriesRequest {
             PageSize,
             PageToken,
             Filter,
+            ShowArchived,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -24214,6 +24363,7 @@ impl<'de> serde::Deserialize<'de> for ListSeriesRequest {
                             "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
                             "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
                             "filter" => Ok(GeneratedField::Filter),
+                            "showArchived" | "show_archived" => Ok(GeneratedField::ShowArchived),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -24236,6 +24386,7 @@ impl<'de> serde::Deserialize<'de> for ListSeriesRequest {
                 let mut page_size__ = None;
                 let mut page_token__ = None;
                 let mut filter__ = None;
+                let mut show_archived__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::PageSize => {
@@ -24258,12 +24409,19 @@ impl<'de> serde::Deserialize<'de> for ListSeriesRequest {
                             }
                             filter__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ShowArchived => {
+                            if show_archived__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("showArchived"));
+                            }
+                            show_archived__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ListSeriesRequest {
                     page_size: page_size__.unwrap_or_default(),
                     page_token: page_token__.unwrap_or_default(),
                     filter: filter__.unwrap_or_default(),
+                    show_archived: show_archived__.unwrap_or_default(),
                 })
             }
         }
@@ -32405,6 +32563,169 @@ impl<'de> serde::Deserialize<'de> for RelationInfo {
         deserializer.deserialize_struct("agni.v1.webapi.RelationInfo", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RemovedDesign {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.design.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.content_hash.is_empty() {
+            len += 1;
+        }
+        if self.kind != 0 {
+            len += 1;
+        }
+        if self.remove_time.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.RemovedDesign", len)?;
+        if !self.design.is_empty() {
+            struct_ser.serialize_field("design", &self.design)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.content_hash.is_empty() {
+            struct_ser.serialize_field("contentHash", &self.content_hash)?;
+        }
+        if self.kind != 0 {
+            let v = RelatedKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if let Some(v) = self.remove_time.as_ref() {
+            struct_ser.serialize_field("removeTime", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RemovedDesign {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "design",
+            "title",
+            "content_hash",
+            "contentHash",
+            "kind",
+            "remove_time",
+            "removeTime",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Design,
+            Title,
+            ContentHash,
+            Kind,
+            RemoveTime,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "design" => Ok(GeneratedField::Design),
+                            "title" => Ok(GeneratedField::Title),
+                            "contentHash" | "content_hash" => Ok(GeneratedField::ContentHash),
+                            "kind" => Ok(GeneratedField::Kind),
+                            "removeTime" | "remove_time" => Ok(GeneratedField::RemoveTime),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RemovedDesign;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.RemovedDesign")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RemovedDesign, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut design__ = None;
+                let mut title__ = None;
+                let mut content_hash__ = None;
+                let mut kind__ = None;
+                let mut remove_time__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Design => {
+                            if design__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("design"));
+                            }
+                            design__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ContentHash => {
+                            if content_hash__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contentHash"));
+                            }
+                            content_hash__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<RelatedKind>()? as i32);
+                        }
+                        GeneratedField::RemoveTime => {
+                            if remove_time__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("removeTime"));
+                            }
+                            remove_time__ = map_.next_value()?;
+                        }
+                    }
+                }
+                Ok(RemovedDesign {
+                    design: design__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    content_hash: content_hash__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    remove_time: remove_time__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.RemovedDesign", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for RenderCheckReportRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -36046,6 +36367,9 @@ impl serde::Serialize for Series {
         if self.update_time.is_some() {
             len += 1;
         }
+        if self.archived {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Series", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -36061,6 +36385,9 @@ impl serde::Serialize for Series {
         }
         if let Some(v) = self.update_time.as_ref() {
             struct_ser.serialize_field("updateTime", v)?;
+        }
+        if self.archived {
+            struct_ser.serialize_field("archived", &self.archived)?;
         }
         struct_ser.end()
     }
@@ -36079,6 +36406,7 @@ impl<'de> serde::Deserialize<'de> for Series {
             "latestRevision",
             "update_time",
             "updateTime",
+            "archived",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -36088,6 +36416,7 @@ impl<'de> serde::Deserialize<'de> for Series {
             Project,
             LatestRevision,
             UpdateTime,
+            Archived,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -36114,6 +36443,7 @@ impl<'de> serde::Deserialize<'de> for Series {
                             "project" => Ok(GeneratedField::Project),
                             "latestRevision" | "latest_revision" => Ok(GeneratedField::LatestRevision),
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
+                            "archived" => Ok(GeneratedField::Archived),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -36138,6 +36468,7 @@ impl<'de> serde::Deserialize<'de> for Series {
                 let mut project__ = None;
                 let mut latest_revision__ = None;
                 let mut update_time__ = None;
+                let mut archived__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -36172,6 +36503,12 @@ impl<'de> serde::Deserialize<'de> for Series {
                             }
                             update_time__ = map_.next_value()?;
                         }
+                        GeneratedField::Archived => {
+                            if archived__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("archived"));
+                            }
+                            archived__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Series {
@@ -36180,6 +36517,7 @@ impl<'de> serde::Deserialize<'de> for Series {
                     project: project__.unwrap_or_default(),
                     latest_revision: latest_revision__.unwrap_or_default(),
                     update_time: update_time__,
+                    archived: archived__.unwrap_or_default(),
                 })
             }
         }

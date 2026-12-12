@@ -887,7 +887,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+     * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+     * them, unless the request forces it. A forced delete clears the link on each of them, records the
+     * removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+     * To keep a design out of the way and every link working, archive it with UpdateDesign instead.
      * </pre>
      */
     default void deleteDesign(io.github.panyam.agni.v1.webapi.DeleteDesignRequest request,
@@ -1262,7 +1266,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+     * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+     * them, unless the request forces it. A forced delete clears the link on each of them, records the
+     * removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+     * To keep a design out of the way and every link working, archive it with UpdateDesign instead.
      * </pre>
      */
     public void deleteDesign(io.github.panyam.agni.v1.webapi.DeleteDesignRequest request,
@@ -1632,7 +1640,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+     * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+     * them, unless the request forces it. A forced delete clears the link on each of them, records the
+     * removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+     * To keep a design out of the way and every link working, archive it with UpdateDesign instead.
      * </pre>
      */
     public com.google.protobuf.Empty deleteDesign(io.github.panyam.agni.v1.webapi.DeleteDesignRequest request) throws io.grpc.StatusException {
@@ -1982,7 +1994,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+     * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+     * them, unless the request forces it. A forced delete clears the link on each of them, records the
+     * removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+     * To keep a design out of the way and every link working, archive it with UpdateDesign instead.
      * </pre>
      */
     public com.google.protobuf.Empty deleteDesign(io.github.panyam.agni.v1.webapi.DeleteDesignRequest request) {
@@ -2336,7 +2352,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name.
+     * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
+     * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
+     * them, unless the request forces it. A forced delete clears the link on each of them, records the
+     * removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
+     * To keep a design out of the way and every link working, archive it with UpdateDesign instead.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteDesign(

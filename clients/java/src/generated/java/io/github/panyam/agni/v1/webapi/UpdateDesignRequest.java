@@ -93,7 +93,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
    * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
    * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    * </pre>
@@ -109,7 +109,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
    * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
    * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    * </pre>
@@ -125,7 +125,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
    * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-   * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+   * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
    * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
    * design's config comes from the packs it is read under.
    * </pre>
@@ -654,7 +654,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -669,7 +669,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -688,7 +688,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -710,7 +710,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -732,7 +732,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -761,7 +761,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -782,7 +782,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -798,7 +798,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>
@@ -817,7 +817,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
      * (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
-     * (agni issue 2430). An empty mask changes the first two. A design's series and revision never
+     * (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
      * change. Any other path is INVALID_ARGUMENT, since the rest of a stored
      * design's config comes from the packs it is read under.
      * </pre>

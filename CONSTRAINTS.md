@@ -731,7 +731,10 @@ changes and is never reused, and `series/{series}@{n}` names it wherever `design
 design names its `predecessor`, stored when it is created and never derived from series order. A
 design's `series` holds a series name only. One created with no series gets a series of its own in
 the implicit project `global`. A plain delete of a series that holds designs, or of a project a
-series names, is FAILED_PRECONDITION.
+series names, is FAILED_PRECONDITION. As amended by agni issue 2431, so is a plain delete of a
+design another names as its predecessor or a related design. A forced delete of a design unlinks
+those designs first, and a forced delete of a series or a project archives what it holds.
+Archiving is an update of the `archived` field, so these resources keep to the standard methods.
 A stored design's files are its ARTIFACTS, a child resource `designs/{d}/artifacts/{a}` (agni issue
 1696), each one source such as a schematic with its sheets. An artifact has `Get`, `List`, `Delete`,
 and `UpdateArtifact` with `allow_missing` in place of `Create` (AIP-134), since a client puts the
@@ -790,7 +793,9 @@ five for a stored project or design, where a write to a mounted one is refused
 for a pack, with a report's four nested under its design (`TestReportsKeepEachRunAndSayWhatChanged`,
 `TestAReportAppliesItsProjectsDefaultPacks`), and for a series, whose id the server assigns
 unless the request gives one (`TestASeriesIsCreatedRenamedListedAndDeleted`,
-`TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`); every rpc
+`TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`), with
+archiving an update of `archived` rather than a method of its own
+(`TestAnArchivedDesignIsHiddenKeptReadOnlyAndSkippedAsAPredecessor`); every rpc
 that reads a design and returns a derived view takes a snapshot and returns no `name`
 (`TestC22AnalysisRequestsNameASnapshot`); a resource's `List` carries `page_size`, `page_token`, and
 `filter`, and its service rejects a filter it does not implement rather than ignoring it

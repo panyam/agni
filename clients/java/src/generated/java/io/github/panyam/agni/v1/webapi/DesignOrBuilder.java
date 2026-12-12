@@ -353,6 +353,120 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
+   * archived is true on a design kept out of listings (agni issue 2431). It keeps its record,
+   * artifacts and reports, and still resolves by name and as "series/{series}&#64;{n}", so a successor's
+   * link to it keeps working. It takes no new report and no artifact write, and no new design may name
+   * it as its predecessor. UpdateDesign changes it with update_mask "archived".
+   * </pre>
+   *
+   * <code>bool archived = 23 [json_name = "archived"];</code>
+   * @return The archived.
+   */
+  boolean getArchived();
+
+  /**
+   * <pre>
+   * archive_time is when the design was archived. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+   * @return Whether the archiveTime field is set.
+   */
+  boolean hasArchiveTime();
+  /**
+   * <pre>
+   * archive_time is when the design was archived. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+   * @return The archiveTime.
+   */
+  com.google.protobuf.Timestamp getArchiveTime();
+  /**
+   * <pre>
+   * archive_time is when the design was archived. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp archive_time = 24 [json_name = "archiveTime"];</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getArchiveTimeOrBuilder();
+
+  /**
+   * <pre>
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+   * @return Whether the removedPredecessor field is set.
+   */
+  boolean hasRemovedPredecessor();
+  /**
+   * <pre>
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+   * @return The removedPredecessor.
+   */
+  io.github.panyam.agni.v1.webapi.RemovedDesign getRemovedPredecessor();
+  /**
+   * <pre>
+   * removed_predecessor is the predecessor a forced DeleteDesign removed, so a diff against "the
+   * previous revision" can say it was deleted rather than read another. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.RemovedDesign removed_predecessor = 25 [json_name = "removedPredecessor"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder getRemovedPredecessorOrBuilder();
+
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.RemovedDesign> 
+      getRemovedRelatedList();
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.RemovedDesign getRemovedRelated(int index);
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  int getRemovedRelatedCount();
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder> 
+      getRemovedRelatedOrBuilderList();
+  /**
+   * <pre>
+   * removed_related are the related designs forced deletes removed. Output only.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.RemovedDesign removed_related = 26 [json_name = "removedRelated"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.RemovedDesignOrBuilder getRemovedRelatedOrBuilder(
+      int index);
+
+  /**
+   * <pre>
    * flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
    * that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
    * 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a

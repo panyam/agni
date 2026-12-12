@@ -212,6 +212,8 @@ type ProjectService struct {
 	records ProjectRecords
 	// series keeps the stored series, set by WithSeries (agni issue 2429).
 	series SeriesRecords
+	// designs archives the designs a forced delete holds, set by WithDesigns (agni issue 2431).
+	designs *DesignService
 	// sourcedFrom lists the stored designs read from a mounted project's folder, and is set by
 	// WithSourcedDesigns.
 	sourcedFrom func(ctx context.Context, mount, dir string) ([]string, error)
@@ -434,7 +436,8 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 }
 
 // DeleteProject removes a stored project. The designs it lists stay. A project a series names is
-// refused, naming the series, since the series would then belong to nothing.
+// refused, naming the series, since the series would then belong to nothing. A forced delete of one
+// archives every series naming it, and their designs, and keeps the project (agni issue 2431).
 func (s *ProjectService) DeleteProject(ctx context.Context, req *webapi.DeleteProjectRequest) error {
 	id, _, err := s.stored(ctx, req.GetName())
 	if err != nil {
@@ -443,6 +446,15 @@ func (s *ProjectService) DeleteProject(ctx context.Context, req *webapi.DeletePr
 	held, err := s.seriesOf(ctx, req.GetName())
 	if err != nil {
 		return err
+	}
+	if len(held) > 0 && req.GetForce() {
+		// A forced delete archives what the project holds, and keeps the project they name.
+		for _, name := range held {
+			if err := s.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: name, Force: true}); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 	if len(held) > 0 {
 		return fmt.Errorf("%w: %s holds %s; delete or move its series first", ErrFailedPrecondition, req.GetName(), strings.Join(held, ", "))

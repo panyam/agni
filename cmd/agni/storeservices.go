@@ -181,6 +181,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		resolver.Packs = packSvc
 	}
 	designSvc := service.NewDesignService(catalog, resolver.Blob).WithProjects(projectSvc)
+	projectSvc.WithDesigns(designSvc)
 	if seriesRecs != nil {
 		designSvc.WithSeries(seriesRecs)
 	}

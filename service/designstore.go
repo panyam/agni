@@ -83,8 +83,15 @@ type DesignRecord struct {
 	// Predecessor names the design this one was made from, "designs/{design}", or "".
 	Predecessor string
 	// Related lists other designs this one draws on.
-	Related          []RelatedDesign
-	FlattenHierarchy bool
+	Related []RelatedDesign
+	// ArchiveTime is when the design was archived, and zero on a design that is not (agni issue
+	// 2431).
+	ArchiveTime time.Time
+	// RemovedPredecessor and RemovedRelated record the designs a forced delete removed from this
+	// one's links (agni issue 2431).
+	RemovedPredecessor *RemovedDesign
+	RemovedRelated     []RemovedDesign
+	FlattenHierarchy   bool
 	// Packs are the packs a read of the design layers its config over when the request names none,
 	// each "packs/{pack}" (agni issue 1756).
 	Packs []string
@@ -113,6 +120,15 @@ type DesignRecord struct {
 type RelatedDesign struct {
 	Design string
 	Kind   webapi.RelatedKind
+}
+
+// RemovedDesign is a design a forced delete removed, as a design that linked to it records it.
+type RemovedDesign struct {
+	Design      string
+	Title       string
+	ContentHash string
+	Kind        webapi.RelatedKind
+	RemoveTime  time.Time
 }
 
 // NewerVersion is a version a linked artifact's source moved to, and when the server saw it.
@@ -458,12 +474,27 @@ func (c *DesignCatalog) WriteArtifacts(ctx context.Context, name string, writes 
 	if err != nil {
 		return nil, err
 	}
+	if err := c.notArchived(ctx, name); err != nil {
+		return nil, err
+	}
 	stampSources(c.sources, writes)
 	arts, err := c.store.WriteArtifacts(ctx, id, writes, blobs)
 	if err == nil {
 		c.wrote(id)
 	}
 	return arts, err
+}
+
+// notArchived refuses a write to an archived design's artifacts (agni issue 2431).
+func (c *DesignCatalog) notArchived(ctx context.Context, name string) error {
+	d, err := c.Design(ctx, name)
+	if err != nil {
+		return err
+	}
+	if d.GetArchived() {
+		return fmt.Errorf("%w: %s is archived; unarchive it with UpdateDesign before changing it", ErrFailedPrecondition, d.GetName())
+	}
+	return nil
 }
 
 // DeleteArtifact removes the artifact named "designs/{design}/artifacts/{artifact}".
@@ -474,6 +505,9 @@ func (c *DesignCatalog) DeleteArtifact(ctx context.Context, name string) error {
 	}
 	id, err := c.writable(ctx, StandaloneDesignName(d))
 	if err != nil {
+		return err
+	}
+	if err := c.notArchived(ctx, StandaloneDesignName(d)); err != nil {
 		return err
 	}
 	if err := c.store.DeleteArtifact(ctx, id, a); err != nil {

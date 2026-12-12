@@ -79,6 +79,10 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	if err != nil {
 		return nil, err
 	}
+	// An archived design takes no new report (agni issue 2431).
+	if err := s.catalog.notArchived(ctx, req.GetParent()); err != nil {
+		return nil, err
+	}
 	// A report on a revision reads it by its id, which names the same files whatever a ref does next.
 	parent := req.GetParent()
 	if base, rev := SplitRevision(parent); rev != "" {
