@@ -471,5 +471,5 @@ func writeSeriesLine(p, series string) error {
 		}
 		out += line + "\n"
 	}
-	return os.WriteFile(p, []byte(out), fi.Mode().Perm())
+	return os.WriteFile(p, []byte(out), fi.Mode().Perm()) // #nosec G703 -- the design.yaml in the folder the user pushed
 }
