@@ -27,6 +27,15 @@ exercise-design-store: agni samples-revisions
 	$(MAKE) -C examples/jetson-project revision
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) EXERCISE_STORE=$(STORE) EXERCISE_STORE_URL=$(STORE_URL) ./exercises/design_store.sh
 
+# The series mission's exercise (agni issues 2427, 2428): a project holding series DV0 and DV1, one
+# board saved as revisions in both, a rename, a refused delete, an archive, an unlink, a ship report
+# and a restart, all through the API with curl as Connect JSON. Step 9 opens exercises/series-legacy,
+# a store written before series. It runs the checkout's binary on its own port and writes under
+# EXERCISE_OUT. STORE and STORE_URL pick the store as design-store takes them. A check a mission
+# ticket still has to make pass prints WAIT #N; EXERCISE_CLOSED=N,M treats those tickets as closed.
+exercise-series: agni
+	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) EXERCISE_STORE=$(STORE) EXERCISE_STORE_URL=$(STORE_URL) ./exercises/series.sh
+
 # The runtime-mounts exercise (agni issue 1735): a GitHub mount over Antmicro's Jetson baseboard at
 # 1.1.2 made on a running server, browsed, and listed again after a restart. It reads GitHub, so it
 # is run by hand. TestServeMakesAGitHubMountOverConnect runs the same steps against a fake GitHub.
