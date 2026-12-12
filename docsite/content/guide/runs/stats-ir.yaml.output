@@ -51,7 +51,7 @@
             "roleKind": "ROLE_CONTROL",
             "source": "ROLE_SOURCE_CONVENTION",
             "reason": "the name matches the control pattern _EN$",
-            "producer": "vocab:control"
+            "producer": "assign:control"
           }
         ],
         "properties": [
@@ -61,11 +61,12 @@
             "unit": "",
             "source": {
               "kind": "PROPERTY_SOURCE_KIND_NAME",
-              "origin": "conventions",
-              "originHash": "05f34544b236",
+              "origin": "builtin",
+              "originHash": "fabb84ca5e9c",
               "rule": "the name matches the control pattern _EN$",
-              "producer": "vocab:control"
-            }
+              "producer": "assign:control"
+            },
+            "overriddenBy": ""
           }
         ],
         "attributes": {},
