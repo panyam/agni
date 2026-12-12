@@ -16,15 +16,24 @@ export type StoreRoute =
   | { kind: "projects" }
   | { kind: "project"; id: string }
   | { kind: "packs" }
-  | { kind: "pack"; id: string };
+  | { kind: "pack"; id: string }
+  | { kind: "series"; id: string };
 
 // PROJECTS_PREFIX and PACKS_PREFIX mirror projectsPrefix and packsPrefix in cmd/agni/webpage.go.
 export const PROJECTS_PREFIX = "/projects/";
 export const PACKS_PREFIX = "/packs/";
+// SERIES_PREFIX mirrors seriesPrefix in cmd/agni/webpage.go. A series has a page of its own and no
+// list, since a project's page lists its series (agni issue 2442).
+export const SERIES_PREFIX = "/series/";
 const DESIGNS = "/designs/";
 
-// storeRoute reads a pathname. A path under none of the three prefixes is the design list.
+// storeRoute reads a pathname. A path under none of the prefixes is the design list, and /series/
+// alone is the projects' list, which leads to each project's series.
 export function storeRoute(pathname: string): StoreRoute {
+  if (pathname.startsWith(SERIES_PREFIX)) {
+    const id = pathname.slice(SERIES_PREFIX.length).replace(/\/+$/, "");
+    return id === "" ? { kind: "projects" } : { kind: "series", id: decodeURIComponent(id) };
+  }
   for (const [prefix, list, one] of [
     [DESIGNS, "designs", "design"],
     [PROJECTS_PREFIX, "projects", "project"],
@@ -44,6 +53,18 @@ export function projectUrl(id: string): string {
 
 export function packUrl(id: string): string {
   return PACKS_PREFIX + encodeURIComponent(id);
+}
+
+// seriesUrl is one series' page.
+export function seriesUrl(id: string): string {
+  return SERIES_PREFIX + encodeURIComponent(id);
+}
+
+// refusedSuccessors reads the designs a refused delete names, the ones linking to self, from the
+// server's message (agni issue 2431). The message names self first, so it is left out.
+export function refusedSuccessors(message: string, self: string): string[] {
+  const names = message.match(/designs\/[a-z0-9][a-z0-9._-]*/g) ?? [];
+  return [...new Set(names.map((n) => n.replace(/\.$/, "")).filter((n) => n !== self))];
 }
 
 // lastSegment is the id at the end of a resource name, "packs/jetson" giving "jetson".
