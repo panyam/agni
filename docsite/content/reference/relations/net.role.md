@@ -6,8 +6,8 @@ description: "a role the net carries, derived from its name by the lexicon (rail
 ### What it is
 
 `net.role(net, role)` yields one row per ROLE a net carries: `rail`, `ground`, `feedback`,
-`switching`, `control` or `gate_drive`. A net can hold several at once, so a net that is both a rail
-by name and a switch node by suffix produces two rows.
+`switching`, `control` or `gate_drive`. A net can hold several at once, so `GND_SENSE`, a ground by
+name and a sense node by suffix, produces two rows.
 
 It is the net-side twin of `component.class`. The engine derives roles from the naming lexicon at
 ingestion, and does not read them from the design file. `net.attr` holds the attributes a file
@@ -16,8 +16,10 @@ declares.
 ### For hardware engineers
 
 A role is the engine's reading of what a net IS, worked out from its name. `12V_OUT` reads as a
-rail. `12V_SW` reads as a rail by its prefix and a switch node by its suffix, and the second reading
-decides how rules treat it, because a switch node is not a 12V supply.
+rail. `12V_SW` matches the rail pattern by its prefix and the switching pattern by its suffix. The
+default pack's switching assignment overrides rail, so `12V_SW` has one row, `switching`, because a
+switch node is not a 12V supply (agni 2414). The beaten rail claim is in
+`net.overridden_property`.
 
 Four of the six roles exist to say "this is named after a rail and is not one":
 
@@ -29,7 +31,8 @@ Four of the six roles exist to say "this is named after a rail and is not one":
 | `gate_drive` | `12V_VDRV` | the driver's own supply, not the converter's output |
 
 The first two must never be probed. The last two are ordinary signals, and a test point is welcome
-on them. They are excluded from rail rules only because they are not rails.
+on them. They are excluded from rail rules only because they are not rails. Each of the four
+overrides rail and voltage in the default pack.
 
 The patterns behind each role are lexicon config. A project extends them in the `conventions:`
 section of its `project.yaml`.
