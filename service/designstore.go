@@ -74,8 +74,15 @@ type DesignStore interface {
 // DesignRecord is what a design says about itself apart from its artifacts. It is the part of
 // `design.yaml` a caller sets.
 type DesignRecord struct {
-	Title            string
-	Series           string
+	Title  string
+	Series string
+	// Revision is the design's number in its series, from 1, set when it is created and never
+	// changed (agni issue 2430). 0 is a design in no series.
+	Revision int32
+	// Predecessor names the design this one was made from, "designs/{design}", or "".
+	Predecessor string
+	// Related lists other designs this one draws on.
+	Related          []RelatedDesign
 	FlattenHierarchy bool
 	// Packs are the packs a read of the design layers its config over when the request names none,
 	// each "packs/{pack}" (agni issue 1756).
@@ -98,6 +105,13 @@ type DesignRecord struct {
 	// `bom_mapping:` (agni issue 2106). Nil reads the BOM under its packs' mapping, as a folder's
 	// design reads under its project's.
 	BomMapping *configpb.BomMapping
+}
+
+// RelatedDesign is a link to a design that is not the predecessor, and how this design draws on it
+// (agni issue 2430).
+type RelatedDesign struct {
+	Design string
+	Kind   webapi.RelatedKind
 }
 
 // NewerVersion is a version a linked artifact's source moved to, and when the server saw it.

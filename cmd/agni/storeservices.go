@@ -42,6 +42,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	var store service.DesignStore
 	var packStore service.PackStore
 	var reportStore service.ReportStore
+	var seriesRecs service.SeriesRecords
 	if st != nil {
 		recs := map[string]records.Store{}
 		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storePacksDir, storeReportsDir, storeSnapshotsDir} {
@@ -95,7 +96,8 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		if sw, ok := st.Records.(records.Sweeper); ok {
 			spawn(func() { sweepRecords(ctx, sw, log) })
 		}
-		projectSvc.WithRecords(projectRecs).WithSeries(projects.NewSeries(recs[storeSeriesDir]))
+		seriesRecs = projects.NewSeries(recs[storeSeriesDir])
+		projectSvc.WithRecords(projectRecs).WithSeries(seriesRecs)
 		if blobs := dirStore.Blobs(); blobs != nil && resolver != nil {
 			resolver.Blobs = blobs
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
@@ -144,6 +146,9 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		resolver.Packs = packSvc
 	}
 	designSvc := service.NewDesignService(catalog, resolver.Blob).WithProjects(projectSvc)
+	if seriesRecs != nil {
+		designSvc.WithSeries(seriesRecs)
+	}
 	// A mounted project lists the stored designs read from its folder (agni issue 1756).
 	projectSvc.WithSourcedDesigns(designSvc.SourcedFrom)
 	if reportStore != nil && checks != nil {

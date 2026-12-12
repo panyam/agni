@@ -61,6 +61,8 @@ type DesignService struct {
 	opOf func(design string) string
 	// partLinks mints the tokens a part's raw_uri carries (WithPartLinks).
 	partLinks func(refs []*webapi.PartRef) (map[string]string, error)
+	// series numbers a design created into a series (WithSeries, agni issue 2430).
+	series SeriesRecords
 }
 
 // WithPartsManifests has the service answer GetPartsManifest from manifests, and wait_prepared on a
@@ -304,14 +306,22 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 	if err != nil {
 		return nil, err
 	}
-	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Packs: packs}
+	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Packs: packs, Predecessor: d.GetPredecessor()}
 	if err := checkDesignConfig(d.GetConfig()); err != nil {
 		return nil, err
 	}
+	if rec.Related, err = s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated()); err != nil {
+		return nil, err
+	}
+	inSeries := strings.HasPrefix(rec.Series, seriesNamePrefix)
 	var out *webapi.Design
 	_, err = CreateWithID(given, DesignKind, func(id string) error {
 		var err error
-		out, err = s.catalog.CreateDesign(ctx, id, rec)
+		if inSeries {
+			out, err = s.appendDesign(ctx, id, rec)
+		} else {
+			out, err = s.catalog.CreateDesign(ctx, id, rec)
+		}
 		return err
 	})
 	if err != nil {
@@ -364,8 +374,8 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 		paths = []string{"title", "series", "flatten_hierarchy"}
 	}
 	for _, p := range paths {
-		if p != "title" && p != "series" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, series, flatten_hierarchy, config.intent, packs and on_source_change can be changed", ErrInvalidArgument, p)
+		if p != "title" && p != "series" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" {
+			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, series, flatten_hierarchy, config.intent, packs, on_source_change, predecessor and related can be changed", ErrInvalidArgument, p)
 		}
 		if p == "packs" {
 			if _, err := packNames(in.GetPacks()); err != nil {
@@ -375,6 +385,20 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 	}
 	if slices.Contains(paths, "config.intent") {
 		if err := checkDesignConfig(&webapi.AnalysisConfig{Intent: in.GetConfig().GetIntent()}); err != nil {
+			return nil, err
+		}
+	}
+	var related []RelatedDesign
+	if slices.Contains(paths, "predecessor") || slices.Contains(paths, "related") {
+		var pred string
+		if slices.Contains(paths, "predecessor") {
+			pred = in.GetPredecessor()
+		}
+		var err error
+		if related, err = s.checkLinks(ctx, in.GetName(), pred, in.GetRelated()); err != nil {
+			return nil, err
+		}
+		if err := s.checkNoCycle(ctx, in.GetName(), pred); err != nil {
 			return nil, err
 		}
 	}
@@ -393,6 +417,10 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 				r.Packs = in.GetPacks()
 			case "on_source_change":
 				r.OnSourceChange = in.GetOnSourceChange()
+			case "predecessor":
+				r.Predecessor = in.GetPredecessor()
+			case "related":
+				r.Related = related
 			}
 		}
 	})
@@ -422,7 +450,14 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 
 // DeleteDesign removes a stored design and its reports.
 func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
+	d, err := s.catalog.Design(ctx, req.GetName())
+	if err != nil {
+		return err
+	}
 	if err := s.catalog.DeleteDesign(ctx, req.GetName()); err != nil {
+		return err
+	}
+	if err := s.dropRevision(ctx, d.GetSeries(), req.GetName()); err != nil {
 		return err
 	}
 	if s.reports == nil {

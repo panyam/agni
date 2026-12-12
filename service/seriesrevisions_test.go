@@ -1,0 +1,137 @@
+package service_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/service"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+)
+
+// seriesDesigns is a DesignService and a ProjectService sharing one store of series, with series
+// DV0 and DV1 in one project.
+func seriesDesigns(t *testing.T) (svc *service.DesignService, projects *service.ProjectService, dv0, dv1 string) {
+	t.Helper()
+	ctx := context.Background()
+	svc, _, _ = designService(t)
+	recs := service.NewMemSeriesRecords()
+	svc.WithSeries(recs)
+	projects = service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords()).WithSeries(recs)
+	p, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: "MotherBoard"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []*string{&dv0, &dv1} {
+		got, err := projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Project: p.GetName()}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		*s = got.GetName()
+	}
+	return svc, projects, dv0, dv1
+}
+
+func save(t *testing.T, svc *service.DesignService, d *webapi.Design) *webapi.Design {
+	t.Helper()
+	out, err := svc.CreateDesign(context.Background(), &webapi.CreateDesignRequest{Design: d})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func TestEachDesignSavedIntoASeriesTakesTheNextNumberAndNamesTheLastAsItsPredecessor(t *testing.T) {
+	svc, projects, dv0, dv1 := seriesDesigns(t)
+	ctx := context.Background()
+	d1 := save(t, svc, &webapi.Design{Series: dv0})
+	d2 := save(t, svc, &webapi.Design{Series: dv0})
+	d3 := save(t, svc, &webapi.Design{Series: dv0})
+	for i, tc := range []struct {
+		d    *webapi.Design
+		pred string
+	}{{d1, ""}, {d2, d1.GetName()}, {d3, d2.GetName()}} {
+		if tc.d.GetRevision() != int32(i+1) || tc.d.GetSeries() != dv0 || tc.d.GetPredecessor() != tc.pred {
+			t.Errorf("save %d = revision %d in %s after %q; want revision %d in %s after %q", i+1, tc.d.GetRevision(), tc.d.GetSeries(), tc.d.GetPredecessor(), i+1, dv0, tc.pred)
+		}
+	}
+	e1 := save(t, svc, &webapi.Design{Series: dv1, Predecessor: d3.GetName()})
+	if e1.GetRevision() != 1 || e1.GetPredecessor() != d3.GetName() {
+		t.Errorf("DV1's first save = revision %d after %q; want revision 1 after DV0's third, %s", e1.GetRevision(), e1.GetPredecessor(), d3.GetName())
+	}
+	got, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: e1.GetName()})
+	if err != nil || got.GetPredecessor() != d3.GetName() || got.GetRevision() != 1 {
+		t.Errorf("GetDesign(%s) = %+v, %v; want its stored revision and predecessor", e1.GetName(), got, err)
+	}
+	s, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0})
+	if err != nil || s.GetLatestRevision() != 3 {
+		t.Errorf("DV0 after three saves = %+v, %v; want latest revision 3", s, err)
+	}
+}
+
+func TestARevisionNumberIsNeverGivenOutTwice(t *testing.T) {
+	svc, _, dv0, _ := seriesDesigns(t)
+	ctx := context.Background()
+	save(t, svc, &webapi.Design{Series: dv0})
+	d2 := save(t, svc, &webapi.Design{Series: dv0})
+	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d2.GetName()}); err != nil {
+		t.Fatal(err)
+	}
+	d3 := save(t, svc, &webapi.Design{Series: dv0})
+	if d3.GetRevision() != 3 {
+		t.Errorf("the save after deleting revision 2 = revision %d, want 3, since 2 was given out", d3.GetRevision())
+	}
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "taken"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "taken", Design: &webapi.Design{Series: dv0}}); !errors.Is(err, service.ErrAlreadyExists) {
+		t.Errorf("a save into DV0 under a taken id = %v, want ErrAlreadyExists", err)
+	}
+	if d4 := save(t, svc, &webapi.Design{Series: dv0}); d4.GetRevision() != 4 {
+		t.Errorf("the save after a refused one = revision %d, want 4", d4.GetRevision())
+	}
+}
+
+func TestADesignKeepsItsRelatedLinksAndRefusesBadOnes(t *testing.T) {
+	svc, _, dv0, dv1 := seriesDesigns(t)
+	ctx := context.Background()
+	pwr := save(t, svc, &webapi.Design{Series: dv1})
+	mb := save(t, svc, &webapi.Design{Series: dv0, Related: []*webapi.RelatedDesign{{Design: pwr.GetName(), Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}}})
+	if len(mb.GetRelated()) != 1 || mb.GetRelated()[0].GetDesign() != pwr.GetName() || mb.GetRelated()[0].GetKind() != webapi.RelatedKind_RELATED_KIND_INCORPORATES {
+		t.Errorf("related = %v, want %s, incorporates", mb.GetRelated(), pwr.GetName())
+	}
+	for what, d := range map[string]*webapi.Design{
+		"a predecessor naming no design": {Series: dv0, Predecessor: "designs/none"},
+		"a predecessor that is no name":  {Series: dv0, Predecessor: "series/x@1"},
+		"a related link with no kind":    {Series: dv0, Related: []*webapi.RelatedDesign{{Design: pwr.GetName()}}},
+		"a related link naming nothing":  {Series: dv0, Related: []*webapi.RelatedDesign{{Design: "designs/none", Kind: webapi.RelatedKind_RELATED_KIND_VARIANT_OF}}},
+	} {
+		if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{Design: d}); !errors.Is(err, service.ErrInvalidArgument) {
+			t.Errorf("%s: %v, want ErrInvalidArgument", what, err)
+		}
+	}
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{Design: &webapi.Design{Series: "series/none"}}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a save into a series the server lacks = %v, want ErrNotFound", err)
+	}
+}
+
+func TestAPredecessorThatWouldMakeACycleIsRefused(t *testing.T) {
+	svc, _, dv0, _ := seriesDesigns(t)
+	ctx := context.Background()
+	d1 := save(t, svc, &webapi.Design{Series: dv0})
+	save(t, svc, &webapi.Design{Series: dv0})
+	d3 := save(t, svc, &webapi.Design{Series: dv0})
+	mask := &fieldmaskpb.FieldMask{Paths: []string{"predecessor"}}
+	_, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d1.GetName(), Predecessor: d3.GetName()}, UpdateMask: mask})
+	if !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("making @3 the predecessor of @1 = %v, want ErrInvalidArgument, since @1 comes before @3", err)
+	}
+	if _, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d3.GetName(), Predecessor: d3.GetName()}, UpdateMask: mask}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a design as its own predecessor = %v, want ErrInvalidArgument", err)
+	}
+	got, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d3.GetName(), Predecessor: d1.GetName()}, UpdateMask: mask})
+	if err != nil || got.GetPredecessor() != d1.GetName() || got.GetRevision() != 3 {
+		t.Errorf("pointing @3 at @1 = %+v, %v; want it kept, with @3's number unchanged", got, err)
+	}
+}

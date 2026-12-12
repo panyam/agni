@@ -137,8 +137,12 @@ var _ service.DesignStore = (*DirStore)(nil)
 
 // recordYAML is a design's record as the store writes it.
 type recordYAML struct {
-	Title            string           `yaml:"title,omitempty"`
-	Series           string           `yaml:"series,omitempty"`
+	Title  string `yaml:"title,omitempty"`
+	Series string `yaml:"series,omitempty"`
+	// Revision, Predecessor and Related are service.DesignRecord's (agni issue 2430).
+	Revision         int32            `yaml:"revision,omitempty"`
+	Predecessor      string           `yaml:"predecessor,omitempty"`
+	Related          []relatedYAML    `yaml:"related,omitempty"`
 	FlattenHierarchy bool             `yaml:"flatten_hierarchy,omitempty"`
 	Packs            []string         `yaml:"packs,omitempty"`
 	Intent           yaml.Node        `yaml:"intent,omitempty"`
@@ -328,6 +332,28 @@ func (s *DirStore) DropViewsReadBefore(cutoff time.Time) (int, error) {
 	return dropped, nil
 }
 
+// relatedYAML is a related link as a record keeps it, its kind by name.
+type relatedYAML struct {
+	Design string `yaml:"design"`
+	Kind   string `yaml:"kind"`
+}
+
+func relatedToYAML(in []service.RelatedDesign) []relatedYAML {
+	var out []relatedYAML
+	for _, r := range in {
+		out = append(out, relatedYAML{Design: r.Design, Kind: r.Kind.String()})
+	}
+	return out
+}
+
+func relatedFromYAML(in []relatedYAML) []service.RelatedDesign {
+	var out []service.RelatedDesign
+	for _, r := range in {
+		out = append(out, service.RelatedDesign{Design: r.Design, Kind: webapi.RelatedKind(webapi.RelatedKind_value[r.Kind])})
+	}
+	return out
+}
+
 func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 	entry, _, raw, err := describe(id, rec)
 	if err != nil {
@@ -399,6 +425,10 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 	d.Packs = rec.Packs
 	d.OnSourceChange = webapi.SourceChange(webapi.SourceChange_value[rec.OnSourceChange])
 	d.Name = service.StandaloneDesignName(id)
+	d.Revision, d.Predecessor = rec.Revision, rec.Predecessor
+	for _, r := range rec.Related {
+		d.Related = append(d.Related, &webapi.RelatedDesign{Design: r.Design, Kind: webapi.RelatedKind(webapi.RelatedKind_value[r.Kind])})
+	}
 	if !rec.UpdateTime.IsZero() {
 		d.UpdateTime = timestamppb.New(rec.UpdateTime)
 	}
@@ -479,7 +509,8 @@ func (s *DirStore) CreateDesign(ctx context.Context, id string, rec service.Desi
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, r, err := s.change(ctx, id, true, func(r *recordYAML) error {
-		*r = recordYAML{Title: rec.Title, Series: rec.Series, FlattenHierarchy: rec.FlattenHierarchy, Packs: rec.Packs, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping}
+		*r = recordYAML{Title: rec.Title, Series: rec.Series, Revision: rec.Revision, Predecessor: rec.Predecessor, Related: relatedToYAML(rec.Related),
+			FlattenHierarchy: rec.FlattenHierarchy, Packs: rec.Packs, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping}
 		return nil
 	})
 	if err != nil {
@@ -503,7 +534,8 @@ func (s *DirStore) UpdateDesign(ctx context.Context, id string, update func(*ser
 // leaves.
 func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	var err error
-	rec := service.DesignRecord{Title: r.Title, Series: r.Series, FlattenHierarchy: r.FlattenHierarchy, Packs: r.Packs, Entry: r.Entry,
+	rec := service.DesignRecord{Title: r.Title, Series: r.Series, Revision: r.Revision, Predecessor: r.Predecessor, Related: relatedFromYAML(r.Related),
+		FlattenHierarchy: r.FlattenHierarchy, Packs: r.Packs, Entry: r.Entry,
 		OnSourceChange: webapi.SourceChange(webapi.SourceChange_value[r.OnSourceChange]), Newer: map[string]service.NewerVersion{}}
 	if rec.BomMapping, err = decodeBomMapping(r.BomMapping); err != nil {
 		return err
@@ -518,6 +550,7 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	}
 	update(&rec)
 	r.Title, r.Series, r.FlattenHierarchy, r.Packs, r.Entry = rec.Title, rec.Series, rec.FlattenHierarchy, rec.Packs, rec.Entry
+	r.Revision, r.Predecessor, r.Related = rec.Revision, rec.Predecessor, relatedToYAML(rec.Related)
 	r.OnSourceChange = ""
 	if rec.OnSourceChange != webapi.SourceChange_SOURCE_CHANGE_UNSPECIFIED {
 		r.OnSourceChange = rec.OnSourceChange.String()
