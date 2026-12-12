@@ -154,7 +154,8 @@ private static final long serialVersionUID = 0L;
   private io.github.panyam.agni.v1.webapi.Report report_;
   /**
    * <pre>
-   * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+   * report carries the packs to apply, after the ones attached to the design. Its other fields are
+   * ignored.
    * </pre>
    *
    * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -166,7 +167,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+   * report carries the packs to apply, after the ones attached to the design. Its other fields are
+   * ignored.
    * </pre>
    *
    * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -178,7 +180,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+   * report carries the packs to apply, after the ones attached to the design. Its other fields are
+   * ignored.
    * </pre>
    *
    * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -194,7 +197,7 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-   * none.
+   * the default packs of the project the design's series names (agni issue 2433).
    * </pre>
    *
    * <code>string project = 4 [json_name = "project"];</code>
@@ -216,7 +219,7 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-   * none.
+   * the default packs of the project the design's series names (agni issue 2433).
    * </pre>
    *
    * <code>string project = 4 [json_name = "project"];</code>
@@ -235,6 +238,22 @@ private static final long serialVersionUID = 0L;
     } else {
       return (com.google.protobuf.ByteString) ref;
     }
+  }
+
+  public static final int IGNORE_ATTACHED_PACKS_FIELD_NUMBER = 5;
+  private boolean ignoreAttachedPacks_ = false;
+  /**
+   * <pre>
+   * ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+   * design's own.
+   * </pre>
+   *
+   * <code>bool ignore_attached_packs = 5 [json_name = "ignoreAttachedPacks"];</code>
+   * @return The ignoreAttachedPacks.
+   */
+  @java.lang.Override
+  public boolean getIgnoreAttachedPacks() {
+    return ignoreAttachedPacks_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -263,6 +282,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(project_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 4, project_);
     }
+    if (ignoreAttachedPacks_ != false) {
+      output.writeBool(5, ignoreAttachedPacks_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -279,6 +301,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(project_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(4, project_);
+    }
+    if (ignoreAttachedPacks_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(5, ignoreAttachedPacks_);
     }
     return size;
   }
@@ -315,6 +341,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getProject()
         .equals(other.getProject())) return false;
+    if (getIgnoreAttachedPacks()
+        != other.getIgnoreAttachedPacks()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -336,6 +364,9 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + PROJECT_FIELD_NUMBER;
     hash = (53 * hash) + getProject().hashCode();
+    hash = (37 * hash) + IGNORE_ATTACHED_PACKS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getIgnoreAttachedPacks());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -481,6 +512,7 @@ private static final long serialVersionUID = 0L;
         reportBuilder_ = null;
       }
       project_ = "";
+      ignoreAttachedPacks_ = false;
       return this;
     }
 
@@ -530,6 +562,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.project_ = project_;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.ignoreAttachedPacks_ = ignoreAttachedPacks_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -562,6 +597,9 @@ private static final long serialVersionUID = 0L;
         project_ = other.project_;
         bitField0_ |= 0x00000008;
         onChanged();
+      }
+      if (other.getIgnoreAttachedPacks() != false) {
+        setIgnoreAttachedPacks(other.getIgnoreAttachedPacks());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -609,6 +647,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 40: {
+              ignoreAttachedPacks_ = input.readBool();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 40
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -825,7 +868,8 @@ private static final long serialVersionUID = 0L;
         io.github.panyam.agni.v1.webapi.Report, io.github.panyam.agni.v1.webapi.Report.Builder, io.github.panyam.agni.v1.webapi.ReportOrBuilder> reportBuilder_;
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -836,7 +880,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -851,7 +896,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -869,7 +915,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -887,7 +934,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -912,7 +960,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -929,7 +978,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -941,7 +991,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -956,7 +1007,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+     * report carries the packs to apply, after the ones attached to the design. Its other fields are
+     * ignored.
      * </pre>
      *
      * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -979,7 +1031,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-     * none.
+     * the default packs of the project the design's series names (agni issue 2433).
      * </pre>
      *
      * <code>string project = 4 [json_name = "project"];</code>
@@ -1000,7 +1052,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-     * none.
+     * the default packs of the project the design's series names (agni issue 2433).
      * </pre>
      *
      * <code>string project = 4 [json_name = "project"];</code>
@@ -1022,7 +1074,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-     * none.
+     * the default packs of the project the design's series names (agni issue 2433).
      * </pre>
      *
      * <code>string project = 4 [json_name = "project"];</code>
@@ -1040,7 +1092,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-     * none.
+     * the default packs of the project the design's series names (agni issue 2433).
      * </pre>
      *
      * <code>string project = 4 [json_name = "project"];</code>
@@ -1055,7 +1107,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-     * none.
+     * the default packs of the project the design's series names (agni issue 2433).
      * </pre>
      *
      * <code>string project = 4 [json_name = "project"];</code>
@@ -1068,6 +1120,53 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       project_ = value;
       bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+
+    private boolean ignoreAttachedPacks_ ;
+    /**
+     * <pre>
+     * ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+     * design's own.
+     * </pre>
+     *
+     * <code>bool ignore_attached_packs = 5 [json_name = "ignoreAttachedPacks"];</code>
+     * @return The ignoreAttachedPacks.
+     */
+    @java.lang.Override
+    public boolean getIgnoreAttachedPacks() {
+      return ignoreAttachedPacks_;
+    }
+    /**
+     * <pre>
+     * ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+     * design's own.
+     * </pre>
+     *
+     * <code>bool ignore_attached_packs = 5 [json_name = "ignoreAttachedPacks"];</code>
+     * @param value The ignoreAttachedPacks to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIgnoreAttachedPacks(boolean value) {
+
+      ignoreAttachedPacks_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+     * design's own.
+     * </pre>
+     *
+     * <code>bool ignore_attached_packs = 5 [json_name = "ignoreAttachedPacks"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearIgnoreAttachedPacks() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      ignoreAttachedPacks_ = false;
       onChanged();
       return this;
     }

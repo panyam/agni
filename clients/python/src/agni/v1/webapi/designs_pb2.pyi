@@ -186,16 +186,18 @@ class ListDesignRevisionsResponse(_message.Message):
     def __init__(self, revisions: _Optional[_Iterable[_Union[DesignRevision, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class CreateReportRequest(_message.Message):
-    __slots__ = ("parent", "report_id", "report", "project")
+    __slots__ = ("parent", "report_id", "report", "project", "ignore_attached_packs")
     PARENT_FIELD_NUMBER: _ClassVar[int]
     REPORT_ID_FIELD_NUMBER: _ClassVar[int]
     REPORT_FIELD_NUMBER: _ClassVar[int]
     PROJECT_FIELD_NUMBER: _ClassVar[int]
+    IGNORE_ATTACHED_PACKS_FIELD_NUMBER: _ClassVar[int]
     parent: str
     report_id: str
     report: Report
     project: str
-    def __init__(self, parent: _Optional[str] = ..., report_id: _Optional[str] = ..., report: _Optional[_Union[Report, _Mapping]] = ..., project: _Optional[str] = ...) -> None: ...
+    ignore_attached_packs: bool
+    def __init__(self, parent: _Optional[str] = ..., report_id: _Optional[str] = ..., report: _Optional[_Union[Report, _Mapping]] = ..., project: _Optional[str] = ..., ignore_attached_packs: _Optional[bool] = ...) -> None: ...
 
 class GetReportRequest(_message.Message):
     __slots__ = ("name", "view")
@@ -276,6 +278,18 @@ class UpdateDesignRequest(_message.Message):
     design: _project_pb2.Design
     update_mask: _field_mask_pb2.FieldMask
     def __init__(self, design: _Optional[_Union[_project_pb2.Design, _Mapping]] = ..., update_mask: _Optional[_Union[_field_mask_pb2.FieldMask, _Mapping]] = ...) -> None: ...
+
+class BatchUpdateDesignsRequest(_message.Message):
+    __slots__ = ("requests",)
+    REQUESTS_FIELD_NUMBER: _ClassVar[int]
+    requests: _containers.RepeatedCompositeFieldContainer[UpdateDesignRequest]
+    def __init__(self, requests: _Optional[_Iterable[_Union[UpdateDesignRequest, _Mapping]]] = ...) -> None: ...
+
+class BatchUpdateDesignsResponse(_message.Message):
+    __slots__ = ("designs",)
+    DESIGNS_FIELD_NUMBER: _ClassVar[int]
+    designs: _containers.RepeatedCompositeFieldContainer[_project_pb2.Design]
+    def __init__(self, designs: _Optional[_Iterable[_Union[_project_pb2.Design, _Mapping]]] = ...) -> None: ...
 
 class DeleteDesignRequest(_message.Message):
     __slots__ = ("name", "force")

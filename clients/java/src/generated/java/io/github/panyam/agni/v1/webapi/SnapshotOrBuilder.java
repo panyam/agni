@@ -384,6 +384,10 @@ public interface SnapshotOrBuilder extends
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -399,6 +403,10 @@ public interface SnapshotOrBuilder extends
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -413,6 +421,10 @@ public interface SnapshotOrBuilder extends
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -428,6 +440,10 @@ public interface SnapshotOrBuilder extends
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -436,6 +452,17 @@ public interface SnapshotOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPacksBytes(int index);
+
+  /**
+   * <pre>
+   * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+   * own, such as to try one pack by itself. Part of the definition.
+   * </pre>
+   *
+   * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
+   * @return The ignoreAttachedPacks.
+   */
+  boolean getIgnoreAttachedPacks();
 
   /**
    * <pre>

@@ -2043,6 +2043,32 @@ pub mod design_service_client {
                 .insert(GrpcMethod::new("agni.v1.webapi.DesignService", "UpdateDesign"));
             self.inner.unary(req, path, codec).await
         }
+        pub async fn batch_update_designs(
+            &mut self,
+            request: impl tonic::IntoRequest<super::BatchUpdateDesignsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::BatchUpdateDesignsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignService/BatchUpdateDesigns",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.DesignService", "BatchUpdateDesigns"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn delete_design(
             &mut self,
             request: impl tonic::IntoRequest<super::DeleteDesignRequest>,

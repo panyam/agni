@@ -56,7 +56,8 @@ public interface CreateReportRequestOrBuilder extends
 
   /**
    * <pre>
-   * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+   * report carries the packs to apply, after the ones attached to the design. Its other fields are
+   * ignored.
    * </pre>
    *
    * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -65,7 +66,8 @@ public interface CreateReportRequestOrBuilder extends
   boolean hasReport();
   /**
    * <pre>
-   * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+   * report carries the packs to apply, after the ones attached to the design. Its other fields are
+   * ignored.
    * </pre>
    *
    * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -74,7 +76,8 @@ public interface CreateReportRequestOrBuilder extends
   io.github.panyam.agni.v1.webapi.Report getReport();
   /**
    * <pre>
-   * report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+   * report carries the packs to apply, after the ones attached to the design. Its other fields are
+   * ignored.
    * </pre>
    *
    * <code>.agni.v1.webapi.Report report = 3 [json_name = "report"];</code>
@@ -84,7 +87,7 @@ public interface CreateReportRequestOrBuilder extends
   /**
    * <pre>
    * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-   * none.
+   * the default packs of the project the design's series names (agni issue 2433).
    * </pre>
    *
    * <code>string project = 4 [json_name = "project"];</code>
@@ -94,7 +97,7 @@ public interface CreateReportRequestOrBuilder extends
   /**
    * <pre>
    * project names a project, "projects/{project}", whose default packs apply first. Empty applies
-   * none.
+   * the default packs of the project the design's series names (agni issue 2433).
    * </pre>
    *
    * <code>string project = 4 [json_name = "project"];</code>
@@ -102,4 +105,15 @@ public interface CreateReportRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getProjectBytes();
+
+  /**
+   * <pre>
+   * ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+   * design's own.
+   * </pre>
+   *
+   * <code>bool ignore_attached_packs = 5 [json_name = "ignoreAttachedPacks"];</code>
+   * @return The ignoreAttachedPacks.
+   */
+  boolean getIgnoreAttachedPacks();
 }
