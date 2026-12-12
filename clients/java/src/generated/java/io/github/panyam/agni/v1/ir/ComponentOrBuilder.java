@@ -92,6 +92,104 @@ public interface ComponentOrBuilder extends
 
   /**
    * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.Property> 
+      getPropertiesList();
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  io.github.panyam.agni.v1.ir.Property getProperties(int index);
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  int getPropertiesCount();
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+      getPropertiesOrBuilderList();
+  /**
+   * <pre>
+   * properties are the component's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills a "class" property per device_classes tag.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 8 [json_name = "properties"];</code>
+   */
+  io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertiesOrBuilder(
+      int index);
+
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.PinProperties> 
+      getPinPropertiesList();
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  io.github.panyam.agni.v1.ir.PinProperties getPinProperties(int index);
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  int getPinPropertiesCount();
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder> 
+      getPinPropertiesOrBuilderList();
+  /**
+   * <pre>
+   * pin_properties are the claims about each pin of this component, such as its "role" read off the
+   * pin name. A pin with no property has no entry. Entries are in designator order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.PinProperties pin_properties = 9 [json_name = "pinProperties"];</code>
+   */
+  io.github.panyam.agni.v1.ir.PinPropertiesOrBuilder getPinPropertiesOrBuilder(
+      int index);
+
+  /**
+   * <pre>
    * value is the component's VALUE as a machine-comparable quantity. The format-neutral value pass
    * (WS3-118) derives it ONCE at ingestion, from whatever attribute the source spelled it in. It is
    * the third DERIVED-NORMALIZATION field (C9), after device_classes and Net.roles, and it exists for

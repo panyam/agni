@@ -8,6 +8,7 @@ core/classify:StampPowerInPins
 core/classify:StampValues
 core/classify:StampMPN
 core/classify:StampClassesFromSpecs
+core/classify:StampProperties
 core/classify:HasClassTags
 cmd/agni:compareLayouts
 cmd/agni:Design

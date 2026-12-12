@@ -53,6 +53,19 @@
             "reason": "the name matches the control pattern _EN$"
           }
         ],
+        "properties": [
+          {
+            "key": "role",
+            "value": "control",
+            "unit": "",
+            "source": {
+              "kind": "PROPERTY_SOURCE_KIND_NAME",
+              "origin": "conventions",
+              "originHash": "05f34544b236",
+              "rule": "the name matches the control pattern _EN$"
+            }
+          }
+        ],
         "attributes": {},
         "prov": {
           "sourceFile": "boards/gateway/gateway.edn",

@@ -1,6 +1,7 @@
 package check
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/classify"
@@ -221,6 +222,25 @@ func TestDatasheetEvidenceRecordsItsSource(t *testing.T) {
 	src, ok := NetRoleSource(netNamed(m, "PMIC_CORE_3V3"), ir.Role_ROLE_RAIL, func(string) bool { return false })
 	if !ok || src != ir.RoleSource_ROLE_SOURCE_DATASHEET {
 		t.Errorf("got (%v, %v), want (DATASHEET, true)", src, ok)
+	}
+}
+
+// A role the datasheet tier adds at model build also reaches the net's properties, with the pin
+// that justified it (agni 2411). The ingestion pass ran before the tier, so the tier stamps them again.
+func TestDatasheetEvidenceReachesTheProperties(t *testing.T) {
+	mpn := "ACME-IC"
+	m := NewModel(houseNamedRailDesign(mpn), WithParamProvider(param.ParamSet{mpn: railSpec(mpn)}))
+	var got *ir.Property
+	for _, p := range netNamed(m, "PMIC_CORE_3V3").GetProperties() {
+		if p.GetKey() == "role" && p.GetValue() == "rail" {
+			got = p
+		}
+	}
+	if got == nil {
+		t.Fatal("PMIC_CORE_3V3 has no role=rail property after the datasheet tier")
+	}
+	if got.GetSource().GetKind() != ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET || !strings.Contains(got.GetSource().GetRule(), "U1 pin 1") {
+		t.Errorf("role=rail source %v, want a DATASHEET source naming U1 pin 1", got.GetSource())
 	}
 }
 

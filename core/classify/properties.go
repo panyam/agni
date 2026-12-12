@@ -1,0 +1,172 @@
+package classify
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"sort"
+	"strconv"
+
+	"github.com/panyam/agni/core/model"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"google.golang.org/protobuf/proto"
+)
+
+// The property keys the ingestion pass fills (agni 2411). A key schema in packs replaces this list
+// with agni 2413.
+const (
+	// PropRole is a net's role (rail, ground, feedback) or a pin's role (power, anode, gate).
+	PropRole = "role"
+	// PropVolts is the voltage a net's name states, in volts.
+	PropVolts = "volts"
+	// PropClass is a component's device class.
+	PropClass = "class"
+)
+
+// The origins a PropertySource names for the claims this pass stamps.
+const (
+	OriginBuiltin     = "builtin"
+	OriginConventions = "conventions"
+	OriginDatasheet   = "datasheet"
+)
+
+// StampProperties fills each net's, component's and pin's properties from the evidence the earlier
+// passes stamped, so every claim carries its source (agni 2411). It reads the net roles, the device
+// classes and the pin names, so it runs after StampNetRoles and StampClassesFromSpecs. It replaces
+// the properties rather than adding to them, so a re-stamp after a datasheet tier is idempotent.
+//
+// A net gets a "role" per stamped role and a "volts" where its name reads one. A regulator internal
+// such as 12V_FB gets no "volts", since the number in its name is another net's voltage. The two
+// name-voltage relations leave it out for the same reason (agni 679). A component gets a "class" per
+// device-class tag. A pin of a placed part gets a "role" when its name reads one.
+func (l *Lexicon) StampProperties(d *ir.Design) {
+	v := l.role()
+	name := nameSource(v)
+	for _, n := range d.GetNets() {
+		n.Properties = netProperties(v, n, name, d.GetSourceFormat())
+	}
+	index := PartIndex(d)
+	for _, c := range d.GetComponents() {
+		c.Properties = componentProperties(c, name)
+		c.PinProperties = pinProperties(v, index, c, name)
+	}
+}
+
+// nameSource is the source every NAME claim under this vocabulary shares, without its rule.
+func nameSource(v *RoleVocab) *ir.PropertySource {
+	origin := OriginConventions
+	if proto.Equal(v.NamingLexicon, defaultLexicon()) {
+		origin = OriginBuiltin
+	}
+	return &ir.PropertySource{
+		Kind:       ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME,
+		Origin:     origin,
+		OriginHash: lexiconHash(v.NamingLexicon),
+	}
+}
+
+// lexiconHash is a short content hash of a lexicon, so two snapshots read under different conventions
+// are told apart. Deterministic marshalling keeps it stable across runs of one binary.
+func lexiconHash(lex *configpb.NamingLexicon) string {
+	b, err := proto.MarshalOptions{Deterministic: true}.Marshal(lex)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:6])
+}
+
+// SourceKindToken is the lowercase word a query reads for a property's source kind: "name",
+// "declared" or "datasheet". An unspecified kind reads as "name", as RoleSource's contract says.
+func SourceKindToken(k ir.PropertySourceKind) string {
+	switch k {
+	case ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED:
+		return "declared"
+	case ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET:
+		return "datasheet"
+	}
+	return "name"
+}
+
+// withRule copies a shared source and names the rule that spoke.
+func withRule(src *ir.PropertySource, rule string) *ir.PropertySource {
+	out := proto.Clone(src).(*ir.PropertySource)
+	out.Rule = rule
+	return out
+}
+
+func netProperties(v *RoleVocab, n *ir.Net, name *ir.PropertySource, format string) []*ir.Property {
+	var out []*ir.Property
+	internal := false
+	for _, r := range n.GetRoles() {
+		out = append(out, &ir.Property{Key: PropRole, Value: RoleToken(r.GetRoleKind()), Source: roleSource(r, name, format)})
+		switch r.GetRoleKind() {
+		case ir.Role_ROLE_FEEDBACK, ir.Role_ROLE_SWITCHING, ir.Role_ROLE_CONTROL, ir.Role_ROLE_GATE_DRIVE:
+			internal = true
+		}
+	}
+	if internal {
+		return out
+	}
+	if volts, why, ok := v.NominalVoltageWhy(n.GetName()); ok {
+		num := volts
+		out = append(out, &ir.Property{
+			Key: PropVolts, Value: strconv.FormatFloat(volts, 'g', -1, 64), Num: &num, Unit: "V",
+			Source: withRule(name, "the name matches the voltage pattern "+why),
+		})
+	}
+	return out
+}
+
+// roleSource maps a role's evidence onto a property source. A role with no stated source was a
+// convention historically, so it reads as a NAME claim, as RoleSource's contract says.
+func roleSource(r *ir.NetRole, name *ir.PropertySource, format string) *ir.PropertySource {
+	switch r.GetSource() {
+	case ir.RoleSource_ROLE_SOURCE_DECLARED:
+		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: format, Rule: r.GetReason()}
+	case ir.RoleSource_ROLE_SOURCE_DATASHEET:
+		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: r.GetReason()}
+	}
+	return withRule(name, r.GetReason())
+}
+
+func componentProperties(c *ir.Component, name *ir.PropertySource) []*ir.Property {
+	var out []*ir.Property
+	for _, t := range c.GetDeviceClasses() {
+		src := name
+		if t.GetSource() == ir.ClassSource_CLASS_SOURCE_DATASHEET {
+			src = &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: c.GetMpn()}
+		}
+		out = append(out, &ir.Property{Key: PropClass, Value: t.GetClass(), Source: proto.Clone(src).(*ir.PropertySource)})
+	}
+	return out
+}
+
+// pinProperties stamps each declared pin's role, deduplicated by designator the way check.Model
+// lists pins, since a multi-section part repeats its shared power pins in each section's symbol. The
+// last section to name a pin wins, as Model.PinName reads it.
+func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component, name *ir.PropertySource) []*ir.PinProperties {
+	names := map[string]string{}
+	for _, s := range c.GetSections() {
+		p := index[s.GetLibraryRef()+"/"+s.GetPartRef()]
+		if p == nil {
+			p = index["/"+s.GetPartRef()]
+		}
+		for _, pin := range p.GetPins() {
+			names[pin.GetDesignator()] = pin.GetName()
+		}
+	}
+	class := MostSpecific(ClassNames(c))
+	var out []*ir.PinProperties
+	for des, pinName := range names {
+		role, why := v.PinRole(pinName, class)
+		if role == model.RoleUnknown {
+			continue
+		}
+		out = append(out, &ir.PinProperties{Designator: des, Properties: []*ir.Property{
+			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why)},
+		}})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })
+	return out
+}

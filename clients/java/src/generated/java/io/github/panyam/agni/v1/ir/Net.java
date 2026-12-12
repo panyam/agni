@@ -38,6 +38,7 @@ private static final long serialVersionUID = 0L;
     connections_ = java.util.Collections.emptyList();
     id_ = "";
     roles_ = java.util.Collections.emptyList();
+    properties_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -362,6 +363,82 @@ private static final long serialVersionUID = 0L;
     return roles_.get(index);
   }
 
+  public static final int PROPERTIES_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.ir.Property> properties_;
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.ir.Property> getPropertiesList() {
+    return properties_;
+  }
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+      getPropertiesOrBuilderList() {
+    return properties_;
+  }
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public int getPropertiesCount() {
+    return properties_.size();
+  }
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.Property getProperties(int index) {
+    return properties_.get(index);
+  }
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertiesOrBuilder(
+      int index) {
+    return properties_.get(index);
+  }
+
   public static final int ATTRIBUTES_FIELD_NUMBER = 14;
   private static final class AttributesDefaultEntryHolder {
     static final com.google.protobuf.MapEntry<
@@ -496,6 +573,9 @@ java.lang.String defaultValue) {
     for (int i = 0; i < roles_.size(); i++) {
       output.writeMessage(6, roles_.get(i));
     }
+    for (int i = 0; i < properties_.size(); i++) {
+      output.writeMessage(7, properties_.get(i));
+    }
     com.google.protobuf.GeneratedMessage
       .serializeStringMapTo(
         output,
@@ -538,6 +618,15 @@ java.lang.String defaultValue) {
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(roles_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = properties_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(properties_.get(i));
           }
           size += 1 * count;
         }
@@ -589,6 +678,8 @@ java.lang.String defaultValue) {
         .equals(other.getId())) return false;
     if (!getRolesList()
         .equals(other.getRolesList())) return false;
+    if (!getPropertiesList()
+        .equals(other.getPropertiesList())) return false;
     if (!internalGetAttributes().equals(
         other.internalGetAttributes())) return false;
     if (hasProv() != other.hasProv()) return false;
@@ -622,6 +713,10 @@ java.lang.String defaultValue) {
     if (getRolesCount() > 0) {
       hash = (37 * hash) + ROLES_FIELD_NUMBER;
       hash = (53 * hash) + getRolesList().hashCode();
+    }
+    if (getPropertiesCount() > 0) {
+      hash = (37 * hash) + PROPERTIES_FIELD_NUMBER;
+      hash = (53 * hash) + getPropertiesList().hashCode();
     }
     if (!internalGetAttributes().getMap().isEmpty()) {
       hash = (37 * hash) + ATTRIBUTES_FIELD_NUMBER;
@@ -789,6 +884,7 @@ java.lang.String defaultValue) {
               .alwaysUseFieldBuilders) {
         internalGetConnectionsFieldBuilder();
         internalGetRolesFieldBuilder();
+        internalGetPropertiesFieldBuilder();
         internalGetProvFieldBuilder();
       }
     }
@@ -814,6 +910,13 @@ java.lang.String defaultValue) {
         rolesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000010);
+      if (propertiesBuilder_ == null) {
+        properties_ = java.util.Collections.emptyList();
+      } else {
+        properties_ = null;
+        propertiesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000020);
       internalGetMutableAttributes().clear();
       prov_ = null;
       if (provBuilder_ != null) {
@@ -871,6 +974,15 @@ java.lang.String defaultValue) {
       } else {
         result.roles_ = rolesBuilder_.build();
       }
+      if (propertiesBuilder_ == null) {
+        if (((bitField0_ & 0x00000020) != 0)) {
+          properties_ = java.util.Collections.unmodifiableList(properties_);
+          bitField0_ = (bitField0_ & ~0x00000020);
+        }
+        result.properties_ = properties_;
+      } else {
+        result.properties_ = propertiesBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.ir.Net result) {
@@ -885,12 +997,12 @@ java.lang.String defaultValue) {
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.id_ = id_;
       }
-      if (((from_bitField0_ & 0x00000020) != 0)) {
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.attributes_ = internalGetAttributes();
         result.attributes_.makeImmutable();
       }
       int to_bitField0_ = 0;
-      if (((from_bitField0_ & 0x00000040) != 0)) {
+      if (((from_bitField0_ & 0x00000080) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -983,9 +1095,35 @@ java.lang.String defaultValue) {
           }
         }
       }
+      if (propertiesBuilder_ == null) {
+        if (!other.properties_.isEmpty()) {
+          if (properties_.isEmpty()) {
+            properties_ = other.properties_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+          } else {
+            ensurePropertiesIsMutable();
+            properties_.addAll(other.properties_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.properties_.isEmpty()) {
+          if (propertiesBuilder_.isEmpty()) {
+            propertiesBuilder_.dispose();
+            propertiesBuilder_ = null;
+            properties_ = other.properties_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+            propertiesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPropertiesFieldBuilder() : null;
+          } else {
+            propertiesBuilder_.addAllMessages(other.properties_);
+          }
+        }
+      }
       internalGetMutableAttributes().mergeFrom(
           other.internalGetAttributes());
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -1054,20 +1192,33 @@ java.lang.String defaultValue) {
               }
               break;
             } // case 50
+            case 58: {
+              io.github.panyam.agni.v1.ir.Property m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.ir.Property.parser(),
+                      extensionRegistry);
+              if (propertiesBuilder_ == null) {
+                ensurePropertiesIsMutable();
+                properties_.add(m);
+              } else {
+                propertiesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 58
             case 114: {
               com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
               attributes__ = input.readMessage(
                   AttributesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableAttributes().getMutableMap().put(
                   attributes__.getKey(), attributes__.getValue());
-              bitField0_ |= 0x00000020;
+              bitField0_ |= 0x00000040;
               break;
             } // case 114
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000040;
+              bitField0_ |= 0x00000080;
               break;
             } // case 130
             default: {
@@ -2027,6 +2178,366 @@ java.lang.String defaultValue) {
       return rolesBuilder_;
     }
 
+    private java.util.List<io.github.panyam.agni.v1.ir.Property> properties_ =
+      java.util.Collections.emptyList();
+    private void ensurePropertiesIsMutable() {
+      if (!((bitField0_ & 0x00000020) != 0)) {
+        properties_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.Property>(properties_);
+        bitField0_ |= 0x00000020;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder> propertiesBuilder_;
+
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.Property> getPropertiesList() {
+      if (propertiesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(properties_);
+      } else {
+        return propertiesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public int getPropertiesCount() {
+      if (propertiesBuilder_ == null) {
+        return properties_.size();
+      } else {
+        return propertiesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property getProperties(int index) {
+      if (propertiesBuilder_ == null) {
+        return properties_.get(index);
+      } else {
+        return propertiesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder setProperties(
+        int index, io.github.panyam.agni.v1.ir.Property value) {
+      if (propertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePropertiesIsMutable();
+        properties_.set(index, value);
+        onChanged();
+      } else {
+        propertiesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder setProperties(
+        int index, io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        propertiesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(io.github.panyam.agni.v1.ir.Property value) {
+      if (propertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePropertiesIsMutable();
+        properties_.add(value);
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(
+        int index, io.github.panyam.agni.v1.ir.Property value) {
+      if (propertiesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePropertiesIsMutable();
+        properties_.add(index, value);
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(
+        io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.add(builderForValue.build());
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder addProperties(
+        int index, io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        propertiesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder addAllProperties(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.ir.Property> values) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, properties_);
+        onChanged();
+      } else {
+        propertiesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder clearProperties() {
+      if (propertiesBuilder_ == null) {
+        properties_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000020);
+        onChanged();
+      } else {
+        propertiesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public Builder removeProperties(int index) {
+      if (propertiesBuilder_ == null) {
+        ensurePropertiesIsMutable();
+        properties_.remove(index);
+        onChanged();
+      } else {
+        propertiesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder getPropertiesBuilder(
+        int index) {
+      return internalGetPropertiesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertiesOrBuilder(
+        int index) {
+      if (propertiesBuilder_ == null) {
+        return properties_.get(index);  } else {
+        return propertiesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+         getPropertiesOrBuilderList() {
+      if (propertiesBuilder_ != null) {
+        return propertiesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(properties_);
+      }
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder addPropertiesBuilder() {
+      return internalGetPropertiesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.ir.Property.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder addPropertiesBuilder(
+        int index) {
+      return internalGetPropertiesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.ir.Property.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * properties are the net's claims as keys and values, each with its source (agni 2411). The
+     * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+     * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+     * since the number in its name is another net's voltage. roles goes once nothing reads it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.Property.Builder> 
+         getPropertiesBuilderList() {
+      return internalGetPropertiesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+        internalGetPropertiesFieldBuilder() {
+      if (propertiesBuilder_ == null) {
+        propertiesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder>(
+                properties_,
+                ((bitField0_ & 0x00000020) != 0),
+                getParentForChildren(),
+                isClean());
+        properties_ = null;
+      }
+      return propertiesBuilder_;
+    }
+
     private com.google.protobuf.MapField<
         java.lang.String, java.lang.String> attributes_;
     private com.google.protobuf.MapField<java.lang.String, java.lang.String>
@@ -2046,7 +2557,7 @@ java.lang.String defaultValue) {
       if (!attributes_.isMutable()) {
         attributes_ = attributes_.copy();
       }
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return attributes_;
     }
@@ -2106,7 +2617,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearAttributes() {
-      bitField0_ = (bitField0_ & ~0x00000020);
+      bitField0_ = (bitField0_ & ~0x00000040);
       internalGetMutableAttributes().getMutableMap()
           .clear();
       return this;
@@ -2127,7 +2638,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableAttributes() {
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       return internalGetMutableAttributes().getMutableMap();
     }
     /**
@@ -2140,7 +2651,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableAttributes().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       return this;
     }
     /**
@@ -2150,7 +2661,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableAttributes().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       return this;
     }
 
@@ -2162,7 +2673,7 @@ java.lang.String defaultValue) {
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000040) != 0);
+      return ((bitField0_ & 0x00000080) != 0);
     }
     /**
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
@@ -2185,7 +2696,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2199,7 +2710,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2208,7 +2719,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeProv(io.github.panyam.agni.v1.ir.Provenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000040) != 0) &&
+        if (((bitField0_ & 0x00000080) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.ir.Provenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -2219,7 +2730,7 @@ java.lang.String defaultValue) {
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000080;
         onChanged();
       }
       return this;
@@ -2228,7 +2739,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000040);
+      bitField0_ = (bitField0_ & ~0x00000080);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -2241,7 +2752,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.ir.Provenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }

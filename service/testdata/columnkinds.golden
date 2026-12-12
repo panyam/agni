@@ -56,6 +56,10 @@ component.probed_both	arg0=r	kind="component"	kindVar=""	ref=-
 component.probed_one	arg0=r	kind="component"	kindVar=""	ref=-
 component.probed_one	arg1=probed	kind="net"	kindVar=""	ref=-
 component.probed_one	arg2=unprobed	kind="net"	kindVar=""	ref=-
+component.property	arg0=ref_des	kind="component"	kindVar=""	ref=-
+component.property	arg1=key	kind=""	kindVar=""	ref=-
+component.property	arg2=value	kind=""	kindVar=""	ref=-
+component.property	arg3=source	kind=""	kindVar=""	ref=-
 component.two_terminal	arg0=r	kind="component"	kindVar=""	ref=-
 component.two_terminal	arg1=a	kind="net"	kindVar=""	ref=-
 component.two_terminal	arg2=b	kind="net"	kindVar=""	ref=-
@@ -111,6 +115,10 @@ net.nominal_voltage	arg1=volts	kind=""	kindVar=""	ref=-
 net.nothing_to_protect	arg0=n	kind="net"	kindVar=""	ref=-
 net.pin_count	arg0=net	kind="net"	kindVar=""	ref=-
 net.pin_count	arg1=count	kind=""	kindVar=""	ref=-
+net.property	arg0=net	kind="net"	kindVar=""	ref=-
+net.property	arg1=key	kind=""	kindVar=""	ref=-
+net.property	arg2=value	kind=""	kindVar=""	ref=-
+net.property	arg3=source	kind=""	kindVar=""	ref=-
 net.protect_connector	arg0=p	kind="component"	kindVar=""	ref=-
 net.protect_crossing	arg0=p	kind="component"	kindVar=""	ref=-
 net.protect_damageable	arg0=p	kind="component"	kindVar=""	ref=-
@@ -236,6 +244,11 @@ pin.name	arg2=name	kind=""	kindVar=""	ref=-
 pin.net	arg0=ref_des	kind="component"	kindVar=""	ref=-
 pin.net	arg1=pin	kind="pin"	kindVar=""	ref=?a0
 pin.net	arg2=net	kind="net"	kindVar=""	ref=-
+pin.property	arg0=ref_des	kind="component"	kindVar=""	ref=-
+pin.property	arg1=pin	kind="pin"	kindVar=""	ref=?a0
+pin.property	arg2=key	kind=""	kindVar=""	ref=-
+pin.property	arg3=value	kind=""	kindVar=""	ref=-
+pin.property	arg4=source	kind=""	kindVar=""	ref=-
 pin.role	arg0=ref_des	kind="component"	kindVar=""	ref=-
 pin.role	arg1=pin	kind="pin"	kindVar=""	ref=?a0
 pin.role	arg2=role	kind=""	kindVar=""	ref=-

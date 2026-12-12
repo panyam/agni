@@ -416,6 +416,12 @@ impl serde::Serialize for Component {
         if !self.device_classes.is_empty() {
             len += 1;
         }
+        if !self.properties.is_empty() {
+            len += 1;
+        }
+        if !self.pin_properties.is_empty() {
+            len += 1;
+        }
         if self.value.is_some() {
             len += 1;
         }
@@ -440,6 +446,12 @@ impl serde::Serialize for Component {
         }
         if !self.device_classes.is_empty() {
             struct_ser.serialize_field("deviceClasses", &self.device_classes)?;
+        }
+        if !self.properties.is_empty() {
+            struct_ser.serialize_field("properties", &self.properties)?;
+        }
+        if !self.pin_properties.is_empty() {
+            struct_ser.serialize_field("pinProperties", &self.pin_properties)?;
         }
         if let Some(v) = self.value.as_ref() {
             struct_ser.serialize_field("value", v)?;
@@ -470,6 +482,9 @@ impl<'de> serde::Deserialize<'de> for Component {
             "footprintRef",
             "device_classes",
             "deviceClasses",
+            "properties",
+            "pin_properties",
+            "pinProperties",
             "value",
             "mpn",
             "attributes",
@@ -482,6 +497,8 @@ impl<'de> serde::Deserialize<'de> for Component {
             Sections,
             FootprintRef,
             DeviceClasses,
+            Properties,
+            PinProperties,
             Value,
             Mpn,
             Attributes,
@@ -511,6 +528,8 @@ impl<'de> serde::Deserialize<'de> for Component {
                             "sections" => Ok(GeneratedField::Sections),
                             "footprintRef" | "footprint_ref" => Ok(GeneratedField::FootprintRef),
                             "deviceClasses" | "device_classes" => Ok(GeneratedField::DeviceClasses),
+                            "properties" => Ok(GeneratedField::Properties),
+                            "pinProperties" | "pin_properties" => Ok(GeneratedField::PinProperties),
                             "value" => Ok(GeneratedField::Value),
                             "mpn" => Ok(GeneratedField::Mpn),
                             "attributes" => Ok(GeneratedField::Attributes),
@@ -538,6 +557,8 @@ impl<'de> serde::Deserialize<'de> for Component {
                 let mut sections__ = None;
                 let mut footprint_ref__ = None;
                 let mut device_classes__ = None;
+                let mut properties__ = None;
+                let mut pin_properties__ = None;
                 let mut value__ = None;
                 let mut mpn__ = None;
                 let mut attributes__ = None;
@@ -567,6 +588,18 @@ impl<'de> serde::Deserialize<'de> for Component {
                                 return Err(serde::de::Error::duplicate_field("deviceClasses"));
                             }
                             device_classes__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Properties => {
+                            if properties__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("properties"));
+                            }
+                            properties__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PinProperties => {
+                            if pin_properties__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pinProperties"));
+                            }
+                            pin_properties__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Value => {
                             if value__.is_some() {
@@ -601,6 +634,8 @@ impl<'de> serde::Deserialize<'de> for Component {
                     sections: sections__.unwrap_or_default(),
                     footprint_ref: footprint_ref__.unwrap_or_default(),
                     device_classes: device_classes__.unwrap_or_default(),
+                    properties: properties__.unwrap_or_default(),
+                    pin_properties: pin_properties__.unwrap_or_default(),
                     value: value__,
                     mpn: mpn__.unwrap_or_default(),
                     attributes: attributes__.unwrap_or_default(),
@@ -2915,6 +2950,9 @@ impl serde::Serialize for Net {
         if !self.roles.is_empty() {
             len += 1;
         }
+        if !self.properties.is_empty() {
+            len += 1;
+        }
         if !self.attributes.is_empty() {
             len += 1;
         }
@@ -2936,6 +2974,9 @@ impl serde::Serialize for Net {
         }
         if !self.roles.is_empty() {
             struct_ser.serialize_field("roles", &self.roles)?;
+        }
+        if !self.properties.is_empty() {
+            struct_ser.serialize_field("properties", &self.properties)?;
         }
         if !self.attributes.is_empty() {
             struct_ser.serialize_field("attributes", &self.attributes)?;
@@ -2959,6 +3000,7 @@ impl<'de> serde::Deserialize<'de> for Net {
             "connections",
             "id",
             "roles",
+            "properties",
             "attributes",
             "prov",
         ];
@@ -2970,6 +3012,7 @@ impl<'de> serde::Deserialize<'de> for Net {
             Connections,
             Id,
             Roles,
+            Properties,
             Attributes,
             Prov,
         }
@@ -2998,6 +3041,7 @@ impl<'de> serde::Deserialize<'de> for Net {
                             "connections" => Ok(GeneratedField::Connections),
                             "id" => Ok(GeneratedField::Id),
                             "roles" => Ok(GeneratedField::Roles),
+                            "properties" => Ok(GeneratedField::Properties),
                             "attributes" => Ok(GeneratedField::Attributes),
                             "prov" => Ok(GeneratedField::Prov),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -3024,6 +3068,7 @@ impl<'de> serde::Deserialize<'de> for Net {
                 let mut connections__ = None;
                 let mut id__ = None;
                 let mut roles__ = None;
+                let mut properties__ = None;
                 let mut attributes__ = None;
                 let mut prov__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -3058,6 +3103,12 @@ impl<'de> serde::Deserialize<'de> for Net {
                             }
                             roles__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Properties => {
+                            if properties__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("properties"));
+                            }
+                            properties__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::Attributes => {
                             if attributes__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("attributes"));
@@ -3080,6 +3131,7 @@ impl<'de> serde::Deserialize<'de> for Net {
                     connections: connections__.unwrap_or_default(),
                     id: id__.unwrap_or_default(),
                     roles: roles__.unwrap_or_default(),
+                    properties: properties__.unwrap_or_default(),
                     attributes: attributes__.unwrap_or_default(),
                     prov: prov__,
                 })
@@ -4033,6 +4085,497 @@ impl<'de> serde::Deserialize<'de> for PinDirection {
                     "PIN_DIRECTION_TRISTATE" => Ok(PinDirection::Tristate),
                     "PIN_DIRECTION_OPEN_COLLECTOR" => Ok(PinDirection::OpenCollector),
                     "PIN_DIRECTION_OPEN_EMITTER" => Ok(PinDirection::OpenEmitter),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PinProperties {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.designator.is_empty() {
+            len += 1;
+        }
+        if !self.properties.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.ir.PinProperties", len)?;
+        if !self.designator.is_empty() {
+            struct_ser.serialize_field("designator", &self.designator)?;
+        }
+        if !self.properties.is_empty() {
+            struct_ser.serialize_field("properties", &self.properties)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PinProperties {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "designator",
+            "properties",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Designator,
+            Properties,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "designator" => Ok(GeneratedField::Designator),
+                            "properties" => Ok(GeneratedField::Properties),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PinProperties;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.ir.PinProperties")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PinProperties, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut designator__ = None;
+                let mut properties__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Designator => {
+                            if designator__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("designator"));
+                            }
+                            designator__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Properties => {
+                            if properties__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("properties"));
+                            }
+                            properties__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(PinProperties {
+                    designator: designator__.unwrap_or_default(),
+                    properties: properties__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.ir.PinProperties", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for Property {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.key.is_empty() {
+            len += 1;
+        }
+        if !self.value.is_empty() {
+            len += 1;
+        }
+        if self.num.is_some() {
+            len += 1;
+        }
+        if !self.unit.is_empty() {
+            len += 1;
+        }
+        if self.source.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.ir.Property", len)?;
+        if !self.key.is_empty() {
+            struct_ser.serialize_field("key", &self.key)?;
+        }
+        if !self.value.is_empty() {
+            struct_ser.serialize_field("value", &self.value)?;
+        }
+        if let Some(v) = self.num.as_ref() {
+            struct_ser.serialize_field("num", v)?;
+        }
+        if !self.unit.is_empty() {
+            struct_ser.serialize_field("unit", &self.unit)?;
+        }
+        if let Some(v) = self.source.as_ref() {
+            struct_ser.serialize_field("source", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Property {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "key",
+            "value",
+            "num",
+            "unit",
+            "source",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Key,
+            Value,
+            Num,
+            Unit,
+            Source,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "key" => Ok(GeneratedField::Key),
+                            "value" => Ok(GeneratedField::Value),
+                            "num" => Ok(GeneratedField::Num),
+                            "unit" => Ok(GeneratedField::Unit),
+                            "source" => Ok(GeneratedField::Source),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Property;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.ir.Property")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Property, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut key__ = None;
+                let mut value__ = None;
+                let mut num__ = None;
+                let mut unit__ = None;
+                let mut source__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Key => {
+                            if key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("key"));
+                            }
+                            key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Value => {
+                            if value__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("value"));
+                            }
+                            value__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Num => {
+                            if num__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("num"));
+                            }
+                            num__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Unit => {
+                            if unit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unit"));
+                            }
+                            unit__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = map_.next_value()?;
+                        }
+                    }
+                }
+                Ok(Property {
+                    key: key__.unwrap_or_default(),
+                    value: value__.unwrap_or_default(),
+                    num: num__,
+                    unit: unit__.unwrap_or_default(),
+                    source: source__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.ir.Property", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PropertySource {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.kind != 0 {
+            len += 1;
+        }
+        if !self.origin.is_empty() {
+            len += 1;
+        }
+        if !self.origin_hash.is_empty() {
+            len += 1;
+        }
+        if !self.rule.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.ir.PropertySource", len)?;
+        if self.kind != 0 {
+            let v = PropertySourceKind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if !self.origin.is_empty() {
+            struct_ser.serialize_field("origin", &self.origin)?;
+        }
+        if !self.origin_hash.is_empty() {
+            struct_ser.serialize_field("originHash", &self.origin_hash)?;
+        }
+        if !self.rule.is_empty() {
+            struct_ser.serialize_field("rule", &self.rule)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PropertySource {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kind",
+            "origin",
+            "origin_hash",
+            "originHash",
+            "rule",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kind,
+            Origin,
+            OriginHash,
+            Rule,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kind" => Ok(GeneratedField::Kind),
+                            "origin" => Ok(GeneratedField::Origin),
+                            "originHash" | "origin_hash" => Ok(GeneratedField::OriginHash),
+                            "rule" => Ok(GeneratedField::Rule),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PropertySource;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.ir.PropertySource")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PropertySource, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kind__ = None;
+                let mut origin__ = None;
+                let mut origin_hash__ = None;
+                let mut rule__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<PropertySourceKind>()? as i32);
+                        }
+                        GeneratedField::Origin => {
+                            if origin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("origin"));
+                            }
+                            origin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OriginHash => {
+                            if origin_hash__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("originHash"));
+                            }
+                            origin_hash__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Rule => {
+                            if rule__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rule"));
+                            }
+                            rule__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(PropertySource {
+                    kind: kind__.unwrap_or_default(),
+                    origin: origin__.unwrap_or_default(),
+                    origin_hash: origin_hash__.unwrap_or_default(),
+                    rule: rule__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.ir.PropertySource", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PropertySourceKind {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "PROPERTY_SOURCE_KIND_UNSPECIFIED",
+            Self::Name => "PROPERTY_SOURCE_KIND_NAME",
+            Self::Declared => "PROPERTY_SOURCE_KIND_DECLARED",
+            Self::Datasheet => "PROPERTY_SOURCE_KIND_DATASHEET",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for PropertySourceKind {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "PROPERTY_SOURCE_KIND_UNSPECIFIED",
+            "PROPERTY_SOURCE_KIND_NAME",
+            "PROPERTY_SOURCE_KIND_DECLARED",
+            "PROPERTY_SOURCE_KIND_DATASHEET",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PropertySourceKind;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "PROPERTY_SOURCE_KIND_UNSPECIFIED" => Ok(PropertySourceKind::Unspecified),
+                    "PROPERTY_SOURCE_KIND_NAME" => Ok(PropertySourceKind::Name),
+                    "PROPERTY_SOURCE_KIND_DECLARED" => Ok(PropertySourceKind::Declared),
+                    "PROPERTY_SOURCE_KIND_DATASHEET" => Ok(PropertySourceKind::Datasheet),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

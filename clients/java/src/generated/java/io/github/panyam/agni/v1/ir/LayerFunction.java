@@ -146,7 +146,7 @@ public enum LayerFunction
   }
   public static com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return io.github.panyam.agni.v1.ir.IrProto.getDescriptor().getEnumType(6);
+    return io.github.panyam.agni.v1.ir.IrProto.getDescriptor().getEnumType(7);
   }
 
   private static final LayerFunction[] VALUES = values();

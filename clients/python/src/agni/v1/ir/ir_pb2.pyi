@@ -52,6 +52,13 @@ class Role(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     ROLE_CONTROL: _ClassVar[Role]
     ROLE_GATE_DRIVE: _ClassVar[Role]
 
+class PropertySourceKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PROPERTY_SOURCE_KIND_UNSPECIFIED: _ClassVar[PropertySourceKind]
+    PROPERTY_SOURCE_KIND_NAME: _ClassVar[PropertySourceKind]
+    PROPERTY_SOURCE_KIND_DECLARED: _ClassVar[PropertySourceKind]
+    PROPERTY_SOURCE_KIND_DATASHEET: _ClassVar[PropertySourceKind]
+
 class NetGroupKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     NET_GROUP_KIND_UNSPECIFIED: _ClassVar[NetGroupKind]
@@ -97,6 +104,10 @@ ROLE_FEEDBACK: Role
 ROLE_SWITCHING: Role
 ROLE_CONTROL: Role
 ROLE_GATE_DRIVE: Role
+PROPERTY_SOURCE_KIND_UNSPECIFIED: PropertySourceKind
+PROPERTY_SOURCE_KIND_NAME: PropertySourceKind
+PROPERTY_SOURCE_KIND_DECLARED: PropertySourceKind
+PROPERTY_SOURCE_KIND_DATASHEET: PropertySourceKind
 NET_GROUP_KIND_UNSPECIFIED: NetGroupKind
 NET_GROUP_KIND_DIFF_PAIR: NetGroupKind
 NET_GROUP_KIND_MATCH_GROUP: NetGroupKind
@@ -417,7 +428,7 @@ class Pin(_message.Message):
     def __init__(self, name: _Optional[str] = ..., designator: _Optional[str] = ..., direction: _Optional[_Union[PinDirection, str]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class Component(_message.Message):
-    __slots__ = ("ref_des", "sections", "footprint_ref", "device_classes", "value", "mpn", "attributes", "prov")
+    __slots__ = ("ref_des", "sections", "footprint_ref", "device_classes", "properties", "pin_properties", "value", "mpn", "attributes", "prov")
     class AttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -429,6 +440,8 @@ class Component(_message.Message):
     SECTIONS_FIELD_NUMBER: _ClassVar[int]
     FOOTPRINT_REF_FIELD_NUMBER: _ClassVar[int]
     DEVICE_CLASSES_FIELD_NUMBER: _ClassVar[int]
+    PROPERTIES_FIELD_NUMBER: _ClassVar[int]
+    PIN_PROPERTIES_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     MPN_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTES_FIELD_NUMBER: _ClassVar[int]
@@ -437,11 +450,13 @@ class Component(_message.Message):
     sections: _containers.RepeatedCompositeFieldContainer[ComponentSection]
     footprint_ref: str
     device_classes: _containers.RepeatedCompositeFieldContainer[ComponentClassTag]
+    properties: _containers.RepeatedCompositeFieldContainer[Property]
+    pin_properties: _containers.RepeatedCompositeFieldContainer[PinProperties]
     value: Quantity
     mpn: str
     attributes: _containers.ScalarMap[str, str]
     prov: Provenance
-    def __init__(self, ref_des: _Optional[str] = ..., sections: _Optional[_Iterable[_Union[ComponentSection, _Mapping]]] = ..., footprint_ref: _Optional[str] = ..., device_classes: _Optional[_Iterable[_Union[ComponentClassTag, _Mapping]]] = ..., value: _Optional[_Union[Quantity, _Mapping]] = ..., mpn: _Optional[str] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, ref_des: _Optional[str] = ..., sections: _Optional[_Iterable[_Union[ComponentSection, _Mapping]]] = ..., footprint_ref: _Optional[str] = ..., device_classes: _Optional[_Iterable[_Union[ComponentClassTag, _Mapping]]] = ..., properties: _Optional[_Iterable[_Union[Property, _Mapping]]] = ..., pin_properties: _Optional[_Iterable[_Union[PinProperties, _Mapping]]] = ..., value: _Optional[_Union[Quantity, _Mapping]] = ..., mpn: _Optional[str] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class ComponentClassTag(_message.Message):
     __slots__ = ("source",)
@@ -491,6 +506,40 @@ class NetRole(_message.Message):
     reason: str
     def __init__(self, role_kind: _Optional[_Union[Role, str]] = ..., source: _Optional[_Union[RoleSource, str]] = ..., reason: _Optional[str] = ...) -> None: ...
 
+class PropertySource(_message.Message):
+    __slots__ = ("kind", "origin", "origin_hash", "rule")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    ORIGIN_FIELD_NUMBER: _ClassVar[int]
+    ORIGIN_HASH_FIELD_NUMBER: _ClassVar[int]
+    RULE_FIELD_NUMBER: _ClassVar[int]
+    kind: PropertySourceKind
+    origin: str
+    origin_hash: str
+    rule: str
+    def __init__(self, kind: _Optional[_Union[PropertySourceKind, str]] = ..., origin: _Optional[str] = ..., origin_hash: _Optional[str] = ..., rule: _Optional[str] = ...) -> None: ...
+
+class Property(_message.Message):
+    __slots__ = ("key", "value", "num", "unit", "source")
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    NUM_FIELD_NUMBER: _ClassVar[int]
+    UNIT_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    key: str
+    value: str
+    num: float
+    unit: str
+    source: PropertySource
+    def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ..., num: _Optional[float] = ..., unit: _Optional[str] = ..., source: _Optional[_Union[PropertySource, _Mapping]] = ...) -> None: ...
+
+class PinProperties(_message.Message):
+    __slots__ = ("designator", "properties")
+    DESIGNATOR_FIELD_NUMBER: _ClassVar[int]
+    PROPERTIES_FIELD_NUMBER: _ClassVar[int]
+    designator: str
+    properties: _containers.RepeatedCompositeFieldContainer[Property]
+    def __init__(self, designator: _Optional[str] = ..., properties: _Optional[_Iterable[_Union[Property, _Mapping]]] = ...) -> None: ...
+
 class NetGroup(_message.Message):
     __slots__ = ("name", "kind", "nets", "prov")
     NAME_FIELD_NUMBER: _ClassVar[int]
@@ -504,7 +553,7 @@ class NetGroup(_message.Message):
     def __init__(self, name: _Optional[str] = ..., kind: _Optional[_Union[NetGroupKind, str]] = ..., nets: _Optional[_Iterable[str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class Net(_message.Message):
-    __slots__ = ("name", "net_classes", "connections", "id", "roles", "attributes", "prov")
+    __slots__ = ("name", "net_classes", "connections", "id", "roles", "properties", "attributes", "prov")
     class AttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -517,6 +566,7 @@ class Net(_message.Message):
     CONNECTIONS_FIELD_NUMBER: _ClassVar[int]
     ID_FIELD_NUMBER: _ClassVar[int]
     ROLES_FIELD_NUMBER: _ClassVar[int]
+    PROPERTIES_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTES_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
     name: str
@@ -524,9 +574,10 @@ class Net(_message.Message):
     connections: _containers.RepeatedCompositeFieldContainer[Connection]
     id: str
     roles: _containers.RepeatedCompositeFieldContainer[NetRole]
+    properties: _containers.RepeatedCompositeFieldContainer[Property]
     attributes: _containers.ScalarMap[str, str]
     prov: Provenance
-    def __init__(self, name: _Optional[str] = ..., net_classes: _Optional[_Iterable[str]] = ..., connections: _Optional[_Iterable[_Union[Connection, _Mapping]]] = ..., id: _Optional[str] = ..., roles: _Optional[_Iterable[_Union[NetRole, _Mapping]]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., net_classes: _Optional[_Iterable[str]] = ..., connections: _Optional[_Iterable[_Union[Connection, _Mapping]]] = ..., id: _Optional[str] = ..., roles: _Optional[_Iterable[_Union[NetRole, _Mapping]]] = ..., properties: _Optional[_Iterable[_Union[Property, _Mapping]]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class Connection(_message.Message):
     __slots__ = ("component_ref", "pin_ref", "attributes", "prov")

@@ -202,6 +202,65 @@ public interface NetOrBuilder extends
       int index);
 
   /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.Property> 
+      getPropertiesList();
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  io.github.panyam.agni.v1.ir.Property getProperties(int index);
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  int getPropertiesCount();
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+      getPropertiesOrBuilderList();
+  /**
+   * <pre>
+   * properties are the net's claims as keys and values, each with its source (agni 2411). The
+   * ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+   * "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+   * since the number in its name is another net's voltage. roles goes once nothing reads it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property properties = 7 [json_name = "properties"];</code>
+   */
+  io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertiesOrBuilder(
+      int index);
+
+  /**
    * <code>map&lt;string, string&gt; attributes = 14 [json_name = "attributes"];</code>
    */
   int getAttributesCount();

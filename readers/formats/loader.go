@@ -280,6 +280,9 @@ func DeriveDesign(d *ir.Design, lex *classify.Lexicon, deviceClassFor func(mpn s
 	// the LAST class pass, for the two orderings in ReadDesign's comment. A read with no corpus skips
 	// it and is unchanged by it.
 	classify.StampClassesFromSpecs(d, deviceClassFor)
+	// Every net's, component's and pin's properties, each with its source (agni 2411). It reads the
+	// roles and the classes, so it runs after both.
+	lex.StampProperties(d)
 	// The parse keeps the KiCad net solve for the geometry read. Nothing past the parse reads it, so
 	// a derived design, which analyses read and the wire carries, leaves it out (agni issue 2136).
 	kicad.DropWireNets(d)

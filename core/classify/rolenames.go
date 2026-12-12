@@ -320,31 +320,41 @@ func (v *RoleVocab) DiffNegative(name string) (string, bool) {
 // vocabulary. ok is false when no token reads or two disagree ("12V_TO_5V"), and every voltage rule
 // relies on that refusal.
 func (v *RoleVocab) NominalVoltage(name string) (volts float64, ok bool) {
+	volts, _, ok = v.NominalVoltageWhy(name)
+	return volts, ok
+}
+
+// NominalVoltageWhy is NominalVoltage with the voltage pattern that read the name. When several
+// tokens read the same voltage, the first token's pattern is the one returned.
+func (v *RoleVocab) NominalVoltageWhy(name string) (volts float64, why string, ok bool) {
 	found := false
 	for _, tok := range strings.FieldsFunc(strings.ToUpper(name), func(r rune) bool {
 		return !(r >= '0' && r <= '9' || r >= 'A' && r <= 'Z' || r == '.' || r == '+')
 	}) {
-		got, read := v.voltage.volts(tok)
+		got, pat, read := v.voltage.volts(tok)
 		if !read {
 			continue
 		}
 		if found && got != volts {
-			return 0, false
+			return 0, "", false
+		}
+		if !found {
+			why = pat
 		}
 		volts, found = got, true
 	}
-	return volts, found
+	return volts, why, found
 }
 
 // volts reads one token through the first pattern that matches it. The whole volts come from its
-// first group, and the fraction from the first later group that matched.
-func (v vocab) volts(tok string) (float64, bool) {
+// first group, and the fraction from the first later group that matched. pat is that pattern's text.
+func (v vocab) volts(tok string) (volts float64, pat string, ok bool) {
 	for _, x := range v.excl {
 		if x.MatchString(tok) {
-			return 0, false
+			return 0, "", false
 		}
 	}
-	for _, p := range v.pats {
+	for i, p := range v.pats {
 		m := p.FindStringSubmatch(tok)
 		if m == nil {
 			continue
@@ -357,10 +367,10 @@ func (v vocab) volts(tok string) (float64, bool) {
 			}
 		}
 		if f, err := strconv.ParseFloat(num, 64); err == nil {
-			return f, true
+			return f, v.src[i], true
 		}
 	}
-	return 0, false
+	return 0, "", false
 }
 
 // casedLike spells suffix in the case of like, letter by letter.

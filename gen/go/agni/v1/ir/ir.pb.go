@@ -396,6 +396,66 @@ func (Role) EnumDescriptor() ([]byte, []int) {
 	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{4}
 }
 
+// PropertySourceKind says what kind of claim a property is (architecture/names-intent-and-properties.md,
+// "A name is a claim"). Claims of different kinds are never merged. Each is kept with its source, so
+// a rule can compare a name against a datasheet. A member exists only for a kind that a pass fills
+// (C9). An intent row and a derivation join when their tickets fill them (agni 2416).
+type PropertySourceKind int32
+
+const (
+	PropertySourceKind_PROPERTY_SOURCE_KIND_UNSPECIFIED PropertySourceKind = 0
+	// A naming convention read it off a name: a net name, a pin name, or a component's designator and
+	// part text.
+	PropertySourceKind_PROPERTY_SOURCE_KIND_NAME PropertySourceKind = 1
+	// The source format stated it, as IPC-2581's LogicalNet/@netClass states a net's role.
+	PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED PropertySourceKind = 2
+	// A seeded datasheet stated it, through a pin function or a device class.
+	PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET PropertySourceKind = 3
+)
+
+// Enum value maps for PropertySourceKind.
+var (
+	PropertySourceKind_name = map[int32]string{
+		0: "PROPERTY_SOURCE_KIND_UNSPECIFIED",
+		1: "PROPERTY_SOURCE_KIND_NAME",
+		2: "PROPERTY_SOURCE_KIND_DECLARED",
+		3: "PROPERTY_SOURCE_KIND_DATASHEET",
+	}
+	PropertySourceKind_value = map[string]int32{
+		"PROPERTY_SOURCE_KIND_UNSPECIFIED": 0,
+		"PROPERTY_SOURCE_KIND_NAME":        1,
+		"PROPERTY_SOURCE_KIND_DECLARED":    2,
+		"PROPERTY_SOURCE_KIND_DATASHEET":   3,
+	}
+)
+
+func (x PropertySourceKind) Enum() *PropertySourceKind {
+	p := new(PropertySourceKind)
+	*p = x
+	return p
+}
+
+func (x PropertySourceKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PropertySourceKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_agni_v1_ir_ir_proto_enumTypes[5].Descriptor()
+}
+
+func (PropertySourceKind) Type() protoreflect.EnumType {
+	return &file_agni_v1_ir_ir_proto_enumTypes[5]
+}
+
+func (x PropertySourceKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PropertySourceKind.Descriptor instead.
+func (PropertySourceKind) EnumDescriptor() ([]byte, []int) {
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{5}
+}
+
 // NetGroupKind says what a NetGroup declares.
 type NetGroupKind int32
 
@@ -432,11 +492,11 @@ func (x NetGroupKind) String() string {
 }
 
 func (NetGroupKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_ir_ir_proto_enumTypes[5].Descriptor()
+	return file_agni_v1_ir_ir_proto_enumTypes[6].Descriptor()
 }
 
 func (NetGroupKind) Type() protoreflect.EnumType {
-	return &file_agni_v1_ir_ir_proto_enumTypes[5]
+	return &file_agni_v1_ir_ir_proto_enumTypes[6]
 }
 
 func (x NetGroupKind) Number() protoreflect.EnumNumber {
@@ -445,7 +505,7 @@ func (x NetGroupKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use NetGroupKind.Descriptor instead.
 func (NetGroupKind) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{6}
 }
 
 // LayerFunction is the normalized role of a fabrication layer.
@@ -494,11 +554,11 @@ func (x LayerFunction) String() string {
 }
 
 func (LayerFunction) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_ir_ir_proto_enumTypes[6].Descriptor()
+	return file_agni_v1_ir_ir_proto_enumTypes[7].Descriptor()
 }
 
 func (LayerFunction) Type() protoreflect.EnumType {
-	return &file_agni_v1_ir_ir_proto_enumTypes[6]
+	return &file_agni_v1_ir_ir_proto_enumTypes[7]
 }
 
 func (x LayerFunction) Number() protoreflect.EnumNumber {
@@ -507,7 +567,7 @@ func (x LayerFunction) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LayerFunction.Descriptor instead.
 func (LayerFunction) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{7}
 }
 
 // Span locates a node within its source file, for lossless reconstruction and surgical
@@ -2276,6 +2336,12 @@ type Component struct {
 	Sections      []*ComponentSection    `protobuf:"bytes,2,rep,name=sections,proto3" json:"sections,omitempty"`
 	FootprintRef  string                 `protobuf:"bytes,3,opt,name=footprint_ref,json=footprintRef,proto3" json:"footprint_ref,omitempty"` // PROVISIONAL: joins to Footprint.name (IPC-2581 and KiCad fill it)
 	DeviceClasses []*ComponentClassTag   `protobuf:"bytes,7,rep,name=device_classes,json=deviceClasses,proto3" json:"device_classes,omitempty"`
+	// properties are the component's claims as keys and values, each with its source (agni 2411). The
+	// ingestion pass fills a "class" property per device_classes tag.
+	Properties []*Property `protobuf:"bytes,8,rep,name=properties,proto3" json:"properties,omitempty"`
+	// pin_properties are the claims about each pin of this component, such as its "role" read off the
+	// pin name. A pin with no property has no entry. Entries are in designator order.
+	PinProperties []*PinProperties `protobuf:"bytes,9,rep,name=pin_properties,json=pinProperties,proto3" json:"pin_properties,omitempty"`
 	// value is the component's VALUE as a machine-comparable quantity. The format-neutral value pass
 	// (WS3-118) derives it ONCE at ingestion, from whatever attribute the source spelled it in. It is
 	// the third DERIVED-NORMALIZATION field (C9), after device_classes and Net.roles, and it exists for
@@ -2366,6 +2432,20 @@ func (x *Component) GetFootprintRef() string {
 func (x *Component) GetDeviceClasses() []*ComponentClassTag {
 	if x != nil {
 		return x.DeviceClasses
+	}
+	return nil
+}
+
+func (x *Component) GetProperties() []*Property {
+	if x != nil {
+		return x.Properties
+	}
+	return nil
+}
+
+func (x *Component) GetPinProperties() []*PinProperties {
+	if x != nil {
+		return x.PinProperties
 	}
 	return nil
 }
@@ -2698,6 +2778,217 @@ func (x *NetRole) GetReason() string {
 	return ""
 }
 
+// PropertySource says how a property is known, so "why is PMIC_IO_3V3 3.3 V" has an answer.
+type PropertySource struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  PropertySourceKind     `protobuf:"varint,1,opt,name=kind,proto3,enum=agni.v1.ir.PropertySourceKind" json:"kind,omitempty"`
+	// origin names what produced the claim. It is "builtin" for the engine's own lexicon, "conventions"
+	// for a project's lexicon, the source format (such as "ipc2581") for a declaration, and "datasheet"
+	// for a datasheet tier. A pack name replaces the first two with agni 2414.
+	Origin string `protobuf:"bytes,2,opt,name=origin,proto3" json:"origin,omitempty"`
+	// origin_hash is a content hash of the lexicon that produced a NAME claim, so two snapshots read
+	// under different conventions are told apart. It is empty for the other kinds.
+	OriginHash string `protobuf:"bytes,3,opt,name=origin_hash,json=originHash,proto3" json:"origin_hash,omitempty"`
+	// rule says in words which part of the origin spoke, such as "the name matches the voltage pattern
+	// ..." or the pin that justified a datasheet claim. It is NetRole.reason's shape, and a role
+	// property copies its role's reason. It is empty when the origin has nothing finer to name.
+	Rule          string `protobuf:"bytes,4,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PropertySource) Reset() {
+	*x = PropertySource{}
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PropertySource) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PropertySource) ProtoMessage() {}
+
+func (x *PropertySource) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PropertySource.ProtoReflect.Descriptor instead.
+func (*PropertySource) Descriptor() ([]byte, []int) {
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *PropertySource) GetKind() PropertySourceKind {
+	if x != nil {
+		return x.Kind
+	}
+	return PropertySourceKind_PROPERTY_SOURCE_KIND_UNSPECIFIED
+}
+
+func (x *PropertySource) GetOrigin() string {
+	if x != nil {
+		return x.Origin
+	}
+	return ""
+}
+
+func (x *PropertySource) GetOriginHash() string {
+	if x != nil {
+		return x.OriginHash
+	}
+	return ""
+}
+
+func (x *PropertySource) GetRule() string {
+	if x != nil {
+		return x.Rule
+	}
+	return ""
+}
+
+// Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
+// may set one key on one entity, and both are kept.
+type Property struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// value is the value as text, such as "rail" or "3.3".
+	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// num is the value in SI base units, for a numeric key. It is absent for a key that is not a number.
+	Num *float64 `protobuf:"fixed64,3,opt,name=num,proto3,oneof" json:"num,omitempty"`
+	// unit is num's SI base unit, such as "V". It is empty when num is absent.
+	Unit          string          `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
+	Source        *PropertySource `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Property) Reset() {
+	*x = Property{}
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Property) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Property) ProtoMessage() {}
+
+func (x *Property) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Property.ProtoReflect.Descriptor instead.
+func (*Property) Descriptor() ([]byte, []int) {
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *Property) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *Property) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *Property) GetNum() float64 {
+	if x != nil && x.Num != nil {
+		return *x.Num
+	}
+	return 0
+}
+
+func (x *Property) GetUnit() string {
+	if x != nil {
+		return x.Unit
+	}
+	return ""
+}
+
+func (x *Property) GetSource() *PropertySource {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+// PinProperties holds the properties of one pin of a placed component, keyed by its designator.
+type PinProperties struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Designator    string                 `protobuf:"bytes,1,opt,name=designator,proto3" json:"designator,omitempty"`
+	Properties    []*Property            `protobuf:"bytes,2,rep,name=properties,proto3" json:"properties,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PinProperties) Reset() {
+	*x = PinProperties{}
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinProperties) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinProperties) ProtoMessage() {}
+
+func (x *PinProperties) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PinProperties.ProtoReflect.Descriptor instead.
+func (*PinProperties) Descriptor() ([]byte, []int) {
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *PinProperties) GetDesignator() string {
+	if x != nil {
+		return x.Designator
+	}
+	return ""
+}
+
+func (x *PinProperties) GetProperties() []*Property {
+	if x != nil {
+		return x.Properties
+	}
+	return nil
+}
+
 // NetGroup is a set of nets that a design tool declares belong together, so a rule can pair nets
 // the way the designer paired them rather than by guessing from names (agni issue 1360). Allegro
 // declares both kinds in the board. A net can sit in at most one group of each kind.
@@ -2714,7 +3005,7 @@ type NetGroup struct {
 
 func (x *NetGroup) Reset() {
 	*x = NetGroup{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[24]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2726,7 +3017,7 @@ func (x *NetGroup) String() string {
 func (*NetGroup) ProtoMessage() {}
 
 func (x *NetGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[24]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2739,7 +3030,7 @@ func (x *NetGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetGroup.ProtoReflect.Descriptor instead.
 func (*NetGroup) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *NetGroup) GetName() string {
@@ -2799,8 +3090,13 @@ type Net struct {
 	// datasheet layer learned with content hashes and stable ids. Empty for a pinless net. It differs
 	// from Provenance.native_id. That is the source-native id (a KiCad uuid), not a semantic
 	// connectivity identity.
-	Id            string            `protobuf:"bytes,4,opt,name=id,proto3" json:"id,omitempty"`
-	Roles         []*NetRole        `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
+	Id    string     `protobuf:"bytes,4,opt,name=id,proto3" json:"id,omitempty"`
+	Roles []*NetRole `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
+	// properties are the net's claims as keys and values, each with its source (agni 2411). The
+	// ingestion pass fills them from the same evidence as roles: a "role" property per role, and
+	// "volts" where the name states a voltage. A regulator internal such as 12V_FB gets no "volts",
+	// since the number in its name is another net's voltage. roles goes once nothing reads it.
+	Properties    []*Property       `protobuf:"bytes,7,rep,name=properties,proto3" json:"properties,omitempty"`
 	Attributes    map[string]string `protobuf:"bytes,14,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Prov          *Provenance       `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2809,7 +3105,7 @@ type Net struct {
 
 func (x *Net) Reset() {
 	*x = Net{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[25]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2821,7 +3117,7 @@ func (x *Net) String() string {
 func (*Net) ProtoMessage() {}
 
 func (x *Net) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[25]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2834,7 +3130,7 @@ func (x *Net) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Net.ProtoReflect.Descriptor instead.
 func (*Net) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Net) GetName() string {
@@ -2868,6 +3164,13 @@ func (x *Net) GetId() string {
 func (x *Net) GetRoles() []*NetRole {
 	if x != nil {
 		return x.Roles
+	}
+	return nil
+}
+
+func (x *Net) GetProperties() []*Property {
+	if x != nil {
+		return x.Properties
 	}
 	return nil
 }
@@ -2906,7 +3209,7 @@ type Connection struct {
 
 func (x *Connection) Reset() {
 	*x = Connection{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[26]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2918,7 +3221,7 @@ func (x *Connection) String() string {
 func (*Connection) ProtoMessage() {}
 
 func (x *Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[26]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2931,7 +3234,7 @@ func (x *Connection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Connection.ProtoReflect.Descriptor instead.
 func (*Connection) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Connection) GetComponentRef() string {
@@ -2976,7 +3279,7 @@ type Sheet struct {
 
 func (x *Sheet) Reset() {
 	*x = Sheet{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[27]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2988,7 +3291,7 @@ func (x *Sheet) String() string {
 func (*Sheet) ProtoMessage() {}
 
 func (x *Sheet) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[27]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3001,7 +3304,7 @@ func (x *Sheet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Sheet.ProtoReflect.Descriptor instead.
 func (*Sheet) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{27}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *Sheet) GetId() string {
@@ -3047,7 +3350,7 @@ type Footprint struct {
 
 func (x *Footprint) Reset() {
 	*x = Footprint{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[28]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3059,7 +3362,7 @@ func (x *Footprint) String() string {
 func (*Footprint) ProtoMessage() {}
 
 func (x *Footprint) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[28]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3072,7 +3375,7 @@ func (x *Footprint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Footprint.ProtoReflect.Descriptor instead.
 func (*Footprint) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{28}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *Footprint) GetName() string {
@@ -3116,7 +3419,7 @@ type Layer struct {
 
 func (x *Layer) Reset() {
 	*x = Layer{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[29]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3128,7 +3431,7 @@ func (x *Layer) String() string {
 func (*Layer) ProtoMessage() {}
 
 func (x *Layer) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[29]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3141,7 +3444,7 @@ func (x *Layer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Layer.ProtoReflect.Descriptor instead.
 func (*Layer) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{29}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Layer) GetName() string {
@@ -3194,7 +3497,7 @@ type Constraint struct {
 
 func (x *Constraint) Reset() {
 	*x = Constraint{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[30]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3206,7 +3509,7 @@ func (x *Constraint) String() string {
 func (*Constraint) ProtoMessage() {}
 
 func (x *Constraint) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[30]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3219,7 +3522,7 @@ func (x *Constraint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Constraint.ProtoReflect.Descriptor instead.
 func (*Constraint) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{30}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *Constraint) GetName() string {
@@ -3272,7 +3575,7 @@ type BomLine struct {
 
 func (x *BomLine) Reset() {
 	*x = BomLine{}
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[31]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3284,7 +3587,7 @@ func (x *BomLine) String() string {
 func (*BomLine) ProtoMessage() {}
 
 func (x *BomLine) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_ir_ir_proto_msgTypes[31]
+	mi := &file_agni_v1_ir_ir_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3297,7 +3600,7 @@ func (x *BomLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BomLine.ProtoReflect.Descriptor instead.
 func (*BomLine) Descriptor() ([]byte, []int) {
-	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{31}
+	return file_agni_v1_ir_ir_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *BomLine) GetRefDes() []string {
@@ -3509,12 +3812,16 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\x04prov\x18\x10 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbf\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x04\n" +
 	"\tComponent\x12\x17\n" +
 	"\aref_des\x18\x01 \x01(\tR\x06refDes\x128\n" +
 	"\bsections\x18\x02 \x03(\v2\x1c.agni.v1.ir.ComponentSectionR\bsections\x12#\n" +
 	"\rfootprint_ref\x18\x03 \x01(\tR\ffootprintRef\x12D\n" +
-	"\x0edevice_classes\x18\a \x03(\v2\x1d.agni.v1.ir.ComponentClassTagR\rdeviceClasses\x12*\n" +
+	"\x0edevice_classes\x18\a \x03(\v2\x1d.agni.v1.ir.ComponentClassTagR\rdeviceClasses\x124\n" +
+	"\n" +
+	"properties\x18\b \x03(\v2\x14.agni.v1.ir.PropertyR\n" +
+	"properties\x12@\n" +
+	"\x0epin_properties\x18\t \x03(\v2\x19.agni.v1.ir.PinPropertiesR\rpinProperties\x12*\n" +
 	"\x05value\x18\x05 \x01(\v2\x14.agni.v1.ir.QuantityR\x05value\x12\x10\n" +
 	"\x03mpn\x18\x06 \x01(\tR\x03mpn\x12E\n" +
 	"\n" +
@@ -3547,19 +3854,42 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\aNetRole\x12-\n" +
 	"\trole_kind\x18\x03 \x01(\x0e2\x10.agni.v1.ir.RoleR\broleKind\x12.\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x16.agni.v1.ir.RoleSourceR\x06source\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reasonJ\x04\b\x01\x10\x02R\x04role\"\x8c\x01\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reasonJ\x04\b\x01\x10\x02R\x04role\"\x91\x01\n" +
+	"\x0ePropertySource\x122\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x1e.agni.v1.ir.PropertySourceKindR\x04kind\x12\x16\n" +
+	"\x06origin\x18\x02 \x01(\tR\x06origin\x12\x1f\n" +
+	"\vorigin_hash\x18\x03 \x01(\tR\n" +
+	"originHash\x12\x12\n" +
+	"\x04rule\x18\x04 \x01(\tR\x04rule\"\x99\x01\n" +
+	"\bProperty\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x15\n" +
+	"\x03num\x18\x03 \x01(\x01H\x00R\x03num\x88\x01\x01\x12\x12\n" +
+	"\x04unit\x18\x04 \x01(\tR\x04unit\x122\n" +
+	"\x06source\x18\x05 \x01(\v2\x1a.agni.v1.ir.PropertySourceR\x06sourceB\x06\n" +
+	"\x04_num\"e\n" +
+	"\rPinProperties\x12\x1e\n" +
+	"\n" +
+	"designator\x18\x01 \x01(\tR\n" +
+	"designator\x124\n" +
+	"\n" +
+	"properties\x18\x02 \x03(\v2\x14.agni.v1.ir.PropertyR\n" +
+	"properties\"\x8c\x01\n" +
 	"\bNetGroup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x18.agni.v1.ir.NetGroupKindR\x04kind\x12\x12\n" +
 	"\x04nets\x18\x03 \x03(\tR\x04nets\x12*\n" +
-	"\x04prov\x18\x10 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\"\xe1\x02\n" +
+	"\x04prov\x18\x10 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\"\x97\x03\n" +
 	"\x03Net\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vnet_classes\x18\x02 \x03(\tR\n" +
 	"netClasses\x128\n" +
 	"\vconnections\x18\x03 \x03(\v2\x16.agni.v1.ir.ConnectionR\vconnections\x12\x0e\n" +
 	"\x02id\x18\x04 \x01(\tR\x02id\x12)\n" +
-	"\x05roles\x18\x06 \x03(\v2\x13.agni.v1.ir.NetRoleR\x05roles\x12?\n" +
+	"\x05roles\x18\x06 \x03(\v2\x13.agni.v1.ir.NetRoleR\x05roles\x124\n" +
+	"\n" +
+	"properties\x18\a \x03(\v2\x14.agni.v1.ir.PropertyR\n" +
+	"properties\x12?\n" +
 	"\n" +
 	"attributes\x18\x0e \x03(\v2\x1f.agni.v1.ir.Net.AttributesEntryR\n" +
 	"attributes\x12*\n" +
@@ -3672,7 +4002,12 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\rROLE_FEEDBACK\x10\x03\x12\x12\n" +
 	"\x0eROLE_SWITCHING\x10\x04\x12\x10\n" +
 	"\fROLE_CONTROL\x10\x05\x12\x13\n" +
-	"\x0fROLE_GATE_DRIVE\x10\x06*l\n" +
+	"\x0fROLE_GATE_DRIVE\x10\x06*\xa0\x01\n" +
+	"\x12PropertySourceKind\x12$\n" +
+	" PROPERTY_SOURCE_KIND_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19PROPERTY_SOURCE_KIND_NAME\x10\x01\x12!\n" +
+	"\x1dPROPERTY_SOURCE_KIND_DECLARED\x10\x02\x12\"\n" +
+	"\x1ePROPERTY_SOURCE_KIND_DATASHEET\x10\x03*l\n" +
 	"\fNetGroupKind\x12\x1e\n" +
 	"\x1aNET_GROUP_KIND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18NET_GROUP_KIND_DIFF_PAIR\x10\x01\x12\x1e\n" +
@@ -3698,146 +4033,156 @@ func file_agni_v1_ir_ir_proto_rawDescGZIP() []byte {
 	return file_agni_v1_ir_ir_proto_rawDescData
 }
 
-var file_agni_v1_ir_ir_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_agni_v1_ir_ir_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_agni_v1_ir_ir_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_agni_v1_ir_ir_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_agni_v1_ir_ir_proto_goTypes = []any{
 	(PinDirection)(0),            // 0: agni.v1.ir.PinDirection
 	(UnexpandedReason)(0),        // 1: agni.v1.ir.UnexpandedReason
 	(ClassSource)(0),             // 2: agni.v1.ir.ClassSource
 	(RoleSource)(0),              // 3: agni.v1.ir.RoleSource
 	(Role)(0),                    // 4: agni.v1.ir.Role
-	(NetGroupKind)(0),            // 5: agni.v1.ir.NetGroupKind
-	(LayerFunction)(0),           // 6: agni.v1.ir.LayerFunction
-	(*Span)(nil),                 // 7: agni.v1.ir.Span
-	(*Provenance)(nil),           // 8: agni.v1.ir.Provenance
-	(*FidelityFragment)(nil),     // 9: agni.v1.ir.FidelityFragment
-	(*Design)(nil),               // 10: agni.v1.ir.Design
-	(*InputDiagnostics)(nil),     // 11: agni.v1.ir.InputDiagnostics
-	(*UnexpandedHierarchy)(nil),  // 12: agni.v1.ir.UnexpandedHierarchy
-	(*UnannotatedComponent)(nil), // 13: agni.v1.ir.UnannotatedComponent
-	(*ResolvedSymbol)(nil),       // 14: agni.v1.ir.ResolvedSymbol
-	(*UnresolvedSymbol)(nil),     // 15: agni.v1.ir.UnresolvedSymbol
-	(*GroupBus)(nil),             // 16: agni.v1.ir.GroupBus
-	(*BusNotModeled)(nil),        // 17: agni.v1.ir.BusNotModeled
-	(*JoinedTap)(nil),            // 18: agni.v1.ir.JoinedTap
-	(*RangeLabel)(nil),           // 19: agni.v1.ir.RangeLabel
-	(*DanglingEndpoint)(nil),     // 20: agni.v1.ir.DanglingEndpoint
-	(*WireEndpoint)(nil),         // 21: agni.v1.ir.WireEndpoint
-	(*RefDesCollision)(nil),      // 22: agni.v1.ir.RefDesCollision
-	(*PartLibrary)(nil),          // 23: agni.v1.ir.PartLibrary
-	(*PartType)(nil),             // 24: agni.v1.ir.PartType
-	(*Pin)(nil),                  // 25: agni.v1.ir.Pin
-	(*Component)(nil),            // 26: agni.v1.ir.Component
-	(*ComponentClassTag)(nil),    // 27: agni.v1.ir.ComponentClassTag
-	(*Quantity)(nil),             // 28: agni.v1.ir.Quantity
-	(*ComponentSection)(nil),     // 29: agni.v1.ir.ComponentSection
-	(*NetRole)(nil),              // 30: agni.v1.ir.NetRole
-	(*NetGroup)(nil),             // 31: agni.v1.ir.NetGroup
-	(*Net)(nil),                  // 32: agni.v1.ir.Net
-	(*Connection)(nil),           // 33: agni.v1.ir.Connection
-	(*Sheet)(nil),                // 34: agni.v1.ir.Sheet
-	(*Footprint)(nil),            // 35: agni.v1.ir.Footprint
-	(*Layer)(nil),                // 36: agni.v1.ir.Layer
-	(*Constraint)(nil),           // 37: agni.v1.ir.Constraint
-	(*BomLine)(nil),              // 38: agni.v1.ir.BomLine
-	nil,                          // 39: agni.v1.ir.Design.AttributesEntry
-	nil,                          // 40: agni.v1.ir.PartLibrary.AttributesEntry
-	nil,                          // 41: agni.v1.ir.PartType.AttributesEntry
-	nil,                          // 42: agni.v1.ir.Pin.AttributesEntry
-	nil,                          // 43: agni.v1.ir.Component.AttributesEntry
-	nil,                          // 44: agni.v1.ir.ComponentSection.AttributesEntry
-	nil,                          // 45: agni.v1.ir.Net.AttributesEntry
-	nil,                          // 46: agni.v1.ir.Connection.AttributesEntry
-	nil,                          // 47: agni.v1.ir.Sheet.AttributesEntry
-	nil,                          // 48: agni.v1.ir.Footprint.AttributesEntry
-	nil,                          // 49: agni.v1.ir.Layer.AttributesEntry
-	nil,                          // 50: agni.v1.ir.Constraint.ParamsEntry
-	nil,                          // 51: agni.v1.ir.Constraint.AttributesEntry
-	nil,                          // 52: agni.v1.ir.BomLine.AttributesEntry
+	(PropertySourceKind)(0),      // 5: agni.v1.ir.PropertySourceKind
+	(NetGroupKind)(0),            // 6: agni.v1.ir.NetGroupKind
+	(LayerFunction)(0),           // 7: agni.v1.ir.LayerFunction
+	(*Span)(nil),                 // 8: agni.v1.ir.Span
+	(*Provenance)(nil),           // 9: agni.v1.ir.Provenance
+	(*FidelityFragment)(nil),     // 10: agni.v1.ir.FidelityFragment
+	(*Design)(nil),               // 11: agni.v1.ir.Design
+	(*InputDiagnostics)(nil),     // 12: agni.v1.ir.InputDiagnostics
+	(*UnexpandedHierarchy)(nil),  // 13: agni.v1.ir.UnexpandedHierarchy
+	(*UnannotatedComponent)(nil), // 14: agni.v1.ir.UnannotatedComponent
+	(*ResolvedSymbol)(nil),       // 15: agni.v1.ir.ResolvedSymbol
+	(*UnresolvedSymbol)(nil),     // 16: agni.v1.ir.UnresolvedSymbol
+	(*GroupBus)(nil),             // 17: agni.v1.ir.GroupBus
+	(*BusNotModeled)(nil),        // 18: agni.v1.ir.BusNotModeled
+	(*JoinedTap)(nil),            // 19: agni.v1.ir.JoinedTap
+	(*RangeLabel)(nil),           // 20: agni.v1.ir.RangeLabel
+	(*DanglingEndpoint)(nil),     // 21: agni.v1.ir.DanglingEndpoint
+	(*WireEndpoint)(nil),         // 22: agni.v1.ir.WireEndpoint
+	(*RefDesCollision)(nil),      // 23: agni.v1.ir.RefDesCollision
+	(*PartLibrary)(nil),          // 24: agni.v1.ir.PartLibrary
+	(*PartType)(nil),             // 25: agni.v1.ir.PartType
+	(*Pin)(nil),                  // 26: agni.v1.ir.Pin
+	(*Component)(nil),            // 27: agni.v1.ir.Component
+	(*ComponentClassTag)(nil),    // 28: agni.v1.ir.ComponentClassTag
+	(*Quantity)(nil),             // 29: agni.v1.ir.Quantity
+	(*ComponentSection)(nil),     // 30: agni.v1.ir.ComponentSection
+	(*NetRole)(nil),              // 31: agni.v1.ir.NetRole
+	(*PropertySource)(nil),       // 32: agni.v1.ir.PropertySource
+	(*Property)(nil),             // 33: agni.v1.ir.Property
+	(*PinProperties)(nil),        // 34: agni.v1.ir.PinProperties
+	(*NetGroup)(nil),             // 35: agni.v1.ir.NetGroup
+	(*Net)(nil),                  // 36: agni.v1.ir.Net
+	(*Connection)(nil),           // 37: agni.v1.ir.Connection
+	(*Sheet)(nil),                // 38: agni.v1.ir.Sheet
+	(*Footprint)(nil),            // 39: agni.v1.ir.Footprint
+	(*Layer)(nil),                // 40: agni.v1.ir.Layer
+	(*Constraint)(nil),           // 41: agni.v1.ir.Constraint
+	(*BomLine)(nil),              // 42: agni.v1.ir.BomLine
+	nil,                          // 43: agni.v1.ir.Design.AttributesEntry
+	nil,                          // 44: agni.v1.ir.PartLibrary.AttributesEntry
+	nil,                          // 45: agni.v1.ir.PartType.AttributesEntry
+	nil,                          // 46: agni.v1.ir.Pin.AttributesEntry
+	nil,                          // 47: agni.v1.ir.Component.AttributesEntry
+	nil,                          // 48: agni.v1.ir.ComponentSection.AttributesEntry
+	nil,                          // 49: agni.v1.ir.Net.AttributesEntry
+	nil,                          // 50: agni.v1.ir.Connection.AttributesEntry
+	nil,                          // 51: agni.v1.ir.Sheet.AttributesEntry
+	nil,                          // 52: agni.v1.ir.Footprint.AttributesEntry
+	nil,                          // 53: agni.v1.ir.Layer.AttributesEntry
+	nil,                          // 54: agni.v1.ir.Constraint.ParamsEntry
+	nil,                          // 55: agni.v1.ir.Constraint.AttributesEntry
+	nil,                          // 56: agni.v1.ir.BomLine.AttributesEntry
 }
 var file_agni_v1_ir_ir_proto_depIdxs = []int32{
-	7,  // 0: agni.v1.ir.Provenance.span:type_name -> agni.v1.ir.Span
-	8,  // 1: agni.v1.ir.FidelityFragment.prov:type_name -> agni.v1.ir.Provenance
-	23, // 2: agni.v1.ir.Design.libraries:type_name -> agni.v1.ir.PartLibrary
-	26, // 3: agni.v1.ir.Design.components:type_name -> agni.v1.ir.Component
-	32, // 4: agni.v1.ir.Design.nets:type_name -> agni.v1.ir.Net
-	34, // 5: agni.v1.ir.Design.sheets:type_name -> agni.v1.ir.Sheet
-	11, // 6: agni.v1.ir.Design.input_diagnostics:type_name -> agni.v1.ir.InputDiagnostics
-	35, // 7: agni.v1.ir.Design.footprints:type_name -> agni.v1.ir.Footprint
-	36, // 8: agni.v1.ir.Design.layers:type_name -> agni.v1.ir.Layer
-	37, // 9: agni.v1.ir.Design.constraints:type_name -> agni.v1.ir.Constraint
-	38, // 10: agni.v1.ir.Design.bom:type_name -> agni.v1.ir.BomLine
-	31, // 11: agni.v1.ir.Design.net_groups:type_name -> agni.v1.ir.NetGroup
-	39, // 12: agni.v1.ir.Design.attributes:type_name -> agni.v1.ir.Design.AttributesEntry
-	9,  // 13: agni.v1.ir.Design.fidelity:type_name -> agni.v1.ir.FidelityFragment
-	8,  // 14: agni.v1.ir.Design.prov:type_name -> agni.v1.ir.Provenance
-	20, // 15: agni.v1.ir.InputDiagnostics.dangling_endpoints:type_name -> agni.v1.ir.DanglingEndpoint
-	21, // 16: agni.v1.ir.InputDiagnostics.wire_endpoints:type_name -> agni.v1.ir.WireEndpoint
-	22, // 17: agni.v1.ir.InputDiagnostics.ref_des_collisions:type_name -> agni.v1.ir.RefDesCollision
-	20, // 18: agni.v1.ir.InputDiagnostics.no_junction_endpoints:type_name -> agni.v1.ir.DanglingEndpoint
-	17, // 19: agni.v1.ir.InputDiagnostics.unmodeled_buses:type_name -> agni.v1.ir.BusNotModeled
-	15, // 20: agni.v1.ir.InputDiagnostics.unresolved_symbols:type_name -> agni.v1.ir.UnresolvedSymbol
-	14, // 21: agni.v1.ir.InputDiagnostics.resolved_symbols:type_name -> agni.v1.ir.ResolvedSymbol
-	18, // 22: agni.v1.ir.InputDiagnostics.joined_taps:type_name -> agni.v1.ir.JoinedTap
-	13, // 23: agni.v1.ir.InputDiagnostics.unannotated_components:type_name -> agni.v1.ir.UnannotatedComponent
-	12, // 24: agni.v1.ir.InputDiagnostics.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	19, // 25: agni.v1.ir.InputDiagnostics.range_labels:type_name -> agni.v1.ir.RangeLabel
-	16, // 26: agni.v1.ir.InputDiagnostics.group_buses:type_name -> agni.v1.ir.GroupBus
-	8,  // 27: agni.v1.ir.UnexpandedHierarchy.prov:type_name -> agni.v1.ir.Provenance
+	8,  // 0: agni.v1.ir.Provenance.span:type_name -> agni.v1.ir.Span
+	9,  // 1: agni.v1.ir.FidelityFragment.prov:type_name -> agni.v1.ir.Provenance
+	24, // 2: agni.v1.ir.Design.libraries:type_name -> agni.v1.ir.PartLibrary
+	27, // 3: agni.v1.ir.Design.components:type_name -> agni.v1.ir.Component
+	36, // 4: agni.v1.ir.Design.nets:type_name -> agni.v1.ir.Net
+	38, // 5: agni.v1.ir.Design.sheets:type_name -> agni.v1.ir.Sheet
+	12, // 6: agni.v1.ir.Design.input_diagnostics:type_name -> agni.v1.ir.InputDiagnostics
+	39, // 7: agni.v1.ir.Design.footprints:type_name -> agni.v1.ir.Footprint
+	40, // 8: agni.v1.ir.Design.layers:type_name -> agni.v1.ir.Layer
+	41, // 9: agni.v1.ir.Design.constraints:type_name -> agni.v1.ir.Constraint
+	42, // 10: agni.v1.ir.Design.bom:type_name -> agni.v1.ir.BomLine
+	35, // 11: agni.v1.ir.Design.net_groups:type_name -> agni.v1.ir.NetGroup
+	43, // 12: agni.v1.ir.Design.attributes:type_name -> agni.v1.ir.Design.AttributesEntry
+	10, // 13: agni.v1.ir.Design.fidelity:type_name -> agni.v1.ir.FidelityFragment
+	9,  // 14: agni.v1.ir.Design.prov:type_name -> agni.v1.ir.Provenance
+	21, // 15: agni.v1.ir.InputDiagnostics.dangling_endpoints:type_name -> agni.v1.ir.DanglingEndpoint
+	22, // 16: agni.v1.ir.InputDiagnostics.wire_endpoints:type_name -> agni.v1.ir.WireEndpoint
+	23, // 17: agni.v1.ir.InputDiagnostics.ref_des_collisions:type_name -> agni.v1.ir.RefDesCollision
+	21, // 18: agni.v1.ir.InputDiagnostics.no_junction_endpoints:type_name -> agni.v1.ir.DanglingEndpoint
+	18, // 19: agni.v1.ir.InputDiagnostics.unmodeled_buses:type_name -> agni.v1.ir.BusNotModeled
+	16, // 20: agni.v1.ir.InputDiagnostics.unresolved_symbols:type_name -> agni.v1.ir.UnresolvedSymbol
+	15, // 21: agni.v1.ir.InputDiagnostics.resolved_symbols:type_name -> agni.v1.ir.ResolvedSymbol
+	19, // 22: agni.v1.ir.InputDiagnostics.joined_taps:type_name -> agni.v1.ir.JoinedTap
+	14, // 23: agni.v1.ir.InputDiagnostics.unannotated_components:type_name -> agni.v1.ir.UnannotatedComponent
+	13, // 24: agni.v1.ir.InputDiagnostics.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	20, // 25: agni.v1.ir.InputDiagnostics.range_labels:type_name -> agni.v1.ir.RangeLabel
+	17, // 26: agni.v1.ir.InputDiagnostics.group_buses:type_name -> agni.v1.ir.GroupBus
+	9,  // 27: agni.v1.ir.UnexpandedHierarchy.prov:type_name -> agni.v1.ir.Provenance
 	1,  // 28: agni.v1.ir.UnexpandedHierarchy.reason:type_name -> agni.v1.ir.UnexpandedReason
-	8,  // 29: agni.v1.ir.UnannotatedComponent.instances:type_name -> agni.v1.ir.Provenance
-	8,  // 30: agni.v1.ir.UnresolvedSymbol.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 31: agni.v1.ir.GroupBus.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 32: agni.v1.ir.BusNotModeled.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 33: agni.v1.ir.JoinedTap.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 34: agni.v1.ir.RangeLabel.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 35: agni.v1.ir.DanglingEndpoint.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 36: agni.v1.ir.WireEndpoint.prov:type_name -> agni.v1.ir.Provenance
-	8,  // 37: agni.v1.ir.RefDesCollision.instances:type_name -> agni.v1.ir.Provenance
-	24, // 38: agni.v1.ir.PartLibrary.parts:type_name -> agni.v1.ir.PartType
-	40, // 39: agni.v1.ir.PartLibrary.attributes:type_name -> agni.v1.ir.PartLibrary.AttributesEntry
-	8,  // 40: agni.v1.ir.PartLibrary.prov:type_name -> agni.v1.ir.Provenance
-	25, // 41: agni.v1.ir.PartType.pins:type_name -> agni.v1.ir.Pin
-	41, // 42: agni.v1.ir.PartType.attributes:type_name -> agni.v1.ir.PartType.AttributesEntry
-	8,  // 43: agni.v1.ir.PartType.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 29: agni.v1.ir.UnannotatedComponent.instances:type_name -> agni.v1.ir.Provenance
+	9,  // 30: agni.v1.ir.UnresolvedSymbol.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 31: agni.v1.ir.GroupBus.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 32: agni.v1.ir.BusNotModeled.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 33: agni.v1.ir.JoinedTap.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 34: agni.v1.ir.RangeLabel.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 35: agni.v1.ir.DanglingEndpoint.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 36: agni.v1.ir.WireEndpoint.prov:type_name -> agni.v1.ir.Provenance
+	9,  // 37: agni.v1.ir.RefDesCollision.instances:type_name -> agni.v1.ir.Provenance
+	25, // 38: agni.v1.ir.PartLibrary.parts:type_name -> agni.v1.ir.PartType
+	44, // 39: agni.v1.ir.PartLibrary.attributes:type_name -> agni.v1.ir.PartLibrary.AttributesEntry
+	9,  // 40: agni.v1.ir.PartLibrary.prov:type_name -> agni.v1.ir.Provenance
+	26, // 41: agni.v1.ir.PartType.pins:type_name -> agni.v1.ir.Pin
+	45, // 42: agni.v1.ir.PartType.attributes:type_name -> agni.v1.ir.PartType.AttributesEntry
+	9,  // 43: agni.v1.ir.PartType.prov:type_name -> agni.v1.ir.Provenance
 	0,  // 44: agni.v1.ir.Pin.direction:type_name -> agni.v1.ir.PinDirection
-	42, // 45: agni.v1.ir.Pin.attributes:type_name -> agni.v1.ir.Pin.AttributesEntry
-	8,  // 46: agni.v1.ir.Pin.prov:type_name -> agni.v1.ir.Provenance
-	29, // 47: agni.v1.ir.Component.sections:type_name -> agni.v1.ir.ComponentSection
-	27, // 48: agni.v1.ir.Component.device_classes:type_name -> agni.v1.ir.ComponentClassTag
-	28, // 49: agni.v1.ir.Component.value:type_name -> agni.v1.ir.Quantity
-	43, // 50: agni.v1.ir.Component.attributes:type_name -> agni.v1.ir.Component.AttributesEntry
-	8,  // 51: agni.v1.ir.Component.prov:type_name -> agni.v1.ir.Provenance
-	2,  // 52: agni.v1.ir.ComponentClassTag.source:type_name -> agni.v1.ir.ClassSource
-	44, // 53: agni.v1.ir.ComponentSection.attributes:type_name -> agni.v1.ir.ComponentSection.AttributesEntry
-	8,  // 54: agni.v1.ir.ComponentSection.prov:type_name -> agni.v1.ir.Provenance
-	4,  // 55: agni.v1.ir.NetRole.role_kind:type_name -> agni.v1.ir.Role
-	3,  // 56: agni.v1.ir.NetRole.source:type_name -> agni.v1.ir.RoleSource
-	5,  // 57: agni.v1.ir.NetGroup.kind:type_name -> agni.v1.ir.NetGroupKind
-	8,  // 58: agni.v1.ir.NetGroup.prov:type_name -> agni.v1.ir.Provenance
-	33, // 59: agni.v1.ir.Net.connections:type_name -> agni.v1.ir.Connection
-	30, // 60: agni.v1.ir.Net.roles:type_name -> agni.v1.ir.NetRole
-	45, // 61: agni.v1.ir.Net.attributes:type_name -> agni.v1.ir.Net.AttributesEntry
-	8,  // 62: agni.v1.ir.Net.prov:type_name -> agni.v1.ir.Provenance
-	46, // 63: agni.v1.ir.Connection.attributes:type_name -> agni.v1.ir.Connection.AttributesEntry
-	8,  // 64: agni.v1.ir.Connection.prov:type_name -> agni.v1.ir.Provenance
-	47, // 65: agni.v1.ir.Sheet.attributes:type_name -> agni.v1.ir.Sheet.AttributesEntry
-	8,  // 66: agni.v1.ir.Sheet.prov:type_name -> agni.v1.ir.Provenance
-	48, // 67: agni.v1.ir.Footprint.attributes:type_name -> agni.v1.ir.Footprint.AttributesEntry
-	8,  // 68: agni.v1.ir.Footprint.prov:type_name -> agni.v1.ir.Provenance
-	6,  // 69: agni.v1.ir.Layer.function:type_name -> agni.v1.ir.LayerFunction
-	49, // 70: agni.v1.ir.Layer.attributes:type_name -> agni.v1.ir.Layer.AttributesEntry
-	8,  // 71: agni.v1.ir.Layer.prov:type_name -> agni.v1.ir.Provenance
-	50, // 72: agni.v1.ir.Constraint.params:type_name -> agni.v1.ir.Constraint.ParamsEntry
-	51, // 73: agni.v1.ir.Constraint.attributes:type_name -> agni.v1.ir.Constraint.AttributesEntry
-	8,  // 74: agni.v1.ir.Constraint.prov:type_name -> agni.v1.ir.Provenance
-	52, // 75: agni.v1.ir.BomLine.attributes:type_name -> agni.v1.ir.BomLine.AttributesEntry
-	8,  // 76: agni.v1.ir.BomLine.prov:type_name -> agni.v1.ir.Provenance
-	77, // [77:77] is the sub-list for method output_type
-	77, // [77:77] is the sub-list for method input_type
-	77, // [77:77] is the sub-list for extension type_name
-	77, // [77:77] is the sub-list for extension extendee
-	0,  // [0:77] is the sub-list for field type_name
+	46, // 45: agni.v1.ir.Pin.attributes:type_name -> agni.v1.ir.Pin.AttributesEntry
+	9,  // 46: agni.v1.ir.Pin.prov:type_name -> agni.v1.ir.Provenance
+	30, // 47: agni.v1.ir.Component.sections:type_name -> agni.v1.ir.ComponentSection
+	28, // 48: agni.v1.ir.Component.device_classes:type_name -> agni.v1.ir.ComponentClassTag
+	33, // 49: agni.v1.ir.Component.properties:type_name -> agni.v1.ir.Property
+	34, // 50: agni.v1.ir.Component.pin_properties:type_name -> agni.v1.ir.PinProperties
+	29, // 51: agni.v1.ir.Component.value:type_name -> agni.v1.ir.Quantity
+	47, // 52: agni.v1.ir.Component.attributes:type_name -> agni.v1.ir.Component.AttributesEntry
+	9,  // 53: agni.v1.ir.Component.prov:type_name -> agni.v1.ir.Provenance
+	2,  // 54: agni.v1.ir.ComponentClassTag.source:type_name -> agni.v1.ir.ClassSource
+	48, // 55: agni.v1.ir.ComponentSection.attributes:type_name -> agni.v1.ir.ComponentSection.AttributesEntry
+	9,  // 56: agni.v1.ir.ComponentSection.prov:type_name -> agni.v1.ir.Provenance
+	4,  // 57: agni.v1.ir.NetRole.role_kind:type_name -> agni.v1.ir.Role
+	3,  // 58: agni.v1.ir.NetRole.source:type_name -> agni.v1.ir.RoleSource
+	5,  // 59: agni.v1.ir.PropertySource.kind:type_name -> agni.v1.ir.PropertySourceKind
+	32, // 60: agni.v1.ir.Property.source:type_name -> agni.v1.ir.PropertySource
+	33, // 61: agni.v1.ir.PinProperties.properties:type_name -> agni.v1.ir.Property
+	6,  // 62: agni.v1.ir.NetGroup.kind:type_name -> agni.v1.ir.NetGroupKind
+	9,  // 63: agni.v1.ir.NetGroup.prov:type_name -> agni.v1.ir.Provenance
+	37, // 64: agni.v1.ir.Net.connections:type_name -> agni.v1.ir.Connection
+	31, // 65: agni.v1.ir.Net.roles:type_name -> agni.v1.ir.NetRole
+	33, // 66: agni.v1.ir.Net.properties:type_name -> agni.v1.ir.Property
+	49, // 67: agni.v1.ir.Net.attributes:type_name -> agni.v1.ir.Net.AttributesEntry
+	9,  // 68: agni.v1.ir.Net.prov:type_name -> agni.v1.ir.Provenance
+	50, // 69: agni.v1.ir.Connection.attributes:type_name -> agni.v1.ir.Connection.AttributesEntry
+	9,  // 70: agni.v1.ir.Connection.prov:type_name -> agni.v1.ir.Provenance
+	51, // 71: agni.v1.ir.Sheet.attributes:type_name -> agni.v1.ir.Sheet.AttributesEntry
+	9,  // 72: agni.v1.ir.Sheet.prov:type_name -> agni.v1.ir.Provenance
+	52, // 73: agni.v1.ir.Footprint.attributes:type_name -> agni.v1.ir.Footprint.AttributesEntry
+	9,  // 74: agni.v1.ir.Footprint.prov:type_name -> agni.v1.ir.Provenance
+	7,  // 75: agni.v1.ir.Layer.function:type_name -> agni.v1.ir.LayerFunction
+	53, // 76: agni.v1.ir.Layer.attributes:type_name -> agni.v1.ir.Layer.AttributesEntry
+	9,  // 77: agni.v1.ir.Layer.prov:type_name -> agni.v1.ir.Provenance
+	54, // 78: agni.v1.ir.Constraint.params:type_name -> agni.v1.ir.Constraint.ParamsEntry
+	55, // 79: agni.v1.ir.Constraint.attributes:type_name -> agni.v1.ir.Constraint.AttributesEntry
+	9,  // 80: agni.v1.ir.Constraint.prov:type_name -> agni.v1.ir.Provenance
+	56, // 81: agni.v1.ir.BomLine.attributes:type_name -> agni.v1.ir.BomLine.AttributesEntry
+	9,  // 82: agni.v1.ir.BomLine.prov:type_name -> agni.v1.ir.Provenance
+	83, // [83:83] is the sub-list for method output_type
+	83, // [83:83] is the sub-list for method input_type
+	83, // [83:83] is the sub-list for extension type_name
+	83, // [83:83] is the sub-list for extension extendee
+	0,  // [0:83] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_ir_ir_proto_init() }
@@ -3846,13 +4191,14 @@ func file_agni_v1_ir_ir_proto_init() {
 		return
 	}
 	file_agni_v1_ir_ir_proto_msgTypes[21].OneofWrappers = []any{}
+	file_agni_v1_ir_ir_proto_msgTypes[25].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_ir_ir_proto_rawDesc), len(file_agni_v1_ir_ir_proto_rawDesc)),
-			NumEnums:      7,
-			NumMessages:   46,
+			NumEnums:      8,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

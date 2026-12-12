@@ -126,7 +126,7 @@ public enum NetGroupKind
   }
   public static com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return io.github.panyam.agni.v1.ir.IrProto.getDescriptor().getEnumType(5);
+    return io.github.panyam.agni.v1.ir.IrProto.getDescriptor().getEnumType(6);
   }
 
   private static final NetGroupKind[] VALUES = values();

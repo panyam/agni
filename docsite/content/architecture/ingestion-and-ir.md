@@ -378,6 +378,17 @@ and `enrichRolesFromParams` (a datasheet's pin functions establishing rail and g
 rule, including what a duplicate means, and it has one home each in `classify.AddClassTag` and
 `classify.AddNetRole`.
 
+### Properties
+
+The roles, the classes and the pin roles are also stamped as **properties**, keys and values that
+each carry a `PropertySource` (agni 2411). Take the net `PMIC_IO_3V3`. It gets `role=rail` and
+`volts=3.3`. Each one names its kind (`name`, `declared` or `datasheet`), its origin (`builtin`,
+`conventions`, a source format or `datasheet`), a content hash of the lexicon, and the pattern or
+pin that set it. `classify.StampProperties` projects them from the fields above. `DeriveDesign` runs
+it last, and the datasheet tier runs it again at model build, so the properties never disagree with
+the fields. `net.property`, `component.property` and `pin.property` expose them to queries.
+[Names, intent and properties](../names-intent-and-properties/) is the design they start.
+
 The class pass runs wherever a corpus is present rather than only at model construction. The Loader
 runs it when the read carries one, and `check.Model` runs the same pass again when it is handed a
 corpus the read did not have. Running it twice is free, since it adds and never replaces. In exchange
