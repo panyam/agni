@@ -342,7 +342,7 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 	}
 	var kept []*webapi.Design
 	for _, d := range all {
-		if keep(d) {
+		if keep(d) && (!d.GetArchived() || req.GetShowArchived()) {
 			kept = append(kept, d)
 		}
 	}
@@ -371,8 +371,8 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 		if p == "series" {
 			return nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
 		}
-		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor and related can be changed", ErrInvalidArgument, p)
+		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" {
+			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
 		}
 		if p == "packs" {
 			if _, err := packNames(in.GetPacks()); err != nil {
@@ -382,6 +382,12 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 	}
 	if slices.Contains(paths, "config.intent") {
 		if err := checkDesignConfig(&webapi.AnalysisConfig{Intent: in.GetConfig().GetIntent()}); err != nil {
+			return nil, err
+		}
+	}
+	// An archived design changes nothing but being archived (agni issue 2431).
+	if !slices.Equal(paths, []string{"archived"}) {
+		if err := s.catalog.notArchived(ctx, in.GetName()); err != nil {
 			return nil, err
 		}
 	}
@@ -416,11 +422,23 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 				r.Predecessor = in.GetPredecessor()
 			case "related":
 				r.Related = related
+			case "archived":
+				switch {
+				case !in.GetArchived():
+					r.ArchiveTime = time.Time{}
+				case r.ArchiveTime.IsZero():
+					r.ArchiveTime = time.Now().UTC().Truncate(time.Second)
+				}
 			}
 		}
 	})
 	if err != nil {
 		return nil, err
+	}
+	if slices.Contains(paths, "archived") {
+		if err := s.markArchived(ctx, d.GetSeries(), d.GetName(), d.GetArchived()); err != nil {
+			return nil, err
+		}
 	}
 	return s.routed(d), nil
 }

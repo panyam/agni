@@ -25,12 +25,34 @@ func (s *DesignService) WithSeries(records SeriesRecords) *DesignService {
 	return s
 }
 
-// last returns the design with the highest number, or "".
+// last returns the design with the highest number that is not archived, or "".
 func (r *SeriesRecord) last() string {
-	if len(r.Revisions) == 0 {
-		return ""
+	for i := len(r.Revisions) - 1; i >= 0; i-- {
+		if !r.Revisions[i].Archived {
+			return r.Revisions[i].Design
+		}
 	}
-	return r.Revisions[len(r.Revisions)-1].Design
+	return ""
+}
+
+// markArchived sets whether series' list counts design as archived.
+func (s *DesignService) markArchived(ctx context.Context, series, design string, archived bool) error {
+	sid, ok := SeriesID(series)
+	if !ok || s.series == nil {
+		return nil
+	}
+	_, err := s.series.Update(ctx, sid, func(r *SeriesRecord) error {
+		for i := range r.Revisions {
+			if r.Revisions[i].Design == design {
+				r.Revisions[i].Archived = archived
+			}
+		}
+		return nil
+	})
+	if errors.Is(err, ErrNotFound) {
+		return nil
+	}
+	return err
 }
 
 // createStored makes a stored design, under given or an id the server assigns, as the next revision
@@ -185,6 +207,9 @@ func (s *DesignService) checkLinks(ctx context.Context, self, predecessor string
 	if predecessor != "" {
 		if err := exists("predecessor", predecessor); err != nil {
 			return nil, err
+		}
+		if d, err := s.catalog.Design(ctx, predecessor); err == nil && d.GetArchived() {
+			return nil, fmt.Errorf("%w: predecessor %s is archived; unarchive it, or name another", ErrFailedPrecondition, predecessor)
 		}
 	}
 	var out []RelatedDesign

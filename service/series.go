@@ -37,6 +37,9 @@ type SeriesRecord struct {
 type SeriesRevision struct {
 	N      int32  `json:"n"`
 	Design string `json:"design"` // "designs/{design}"
+	// Archived marks an archived design, which an append's default predecessor skips (agni issue
+	// 2431).
+	Archived bool `json:"archived,omitempty"`
 }
 
 // SeriesRecords keeps the series a server stores (agni issue 2429). Get of an id it does not hold is
