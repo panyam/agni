@@ -369,15 +369,9 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 	if s.records == nil {
 		return nil, errNoProjectStore
 	}
-	id := req.GetProjectId()
-	if !newIDPattern.MatchString(id) {
-		return nil, fmt.Errorf("%w: project id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, id)
-	}
-	name := ProjectName(id)
-	if _, err := s.mounted(ctx, name); err == nil {
-		return nil, fmt.Errorf("%w: %s is declared in a mounted folder", ErrAlreadyExists, name)
-	} else if !errors.Is(err, ErrNotFound) {
-		return nil, err
+	given := req.GetProjectId()
+	if given != "" && !newIDPattern.MatchString(given) {
+		return nil, fmt.Errorf("%w: project id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, given)
 	}
 	designs, err := designNames(req.GetProject().GetDesigns())
 	if err != nil {
@@ -387,8 +381,18 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 	if err != nil {
 		return nil, err
 	}
-	p := &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), Designs: designs, DefaultPacks: packs}
-	if err := s.records.Create(ctx, id, p); err != nil {
+	var p *webapi.Project
+	_, err = CreateWithID(given, ProjectKind, func(id string) error {
+		name := ProjectName(id)
+		if _, err := s.mounted(ctx, name); err == nil {
+			return fmt.Errorf("%w: %s is declared in a mounted folder", ErrAlreadyExists, name)
+		} else if !errors.Is(err, ErrNotFound) {
+			return err
+		}
+		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), Designs: designs, DefaultPacks: packs}
+		return s.records.Create(ctx, id, p)
+	})
+	if err != nil {
 		return nil, err
 	}
 	return p, nil

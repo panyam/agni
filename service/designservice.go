@@ -295,8 +295,9 @@ func (s *DesignService) routed(d *webapi.Design) *webapi.Design {
 
 // CreateDesign makes a new design with no artifacts.
 func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesignRequest) (*webapi.Design, error) {
-	if !newIDPattern.MatchString(req.GetDesignId()) {
-		return nil, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, req.GetDesignId())
+	given := req.GetDesignId()
+	if given != "" && !newIDPattern.MatchString(given) {
+		return nil, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, given)
 	}
 	d := req.GetDesign()
 	packs, err := packNames(d.GetPacks())
@@ -307,7 +308,12 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 	if err := checkDesignConfig(d.GetConfig()); err != nil {
 		return nil, err
 	}
-	out, err := s.catalog.CreateDesign(ctx, req.GetDesignId(), rec)
+	var out *webapi.Design
+	_, err = CreateWithID(given, DesignKind, func(id string) error {
+		var err error
+		out, err = s.catalog.CreateDesign(ctx, id, rec)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
