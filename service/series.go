@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -31,6 +32,9 @@ type SeriesRecord struct {
 	Revisions []SeriesRevision `json:"revisions,omitempty"`
 	// UpdateTime is when the series last changed.
 	UpdateTime time.Time `json:"update_time"`
+	// ArchiveTime is when a forced delete archived the series, and zero on one that is not (agni
+	// issue 2431).
+	ArchiveTime time.Time `json:"archive_time,omitempty"`
 }
 
 // SeriesRevision is one design of a series and its number.
@@ -92,6 +96,7 @@ func seriesWire(id string, r *SeriesRecord) *webapi.Series {
 		Project:        r.Project,
 		LatestRevision: r.Latest,
 		UpdateTime:     timestamppb.New(r.UpdateTime),
+		Archived:       !r.ArchiveTime.IsZero(),
 	}
 }
 
@@ -193,7 +198,7 @@ func (s *ProjectService) ListSeries(ctx context.Context, req *webapi.ListSeriesR
 	}
 	var kept []*webapi.Series
 	for i, r := range recs {
-		if keep(r) {
+		if keep(r) && (r.ArchiveTime.IsZero() || req.GetShowArchived()) {
 			kept = append(kept, seriesWire(ids[i], r))
 		}
 	}
@@ -219,21 +224,29 @@ func (s *ProjectService) UpdateSeries(ctx context.Context, req *webapi.UpdateSer
 	project := ""
 	for _, p := range paths {
 		switch p {
-		case "title":
+		case "title", "archived":
 		case "project":
 			if project, err = s.project(ctx, req.GetSeries().GetProject()); err != nil {
 				return nil, err
 			}
 		default:
-			return nil, fmt.Errorf("%w: update_mask names %q; a series' title and project can change", ErrInvalidArgument, p)
+			return nil, fmt.Errorf("%w: update_mask names %q; a series' title, project and archived can change", ErrInvalidArgument, p)
 		}
 	}
 	r, err := s.series.Update(ctx, id, func(r *SeriesRecord) error {
 		for _, p := range paths {
-			if p == "title" {
+			switch p {
+			case "title":
 				r.Title = req.GetSeries().GetTitle()
-			} else {
+			case "project":
 				r.Project = project
+			case "archived":
+				switch {
+				case !req.GetSeries().GetArchived():
+					r.ArchiveTime = time.Time{}
+				case r.ArchiveTime.IsZero():
+					r.ArchiveTime = time.Now().UTC().Truncate(time.Second)
+				}
 			}
 		}
 		r.UpdateTime = time.Now().UTC()
@@ -245,7 +258,9 @@ func (s *ProjectService) UpdateSeries(ctx context.Context, req *webapi.UpdateSer
 	return seriesWire(id, r), nil
 }
 
-// DeleteSeries removes a series that holds no designs, and refuses one that does, naming them.
+// DeleteSeries removes a series that holds no designs, and refuses one that does, naming them. A
+// forced delete of one that does archives it and every design in it, and keeps them, so every link
+// to them still resolves (agni issue 2431).
 func (s *ProjectService) DeleteSeries(ctx context.Context, req *webapi.DeleteSeriesRequest) error {
 	id, err := s.seriesID(req.GetName())
 	if err != nil {
@@ -255,6 +270,9 @@ func (s *ProjectService) DeleteSeries(ctx context.Context, req *webapi.DeleteSer
 	if err != nil {
 		return err
 	}
+	if len(r.Revisions) > 0 && req.GetForce() {
+		return s.archiveSeries(ctx, id, r)
+	}
 	if len(r.Revisions) > 0 {
 		var names []string
 		for _, v := range r.Revisions {
@@ -263,6 +281,34 @@ func (s *ProjectService) DeleteSeries(ctx context.Context, req *webapi.DeleteSer
 		return fmt.Errorf("%w: %s holds %s; delete or move its designs first", ErrFailedPrecondition, req.GetName(), strings.Join(names, ", "))
 	}
 	return s.series.Delete(ctx, id)
+}
+
+// WithDesigns lets a forced DeleteSeries or DeleteProject archive the designs it holds, and returns
+// s. Without it, a forced delete of a series holding designs answers ErrFailedPrecondition.
+func (s *ProjectService) WithDesigns(designs *DesignService) *ProjectService {
+	s.designs = designs
+	return s
+}
+
+// archiveSeries archives every design in series id, then the series itself, so a design saved into
+// it meanwhile is refused rather than left unarchived.
+func (s *ProjectService) archiveSeries(ctx context.Context, id string, r *SeriesRecord) error {
+	if s.designs == nil {
+		return fmt.Errorf("%w: this server archives no designs", ErrFailedPrecondition)
+	}
+	if _, err := s.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{Series: &webapi.Series{Name: SeriesName(id), Archived: true}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"archived"}}}); err != nil {
+		return err
+	}
+	for _, v := range r.Revisions {
+		if v.Archived {
+			continue
+		}
+		in := &webapi.Design{Name: v.Design, Archived: true}
+		if _, err := s.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"archived"}}}); err != nil {
+			return fmt.Errorf("archiving %s: %w", v.Design, err)
+		}
+	}
+	return nil
 }
 
 // seriesOf returns the series that name project, by name.

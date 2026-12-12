@@ -119,6 +119,9 @@ func (s *DesignService) appendDesign(ctx context.Context, id string, rec DesignR
 		return nil, err
 	}
 	_, err := s.series.Update(ctx, sid, func(r *SeriesRecord) error {
+		if !r.ArchiveTime.IsZero() {
+			return fmt.Errorf("%w: %s is archived; unarchive it with UpdateSeries before saving into it", ErrFailedPrecondition, rec.Series)
+		}
 		rec.Revision = r.Latest + 1
 		if rec.Predecessor == "" {
 			rec.Predecessor = r.last()

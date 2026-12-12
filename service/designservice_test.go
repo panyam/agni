@@ -47,6 +47,7 @@ func wireSeries(svc *service.DesignService) *service.ProjectService {
 	recs := service.NewMemSeriesRecords()
 	projects := service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords()).WithSeries(recs)
 	svc.WithProjects(projects).WithSeries(recs)
+	projects.WithDesigns(svc)
 	return projects
 }
 

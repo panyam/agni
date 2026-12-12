@@ -135,3 +135,44 @@ func TestAForcedDeleteUnlinksItsSuccessorsAndRecordsWhatItRemoved(t *testing.T) 
 		t.Errorf("DV0 after the delete = %v, %v; want latest revision 4, since numbers are never given out twice", s, err)
 	}
 }
+
+func TestAForcedDeleteOfASeriesOrAProjectArchivesWhatItHolds(t *testing.T) {
+	svc, projects, dv0, dv1 := seriesDesigns(t)
+	ctx := context.Background()
+	d1 := save(t, svc, &webapi.Design{Series: dv0})
+	e1 := save(t, svc, &webapi.Design{Series: dv1})
+	if err := projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0}); !errors.Is(err, service.ErrFailedPrecondition) {
+		t.Errorf("a plain delete of DV0 = %v; want it refused", err)
+	}
+	if err := projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0, Force: true}); err != nil {
+		t.Fatal(err)
+	}
+	s, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0})
+	if err != nil || !s.GetArchived() {
+		t.Errorf("DV0 after a forced delete = %v, %v; want it kept, archived", s, err)
+	}
+	if d, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: dv0 + "@1"}); err != nil || d.GetName() != d1.GetName() || !d.GetArchived() {
+		t.Errorf("%s@1 = %v, %v; want @1 archived and still resolving", dv0, d, err)
+	}
+	list, err := projects.ListSeries(ctx, &webapi.ListSeriesRequest{})
+	if err != nil || len(list.GetSeries()) != 1 || list.GetSeries()[0].GetName() != dv1 {
+		t.Errorf("ListSeries = %v, %v; want DV1 alone, with the archived DV0 left out", list.GetSeries(), err)
+	}
+	if all, err := projects.ListSeries(ctx, &webapi.ListSeriesRequest{ShowArchived: true}); err != nil || len(all.GetSeries()) != 2 {
+		t.Errorf("ListSeries with show_archived = %v, %v; want both", all.GetSeries(), err)
+	}
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{Design: &webapi.Design{Series: dv0}}); !errors.Is(err, service.ErrFailedPrecondition) {
+		t.Errorf("a save into the archived DV0 = %v; want ErrFailedPrecondition", err)
+	}
+
+	project := s.GetProject()
+	if err := projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: project, Force: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project}); err != nil {
+		t.Errorf("the project after a forced delete = %v; want it kept", err)
+	}
+	if d, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: e1.GetName()}); err != nil || !d.GetArchived() {
+		t.Errorf("DV1 @1 after its project's forced delete = %v, %v; want it archived", d, err)
+	}
+}
