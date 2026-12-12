@@ -108,6 +108,8 @@ type RoleVocab struct {
 	voltage vocab
 	// attrs lists the attribute keys to read a part number, a value and a do-not-populate flag from.
 	attrs attrVocab
+	// assigns are the default pack's assignments and the lexicon's own, compiled (agni 2412).
+	assigns []*assignment
 	// inferRail is NetNameVocab.infer_rail_from_supply_pins, resolved (absent reads as on).
 	inferRail bool
 	// throughPairs are PinNameVocab.through_pair's templates, compiled.
@@ -149,27 +151,14 @@ func defaultLexicon() *configpb.NamingLexicon {
 	vp := func(pats ...string) *configpb.VocabPatterns { return &configpb.VocabPatterns{Patterns: pats} }
 	return &configpb.NamingLexicon{
 		Net: &configpb.NetNameVocab{
-			// rail matches a "+" prefix, the supply-name prefixes, or a "12V"/"3V3"/"5V0" digits-then-V form.
-			// PWR must end its token, so PWR_3V3 is a rail and PWRGOOD or PWRCTL_POL is not (agni 1245).
-			// A "P1V8" form, an analog or digital supply prefix (AVDD, DVCC, CVCC, PVDD), a VTT
-			// termination supply and a SUPPLY prefix also read as rails (agni 2012). A supply word as a
-			// later token (CONN_VBUS) is a rail only with a second sign, as inferRails reads it.
-			Rail: vp(`^\+`, `^(VCC|VDD|VEE|VBUS|VIN|VOUT|VBAT|VSUP)`, `^PWR([^A-Z]|$)`, `^[0-9]+V`,
-				`^P[0-9]+V`, `^[ACDP]V(CC|DD)`, `^VTT`, `^SUPPLY(_|$)`),
-			// ground matches GND or EARTH anywhere, or a VSS prefix.
-			Ground: vp(`GND`, `EARTH`, `^VSS`),
-			// feedback matches a regulator sense node named with an _FB / feedback / sense suffix.
-			Feedback: vp(`_FB$`, `_VFB$`, `_FEEDBACK$`, `_VSENSE$`, `_SENSE$`, `_SNS$`, `^V?FB$`),
-			// switching matches a regulator's power-stage node (_SW, _PHASE, _LX) and bootstrap node (_BOOT).
-			// "3V3_SW" is also a load-switch output in some houses; reading it as a regulator internal
-			// is the safe direction, and a project with the other convention narrows this vocabulary.
-			Switching: vp(`_SW$`, `_BOOT$`, `_PHASE$`, `_LX$`),
-			// control matches enable and configuration inputs. Their voltage token names the CONVERTER
-			// ("20V_EN" enables the 20V converter and is driven at logic level).
-			Control: vp(`_EN$`, `_MODE\d*$`, `_SEL\d*$`),
-			// gateDrive matches the gate driver's own supply. It is named after the converter rather
-			// than its voltage ("12V_VDRV" is commonly at 5V).
-			GateDrive: vp(`_VDRV$`, `_VDRIVE$`, `_VGATE$`, `_GATE$`),
+			// The six role vocabularies and voltage are the default pack's assignments
+			// (defaultpack.yaml), and the lexicon shows their patterns here (agni 2414).
+			Rail:      packVocab("rail"),
+			Ground:    packVocab("ground"),
+			Feedback:  packVocab("feedback"),
+			Switching: packVocab("switching"),
+			Control:   packVocab("control"),
+			GateDrive: packVocab("gate_drive"),
 			// negativeRail matches a rail below ground: a VEE or VNEG prefix, or a "-" before the
 			// digits-then-V form ("-12V", "-5V0"), so an LED to it is not read as reversed (agni 1953).
 			NegativeRail: vp(`^VEE`, `^VNEG`, `^-[0-9]+V`),
@@ -187,9 +176,7 @@ func defaultLexicon() *configpb.NamingLexicon {
 			DiffPair: &configpb.DiffPairVocab{Pairs: []*configpb.DiffSuffix{
 				{Positive: "_DP", Negative: "_DN"}, {Positive: "_P", Negative: "_N"}, {Positive: "+", Negative: "-"},
 			}},
-			// voltage matches "5V", "+5V", "3V3", "12V0" and "3.3V", each as a whole token, so an
-			// embedded digit run ("USB5V", "EVENT5") never reads.
-			Voltage: vp(`^\+?(\d+)V(\d+)?$`, `^\+?(\d+)\.(\d+)V$`),
+			Voltage: packVocab("voltage"),
 		},
 		// Attribute keys, each list matched without regard to case. A do-not-populate key's values
 		// include KiCad's yes and a house field's own DNP or y (HackRF One, MNT Reform).
@@ -359,6 +346,12 @@ func (v vocab) volts(tok string) (volts float64, pat string, ok bool) {
 		if m == nil {
 			continue
 		}
+		if g := p.SubexpIndex(PropVolts); g >= 0 {
+			if f, ok := ParseVolts(m[g]); ok {
+				return f, v.src[i], true
+			}
+			continue
+		}
 		num := m[1]
 		for _, frac := range m[2:] {
 			if frac != "" {
@@ -465,6 +458,11 @@ func BuildRoleVocab(over *configpb.NamingLexicon) (*RoleVocab, error) {
 	}
 	v.inferRail = net.GetInferRailFromSupplyPins()
 	v.attrs = buildAttrVocab(merged.GetAttribute())
+	assigns, err := buildAssignments(merged, over)
+	if err != nil {
+		return nil, err
+	}
+	v.assigns = assigns
 	return v, nil
 }
 
@@ -511,6 +509,8 @@ func mergeLexicon(base, over *configpb.NamingLexicon) *configpb.NamingLexicon {
 		out.Net.InferRailFromSupplyPins = on.InferRailFromSupplyPins
 	}
 	out.Attribute = mergeAttributes(base.GetAttribute(), over.GetAttribute())
+	// A project's assignments follow the base's.
+	out.Assign = append(append([]*configpb.Assignment{}, base.GetAssign()...), over.GetAssign()...)
 	// The class block is a project's alone; there is no built-in set to merge it against.
 	if cls := over.GetClass(); len(cls) > 0 {
 		out.Class = cls
