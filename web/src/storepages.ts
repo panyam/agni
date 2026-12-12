@@ -60,13 +60,6 @@ export function seriesUrl(id: string): string {
   return SERIES_PREFIX + encodeURIComponent(id);
 }
 
-// refusedSuccessors reads the designs a refused delete names, the ones linking to self, from the
-// server's message (agni issue 2431). The message names self first, so it is left out.
-export function refusedSuccessors(message: string, self: string): string[] {
-  const names = message.match(/designs\/[a-z0-9][a-z0-9._-]*/g) ?? [];
-  return [...new Set(names.map((n) => n.replace(/\.$/, "")).filter((n) => n !== self))];
-}
-
 // lastSegment is the id at the end of a resource name, "packs/jetson" giving "jetson".
 export function lastSegment(name: string): string {
   return name.slice(name.lastIndexOf("/") + 1);

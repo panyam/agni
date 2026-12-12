@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { SeriesSchema, DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import { SeriesSchema, DesignSchema, RelatedKind } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ArtifactSchema, ArtifactType, DesignRevisionSchema, ImportDesignFilesResponseSchema, ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -651,15 +651,22 @@ describe("a design's archive and delete (agni issue 2442)", () => {
     expect(el.querySelector(".lb-meta .lb-archived")?.textContent).toBe("archived");
   });
 
-  it("lists the successors a refused delete names, and forces the delete only after a confirm", async () => {
+  it("looks up the designs a refused delete keeps it for, and forces the delete only after a confirm", async () => {
     fake.design = create(DesignSchema, { name: "designs/bb", series: "series/sdv0", revision: 3 });
-    fake.refuseDelete = "failed precondition: designs/bb is the predecessor or a related design of designs/e1, designs/x2; archive it with UpdateDesign to keep every link, or force the delete to unlink them";
+    // The message names no design, so the page finds them in the listing, archived ones included.
+    fake.refuseDelete = "failed precondition: other designs link to designs/bb";
+    fake.designs = [
+      create(DesignSchema, { name: "designs/e1", predecessor: "designs/bb" }),
+      create(DesignSchema, { name: "designs/x2", archived: true, related: [{ design: "designs/bb", kind: RelatedKind.INCORPORATES }] }),
+      create(DesignSchema, { name: "designs/other", predecessor: "designs/zz" }),
+    ];
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     const el = mount((e) => designIsland(e, null, "bb"));
     await vi.waitFor(() => expect(el.querySelector("[data-testid=delete]")).not.toBeNull());
     (el.querySelector("[data-testid=delete]") as HTMLButtonElement).click();
     await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=delete-refused] li").length).toBe(2));
     expect([...el.querySelectorAll("[data-testid=delete-refused] li")].map((li) => (li as HTMLElement).dataset.design)).toEqual(["designs/e1", "designs/x2"]);
+    expect(el.querySelector("[data-testid=life-status]")?.textContent).toContain("other designs link to designs/bb");
     expect(fake.deletedDesigns).toEqual([]);
     (el.querySelector("[data-testid=force-delete]") as HTMLButtonElement).click();
     expect(confirm).toHaveBeenCalledTimes(1);

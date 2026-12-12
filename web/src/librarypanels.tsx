@@ -15,7 +15,7 @@ import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
-import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, refusedSuccessors, reportState, seriesUrl, wheres } from "./storepages.js";
+import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
@@ -531,9 +531,17 @@ function Library() {
   );
 }
 
+// successorsOf lists the designs that name design as their predecessor or a related design, archived
+// ones too: the server's rule for refusing a plain delete (agni issue 2431).
+export async function successorsOf(design: string): Promise<string[]> {
+  const { designs } = await listAll("", true);
+  return designs.filter((d) => d.predecessor === design || d.related.some((r) => r.design === design)).map((d) => d.name);
+}
+
 // DesignLife archives, unarchives and deletes a stored design (agni issues 2431, 2442). A delete the
-// server refuses, since other designs name this one as their predecessor or a related design, lists
-// them and offers to archive instead, or to force the delete after a confirm, which unlinks them.
+// server refuses, since other designs name this one as their predecessor or a related design, shows
+// the server's message, lists those designs, which the page looks up itself, and offers to archive
+// instead, or to force the delete after a confirm, which unlinks them.
 function DesignLife(props: { design: Design; onChanged: (d: Design) => void; onDeleted: () => void }) {
   const [successors, setSuccessors] = createSignal<string[]>([]);
   const [status, setStatus] = createSignal("");
@@ -554,10 +562,8 @@ function DesignLife(props: { design: Design; onChanged: (d: Design) => void; onD
       await designClient().deleteDesign({ name: props.design.name, force });
       props.onDeleted();
     } catch (err) {
-      const ce = ConnectError.from(err);
-      const names = ce.code === Code.FailedPrecondition ? refusedSuccessors(ce.rawMessage, props.design.name) : [];
-      setSuccessors(names);
-      setStatus(names.length ? "" : explain(err));
+      setStatus(explain(err));
+      setSuccessors(ConnectError.from(err).code === Code.FailedPrecondition ? await successorsOf(props.design.name).catch(() => []) : []);
     }
   };
   return (
