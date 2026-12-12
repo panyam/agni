@@ -85,7 +85,7 @@ func TestAStoredDesignReadsWholeWhenItsDesignYAMLSaysSo(t *testing.T) {
 	}
 	cases := map[string]func(t *testing.T, url, lab string){
 		"push": func(t *testing.T, url, lab string) {
-			if out, err := runDesigns(t, url, "push", filepath.Join(lab, "hw"), "--id", "hb"); err != nil {
+			if out, err := runDesigns(t, url, "push", filepath.Join(lab, "hw"), "--id", "hb", "--yes"); err != nil {
 				t.Fatalf("%v\n%s", err, out)
 			}
 		},
@@ -106,6 +106,11 @@ func TestAStoredDesignReadsWholeWhenItsDesignYAMLSaysSo(t *testing.T) {
 			}
 			if got := componentCount(t, "designs/hb", "--remote", srv.URL); got != whole {
 				t.Errorf("designs/hb reads %d components; want %d, as its folder reads flattened", got, whole)
+			}
+			if name == "push" {
+				// Each push saves a new revision rather than changing designs/hb, so what a later
+				// design.yaml does to a kept design is add --update's to show (agni issue 2432).
+				return
 			}
 			if err := os.WriteFile(filepath.Join(hw, "design.yaml"), []byte(hierDescriptor("")), 0o600); err != nil {
 				t.Fatal(err)
@@ -190,7 +195,7 @@ func TestARemoteRunNotesTheBlocksItsReadLeftOut(t *testing.T) {
 	lab := t.TempDir()
 	hierFolder(t, lab, hierDescriptor(""))
 	srv := designServer(t, t.TempDir(), t.TempDir(), mountset.Folder("lab", lab))
-	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(lab, "hw"), "--id", "hb"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(lab, "hw"), "--id", "hb", "--yes"); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	runs := map[string][]string{

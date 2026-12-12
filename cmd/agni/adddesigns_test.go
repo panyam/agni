@@ -308,7 +308,7 @@ func TestPushAndAddKeepTheCompanionsADescriptorDeclares(t *testing.T) {
 	}
 
 	pushed := designServer(t, t.TempDir(), t.TempDir())
-	out, err := runDesigns(t, pushed.URL, "push", folder)
+	out, err := runDesigns(t, pushed.URL, "push", folder, "--yes")
 	if err != nil || strings.Contains(out, "not kept") {
 		t.Errorf("push = %v\n%s; want the schematic kept, not reported", err, out)
 	}

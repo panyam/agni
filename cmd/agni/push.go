@@ -1,0 +1,475 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/service"
+)
+
+// A push saves a folder as the next revision of its series (agni issue 2432). The folder's
+// design.yaml holds the series' name, written by the first push, so every clone appends to the same
+// series and a rename on the server changes nothing here. Copying a folder copies that name too, so
+// before it appends, push compares the folder with the series' latest revision and stops when the
+// folder looks like another board.
+
+// pushOptions are what a push was told on its command line.
+type pushOptions struct {
+	id, title, series, project, predecessor string
+	// pack, when not empty, is the "packs/{pack}" pushExtends kept, and the design reads under it.
+	pack string
+	// yes writes the series into design.yaml without asking, and append and newSeries answer the
+	// copy guard.
+	yes, append, newSeries bool
+	// in is where push reads an answer, and tty says a person is there to give one.
+	in  io.Reader
+	tty bool
+}
+
+// isTerminal reports whether a person can answer push's questions on in, a terminal. A test
+// replaces it.
+var isTerminal = func(in io.Reader) bool {
+	f, ok := in.(*os.File)
+	if !ok {
+		return false
+	}
+	fi, err := f.Stat()
+	return err == nil && fi.Mode()&os.ModeCharDevice != 0
+}
+
+// errNeedsAnswer is a question push would ask a person when no person is there to answer it.
+var errNeedsAnswer = errors.New("push needs an answer")
+
+// push saves the folder dir as the next revision of its series.
+func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pushOptions) error {
+	rels, err := walkLocal(dir)
+	if err != nil {
+		return err
+	}
+	var all fileSet
+	// A design.yaml goes too. The server stores none of it, and reads its entry to pick the design
+	// when the folder holds sheets its root never places.
+	for _, r := range rels {
+		if err := all.add(filepath.Join(dir, filepath.FromSlash(r)), r); err != nil {
+			return err
+		}
+	}
+	if len(all.files) == 0 {
+		return fmt.Errorf("%s holds no files", dir)
+	}
+	yamlPath := filepath.Join(dir, service.DesignDescriptorName)
+	_, statErr := os.Stat(yamlPath)
+	hasYAML := statErr == nil
+	declared := readLocalDescriptor(yamlPath)
+	declaredIntent, err := declared.intent()
+	if err != nil {
+		return fmt.Errorf("%s: %w", yamlPath, err)
+	}
+	title := o.title
+	if title == "" {
+		title = declared.Title
+	}
+	folderTitle := title
+	if folderTitle == "" {
+		folderTitle = filepath.Base(filepath.Clean(dir))
+	}
+
+	// Which series: the flag, then design.yaml's, then a new one.
+	var s *webapi.Series
+	newTitle := folderTitle
+	record := false
+	switch {
+	case o.series != "":
+		if s, err = resolveSeries(ctx, c.projects, o.series); err != nil {
+			return err
+		}
+	case declared.Series != "":
+		s, err = resolveSeries(ctx, c.projects, declared.Series)
+		switch {
+		case errors.Is(err, errNoMatch):
+			// A label from before series names no series yet, and becomes the new one's title.
+			s, newTitle = nil, declared.Series
+		case err != nil:
+			return fmt.Errorf("%s names series %q: %w", yamlPath, declared.Series, err)
+		}
+		record = hasYAML && (s == nil || s.GetName() != declared.Series)
+	default:
+		record = hasYAML
+	}
+
+	predecessor := o.predecessor
+	if predecessor == "" {
+		predecessor = declared.Predecessor
+	}
+	if s != nil && s.GetLatestRevision() > 0 {
+		latest, err := c.latestRevision(ctx, s.GetName())
+		if err != nil {
+			return err
+		}
+		if latest != nil && !o.newSeries {
+			arts, err := c.artifactsOf(ctx, latest.GetName())
+			if err != nil {
+				return err
+			}
+			planned, err := plannedHashes(rels, all)
+			if err != nil {
+				return err
+			}
+			if declared.Bom != "" {
+				planned[path.Clean(declared.Bom)] = hashOfPath(all, path.Clean(declared.Bom))
+			}
+			if sameFiles(planned, all, arts) && sameDeclared(latest, title, declaredIntent, declared.FlattenHierarchy) {
+				fmt.Fprintf(w, "nothing changed since %s@%d (%s); nothing appended\n", s.GetName(), latest.GetRevision(), latest.GetName())
+				return nil
+			}
+			if why := looksCopied(planned, latest, arts); why != "" && !o.append {
+				if !o.tty {
+					return fmt.Errorf("%s looks like another board than %s@%d, %s: %s; pass --append to append it anyway, or --new-series to start a series of its own: %w",
+						dir, s.GetName(), latest.GetRevision(), latest.GetName(), why, errNeedsAnswer)
+				}
+				answer, err := ask(o.in, w, fmt.Sprintf("%s looks like another board than %s@%d: %s.\nAppend it to %s, or start a new series after it? [a/n] ", dir, s.GetName(), latest.GetRevision(), why, seriesLabel(s)), "a", "n")
+				if err != nil {
+					return err
+				}
+				o.newSeries = answer == "n"
+			}
+		}
+		if latest != nil && o.newSeries && predecessor == "" {
+			predecessor = latest.GetName()
+		}
+	}
+	if o.newSeries {
+		s, newTitle, record = nil, folderTitle, hasYAML
+	}
+
+	// A new series gets its id here, so the line design.yaml gains can be shown before anything is
+	// written.
+	newID := ""
+	if s == nil {
+		newID = service.NewID(service.SeriesKind)
+	}
+	seriesName := s.GetName()
+	if s == nil {
+		seriesName = service.SeriesName(newID)
+	}
+	if record && !o.yes {
+		line := "series: " + seriesName
+		if !o.tty {
+			return fmt.Errorf("push would write %q into %s, so the next push finds the series; pass --yes to write it, or --series to name a series and write nothing: %w", line, yamlPath, errNeedsAnswer)
+		}
+		answer, err := ask(o.in, w, fmt.Sprintf("Write %q into %s? [y/n] ", line, yamlPath), "y", "n")
+		if err != nil {
+			return err
+		}
+		if answer != "y" {
+			return fmt.Errorf("push stopped: %s is unchanged", yamlPath)
+		}
+	}
+
+	made := ""
+	if s == nil {
+		project := ""
+		if o.project != "" {
+			if project, err = resolveProject(ctx, c.projects, o.project); err != nil {
+				return err
+			}
+		}
+		if s, err = unary(ctx, c.projects.CreateSeries, &webapi.CreateSeriesRequest{SeriesId: newID, Series: &webapi.Series{Title: newTitle, Project: project}}); err != nil {
+			return err
+		}
+		made = s.GetName()
+		if !hasYAML {
+			fmt.Fprintf(w, "note: %s has no design.yaml to record %s in, so the next push makes a series of its own; pass --series %s to append to this one\n", dir, made, made)
+		}
+	}
+	unmake := func() {
+		if made != "" {
+			_, _ = unary(context.WithoutCancel(ctx), c.projects.DeleteSeries, &webapi.DeleteSeriesRequest{Name: made})
+		}
+	}
+
+	if predecessor != "" {
+		d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: designName(predecessor)})
+		if err != nil {
+			unmake()
+			return fmt.Errorf("predecessor %s: %w", predecessor, err)
+		}
+		predecessor = d.GetName()
+	}
+	id := o.id
+	if id == "" && declared.Name != "" {
+		// design.yaml's name is the id of the first revision that can take it.
+		if _, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: designName(declared.Name)}); err != nil {
+			id = declared.Name
+		}
+	}
+	project := s.GetProject()
+	if p, err := unary(ctx, c.projects.GetProject, &webapi.GetProjectRequest{Name: project}); err == nil && p.GetTitle() != "" {
+		project = p.GetTitle()
+	}
+	fmt.Fprintf(w, "append revision %d to %s (%s) in %s\n", s.GetLatestRevision()+1, seriesLabel(s), s.GetName(), project)
+
+	var cfg *webapi.AnalysisConfig
+	if declaredIntent != nil {
+		cfg = &webapi.AnalysisConfig{Intent: declaredIntent}
+	}
+	created, err := unary(ctx, c.designs.CreateDesign, &webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: title, Series: s.GetName(), Predecessor: predecessor, Config: cfg}})
+	if err != nil {
+		unmake()
+		return err
+	}
+	name := created.GetName()
+	// The server groups the files into artifacts (ImportDesignFiles, agni issue 1719), as the viewer's
+	// upload does, so the two cannot group one folder two ways. The new revision started with its
+	// predecessor's artifacts, and the import replaces each artifact the folder holds.
+	// It waits for the server to make the design's parts (agni issue 2240), up to the server's
+	// --prepare-wait, so the first open after a push finds them.
+	req := &webapi.ImportDesignFilesRequest{Parent: name, Files: all.files, WaitPrepared: true}
+	resp, err := retryUpload(ctx, c, all, func() (*webapi.ImportDesignFilesResponse, error) {
+		return unary(ctx, c.designs.ImportDesignFiles, req)
+	})
+	if err != nil {
+		// A revision this push made and could not fill would be left half made, so it goes too.
+		_, _ = unary(context.WithoutCancel(ctx), c.designs.DeleteDesign, &webapi.DeleteDesignRequest{Name: name})
+		unmake()
+		return fmt.Errorf("%s: %w", dir, err)
+	}
+	if record {
+		if err := writeSeriesLine(yamlPath, s.GetName()); err != nil {
+			return err
+		}
+		fmt.Fprintf(w, "wrote \"series: %s\" into %s\n", s.GetName(), yamlPath)
+	}
+	d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: name})
+	if err != nil {
+		return err
+	}
+	// The design reads under the project pack pushExtends kept, as AddDesigns attaches one (agni issue
+	// 2114). A pack the design already names, or one a person added, stays where it is.
+	if o.pack != "" && !slices.Contains(d.GetPacks(), o.pack) {
+		in := &webapi.Design{Name: name, Packs: append(slices.Clone(d.GetPacks()), o.pack)}
+		if d, err = unary(ctx, c.designs.UpdateDesign, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
+			return err
+		}
+	}
+	printDesign(w, d)
+	for _, a := range resp.GetArtifacts() {
+		printArtifact(w, a)
+	}
+	if u := resp.GetUnread(); len(u) > 0 {
+		fmt.Fprintf(w, "not kept, as no reader opens them: %s\n", strings.Join(u, ", "))
+	}
+	m := resp.GetManifest()
+	// The write waited up to the server's --prepare-wait. A larger design is still being prepared
+	// then, so push waits on the write's operation and reads the manifest it left (agni issue 2318).
+	if op := resp.GetOperation(); op != "" && c.ops != nil {
+		if done, err := waitOperation(ctx, c.ops, op, w); err != nil {
+			return err
+		} else if done.GetState() == webapi.OperationState_OPERATION_STATE_FAILED {
+			fmt.Fprintf(w, "%s failed: %s\n", op, done.GetError())
+		}
+		if got, err := unary(ctx, c.designs.GetPartsManifest, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
+			m = got
+		}
+	}
+	printManifest(w, m)
+	return nil
+}
+
+// seriesLabel is a series' title, or its name when it has none.
+func seriesLabel(s *webapi.Series) string {
+	if s.GetTitle() != "" {
+		return s.GetTitle()
+	}
+	return s.GetName()
+}
+
+// latestRevision is the series' highest revision that is not archived, or nil.
+func (c *designsClient) latestRevision(ctx context.Context, series string) (*webapi.Design, error) {
+	var latest *webapi.Design
+	for token := ""; ; {
+		resp, err := unary(ctx, c.designs.ListDesigns, &webapi.ListDesignsRequest{Filter: fmt.Sprintf("series = %q", series), PageToken: token})
+		if err != nil {
+			return nil, err
+		}
+		for _, d := range resp.GetDesigns() {
+			if latest == nil || d.GetRevision() > latest.GetRevision() {
+				latest = d
+			}
+		}
+		if token = resp.GetNextPageToken(); token == "" {
+			return latest, nil
+		}
+	}
+}
+
+// artifactsOf lists a design's artifacts.
+func (c *designsClient) artifactsOf(ctx context.Context, design string) ([]*webapi.Artifact, error) {
+	resp, err := unary(ctx, c.designs.ListArtifacts, &webapi.ListArtifactsRequest{Parent: design})
+	if err != nil {
+		return nil, err
+	}
+	return resp.GetArtifacts(), nil
+}
+
+// plannedHashes maps each file of the folder the server would keep, by its path in the folder, to
+// its hash. It groups the folder as the server does, so a README or a design.yaml counts for nothing.
+func plannedHashes(rels []string, all fileSet) (map[string]string, error) {
+	hashOf := map[string]string{}
+	for _, f := range all.files {
+		hashOf[f.GetPath()] = f.GetSha256()
+	}
+	plan, err := service.PlanArtifacts(rels, func(r string) ([]byte, error) {
+		b, ok := all.byHash[hashOf[r]]
+		if !ok {
+			return nil, fmt.Errorf("%w: %s", errNotInFolder, r)
+		}
+		return b, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	for _, files := range plan.Files {
+		for _, f := range files {
+			out[f.Folder] = hashOf[f.Folder]
+		}
+	}
+	return out, nil
+}
+
+var errNotInFolder = errors.New("no such file")
+
+// sameFiles says whether the folder holds the latest revision's files and nothing more it would
+// keep: every file the revision holds is in the folder under its name with its hash, such as a BOM
+// design.yaml names, and every file the folder would keep is one of them. A README the server
+// doesn't keep changes nothing, and a renamed copy of the same board is not the same folder.
+func sameFiles(planned map[string]string, all fileSet, arts []*webapi.Artifact) bool {
+	local := map[string]bool{}
+	for _, f := range all.files {
+		local[path.Base(f.GetPath())+"\x00"+f.GetSha256()] = true
+	}
+	stored := map[string]bool{}
+	for _, x := range arts {
+		for _, f := range x.GetFiles() {
+			stored[path.Base(f.GetPath())+"\x00"+f.GetSha256()] = true
+		}
+	}
+	keep := map[string]bool{}
+	for p, h := range planned {
+		k := path.Base(p) + "\x00" + h
+		if !stored[k] {
+			return false
+		}
+		keep[k] = true
+	}
+	for k := range stored {
+		if !keep[k] || !local[k] {
+			return false
+		}
+	}
+	return len(stored) > 0
+}
+
+// sameDeclared says whether what design.yaml declares is what latest was saved with: its title, its
+// intent and whether it reads whole.
+func sameDeclared(latest *webapi.Design, title string, in *configpb.DesignIntent, flatten bool) bool {
+	return (title == "" || title == latest.GetTitle()) && proto.Equal(in, latest.GetConfig().GetIntent()) && flatten == latest.GetFlattenHierarchy()
+}
+
+// hashOfPath is the hash of the folder's file at rel, or "".
+func hashOfPath(all fileSet, rel string) string {
+	for _, f := range all.files {
+		if f.GetPath() == rel {
+			return f.GetSha256()
+		}
+	}
+	return ""
+}
+
+// looksCopied says why the folder looks like another board than latest, or "" when it doesn't: the
+// file latest reads is missing from the folder, or more than half the folder's kept files have names
+// latest doesn't hold. It is a heuristic, so a copy that keeps every file name passes it, and push
+// prints the series it appends to as the last guard.
+func looksCopied(planned map[string]string, latest *webapi.Design, arts []*webapi.Artifact) string {
+	have := map[string]bool{}
+	for _, x := range arts {
+		for _, f := range x.GetFiles() {
+			have[path.Base(f.GetPath())] = true
+		}
+	}
+	names := map[string]bool{}
+	for p := range planned {
+		names[path.Base(p)] = true
+	}
+	if entry := path.Base(latest.GetEntryUri()); latest.GetEntryUri() != "" && !names[entry] {
+		return fmt.Sprintf("it holds no %s, the file %s reads", entry, latest.GetName())
+	}
+	fresh := 0
+	for n := range names {
+		if !have[n] {
+			fresh++
+		}
+	}
+	if fresh*2 > len(names) {
+		return fmt.Sprintf("%d of its %d files have names %s doesn't hold", fresh, len(names), latest.GetName())
+	}
+	return ""
+}
+
+// ask writes question and reads one answer from in, one of choices, asking again until it gets one.
+func ask(in io.Reader, w io.Writer, question string, choices ...string) (string, error) {
+	r := bufio.NewReader(in)
+	for {
+		fmt.Fprint(w, question)
+		line, err := r.ReadString('\n')
+		answer := strings.ToLower(strings.TrimSpace(line))
+		if slices.Contains(choices, answer) {
+			return answer, nil
+		}
+		if err != nil {
+			return "", fmt.Errorf("no answer: %w", errNeedsAnswer)
+		}
+	}
+}
+
+var seriesLine = regexp.MustCompile(`(?m)^series[ \t]*:.*$`)
+
+// writeSeriesLine sets design.yaml's top-level series line to series, replacing the one there or
+// adding one at the end, and changes nothing else in the file.
+func writeSeriesLine(p, series string) error {
+	raw, err := os.ReadFile(p) // #nosec G304 -- the design.yaml in the folder the user pushed
+	if err != nil {
+		return err
+	}
+	fi, err := os.Stat(p)
+	if err != nil {
+		return err
+	}
+	line := "series: " + series
+	var out string
+	if loc := seriesLine.FindIndex(raw); loc != nil {
+		out = string(raw[:loc[0]]) + line + string(raw[loc[1]:])
+	} else {
+		out = string(raw)
+		if out != "" && !strings.HasSuffix(out, "\n") {
+			out += "\n"
+		}
+		out += line + "\n"
+	}
+	return os.WriteFile(p, []byte(out), fi.Mode().Perm())
+}

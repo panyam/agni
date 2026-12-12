@@ -44,7 +44,7 @@ func TestVerdictAuditServerParity(t *testing.T) {
 			t.Run("stored", func(t *testing.T) {
 				srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
 				id := strings.ToLower(b.name)
-				if out, err := runDesigns(t, srv.URL, "push", dir, "--id", id); err != nil {
+				if out, err := runDesigns(t, srv.URL, "push", dir, "--id", id, "--series", newSeries(t, srv.URL, id)); err != nil {
 					t.Fatalf("push: %v\n%s", err, out)
 				}
 				out, err := runAgni(t, "check", "designs/"+id, "--remote", srv.URL, "--verdicts", "--format", "json")

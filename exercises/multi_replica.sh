@@ -221,8 +221,11 @@ VALUES
     # SeaweedFS in kind resets about one 11.7 MB upload in three, with nothing in its log. A push
     # writes blobs by hash and the design by id, so pushing again repeats nothing, and a retry
     # says so.
+    # Each board is the first revision of a series of its own, named so a retry finds it, and push
+    # writes nothing into the fetched samples (agni issue 2432).
+    AGNI_TOKEN=$token "$agni" series create --id "$id" --title "$b" --remote "$url" >/dev/null 2>&1 || true
     local tries=0
-    until AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --remote "$url" >"$out/push-$id.log" 2>&1; do
+    until AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --series "series/$id" --remote "$url" >"$out/push-$id.log" 2>&1; do
       tries=$((tries + 1))
       cp "$out/push-$id.log" "$out/push-$id.$tries.log"
       [ "$tries" -lt 3 ] || break

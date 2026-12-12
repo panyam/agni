@@ -6,6 +6,17 @@ import (
 	"testing"
 )
 
+// newSeries makes a series titled title on the server at url and returns its name, for a push of a
+// folder a test must not write into, such as one in the repo.
+func newSeries(t *testing.T, url, title string) string {
+	t.Helper()
+	out, err := runSeries(t, url, "create", "--title", title)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Fields(out)[0]
+}
+
 func runSeries(t *testing.T, url string, args ...string) (string, error) {
 	t.Helper()
 	return runSub(t, seriesCmd(), url, args...)
