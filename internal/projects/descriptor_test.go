@@ -242,3 +242,13 @@ func TestADescriptorDeclaresItsBom(t *testing.T) {
 		t.Errorf("a project's bom_mapping read %v with %v", p.GetConfig().GetBom(), err)
 	}
 }
+
+// A design.yaml may name the design it was made from, which agni designs push sends as the new
+// revision's predecessor (agni issue 2432). A read on this machine accepts it and changes nothing.
+func TestADesignYAMLMayNameAPredecessor(t *testing.T) {
+	src := "name: dv1\nentry: mb.tel\nseries: series/s4qd2m7x\npredecessor: series/s4qd2m7x@3\n"
+	id, d, _, err := ParseDesign(strings.NewReader(src))
+	if err != nil || id != "dv1" || d.GetSeries() != "series/s4qd2m7x" || d.GetEntryUri() != "mb.tel" {
+		t.Errorf("ParseDesign = %q, %v, %v; want dv1 reading mb.tel in series/s4qd2m7x", id, d, err)
+	}
+}

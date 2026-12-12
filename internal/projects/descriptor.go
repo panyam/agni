@@ -67,6 +67,9 @@ type descriptorYAML struct {
 	Companions []string `yaml:"companions,omitempty"`
 	// Series groups the designs that are versions of one board (webapi.Design.series, agni 1692).
 	Series string `yaml:"series,omitempty"`
+	// Predecessor names the design this one was made from, for agni designs push to send as a new
+	// revision's predecessor (agni issue 2432). A read on this machine leaves it alone.
+	Predecessor string `yaml:"predecessor,omitempty"`
 	// Revisions is read only to refuse it where it sits. A later version is a design of its own, in its
 	// own folder, and an old descriptor would otherwise fail as an unknown key with no hint.
 	Revisions yaml.Node `yaml:"revisions,omitempty"`
