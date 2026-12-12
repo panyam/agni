@@ -170,7 +170,8 @@ elif [ "$kind" = sqlite ]; then
   strays=$((strays + $(cat "$store"/agni.db* | LC_ALL=C grep -a -c -F '(kicad_' || true)))
   records=$(wc -l <"$out/series-after-restart.txt" | tr -d ' ')
 else
-  strays=$(find "$store" -type f ! -name '*.yaml' ! -name '*.json' | wc -l | tr -d ' ')
+  # An operation's record has no extension (agni issue 2318), and holds no design's bytes either.
+  strays=$(find "$store" -type f ! -name '*.yaml' ! -name '*.json' ! -path "$store/operations/*" | wc -l | tr -d ' ')
   records=$(find "$store/designs" -name '*.yaml' | wc -l | tr -d ' ')
 fi
 if [ "$strays" -eq 0 ] && [ "$records" -eq 2 ] && [ "$blobs" -gt 0 ]; then
