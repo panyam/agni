@@ -81,6 +81,7 @@
       { "name": "Series and revisions", "url": "architecture/series-and-revisions/" },
       { "name": "Names, intent and properties", "url": "architecture/names-intent-and-properties/" },
       { "name": "Paths, interfaces and profiles", "url": "architecture/paths-and-profiles/" },
+      { "name": "Properties in the viewer and the API", "url": "architecture/viewer-and-apis-for-properties/" },
       { "name": "Ingestion and IR", "url": "architecture/ingestion-and-ir/" },
       { "name": "Net solving and hierarchy", "url": "architecture/net-solving/" },
       { "name": "Geometry and rendering", "url": "architecture/geometry-and-rendering/" },

@@ -14,6 +14,9 @@ were built. Read them in any order. Each stands on its own.
   design's intent and a datasheet as claims about an entity, and checking that the claims agree.
 - **[Paths, interfaces and profiles](paths-and-profiles/)** proposes one path primitive over nets and
   pins, interfaces as groups of entities, and profiles as instances of shared rule templates.
+- **[Properties in the viewer and the API](viewer-and-apis-for-properties/)** proposes a PropertyService,
+  packs read part by part and edited through drafts, a Groups panel in place of Coverage, and a
+  stack bar that says which packs produced the answers on screen.
 - **[Ingestion and IR](ingestion-and-ir/)** follows the readers into one neutral representation,
   with its provenance and maturity tiers.
 - **[Net solving and hierarchy](net-solving/)** shows how implicit connectivity becomes nets, and how
