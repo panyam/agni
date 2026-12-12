@@ -804,6 +804,10 @@ message Property {
   // unit is num's SI base unit, such as "V". It is empty when num is absent.
   string unit = 4;
   PropertySource source = 5;
+  // overridden_by names the producer of a claim that beat this one, through an assignment's
+  // overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+  // rules and views skip it. It is empty for a claim that counts.
+  string overridden_by = 6;
 }
 
 // PinProperties holds the properties of one pin of a placed component, keyed by its designator.
