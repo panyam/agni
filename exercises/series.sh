@@ -6,7 +6,8 @@
 # of DV0 @3 and archives it, force-deletes DV0 @2, freezes DV0 @4 with a ship report, changes its pack, and
 # reads everything back after a restart. Step 9 opens a store written before series existed.
 #
-# Steps 1 to 6 and 9 use the calls agni issues 2429, 2430, 2431 and 2435 built. The rest are proposals
+# Steps 1 to 6 and 9, and step 7's packs, use the calls agni issues 2429, 2430, 2431, 2433 and 2435
+# built. The rest are proposals
 # from docsite/content/architecture/series-and-revisions.md, and each ticket settles its own calls
 # and changes its step here in the same PR.
 #
@@ -251,6 +252,13 @@ pack=packs/team
 rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"packs\":[\"$pack\"]},\"updateMask\":\"packs\"}" || true
 d5=$(save "$dv0" 5 || true)
 check 2433 "DV0 @5 inherits @4's pack" eval 'rpc DesignService/GetDesign "{\"name\":\"$d5\"}" && grep -q -F "$pack" <<<"$(get packs)"'
+# One batch attaches the pack to every revision of DV1, @1 and a new @2 (agni issue 2433).
+e2=$(save "$dv1" 2 || true)
+mask='"updateMask":"packs"'
+rpc DesignService/BatchUpdateDesigns "{\"requests\":[{\"design\":{\"name\":\"$e1\",\"packs\":[\"$pack\"]},$mask},{\"design\":{\"name\":\"$e2\",\"packs\":[\"$pack\"]},$mask}]}" || true
+check 2433 "one batch attaches the pack to DV1 @1 and @2" \
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$e1\"}" && grep -q -F "$pack" <<<"$(get packs)" &&
+        rpc DesignService/GetDesign "{\"name\":\"$e2\"}" && grep -q -F "$pack" <<<"$(get packs)"'
 rpc DesignService/FreezeDesign "{\"name\":\"$d4\"}" && ship=$(get shipReport)
 echo "ship report: ${ship:-none}"
 check 2434 "freezing DV0 @4 keeps a ship report" eval 'set_ "$ship" && rpc DesignService/GetReport "{\"name\":\"$ship\"}"'
