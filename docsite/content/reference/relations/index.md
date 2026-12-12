@@ -45,6 +45,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.netclass(net, class)`](net.netclass/) | the tool-assigned net class a net belongs to (KiCad net_settings; not the derived semantic role) |
 | [`net.no_connect(net)`](net.no_connect/) | the net is one pin the design marks unconnected on purpose, such as a KiCad pin under a no-connect X |
 | [`net.nominal_voltage(net, volts)`](net.nominal_voltage/) | a RAIL's nominal voltage derived from its net name (3V3 -> 3.3). Rails only; a non-rail net's name-derived level is net.signal_level, and a regulator internal (_FB, _SW, _BOOT) is on neither because the number in its name is another net's voltage |
+| [`net.overridden_property(net, key, value, producer, overridden_by)`](net.overridden_property/) | a claim on a net that another assignment's overrides beat, with the producer of each |
 | [`net.pin_count(net, count)`](net.pin_count/) | the number of connections on a net |
 | [`net.property(net, key, value, source, producer)`](net.property/) | a property stamped on a net at ingestion (role, volts), with the kind of claim that set it (name, declared, datasheet) and its producer |
 | [`net.rail(net)`](net.rail/) | the net is a power or ground rail |
