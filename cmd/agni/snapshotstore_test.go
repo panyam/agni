@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
@@ -78,5 +79,36 @@ func TestTheSnapshotStoreListsNamesByPrefix(t *testing.T) {
 	slices.Sort(got)
 	if err != nil || !slices.Equal(got, []string{"snapshots/k-geometry-aa", "snapshots/k-keys-bb"}) {
 		t.Errorf("List(snapshots/k-) = %v, %v; want the two k- names", got, err)
+	}
+}
+
+// A server that writes sweeps the board-key records whose stored design is gone, at start (agni
+// issue 2395). One for a design it still holds stays.
+func TestAServerSweepsTheKeyRecordsOfDeletedDesigns(t *testing.T) {
+	ctx := context.Background()
+	dir := filepath.Join(t.TempDir(), "store")
+	seed := testStore(t, dir)
+	recs, err := storeRecords(seed, storeSnapshotsDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snaps := &osSnapshotStore{recs: recs}
+	if err := snaps.Put(ctx, "snapshots/k-geometry-gone", &webapi.Snapshot{Design: "designs/gone"}); err != nil {
+		t.Fatal(err)
+	}
+	serveViewer(t, viewerOpts{store: testStore(t, dir), uploadsDir: filepath.Join(t.TempDir(), "uploads")})
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		left, err := snaps.List(ctx, "snapshots/k-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(left) == 0 {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("after start the store still holds %v; want the record of the deleted design swept", left)
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 }

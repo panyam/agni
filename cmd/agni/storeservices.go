@@ -211,6 +211,29 @@ func sweepParts(ctx context.Context, parts blobs.Store, referrer blobs.Referrer,
 	}
 }
 
+// sweepKeySnapshots removes the board-key records whose stored design is gone, at start and then
+// every sweepInterval until ctx ends, and notes each sweep that removed any (agni issue 2395).
+func sweepKeySnapshots(ctx context.Context, snaps service.SnapshotStore, stored func(context.Context, string) (bool, error), log io.Writer) {
+	sweep := func() {
+		if n, err := service.SweepKeySnapshots(ctx, snaps, stored); err != nil {
+			fmt.Fprintf(log, "note: sweeping the board-key snapshots: %v\n", err)
+		} else if n > 0 {
+			fmt.Fprintf(log, "note: swept %d board-key snapshots whose design is gone\n", n)
+		}
+	}
+	sweep()
+	tick := time.NewTicker(sweepInterval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			sweep()
+		}
+	}
+}
+
 // storeRecords is the records of one kind under --store, under the folder name. A file:// store
 // makes that folder now, so a path there that is no folder fails at startup. A sqlite store keeps
 // them as rows under the name.
