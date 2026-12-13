@@ -171,6 +171,15 @@ up() {
     sleep 0.2
   done
   [ "$ok" = 1 ] || die "agni didn't answer at $url/healthz"
+  # /healthz can answer before ingress-nginx routes the API paths of a new Ingress, and a call then
+  # gets the controller's 404. Any other answer, such as 401 with no token, means the route is in.
+  ok=0
+  for _ in $(seq 1 150); do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' --cacert "$out/ca.pem" -H 'Content-Type: application/json' -d '{}' \
+      "$url/agni.v1.webapi.DesignService/ListDesigns")" != 404 ] && { ok=1; break; }
+    sleep 0.2
+  done
+  [ "$ok" = 1 ] || die "the ingress routes no API call to agni at $url"
   accounts
   status
 }
