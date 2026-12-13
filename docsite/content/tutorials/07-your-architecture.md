@@ -70,11 +70,12 @@ in a cable, and a reviewer wants to see exactly those.
 ## Rails and their domains
 
 The second half declares each supply's voltage and the domain it belongs to. A domain carries one
-voltage, so two rails in it must agree, and each rail's name must agree with what was declared:
+voltage, so two rails in it must agree. `intent/voltage-domain-mismatch` checks each declared rail is
+on the board, and `volts-agreement` checks each rail's name agrees with what was declared:
 
 {{ agniRun "content/tutorials/runs/07-verdicts-domains.yaml" }}
 
-Today the board and the plan agree, and each pass says what was compared. The tier becomes useful on
+Today the board and the plan agree, and each pass says which net the declaration found. The tier becomes useful on
 the day they stop agreeing. Here is the plan edited, on a scratch copy, to say the logic domain runs
 at 3.3 V while the board still runs it at 1.8 V:
 

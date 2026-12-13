@@ -5,4 +5,4 @@ fetched: tools/samples/boards/jetson-agx-thor-baseboard
 fetched_into: boards/jetson
 script: |
   sed -i.orig 's/+1V8:     {nominal: 1.8, domain: logic}/+1V8:     {nominal: 3.3, domain: logic}/' boards/jetson/design.yaml
-  agni check boards/jetson --rule intent/voltage-domain-mismatch
+  agni check boards/jetson --rule intent/voltage-domain-mismatch --rule volts-agreement
