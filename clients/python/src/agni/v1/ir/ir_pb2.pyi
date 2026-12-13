@@ -523,20 +523,26 @@ class PropertySource(_message.Message):
     def __init__(self, kind: _Optional[_Union[PropertySourceKind, str]] = ..., origin: _Optional[str] = ..., origin_hash: _Optional[str] = ..., rule: _Optional[str] = ..., producer: _Optional[str] = ...) -> None: ...
 
 class Property(_message.Message):
-    __slots__ = ("key", "value", "num", "unit", "source", "overridden_by")
+    __slots__ = ("key", "value", "num", "unit", "source", "overridden_by", "conflicts_with", "min", "max")
     KEY_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     NUM_FIELD_NUMBER: _ClassVar[int]
     UNIT_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     OVERRIDDEN_BY_FIELD_NUMBER: _ClassVar[int]
+    CONFLICTS_WITH_FIELD_NUMBER: _ClassVar[int]
+    MIN_FIELD_NUMBER: _ClassVar[int]
+    MAX_FIELD_NUMBER: _ClassVar[int]
     key: str
     value: str
     num: float
     unit: str
     source: PropertySource
     overridden_by: str
-    def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ..., num: _Optional[float] = ..., unit: _Optional[str] = ..., source: _Optional[_Union[PropertySource, _Mapping]] = ..., overridden_by: _Optional[str] = ...) -> None: ...
+    conflicts_with: str
+    min: float
+    max: float
+    def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ..., num: _Optional[float] = ..., unit: _Optional[str] = ..., source: _Optional[_Union[PropertySource, _Mapping]] = ..., overridden_by: _Optional[str] = ..., conflicts_with: _Optional[str] = ..., min: _Optional[float] = ..., max: _Optional[float] = ...) -> None: ...
 
 class PinProperties(_message.Message):
     __slots__ = ("designator", "properties")

@@ -37,6 +37,7 @@ private static final long serialVersionUID = 0L;
     value_ = "";
     unit_ = "";
     overriddenBy_ = "";
+    conflictsWith_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -295,6 +296,109 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int CONFLICTS_WITH_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object conflictsWith_ = "";
+  /**
+   * <pre>
+   * conflicts_with names the producer of another name claim that sets this key on this entity to a
+   * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+   * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+   * empty for a claim with no such conflict.
+   * </pre>
+   *
+   * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+   * @return The conflictsWith.
+   */
+  @java.lang.Override
+  public java.lang.String getConflictsWith() {
+    java.lang.Object ref = conflictsWith_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      conflictsWith_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * conflicts_with names the producer of another name claim that sets this key on this entity to a
+   * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+   * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+   * empty for a claim with no such conflict.
+   * </pre>
+   *
+   * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+   * @return The bytes for conflictsWith.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getConflictsWithBytes() {
+    java.lang.Object ref = conflictsWith_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      conflictsWith_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int MIN_FIELD_NUMBER = 8;
+  private double min_ = 0D;
+  /**
+   * <pre>
+   * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+   * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+   * when their ranges overlap.
+   * </pre>
+   *
+   * <code>optional double min = 8 [json_name = "min"];</code>
+   * @return Whether the min field is set.
+   */
+  @java.lang.Override
+  public boolean hasMin() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+   * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+   * when their ranges overlap.
+   * </pre>
+   *
+   * <code>optional double min = 8 [json_name = "min"];</code>
+   * @return The min.
+   */
+  @java.lang.Override
+  public double getMin() {
+    return min_;
+  }
+
+  public static final int MAX_FIELD_NUMBER = 9;
+  private double max_ = 0D;
+  /**
+   * <code>optional double max = 9 [json_name = "max"];</code>
+   * @return Whether the max field is set.
+   */
+  @java.lang.Override
+  public boolean hasMax() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <code>optional double max = 9 [json_name = "max"];</code>
+   * @return The max.
+   */
+  @java.lang.Override
+  public double getMax() {
+    return max_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -327,6 +431,15 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(overriddenBy_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 6, overriddenBy_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(conflictsWith_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, conflictsWith_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeDouble(8, min_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeDouble(9, max_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -350,6 +463,17 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(overriddenBy_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(6, overriddenBy_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(conflictsWith_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, conflictsWith_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(8, min_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(9, max_);
     }
     return size;
   }
@@ -394,6 +518,20 @@ private static final long serialVersionUID = 0L;
     }
     if (!getOverriddenBy()
         .equals(other.getOverriddenBy())) return false;
+    if (!getConflictsWith()
+        .equals(other.getConflictsWith())) return false;
+    if (hasMin() != other.hasMin()) return false;
+    if (hasMin()) {
+      if (java.lang.Double.doubleToLongBits(getMin())
+          != java.lang.Double.doubleToLongBits(
+              other.getMin())) return false;
+    }
+    if (hasMax() != other.hasMax()) return false;
+    if (hasMax()) {
+      if (java.lang.Double.doubleToLongBits(getMax())
+          != java.lang.Double.doubleToLongBits(
+              other.getMax())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -422,6 +560,18 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + OVERRIDDEN_BY_FIELD_NUMBER;
     hash = (53 * hash) + getOverriddenBy().hashCode();
+    hash = (37 * hash) + CONFLICTS_WITH_FIELD_NUMBER;
+    hash = (53 * hash) + getConflictsWith().hashCode();
+    if (hasMin()) {
+      hash = (37 * hash) + MIN_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getMin()));
+    }
+    if (hasMax()) {
+      hash = (37 * hash) + MAX_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getMax()));
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -574,6 +724,9 @@ private static final long serialVersionUID = 0L;
         sourceBuilder_ = null;
       }
       overriddenBy_ = "";
+      conflictsWith_ = "";
+      min_ = 0D;
+      max_ = 0D;
       return this;
     }
 
@@ -630,6 +783,17 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.overriddenBy_ = overriddenBy_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.conflictsWith_ = conflictsWith_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.min_ = min_;
+        to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.max_ = max_;
+        to_bitField0_ |= 0x00000008;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -670,6 +834,17 @@ private static final long serialVersionUID = 0L;
         overriddenBy_ = other.overriddenBy_;
         bitField0_ |= 0x00000020;
         onChanged();
+      }
+      if (!other.getConflictsWith().isEmpty()) {
+        conflictsWith_ = other.conflictsWith_;
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      if (other.hasMin()) {
+        setMin(other.getMin());
+      }
+      if (other.hasMax()) {
+        setMax(other.getMax());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -727,6 +902,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 50
+            case 58: {
+              conflictsWith_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
+            case 65: {
+              min_ = input.readDouble();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 65
+            case 73: {
+              max_ = input.readDouble();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 73
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1273,6 +1463,217 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       overriddenBy_ = value;
       bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object conflictsWith_ = "";
+    /**
+     * <pre>
+     * conflicts_with names the producer of another name claim that sets this key on this entity to a
+     * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+     * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+     * empty for a claim with no such conflict.
+     * </pre>
+     *
+     * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+     * @return The conflictsWith.
+     */
+    public java.lang.String getConflictsWith() {
+      java.lang.Object ref = conflictsWith_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        conflictsWith_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * conflicts_with names the producer of another name claim that sets this key on this entity to a
+     * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+     * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+     * empty for a claim with no such conflict.
+     * </pre>
+     *
+     * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+     * @return The bytes for conflictsWith.
+     */
+    public com.google.protobuf.ByteString
+        getConflictsWithBytes() {
+      java.lang.Object ref = conflictsWith_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        conflictsWith_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * conflicts_with names the producer of another name claim that sets this key on this entity to a
+     * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+     * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+     * empty for a claim with no such conflict.
+     * </pre>
+     *
+     * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+     * @param value The conflictsWith to set.
+     * @return This builder for chaining.
+     */
+    public Builder setConflictsWith(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      conflictsWith_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * conflicts_with names the producer of another name claim that sets this key on this entity to a
+     * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+     * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+     * empty for a claim with no such conflict.
+     * </pre>
+     *
+     * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearConflictsWith() {
+      conflictsWith_ = getDefaultInstance().getConflictsWith();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * conflicts_with names the producer of another name claim that sets this key on this entity to a
+     * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+     * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+     * empty for a claim with no such conflict.
+     * </pre>
+     *
+     * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+     * @param value The bytes for conflictsWith to set.
+     * @return This builder for chaining.
+     */
+    public Builder setConflictsWithBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      conflictsWith_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private double min_ ;
+    /**
+     * <pre>
+     * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+     * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+     * when their ranges overlap.
+     * </pre>
+     *
+     * <code>optional double min = 8 [json_name = "min"];</code>
+     * @return Whether the min field is set.
+     */
+    @java.lang.Override
+    public boolean hasMin() {
+      return ((bitField0_ & 0x00000080) != 0);
+    }
+    /**
+     * <pre>
+     * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+     * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+     * when their ranges overlap.
+     * </pre>
+     *
+     * <code>optional double min = 8 [json_name = "min"];</code>
+     * @return The min.
+     */
+    @java.lang.Override
+    public double getMin() {
+      return min_;
+    }
+    /**
+     * <pre>
+     * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+     * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+     * when their ranges overlap.
+     * </pre>
+     *
+     * <code>optional double min = 8 [json_name = "min"];</code>
+     * @param value The min to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMin(double value) {
+
+      min_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+     * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+     * when their ranges overlap.
+     * </pre>
+     *
+     * <code>optional double min = 8 [json_name = "min"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMin() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      min_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private double max_ ;
+    /**
+     * <code>optional double max = 9 [json_name = "max"];</code>
+     * @return Whether the max field is set.
+     */
+    @java.lang.Override
+    public boolean hasMax() {
+      return ((bitField0_ & 0x00000100) != 0);
+    }
+    /**
+     * <code>optional double max = 9 [json_name = "max"];</code>
+     * @return The max.
+     */
+    @java.lang.Override
+    public double getMax() {
+      return max_;
+    }
+    /**
+     * <code>optional double max = 9 [json_name = "max"];</code>
+     * @param value The max to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMax(double value) {
+
+      max_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional double max = 9 [json_name = "max"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMax() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      max_ = 0D;
       onChanged();
       return this;
     }

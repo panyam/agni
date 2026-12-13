@@ -2893,7 +2893,17 @@ type Property struct {
 	// overridden_by names the producer of a claim that beat this one, through an assignment's
 	// overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
 	// rules and views skip it. It is empty for a claim that counts.
-	OverriddenBy  string `protobuf:"bytes,6,opt,name=overridden_by,json=overriddenBy,proto3" json:"overridden_by,omitempty"`
+	OverriddenBy string `protobuf:"bytes,6,opt,name=overridden_by,json=overriddenBy,proto3" json:"overridden_by,omitempty"`
+	// conflicts_with names the producer of another name claim that sets this key on this entity to a
+	// different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+	// so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+	// empty for a claim with no such conflict.
+	ConflictsWith string `protobuf:"bytes,7,opt,name=conflicts_with,json=conflictsWith,proto3" json:"conflicts_with,omitempty"`
+	// min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+	// states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+	// when their ranges overlap.
+	Min           *float64 `protobuf:"fixed64,8,opt,name=min,proto3,oneof" json:"min,omitempty"`
+	Max           *float64 `protobuf:"fixed64,9,opt,name=max,proto3,oneof" json:"max,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2968,6 +2978,27 @@ func (x *Property) GetOverriddenBy() string {
 		return x.OverriddenBy
 	}
 	return ""
+}
+
+func (x *Property) GetConflictsWith() string {
+	if x != nil {
+		return x.ConflictsWith
+	}
+	return ""
+}
+
+func (x *Property) GetMin() float64 {
+	if x != nil && x.Min != nil {
+		return *x.Min
+	}
+	return 0
+}
+
+func (x *Property) GetMax() float64 {
+	if x != nil && x.Max != nil {
+		return *x.Max
+	}
+	return 0
 }
 
 // PinProperties holds the properties of one pin of a placed component, keyed by its designator.
@@ -3896,15 +3927,20 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\vorigin_hash\x18\x03 \x01(\tR\n" +
 	"originHash\x12\x12\n" +
 	"\x04rule\x18\x04 \x01(\tR\x04rule\x12\x1a\n" +
-	"\bproducer\x18\x05 \x01(\tR\bproducer\"\xbe\x01\n" +
+	"\bproducer\x18\x05 \x01(\tR\bproducer\"\xa3\x02\n" +
 	"\bProperty\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x15\n" +
 	"\x03num\x18\x03 \x01(\x01H\x00R\x03num\x88\x01\x01\x12\x12\n" +
 	"\x04unit\x18\x04 \x01(\tR\x04unit\x122\n" +
 	"\x06source\x18\x05 \x01(\v2\x1a.agni.v1.ir.PropertySourceR\x06source\x12#\n" +
-	"\roverridden_by\x18\x06 \x01(\tR\foverriddenByB\x06\n" +
-	"\x04_num\"e\n" +
+	"\roverridden_by\x18\x06 \x01(\tR\foverriddenBy\x12%\n" +
+	"\x0econflicts_with\x18\a \x01(\tR\rconflictsWith\x12\x15\n" +
+	"\x03min\x18\b \x01(\x01H\x01R\x03min\x88\x01\x01\x12\x15\n" +
+	"\x03max\x18\t \x01(\x01H\x02R\x03max\x88\x01\x01B\x06\n" +
+	"\x04_numB\x06\n" +
+	"\x04_minB\x06\n" +
+	"\x04_max\"e\n" +
 	"\rPinProperties\x12\x1e\n" +
 	"\n" +
 	"designator\x18\x01 \x01(\tR\n" +

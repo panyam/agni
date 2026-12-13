@@ -234,7 +234,11 @@ type Assignment struct {
 	// tokens matches each token of the name rather than the whole leaf. Tokens come from splitting the
 	// name on anything but letters, digits, "." and "+". When two tokens read different values for a
 	// key, the name reads no value for it, so 12V_TO_5V states no voltage.
-	Tokens        bool `protobuf:"varint,8,opt,name=tokens,proto3" json:"tokens,omitempty"`
+	Tokens bool `protobuf:"varint,8,opt,name=tokens,proto3" json:"tokens,omitempty"`
+	// yields_to names assignments that beat this one, as if each named it in its overrides. A project
+	// adds an assignment and lets one of the default pack's win on the nets both select, since it
+	// cannot edit the pack's overrides (agni 2415).
+	YieldsTo      []string `protobuf:"bytes,11,rep,name=yields_to,json=yieldsTo,proto3" json:"yields_to,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -323,6 +327,13 @@ func (x *Assignment) GetTokens() bool {
 		return x.Tokens
 	}
 	return false
+}
+
+func (x *Assignment) GetYieldsTo() []string {
+	if x != nil {
+		return x.YieldsTo
+	}
+	return nil
 }
 
 // AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
@@ -1245,7 +1256,7 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2\x1a.agni.v1.config.ClassVocabR\x05value:\x028\x01\x1a<\n" +
 	"\x0eValueUnitEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbd\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xda\x02\n" +
 	"\n" +
 	"Assignment\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
@@ -1256,7 +1267,8 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\aname_is\x18\x05 \x01(\tR\x06nameIs\x128\n" +
 	"\x04sets\x18\x06 \x03(\v2$.agni.v1.config.Assignment.SetsEntryR\x04sets\x12\x1c\n" +
 	"\toverrides\x18\a \x03(\tR\toverrides\x12\x16\n" +
-	"\x06tokens\x18\b \x01(\bR\x06tokens\x1a7\n" +
+	"\x06tokens\x18\b \x01(\bR\x06tokens\x12\x1b\n" +
+	"\tyields_to\x18\v \x03(\tR\byieldsTo\x1a7\n" +
 	"\tSetsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\t\x10\n" +

@@ -47,6 +47,8 @@ private static final long serialVersionUID = 0L;
     nameIs_ = "";
     overrides_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    yieldsTo_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -507,6 +509,67 @@ java.lang.String defaultValue) {
     return tokens_;
   }
 
+  public static final int YIELDS_TO_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList yieldsTo_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @return A list containing the yieldsTo.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getYieldsToList() {
+    return yieldsTo_;
+  }
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @return The count of yieldsTo.
+   */
+  public int getYieldsToCount() {
+    return yieldsTo_.size();
+  }
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @param index The index of the element to return.
+   * @return The yieldsTo at the given index.
+   */
+  public java.lang.String getYieldsTo(int index) {
+    return yieldsTo_.get(index);
+  }
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the yieldsTo at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getYieldsToBytes(int index) {
+    return yieldsTo_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -547,6 +610,9 @@ java.lang.String defaultValue) {
     }
     if (tokens_ != false) {
       output.writeBool(8, tokens_);
+    }
+    for (int i = 0; i < yieldsTo_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 11, yieldsTo_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -599,6 +665,14 @@ java.lang.String defaultValue) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(8, tokens_);
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < yieldsTo_.size(); i++) {
+        dataSize += computeStringSizeNoTag(yieldsTo_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getYieldsToList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -639,6 +713,8 @@ java.lang.String defaultValue) {
         .equals(other.getOverridesList())) return false;
     if (getTokens()
         != other.getTokens()) return false;
+    if (!getYieldsToList()
+        .equals(other.getYieldsToList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -675,6 +751,10 @@ java.lang.String defaultValue) {
     hash = (37 * hash) + TOKENS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getTokens());
+    if (getYieldsToCount() > 0) {
+      hash = (37 * hash) + YIELDS_TO_FIELD_NUMBER;
+      hash = (53 * hash) + getYieldsToList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -849,6 +929,8 @@ java.lang.String defaultValue) {
       overrides_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       tokens_ = false;
+      yieldsTo_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -909,6 +991,10 @@ java.lang.String defaultValue) {
       }
       if (((from_bitField0_ & 0x00000080) != 0)) {
         result.tokens_ = tokens_;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        yieldsTo_.makeImmutable();
+        result.yieldsTo_ = yieldsTo_;
       }
     }
 
@@ -974,6 +1060,16 @@ java.lang.String defaultValue) {
       }
       if (other.getTokens() != false) {
         setTokens(other.getTokens());
+      }
+      if (!other.yieldsTo_.isEmpty()) {
+        if (yieldsTo_.isEmpty()) {
+          yieldsTo_ = other.yieldsTo_;
+          bitField0_ |= 0x00000100;
+        } else {
+          ensureYieldsToIsMutable();
+          yieldsTo_.addAll(other.yieldsTo_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1043,6 +1139,11 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000080;
               break;
             } // case 64
+            case 90: {
+              ensureYieldsToIsMutable();
+              yieldsTo_.add(input.readStringRequireUtf8());
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2015,6 +2116,171 @@ java.lang.String defaultValue) {
     public Builder clearTokens() {
       bitField0_ = (bitField0_ & ~0x00000080);
       tokens_ = false;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList yieldsTo_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureYieldsToIsMutable() {
+      if (!yieldsTo_.isModifiable()) {
+        yieldsTo_ = new com.google.protobuf.LazyStringArrayList(yieldsTo_);
+      }
+      bitField0_ |= 0x00000100;
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @return A list containing the yieldsTo.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getYieldsToList() {
+      yieldsTo_.makeImmutable();
+      return yieldsTo_;
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @return The count of yieldsTo.
+     */
+    public int getYieldsToCount() {
+      return yieldsTo_.size();
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @param index The index of the element to return.
+     * @return The yieldsTo at the given index.
+     */
+    public java.lang.String getYieldsTo(int index) {
+      return yieldsTo_.get(index);
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the yieldsTo at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getYieldsToBytes(int index) {
+      return yieldsTo_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @param index The index to set the value at.
+     * @param value The yieldsTo to set.
+     * @return This builder for chaining.
+     */
+    public Builder setYieldsTo(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureYieldsToIsMutable();
+      yieldsTo_.set(index, value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @param value The yieldsTo to add.
+     * @return This builder for chaining.
+     */
+    public Builder addYieldsTo(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureYieldsToIsMutable();
+      yieldsTo_.add(value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @param values The yieldsTo to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllYieldsTo(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureYieldsToIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, yieldsTo_);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearYieldsTo() {
+      yieldsTo_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000100);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+     * adds an assignment and lets one of the default pack's win on the nets both select, since it
+     * cannot edit the pack's overrides (agni 2415).
+     * </pre>
+     *
+     * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+     * @param value The bytes of the yieldsTo to add.
+     * @return This builder for chaining.
+     */
+    public Builder addYieldsToBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureYieldsToIsMutable();
+      yieldsTo_.add(value);
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }

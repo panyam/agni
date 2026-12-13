@@ -309,6 +309,11 @@ pub struct Assignment {
     /// key, the name reads no value for it, so 12V_TO_5V states no voltage.
     #[prost(bool, tag="8")]
     pub tokens: bool,
+    /// yields_to names assignments that beat this one, as if each named it in its overrides. A project
+    /// adds an assignment and lets one of the default pack's win on the nets both select, since it
+    /// cannot edit the pack's overrides (agni 2415).
+    #[prost(string, repeated, tag="11")]
+    pub yields_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
 /// are tried in order. The first key that a component has with a non-empty value answers. dnp_values
