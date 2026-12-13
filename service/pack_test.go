@@ -171,6 +171,9 @@ type nopPacks struct{}
 func (nopPacks) Pack(context.Context, string) (*webapi.Pack, error) { return nil, ErrNotFound }
 func (nopPacks) Packs(context.Context) ([]*webapi.Pack, error)      { return nil, nil }
 func (nopPacks) DeletePack(context.Context, string) error           { return ErrNotFound }
+func (nopPacks) Pin(context.Context, string, string) (*webapi.Pack, error) {
+	return nil, ErrNotFound
+}
 func (nopPacks) CreatePack(context.Context, string, *webapi.Pack, BlobSource) (*webapi.Pack, error) {
 	return nil, errors.New("unreached")
 }

@@ -41,8 +41,13 @@ type PackStore interface {
 	// title, config and files. A store shared by several servers runs update again on the newer pack
 	// when another one wrote it in between (agni issue 1823), so update must keep no side effects.
 	UpdatePack(ctx context.Context, id string, update func(*webapi.Pack) error, blobs BlobSource) (*webapi.Pack, error)
-	// DeletePack removes a pack.
+	// DeletePack removes a pack. Its pinned versions stay.
 	DeletePack(ctx context.Context, id string) error
+	// Pin keeps the version of pack id named version, the start of its hash, as "{id}@{version}",
+	// past the startup sweep (agni issue 2434). The pack must hold that version now, or it is
+	// ErrFailedPrecondition; a version already pinned is returned as kept. Pack reads a version by
+	// "{id}@{version}", and Packs lists none.
+	Pin(ctx context.Context, id, version string) (*webapi.Pack, error)
 }
 
 const packsNamePrefix = "packs/"

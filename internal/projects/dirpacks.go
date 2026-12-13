@@ -102,7 +102,8 @@ func (r *DirPacks) Pack(ctx context.Context, id string) (*webapi.Pack, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := r.ensureView(id, p); err != nil {
+	base, _ := service.SplitVersion(id)
+	if err := r.ensureView(base, p); err != nil {
 		return nil, fmt.Errorf("building the view of %s: %w", p.GetName(), err)
 	}
 	return p, nil
@@ -123,7 +124,7 @@ func (r *DirPacks) ensureView(id string, p *webapi.Pack) error {
 }
 
 func (r *DirPacks) load(ctx context.Context, id string) (*webapi.Pack, error) {
-	if !idPattern.MatchString(id) {
+	if _, _, pinned := versionKey(id); !pinned && !idPattern.MatchString(id) {
 		return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	}
 	b, err := r.recs.Get(ctx, id+".json")
@@ -232,7 +233,7 @@ func (r *DirPacks) DeletePack(ctx context.Context, id string) error {
 
 // Hashes returns the hash of every file a kept pack names, so the uploads sweep keeps their blobs.
 func (r *DirPacks) Hashes(ctx context.Context) (map[string]bool, error) {
-	all, err := r.Packs(ctx)
+	all, err := r.keptAndPinned(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -380,6 +381,16 @@ func (r *DirPacks) Sweep(ctx context.Context, grace time.Duration) (int, error) 
 		id, _ := service.PackID(p.GetName())
 		current[id] = path.Base(p.GetUri())
 	}
+	// A pinned version keeps its view (agni issue 2434).
+	pinned, err := r.pinnedVersions(ctx)
+	if err != nil {
+		return 0, err
+	}
+	keep := map[string]bool{}
+	for _, p := range pinned {
+		base, v := service.SplitVersion(strings.TrimPrefix(p.GetName(), r.prefix))
+		keep[base+"/"+v] = true
+	}
 	root, err := os.OpenRoot(r.views)
 	if err != nil {
 		return 0, err
@@ -405,7 +416,7 @@ func (r *DirPacks) Sweep(ctx context.Context, grace time.Duration) (int, error) 
 		}
 		left := len(revs)
 		for _, rev := range revs {
-			if rev.Name() == current[p.Name()] {
+			if rev.Name() == current[p.Name()] || keep[p.Name()+"/"+rev.Name()] {
 				continue
 			}
 			fi, err := rev.Info()
@@ -431,7 +442,7 @@ func (r *DirPacks) RebuildViews(ctx context.Context) (int, error) {
 	if r.blobs == nil || r.views == "" {
 		return 0, nil
 	}
-	all, err := r.Packs(ctx)
+	all, err := r.keptAndPinned(ctx)
 	if err != nil {
 		return 0, err
 	}
@@ -442,7 +453,7 @@ func (r *DirPacks) RebuildViews(ctx context.Context) (int, error) {
 		if len(p.GetFiles()) == 0 {
 			continue
 		}
-		id := strings.TrimPrefix(p.GetName(), r.prefix)
+		id, _ := service.SplitVersion(strings.TrimPrefix(p.GetName(), r.prefix))
 		rev := strings.TrimPrefix(p.GetHash(), "sha256:")[:12]
 		if _, err := os.Stat(filepath.Join(r.views, r.viewsDir, id, rev)); err == nil {
 			continue
