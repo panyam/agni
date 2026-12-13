@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `763c68e8d`.
+Last pruned 2026-12-13, at `1edb33978`.
 
 ## At a glance
 
@@ -30,11 +30,11 @@ Last pruned 2026-12-13, at `763c68e8d`.
 - **#2409, properties** (8 of 18, active). PR 2459 closed #2416: intent's nets and components are
   the design's assignments now. Next by the queue: #2420 (PropertyService). #2453 moves intent's
   modules, sequences, strap groups and IO map to templates, and waits on #1709's template tickets.
-- **#2427, series** (10 of 11, active). PRs 2456 (#2436), 2458 (#2441) and 2457 (#2451) merged.
-  `make -C exercises series` gives 26 pass, 3 wait, 0 fail at `763c68e8d`, on file and sqlite; the
-  waits are #2434's. Next: PR 2460 (#2434, ship reports), retargeted to main. It needs main merged in,
-  and `webapi.PackRecord` becomes `storepb.KeptRecord`. #2444, #2455 and #2461 are waiting follow-ups.
-- This run: PRs 2456, 2457 and 2458 merged; dropped the #2451 thread (merged).
+- **#2427, series** (11 of 11, active). PR 2460 (#2434) merged, the last ticket.
+  `make -C exercises series` gives 33 pass, 0 wait, 0 fail at `1edb33978`, on file and sqlite. The
+  mission waits on a decision to close it and pick the next one. #2444, #2455 and #2461 are waiting
+  follow-ups.
+- This run: PRs 2456, 2457, 2458 and 2460 merged; the series mission's tickets are all closed.
 
 ## Across threads
 
