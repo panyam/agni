@@ -4,7 +4,8 @@ description: "A project holds series, a series holds a board's revisions, and ea
 ---
 
 Series, revision numbers, predecessors, related links, server-assigned ids, the move of a store
-written before series, and deleting and archiving are built (agni issues 2429, 2430, 2431, 2435). Each section below says when it is
+written before series, deleting and archiving, and the viewer's series line and compare picker are
+built (agni issues 2429, 2430, 2431, 2435, 2436). Each section below says when it is
 still a proposal. [Projects and designs](../projects-and-designs/) describes the folders a local
 read uses.
 
@@ -33,8 +34,9 @@ series/s6tt4r2b                "RAM controller V1"  project: projects/p7k2qd9x
 
 A **design** is one revision. It is the same design the engine reads today: one netlist, one
 schematic and one board, checked against packs. It holds its artifacts, its own intent and its
-reports, as it does now. The code keeps the name `Design`, and the UI shows a design by its labels,
-"MotherBoard · DV0 · r12".
+reports, as it does now. The code keeps the name `Design`, and the viewer's crumb shows a design by
+its project, series and number, "MotherBoard / DV0 @12", with steps to the revisions on either side
+(agni issue 2436).
 
 A **series** is an ordered list of designs. It is the generation the team works on for a while,
 such as DV0. Saving a revision appends a design to the series. It is a resource of its own,
@@ -96,7 +98,8 @@ time. So deleting, archiving or reordering a design never changes another design
 without a write that says so.
 
 "Series B follows series A" is never stored. It is derived. B follows A when B's first design has
-its predecessor in A. The viewer can then offer "compare with DV0 rev 17" on DV1 rev 1.
+its predecessor in A. The viewer offers "Compare with DV0 @17" on DV1 @1, which diffs DV1 @1
+against DV0 @17 in one click (agni issue 2436).
 
 The designs form a graph with one parent each, much like git commits. A series is a named, ordered
 run through that graph, much like a branch. Three rules hold.
@@ -316,7 +319,9 @@ state in the markup mission (agni issue 1611). Checkouts get a page of their own
 A design never has two predecessors. Picture DV1 integrating a separate power board, PWR rev 5,
 onto the mainboard. DV1 rev 1 names DV0 rev 17 as its predecessor and lists PWR rev 5 under
 `related`, as `incorporates`. A related link is a design id and a kind, such as `incorporates` or
-`variant_of`. The viewer's diff picker offers related designs beside the predecessor. Nothing carries
+`variant_of`. The viewer's compare picker offers the predecessor first and the related designs
+next, then the rest of the series and the predecessor's series, with archived revisions on request
+(agni issue 2436). Nothing carries
 forward through a related link, since the merged board renumbers its parts and PWR's U1 is not
 DV1's U1. Mapping identities across a merge waits on agni issue 971. A plain delete of a design that
 another design lists as related is refused, with the same archive and unlink paths as a predecessor.
