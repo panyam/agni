@@ -59,7 +59,7 @@ require (
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect
 	github.com/panyam/oneauth v0.4.1 // indirect
-	github.com/panyam/protokit v0.4.0 // indirect
+	github.com/panyam/protokit v0.4.1 // indirect
 	github.com/panyam/servicekit v0.2.10 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect

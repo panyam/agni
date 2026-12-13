@@ -38,11 +38,11 @@ func (m *BoardGeometry) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.DesignRef) == 0) {
+	if len(m.DesignRef) > 0 {
 		n += 1 + rt.SizeBytes(len(m.DesignRef))
 	}
-	if !(m.UnitNm == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.UnitNm))
+	if m.UnitNm != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.UnitNm))
 	}
 	for i := range m.Layers {
 		n += 1 + rt.SizeBytes(m.Layers[i].ProtoSize())
@@ -92,72 +92,72 @@ func (m *BoardGeometry) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.DesignRef) == 0) {
+	if len(m.DesignRef) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.DesignRef)
 	}
-	if !(m.UnitNm == 0) {
+	if m.UnitNm != 0 {
 		b = append(b, 0x10)
-		b = rt.AppendVarint(b, uint64(m.UnitNm))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.UnitNm))
 	}
 	for i := range m.Layers {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Layers[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Layers[i].ProtoSize())
 		b = m.Layers[i].MarshalAppend(b)
 	}
 	if m.Outline != nil {
 		b = append(b, 0x22)
-		b = rt.AppendVarint(b, uint64(m.Outline.ProtoSize()))
+		b = rt.AppendLength(b, m.Outline.ProtoSize())
 		b = m.Outline.MarshalAppend(b)
 	}
 	for i := range m.Placements {
 		b = append(b, 0x2a)
-		b = rt.AppendVarint(b, uint64(m.Placements[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Placements[i].ProtoSize())
 		b = m.Placements[i].MarshalAppend(b)
 	}
 	for i := range m.Nets {
 		b = append(b, 0x32)
-		b = rt.AppendVarint(b, uint64(m.Nets[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Nets[i].ProtoSize())
 		b = m.Nets[i].MarshalAppend(b)
 	}
 	for i := range m.Zones {
 		b = append(b, 0x3a)
-		b = rt.AppendVarint(b, uint64(m.Zones[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Zones[i].ProtoSize())
 		b = m.Zones[i].MarshalAppend(b)
 	}
 	for i := range m.Texts {
 		b = append(b, 0x42)
-		b = rt.AppendVarint(b, uint64(m.Texts[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Texts[i].ProtoSize())
 		b = m.Texts[i].MarshalAppend(b)
 	}
 	for i := range m.Graphics {
 		b = append(b, 0x4a)
-		b = rt.AppendVarint(b, uint64(m.Graphics[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Graphics[i].ProtoSize())
 		b = m.Graphics[i].MarshalAppend(b)
 	}
 	for i := range m.Padstacks {
 		b = append(b, 0x52)
-		b = rt.AppendVarint(b, uint64(m.Padstacks[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Padstacks[i].ProtoSize())
 		b = m.Padstacks[i].MarshalAppend(b)
 	}
 	if m.Stackup != nil {
 		b = append(b, 0x5a)
-		b = rt.AppendVarint(b, uint64(m.Stackup.ProtoSize()))
+		b = rt.AppendLength(b, m.Stackup.ProtoSize())
 		b = m.Stackup.MarshalAppend(b)
 	}
 	for i := range m.UnreadModels {
 		b = append(b, 0x62)
-		b = rt.AppendVarint(b, uint64(m.UnreadModels[i].ProtoSize()))
+		b = rt.AppendLength(b, m.UnreadModels[i].ProtoSize())
 		b = m.UnreadModels[i].MarshalAppend(b)
 	}
 	for i := range m.ReadNotes {
 		b = append(b, 0x6a)
-		b = rt.AppendVarint(b, uint64(m.ReadNotes[i].ProtoSize()))
+		b = rt.AppendLength(b, m.ReadNotes[i].ProtoSize())
 		b = m.ReadNotes[i].MarshalAppend(b)
 	}
 	if m.Prov != nil {
 		b = append(b, 0x82, 0x01)
-		b = rt.AppendVarint(b, uint64(m.Prov.ProtoSize()))
+		b = rt.AppendLength(b, m.Prov.ProtoSize())
 		b = m.Prov.MarshalAppend(b)
 	}
 	return b
@@ -202,7 +202,7 @@ func (m *BoardGeometry) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.UnitNm = int64(x)
+				m.UnitNm = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -581,38 +581,38 @@ func (m *BoardText) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Text) == 0) {
+	if len(m.Text) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Text))
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		n += 1 + 8
 	}
-	if !(m.Height == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Height))
+	if m.Height != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Height))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
-	if !(!m.Mirror) {
+	if m.Mirror {
 		n += 1 + rt.SizeVarint(rt.EncodeBool(m.Mirror))
 	}
-	if !(len(m.Justify) == 0) {
+	if len(m.Justify) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Justify))
 	}
-	if !(len(m.RefDes) == 0) {
+	if len(m.RefDes) > 0 {
 		n += 1 + rt.SizeBytes(len(m.RefDes))
 	}
-	if !(len(m.Kind) == 0) {
+	if len(m.Kind) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Kind))
 	}
-	if !(len(m.Font) == 0) {
+	if len(m.Font) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Font))
 	}
-	if !(m.Thickness == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Thickness))
+	if m.Thickness != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Thickness))
 	}
 	return n
 }
@@ -623,50 +623,50 @@ func (m *BoardText) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Text) == 0) {
+	if len(m.Text) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Text)
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.At).MarshalAppend(b)
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		b = append(b, 0x19)
 		b = rt.AppendFixed64(b, math.Float64bits(m.RotationDeg))
 	}
-	if !(m.Height == 0) {
+	if m.Height != 0 {
 		b = append(b, 0x20)
-		b = rt.AppendVarint(b, uint64(m.Height))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Height))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x2a)
 		b = rt.AppendString(b, m.Layer)
 	}
-	if !(!m.Mirror) {
+	if m.Mirror {
 		b = append(b, 0x30)
 		b = rt.AppendVarint(b, rt.EncodeBool(m.Mirror))
 	}
-	if !(len(m.Justify) == 0) {
+	if len(m.Justify) > 0 {
 		b = append(b, 0x3a)
 		b = rt.AppendString(b, m.Justify)
 	}
-	if !(len(m.RefDes) == 0) {
+	if len(m.RefDes) > 0 {
 		b = append(b, 0x42)
 		b = rt.AppendString(b, m.RefDes)
 	}
-	if !(len(m.Kind) == 0) {
+	if len(m.Kind) > 0 {
 		b = append(b, 0x4a)
 		b = rt.AppendString(b, m.Kind)
 	}
-	if !(len(m.Font) == 0) {
+	if len(m.Font) > 0 {
 		b = append(b, 0x52)
 		b = rt.AppendString(b, m.Font)
 	}
-	if !(m.Thickness == 0) {
+	if m.Thickness != 0 {
 		b = append(b, 0x58)
-		b = rt.AppendVarint(b, uint64(m.Thickness))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Thickness))
 	}
 	return b
 }
@@ -732,7 +732,7 @@ func (m *BoardText) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Height = int64(x)
+				m.Height = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -802,7 +802,7 @@ func (m *BoardText) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Thickness = int64(x)
+				m.Thickness = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -899,14 +899,14 @@ func (m *BoardGraphic) ProtoSize() (n int) {
 		s := m.Shape.ProtoSize()
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
-	if !(len(m.RefDes) == 0) {
+	if len(m.RefDes) > 0 {
 		n += 1 + rt.SizeBytes(len(m.RefDes))
 	}
-	if !(m.Width == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Width))
+	if m.Width != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Width))
 	}
 	for i := range m.Holes {
 		n += 1 + rt.SizeBytes(m.Holes[i].ProtoSize())
@@ -922,24 +922,24 @@ func (m *BoardGraphic) MarshalAppend(b []byte) []byte {
 	}
 	if m.Shape != nil {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Shape.ProtoSize()))
+		b = rt.AppendLength(b, m.Shape.ProtoSize())
 		b = m.Shape.MarshalAppend(b)
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, m.Layer)
 	}
-	if !(len(m.RefDes) == 0) {
+	if len(m.RefDes) > 0 {
 		b = append(b, 0x1a)
 		b = rt.AppendString(b, m.RefDes)
 	}
-	if !(m.Width == 0) {
+	if m.Width != 0 {
 		b = append(b, 0x20)
-		b = rt.AppendVarint(b, uint64(m.Width))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Width))
 	}
 	for i := range m.Holes {
 		b = append(b, 0x2a)
-		b = rt.AppendVarint(b, uint64(m.Holes[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Holes[i].ProtoSize())
 		b = m.Holes[i].MarshalAppend(b)
 	}
 	return b
@@ -1009,7 +1009,7 @@ func (m *BoardGraphic) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Width = int64(x)
+				m.Width = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -1100,13 +1100,13 @@ func (m *BoardLayer) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(m.Number == 0) {
-		n += 1 + rt.SizeVarint(uint64(int64(m.Number)))
+	if m.Number != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt32(int32(m.Number)))
 	}
-	if !(len(m.Name) == 0) {
+	if len(m.Name) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Name))
 	}
-	if !(len(m.Kind) == 0) {
+	if len(m.Kind) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Kind))
 	}
 	return n
@@ -1118,15 +1118,15 @@ func (m *BoardLayer) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(m.Number == 0) {
+	if m.Number != 0 {
 		b = append(b, 0x08)
-		b = rt.AppendVarint(b, uint64(int64(m.Number)))
+		b = rt.AppendVarint(b, rt.EncodeInt32(int32(m.Number)))
 	}
-	if !(len(m.Name) == 0) {
+	if len(m.Name) > 0 {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, m.Name)
 	}
-	if !(len(m.Kind) == 0) {
+	if len(m.Kind) > 0 {
 		b = append(b, 0x1a)
 		b = rt.AppendString(b, m.Kind)
 	}
@@ -1162,7 +1162,7 @@ func (m *BoardLayer) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Number = int32(x)
+				m.Number = rt.DecodeInt32(x)
 				b = b[l:]
 				continue
 			}
@@ -1247,7 +1247,7 @@ func (m *Stackup) ProtoSize() (n int) {
 		n += 1 + rt.SizeBytes(m.Layers[i].ProtoSize())
 	}
 	if m.Thickness != nil {
-		n += 1 + rt.SizeVarint(uint64(*m.Thickness))
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(*m.Thickness))
 	}
 	return n
 }
@@ -1260,12 +1260,12 @@ func (m *Stackup) MarshalAppend(b []byte) []byte {
 	}
 	for i := range m.Layers {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Layers[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Layers[i].ProtoSize())
 		b = m.Layers[i].MarshalAppend(b)
 	}
 	if m.Thickness != nil {
 		b = append(b, 0x10)
-		b = rt.AppendVarint(b, uint64(*m.Thickness))
+		b = rt.AppendVarint(b, rt.EncodeInt64(*m.Thickness))
 	}
 	return b
 }
@@ -1314,7 +1314,7 @@ func (m *Stackup) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				e = int64(x)
+				e = rt.DecodeInt64(x)
 				b = b[l:]
 				m.Thickness = &e
 				continue
@@ -1399,22 +1399,22 @@ func (m *StackLayer) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Name) == 0) {
+	if len(m.Name) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Name))
 	}
-	if !(len(m.Kind) == 0) {
+	if len(m.Kind) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Kind))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	if m.Thickness != nil {
-		n += 1 + rt.SizeVarint(uint64(*m.Thickness))
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(*m.Thickness))
 	}
-	if !(len(m.Material) == 0) {
+	if len(m.Material) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Material))
 	}
-	if !(len(m.DielectricType) == 0) {
+	if len(m.DielectricType) > 0 {
 		n += 1 + rt.SizeBytes(len(m.DielectricType))
 	}
 	if m.EpsilonR != nil {
@@ -1435,27 +1435,27 @@ func (m *StackLayer) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Name) == 0) {
+	if len(m.Name) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Name)
 	}
-	if !(len(m.Kind) == 0) {
+	if len(m.Kind) > 0 {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, m.Kind)
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x1a)
 		b = rt.AppendString(b, m.Layer)
 	}
 	if m.Thickness != nil {
 		b = append(b, 0x20)
-		b = rt.AppendVarint(b, uint64(*m.Thickness))
+		b = rt.AppendVarint(b, rt.EncodeInt64(*m.Thickness))
 	}
-	if !(len(m.Material) == 0) {
+	if len(m.Material) > 0 {
 		b = append(b, 0x2a)
 		b = rt.AppendString(b, m.Material)
 	}
-	if !(len(m.DielectricType) == 0) {
+	if len(m.DielectricType) > 0 {
 		b = append(b, 0x32)
 		b = rt.AppendString(b, m.DielectricType)
 	}
@@ -1534,7 +1534,7 @@ func (m *StackLayer) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				e = int64(x)
+				e = rt.DecodeInt64(x)
 				b = b[l:]
 				m.Thickness = &e
 				continue
@@ -1700,7 +1700,7 @@ func (m *BoardOutline) MarshalAppend(b []byte) []byte {
 	}
 	for i := range m.Paths {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Paths[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Paths[i].ProtoSize())
 		b = m.Paths[i].MarshalAppend(b)
 	}
 	return b
@@ -1805,14 +1805,14 @@ func (m *UnreadModel) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Path) == 0) {
+	if len(m.Path) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Path))
 	}
-	if !(len(m.Reason) == 0) {
+	if len(m.Reason) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Reason))
 	}
-	if !(m.Parts == 0) {
-		n += 1 + rt.SizeVarint(uint64(int64(m.Parts)))
+	if m.Parts != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt32(int32(m.Parts)))
 	}
 	return n
 }
@@ -1823,17 +1823,17 @@ func (m *UnreadModel) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Path) == 0) {
+	if len(m.Path) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Path)
 	}
-	if !(len(m.Reason) == 0) {
+	if len(m.Reason) > 0 {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, m.Reason)
 	}
-	if !(m.Parts == 0) {
+	if m.Parts != 0 {
 		b = append(b, 0x18)
-		b = rt.AppendVarint(b, uint64(int64(m.Parts)))
+		b = rt.AppendVarint(b, rt.EncodeInt32(int32(m.Parts)))
 	}
 	return b
 }
@@ -1887,7 +1887,7 @@ func (m *UnreadModel) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Parts = int32(x)
+				m.Parts = rt.DecodeInt32(x)
 				b = b[l:]
 				continue
 			}
@@ -1947,19 +1947,19 @@ func (m *ReadNote) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.File) == 0) {
+	if len(m.File) > 0 {
 		n += 1 + rt.SizeBytes(len(m.File))
 	}
-	if !(m.Line == 0) {
-		n += 1 + rt.SizeVarint(uint64(int64(m.Line)))
+	if m.Line != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt32(int32(m.Line)))
 	}
-	if !(len(m.Field) == 0) {
+	if len(m.Field) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Field))
 	}
-	if !(len(m.Value) == 0) {
+	if len(m.Value) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Value))
 	}
-	if !(len(m.Reason) == 0) {
+	if len(m.Reason) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Reason))
 	}
 	return n
@@ -1971,23 +1971,23 @@ func (m *ReadNote) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.File) == 0) {
+	if len(m.File) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.File)
 	}
-	if !(m.Line == 0) {
+	if m.Line != 0 {
 		b = append(b, 0x10)
-		b = rt.AppendVarint(b, uint64(int64(m.Line)))
+		b = rt.AppendVarint(b, rt.EncodeInt32(int32(m.Line)))
 	}
-	if !(len(m.Field) == 0) {
+	if len(m.Field) > 0 {
 		b = append(b, 0x1a)
 		b = rt.AppendString(b, m.Field)
 	}
-	if !(len(m.Value) == 0) {
+	if len(m.Value) > 0 {
 		b = append(b, 0x22)
 		b = rt.AppendString(b, m.Value)
 	}
-	if !(len(m.Reason) == 0) {
+	if len(m.Reason) > 0 {
 		b = append(b, 0x2a)
 		b = rt.AppendString(b, m.Reason)
 	}
@@ -2033,7 +2033,7 @@ func (m *ReadNote) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Line = int32(x)
+				m.Line = rt.DecodeInt32(x)
 				b = b[l:]
 				continue
 			}
@@ -2149,26 +2149,26 @@ func (m *ComponentPlacement) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.RefDes) == 0) {
+	if len(m.RefDes) > 0 {
 		n += 1 + rt.SizeBytes(len(m.RefDes))
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		n += 1 + 8
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	for i := range m.Pads {
 		n += 1 + rt.SizeBytes(m.Pads[i].ProtoSize())
 	}
-	if !(!m.Mirror) {
+	if m.Mirror {
 		n += 1 + rt.SizeVarint(rt.EncodeBool(m.Mirror))
 	}
 	if m.Height != nil {
-		n += 1 + rt.SizeVarint(uint64(*m.Height))
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(*m.Height))
 	}
 	for i := range m.ModelInstances {
 		n += 1 + rt.SizeBytes(m.ModelInstances[i].ProtoSize())
@@ -2189,49 +2189,49 @@ func (m *ComponentPlacement) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.RefDes) == 0) {
+	if len(m.RefDes) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.RefDes)
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.At).MarshalAppend(b)
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		b = append(b, 0x19)
 		b = rt.AppendFixed64(b, math.Float64bits(m.RotationDeg))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x22)
 		b = rt.AppendString(b, m.Layer)
 	}
 	for i := range m.Pads {
 		b = append(b, 0x2a)
-		b = rt.AppendVarint(b, uint64(m.Pads[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Pads[i].ProtoSize())
 		b = m.Pads[i].MarshalAppend(b)
 	}
-	if !(!m.Mirror) {
+	if m.Mirror {
 		b = append(b, 0x30)
 		b = rt.AppendVarint(b, rt.EncodeBool(m.Mirror))
 	}
 	if m.Height != nil {
 		b = append(b, 0x38)
-		b = rt.AppendVarint(b, uint64(*m.Height))
+		b = rt.AppendVarint(b, rt.EncodeInt64(*m.Height))
 	}
 	for i := range m.ModelInstances {
 		b = append(b, 0x42)
-		b = rt.AppendVarint(b, uint64(m.ModelInstances[i].ProtoSize()))
+		b = rt.AppendLength(b, m.ModelInstances[i].ProtoSize())
 		b = m.ModelInstances[i].MarshalAppend(b)
 	}
 	for i := range m.Openings {
 		b = append(b, 0x4a)
-		b = rt.AppendVarint(b, uint64(m.Openings[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Openings[i].ProtoSize())
 		b = m.Openings[i].MarshalAppend(b)
 	}
 	if m.Prov != nil {
 		b = append(b, 0x82, 0x01)
-		b = rt.AppendVarint(b, uint64(m.Prov.ProtoSize()))
+		b = rt.AppendLength(b, m.Prov.ProtoSize())
 		b = m.Prov.MarshalAppend(b)
 	}
 	return b
@@ -2333,7 +2333,7 @@ func (m *ComponentPlacement) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				e = int64(x)
+				e = rt.DecodeInt64(x)
 				b = b[l:]
 				m.Height = &e
 				continue
@@ -2500,7 +2500,7 @@ func (m *ModelInstance) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Mesh) == 0) {
+	if len(m.Mesh) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Mesh))
 	}
 	if len(m.Transform) > 0 {
@@ -2516,14 +2516,14 @@ func (m *ModelInstance) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Mesh) == 0) {
+	if len(m.Mesh) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Mesh)
 	}
 	if len(m.Transform) > 0 {
 		l := len(m.Transform) * 8
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(l))
+		b = rt.AppendLength(b, l)
 		for _, v := range m.Transform {
 			b = rt.AppendFixed64(b, math.Float64bits(v))
 		}
@@ -2659,14 +2659,14 @@ func (m *ModelMesh) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Key) == 0) {
+	if len(m.Key) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Key))
 	}
 	for i := range m.Parts {
 		n += 1 + rt.SizeBytes(m.Parts[i].ProtoSize())
 	}
-	if !(m.SourceTriangles == 0) {
-		n += 1 + rt.SizeVarint(uint64(int64(m.SourceTriangles)))
+	if m.SourceTriangles != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt32(int32(m.SourceTriangles)))
 	}
 	return n
 }
@@ -2677,18 +2677,18 @@ func (m *ModelMesh) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Key) == 0) {
+	if len(m.Key) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Key)
 	}
 	for i := range m.Parts {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Parts[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Parts[i].ProtoSize())
 		b = m.Parts[i].MarshalAppend(b)
 	}
-	if !(m.SourceTriangles == 0) {
+	if m.SourceTriangles != 0 {
 		b = append(b, 0x18)
-		b = rt.AppendVarint(b, uint64(int64(m.SourceTriangles)))
+		b = rt.AppendVarint(b, rt.EncodeInt32(int32(m.SourceTriangles)))
 	}
 	return b
 }
@@ -2746,7 +2746,7 @@ func (m *ModelMesh) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.SourceTriangles = int32(x)
+				m.SourceTriangles = rt.DecodeInt32(x)
 				b = b[l:]
 				continue
 			}
@@ -2824,7 +2824,7 @@ func (m *MeshPart) ProtoSize() (n int) {
 		}
 		n += 1 + rt.SizeBytes(l)
 	}
-	if !(m.Rgba == 0) {
+	if m.Rgba != 0 {
 		n += 1 + 4
 	}
 	return n
@@ -2839,7 +2839,7 @@ func (m *MeshPart) MarshalAppend(b []byte) []byte {
 	if len(m.Positions) > 0 {
 		l := len(m.Positions) * 4
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(l))
+		b = rt.AppendLength(b, l)
 		for _, v := range m.Positions {
 			b = rt.AppendFixed32(b, math.Float32bits(v))
 		}
@@ -2850,14 +2850,14 @@ func (m *MeshPart) MarshalAppend(b []byte) []byte {
 			l += rt.SizeVarint(uint64(v))
 		}
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(l))
+		b = rt.AppendLength(b, l)
 		for _, v := range m.Indices {
 			b = rt.AppendVarint(b, uint64(v))
 		}
 	}
-	if !(m.Rgba == 0) {
+	if m.Rgba != 0 {
 		b = append(b, 0x1d)
-		b = rt.AppendFixed32(b, uint32(m.Rgba))
+		b = rt.AppendFixed32(b, m.Rgba)
 	}
 	return b
 }
@@ -2934,7 +2934,7 @@ func (m *MeshPart) UnmarshalMerge(b []byte) error {
 						if l < 0 {
 							return rt.ParseError(l)
 						}
-						e = uint32(x)
+						e = rt.DecodeUint32(x)
 						b = b[l:]
 						m.Indices = append(m.Indices, e)
 					}
@@ -2950,7 +2950,7 @@ func (m *MeshPart) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				e = uint32(x)
+				e = rt.DecodeUint32(x)
 				b = b[l:]
 				m.Indices = append(m.Indices, e)
 				continue
@@ -3066,31 +3066,31 @@ func (m *Pad) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Number) == 0) {
+	if len(m.Number) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Number))
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		n += 1 + 8
 	}
 	if s := (&m.Size).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(len(m.Shape) == 0) {
+	if len(m.Shape) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Shape))
 	}
 	for _, v := range m.Layers {
 		n += 1 + rt.SizeBytes(len(v))
 	}
-	if !(m.Drill == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Drill))
+	if m.Drill != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Drill))
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Net))
 	}
-	if !(len(m.Padstack) == 0) {
+	if len(m.Padstack) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Padstack))
 	}
 	if m.DrillSlot != nil {
@@ -3105,7 +3105,7 @@ func (m *Pad) ProtoSize() (n int) {
 		n += 1 + 8
 	}
 	if m.MaskMargin != nil {
-		n += 1 + rt.SizeVarint(uint64(*m.MaskMargin))
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(*m.MaskMargin))
 	}
 	if s := (&m.PasteMargin).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
@@ -3119,25 +3119,25 @@ func (m *Pad) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Number) == 0) {
+	if len(m.Number) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Number)
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.At).MarshalAppend(b)
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		b = append(b, 0x19)
 		b = rt.AppendFixed64(b, math.Float64bits(m.RotationDeg))
 	}
 	if s := (&m.Size).ProtoSize(); s > 0 {
 		b = append(b, 0x22)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.Size).MarshalAppend(b)
 	}
-	if !(len(m.Shape) == 0) {
+	if len(m.Shape) > 0 {
 		b = append(b, 0x2a)
 		b = rt.AppendString(b, m.Shape)
 	}
@@ -3145,26 +3145,26 @@ func (m *Pad) MarshalAppend(b []byte) []byte {
 		b = append(b, 0x32)
 		b = rt.AppendString(b, v)
 	}
-	if !(m.Drill == 0) {
+	if m.Drill != 0 {
 		b = append(b, 0x38)
-		b = rt.AppendVarint(b, uint64(m.Drill))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Drill))
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		b = append(b, 0x42)
 		b = rt.AppendString(b, m.Net)
 	}
-	if !(len(m.Padstack) == 0) {
+	if len(m.Padstack) > 0 {
 		b = append(b, 0x4a)
 		b = rt.AppendString(b, m.Padstack)
 	}
 	if m.DrillSlot != nil {
 		b = append(b, 0x52)
-		b = rt.AppendVarint(b, uint64(m.DrillSlot.ProtoSize()))
+		b = rt.AppendLength(b, m.DrillSlot.ProtoSize())
 		b = m.DrillSlot.MarshalAppend(b)
 	}
 	if m.Chamfer != nil {
 		b = append(b, 0x5a)
-		b = rt.AppendVarint(b, uint64(m.Chamfer.ProtoSize()))
+		b = rt.AppendLength(b, m.Chamfer.ProtoSize())
 		b = m.Chamfer.MarshalAppend(b)
 	}
 	if m.RoundRatio != nil {
@@ -3173,11 +3173,11 @@ func (m *Pad) MarshalAppend(b []byte) []byte {
 	}
 	if m.MaskMargin != nil {
 		b = append(b, 0x68)
-		b = rt.AppendVarint(b, uint64(*m.MaskMargin))
+		b = rt.AppendVarint(b, rt.EncodeInt64(*m.MaskMargin))
 	}
 	if s := (&m.PasteMargin).ProtoSize(); s > 0 {
 		b = append(b, 0x72)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.PasteMargin).MarshalAppend(b)
 	}
 	return b
@@ -3278,7 +3278,7 @@ func (m *Pad) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Drill = int64(x)
+				m.Drill = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -3351,7 +3351,7 @@ func (m *Pad) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				e = int64(x)
+				e = rt.DecodeInt64(x)
 				b = b[l:]
 				m.MaskMargin = &e
 				continue
@@ -3476,7 +3476,7 @@ func (m *Chamfer) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(math.Float64bits(m.Ratio) == 0) {
+	if math.Float64bits(m.Ratio) != 0 {
 		n += 1 + 8
 	}
 	for _, v := range m.Corners {
@@ -3491,7 +3491,7 @@ func (m *Chamfer) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(math.Float64bits(m.Ratio) == 0) {
+	if math.Float64bits(m.Ratio) != 0 {
 		b = append(b, 0x09)
 		b = rt.AppendFixed64(b, math.Float64bits(m.Ratio))
 	}
@@ -3607,10 +3607,10 @@ func (m *DrillSlot) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(m.Length == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Length))
+	if m.Length != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Length))
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		n += 1 + 8
 	}
 	return n
@@ -3622,11 +3622,11 @@ func (m *DrillSlot) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(m.Length == 0) {
+	if m.Length != 0 {
 		b = append(b, 0x08)
-		b = rt.AppendVarint(b, uint64(m.Length))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Length))
 	}
-	if !(math.Float64bits(m.RotationDeg) == 0) {
+	if math.Float64bits(m.RotationDeg) != 0 {
 		b = append(b, 0x11)
 		b = rt.AppendFixed64(b, math.Float64bits(m.RotationDeg))
 	}
@@ -3662,7 +3662,7 @@ func (m *DrillSlot) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Length = int64(x)
+				m.Length = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -3732,10 +3732,10 @@ func (m *Padstack) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Id) == 0) {
+	if len(m.Id) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Id))
 	}
-	if !(len(m.Name) == 0) {
+	if len(m.Name) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Name))
 	}
 	for i := range m.Layers {
@@ -3750,17 +3750,17 @@ func (m *Padstack) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Id) == 0) {
+	if len(m.Id) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Id)
 	}
-	if !(len(m.Name) == 0) {
+	if len(m.Name) > 0 {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, m.Name)
 	}
 	for i := range m.Layers {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Layers[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Layers[i].ProtoSize())
 		b = m.Layers[i].MarshalAppend(b)
 	}
 	return b
@@ -3890,7 +3890,7 @@ func (m *PadstackLayer) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	if m.Pad != nil {
@@ -3914,23 +3914,23 @@ func (m *PadstackLayer) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Layer)
 	}
 	if m.Pad != nil {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Pad.ProtoSize()))
+		b = rt.AppendLength(b, m.Pad.ProtoSize())
 		b = m.Pad.MarshalAppend(b)
 	}
 	if m.Thermal != nil {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Thermal.ProtoSize()))
+		b = rt.AppendLength(b, m.Thermal.ProtoSize())
 		b = m.Thermal.MarshalAppend(b)
 	}
 	if m.Antipad != nil {
 		b = append(b, 0x22)
-		b = rt.AppendVarint(b, uint64(m.Antipad.ProtoSize()))
+		b = rt.AppendLength(b, m.Antipad.ProtoSize())
 		b = m.Antipad.MarshalAppend(b)
 	}
 	return b
@@ -4080,7 +4080,7 @@ func (m *PadShape) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Shape) == 0) {
+	if len(m.Shape) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Shape))
 	}
 	if s := (&m.Size).ProtoSize(); s > 0 {
@@ -4108,28 +4108,28 @@ func (m *PadShape) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Shape) == 0) {
+	if len(m.Shape) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Shape)
 	}
 	if s := (&m.Size).ProtoSize(); s > 0 {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.Size).MarshalAppend(b)
 	}
 	if s := (&m.Offset).ProtoSize(); s > 0 {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.Offset).MarshalAppend(b)
 	}
 	for i := range m.Outline {
 		b = append(b, 0x22)
-		b = rt.AppendVarint(b, uint64((&m.Outline[i]).ProtoSize()))
+		b = rt.AppendLength(b, (&m.Outline[i]).ProtoSize())
 		b = (&m.Outline[i]).MarshalAppend(b)
 	}
 	if m.Chamfer != nil {
 		b = append(b, 0x2a)
-		b = rt.AppendVarint(b, uint64(m.Chamfer.ProtoSize()))
+		b = rt.AppendLength(b, m.Chamfer.ProtoSize())
 		b = m.Chamfer.MarshalAppend(b)
 	}
 	if m.RoundRatio != nil {
@@ -4315,7 +4315,7 @@ func (m *NetCopper) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Net))
 	}
 	for i := range m.Segments {
@@ -4336,23 +4336,23 @@ func (m *NetCopper) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Net)
 	}
 	for i := range m.Segments {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Segments[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Segments[i].ProtoSize())
 		b = m.Segments[i].MarshalAppend(b)
 	}
 	for i := range m.Vias {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Vias[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Vias[i].ProtoSize())
 		b = m.Vias[i].MarshalAppend(b)
 	}
 	for i := range m.Shapes {
 		b = append(b, 0x22)
-		b = rt.AppendVarint(b, uint64(m.Shapes[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Shapes[i].ProtoSize())
 		b = m.Shapes[i].MarshalAppend(b)
 	}
 	return b
@@ -4524,7 +4524,7 @@ func (m *CopperShape) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	if m.Outline != nil {
@@ -4543,18 +4543,18 @@ func (m *CopperShape) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Layer)
 	}
 	if m.Outline != nil {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Outline.ProtoSize()))
+		b = rt.AppendLength(b, m.Outline.ProtoSize())
 		b = m.Outline.MarshalAppend(b)
 	}
 	for i := range m.Holes {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Holes[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Holes[i].ProtoSize())
 		b = m.Holes[i].MarshalAppend(b)
 	}
 	return b
@@ -4697,10 +4697,10 @@ func (m *TrackSegment) ProtoSize() (n int) {
 	if s := (&m.B).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(m.Width == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Width))
+	if m.Width != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Width))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	if m.Mid != nil {
@@ -4718,25 +4718,25 @@ func (m *TrackSegment) MarshalAppend(b []byte) []byte {
 	}
 	if s := (&m.A).ProtoSize(); s > 0 {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.A).MarshalAppend(b)
 	}
 	if s := (&m.B).ProtoSize(); s > 0 {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.B).MarshalAppend(b)
 	}
-	if !(m.Width == 0) {
+	if m.Width != 0 {
 		b = append(b, 0x18)
-		b = rt.AppendVarint(b, uint64(m.Width))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Width))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x22)
 		b = rt.AppendString(b, m.Layer)
 	}
 	if m.Mid != nil {
 		b = append(b, 0x2a)
-		b = rt.AppendVarint(b, uint64(m.Mid.ProtoSize()))
+		b = rt.AppendLength(b, m.Mid.ProtoSize())
 		b = m.Mid.MarshalAppend(b)
 	}
 	return b
@@ -4795,7 +4795,7 @@ func (m *TrackSegment) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Width = int64(x)
+				m.Width = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -4900,19 +4900,19 @@ func (m *Via) ProtoSize() (n int) {
 	if s := (&m.At).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(m.Size == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Size))
+	if m.Size != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Size))
 	}
-	if !(m.Drill == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Drill))
+	if m.Drill != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Drill))
 	}
-	if !(len(m.LayerFrom) == 0) {
+	if len(m.LayerFrom) > 0 {
 		n += 1 + rt.SizeBytes(len(m.LayerFrom))
 	}
-	if !(len(m.LayerTo) == 0) {
+	if len(m.LayerTo) > 0 {
 		n += 1 + rt.SizeBytes(len(m.LayerTo))
 	}
-	if !(len(m.Padstack) == 0) {
+	if len(m.Padstack) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Padstack))
 	}
 	if m.DrillSlot != nil {
@@ -4923,7 +4923,7 @@ func (m *Via) ProtoSize() (n int) {
 		n += 1 + rt.SizeBytes(len(v))
 	}
 	if m.MaskMargin != nil {
-		n += 1 + rt.SizeVarint(uint64(*m.MaskMargin))
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(*m.MaskMargin))
 	}
 	return n
 }
@@ -4936,32 +4936,32 @@ func (m *Via) MarshalAppend(b []byte) []byte {
 	}
 	if s := (&m.At).ProtoSize(); s > 0 {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.At).MarshalAppend(b)
 	}
-	if !(m.Size == 0) {
+	if m.Size != 0 {
 		b = append(b, 0x10)
-		b = rt.AppendVarint(b, uint64(m.Size))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Size))
 	}
-	if !(m.Drill == 0) {
+	if m.Drill != 0 {
 		b = append(b, 0x18)
-		b = rt.AppendVarint(b, uint64(m.Drill))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Drill))
 	}
-	if !(len(m.LayerFrom) == 0) {
+	if len(m.LayerFrom) > 0 {
 		b = append(b, 0x22)
 		b = rt.AppendString(b, m.LayerFrom)
 	}
-	if !(len(m.LayerTo) == 0) {
+	if len(m.LayerTo) > 0 {
 		b = append(b, 0x2a)
 		b = rt.AppendString(b, m.LayerTo)
 	}
-	if !(len(m.Padstack) == 0) {
+	if len(m.Padstack) > 0 {
 		b = append(b, 0x32)
 		b = rt.AppendString(b, m.Padstack)
 	}
 	if m.DrillSlot != nil {
 		b = append(b, 0x3a)
-		b = rt.AppendVarint(b, uint64(m.DrillSlot.ProtoSize()))
+		b = rt.AppendLength(b, m.DrillSlot.ProtoSize())
 		b = m.DrillSlot.MarshalAppend(b)
 	}
 	for _, v := range m.MaskLayers {
@@ -4970,7 +4970,7 @@ func (m *Via) MarshalAppend(b []byte) []byte {
 	}
 	if m.MaskMargin != nil {
 		b = append(b, 0x48)
-		b = rt.AppendVarint(b, uint64(*m.MaskMargin))
+		b = rt.AppendVarint(b, rt.EncodeInt64(*m.MaskMargin))
 	}
 	return b
 }
@@ -5016,7 +5016,7 @@ func (m *Via) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Size = int64(x)
+				m.Size = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -5026,7 +5026,7 @@ func (m *Via) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Drill = int64(x)
+				m.Drill = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -5094,7 +5094,7 @@ func (m *Via) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				e = int64(x)
+				e = rt.DecodeInt64(x)
 				b = b[l:]
 				m.MaskMargin = &e
 				continue
@@ -5186,10 +5186,10 @@ func (m *Zone) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Net))
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	if m.Outline != nil {
@@ -5205,17 +5205,17 @@ func (m *Zone) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Net)
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, m.Layer)
 	}
 	if m.Outline != nil {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Outline.ProtoSize()))
+		b = rt.AppendLength(b, m.Outline.ProtoSize())
 		b = m.Outline.MarshalAppend(b)
 	}
 	return b
@@ -5343,13 +5343,13 @@ func (m *AnalysisSegment) ProtoSize() (n int) {
 	if s := (&m.B).ProtoSize(); s > 0 {
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(m.Width == 0) {
-		n += 1 + rt.SizeVarint(uint64(m.Width))
+	if m.Width != 0 {
+		n += 1 + rt.SizeVarint(rt.EncodeInt64(m.Width))
 	}
-	if !(math.Float64bits(m.Run) == 0) {
+	if math.Float64bits(m.Run) != 0 {
 		n += 1 + 8
 	}
-	if !(m.Seq == 0) {
+	if m.Seq != 0 {
 		n += 1 + rt.SizeVarint(uint64(m.Seq))
 	}
 	return n
@@ -5363,23 +5363,23 @@ func (m *AnalysisSegment) MarshalAppend(b []byte) []byte {
 	}
 	if s := (&m.A).ProtoSize(); s > 0 {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.A).MarshalAppend(b)
 	}
 	if s := (&m.B).ProtoSize(); s > 0 {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(s))
+		b = rt.AppendLength(b, s)
 		b = (&m.B).MarshalAppend(b)
 	}
-	if !(m.Width == 0) {
+	if m.Width != 0 {
 		b = append(b, 0x18)
-		b = rt.AppendVarint(b, uint64(m.Width))
+		b = rt.AppendVarint(b, rt.EncodeInt64(m.Width))
 	}
-	if !(math.Float64bits(m.Run) == 0) {
+	if math.Float64bits(m.Run) != 0 {
 		b = append(b, 0x21)
 		b = rt.AppendFixed64(b, math.Float64bits(m.Run))
 	}
-	if !(m.Seq == 0) {
+	if m.Seq != 0 {
 		b = append(b, 0x28)
 		b = rt.AppendVarint(b, uint64(m.Seq))
 	}
@@ -5439,7 +5439,7 @@ func (m *AnalysisSegment) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Width = int64(x)
+				m.Width = rt.DecodeInt64(x)
 				b = b[l:]
 				continue
 			}
@@ -5459,7 +5459,7 @@ func (m *AnalysisSegment) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Seq = uint32(x)
+				m.Seq = rt.DecodeUint32(x)
 				b = b[l:]
 				continue
 			}
@@ -5524,7 +5524,7 @@ func (m *AnalysisShape) ProtoSize() (n int) {
 		s := m.Shape.ProtoSize()
 		n += 1 + rt.SizeBytes(s)
 	}
-	if !(m.Seq == 0) {
+	if m.Seq != 0 {
 		n += 1 + rt.SizeVarint(uint64(m.Seq))
 	}
 	return n
@@ -5538,10 +5538,10 @@ func (m *AnalysisShape) MarshalAppend(b []byte) []byte {
 	}
 	if m.Shape != nil {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Shape.ProtoSize()))
+		b = rt.AppendLength(b, m.Shape.ProtoSize())
 		b = m.Shape.MarshalAppend(b)
 	}
-	if !(m.Seq == 0) {
+	if m.Seq != 0 {
 		b = append(b, 0x10)
 		b = rt.AppendVarint(b, uint64(m.Seq))
 	}
@@ -5592,7 +5592,7 @@ func (m *AnalysisShape) UnmarshalMerge(b []byte) error {
 				if l < 0 {
 					return rt.ParseError(l)
 				}
-				m.Seq = uint32(x)
+				m.Seq = rt.DecodeUint32(x)
 				b = b[l:]
 				continue
 			}
@@ -5645,7 +5645,7 @@ func (m *LayerNetCopper) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Net))
 	}
 	for i := range m.Segments {
@@ -5663,18 +5663,18 @@ func (m *LayerNetCopper) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Net)
 	}
 	for i := range m.Segments {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Segments[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Segments[i].ProtoSize())
 		b = m.Segments[i].MarshalAppend(b)
 	}
 	for i := range m.Shapes {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Shapes[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Shapes[i].ProtoSize())
 		b = m.Shapes[i].MarshalAppend(b)
 	}
 	return b
@@ -5813,7 +5813,7 @@ func (m *BoardLayerCopper) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Layer))
 	}
 	for i := range m.Nets {
@@ -5828,13 +5828,13 @@ func (m *BoardLayerCopper) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Layer) == 0) {
+	if len(m.Layer) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Layer)
 	}
 	for i := range m.Nets {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Nets[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Nets[i].ProtoSize())
 		b = m.Nets[i].MarshalAppend(b)
 	}
 	return b
@@ -5945,7 +5945,7 @@ func (m *NetVias) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Net))
 	}
 	for i := range m.Vias {
@@ -5960,13 +5960,13 @@ func (m *NetVias) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Net)
 	}
 	for i := range m.Vias {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Vias[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Vias[i].ProtoSize())
 		b = m.Vias[i].MarshalAppend(b)
 	}
 	return b
@@ -6091,7 +6091,7 @@ func (m *BoardDrills) MarshalAppend(b []byte) []byte {
 	}
 	for i := range m.Nets {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Nets[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Nets[i].ProtoSize())
 		b = m.Nets[i].MarshalAppend(b)
 	}
 	return b
@@ -6193,13 +6193,13 @@ func (m *BoardNetEntry) ProtoSize() (n int) {
 	if m == nil {
 		return 0
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Net))
 	}
 	for _, v := range m.Layers {
 		n += 1 + rt.SizeBytes(len(v))
 	}
-	if !(!m.Copper) {
+	if m.Copper {
 		n += 1 + rt.SizeVarint(rt.EncodeBool(m.Copper))
 	}
 	return n
@@ -6211,7 +6211,7 @@ func (m *BoardNetEntry) MarshalAppend(b []byte) []byte {
 	if m == nil {
 		return b
 	}
-	if !(len(m.Net) == 0) {
+	if len(m.Net) > 0 {
 		b = append(b, 0x0a)
 		b = rt.AppendString(b, m.Net)
 	}
@@ -6219,7 +6219,7 @@ func (m *BoardNetEntry) MarshalAppend(b []byte) []byte {
 		b = append(b, 0x12)
 		b = rt.AppendString(b, v)
 	}
-	if !(!m.Copper) {
+	if m.Copper {
 		b = append(b, 0x18)
 		b = rt.AppendVarint(b, rt.EncodeBool(m.Copper))
 	}
@@ -6364,17 +6364,17 @@ func (m *BoardNetIndex) MarshalAppend(b []byte) []byte {
 	}
 	for i := range m.Nets {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Nets[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Nets[i].ProtoSize())
 		b = m.Nets[i].MarshalAppend(b)
 	}
 	for i := range m.Zones {
 		b = append(b, 0x12)
-		b = rt.AppendVarint(b, uint64(m.Zones[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Zones[i].ProtoSize())
 		b = m.Zones[i].MarshalAppend(b)
 	}
 	for i := range m.Layers {
 		b = append(b, 0x1a)
-		b = rt.AppendVarint(b, uint64(m.Layers[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Layers[i].ProtoSize())
 		b = m.Layers[i].MarshalAppend(b)
 	}
 	return b
@@ -6541,7 +6541,7 @@ func (m *BoardPlacements) MarshalAppend(b []byte) []byte {
 	}
 	for i := range m.Placements {
 		b = append(b, 0x0a)
-		b = rt.AppendVarint(b, uint64(m.Placements[i].ProtoSize()))
+		b = rt.AppendLength(b, m.Placements[i].ProtoSize())
 		b = m.Placements[i].MarshalAppend(b)
 	}
 	return b
