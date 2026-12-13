@@ -14,6 +14,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/panyam/agni/connectcode"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
 )
@@ -118,18 +119,7 @@ func ConnectError(err error) *connect.Error {
 // timing and a host's hooks see the coded error, as they did when each adapter coded its own. An
 // error that is already a Connect error, such as an Unimplemented handler's, passes through as it is.
 func CodedErrors() connect.HandlerOption {
-	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			resp, err := next(ctx, req)
-			if err == nil {
-				return resp, nil
-			}
-			if ce := new(connect.Error); errors.As(err, &ce) {
-				return resp, err
-			}
-			return resp, toConnectErr(err)
-		}
-	}))
+	return connectcode.Interceptor(toConnectErr)
 }
 
 // DesignView serves DesignViewService. The service answers every RPC. DesignView marks the answers

@@ -6,12 +6,12 @@
 package dsserver
 
 import (
-	"context"
 	"errors"
 	"fmt"
 
 	"connectrpc.com/connect"
 
+	"github.com/panyam/agni/connectcode"
 	"github.com/panyam/agni/datasheet/dsservice"
 	"github.com/panyam/agni/service"
 )
@@ -45,16 +45,5 @@ func toConnectErr(err error) error {
 // among a handler's options, so it runs inside every other interceptor. An error that is already a
 // Connect error, such as an Unimplemented handler's, passes through as it is.
 func CodedErrors() connect.HandlerOption {
-	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
-		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-			resp, err := next(ctx, req)
-			if err == nil {
-				return resp, nil
-			}
-			if ce := new(connect.Error); errors.As(err, &ce) {
-				return resp, err
-			}
-			return resp, toConnectErr(err)
-		}
-	}))
+	return connectcode.Interceptor(toConnectErr)
 }
