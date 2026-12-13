@@ -50,6 +50,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.pin_count(net, count)`](net.pin_count/) | the number of connections on a net |
 | [`net.property(net, key, value, source, producer)`](net.property/) | a property stamped on a net at ingestion (role, volts), with the kind of claim that set it (name, declared, datasheet) and its producer |
 | [`net.rail(net)`](net.rail/) | the net is a power or ground rail |
+| [`net.reading(net, key, reading, value, num, producer)`](net.reading/) | one key of a net read from its counting claims as effective, max or min, with the producer of the claim it used |
 | [`net.role(net, role)`](net.role/) | a role the net carries, derived from its name by the lexicon (rail, ground, feedback, switching, control, gate_drive); one row per role, the net-side twin of component.class |
 | [`net.signal_level(net, volts)`](net.signal_level/) | the signalling level a NON-RAIL net's name declares, the other half of net.nominal_voltage. A house convention that encodes a level into a signal net's name lands here rather than being read as a rail nominal; a regulator internal is on neither relation |
 | [`net.supply_rail(net)`](net.supply_rail/) | a power rail that is no regulator internal (no feedback tap, switch node or enable), the rails the Go rules judge |
