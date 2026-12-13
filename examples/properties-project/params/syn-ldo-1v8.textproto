@@ -32,3 +32,28 @@ parameters {
   condition_coverage: CONDITION_COVERAGE_COMPLETE
   prov { doc_ref: "syn-ldo-1v8-rev-a" page: 4 table_or_figure: "Electrical Characteristics" method: "hand" confidence: 1 }
 }
+
+# The pin table, which names VOUT as the power output, so its claim lands on the net at pin 5.
+pins {
+  id: "vin"
+  name: "VIN"
+  function: PIN_FUNCTION_POWER_INPUT
+  numbers { package_ref: "sot23-5" number: "1" }
+  prov { doc_ref: "syn-ldo-1v8-rev-a" page: 2 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+pins {
+  id: "gnd"
+  name: "GND"
+  function: PIN_FUNCTION_GROUND
+  numbers { package_ref: "sot23-5" number: "2" }
+  prov { doc_ref: "syn-ldo-1v8-rev-a" page: 2 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+pins {
+  id: "vout"
+  name: "VOUT"
+  function: PIN_FUNCTION_POWER_OUTPUT
+  numbers { package_ref: "sot23-5" number: "5" }
+  prov { doc_ref: "syn-ldo-1v8-rev-a" page: 2 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+packages { id: "sot23-5" name: "SOT23-5" }
