@@ -146,13 +146,11 @@ func appendPinProperties(c *ir.Component, designator string, props []*ir.Propert
 // volts-agreement rule reports that.
 //
 // A part with several output rows gives no claim, since nothing says which row belongs to which
-// output pin. A switching regulator drives its output through an inductor, from a SW pin, so its
-// output row reaches no net here.
+// output pin. A switching regulator drives its output through an inductor from a SW pin, and its pin
+// table often names no power output, so stampSwitcherOutputVolts finds that net (agni 2462).
 func (m *irModel) stampOutputVolts() {
+	claimed := map[string]bool{}
 	fn := m.datasheetPinFunctions()
-	if len(fn) == 0 {
-		return
-	}
 	for _, n := range m.d.GetNets() {
 		seen := map[string]bool{}
 		for _, c := range n.GetConnections() {
@@ -166,7 +164,101 @@ func (m *irModel) stampOutputVolts() {
 				continue
 			}
 			seen[ref] = true
+			claimed[ref] = true
 			n.Properties = append(n.Properties, outputVoltsClaim(ref, pin, m.ComponentMPN(ref), spec, rows[0]))
+		}
+	}
+	m.stampSwitcherOutputVolts(claimed)
+}
+
+// stampSwitcherOutputVolts adds a datasheet volts claim to the output of each seeded switching
+// regulator that no power-output pin claimed. The part's switch pin, named from the lexicon's
+// switching vocabulary, drives one side of a two-pin inductor. The inductor's other side is the
+// output when the same part's feedback pin sits on it, or one resistor away from it, as through a
+// divider. A boost's inductor reaches its input instead, and its feedback reads the output past a
+// diode, so the input gets no claim. The switch node carries a square wave and gets none either.
+func (m *irModel) stampSwitcherOutputVolts(claimed map[string]bool) {
+	pinsOf := map[string][]string{}
+	for _, p := range m.Pins() {
+		pinsOf[p.Component.RefDes] = append(pinsOf[p.Component.RefDes], p.Designator)
+	}
+	nets := map[string]*ir.Net{}
+	for _, n := range m.d.GetNets() {
+		nets[n.GetName()] = n
+	}
+	// farSide is the net on a two-pin part's other pin, or "" when the part is not two-pin.
+	farSide := func(ref, net string) string {
+		pins := pinsOf[ref]
+		if len(pins) != 2 {
+			return ""
+		}
+		for _, pin := range pins {
+			if on := m.PinNetName(ref, pin); on != net {
+				return on
+			}
+		}
+		return ""
+	}
+	for _, c := range m.d.GetComponents() {
+		ref := c.GetRefDes()
+		spec := m.PartSpec(ref)
+		if spec == nil || claimed[ref] {
+			continue
+		}
+		rows := OutputVoltageLimits(spec)
+		if len(rows) != 1 || !statesAnOutput(rows[0]) {
+			continue
+		}
+		var sw []string
+		fb := map[string]bool{}
+		for _, pin := range pinsOf[ref] {
+			name, net := m.PinName(ref, pin), m.PinNetName(ref, pin)
+			if net == "" {
+				continue
+			}
+			if m.IsSwitchingPinName(name) {
+				sw = append(sw, pin)
+			}
+			if m.IsFeedbackPinName(name) {
+				fb[net] = true
+			}
+		}
+		// fbVia names how the feedback reads out: the net itself, or the resistor and the net past it.
+		fbVia := func(out string) string {
+			if fb[out] {
+				return out
+			}
+			for _, oc := range nets[out].GetConnections() {
+				if r := oc.GetComponentRef(); m.HasClass(r, ClassResistor) {
+					if far := farSide(r, out); fb[far] {
+						return far
+					}
+				}
+			}
+			return ""
+		}
+		stamped := map[string]bool{}
+		for _, pin := range sw {
+			swNet := m.PinNetName(ref, pin)
+			for _, sc := range nets[swNet].GetConnections() {
+				coil := sc.GetComponentRef()
+				if !m.HasClass(coil, ClassInductor) {
+					continue
+				}
+				out := farSide(coil, swNet)
+				if out == "" || stamped[out] {
+					continue
+				}
+				fbNet := fbVia(out)
+				if fbNet == "" {
+					continue
+				}
+				stamped[out] = true
+				p := outputVoltsClaim(ref, pin, m.ComponentMPN(ref), spec, rows[0])
+				p.Source.Rule = fmt.Sprintf("%s drives %s from its switch pin %s through %s, with its feedback on %s, %s %s, per %s",
+					ref, out, pin, coil, fbNet, rows[0].GetSymbol(), classify.RangeText(p.Min, p.Max), Citation(spec, rows[0]))
+				nets[out].Properties = append(nets[out].Properties, p)
+			}
 		}
 	}
 }

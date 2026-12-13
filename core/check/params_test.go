@@ -378,6 +378,136 @@ func TestAMaxOnlyOutputRowGivesNoClaim(t *testing.T) {
 	}
 }
 
+// switcherDesign places U1, a switching regulator with VIN=1, GND=2, SW=3 and FB=4, plus the two-pin
+// parts in parts. Each net lists the pins on it as "REF.PIN".
+func switcherDesign(mpn string, parts map[string]string, nets map[string][]string) *ir.Design {
+	d := &ir.Design{
+		Libraries: []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{
+			{Name: "BUCK", Pins: []*ir.Pin{{Name: "VIN", Designator: "1"}, {Name: "GND", Designator: "2"}, {Name: "SW", Designator: "3"}, {Name: "FB", Designator: "4"}}},
+			{Name: "TWO", Pins: []*ir.Pin{{Name: "1", Designator: "1"}, {Name: "2", Designator: "2"}}},
+		}}},
+		Components: []*ir.Component{{RefDes: "U1", Mpn: mpn, Sections: []*ir.ComponentSection{{PartRef: "BUCK", LibraryRef: "lib"}}, Prov: &ir.Provenance{SourceFile: "t"}}},
+	}
+	refs := make([]string, 0, len(parts))
+	for ref := range parts {
+		refs = append(refs, ref)
+	}
+	slices.Sort(refs)
+	for _, ref := range refs {
+		d.Components = append(d.Components, &ir.Component{RefDes: ref, DeviceClasses: classify.Tags(parts[ref]),
+			Sections: []*ir.ComponentSection{{PartRef: "TWO", LibraryRef: "lib"}}, Prov: &ir.Provenance{SourceFile: "t"}})
+	}
+	names := make([]string, 0, len(nets))
+	for name := range nets {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
+		n := &ir.Net{Name: name, Prov: &ir.Provenance{SourceFile: "t"}}
+		for _, p := range nets[name] {
+			ref, pin, _ := strings.Cut(p, ".")
+			n.Connections = append(n.Connections, &ir.Connection{ComponentRef: ref, PinRef: pin})
+		}
+		d.Nets = append(d.Nets, n)
+	}
+	return d
+}
+
+// buckSpec is a 3.3 V switching regulator's output row, with no pin table.
+func buckSpec(mpn string) param.ParamSet {
+	spec := ldoSpec(mpn, &parampb.RangeValue{Min: ptrTo(3.25), Typ: ptrTo(3.28), Max: ptrTo(3.31)})
+	spec.Pins = nil
+	return param.ParamSet{mpn: spec}
+}
+
+func ptrTo(v float64) *float64 { return &v }
+
+// A buck drives its output from SW through an inductor, and its feedback divider reads that output.
+// The output row lands on the far side of the inductor, and the switch node gets none (agni 2462).
+// Building the model twice still gives one claim.
+func TestABuckOutputPastItsInductorGetsTheClaim(t *testing.T) {
+	d := switcherDesign("SYN-BUCK", map[string]string{"L1": "inductor", "R1": "resistor", "R2": "resistor"}, map[string][]string{
+		"VIN_12V": {"U1.1"}, "GND": {"U1.2", "R2.2"}, "SW_NODE": {"U1.3", "L1.1"},
+		"VOUT_3V3": {"L1.2", "R1.1"}, "FB_NODE": {"U1.4", "R1.2", "R2.1"},
+	})
+	NewModel(d, WithParamProvider(buckSpec("SYN-BUCK")))
+	m := NewModel(d, WithParamProvider(buckSpec("SYN-BUCK")))
+	got := datasheetVolts(m, "VOUT_3V3")
+	if len(got) != 1 {
+		t.Fatalf("VOUT_3V3 datasheet volts claims = %v, want one", got)
+	}
+	p := got[0]
+	if p.GetNum() != 3.28 || p.GetMin() != 3.25 || p.GetMax() != 3.31 || p.GetSource().GetProducer() != "datasheet:SYN-BUCK" {
+		t.Errorf("VOUT_3V3 claim = %v, want 3.28 V from 3.25 to 3.31 by datasheet:SYN-BUCK", p)
+	}
+	for _, want := range []string{"U1", "pin 3", "L1", "FB_NODE"} {
+		if !strings.Contains(p.GetSource().GetRule(), want) {
+			t.Errorf("claim rule %q, want it to name %s", p.GetSource().GetRule(), want)
+		}
+	}
+	for _, net := range []string{"SW_NODE", "FB_NODE", "VIN_12V"} {
+		if other := datasheetVolts(m, net); len(other) != 0 {
+			t.Errorf("%s got a datasheet volts claim: %v", net, other)
+		}
+	}
+}
+
+// A fixed-output buck senses its output on the FB pin directly, with no divider.
+func TestAFixedBuckSensingItsOutputGetsTheClaim(t *testing.T) {
+	d := switcherDesign("SYN-BUCK", map[string]string{"L1": "inductor"}, map[string][]string{
+		"VIN_12V": {"U1.1"}, "GND": {"U1.2"}, "SW_NODE": {"U1.3", "L1.1"}, "VOUT_3V3": {"L1.2", "U1.4"},
+	})
+	m := NewModel(d, WithParamProvider(buckSpec("SYN-BUCK")))
+	if got := datasheetVolts(m, "VOUT_3V3"); len(got) != 1 {
+		t.Errorf("VOUT_3V3 datasheet volts claims = %v, want one", got)
+	}
+}
+
+// A boost puts its inductor between its input and SW, and its divider reads the output past a diode.
+// The walk from SW through the inductor reaches the input, and the feedback does not, so the input
+// gets no claim.
+func TestABoostInputGetsNoClaim(t *testing.T) {
+	d := switcherDesign("SYN-BOOST", map[string]string{"L1": "inductor", "D1": "diode", "R1": "resistor", "R2": "resistor"}, map[string][]string{
+		"VIN_3V3": {"U1.1", "L1.1"}, "GND": {"U1.2", "R2.2"}, "SW_NODE": {"U1.3", "L1.2", "D1.1"},
+		"VOUT_12V": {"D1.2", "R1.1"}, "FB_NODE": {"U1.4", "R1.2", "R2.1"},
+	})
+	m := NewModel(d, WithParamProvider(buckSpec("SYN-BOOST")))
+	for _, net := range []string{"VIN_3V3", "SW_NODE", "VOUT_12V"} {
+		if got := datasheetVolts(m, net); len(got) != 0 {
+			t.Errorf("%s got a datasheet volts claim: %v", net, got)
+		}
+	}
+}
+
+// A switch pin with no inductor on its net names no output.
+func TestASwitchPinWithoutAnInductorGivesNoClaim(t *testing.T) {
+	d := switcherDesign("SYN-BUCK", map[string]string{"R1": "resistor"}, map[string][]string{
+		"VIN_12V": {"U1.1"}, "GND": {"U1.2"}, "SW_NODE": {"U1.3", "R1.1"}, "VOUT_3V3": {"R1.2", "U1.4"},
+	})
+	m := NewModel(d, WithParamProvider(buckSpec("SYN-BUCK")))
+	for _, net := range []string{"SW_NODE", "VOUT_3V3"} {
+		if got := datasheetVolts(m, net); len(got) != 0 {
+			t.Errorf("%s got a datasheet volts claim: %v", net, got)
+		}
+	}
+}
+
+// A buck whose pin table also names a power output keeps one claim on that net, from the pin table.
+func TestABuckWithAPowerOutputPinGetsOneClaim(t *testing.T) {
+	d := switcherDesign("SYN-BUCK", map[string]string{"L1": "inductor"}, map[string][]string{
+		"VIN_12V": {"U1.1"}, "GND": {"U1.2"}, "SW_NODE": {"U1.3", "L1.1"}, "VOUT_3V3": {"L1.2", "U1.4"},
+	})
+	set := buckSpec("SYN-BUCK")
+	prov := &parampb.ParamProvenance{DocRef: "ds", Page: 4, Method: "hand", Confidence: 1}
+	set["SYN-BUCK"].Pins = []*parampb.Pin{{Id: "vos", Name: "VOS", Function: parampb.PinFunction_PIN_FUNCTION_POWER_OUTPUT,
+		Numbers: []*parampb.PinNumber{{PackageRef: "pkg", Number: "4"}}, Prov: prov}}
+	m := NewModel(d, WithParamProvider(set))
+	got := datasheetVolts(m, "VOUT_3V3")
+	if len(got) != 1 || !strings.Contains(got[0].GetSource().GetRule(), "power output") {
+		t.Errorf("VOUT_3V3 datasheet volts claims = %v, want one from the power-output pin", got)
+	}
+}
+
 // canDualDesign places U1, a dual CAN transceiver, with one pin per channel's logic and cable side.
 func canDualDesign(mpn string) *ir.Design {
 	names := []string{"TXD1", "RXD1", "CANH1", "CANL1", "TXD2", "RXD2", "CANH2", "CANL2", "VCC"}
