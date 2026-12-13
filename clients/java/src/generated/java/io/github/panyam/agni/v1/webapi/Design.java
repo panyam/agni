@@ -49,7 +49,7 @@ private static final long serialVersionUID = 0L;
     removedRelated_ = java.util.Collections.emptyList();
     artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    packs_ =
+    libraries_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
@@ -809,45 +809,45 @@ private static final long serialVersionUID = 0L;
     return removedRelated_.get(index);
   }
 
-  public static final int PACKS_UPDATE_TIME_FIELD_NUMBER = 27;
-  private com.google.protobuf.Timestamp packsUpdateTime_;
+  public static final int LIBRARIES_UPDATE_TIME_FIELD_NUMBER = 29;
+  private com.google.protobuf.Timestamp librariesUpdateTime_;
   /**
    * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
+   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+   * from its predecessor, or an update. Output only.
    * </pre>
    *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   * @return Whether the packsUpdateTime field is set.
+   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
+   * @return Whether the librariesUpdateTime field is set.
    */
   @java.lang.Override
-  public boolean hasPacksUpdateTime() {
+  public boolean hasLibrariesUpdateTime() {
     return ((bitField0_ & 0x00000008) != 0);
   }
   /**
    * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
+   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+   * from its predecessor, or an update. Output only.
    * </pre>
    *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   * @return The packsUpdateTime.
+   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
+   * @return The librariesUpdateTime.
    */
   @java.lang.Override
-  public com.google.protobuf.Timestamp getPacksUpdateTime() {
-    return packsUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
+  public com.google.protobuf.Timestamp getLibrariesUpdateTime() {
+    return librariesUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
   }
   /**
    * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
+   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+   * from its predecessor, or an update. Output only.
    * </pre>
    *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
    */
   @java.lang.Override
-  public com.google.protobuf.TimestampOrBuilder getPacksUpdateTimeOrBuilder() {
-    return packsUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
+  public com.google.protobuf.TimestampOrBuilder getLibrariesUpdateTimeOrBuilder() {
+    return librariesUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
   }
 
   public static final int FLATTEN_HIERARCHY_FIELD_NUMBER = 9;
@@ -986,77 +986,73 @@ private static final long serialVersionUID = 0L;
     return readOnly_;
   }
 
-  public static final int PACKS_FIELD_NUMBER = 15;
+  public static final int LIBRARIES_FIELD_NUMBER = 28;
   @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList packs_ =
+  private com.google.protobuf.LazyStringArrayList libraries_ =
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
+   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+   * mounted folder has none.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return A list containing the packs.
+   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+   * @return A list containing the libraries.
    */
   public com.google.protobuf.ProtocolStringList
-      getPacksList() {
-    return packs_;
+      getLibrariesList() {
+    return libraries_;
   }
   /**
    * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
+   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+   * mounted folder has none.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return The count of packs.
+   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+   * @return The count of libraries.
    */
-  public int getPacksCount() {
-    return packs_.size();
+  public int getLibrariesCount() {
+    return libraries_.size();
   }
   /**
    * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
+   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+   * mounted folder has none.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
+   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
    * @param index The index of the element to return.
-   * @return The packs at the given index.
+   * @return The libraries at the given index.
    */
-  public java.lang.String getPacks(int index) {
-    return packs_.get(index);
+  public java.lang.String getLibraries(int index) {
+    return libraries_.get(index);
   }
   /**
    * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
+   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+   * mounted folder has none.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
+   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
    * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
+   * @return The bytes of the libraries at the given index.
    */
   public com.google.protobuf.ByteString
-      getPacksBytes(int index) {
-    return packs_.getByteString(index);
+      getLibrariesBytes(int index) {
+    return libraries_.getByteString(index);
   }
 
   public static final int ACCESS_SOURCES_FIELD_NUMBER = 16;
@@ -1258,9 +1254,6 @@ private static final long serialVersionUID = 0L;
     if (readOnly_ != false) {
       output.writeBool(14, readOnly_);
     }
-    for (int i = 0; i < packs_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 15, packs_.getRaw(i));
-    }
     for (int i = 0; i < accessSources_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 16, accessSources_.getRaw(i));
     }
@@ -1294,8 +1287,11 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < removedRelated_.size(); i++) {
       output.writeMessage(26, removedRelated_.get(i));
     }
+    for (int i = 0; i < libraries_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 28, libraries_.getRaw(i));
+    }
     if (((bitField0_ & 0x00000008) != 0)) {
-      output.writeMessage(27, getPacksUpdateTime());
+      output.writeMessage(29, getLibrariesUpdateTime());
     }
     getUnknownFields().writeTo(output);
   }
@@ -1347,14 +1343,6 @@ private static final long serialVersionUID = 0L;
     if (readOnly_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(14, readOnly_);
-    }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < packs_.size(); i++) {
-        dataSize += computeStringSizeNoTag(packs_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getPacksList().size();
     }
     {
       int dataSize = 0;
@@ -1411,9 +1399,17 @@ private static final long serialVersionUID = 0L;
           }
           size += 2 * count;
         }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < libraries_.size(); i++) {
+        dataSize += computeStringSizeNoTag(libraries_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getLibrariesList().size();
+    }
     if (((bitField0_ & 0x00000008) != 0)) {
       size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(27, getPacksUpdateTime());
+        .computeMessageSize(29, getLibrariesUpdateTime());
     }
     return size;
   }
@@ -1478,10 +1474,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!getRemovedRelatedList()
         .equals(other.getRemovedRelatedList())) return false;
-    if (hasPacksUpdateTime() != other.hasPacksUpdateTime()) return false;
-    if (hasPacksUpdateTime()) {
-      if (!getPacksUpdateTime()
-          .equals(other.getPacksUpdateTime())) return false;
+    if (hasLibrariesUpdateTime() != other.hasLibrariesUpdateTime()) return false;
+    if (hasLibrariesUpdateTime()) {
+      if (!getLibrariesUpdateTime()
+          .equals(other.getLibrariesUpdateTime())) return false;
     }
     if (getFlattenHierarchy()
         != other.getFlattenHierarchy()) return false;
@@ -1494,8 +1490,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getArtifactsList())) return false;
     if (getReadOnly()
         != other.getReadOnly()) return false;
-    if (!getPacksList()
-        .equals(other.getPacksList())) return false;
+    if (!getLibrariesList()
+        .equals(other.getLibrariesList())) return false;
     if (!getAccessSourcesList()
         .equals(other.getAccessSourcesList())) return false;
     if (onSourceChange_ != other.onSourceChange_) return false;
@@ -1555,9 +1551,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + REMOVED_RELATED_FIELD_NUMBER;
       hash = (53 * hash) + getRemovedRelatedList().hashCode();
     }
-    if (hasPacksUpdateTime()) {
-      hash = (37 * hash) + PACKS_UPDATE_TIME_FIELD_NUMBER;
-      hash = (53 * hash) + getPacksUpdateTime().hashCode();
+    if (hasLibrariesUpdateTime()) {
+      hash = (37 * hash) + LIBRARIES_UPDATE_TIME_FIELD_NUMBER;
+      hash = (53 * hash) + getLibrariesUpdateTime().hashCode();
     }
     hash = (37 * hash) + FLATTEN_HIERARCHY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
@@ -1573,9 +1569,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + READ_ONLY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getReadOnly());
-    if (getPacksCount() > 0) {
-      hash = (37 * hash) + PACKS_FIELD_NUMBER;
-      hash = (53 * hash) + getPacksList().hashCode();
+    if (getLibrariesCount() > 0) {
+      hash = (37 * hash) + LIBRARIES_FIELD_NUMBER;
+      hash = (53 * hash) + getLibrariesList().hashCode();
     }
     if (getAccessSourcesCount() > 0) {
       hash = (37 * hash) + ACCESS_SOURCES_FIELD_NUMBER;
@@ -1728,7 +1724,7 @@ private static final long serialVersionUID = 0L;
         internalGetArchiveTimeFieldBuilder();
         internalGetRemovedPredecessorFieldBuilder();
         internalGetRemovedRelatedFieldBuilder();
-        internalGetPacksUpdateTimeFieldBuilder();
+        internalGetLibrariesUpdateTimeFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
       }
     }
@@ -1776,10 +1772,10 @@ private static final long serialVersionUID = 0L;
         removedRelatedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00004000);
-      packsUpdateTime_ = null;
-      if (packsUpdateTimeBuilder_ != null) {
-        packsUpdateTimeBuilder_.dispose();
-        packsUpdateTimeBuilder_ = null;
+      librariesUpdateTime_ = null;
+      if (librariesUpdateTimeBuilder_ != null) {
+        librariesUpdateTimeBuilder_.dispose();
+        librariesUpdateTimeBuilder_ = null;
       }
       flattenHierarchy_ = false;
       updateTime_ = null;
@@ -1790,7 +1786,7 @@ private static final long serialVersionUID = 0L;
       artifacts_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       readOnly_ = false;
-      packs_ =
+      libraries_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       accessSources_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
@@ -1902,9 +1898,9 @@ private static final long serialVersionUID = 0L;
         to_bitField0_ |= 0x00000004;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
-        result.packsUpdateTime_ = packsUpdateTimeBuilder_ == null
-            ? packsUpdateTime_
-            : packsUpdateTimeBuilder_.build();
+        result.librariesUpdateTime_ = librariesUpdateTimeBuilder_ == null
+            ? librariesUpdateTime_
+            : librariesUpdateTimeBuilder_.build();
         to_bitField0_ |= 0x00000008;
       }
       if (((from_bitField0_ & 0x00010000) != 0)) {
@@ -1924,8 +1920,8 @@ private static final long serialVersionUID = 0L;
         result.readOnly_ = readOnly_;
       }
       if (((from_bitField0_ & 0x00100000) != 0)) {
-        packs_.makeImmutable();
-        result.packs_ = packs_;
+        libraries_.makeImmutable();
+        result.libraries_ = libraries_;
       }
       if (((from_bitField0_ & 0x00200000) != 0)) {
         accessSources_.makeImmutable();
@@ -2064,8 +2060,8 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (other.hasPacksUpdateTime()) {
-        mergePacksUpdateTime(other.getPacksUpdateTime());
+      if (other.hasLibrariesUpdateTime()) {
+        mergeLibrariesUpdateTime(other.getLibrariesUpdateTime());
       }
       if (other.getFlattenHierarchy() != false) {
         setFlattenHierarchy(other.getFlattenHierarchy());
@@ -2086,13 +2082,13 @@ private static final long serialVersionUID = 0L;
       if (other.getReadOnly() != false) {
         setReadOnly(other.getReadOnly());
       }
-      if (!other.packs_.isEmpty()) {
-        if (packs_.isEmpty()) {
-          packs_ = other.packs_;
+      if (!other.libraries_.isEmpty()) {
+        if (libraries_.isEmpty()) {
+          libraries_ = other.libraries_;
           bitField0_ |= 0x00100000;
         } else {
-          ensurePacksIsMutable();
-          packs_.addAll(other.packs_);
+          ensureLibrariesIsMutable();
+          libraries_.addAll(other.libraries_);
         }
         onChanged();
       }
@@ -2197,11 +2193,6 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00080000;
               break;
             } // case 112
-            case 122: {
-              ensurePacksIsMutable();
-              packs_.add(input.readStringRequireUtf8());
-              break;
-            } // case 122
             case 130: {
               ensureAccessSourcesIsMutable();
               accessSources_.add(input.readStringRequireUtf8());
@@ -2277,13 +2268,18 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 210
-            case 218: {
+            case 226: {
+              ensureLibrariesIsMutable();
+              libraries_.add(input.readStringRequireUtf8());
+              break;
+            } // case 226
+            case 234: {
               input.readMessage(
-                  internalGetPacksUpdateTimeFieldBuilder().getBuilder(),
+                  internalGetLibrariesUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
               bitField0_ |= 0x00008000;
               break;
-            } // case 218
+            } // case 234
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4478,51 +4474,51 @@ private static final long serialVersionUID = 0L;
       return removedRelatedBuilder_;
     }
 
-    private com.google.protobuf.Timestamp packsUpdateTime_;
+    private com.google.protobuf.Timestamp librariesUpdateTime_;
     private com.google.protobuf.SingleFieldBuilder<
-        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> packsUpdateTimeBuilder_;
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> librariesUpdateTimeBuilder_;
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     * @return Whether the packsUpdateTime field is set.
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
+     * @return Whether the librariesUpdateTime field is set.
      */
-    public boolean hasPacksUpdateTime() {
+    public boolean hasLibrariesUpdateTime() {
       return ((bitField0_ & 0x00008000) != 0);
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     * @return The packsUpdateTime.
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
+     * @return The librariesUpdateTime.
      */
-    public com.google.protobuf.Timestamp getPacksUpdateTime() {
-      if (packsUpdateTimeBuilder_ == null) {
-        return packsUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
+    public com.google.protobuf.Timestamp getLibrariesUpdateTime() {
+      if (librariesUpdateTimeBuilder_ == null) {
+        return librariesUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
       } else {
-        return packsUpdateTimeBuilder_.getMessage();
+        return librariesUpdateTimeBuilder_.getMessage();
       }
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
-    public Builder setPacksUpdateTime(com.google.protobuf.Timestamp value) {
-      if (packsUpdateTimeBuilder_ == null) {
+    public Builder setLibrariesUpdateTime(com.google.protobuf.Timestamp value) {
+      if (librariesUpdateTimeBuilder_ == null) {
         java.util.Objects.requireNonNull(value);
-        packsUpdateTime_ = value;
+        librariesUpdateTime_ = value;
       } else {
-        packsUpdateTimeBuilder_.setMessage(value);
+        librariesUpdateTimeBuilder_.setMessage(value);
       }
       bitField0_ |= 0x00008000;
       onChanged();
@@ -4530,18 +4526,18 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
-    public Builder setPacksUpdateTime(
+    public Builder setLibrariesUpdateTime(
         com.google.protobuf.Timestamp.Builder builderForValue) {
-      if (packsUpdateTimeBuilder_ == null) {
-        packsUpdateTime_ = builderForValue.build();
+      if (librariesUpdateTimeBuilder_ == null) {
+        librariesUpdateTime_ = builderForValue.build();
       } else {
-        packsUpdateTimeBuilder_.setMessage(builderForValue.build());
+        librariesUpdateTimeBuilder_.setMessage(builderForValue.build());
       }
       bitField0_ |= 0x00008000;
       onChanged();
@@ -4549,25 +4545,25 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
-    public Builder mergePacksUpdateTime(com.google.protobuf.Timestamp value) {
-      if (packsUpdateTimeBuilder_ == null) {
+    public Builder mergeLibrariesUpdateTime(com.google.protobuf.Timestamp value) {
+      if (librariesUpdateTimeBuilder_ == null) {
         if (((bitField0_ & 0x00008000) != 0) &&
-          packsUpdateTime_ != null &&
-          packsUpdateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
-          getPacksUpdateTimeBuilder().mergeFrom(value);
+          librariesUpdateTime_ != null &&
+          librariesUpdateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getLibrariesUpdateTimeBuilder().mergeFrom(value);
         } else {
-          packsUpdateTime_ = value;
+          librariesUpdateTime_ = value;
         }
       } else {
-        packsUpdateTimeBuilder_.mergeFrom(value);
+        librariesUpdateTimeBuilder_.mergeFrom(value);
       }
-      if (packsUpdateTime_ != null) {
+      if (librariesUpdateTime_ != null) {
         bitField0_ |= 0x00008000;
         onChanged();
       }
@@ -4575,71 +4571,71 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
-    public Builder clearPacksUpdateTime() {
+    public Builder clearLibrariesUpdateTime() {
       bitField0_ = (bitField0_ & ~0x00008000);
-      packsUpdateTime_ = null;
-      if (packsUpdateTimeBuilder_ != null) {
-        packsUpdateTimeBuilder_.dispose();
-        packsUpdateTimeBuilder_ = null;
+      librariesUpdateTime_ = null;
+      if (librariesUpdateTimeBuilder_ != null) {
+        librariesUpdateTimeBuilder_.dispose();
+        librariesUpdateTimeBuilder_ = null;
       }
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
-    public com.google.protobuf.Timestamp.Builder getPacksUpdateTimeBuilder() {
+    public com.google.protobuf.Timestamp.Builder getLibrariesUpdateTimeBuilder() {
       bitField0_ |= 0x00008000;
       onChanged();
-      return internalGetPacksUpdateTimeFieldBuilder().getBuilder();
+      return internalGetLibrariesUpdateTimeFieldBuilder().getBuilder();
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
-    public com.google.protobuf.TimestampOrBuilder getPacksUpdateTimeOrBuilder() {
-      if (packsUpdateTimeBuilder_ != null) {
-        return packsUpdateTimeBuilder_.getMessageOrBuilder();
+    public com.google.protobuf.TimestampOrBuilder getLibrariesUpdateTimeOrBuilder() {
+      if (librariesUpdateTimeBuilder_ != null) {
+        return librariesUpdateTimeBuilder_.getMessageOrBuilder();
       } else {
-        return packsUpdateTime_ == null ?
-            com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
+        return librariesUpdateTime_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
       }
     }
     /**
      * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
+     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+     * from its predecessor, or an update. Output only.
      * </pre>
      *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
         com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> 
-        internalGetPacksUpdateTimeFieldBuilder() {
-      if (packsUpdateTimeBuilder_ == null) {
-        packsUpdateTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+        internalGetLibrariesUpdateTimeFieldBuilder() {
+      if (librariesUpdateTimeBuilder_ == null) {
+        librariesUpdateTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
             com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
-                getPacksUpdateTime(),
+                getLibrariesUpdateTime(),
                 getParentForChildren(),
                 isClean());
-        packsUpdateTime_ = null;
+        librariesUpdateTime_ = null;
       }
-      return packsUpdateTimeBuilder_;
+      return librariesUpdateTimeBuilder_;
     }
 
     private boolean flattenHierarchy_ ;
@@ -5071,168 +5067,160 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private com.google.protobuf.LazyStringArrayList packs_ =
+    private com.google.protobuf.LazyStringArrayList libraries_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensurePacksIsMutable() {
-      if (!packs_.isModifiable()) {
-        packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
+    private void ensureLibrariesIsMutable() {
+      if (!libraries_.isModifiable()) {
+        libraries_ = new com.google.protobuf.LazyStringArrayList(libraries_);
       }
       bitField0_ |= 0x00100000;
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return A list containing the packs.
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+     * @return A list containing the libraries.
      */
     public com.google.protobuf.ProtocolStringList
-        getPacksList() {
-      packs_.makeImmutable();
-      return packs_;
+        getLibrariesList() {
+      libraries_.makeImmutable();
+      return libraries_;
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return The count of packs.
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+     * @return The count of libraries.
      */
-    public int getPacksCount() {
-      return packs_.size();
+    public int getLibrariesCount() {
+      return libraries_.size();
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
      * @param index The index of the element to return.
-     * @return The packs at the given index.
+     * @return The libraries at the given index.
      */
-    public java.lang.String getPacks(int index) {
-      return packs_.get(index);
+    public java.lang.String getLibraries(int index) {
+      return libraries_.get(index);
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
      * @param index The index of the value to return.
-     * @return The bytes of the packs at the given index.
+     * @return The bytes of the libraries at the given index.
      */
     public com.google.protobuf.ByteString
-        getPacksBytes(int index) {
-      return packs_.getByteString(index);
+        getLibrariesBytes(int index) {
+      return libraries_.getByteString(index);
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
      * @param index The index to set the value at.
-     * @param value The packs to set.
+     * @param value The libraries to set.
      * @return This builder for chaining.
      */
-    public Builder setPacks(
+    public Builder setLibraries(
         int index, java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.set(index, value);
+      ensureLibrariesIsMutable();
+      libraries_.set(index, value);
       bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The packs to add.
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+     * @param value The libraries to add.
      * @return This builder for chaining.
      */
-    public Builder addPacks(
+    public Builder addLibraries(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
+      ensureLibrariesIsMutable();
+      libraries_.add(value);
       bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param values The packs to add.
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+     * @param values The libraries to add.
      * @return This builder for chaining.
      */
-    public Builder addAllPacks(
+    public Builder addAllLibraries(
         java.lang.Iterable<java.lang.String> values) {
-      ensurePacksIsMutable();
+      ensureLibrariesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, packs_);
+          values, libraries_);
       bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearPacks() {
-      packs_ =
+    public Builder clearLibraries() {
+      libraries_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
       bitField0_ = (bitField0_ & ~0x00100000);;
       onChanged();
@@ -5240,24 +5228,23 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
+     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+     * mounted folder has none.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The bytes of the packs to add.
+     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
+     * @param value The bytes of the libraries to add.
      * @return This builder for chaining.
      */
-    public Builder addPacksBytes(
+    public Builder addLibrariesBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
+      ensureLibrariesIsMutable();
+      libraries_.add(value);
       bitField0_ |= 0x00100000;
       onChanged();
       return this;

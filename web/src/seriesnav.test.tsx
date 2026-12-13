@@ -71,11 +71,11 @@ describe("seriesNavIsland", () => {
     const el = document.createElement("span");
     document.body.appendChild(el);
     const picked: CompareTarget[] = [];
-    seriesNavIsland(el, null, "designs/b1", ["packs/team"], (t) => picked.push(t), (n) => loadSeriesNav(n, client)).activate();
+    seriesNavIsland(el, null, "designs/b1", ["rulesets/team"], (t) => picked.push(t), (n) => loadSeriesNav(n, client)).activate();
     await expect.poll(() => el.querySelector("[data-testid=series-nav]")).not.toBeNull();
     expect(el.textContent).toContain("MotherBoard / DV1 @1");
     expect(el.querySelector("[data-testid=series-prev]")).toBeNull();
-    expect(el.querySelector("[data-testid=series-next]")?.getAttribute("href")).toBe("/designs/b2/view?pack=team");
+    expect(el.querySelector("[data-testid=series-next]")?.getAttribute("href")).toBe("/designs/b2/view?ruleset=team");
     const button = el.querySelector<HTMLButtonElement>("[data-testid=compare-predecessor]");
     expect(button?.textContent).toBe("Compare with DV0 @2");
     button?.click();

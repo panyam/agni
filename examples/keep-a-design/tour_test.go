@@ -24,13 +24,13 @@ func TestTheTourKeepsTwoRevisionsAndRefusesTheMountedDesign(t *testing.T) {
 	if _, asked, err := tr.keep(ctx, "mixer-rev-b", "Mixer rev B", "../common/boards/rev-b.edn"); err != nil || asked != 1 {
 		t.Fatalf("keep rev B = asked %d, %v; want its netlist's contents asked for", asked, err)
 	}
-	before, after, err := tr.keepPack(ctx)
+	before, after, err := tr.keepLibrary(ctx)
 	if err != nil || before.GetHash() == "" || before.GetHash() == after.GetHash() {
-		t.Errorf("keepPack = %v, %v, %v; want a hash that moves when the rail pattern changes", before, after, err)
+		t.Errorf("keepLibrary = %v, %v, %v; want a hash that moves when the rail pattern changes", before, after, err)
 	}
 	kept, read, err := tr.report(ctx)
-	if err != nil || kept.GetDesignChanged() || !read.GetDesignChanged() {
-		t.Errorf("report = %v, then %v, %v; want it current when kept and run on earlier files after the netlist changed", kept, read, err)
+	if err != nil || kept.GetDesignChanged() || !read.GetDesignChanged() || len(kept.GetLibraries()) != 1 {
+		t.Errorf("report = %v, then %v, %v; want it read under libraries/house, current when kept and run on earlier files after the netlist changed", kept, read, err)
 	}
 	if _, err := tr.projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab"}); err != nil {
 		t.Fatal(err)
@@ -85,21 +85,22 @@ func TestTheTourFollowsAFolder(t *testing.T) {
 	}
 }
 
-// A poll reads a rule added to a linked pack's project.yaml into the pack (agni issue 1801).
-func TestTheTourFollowsAPack(t *testing.T) {
+// A poll reads a rule added to a linked rule set's project.yaml into the rule set (agni issues 1801,
+// 2451).
+func TestTheTourFollowsARuleSet(t *testing.T) {
 	tr, err := newTour(t.TempDir(), mounted)
 	if err != nil {
 		t.Fatal(err)
 	}
-	linked, moved, err := tr.followPack(context.Background())
+	linked, moved, err := tr.followRuleSet(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := len(linked.GetConfig().GetConventions().GetRules()); n != 1 || !linked.GetSource().GetFollow() {
-		t.Errorf("the linked pack holds %d rules, following %v; want one, followed", n, linked.GetSource().GetFollow())
+	if n := len(linked.GetConfig().GetNamingRules()); n != 1 || !linked.GetSource().GetFollow() {
+		t.Errorf("the linked rule set holds %d rules, following %v; want one, followed", n, linked.GetSource().GetFollow())
 	}
-	if n := len(moved.GetConfig().GetConventions().GetRules()); n != 2 || moved.GetHash() == linked.GetHash() {
-		t.Errorf("after the poll the pack holds %d rules with hash %s; want two and a new hash", n, moved.GetHash())
+	if n := len(moved.GetConfig().GetNamingRules()); n != 2 || moved.GetHash() == linked.GetHash() {
+		t.Errorf("after the poll the rule set holds %d rules with hash %s; want two and a new hash", n, moved.GetHash())
 	}
 }
 
@@ -119,7 +120,7 @@ func TestTheTourKeepsDesignsInSqlite(t *testing.T) {
 	if _, _, err := tr.keep(ctx, "mixer-rev-b", "Mixer rev B", "../common/boards/rev-b.edn"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := tr.keepPack(ctx); err != nil {
+	if _, _, err := tr.keepLibrary(ctx); err != nil {
 		t.Fatal(err)
 	}
 	kept, read, err := tr.report(ctx)
@@ -130,7 +131,7 @@ func TestTheTourKeepsDesignsInSqlite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]bool{"designs/mixer-rev-a.yaml": true, "designs/mixer-rev-b.yaml": true, "packs/house.json": true, "series/mixer.json": true}
+	want := map[string]bool{"designs/mixer-rev-a.yaml": true, "designs/mixer-rev-b.yaml": true, "libraries/house.json": true, "series/mixer.json": true}
 	for _, k := range ks {
 		delete(want, k)
 	}

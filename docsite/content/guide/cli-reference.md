@@ -300,8 +300,8 @@ schematic, else its board.
 | `replace <id> <artifact> <file-or-folder>` | create an artifact, or replace all its files in place; a folder sends every file under it by its relative path |
 | `rm <design> [<artifact>] [--force]` | delete a design, or one artifact; a design another names as predecessor or related is refused, and `--force` unlinks them first (agni issue 2431) |
 | `archive <design>`, `unarchive <design>` | hide a design from listings, keeping it and every link to it, or bring it back |
-| `push <folder> [--series <series>] [--project <project>] [--id] [--title] [--predecessor <design>] [--yes] [--append \| --new-series]` | save the folder as the next revision of its series (agni issue 2432): `--series`, else the one its `design.yaml` names, else a new one titled after the design, which push writes into `design.yaml` as `series: series/<id>` after asking or with `--yes`. A folder with no `design.yaml` needs `--series` or `--new-series`. It prints the revision it appends, appends nothing for a folder the latest revision matches, and asks before appending a folder that looks like another board. The server finds the design as `propose` does and puts each source as an artifact named for its type (`ImportDesignFiles`). It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318) |
-| `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series <series>] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, and reads under its project's pack |
+| `push <folder> [--series <series>] [--project <project>] [--id] [--title] [--predecessor <design>] [--yes] [--append \| --new-series]` | save the folder as the next revision of its series (agni issue 2432): `--series`, else the one its `design.yaml` names, else a new one titled after the design, which push writes into `design.yaml` as `series: series/<id>` after asking or with `--yes`. A folder with no `design.yaml` needs `--series` or `--new-series`. It prints the revision it appends, appends nothing for a folder the latest revision matches, and asks before appending a folder that looks like another board. The server finds the design as `propose` does and puts each source as an artifact named for its type (`ImportDesignFiles`). It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318). When its `design.yaml` extends a `project.yaml`, push first keeps that project as a library the design reads under and a rule set its new series' project checks under (agni issue 2451); `--no-project` skips both |
+| `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series <series>] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, reads under its project's library, and goes in the project that checks under its rule set (agni issue 2451) |
 | `link <id> <artifact> <mount>[/<path>][@<ref>]` | point an artifact at a file or folder in a mount and read its files (`LinkArtifact`, agni issue 1723); a design's entry takes the files a reader opens from it, a folder takes every file under it, a branch or no ref is followed, and a tag or commit is pinned |
 | `unlink <id> <artifact>` | keep a linked artifact's files as uploaded ones, so `replace` can replace them |
 | `sync <id> [<artifact>...] [--dry-run]` | move the followed artifacts to their sources' newest versions in one write, downloading only the files the server lacks; `--dry-run` writes nothing |
@@ -356,6 +356,25 @@ holds series, and each series names its project (agni issue 2441).
 |---|---|
 | `create [<id>] [--title]` | make a project with no series; the server assigns its id when none is given |
 | `add <project> <design>...` | move the series of each design into the project, each design as `<id>`, `designs/<id>` or `series/<id>@<n>`, and print the series |
+| `rulesets <project> [<rule set>...]` | set the rule sets a check of the project's designs applies first, in order, each as `<id>` or `rulesets/<id>`; naming none clears them (agni issue 2451) |
+| `get <project>` | print a project's series and default rule sets |
+
+### `libraries` and `rulesets`
+
+Keep the libraries and the rule sets an `agni serve --store` holds (agni issue 2451). A library,
+`libraries/<id>`, says how to read a design: its symbols, part libraries, BOM mapping and naming
+lexicon. A design names the libraries it reads under. A rule set, `rulesets/<id>`, says what to check
+a design for: its rules, query sets, profiles, params, checklists and naming rules. A project names
+its default rule sets, and `check`, `review` and `reports create` take more with `--rule-set <id>`.
+Both commands take the same subcommands, and every one needs `--remote <url>`.
+
+| subcommand | what it does |
+|---|---|
+| `push <project.yaml or its folder> [--id] [--title]` | keep the part of a `project.yaml` this kind holds, with every file that part names; a `project.yaml` that extends another, or declares `intent:`, is refused |
+| `link <id> <mount>[/<path>][@<ref>] [--title]` | read one from a project folder in a mount, following a branch or pinned at a tag or commit (agni issue 1801) |
+| `unlink <id>` | keep a linked one as it is, and stop following its source |
+| `sync <id>` | move a linked one to its branch's current commit |
+| `list`, `get <id>`, `rm <id>` | list them, print one with its sections, or delete one |
 
 ### `series`
 

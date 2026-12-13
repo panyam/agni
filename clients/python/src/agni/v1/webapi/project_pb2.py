@@ -28,7 +28,7 @@ from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1c\x61gni/v1/webapi/project.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x01\n\x07Project\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n\x03uri\x18\x03 \x01(\tR\x03uri\x12\x36\n\x06\x63onfig\x18\t \x01(\x0b\x32\x1e.agni.v1.webapi.AnalysisConfigR\x06\x63onfig\x12#\n\rdefault_packs\x18\x0b \x03(\tR\x0c\x64\x65\x66\x61ultPacksJ\x04\x08\x04\x10\x05J\x04\x08\x05\x10\x06J\x04\x08\x06\x10\x07J\x04\x08\x07\x10\x08J\x04\x08\x08\x10\tJ\x04\x08\n\x10\x0bR\x07\x64\x65signs\"\x9a\x08\n\x06\x44\x65sign\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n\x03uri\x18\x03 \x01(\tR\x03uri\x12\x1b\n\tentry_uri\x18\x04 \x01(\tR\x08\x65ntryUri\x12%\n\x0e\x63ompanion_uris\x18\x05 \x03(\tR\rcompanionUris\x12\x17\n\x07\x62om_uri\x18\x12 \x01(\tR\x06\x62omUri\x12\x36\n\x06\x63onfig\x18\x07 \x01(\x0b\x32\x1e.agni.v1.webapi.AnalysisConfigR\x06\x63onfig\x12\x16\n\x06series\x18\n \x01(\tR\x06series\x12\x1a\n\x08revision\x18\x14 \x01(\x05R\x08revision\x12 \n\x0bpredecessor\x18\x15 \x01(\tR\x0bpredecessor\x12\x37\n\x07related\x18\x16 \x03(\x0b\x32\x1d.agni.v1.webapi.RelatedDesignR\x07related\x12\x1a\n\x08\x61rchived\x18\x17 \x01(\x08R\x08\x61rchived\x12=\n\x0c\x61rchive_time\x18\x18 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0b\x61rchiveTime\x12N\n\x13removed_predecessor\x18\x19 \x01(\x0b\x32\x1d.agni.v1.webapi.RemovedDesignR\x12removedPredecessor\x12\x46\n\x0fremoved_related\x18\x1a \x03(\x0b\x32\x1d.agni.v1.webapi.RemovedDesignR\x0eremovedRelated\x12\x46\n\x11packs_update_time\x18\x1b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0fpacksUpdateTime\x12+\n\x11\x66latten_hierarchy\x18\t \x01(\x08R\x10\x66lattenHierarchy\x12;\n\x0bupdate_time\x18\x0b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x1c\n\tartifacts\x18\r \x03(\tR\tartifacts\x12\x1b\n\tread_only\x18\x0e \x01(\x08R\x08readOnly\x12\x14\n\x05packs\x18\x0f \x03(\tR\x05packs\x12%\n\x0e\x61\x63\x63\x65ss_sources\x18\x10 \x03(\tR\raccessSources\x12\x46\n\x10on_source_change\x18\x11 \x01(\x0e\x32\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChange\x12\x1f\n\x0brouting_key\x18\x13 \x01(\tR\nroutingKeyJ\x04\x08\x06\x10\x07J\x04\x08\x08\x10\tJ\x04\x08\x0c\x10\rR\trevisionsR\rseries_latest\"X\n\rRelatedDesign\x12\x16\n\x06\x64\x65sign\x18\x01 \x01(\tR\x06\x64\x65sign\x12/\n\x04kind\x18\x02 \x01(\x0e\x32\x1b.agni.v1.webapi.RelatedKindR\x04kind\"\xce\x01\n\rRemovedDesign\x12\x16\n\x06\x64\x65sign\x18\x01 \x01(\tR\x06\x64\x65sign\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12!\n\x0c\x63ontent_hash\x18\x03 \x01(\tR\x0b\x63ontentHash\x12/\n\x04kind\x18\x04 \x01(\x0e\x32\x1b.agni.v1.webapi.RelatedKindR\x04kind\x12;\n\x0bremove_time\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nremoveTime\"\xce\x01\n\x06Series\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n\x07project\x18\x03 \x01(\tR\x07project\x12\'\n\x0flatest_revision\x18\x04 \x01(\x05R\x0elatestRevision\x12;\n\x0bupdate_time\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x1a\n\x08\x61rchived\x18\x06 \x01(\x08R\x08\x61rchived\"b\n\x13\x43reateSeriesRequest\x12\x1b\n\tseries_id\x18\x01 \x01(\tR\x08seriesId\x12.\n\x06series\x18\x02 \x01(\x0b\x32\x16.agni.v1.webapi.SeriesR\x06series\"&\n\x10GetSeriesRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\x8c\x01\n\x11ListSeriesRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\x12#\n\rshow_archived\x18\x04 \x01(\x08R\x0cshowArchived\"l\n\x12ListSeriesResponse\x12.\n\x06series\x18\x01 \x03(\x0b\x32\x16.agni.v1.webapi.SeriesR\x06series\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x01\n\x13UpdateSeriesRequest\x12.\n\x06series\x18\x01 \x01(\x0b\x32\x16.agni.v1.webapi.SeriesR\x06series\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"?\n\x13\x44\x65leteSeriesRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x66orce\x18\x02 \x01(\x08R\x05\x66orce\"\'\n\x11GetProjectRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"i\n\x13ListProjectsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"s\n\x14ListProjectsResponse\x12\x33\n\x08projects\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.ProjectR\x08projects\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"h\n\x14\x43reateProjectRequest\x12\x1d\n\nproject_id\x18\x01 \x01(\tR\tprojectId\x12\x31\n\x07project\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.ProjectR\x07project\"\x86\x01\n\x14UpdateProjectRequest\x12\x31\n\x07project\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.ProjectR\x07project\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"@\n\x14\x44\x65leteProjectRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x66orce\x18\x02 \x01(\x08R\x05\x66orce\"(\n\x14ResolveDesignRequest\x12\x10\n\x03uri\x18\x01 \x01(\tR\x03uri\"z\n\x15ResolveDesignResponse\x12.\n\x06\x64\x65sign\x18\x01 \x01(\x0b\x32\x16.agni.v1.webapi.DesignR\x06\x64\x65sign\x12\x31\n\x07project\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.ProjectR\x07project*g\n\x0bRelatedKind\x12\x1c\n\x18RELATED_KIND_UNSPECIFIED\x10\x00\x12\x1d\n\x19RELATED_KIND_INCORPORATES\x10\x01\x12\x1b\n\x17RELATED_KIND_VARIANT_OF\x10\x02*]\n\x0cSourceChange\x12\x1d\n\x19SOURCE_CHANGE_UNSPECIFIED\x10\x00\x12\x16\n\x12SOURCE_CHANGE_SYNC\x10\x01\x12\x16\n\x12SOURCE_CHANGE_MARK\x10\x02\x32\x85\x07\n\x0eProjectService\x12H\n\nGetProject\x12!.agni.v1.webapi.GetProjectRequest\x1a\x17.agni.v1.webapi.Project\x12Y\n\x0cListProjects\x12#.agni.v1.webapi.ListProjectsRequest\x1a$.agni.v1.webapi.ListProjectsResponse\x12N\n\rCreateProject\x12$.agni.v1.webapi.CreateProjectRequest\x1a\x17.agni.v1.webapi.Project\x12N\n\rUpdateProject\x12$.agni.v1.webapi.UpdateProjectRequest\x1a\x17.agni.v1.webapi.Project\x12M\n\rDeleteProject\x12$.agni.v1.webapi.DeleteProjectRequest\x1a\x16.google.protobuf.Empty\x12K\n\x0c\x43reateSeries\x12#.agni.v1.webapi.CreateSeriesRequest\x1a\x16.agni.v1.webapi.Series\x12\x45\n\tGetSeries\x12 .agni.v1.webapi.GetSeriesRequest\x1a\x16.agni.v1.webapi.Series\x12S\n\nListSeries\x12!.agni.v1.webapi.ListSeriesRequest\x1a\".agni.v1.webapi.ListSeriesResponse\x12K\n\x0cUpdateSeries\x12#.agni.v1.webapi.UpdateSeriesRequest\x1a\x16.agni.v1.webapi.Series\x12K\n\x0c\x44\x65leteSeries\x12#.agni.v1.webapi.DeleteSeriesRequest\x1a\x16.google.protobuf.Empty\x12\\\n\rResolveDesign\x12$.agni.v1.webapi.ResolveDesignRequest\x1a%.agni.v1.webapi.ResolveDesignResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1c\x61gni/v1/webapi/project.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xeb\x01\n\x07Project\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n\x03uri\x18\x03 \x01(\tR\x03uri\x12\x36\n\x06\x63onfig\x18\t \x01(\x0b\x32\x1e.agni.v1.webapi.AnalysisConfigR\x06\x63onfig\x12*\n\x11\x64\x65\x66\x61ult_rule_sets\x18\x0c \x03(\tR\x0f\x64\x65\x66\x61ultRuleSetsJ\x04\x08\x04\x10\x05J\x04\x08\x05\x10\x06J\x04\x08\x06\x10\x07J\x04\x08\x07\x10\x08J\x04\x08\x08\x10\tJ\x04\x08\n\x10\x0bJ\x04\x08\x0b\x10\x0cR\x07\x64\x65signsR\rdefault_packs\"\xd0\x08\n\x06\x44\x65sign\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n\x03uri\x18\x03 \x01(\tR\x03uri\x12\x1b\n\tentry_uri\x18\x04 \x01(\tR\x08\x65ntryUri\x12%\n\x0e\x63ompanion_uris\x18\x05 \x03(\tR\rcompanionUris\x12\x17\n\x07\x62om_uri\x18\x12 \x01(\tR\x06\x62omUri\x12\x36\n\x06\x63onfig\x18\x07 \x01(\x0b\x32\x1e.agni.v1.webapi.AnalysisConfigR\x06\x63onfig\x12\x16\n\x06series\x18\n \x01(\tR\x06series\x12\x1a\n\x08revision\x18\x14 \x01(\x05R\x08revision\x12 \n\x0bpredecessor\x18\x15 \x01(\tR\x0bpredecessor\x12\x37\n\x07related\x18\x16 \x03(\x0b\x32\x1d.agni.v1.webapi.RelatedDesignR\x07related\x12\x1a\n\x08\x61rchived\x18\x17 \x01(\x08R\x08\x61rchived\x12=\n\x0c\x61rchive_time\x18\x18 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x0b\x61rchiveTime\x12N\n\x13removed_predecessor\x18\x19 \x01(\x0b\x32\x1d.agni.v1.webapi.RemovedDesignR\x12removedPredecessor\x12\x46\n\x0fremoved_related\x18\x1a \x03(\x0b\x32\x1d.agni.v1.webapi.RemovedDesignR\x0eremovedRelated\x12N\n\x15libraries_update_time\x18\x1d \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x13librariesUpdateTime\x12+\n\x11\x66latten_hierarchy\x18\t \x01(\x08R\x10\x66lattenHierarchy\x12;\n\x0bupdate_time\x18\x0b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x1c\n\tartifacts\x18\r \x03(\tR\tartifacts\x12\x1b\n\tread_only\x18\x0e \x01(\x08R\x08readOnly\x12\x1c\n\tlibraries\x18\x1c \x03(\tR\tlibraries\x12%\n\x0e\x61\x63\x63\x65ss_sources\x18\x10 \x03(\tR\raccessSources\x12\x46\n\x10on_source_change\x18\x11 \x01(\x0e\x32\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChange\x12\x1f\n\x0brouting_key\x18\x13 \x01(\tR\nroutingKeyJ\x04\x08\x06\x10\x07J\x04\x08\x08\x10\tJ\x04\x08\x0c\x10\rJ\x04\x08\x0f\x10\x10J\x04\x08\x1b\x10\x1cR\trevisionsR\rseries_latestR\x05packsR\x11packs_update_time\"X\n\rRelatedDesign\x12\x16\n\x06\x64\x65sign\x18\x01 \x01(\tR\x06\x64\x65sign\x12/\n\x04kind\x18\x02 \x01(\x0e\x32\x1b.agni.v1.webapi.RelatedKindR\x04kind\"\xce\x01\n\rRemovedDesign\x12\x16\n\x06\x64\x65sign\x18\x01 \x01(\tR\x06\x64\x65sign\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12!\n\x0c\x63ontent_hash\x18\x03 \x01(\tR\x0b\x63ontentHash\x12/\n\x04kind\x18\x04 \x01(\x0e\x32\x1b.agni.v1.webapi.RelatedKindR\x04kind\x12;\n\x0bremove_time\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nremoveTime\"\xce\x01\n\x06Series\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n\x07project\x18\x03 \x01(\tR\x07project\x12\'\n\x0flatest_revision\x18\x04 \x01(\x05R\x0elatestRevision\x12;\n\x0bupdate_time\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x1a\n\x08\x61rchived\x18\x06 \x01(\x08R\x08\x61rchived\"b\n\x13\x43reateSeriesRequest\x12\x1b\n\tseries_id\x18\x01 \x01(\tR\x08seriesId\x12.\n\x06series\x18\x02 \x01(\x0b\x32\x16.agni.v1.webapi.SeriesR\x06series\"&\n\x10GetSeriesRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\x8c\x01\n\x11ListSeriesRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\x12#\n\rshow_archived\x18\x04 \x01(\x08R\x0cshowArchived\"l\n\x12ListSeriesResponse\x12.\n\x06series\x18\x01 \x03(\x0b\x32\x16.agni.v1.webapi.SeriesR\x06series\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x82\x01\n\x13UpdateSeriesRequest\x12.\n\x06series\x18\x01 \x01(\x0b\x32\x16.agni.v1.webapi.SeriesR\x06series\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"?\n\x13\x44\x65leteSeriesRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x66orce\x18\x02 \x01(\x08R\x05\x66orce\"\'\n\x11GetProjectRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"i\n\x13ListProjectsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"s\n\x14ListProjectsResponse\x12\x33\n\x08projects\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.ProjectR\x08projects\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"h\n\x14\x43reateProjectRequest\x12\x1d\n\nproject_id\x18\x01 \x01(\tR\tprojectId\x12\x31\n\x07project\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.ProjectR\x07project\"\x86\x01\n\x14UpdateProjectRequest\x12\x31\n\x07project\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.ProjectR\x07project\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"@\n\x14\x44\x65leteProjectRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x66orce\x18\x02 \x01(\x08R\x05\x66orce\"(\n\x14ResolveDesignRequest\x12\x10\n\x03uri\x18\x01 \x01(\tR\x03uri\"z\n\x15ResolveDesignResponse\x12.\n\x06\x64\x65sign\x18\x01 \x01(\x0b\x32\x16.agni.v1.webapi.DesignR\x06\x64\x65sign\x12\x31\n\x07project\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.ProjectR\x07project*g\n\x0bRelatedKind\x12\x1c\n\x18RELATED_KIND_UNSPECIFIED\x10\x00\x12\x1d\n\x19RELATED_KIND_INCORPORATES\x10\x01\x12\x1b\n\x17RELATED_KIND_VARIANT_OF\x10\x02*]\n\x0cSourceChange\x12\x1d\n\x19SOURCE_CHANGE_UNSPECIFIED\x10\x00\x12\x16\n\x12SOURCE_CHANGE_SYNC\x10\x01\x12\x16\n\x12SOURCE_CHANGE_MARK\x10\x02\x32\x85\x07\n\x0eProjectService\x12H\n\nGetProject\x12!.agni.v1.webapi.GetProjectRequest\x1a\x17.agni.v1.webapi.Project\x12Y\n\x0cListProjects\x12#.agni.v1.webapi.ListProjectsRequest\x1a$.agni.v1.webapi.ListProjectsResponse\x12N\n\rCreateProject\x12$.agni.v1.webapi.CreateProjectRequest\x1a\x17.agni.v1.webapi.Project\x12N\n\rUpdateProject\x12$.agni.v1.webapi.UpdateProjectRequest\x1a\x17.agni.v1.webapi.Project\x12M\n\rDeleteProject\x12$.agni.v1.webapi.DeleteProjectRequest\x1a\x16.google.protobuf.Empty\x12K\n\x0c\x43reateSeries\x12#.agni.v1.webapi.CreateSeriesRequest\x1a\x16.agni.v1.webapi.Series\x12\x45\n\tGetSeries\x12 .agni.v1.webapi.GetSeriesRequest\x1a\x16.agni.v1.webapi.Series\x12S\n\nListSeries\x12!.agni.v1.webapi.ListSeriesRequest\x1a\".agni.v1.webapi.ListSeriesResponse\x12K\n\x0cUpdateSeries\x12#.agni.v1.webapi.UpdateSeriesRequest\x1a\x16.agni.v1.webapi.Series\x12K\n\x0c\x44\x65leteSeries\x12#.agni.v1.webapi.DeleteSeriesRequest\x1a\x16.google.protobuf.Empty\x12\\\n\rResolveDesign\x12$.agni.v1.webapi.ResolveDesignRequest\x1a%.agni.v1.webapi.ResolveDesignResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,48 +36,48 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'agni.v1.webapi.project_pb2'
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/webapi'
-  _globals['_RELATEDKIND']._serialized_start=3275
-  _globals['_RELATEDKIND']._serialized_end=3378
-  _globals['_SOURCECHANGE']._serialized_start=3380
-  _globals['_SOURCECHANGE']._serialized_end=3473
+  _globals['_RELATEDKIND']._serialized_start=3357
+  _globals['_RELATEDKIND']._serialized_end=3460
+  _globals['_SOURCECHANGE']._serialized_start=3462
+  _globals['_SOURCECHANGE']._serialized_end=3555
   _globals['_PROJECT']._serialized_start=174
-  _globals['_PROJECT']._serialized_end=381
-  _globals['_DESIGN']._serialized_start=384
-  _globals['_DESIGN']._serialized_end=1434
-  _globals['_RELATEDDESIGN']._serialized_start=1436
-  _globals['_RELATEDDESIGN']._serialized_end=1524
-  _globals['_REMOVEDDESIGN']._serialized_start=1527
-  _globals['_REMOVEDDESIGN']._serialized_end=1733
-  _globals['_SERIES']._serialized_start=1736
-  _globals['_SERIES']._serialized_end=1942
-  _globals['_CREATESERIESREQUEST']._serialized_start=1944
-  _globals['_CREATESERIESREQUEST']._serialized_end=2042
-  _globals['_GETSERIESREQUEST']._serialized_start=2044
-  _globals['_GETSERIESREQUEST']._serialized_end=2082
-  _globals['_LISTSERIESREQUEST']._serialized_start=2085
-  _globals['_LISTSERIESREQUEST']._serialized_end=2225
-  _globals['_LISTSERIESRESPONSE']._serialized_start=2227
-  _globals['_LISTSERIESRESPONSE']._serialized_end=2335
-  _globals['_UPDATESERIESREQUEST']._serialized_start=2338
-  _globals['_UPDATESERIESREQUEST']._serialized_end=2468
-  _globals['_DELETESERIESREQUEST']._serialized_start=2470
-  _globals['_DELETESERIESREQUEST']._serialized_end=2533
-  _globals['_GETPROJECTREQUEST']._serialized_start=2535
-  _globals['_GETPROJECTREQUEST']._serialized_end=2574
-  _globals['_LISTPROJECTSREQUEST']._serialized_start=2576
-  _globals['_LISTPROJECTSREQUEST']._serialized_end=2681
-  _globals['_LISTPROJECTSRESPONSE']._serialized_start=2683
-  _globals['_LISTPROJECTSRESPONSE']._serialized_end=2798
-  _globals['_CREATEPROJECTREQUEST']._serialized_start=2800
-  _globals['_CREATEPROJECTREQUEST']._serialized_end=2904
-  _globals['_UPDATEPROJECTREQUEST']._serialized_start=2907
-  _globals['_UPDATEPROJECTREQUEST']._serialized_end=3041
-  _globals['_DELETEPROJECTREQUEST']._serialized_start=3043
-  _globals['_DELETEPROJECTREQUEST']._serialized_end=3107
-  _globals['_RESOLVEDESIGNREQUEST']._serialized_start=3109
-  _globals['_RESOLVEDESIGNREQUEST']._serialized_end=3149
-  _globals['_RESOLVEDESIGNRESPONSE']._serialized_start=3151
-  _globals['_RESOLVEDESIGNRESPONSE']._serialized_end=3273
-  _globals['_PROJECTSERVICE']._serialized_start=3476
-  _globals['_PROJECTSERVICE']._serialized_end=4377
+  _globals['_PROJECT']._serialized_end=409
+  _globals['_DESIGN']._serialized_start=412
+  _globals['_DESIGN']._serialized_end=1516
+  _globals['_RELATEDDESIGN']._serialized_start=1518
+  _globals['_RELATEDDESIGN']._serialized_end=1606
+  _globals['_REMOVEDDESIGN']._serialized_start=1609
+  _globals['_REMOVEDDESIGN']._serialized_end=1815
+  _globals['_SERIES']._serialized_start=1818
+  _globals['_SERIES']._serialized_end=2024
+  _globals['_CREATESERIESREQUEST']._serialized_start=2026
+  _globals['_CREATESERIESREQUEST']._serialized_end=2124
+  _globals['_GETSERIESREQUEST']._serialized_start=2126
+  _globals['_GETSERIESREQUEST']._serialized_end=2164
+  _globals['_LISTSERIESREQUEST']._serialized_start=2167
+  _globals['_LISTSERIESREQUEST']._serialized_end=2307
+  _globals['_LISTSERIESRESPONSE']._serialized_start=2309
+  _globals['_LISTSERIESRESPONSE']._serialized_end=2417
+  _globals['_UPDATESERIESREQUEST']._serialized_start=2420
+  _globals['_UPDATESERIESREQUEST']._serialized_end=2550
+  _globals['_DELETESERIESREQUEST']._serialized_start=2552
+  _globals['_DELETESERIESREQUEST']._serialized_end=2615
+  _globals['_GETPROJECTREQUEST']._serialized_start=2617
+  _globals['_GETPROJECTREQUEST']._serialized_end=2656
+  _globals['_LISTPROJECTSREQUEST']._serialized_start=2658
+  _globals['_LISTPROJECTSREQUEST']._serialized_end=2763
+  _globals['_LISTPROJECTSRESPONSE']._serialized_start=2765
+  _globals['_LISTPROJECTSRESPONSE']._serialized_end=2880
+  _globals['_CREATEPROJECTREQUEST']._serialized_start=2882
+  _globals['_CREATEPROJECTREQUEST']._serialized_end=2986
+  _globals['_UPDATEPROJECTREQUEST']._serialized_start=2989
+  _globals['_UPDATEPROJECTREQUEST']._serialized_end=3123
+  _globals['_DELETEPROJECTREQUEST']._serialized_start=3125
+  _globals['_DELETEPROJECTREQUEST']._serialized_end=3189
+  _globals['_RESOLVEDESIGNREQUEST']._serialized_start=3191
+  _globals['_RESOLVEDESIGNREQUEST']._serialized_end=3231
+  _globals['_RESOLVEDESIGNRESPONSE']._serialized_start=3233
+  _globals['_RESOLVEDESIGNRESPONSE']._serialized_end=3355
+  _globals['_PROJECTSERVICE']._serialized_start=3558
+  _globals['_PROJECTSERVICE']._serialized_end=4459
 # @@protoc_insertion_point(module_scope)

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/panyam/agni/core/review"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
 )
@@ -163,8 +164,8 @@ func noteChecklist(w io.Writer, note string) {
 // packChecklist returns the checklist name picks among the packs' checklists, the first one when
 // name is empty, and a note naming it (agni issue 1746). service.PackChecklists layers the packs,
 // as the viewer's Review panel does.
-func packChecklist(ctx context.Context, get func(context.Context, string) (*webapi.Pack, error), packs []string, name string) (review.Manifest, string, error) {
-	var read []*webapi.Pack
+func packChecklist(ctx context.Context, get func(context.Context, string) (*storepb.KeptRecord, error), packs []string, name string) (review.Manifest, string, error) {
+	var read []*storepb.KeptRecord
 	for _, n := range packs {
 		p, err := get(ctx, n)
 		if err != nil {

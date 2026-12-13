@@ -386,13 +386,13 @@ describe("a verdict link's subjects", () => {
 });
 
 describe("a page reading a stored design by name", () => {
-  it("reads the design and its packs from the address, and keeps them in every address it writes (agni issue 1697)", () => {
-    const search = "?design=designs%2Fbb-1.1.3&pack=jetson&pack=packs%2Fhouse";
+  it("reads the design and its rule sets from the address, and keeps them in every address it writes (agni issue 1697)", () => {
+    const search = "?design=designs%2Fbb-1.1.3&ruleset=jetson&ruleset=rulesets%2Fhouse";
     const path = "/mounts/uploads/bb-1.1.3/r/schematic/bb.kicad_sch/view";
-    expect(pageDesign(path, search)).toEqual({ uri: "mount://uploads/bb-1.1.3/r/schematic/bb.kicad_sch", name: "designs/bb-1.1.3", packs: ["packs/jetson", "packs/house"] });
-    expect(pageDesign(path, "?pack=jetson")).toBeUndefined();
+    expect(pageDesign(path, search)).toEqual({ uri: "mount://uploads/bb-1.1.3/r/schematic/bb.kicad_sch", name: "designs/bb-1.1.3", ruleSets: ["rulesets/jetson", "rulesets/house"] });
+    expect(pageDesign(path, "?ruleset=jetson")).toBeUndefined();
     const loc = parseUrl(path, search);
     expect(loc.design).toBe("designs/bb-1.1.3");
-    expect(locationToUrl({ ...loc, sheet: "power" })).toBe(`${path}?sheet=power&design=designs%2Fbb-1.1.3&pack=jetson&pack=packs%2Fhouse`);
+    expect(locationToUrl({ ...loc, sheet: "power" })).toBe(`${path}?sheet=power&design=designs%2Fbb-1.1.3&ruleset=jetson&ruleset=rulesets%2Fhouse`);
   });
 });

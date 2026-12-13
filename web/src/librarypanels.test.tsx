@@ -7,7 +7,7 @@ import { ArtifactSchema, ArtifactType, DesignRevisionSchema, ImportDesignFilesRe
 import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
-import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
+import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { OperationSchema, OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore } from "./librarypanels.jsx";
 
@@ -88,12 +88,13 @@ vi.mock("./api.js", () => ({
     getReport: async (req: { name: string }) => (fake.reports as { name: string }[]).find((r) => r.name === req.name),
     createReport: async (req: unknown) => {
       fake.created.push(req);
-      const made = create(ReportSchema, { name: "designs/bb/reports/new", packs: ["packs/house"] });
+      const made = create(ReportSchema, { name: "designs/bb/reports/new", ruleSets: ["rulesets/house"] });
       fake.reports = [made, ...fake.reports];
       return made;
     },
   }),
-  packClient: () => ({ listPacks: async () => ({ packs: fake.packs, nextPageToken: "" }) }),
+  ruleSetClient: () => ({ listRuleSets: async () => ({ ruleSets: fake.packs, nextPageToken: "" }) }),
+  libraryClient: () => ({ listLibraries: async () => ({ libraries: [], nextPageToken: "" }) }),
   projectClient: () => ({
     listProjects: async () => ({ projects: [], nextPageToken: "" }),
     listSeries: async () => ({ series: fake.series, nextPageToken: "" }),
@@ -565,13 +566,14 @@ describe("the library's filter", () => {
 });
 
 describe("a design's reports", () => {
-  it("shows each report as a tab, marks a stale one, and keeps a new one run against the chosen pack", async () => {
+  it("shows each report as a tab, marks a stale one, and keeps a new one run against the chosen rule set", async () => {
     fake.design = create(DesignSchema, { name: "designs/bb", entryUri: "mount://uploads/bb/r/schematic/bb.kicad_sch" });
-    fake.packs = [create(PackSchema, { name: "packs/house", title: "House rules" })];
+    fake.packs = [create(RuleSetSchema, { name: "rulesets/house", title: "House rules" })];
     fake.reports = [
       create(ReportSchema, {
         name: "designs/bb/reports/older",
-        packs: ["packs/house"],
+        libraries: ["libraries/mb"],
+        ruleSets: ["rulesets/house"],
         designChanged: true,
         findingCount: 2,
         results: {
@@ -586,19 +588,19 @@ describe("a design's reports", () => {
     await vi.waitFor(() => expect(el.querySelector('[data-testid="report-state"]')?.textContent).toBe("run on earlier design files"));
     expect(el.querySelector('[data-rule="bulk-cap"] summary')?.textContent).toBe("warning bulk-cap 1");
     expect(el.querySelector('[data-rule="bulk-cap"] li')?.textContent).toBe("net VCC no bulk cap");
-    expect(el.querySelector('[data-rule="bulk-cap"] li a')?.getAttribute("href")).toBe("/designs/bb/view?pack=house&verdict=bulk-cap%3A%28net%3AVCC%29&rule=bulk-cap");
+    expect(el.querySelector('[data-rule="bulk-cap"] li a')?.getAttribute("href")).toBe("/designs/bb/view?ruleset=house&verdict=bulk-cap%3A%28net%3AVCC%29&rule=bulk-cap");
     expect(el.querySelector('[data-rule="house/naming"] li a')).toBeNull();
     expect(el.querySelector('[data-testid="report"]')?.getAttribute("data-total")).toBe("2");
     const details = el.querySelector('[data-testid="validate"]') as HTMLDetailsElement;
     details.open = true;
     details.dispatchEvent(new Event("toggle"));
-    await vi.waitFor(() => expect(el.querySelector('input[name="pack"]')).not.toBeNull());
-    const box = el.querySelector('input[name="pack"]') as HTMLInputElement;
+    await vi.waitFor(() => expect(el.querySelector('input[name="ruleset"]')).not.toBeNull());
+    const box = el.querySelector('input[name="ruleset"]') as HTMLInputElement;
     box.checked = true;
     box.dispatchEvent(new Event("change"));
     (el.querySelector('[data-testid="validate"] button') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(el.querySelectorAll(".lb-tab").length).toBe(2));
-    expect(fake.created).toEqual([{ parent: "designs/bb", project: "", report: { packs: ["packs/house"] } }]);
+    expect(fake.created).toEqual([{ parent: "designs/bb", project: "", report: { ruleSets: ["rulesets/house"] } }]);
     expect(el.querySelector(".lb-tab-on")?.getAttribute("data-report")).toBe("designs/bb/reports/new");
     expect(el.querySelector('[data-testid="report-state"]')?.textContent).toBe("current");
   });

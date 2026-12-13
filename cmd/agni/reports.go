@@ -17,13 +17,13 @@ func reportsCmd() *cobra.Command {
 	var remoteURL string
 	cmd := &cobra.Command{
 		Use:   "reports",
-		Short: "Check a design an agni server keeps against packs, and keep the run under the design",
+		Short: "Check a design an agni server keeps against rule sets, and keep the run under the design",
 		Long: `reports manages the reports an agni serve started with --store keeps (agni issue 1704). A report
-is a check of a stored design against packs, named designs/<id>/reports/<report>. It records the
-design's content hash and each pack's hash, so a later list says when the design's files or a pack
-changed since it ran.
+is a check of a stored design against rule sets, named designs/<id>/reports/<report>. It records the
+design's content hash and the hash of each library and rule set it read, so a later list says when
+the design's files, a library or a rule set changed since it ran.
 
-  agni reports create designs/bb-1.1.3 --pack jetson --remote http://localhost:8080
+  agni reports create designs/bb-1.1.3 --rule-set jetson --remote http://localhost:8080
   agni reports list designs/bb-1.1.3 --remote http://localhost:8080`,
 	}
 	cmd.PersistentFlags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps the reports, such as http://localhost:8080 (required)")
@@ -38,27 +38,27 @@ changed since it ran.
 		return webapiconnect.NewDesignServiceClient(r.http, r.url), nil
 	}
 
-	var packs []string
+	var ruleSets []string
 	var project, id string
-	var ignoreAttached bool
+	var ignoreDefaults bool
 	create := &cobra.Command{
 		Use:   "create <design>",
-		Short: "Check a stored design against packs, and keep the run",
-		Long: `create checks the design, as <id> or designs/<id>, against the packs named, and keeps the run.
-<id>@<ref> checks the design at a tag, a commit or a revision id instead, and the server keeps that
-revision while the report exists.
-The packs attached to the design apply first: its project's default packs, the project its series
-names, then the design's own (agni issue 2433). The --pack ones layer over them. --project names
-another project whose default packs stand in for the design's project's, and
---ignore-attached-packs applies the --pack ones alone. The run checks the whole catalog the packs
-compose, as agni check with no --rule does.`,
+		Short: "Check a stored design against rule sets, and keep the run",
+		Long: `create checks the design, as <id> or designs/<id>, against the rule sets named, and keeps the
+run. <id>@<ref> checks the design at a tag, a commit or a revision id instead, and the server keeps
+that revision while the report exists.
+The design reads under its own libraries. Its project's default rule sets apply first, the project
+its series names, and the --rule-set ones layer over them (agni issues 2433, 2451). --project names
+another project whose default rule sets stand in for the design's project's, and
+--ignore-default-rule-sets applies the --rule-set ones alone. The run checks the whole catalog the
+rule sets compose, as agni check with no --rule does.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
-			req := &webapi.CreateReportRequest{Parent: designName(args[0]), ReportId: id, Report: &webapi.Report{Packs: packNames(packs)}, IgnoreAttachedPacks: ignoreAttached}
+			req := &webapi.CreateReportRequest{Parent: designName(args[0]), ReportId: id, Report: &webapi.Report{RuleSets: ruleSetNames(ruleSets)}, IgnoreDefaultRuleSets: ignoreDefaults}
 			if project != "" {
 				req.Project = projectName(project)
 			}
@@ -70,9 +70,9 @@ compose, as agni check with no --rule does.`,
 			return nil
 		},
 	}
-	create.Flags().StringArrayVar(&packs, "pack", nil, "a pack to apply, as <k> or packs/<k>; repeatable, each layering over the one before")
-	create.Flags().StringVar(&project, "project", "", "a project, as <id> or projects/<id>, whose default packs apply first in place of the design's project's")
-	create.Flags().BoolVar(&ignoreAttached, "ignore-attached-packs", false, "apply the --pack ones alone, leaving out the packs attached to the design and its project")
+	create.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "a rule set to apply, as <k> or rulesets/<k>; repeatable, each layering over the one before")
+	create.Flags().StringVar(&project, "project", "", "a project, as <id> or projects/<id>, whose default rule sets apply first in place of the design's project's")
+	create.Flags().BoolVar(&ignoreDefaults, "ignore-default-rule-sets", false, "apply the --rule-set ones alone, leaving out the project's default rule sets; the design's libraries still apply")
 	create.Flags().StringVar(&id, "id", "", "the report's id; the server assigns one that sorts by time when empty")
 
 	list := &cobra.Command{
@@ -141,13 +141,14 @@ compose, as agni check with no --rule does.`,
 	return cmd
 }
 
-// printReport writes one line per report: its name, packs, finding count, and what changed since.
+// printReport writes one line per report: its name, the libraries and rule sets it read, its finding
+// count, and what changed since.
 func printReport(w io.Writer, r *webapi.Report) {
 	var changed []string
 	if r.GetDesignChanged() {
 		changed = append(changed, "run on earlier design files")
 	}
-	for _, p := range r.GetPacksChanged() {
+	for _, p := range append(slices.Clone(r.GetLibrariesChanged()), r.GetRuleSetsChanged()...) {
 		changed = append(changed, p+" changed since")
 	}
 	note := "current"
@@ -163,9 +164,13 @@ func printReport(w io.Writer, r *webapi.Report) {
 		}
 		note += "; " + id + " at " + v
 	}
-	// It names the commit each linked pack was read at, so a run after a push says which rules it ran
-	// (agni issue 1801).
-	packVersions := r.GetPackVersions()
+	// It names the commit each linked library and rule set was read at, so a run after a push says
+	// which rules it ran (agni issues 1801, 2451).
+	packVersions := maps.Clone(r.GetRuleSetVersions())
+	if packVersions == nil {
+		packVersions = map[string]string{}
+	}
+	maps.Copy(packVersions, r.GetLibraryVersions())
 	for _, p := range slices.Sorted(maps.Keys(packVersions)) {
 		note += "; " + p + " at " + shortVersion(packVersions[p])
 	}
@@ -173,5 +178,5 @@ func printReport(w io.Writer, r *webapi.Report) {
 	if rev := r.GetRevision(); rev != "" {
 		note += "; revision " + rev
 	}
-	fmt.Fprintf(w, "%s\t%s\t%d findings\t%s\n", r.GetName(), strings.Join(r.GetPacks(), ","), r.GetFindingCount(), note)
+	fmt.Fprintf(w, "%s\t%s\t%d findings\t%s\n", r.GetName(), strings.Join(append(slices.Clone(r.GetLibraries()), r.GetRuleSets()...), ","), r.GetFindingCount(), note)
 }

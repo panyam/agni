@@ -39,7 +39,7 @@ public interface UpdateProjectRequestOrBuilder extends
 
   /**
    * <pre>
-   * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+   * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
    * changes all three.
    * </pre>
    *
@@ -49,7 +49,7 @@ public interface UpdateProjectRequestOrBuilder extends
   boolean hasUpdateMask();
   /**
    * <pre>
-   * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+   * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
    * changes all three.
    * </pre>
    *
@@ -59,7 +59,7 @@ public interface UpdateProjectRequestOrBuilder extends
   com.google.protobuf.FieldMask getUpdateMask();
   /**
    * <pre>
-   * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+   * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
    * changes all three.
    * </pre>
    *

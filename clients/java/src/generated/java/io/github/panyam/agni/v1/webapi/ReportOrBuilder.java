@@ -32,56 +32,8 @@ public interface ReportOrBuilder extends
 
   /**
    * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @return A list containing the packs.
-   */
-  java.util.List<java.lang.String>
-      getPacksList();
-  /**
-   * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @return The count of packs.
-   */
-  int getPacksCount();
-  /**
-   * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @param index The index of the element to return.
-   * @return The packs at the given index.
-   */
-  java.lang.String getPacks(int index);
-  /**
-   * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPacksBytes(int index);
-
-  /**
-   * <pre>
-   * project is the project whose default packs applied first, "projects/{project}", empty for none.
+   * project is the project whose default rule sets applied first, "projects/{project}", empty for
+   * none.
    * </pre>
    *
    * <code>string project = 3 [json_name = "project"];</code>
@@ -90,7 +42,8 @@ public interface ReportOrBuilder extends
   java.lang.String getProject();
   /**
    * <pre>
-   * project is the project whose default packs applied first, "projects/{project}", empty for none.
+   * project is the project whose default rule sets applied first, "projects/{project}", empty for
+   * none.
    * </pre>
    *
    * <code>string project = 3 [json_name = "project"];</code>
@@ -120,47 +73,6 @@ public interface ReportOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDesignHashBytes();
-
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @return A list containing the packHashes.
-   */
-  java.util.List<java.lang.String>
-      getPackHashesList();
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @return The count of packHashes.
-   */
-  int getPackHashesCount();
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @param index The index of the element to return.
-   * @return The packHashes at the given index.
-   */
-  java.lang.String getPackHashes(int index);
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packHashes at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPackHashesBytes(int index);
 
   /**
    * <pre>
@@ -229,51 +141,6 @@ public interface ReportOrBuilder extends
    * @return The designChanged.
    */
   boolean getDesignChanged();
-
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @return A list containing the packsChanged.
-   */
-  java.util.List<java.lang.String>
-      getPacksChangedList();
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @return The count of packsChanged.
-   */
-  int getPacksChangedCount();
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @param index The index of the element to return.
-   * @return The packsChanged at the given index.
-   */
-  java.lang.String getPacksChanged(int index);
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packsChanged at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPacksChangedBytes(int index);
 
   /**
    * <pre>
@@ -378,65 +245,389 @@ java.lang.String defaultValue);
 
   /**
    * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
+   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
+   * (agni issue 2451). Output only.
    * </pre>
    *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
+   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
+   * @return A list containing the libraries.
    */
-  int getPackVersionsCount();
+  java.util.List<java.lang.String>
+      getLibrariesList();
   /**
    * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
+   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
+   * (agni issue 2451). Output only.
    * </pre>
    *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
+   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
+   * @return The count of libraries.
    */
-  boolean containsPackVersions(
+  int getLibrariesCount();
+  /**
+   * <pre>
+   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
+   * (agni issue 2451). Output only.
+   * </pre>
+   *
+   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
+   * @param index The index of the element to return.
+   * @return The libraries at the given index.
+   */
+  java.lang.String getLibraries(int index);
+  /**
+   * <pre>
+   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
+   * (agni issue 2451). Output only.
+   * </pre>
+   *
+   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the libraries at the given index.
+   */
+  com.google.protobuf.ByteString
+      getLibrariesBytes(int index);
+
+  /**
+   * <pre>
+   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
+   * </pre>
+   *
+   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
+   * @return A list containing the libraryHashes.
+   */
+  java.util.List<java.lang.String>
+      getLibraryHashesList();
+  /**
+   * <pre>
+   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
+   * </pre>
+   *
+   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
+   * @return The count of libraryHashes.
+   */
+  int getLibraryHashesCount();
+  /**
+   * <pre>
+   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
+   * </pre>
+   *
+   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
+   * @param index The index of the element to return.
+   * @return The libraryHashes at the given index.
+   */
+  java.lang.String getLibraryHashes(int index);
+  /**
+   * <pre>
+   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
+   * </pre>
+   *
+   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the libraryHashes at the given index.
+   */
+  com.google.protobuf.ByteString
+      getLibraryHashesBytes(int index);
+
+  /**
+   * <pre>
+   * libraries_changed names each library whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
+   * @return A list containing the librariesChanged.
+   */
+  java.util.List<java.lang.String>
+      getLibrariesChangedList();
+  /**
+   * <pre>
+   * libraries_changed names each library whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
+   * @return The count of librariesChanged.
+   */
+  int getLibrariesChangedCount();
+  /**
+   * <pre>
+   * libraries_changed names each library whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
+   * @param index The index of the element to return.
+   * @return The librariesChanged at the given index.
+   */
+  java.lang.String getLibrariesChanged(int index);
+  /**
+   * <pre>
+   * libraries_changed names each library whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the librariesChanged at the given index.
+   */
+  com.google.protobuf.ByteString
+      getLibrariesChangedBytes(int index);
+
+  /**
+   * <pre>
+   * library_versions maps each linked library the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
+   */
+  int getLibraryVersionsCount();
+  /**
+   * <pre>
+   * library_versions maps each linked library the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
+   */
+  boolean containsLibraryVersions(
       java.lang.String key);
   /**
-   * Use {@link #getPackVersionsMap()} instead.
+   * Use {@link #getLibraryVersionsMap()} instead.
    */
   @java.lang.Deprecated
   java.util.Map<java.lang.String, java.lang.String>
-  getPackVersions();
+  getLibraryVersions();
   /**
    * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
+   * library_versions maps each linked library the run read to the source version it held then.
+   * Output only.
    * </pre>
    *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
+   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
    */
   java.util.Map<java.lang.String, java.lang.String>
-  getPackVersionsMap();
+  getLibraryVersionsMap();
   /**
    * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
+   * library_versions maps each linked library the run read to the source version it held then.
+   * Output only.
    * </pre>
    *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
+   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
    */
   /* nullable */
-java.lang.String getPackVersionsOrDefault(
+java.lang.String getLibraryVersionsOrDefault(
       java.lang.String key,
       /* nullable */
 java.lang.String defaultValue);
   /**
    * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
+   * library_versions maps each linked library the run read to the source version it held then.
+   * Output only.
    * </pre>
    *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
+   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
    */
-  java.lang.String getPackVersionsOrThrow(
+  java.lang.String getLibraryVersionsOrThrow(
+      java.lang.String key);
+
+  /**
+   * <pre>
+   * rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
+   * layered: the project's default rule sets, then the ones the request named. CreateReport reads the
+   * request's from here.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return A list containing the ruleSets.
+   */
+  java.util.List<java.lang.String>
+      getRuleSetsList();
+  /**
+   * <pre>
+   * rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
+   * layered: the project's default rule sets, then the ones the request named. CreateReport reads the
+   * request's from here.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return The count of ruleSets.
+   */
+  int getRuleSetsCount();
+  /**
+   * <pre>
+   * rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
+   * layered: the project's default rule sets, then the ones the request named. CreateReport reads the
+   * request's from here.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleSets at the given index.
+   */
+  java.lang.String getRuleSets(int index);
+  /**
+   * <pre>
+   * rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
+   * layered: the project's default rule sets, then the ones the request named. CreateReport reads the
+   * request's from here.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleSets at the given index.
+   */
+  com.google.protobuf.ByteString
+      getRuleSetsBytes(int index);
+
+  /**
+   * <pre>
+   * rule_set_hashes is each rule set's hash as the run read it, in the order of rule_sets. Output
+   * only.
+   * </pre>
+   *
+   * <code>repeated string rule_set_hashes = 19 [json_name = "ruleSetHashes"];</code>
+   * @return A list containing the ruleSetHashes.
+   */
+  java.util.List<java.lang.String>
+      getRuleSetHashesList();
+  /**
+   * <pre>
+   * rule_set_hashes is each rule set's hash as the run read it, in the order of rule_sets. Output
+   * only.
+   * </pre>
+   *
+   * <code>repeated string rule_set_hashes = 19 [json_name = "ruleSetHashes"];</code>
+   * @return The count of ruleSetHashes.
+   */
+  int getRuleSetHashesCount();
+  /**
+   * <pre>
+   * rule_set_hashes is each rule set's hash as the run read it, in the order of rule_sets. Output
+   * only.
+   * </pre>
+   *
+   * <code>repeated string rule_set_hashes = 19 [json_name = "ruleSetHashes"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleSetHashes at the given index.
+   */
+  java.lang.String getRuleSetHashes(int index);
+  /**
+   * <pre>
+   * rule_set_hashes is each rule set's hash as the run read it, in the order of rule_sets. Output
+   * only.
+   * </pre>
+   *
+   * <code>repeated string rule_set_hashes = 19 [json_name = "ruleSetHashes"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleSetHashes at the given index.
+   */
+  com.google.protobuf.ByteString
+      getRuleSetHashesBytes(int index);
+
+  /**
+   * <pre>
+   * rule_sets_changed names each rule set whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string rule_sets_changed = 20 [json_name = "ruleSetsChanged"];</code>
+   * @return A list containing the ruleSetsChanged.
+   */
+  java.util.List<java.lang.String>
+      getRuleSetsChangedList();
+  /**
+   * <pre>
+   * rule_sets_changed names each rule set whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string rule_sets_changed = 20 [json_name = "ruleSetsChanged"];</code>
+   * @return The count of ruleSetsChanged.
+   */
+  int getRuleSetsChangedCount();
+  /**
+   * <pre>
+   * rule_sets_changed names each rule set whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string rule_sets_changed = 20 [json_name = "ruleSetsChanged"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleSetsChanged at the given index.
+   */
+  java.lang.String getRuleSetsChanged(int index);
+  /**
+   * <pre>
+   * rule_sets_changed names each rule set whose hash differs now from what the run read, or which is
+   * gone. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string rule_sets_changed = 20 [json_name = "ruleSetsChanged"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleSetsChanged at the given index.
+   */
+  com.google.protobuf.ByteString
+      getRuleSetsChangedBytes(int index);
+
+  /**
+   * <pre>
+   * rule_set_versions maps each linked rule set the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; rule_set_versions = 21 [json_name = "ruleSetVersions"];</code>
+   */
+  int getRuleSetVersionsCount();
+  /**
+   * <pre>
+   * rule_set_versions maps each linked rule set the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; rule_set_versions = 21 [json_name = "ruleSetVersions"];</code>
+   */
+  boolean containsRuleSetVersions(
+      java.lang.String key);
+  /**
+   * Use {@link #getRuleSetVersionsMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, java.lang.String>
+  getRuleSetVersions();
+  /**
+   * <pre>
+   * rule_set_versions maps each linked rule set the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; rule_set_versions = 21 [json_name = "ruleSetVersions"];</code>
+   */
+  java.util.Map<java.lang.String, java.lang.String>
+  getRuleSetVersionsMap();
+  /**
+   * <pre>
+   * rule_set_versions maps each linked rule set the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; rule_set_versions = 21 [json_name = "ruleSetVersions"];</code>
+   */
+  /* nullable */
+java.lang.String getRuleSetVersionsOrDefault(
+      java.lang.String key,
+      /* nullable */
+java.lang.String defaultValue);
+  /**
+   * <pre>
+   * rule_set_versions maps each linked rule set the run read to the source version it held then.
+   * Output only.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; rule_set_versions = 21 [json_name = "ruleSetVersions"];</code>
+   */
+  java.lang.String getRuleSetVersionsOrThrow(
       java.lang.String key);
 }

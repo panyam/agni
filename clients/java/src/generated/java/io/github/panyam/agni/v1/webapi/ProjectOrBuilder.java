@@ -137,54 +137,54 @@ public interface ProjectOrBuilder extends
 
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-   * @return A list containing the defaultPacks.
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return A list containing the defaultRuleSets.
    */
   java.util.List<java.lang.String>
-      getDefaultPacksList();
+      getDefaultRuleSetsList();
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-   * @return The count of defaultPacks.
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return The count of defaultRuleSets.
    */
-  int getDefaultPacksCount();
+  int getDefaultRuleSetsCount();
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
    * @param index The index of the element to return.
-   * @return The defaultPacks at the given index.
+   * @return The defaultRuleSets at the given index.
    */
-  java.lang.String getDefaultPacks(int index);
+  java.lang.String getDefaultRuleSets(int index);
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
    * @param index The index of the value to return.
-   * @return The bytes of the defaultPacks at the given index.
+   * @return The bytes of the defaultRuleSets at the given index.
    */
   com.google.protobuf.ByteString
-      getDefaultPacksBytes(int index);
+      getDefaultRuleSetsBytes(int index);
 }

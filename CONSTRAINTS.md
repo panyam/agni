@@ -630,12 +630,13 @@ The authority is always `mount`, never `s3://` or `db://`. The deployment decide
 resolves to. A per-store scheme would put the storage kind in the client's hands, and the Loader and
 ProjectStore ports exist to keep that choice out of them.
 
-**As amended by agni issue 1704, a config the server KEEPS may be named by its resource name.** A
-pack is config with a lifetime of its own, `packs/{pack}` (C23), and an ingest names the packs it is
-read under on `Snapshot.packs`. The ingest looks each one up through the `PackLookup` port, as it
-looks up `Snapshot.design`, and layers its value. A resource name is identity, not a locator, so no
-caller ever names a file a callee opens. A report must also say later whether a pack changed since,
-and only a name can say that. A config the caller holds still travels as a value.
+**As amended by agni issues 1704 and 2451, a config the server KEEPS may be named by its resource
+name.** A library, `libraries/{library}`, and a rule set, `rulesets/{rule_set}`, are config with a
+lifetime of their own (C23). A design names its libraries, and an ingest names the rule sets it is
+checked under on `Snapshot.rule_sets`. The ingest looks each one up through the `PackLookup` port, as
+it looks up `Snapshot.design`, and layers its value. A resource name is identity, not a locator, so
+no caller ever names a file a callee opens. A report must also say later whether a library or a rule
+set changed since, and only a name can say that. A config the caller holds still travels as a value.
 
 RESOURCE NAMES are a different system and are NOT URIs. `projects/{project}` and `reviews/{review}`
 are AIP paths naming IDENTITY rather than location, and a project keeps its name when its folder is
@@ -674,8 +675,8 @@ review, or a set's text, rather than a loaded design. `TestC22WebAPICarriesNoLoc
 artifact is named by a single `uri` (or `*_uri` where a message names more than one), and a config
 travels as a value. It reads field declarations rather than the whole line, so `ref_des` and
 `cell_refs` (domain names, not locators) and the several comments mentioning a `board_ref` do not
-match. `TestASnapshotRereadsWhenItsPackChanges` (`cmd/agni`) holds a named pack to a lookup on every
-ingest, so a deleted pack is NOT_FOUND rather than a value kept from before. Plus no `os`/`path/filepath`/`io/fs` import in `service/`
+match. `TestASnapshotRereadsWhenItsRuleSetChanges` (`cmd/agni`) holds a named rule set to a lookup on every
+ingest, so a deleted one is NOT_FOUND rather than a value kept from before. Plus no `os`/`path/filepath`/`io/fs` import in `service/`
 impl files (`transport_guard_test.go`, `TestNoFilesystemImports`); the vocabulary installers
 (`naming.ApplyLexicon`, `classify.SetActive*`) are called only from entrypoint startup wiring
 (`cmd/agni`), never from a service method or any per-run path.
@@ -742,15 +743,16 @@ and `UpdateArtifact` with `allow_missing` in place of `Create` (AIP-134), since 
 same files whether or not the server holds them yet. `BatchUpdateArtifacts` writes several in one
 step.
 
-**As amended by agni issue 1704, a pack is a full resource, and a run on a design no project owns
-nests under the design.** A pack, `packs/{pack}`, is config with a lifetime of its own, so it has all
-five standard methods. A report is a check of one design against packs, and it nests under that
+**As amended by agni issues 1704 and 2451, a library and a rule set are full resources, and a run on
+a design no project owns nests under the design.** A library, `libraries/{library}`, and a rule set,
+`rulesets/{rule_set}`, are config with a lifetime of their own, so each has all five standard
+methods. A report is a check of one design against rule sets, and it nests under that
 design, `designs/{d}/reports/{r}`. A review run nests under a project because it predates designs
 that stand alone. A stored design belongs to no project, and a run is about one design, so the design
-is the report's parent. The project whose default packs applied is a field on the report, not a
-parent. A report has `Create`, `Get`, `List` and `Delete` and no `Update`, since a run is what it
-found when it ran. A read says whether the design or a pack changed since, from hashes the report
-recorded. The server assigns the id unless the request names one.
+is the report's parent. The project whose default rule sets applied is a field on the report, not
+a parent. A report has `Create`, `Get`, `List` and `Delete` and no `Update`, since a run is what it
+found when it ran. A read says whether the design, a library or a rule set changed since, from
+hashes the report recorded. The server assigns the id unless the request names one.
 
 **A snapshot is a full resource whose create is a custom method, `Ingest`** (agni issue 1061, AIP-136).
 It is the server's state: a loaded design with its tiers and config resolved, held until it is
@@ -791,8 +793,9 @@ standard methods and no bespoke mutator, meaning the four of them for a server-a
 `Ingest` in `Create`'s place for a snapshot), `Get` and `List` alone for a declared one, and all
 five for a stored project or design, where a write to a mounted one is refused
 (`TestADesignServiceRefusesWhatItCannotWrite`, `TestAProjectServiceRefusesWhatItCannotWrite`), and
-for a pack, with a report's four nested under its design (`TestReportsKeepEachRunAndSayWhatChanged`,
-`TestAReportAppliesItsProjectsDefaultPacks`), and for a series, whose id the server assigns
+for a library and a rule set (`TestLibrariesAndRuleSetsKeepTheirOwnNames`), with a report's four
+nested under its design (`TestReportsKeepEachRunAndSayWhatChanged`,
+`TestAReportAppliesItsProjectsDefaultRuleSets`), and for a series, whose id the server assigns
 unless the request gives one (`TestASeriesIsCreatedRenamedListedAndDeleted`,
 `TestASeriesRefusesWhatItCannotDo`, `TestTheServerAssignsAProjectIDWhenTheRequestGivesNone`), with
 archiving an update of `archived` rather than a method of its own
@@ -801,9 +804,9 @@ that reads a design and returns a derived view takes a snapshot and returns no `
 (`TestC22AnalysisRequestsNameASnapshot`); a resource's `List` carries `page_size`, `page_token`, and
 `filter`, and its service rejects a filter it does not implement rather than ignoring it
 (`service.parseReviewFilter`, `service.parseProjectFilter`, `DesignService.parseFilter`,
-`service.noFilter` for packs and reports).
+`service.noFilter` for libraries, rule sets and reports).
 
-**Known limitation:** stored reviews, packs and reports are visible to every client of a server, because `agni serve`
+**Known limitation:** stored reviews, libraries, rule sets and reports are visible to every client of a server, because `agni serve`
 has no authentication at all. That is a deployment assumption (one team, one trusted network), not
 an access-control boundary, and it is recorded rather than implied so nobody reads the resource
 model as having brought isolation with it. Auth is deliberately deferred; see

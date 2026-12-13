@@ -41,7 +41,7 @@ private static final long serialVersionUID = 0L;
     project_ = "";
     files_ = java.util.Collections.emptyList();
     design_ = "";
-    packs_ =
+    ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     routingKey_ = "";
   }
@@ -685,109 +685,86 @@ private static final long serialVersionUID = 0L;
     }
   }
 
-  public static final int PACKS_FIELD_NUMBER = 15;
+  public static final int RULE_SETS_FIELD_NUMBER = 18;
   @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList packs_ =
+  private com.google.protobuf.LazyStringArrayList ruleSets_ =
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return A list containing the packs.
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return A list containing the ruleSets.
    */
   public com.google.protobuf.ProtocolStringList
-      getPacksList() {
-    return packs_;
+      getRuleSetsList() {
+    return ruleSets_;
   }
   /**
    * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return The count of packs.
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return The count of ruleSets.
    */
-  public int getPacksCount() {
-    return packs_.size();
+  public int getRuleSetsCount() {
+    return ruleSets_.size();
   }
   /**
    * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
    * @param index The index of the element to return.
-   * @return The packs at the given index.
+   * @return The ruleSets at the given index.
    */
-  public java.lang.String getPacks(int index) {
-    return packs_.get(index);
+  public java.lang.String getRuleSets(int index) {
+    return ruleSets_.get(index);
   }
   /**
    * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
    * </pre>
    *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
    * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
+   * @return The bytes of the ruleSets at the given index.
    */
   public com.google.protobuf.ByteString
-      getPacksBytes(int index) {
-    return packs_.getByteString(index);
+      getRuleSetsBytes(int index) {
+    return ruleSets_.getByteString(index);
   }
 
-  public static final int IGNORE_ATTACHED_PACKS_FIELD_NUMBER = 17;
-  private boolean ignoreAttachedPacks_ = false;
+  public static final int IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER = 19;
+  private boolean ignoreDefaultRuleSets_ = false;
   /**
    * <pre>
-   * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-   * own, such as to try one pack by itself. Part of the definition.
+   * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+   * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+   * definition.
    * </pre>
    *
-   * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-   * @return The ignoreAttachedPacks.
+   * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+   * @return The ignoreDefaultRuleSets.
    */
   @java.lang.Override
-  public boolean getIgnoreAttachedPacks() {
-    return ignoreAttachedPacks_;
+  public boolean getIgnoreDefaultRuleSets() {
+    return ignoreDefaultRuleSets_;
   }
 
   public static final int ROUTING_KEY_FIELD_NUMBER = 16;
@@ -899,14 +876,14 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(design_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, design_);
     }
-    for (int i = 0; i < packs_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 15, packs_.getRaw(i));
-    }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 16, routingKey_);
     }
-    if (ignoreAttachedPacks_ != false) {
-      output.writeBool(17, ignoreAttachedPacks_);
+    for (int i = 0; i < ruleSets_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 18, ruleSets_.getRaw(i));
+    }
+    if (ignoreDefaultRuleSets_ != false) {
+      output.writeBool(19, ignoreDefaultRuleSets_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -966,20 +943,20 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(design_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(14, design_);
     }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < packs_.size(); i++) {
-        dataSize += computeStringSizeNoTag(packs_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getPacksList().size();
-    }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(16, routingKey_);
     }
-    if (ignoreAttachedPacks_ != false) {
+    {
+      int dataSize = 0;
+      for (int i = 0; i < ruleSets_.size(); i++) {
+        dataSize += computeStringSizeNoTag(ruleSets_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getRuleSetsList().size();
+    }
+    if (ignoreDefaultRuleSets_ != false) {
       size += com.google.protobuf.CodedOutputStream
-        .computeBoolSize(17, ignoreAttachedPacks_);
+        .computeBoolSize(19, ignoreDefaultRuleSets_);
     }
     return size;
   }
@@ -1042,10 +1019,10 @@ private static final long serialVersionUID = 0L;
         != other.getRefresh()) return false;
     if (!getDesign()
         .equals(other.getDesign())) return false;
-    if (!getPacksList()
-        .equals(other.getPacksList())) return false;
-    if (getIgnoreAttachedPacks()
-        != other.getIgnoreAttachedPacks()) return false;
+    if (!getRuleSetsList()
+        .equals(other.getRuleSetsList())) return false;
+    if (getIgnoreDefaultRuleSets()
+        != other.getIgnoreDefaultRuleSets()) return false;
     if (!getRoutingKey()
         .equals(other.getRoutingKey())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -1098,13 +1075,13 @@ private static final long serialVersionUID = 0L;
         getRefresh());
     hash = (37 * hash) + DESIGN_FIELD_NUMBER;
     hash = (53 * hash) + getDesign().hashCode();
-    if (getPacksCount() > 0) {
-      hash = (37 * hash) + PACKS_FIELD_NUMBER;
-      hash = (53 * hash) + getPacksList().hashCode();
+    if (getRuleSetsCount() > 0) {
+      hash = (37 * hash) + RULE_SETS_FIELD_NUMBER;
+      hash = (53 * hash) + getRuleSetsList().hashCode();
     }
-    hash = (37 * hash) + IGNORE_ATTACHED_PACKS_FIELD_NUMBER;
+    hash = (37 * hash) + IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-        getIgnoreAttachedPacks());
+        getIgnoreDefaultRuleSets());
     hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getRoutingKey().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
@@ -1284,9 +1261,9 @@ private static final long serialVersionUID = 0L;
       flattenHierarchy_ = false;
       refresh_ = false;
       design_ = "";
-      packs_ =
+      ruleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
-      ignoreAttachedPacks_ = false;
+      ignoreDefaultRuleSets_ = false;
       routingKey_ = "";
       return this;
     }
@@ -1384,11 +1361,11 @@ private static final long serialVersionUID = 0L;
         result.design_ = design_;
       }
       if (((from_bitField0_ & 0x00004000) != 0)) {
-        packs_.makeImmutable();
-        result.packs_ = packs_;
+        ruleSets_.makeImmutable();
+        result.ruleSets_ = ruleSets_;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
-        result.ignoreAttachedPacks_ = ignoreAttachedPacks_;
+        result.ignoreDefaultRuleSets_ = ignoreDefaultRuleSets_;
       }
       if (((from_bitField0_ & 0x00010000) != 0)) {
         result.routingKey_ = routingKey_;
@@ -1487,18 +1464,18 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00002000;
         onChanged();
       }
-      if (!other.packs_.isEmpty()) {
-        if (packs_.isEmpty()) {
-          packs_ = other.packs_;
+      if (!other.ruleSets_.isEmpty()) {
+        if (ruleSets_.isEmpty()) {
+          ruleSets_ = other.ruleSets_;
           bitField0_ |= 0x00004000;
         } else {
-          ensurePacksIsMutable();
-          packs_.addAll(other.packs_);
+          ensureRuleSetsIsMutable();
+          ruleSets_.addAll(other.ruleSets_);
         }
         onChanged();
       }
-      if (other.getIgnoreAttachedPacks() != false) {
-        setIgnoreAttachedPacks(other.getIgnoreAttachedPacks());
+      if (other.getIgnoreDefaultRuleSets() != false) {
+        setIgnoreDefaultRuleSets(other.getIgnoreDefaultRuleSets());
       }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
@@ -1613,21 +1590,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00002000;
               break;
             } // case 114
-            case 122: {
-              ensurePacksIsMutable();
-              packs_.add(input.readStringRequireUtf8());
-              break;
-            } // case 122
             case 130: {
               routingKey_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00010000;
               break;
             } // case 130
-            case 136: {
-              ignoreAttachedPacks_ = input.readBool();
+            case 146: {
+              ensureRuleSetsIsMutable();
+              ruleSets_.add(input.readStringRequireUtf8());
+              break;
+            } // case 146
+            case 152: {
+              ignoreDefaultRuleSets_ = input.readBool();
               bitField0_ |= 0x00008000;
               break;
-            } // case 136
+            } // case 152
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3407,200 +3384,152 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private com.google.protobuf.LazyStringArrayList packs_ =
+    private com.google.protobuf.LazyStringArrayList ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensurePacksIsMutable() {
-      if (!packs_.isModifiable()) {
-        packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
+    private void ensureRuleSetsIsMutable() {
+      if (!ruleSets_.isModifiable()) {
+        ruleSets_ = new com.google.protobuf.LazyStringArrayList(ruleSets_);
       }
       bitField0_ |= 0x00004000;
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return A list containing the packs.
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @return A list containing the ruleSets.
      */
     public com.google.protobuf.ProtocolStringList
-        getPacksList() {
-      packs_.makeImmutable();
-      return packs_;
+        getRuleSetsList() {
+      ruleSets_.makeImmutable();
+      return ruleSets_;
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return The count of packs.
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @return The count of ruleSets.
      */
-    public int getPacksCount() {
-      return packs_.size();
+    public int getRuleSetsCount() {
+      return ruleSets_.size();
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
      * @param index The index of the element to return.
-     * @return The packs at the given index.
+     * @return The ruleSets at the given index.
      */
-    public java.lang.String getPacks(int index) {
-      return packs_.get(index);
+    public java.lang.String getRuleSets(int index) {
+      return ruleSets_.get(index);
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
      * @param index The index of the value to return.
-     * @return The bytes of the packs at the given index.
+     * @return The bytes of the ruleSets at the given index.
      */
     public com.google.protobuf.ByteString
-        getPacksBytes(int index) {
-      return packs_.getByteString(index);
+        getRuleSetsBytes(int index) {
+      return ruleSets_.getByteString(index);
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
      * @param index The index to set the value at.
-     * @param value The packs to set.
+     * @param value The ruleSets to set.
      * @return This builder for chaining.
      */
-    public Builder setPacks(
+    public Builder setRuleSets(
         int index, java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.set(index, value);
+      ensureRuleSetsIsMutable();
+      ruleSets_.set(index, value);
       bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The packs to add.
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param value The ruleSets to add.
      * @return This builder for chaining.
      */
-    public Builder addPacks(
+    public Builder addRuleSets(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
+      ensureRuleSetsIsMutable();
+      ruleSets_.add(value);
       bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param values The packs to add.
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param values The ruleSets to add.
      * @return This builder for chaining.
      */
-    public Builder addAllPacks(
+    public Builder addAllRuleSets(
         java.lang.Iterable<java.lang.String> values) {
-      ensurePacksIsMutable();
+      ensureRuleSetsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, packs_);
+          values, ruleSets_);
       bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearPacks() {
-      packs_ =
+    public Builder clearRuleSets() {
+      ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
       bitField0_ = (bitField0_ & ~0x00004000);;
       onChanged();
@@ -3608,76 +3537,73 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
      * </pre>
      *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The bytes of the packs to add.
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param value The bytes of the ruleSets to add.
      * @return This builder for chaining.
      */
-    public Builder addPacksBytes(
+    public Builder addRuleSetsBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
+      ensureRuleSetsIsMutable();
+      ruleSets_.add(value);
       bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
 
-    private boolean ignoreAttachedPacks_ ;
+    private boolean ignoreDefaultRuleSets_ ;
     /**
      * <pre>
-     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-     * own, such as to try one pack by itself. Part of the definition.
+     * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+     * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+     * definition.
      * </pre>
      *
-     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-     * @return The ignoreAttachedPacks.
+     * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @return The ignoreDefaultRuleSets.
      */
     @java.lang.Override
-    public boolean getIgnoreAttachedPacks() {
-      return ignoreAttachedPacks_;
+    public boolean getIgnoreDefaultRuleSets() {
+      return ignoreDefaultRuleSets_;
     }
     /**
      * <pre>
-     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-     * own, such as to try one pack by itself. Part of the definition.
+     * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+     * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+     * definition.
      * </pre>
      *
-     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-     * @param value The ignoreAttachedPacks to set.
+     * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @param value The ignoreDefaultRuleSets to set.
      * @return This builder for chaining.
      */
-    public Builder setIgnoreAttachedPacks(boolean value) {
+    public Builder setIgnoreDefaultRuleSets(boolean value) {
 
-      ignoreAttachedPacks_ = value;
+      ignoreDefaultRuleSets_ = value;
       bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-     * own, such as to try one pack by itself. Part of the definition.
+     * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+     * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+     * definition.
      * </pre>
      *
-     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
+     * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearIgnoreAttachedPacks() {
+    public Builder clearIgnoreDefaultRuleSets() {
       bitField0_ = (bitField0_ & ~0x00008000);
-      ignoreAttachedPacks_ = false;
+      ignoreDefaultRuleSets_ = false;
       onChanged();
       return this;
     }

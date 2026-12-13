@@ -12,6 +12,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/timing"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -56,14 +57,15 @@ type ProjectResolver struct {
 	// its design instead of a URI (agni issue 1695). A DesignCatalog satisfies it. Nil means this host
 	// resolves no design names, and such an ingest is refused.
 	Designs DesignLookup
-	// AttachedPacks lists the packs attached to a stored design, which a snapshot naming it reads
-	// under before its own (agni issue 2433). DesignService.AttachedPacks is one. Nil reads a design
-	// under its own packs, from Designs.
-	AttachedPacks func(ctx context.Context, design string) ([]string, error)
-	// Packs looks a pack up by its resource name, "packs/{pack}", for a snapshot that names packs (agni
-	// issue 1704). A PackService satisfies it. Nil means this host keeps no packs, and an ingest naming
-	// one is refused.
-	Packs PackLookup
+	// AttachedPacks lists what a stored design is read and checked under before the rule sets a
+	// snapshot names: the design's own libraries, then, when defaults is true, its project's default
+	// rule sets (agni issues 2433, 2451). DesignService.AttachedPacks is one. Nil reads a design under
+	// its own libraries, from Designs.
+	AttachedPacks func(ctx context.Context, design string, defaults bool) ([]string, error)
+	// Packs looks a library or a rule set up by its resource name, for a snapshot that reads under
+	// either (agni issue 2451). Keepers satisfies it. Nil means this host keeps neither, and an ingest
+	// naming one is refused.
+	Packs KeptLookup
 	// Guard refuses a snapshot whose design or files come from a private source the caller can't
 	// read, however the caller names it (agni issue 1728). Nil lets every caller read every snapshot.
 	Guard *AccessGuard
@@ -97,7 +99,7 @@ func (r *ProjectResolver) Overlay(ctx context.Context, uri mounts.URI, req *weba
 
 // OverlayUnder is Overlay with packs layered between the design's config and the request's, each in
 // the order given (agni issue 1704). OverlayFor says how a pack layers.
-func (r *ProjectResolver) OverlayUnder(ctx context.Context, uri mounts.URI, packs []*webapi.Pack, req *webapi.OverlayConfig, baseConvention string) (Overlay, error) {
+func (r *ProjectResolver) OverlayUnder(ctx context.Context, uri mounts.URI, packs []*storepb.KeptRecord, req *webapi.OverlayConfig, baseConvention string) (Overlay, error) {
 	defer timing.Begin(ctx, "resolve.overlay")()
 	var p *webapi.Project
 	var d *webapi.Design
@@ -204,7 +206,7 @@ func (r *ProjectResolver) designConfig(ctx context.Context, uri mounts.URI) (*we
 // layer in order, so a later pack's checklist replaces an earlier one's of the same name and keeps
 // its place (agni issue 1746). `agni review --pack` and the viewer's Review panel both list them
 // this way, so the first is the default in both.
-func PackChecklists(packs []*webapi.Pack) ([]*webapi.NamedChecklist, map[string]string) {
+func PackChecklists(packs []*storepb.KeptRecord) ([]*webapi.NamedChecklist, map[string]string) {
 	var lists []*webapi.NamedChecklist
 	from := map[string]string{}
 	for _, p := range packs {

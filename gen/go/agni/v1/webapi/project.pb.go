@@ -136,7 +136,8 @@ func (SourceChange) EnumDescriptor() ([]byte, []int) {
 //
 // One declared in a mounted folder is read-only, and the service refuses a write to it. One the
 // server stores is a title and a list of designs, written through CreateProject, UpdateProject and
-// DeleteProject (agni issue 1694). It carries no configuration until packs do (agni issue 1704).
+// DeleteProject (agni issue 1694). It names the rule sets its designs are checked under (agni issue
+// 2451).
 // The server never generates design intent either way. Writing intent from a design is a judgment
 // step with a confidentiality boundary, not a server operation. `agni start` scaffolds a project at
 // the CLI edge, and writing descriptors into a folder an operator named is not a server mutating a
@@ -168,13 +169,13 @@ type Project struct {
 	// 1136). The shape really is the same. Two copies of it would be one more place for two layers to
 	// disagree about what config is. A design's own layer goes on top of its project's.
 	Config *AnalysisConfig `protobuf:"bytes,9,opt,name=config,proto3" json:"config,omitempty"`
-	// default_packs names the packs a report on one of this project's designs applies first, each
-	// "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-	// when it names this project, and the packs it names layer over them. A stored project keeps the
-	// list the caller wrote. A mounted project has none.
-	DefaultPacks  []string `protobuf:"bytes,11,rep,name=default_packs,json=defaultPacks,proto3" json:"default_packs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// default_rule_sets names the rule sets a check of one of this project's designs applies, each
+	// "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+	// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+	// project has none.
+	DefaultRuleSets []string `protobuf:"bytes,12,rep,name=default_rule_sets,json=defaultRuleSets,proto3" json:"default_rule_sets,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Project) Reset() {
@@ -235,9 +236,9 @@ func (x *Project) GetConfig() *AnalysisConfig {
 	return nil
 }
 
-func (x *Project) GetDefaultPacks() []string {
+func (x *Project) GetDefaultRuleSets() []string {
 	if x != nil {
-		return x.DefaultPacks
+		return x.DefaultRuleSets
 	}
 	return nil
 }
@@ -313,9 +314,9 @@ type Design struct {
 	RemovedPredecessor *RemovedDesign `protobuf:"bytes,25,opt,name=removed_predecessor,json=removedPredecessor,proto3" json:"removed_predecessor,omitempty"`
 	// removed_related are the related designs forced deletes removed. Output only.
 	RemovedRelated []*RemovedDesign `protobuf:"bytes,26,rep,name=removed_related,json=removedRelated,proto3" json:"removed_related,omitempty"`
-	// packs_update_time is when this design's packs last changed, by a create, a copy forward from
-	// its predecessor, or an update (agni issue 2433). Output only.
-	PacksUpdateTime *timestamppb.Timestamp `protobuf:"bytes,27,opt,name=packs_update_time,json=packsUpdateTime,proto3" json:"packs_update_time,omitempty"`
+	// libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+	// from its predecessor, or an update. Output only.
+	LibrariesUpdateTime *timestamppb.Timestamp `protobuf:"bytes,29,opt,name=libraries_update_time,json=librariesUpdateTime,proto3" json:"libraries_update_time,omitempty"`
 	// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
 	// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
 	// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -331,13 +332,12 @@ type Design struct {
 	// read_only is true on a design a mounted folder declares, whose every write is refused, and false
 	// on one the server stores (agni issue 1697). Output only.
 	ReadOnly bool `protobuf:"varint,14,opt,name=read_only,json=readOnly,proto3" json:"read_only,omitempty"`
-	// packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-	// 1756). A read layers them after its project's default packs and before the request's (agni issue
-	// 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-	// from the project the design's folder extends, so every design added from one project reads one
-	// copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-	// update_mask "packs". A design in a mounted folder has none.
-	Packs []string `protobuf:"bytes,15,rep,name=packs,proto3" json:"packs,omitempty"`
+	// libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+	// (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+	// copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+	// the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+	// mounted folder has none.
+	Libraries []string `protobuf:"bytes,28,rep,name=libraries,proto3" json:"libraries,omitempty"`
 	// access_sources name the private sources that decide who may open this design, such as
 	// "github://acme/board", one per source its artifacts were read from through a connection (agni
 	// issue 1728). On a server with --auth, only a caller whose own connection can read every one of
@@ -493,9 +493,9 @@ func (x *Design) GetRemovedRelated() []*RemovedDesign {
 	return nil
 }
 
-func (x *Design) GetPacksUpdateTime() *timestamppb.Timestamp {
+func (x *Design) GetLibrariesUpdateTime() *timestamppb.Timestamp {
 	if x != nil {
-		return x.PacksUpdateTime
+		return x.LibrariesUpdateTime
 	}
 	return nil
 }
@@ -528,9 +528,9 @@ func (x *Design) GetReadOnly() bool {
 	return false
 }
 
-func (x *Design) GetPacks() []string {
+func (x *Design) GetLibraries() []string {
 	if x != nil {
-		return x.Packs
+		return x.Libraries
 	}
 	return nil
 }
@@ -1349,7 +1349,7 @@ type UpdateProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// project names the project and carries the new values.
 	Project *Project `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
-	// update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+	// update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
 	// changes all three.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1572,14 +1572,14 @@ var File_agni_v1_webapi_project_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\n" +
-	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcf\x01\n" +
+	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xeb\x01\n" +
 	"\aProject\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03uri\x18\x03 \x01(\tR\x03uri\x126\n" +
-	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12#\n" +
-	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
-	"\x10\vR\adesigns\"\x9a\b\n" +
+	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12*\n" +
+	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSetsJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vJ\x04\b\v\x10\fR\adesignsR\rdefault_packs\"\xd0\b\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
@@ -1596,18 +1596,18 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\barchived\x18\x17 \x01(\bR\barchived\x12=\n" +
 	"\farchive_time\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\varchiveTime\x12N\n" +
 	"\x13removed_predecessor\x18\x19 \x01(\v2\x1d.agni.v1.webapi.RemovedDesignR\x12removedPredecessor\x12F\n" +
-	"\x0fremoved_related\x18\x1a \x03(\v2\x1d.agni.v1.webapi.RemovedDesignR\x0eremovedRelated\x12F\n" +
-	"\x11packs_update_time\x18\x1b \x01(\v2\x1a.google.protobuf.TimestampR\x0fpacksUpdateTime\x12+\n" +
+	"\x0fremoved_related\x18\x1a \x03(\v2\x1d.agni.v1.webapi.RemovedDesignR\x0eremovedRelated\x12N\n" +
+	"\x15libraries_update_time\x18\x1d \x01(\v2\x1a.google.protobuf.TimestampR\x13librariesUpdateTime\x12+\n" +
 	"\x11flatten_hierarchy\x18\t \x01(\bR\x10flattenHierarchy\x12;\n" +
 	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x1c\n" +
 	"\tartifacts\x18\r \x03(\tR\tartifacts\x12\x1b\n" +
-	"\tread_only\x18\x0e \x01(\bR\breadOnly\x12\x14\n" +
-	"\x05packs\x18\x0f \x03(\tR\x05packs\x12%\n" +
+	"\tread_only\x18\x0e \x01(\bR\breadOnly\x12\x1c\n" +
+	"\tlibraries\x18\x1c \x03(\tR\tlibraries\x12%\n" +
 	"\x0eaccess_sources\x18\x10 \x03(\tR\raccessSources\x12F\n" +
 	"\x10on_source_change\x18\x11 \x01(\x0e2\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChange\x12\x1f\n" +
 	"\vrouting_key\x18\x13 \x01(\tR\n" +
-	"routingKeyJ\x04\b\x06\x10\aJ\x04\b\b\x10\tJ\x04\b\f\x10\rR\trevisionsR\rseries_latest\"X\n" +
+	"routingKeyJ\x04\b\x06\x10\aJ\x04\b\b\x10\tJ\x04\b\f\x10\rJ\x04\b\x0f\x10\x10J\x04\b\x1b\x10\x1cR\trevisionsR\rseries_latestR\x05packsR\x11packs_update_time\"X\n" +
 	"\rRelatedDesign\x12\x16\n" +
 	"\x06design\x18\x01 \x01(\tR\x06design\x12/\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1b.agni.v1.webapi.RelatedKindR\x04kind\"\xce\x01\n" +
@@ -1744,7 +1744,7 @@ var file_agni_v1_webapi_project_proto_depIdxs = []int32{
 	22, // 3: agni.v1.webapi.Design.archive_time:type_name -> google.protobuf.Timestamp
 	5,  // 4: agni.v1.webapi.Design.removed_predecessor:type_name -> agni.v1.webapi.RemovedDesign
 	5,  // 5: agni.v1.webapi.Design.removed_related:type_name -> agni.v1.webapi.RemovedDesign
-	22, // 6: agni.v1.webapi.Design.packs_update_time:type_name -> google.protobuf.Timestamp
+	22, // 6: agni.v1.webapi.Design.libraries_update_time:type_name -> google.protobuf.Timestamp
 	22, // 7: agni.v1.webapi.Design.update_time:type_name -> google.protobuf.Timestamp
 	1,  // 8: agni.v1.webapi.Design.on_source_change:type_name -> agni.v1.webapi.SourceChange
 	0,  // 9: agni.v1.webapi.RelatedDesign.kind:type_name -> agni.v1.webapi.RelatedKind

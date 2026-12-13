@@ -1,18 +1,19 @@
-// The store's project and pack pages (agni issue 1697). /projects/ lists the projects a server holds
-// and makes one, and /projects/<id> shows a project's designs and its default packs. /packs/ lists the
-// packs and keeps one from a dropped project folder, and /packs/<id> shows what a pack holds and
-// replaces it. The designs pages are in librarypanels.tsx.
+// The store's project, library and rule set pages (agni issues 1697, 2451). /projects/ lists the
+// projects a server holds and makes one, and /projects/<id> shows a project's designs and its default
+// rule sets. /libraries/ and /rulesets/ list each kind and keep one from a dropped project folder, and
+// /libraries/<id> and /rulesets/<id> show what one holds and replace it. The designs pages are in
+// librarypanels.tsx.
 
 import { createSignal, For, Show } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
-import { packClient, projectClient, uploadsClient, workspaceClient } from "./api.js";
-import { DesignList, explain, FilePicker, listAll, listAllSeries, listPacks, listProjects, StoreNav, when } from "./librarypanels.jsx";
+import { projectClient, uploadsClient, workspaceClient } from "./api.js";
+import { DesignList, explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
 import { type Picked } from "./libraryupload.js";
-import { importPack, lastSegment, linkPack, packSourceWords, packUrl, projectUrl, seriesUrl } from "./storepages.js";
+import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
+import { importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
 
 
 // Projects lists the projects a server holds, with the form to make one.
@@ -38,7 +39,7 @@ function Projects() {
   return (
     <div class="lb-library">
       <StoreNav here="projects" />
-      <p class="lb-tagline">A project holds series of designs, and the packs a report on them applies first.</p>
+      <p class="lb-tagline">A project holds series of designs, and the rule sets a check of them applies first.</p>
       <p class="lb-status" data-testid="projects-status">
         {status()}
       </p>
@@ -50,8 +51,8 @@ function Projects() {
                 <span class="lb-label">{p.title || lastSegment(p.name)}</span>
                 <span class="lb-id">{lastSegment(p.name)}</span>
               </a>
-              <Show when={p.defaultPacks.length}>
-                <span class="lb-when">packs {p.defaultPacks.map(lastSegment).join(", ")}</span>
+              <Show when={p.defaultRuleSets.length}>
+                <span class="lb-when">rule sets {p.defaultRuleSets.map(lastSegment).join(", ")}</span>
               </Show>
             </li>
           )}
@@ -138,12 +139,12 @@ function ProjectSeries(props: { project: string }) {
 }
 
 // ProjectPage shows one project: its series, its designs, in the design list's form, and its
-// default packs.
+// default rule sets.
 function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
   const [designs, setDesigns] = createSignal<Design[]>([]);
-  const [packs, setPacks] = createSignal<Pack[]>([]);
+  const [packs, setPacks] = createSignal<Kept[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   const load = async () => {
     const p = await projectClient().getProject({ name });
@@ -152,18 +153,18 @@ function ProjectPage(props: { id: string }) {
     setStatus("");
   };
   void load().catch((err) => setStatus(explain(err)));
-  void listPacks()
+  void listKept(RULE_SETS)
     .then(setPacks)
     .catch(() => setPacks([]));
-  const update = (patch: { defaultPacks?: string[] }, paths: string[]) => {
+  const update = (patch: { defaultRuleSets?: string[] }, paths: string[]) => {
     setStatus("Saving…");
     void projectClient()
       .updateProject({ project: { name, ...patch }, updateMask: { paths } })
       .then(load)
       .catch((err) => setStatus(explain(err)));
   };
-  const setPackList = (names: string[]) => update({ defaultPacks: names }, ["default_packs"]);
-  const unused = () => packs().filter((k) => !project()?.defaultPacks.includes(k.name));
+  const setPackList = (names: string[]) => update({ defaultRuleSets: names }, ["default_rule_sets"]);
+  const unused = () => packs().filter((k) => !project()?.defaultRuleSets.includes(k.name));
   return (
     <div class="lb-design" data-testid="project-page">
       <StoreNav here="projects" />
@@ -173,19 +174,19 @@ function ProjectPage(props: { id: string }) {
             <h2 class="lb-title">{p().title || props.id}</h2>
             <p class="lb-meta">{name}</p>
             <ProjectSeries project={name} />
-            <h2>Default packs</h2>
-            <p class="lb-note">A report that names this project applies these first, in this order.</p>
-            <ol class="lb-packs" data-testid="project-packs">
-              <For each={p().defaultPacks}>
+            <h2>Default rule sets</h2>
+            <p class="lb-note">A check of this project's designs applies these first, in this order, after each design's libraries.</p>
+            <ol class="lb-packs" data-testid="project-rulesets">
+              <For each={p().defaultRuleSets}>
                 {(k, i) => (
-                  <li data-pack={k}>
-                    <a href={packUrl(lastSegment(k))}>{k}</a>{" "}
+                  <li data-ruleset={k}>
+                    <a href={keptPageOf(k)}>{k}</a>{" "}
                     <Show when={i() > 0}>
-                      <button type="button" onClick={() => setPackList(moveUp(p().defaultPacks, i()))}>
+                      <button type="button" onClick={() => setPackList(moveUp(p().defaultRuleSets, i()))}>
                         Up
                       </button>
                     </Show>{" "}
-                    <button type="button" class="lb-delete" onClick={() => setPackList(p().defaultPacks.filter((x) => x !== k))}>
+                    <button type="button" class="lb-delete" onClick={() => setPackList(p().defaultRuleSets.filter((x) => x !== k))}>
                       Remove
                     </button>
                   </li>
@@ -193,7 +194,7 @@ function ProjectPage(props: { id: string }) {
               </For>
             </ol>
             <Show when={unused().length > 0}>
-              <AddOne label="Add a pack" testid="add-pack" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultPacks, k])} />
+              <AddOne label="Add a rule set" testid="add-ruleset" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultRuleSets, k])} />
             </Show>
             <h2>Designs</h2>
             <p class="lb-note">The designs in this project's series. A design moves with its series.</p>
@@ -233,47 +234,51 @@ function AddOne(props: { label: string; testid: string; options: { value: string
   );
 }
 
-// Packs lists the packs a server keeps, with the form that keeps one from a project folder.
-function Packs() {
-  const [packs, setPacks] = createSignal<Pack[]>([]);
+// KeptList lists the libraries or the rule sets a server keeps, with the forms that keep one from a
+// project folder or link one from a mount.
+function KeptList(props: { kind: KeptKind }) {
+  const k = props.kind;
+  const [items, setItems] = createSignal<Kept[]>([]);
   const [status, setStatus] = createSignal("Loading…");
-  void listPacks()
+  void listKept(k)
     .then((ks) => {
-      setPacks(ks);
-      setStatus(ks.length ? "" : "No packs yet.");
+      setItems(ks);
+      setStatus(ks.length ? "" : `No ${k.nouns} yet.`);
     })
     .catch((err) => setStatus(explain(err)));
+  const open = (x: Kept) => window.location.assign(keptUrl(k, lastSegment(x.name)));
   return (
     <div class="lb-library">
-      <StoreNav here="packs" />
-      <p class="lb-tagline">A pack holds the rules a design is judged by, what a project.yaml holds: its naming convention, checklists, interface profiles and datasheet parameters.</p>
-      <p class="lb-status" data-testid="packs-status">
+      <StoreNav here={k.list} />
+      <p class="lb-tagline">{k.tagline}</p>
+      <p class="lb-status" data-testid={`${k.list}-status`}>
         {status()}
       </p>
       <ul class="lb-list">
-        <For each={packs()}>
-          {(k) => (
-            <li class="lb-row" data-pack={k.name}>
-              <a class="lb-link" href={packUrl(lastSegment(k.name))}>
-                <span class="lb-label">{k.title || lastSegment(k.name)}</span>
-                <span class="lb-id">{lastSegment(k.name)}</span>
+        <For each={items()}>
+          {(x) => (
+            <li class="lb-row" data-kept={x.name}>
+              <a class="lb-link" href={keptUrl(k, lastSegment(x.name))}>
+                <span class="lb-label">{x.title || lastSegment(x.name)}</span>
+                <span class="lb-id">{lastSegment(x.name)}</span>
               </a>
               <span class="lb-when">
-                {k.files.length} files · {when(k)}
-                <Show when={packSourceWords(k)}> · from {packSourceWords(k)}</Show>
+                {x.files.length} files · {when(x)}
+                <Show when={keptSourceWords(x)}> · from {keptSourceWords(x)}</Show>
               </span>
             </li>
           )}
         </For>
       </ul>
-      <PackUpload label="New pack" onDone={(k) => window.location.assign(packUrl(lastSegment(k.name)))} />
-      <PackLink onDone={(k) => window.location.assign(packUrl(lastSegment(k.name)))} />
+      <KeptUpload kind={k} label={`New ${k.noun}`} onDone={open} />
+      <KeptLink kind={k} onDone={open} />
     </div>
   );
 }
 
-// PackUpload keeps a pack from a dropped project folder. With no id, the project's name is the id.
-function PackUpload(props: { label: string; id?: string; onDone: (k: Pack) => void }) {
+// KeptUpload keeps a library or a rule set from a dropped project folder. With no id, the project's
+// name is the id.
+function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone: (k: Kept) => void }) {
   const [id, setId] = createSignal(props.id ?? "");
   const [picked, setPicked] = createSignal<Picked | null>(null);
   const [status, setStatus] = createSignal("");
@@ -282,9 +287,9 @@ function PackUpload(props: { label: string; id?: string; onDone: (k: Pack) => vo
     const files = picked();
     if (!files) return;
     setBusy(true);
-    setStatus("Sending the project's rules…");
+    setStatus(`Sending the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await importPack(packClient(), uploadsClient(), { packId: id(), title: "" }, files));
+      props.onDone(await importKept(props.kind.calls(), uploadsClient(), { id: id(), title: "" }, files));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -294,7 +299,7 @@ function PackUpload(props: { label: string; id?: string; onDone: (k: Pack) => vo
   return (
     <form
       class="lb-new"
-      data-testid="pack-upload"
+      data-testid="kept-upload"
       onSubmit={(ev) => {
         ev.preventDefault();
         void submit();
@@ -306,22 +311,22 @@ function PackUpload(props: { label: string; id?: string; onDone: (k: Pack) => vo
           Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="the project's name" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
         </label>
       </Show>
-      <FilePicker label="Drop a project folder, with its project.yaml at the top, or" testid="pack-files" onPick={setPicked} />
-      <Show when={picked()}>{(p) => <p class="lb-note">{Object.keys(p()).length} files picked; only the ones project.yaml names are sent</p>}</Show>
+      <FilePicker label="Drop a project folder, with its project.yaml at the top, or" testid="kept-files" onPick={setPicked} />
+      <Show when={picked()}>{(p) => <p class="lb-note">{Object.keys(p()).length} files picked; only the ones its {props.kind.noun} sections name are sent</p>}</Show>
       <button type="submit" class="lb-submit" disabled={busy() || !picked()}>
-        Keep the pack
+        Keep the {props.kind.noun}
       </button>
-      <p class="lb-status" data-testid="pack-upload-status">
+      <p class="lb-status" data-testid="kept-upload-status">
         {status()}
       </p>
     </form>
   );
 }
 
-// PackLink reads a pack from a project folder in a mount, at a ref, and follows the ref when it names
-// a branch or nothing (agni issue 1801). It names the mount, the folder holding project.yaml, and the
-// ref, as `agni packs link` takes them.
-function PackLink(props: { onDone: (k: Pack) => void }) {
+// KeptLink reads a library or a rule set from a project folder in a mount, at a ref, and follows the
+// ref when it names a branch or nothing (agni issue 1801). It names the mount, the folder holding
+// project.yaml, and the ref, as `agni rulesets link` takes them.
+function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
   const [mounts, setMounts] = createSignal<Mount[]>([]);
   const [id, setId] = createSignal("");
   const [mount, setMount] = createSignal("");
@@ -340,9 +345,9 @@ function PackLink(props: { onDone: (k: Pack) => void }) {
   };
   const submit = async () => {
     setBusy(true);
-    setStatus("Reading the project's rules…");
+    setStatus(`Reading the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await linkPack(packClient(), { packId: id(), mount: mount(), path: path(), ref: ref() }));
+      props.onDone(await linkKept(props.kind.calls(), { id: id(), mount: mount(), path: path(), ref: ref() }));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -352,14 +357,14 @@ function PackLink(props: { onDone: (k: Pack) => void }) {
   return (
     <form
       class="lb-new"
-      data-testid="pack-link"
+      data-testid="kept-link"
       onSubmit={(ev) => {
         ev.preventDefault();
         void submit();
       }}
     >
-      <h2>Link a pack from a mount</h2>
-      <p class="lb-note">The server reads the folder's project.yaml. A branch, or no ref, is followed, so a push moves the pack. A tag or commit pins it.</p>
+      <h2>Link a {props.kind.noun} from a mount</h2>
+      <p class="lb-note">The server reads the folder's project.yaml. A branch, or no ref, is followed, so a push moves the {props.kind.noun}. A tag or commit pins it.</p>
       <label>
         Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="the project's name" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
       </label>
@@ -377,151 +382,127 @@ function PackLink(props: { onDone: (k: Pack) => void }) {
         Ref <input name="ref" placeholder="the mount's branch" value={ref()} onInput={(e) => setRef(e.currentTarget.value)} />
       </label>
       <button type="submit" class="lb-submit" disabled={busy() || !mount()}>
-        Link the pack
+        Link the {props.kind.noun}
       </button>
-      <p class="lb-status" data-testid="pack-link-status">
+      <p class="lb-status" data-testid="kept-link-status">
         {status()}
       </p>
     </form>
   );
 }
 
-// PackPage shows what one pack holds, and replaces or deletes it.
-function PackPage(props: { id: string }) {
-  const name = `packs/${props.id}`;
-  const [pack, setPack] = createSignal<Pack | null>(null);
+// KeptPage shows what one library or rule set holds, and replaces or deletes it.
+function KeptPage(props: { kind: KeptKind; id: string }) {
+  const k = props.kind;
+  const name = k.prefix + props.id;
+  const calls = k.calls();
+  const [kept, setKept] = createSignal<Kept | null>(null);
   const [status, setStatus] = createSignal("Loading…");
-  void packClient()
-    .getPack({ name })
-    .then((k) => {
-      setPack(k);
+  void calls
+    .get(name)
+    .then((x) => {
+      setKept(x);
       setStatus("");
     })
     .catch((err) => setStatus(explain(err)));
-  const tier = (label: string, uris: string[]) => (
-    <Show when={uris.length > 0}>
-      <tr>
-        <th>{label}</th>
-        <td>{uris.join(", ")}</td>
-      </tr>
-    </Show>
-  );
   return (
-    <div class="lb-design" data-testid="pack-page">
-      <StoreNav here="packs" />
-      <Show when={pack()}>
-        {(k) => {
-          const cfg = () => k().config;
-          return (
-            <>
-              <h2 class="lb-title">{k().title || props.id}</h2>
-              <p class="lb-meta">
-                {name} · {k().hash.slice(0, 19)}… · updated {when(k())}
-              </p>
-              <Show when={packSourceWords(k())}>
-                <p class="lb-meta" data-testid="pack-source">
-                  From {packSourceWords(k())}{" "}
-                  <Show when={k().source?.follow}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void packClient()
-                          .syncPack({ name })
-                          .then((r) => {
-                            if (r.pack) setPack(r.pack);
-                            setStatus(r.changed ? `Moved to ${r.toVersion.slice(0, 12)}.` : "Already at the source's version.");
-                          })
-                          .catch((err) => setStatus(explain(err)))
-                      }
-                    >
-                      Sync
-                    </button>{" "}
-                  </Show>
+    <div class="lb-design" data-testid="kept-page">
+      <StoreNav here={k.list} />
+      <Show when={kept()}>
+        {(x) => (
+          <>
+            <h2 class="lb-title">{x().title || props.id}</h2>
+            <p class="lb-meta">
+              {name} · {x().hash.slice(0, 19)}… · updated {when(x())}
+            </p>
+            <Show when={keptSourceWords(x())}>
+              <p class="lb-meta" data-testid="kept-source">
+                From {keptSourceWords(x())}{" "}
+                <Show when={x().source?.follow}>
                   <button
                     type="button"
                     onClick={() =>
-                      void packClient()
-                        .unlinkPack({ name })
-                        .then((next) => {
-                          setPack(next);
-                          setStatus("Unlinked. The pack keeps its rules, and no push moves it.");
+                      void calls
+                        .sync(name)
+                        .then((r) => {
+                          if (r.kept) setKept(r.kept);
+                          setStatus(r.changed ? `Moved to ${r.toVersion.slice(0, 12)}.` : "Already at the source's version.");
                         })
                         .catch((err) => setStatus(explain(err)))
                     }
                   >
-                    Unlink
-                  </button>
-                </p>
-              </Show>
-              <table class="lb-artifacts" data-testid="pack-tiers">
-                <tbody>
-                  <Show when={cfg()?.conventions?.name}>
+                    Sync
+                  </button>{" "}
+                </Show>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void calls
+                      .unlink(name)
+                      .then((next) => {
+                        setKept(next);
+                        setStatus(`Unlinked. The ${k.noun} keeps what it holds, and no push moves it.`);
+                      })
+                      .catch((err) => setStatus(explain(err)))
+                  }
+                >
+                  Unlink
+                </button>
+              </p>
+            </Show>
+            <table class="lb-artifacts" data-testid="kept-sections">
+              <tbody>
+                <For each={k.sections(x())}>
+                  {(row) => (
                     <tr>
-                      <th>Convention</th>
-                      <td>
-                        {cfg()?.conventions?.name} ({cfg()?.conventions?.rules.length === 1 ? "1 rule" : `${cfg()?.conventions?.rules.length ?? 0} rules`})
-                      </td>
+                      <th>{row.label}</th>
+                      <td>{row.value}</td>
                     </tr>
-                  </Show>
-                  <Show when={(cfg()?.checklists.length ?? 0) > 0}>
-                    <tr>
-                      <th>Checklists</th>
-                      <td>{cfg()?.checklists.map((c) => c.name).join(", ")}</td>
-                    </tr>
-                  </Show>
-                  {tier("Profiles", cfg()?.profileUris ?? [])}
-                  {tier("Params", cfg()?.paramUris ?? [])}
-                  {tier("Symbols", cfg()?.symbolPathUris ?? [])}
-                  {tier("Library", cfg()?.libraryUris ?? [])}
-                  {tier("Query sets", cfg()?.querySetUris ?? [])}
-                  <Show when={cfg()?.intent}>
-                    <tr>
-                      <th>Intent</th>
-                      <td>declared</td>
-                    </tr>
-                  </Show>
-                </tbody>
-              </table>
-              <details>
-                <summary>{k().files.length} files</summary>
-                <ul class="lb-files">
-                  <For each={k().files}>{(f) => <li>{f.path}</li>}</For>
-                </ul>
-              </details>
-              <Show when={!packSourceWords(k())}>
-                <PackUpload
-                  label="Replace from a project folder"
-                  id={props.id}
-                  onDone={(next) => {
-                    setPack(next);
-                    setStatus("Replaced.");
-                  }}
-                />
-              </Show>
-              <button
-                type="button"
-                class="lb-delete"
-                onClick={() =>
-                  void packClient()
-                    .deletePack({ name })
-                    .then(() => window.location.assign("/packs/"))
-                    .catch((err) => setStatus(explain(err)))
-                }
-              >
-                Delete pack
-              </button>
-            </>
-          );
-        }}
+                  )}
+                </For>
+              </tbody>
+            </table>
+            <details>
+              <summary>{x().files.length} files</summary>
+              <ul class="lb-files">
+                <For each={x().files}>{(f) => <li>{f.path}</li>}</For>
+              </ul>
+            </details>
+            <Show when={!keptSourceWords(x())}>
+              <KeptUpload
+                kind={k}
+                label="Replace from a project folder"
+                id={props.id}
+                onDone={(next) => {
+                  setKept(next);
+                  setStatus("Replaced.");
+                }}
+              />
+            </Show>
+            <button
+              type="button"
+              class="lb-delete"
+              onClick={() =>
+                void calls
+                  .remove(name)
+                  .then(() => window.location.assign(k.page))
+                  .catch((err) => setStatus(explain(err)))
+              }
+            >
+              Delete {k.noun}
+            </button>
+          </>
+        )}
       </Show>
-      <p class="lb-status" data-testid="pack-status">
+      <p class="lb-status" data-testid="kept-status">
         {status()}
       </p>
     </div>
   );
 }
 
-// projectsIsland, projectIsland, packsIsland and packIsland mount the four pages.
+// projectsIsland, projectIsland, keptListIsland and keptIsland mount the store's pages beyond
+// designs.
 export function projectsIsland(el: HTMLElement, eventBus: EventBus | null): SolidIsland {
   return new SolidIsland("projects", el, () => <Projects />, eventBus);
 }
@@ -530,10 +511,14 @@ export function projectIsland(el: HTMLElement, eventBus: EventBus | null, id: st
   return new SolidIsland("project", el, () => <ProjectPage id={id} />, eventBus);
 }
 
-export function packsIsland(el: HTMLElement, eventBus: EventBus | null): SolidIsland {
-  return new SolidIsland("packs", el, () => <Packs />, eventBus);
+// keptListIsland mounts the list of libraries or of rule sets.
+export function keptListIsland(el: HTMLElement, eventBus: EventBus | null, kind: KeptKind): SolidIsland {
+  return new SolidIsland(kind.list, el, () => <KeptList kind={kind} />, eventBus);
 }
 
-export function packIsland(el: HTMLElement, eventBus: EventBus | null, id: string): SolidIsland {
-  return new SolidIsland("pack", el, () => <PackPage id={id} />, eventBus);
+// keptIsland mounts one library's or one rule set's page.
+export function keptIsland(el: HTMLElement, eventBus: EventBus | null, kind: KeptKind, id: string): SolidIsland {
+  return new SolidIsland(kind.one, el, () => <KeptPage kind={kind} id={id} />, eventBus);
 }
+
+export { LIBRARIES, RULE_SETS };

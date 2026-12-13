@@ -234,7 +234,7 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
-	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.url)
+	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, srv.url)
 
 	src := "../../examples/tutorial-project"
 	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
@@ -259,18 +259,20 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 
 	var design *webapi.Design
 	deadline := time.Now().Add(60 * time.Second)
-	for design == nil || len(design.GetPacks()) == 0 {
+	for design == nil || len(design.GetLibraries()) == 0 {
 		if time.Now().After(deadline) {
-			t.Fatalf("the dropped design did not become a design under its project's pack within 60s; last %v", design)
+			t.Fatalf("the dropped design did not become a design under its project's library within 60s; last %v", design)
 		}
 		time.Sleep(50 * time.Millisecond)
 		if got, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway"}); err == nil {
 			design = got
 		}
 	}
-	pack, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: design.GetPacks()[0]})
+	// The project's rule set takes the library's id, as both come from the one project.yaml.
+	ruleSet := "rulesets/" + strings.TrimPrefix(design.GetLibraries()[0], "libraries/")
+	pack, err := sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: ruleSet})
 	if err != nil {
-		t.Fatalf("the design names the pack %s, which the server doesn't hold: %v", design.GetPacks()[0], err)
+		t.Fatalf("the server doesn't hold the rule set %s beside the design's library: %v", ruleSet, err)
 	}
 	var packFiles []string
 	for _, f := range pack.GetFiles() {
@@ -278,7 +280,7 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 	}
 	for _, want := range []string{"profiles/", "params/"} {
 		if !slices.ContainsFunc(packFiles, func(p string) bool { return strings.HasPrefix(p, want) }) {
-			t.Errorf("the project's pack holds %v; want its %s folder, read from the container as it is now", packFiles, want)
+			t.Errorf("the project's rule set holds %v; want its %s folder, read from the container as it is now", packFiles, want)
 		}
 	}
 	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})

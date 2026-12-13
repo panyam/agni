@@ -98,7 +98,7 @@ export async function loadSeriesNav(name: string, c: NavClient = serverClient())
   };
 }
 
-function SeriesLine(props: { nav: SeriesNav; packs: string[]; onCompare: (t: CompareTarget) => void }) {
+function SeriesLine(props: { nav: SeriesNav; ruleSets: string[]; onCompare: (t: CompareTarget) => void }) {
   const n = props.nav;
   const pred = n.predecessor ? entryTarget(n.predecessor) : null;
   return (
@@ -120,14 +120,14 @@ function SeriesLine(props: { nav: SeriesNav; packs: string[]; onCompare: (t: Com
       </Show>
       <Show when={n.prev}>
         {(p) => (
-          <a class="series-step" data-testid="series-prev" href={designViewUrl(p().name, props.packs)} title="previous revision">
+          <a class="series-step" data-testid="series-prev" href={designViewUrl(p().name, props.ruleSets)} title="previous revision">
             ‹ @{p().revision}
           </a>
         )}
       </Show>
       <Show when={n.next}>
         {(p) => (
-          <a class="series-step" data-testid="series-next" href={designViewUrl(p().name, props.packs)} title="next revision">
+          <a class="series-step" data-testid="series-next" href={designViewUrl(p().name, props.ruleSets)} title="next revision">
             @{p().revision} ›
           </a>
         )}
@@ -143,22 +143,22 @@ function SeriesLine(props: { nav: SeriesNav; packs: string[]; onCompare: (t: Com
   );
 }
 
-function SeriesNavLine(props: { name: string; packs: string[]; load: (name: string) => Promise<SeriesNav | null>; onCompare: (t: CompareTarget) => void }) {
+function SeriesNavLine(props: { name: string; ruleSets: string[]; load: (name: string) => Promise<SeriesNav | null>; onCompare: (t: CompareTarget) => void }) {
   const [nav, setNav] = createSignal<SeriesNav | null>(null);
   // A line that fails to load shows nothing. The page still reads its design by address.
   void props.load(props.name).then(setNav, () => setNav(null));
-  return <Show when={nav()}>{(n) => <SeriesLine nav={n()} packs={props.packs} onCompare={props.onCompare} />}</Show>;
+  return <Show when={nav()}>{(n) => <SeriesLine nav={n()} ruleSets={props.ruleSets} onCompare={props.onCompare} />}</Show>;
 }
 
-// seriesNavIsland mounts the line for the stored design name, read under packs, in el. onCompare
+// seriesNavIsland mounts the line for the stored design name, checked under rule sets, in el. onCompare
 // starts a comparison against the predecessor's entry.
 export function seriesNavIsland(
   el: HTMLElement,
   eventBus: EventBus | null,
   name: string,
-  packs: string[],
+  ruleSets: string[],
   onCompare: (t: CompareTarget) => void,
   load: (name: string) => Promise<SeriesNav | null> = (n) => loadSeriesNav(n),
 ): SolidIsland {
-  return new SolidIsland("series-nav", el, () => <SeriesNavLine name={name} packs={packs} load={load} onCompare={onCompare} />, eventBus);
+  return new SolidIsland("series-nav", el, () => <SeriesNavLine name={name} ruleSets={ruleSets} load={load} onCompare={onCompare} />, eventBus);
 }

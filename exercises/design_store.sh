@@ -2,8 +2,8 @@
 # The design-store mission's exercise (agni issues 1691, 1696, 1739, 1746). It starts its own agni
 # serve over a fresh --store and --uploads in separate folders. It pushes Jetson 1.1.2 and 1.1.3 from
 # examples/jetson-project as the first two revisions of the series jetson, and the push keeps the project they extend as
-# the pack jetson. It makes a project holding both with that pack as its default, and keeps a report
-# on 1.1.3 through the project. It checks and diffs the stored designs by name (agni issue 1695) and
+# the library and the rule set jetson (agni issue 2451). It makes a project holding both with that
+# rule set as its default, and keeps a report on 1.1.3 through the project. It checks and diffs the stored designs by name (agni issue 1695) and
 # compares each answer with the same command on the folders. Then it replaces 1.1.3's schematic,
 # restarts the server over the same store, and lists everything again. It checks that the report says
 # it ran on earlier files, and that the store holds records and no board file. It kills only the
@@ -60,7 +60,7 @@ trap stop EXIT
 step() { printf '\n== %s\n' "$*"; }
 
 serve
-step "make the series jetson, then push 1.1.2 and 1.1.3 as its first two revisions, and their project as the pack jetson"
+step "make the series jetson, then push 1.1.2 and 1.1.3 as its first two revisions, and their project as the library and rule set jetson"
 # The CLI makes no series yet, so the series comes from the API (agni issues 2429, 2432).
 curl -fsS -H 'Content-Type: application/json' -d '{"seriesId":"jetson","series":{"title":"Jetson"}}' \
   "$url/agni.v1.webapi.ProjectService/CreateSeries" >"$out/series.json"
@@ -80,16 +80,16 @@ for k in ("componentStatus","netStatus"):
     for n,v in sorted(d.get(k,{}).items()):
         if v!="equal": print(k,n,v)'; }
 
-step "check bb-1.1.3 by name under the pack, against agni check on the folder in its project"
+step "check bb-1.1.3 by name under the rule set, against agni check on the folder in its project"
 f3=$revs/jetson-agx-thor-baseboard-1.1.3
-stored=$("$agni" check designs/bb-1.1.3 --pack jetson --remote "$url" --format json | findings)
+stored=$("$agni" check designs/bb-1.1.3 --rule-set jetson --remote "$url" --format json | findings)
 folder=$("$agni" check "$proj/boards/jetson-1.1.3" --format json | findings)
 echo "stored: $stored findings; folder: $folder findings"
 
-step "make the project bench, move both designs' series into it, with the pack jetson as its default"
+step "make the project bench, move both designs' series into it, with the rule set jetson as its default"
 "$agni" projects create bench --title "Jetson bench" --remote "$url"
 "$agni" projects add bench bb-1.1.2 bb-1.1.3 --remote "$url"
-"$agni" projects packs bench jetson --remote "$url"
+"$agni" projects rulesets bench jetson --remote "$url"
 
 step "keep a report on bb-1.1.3 through the project"
 "$agni" reports create designs/bb-1.1.3 --project bench --id via-bench --remote "$url" | tee "$out/report.txt"
@@ -142,10 +142,10 @@ else
   echo "FAIL: the report through projects/bench holds ${reported:-no} findings, and the folder $folder" >&2
   fail=1
 fi
-if grep -q "via-bench.*packs/jetson.*run on earlier design files" "$out/reports-after-restart.txt" &&
+if grep -q "via-bench.*libraries/jetson,rulesets/jetson.*run on earlier design files" "$out/reports-after-restart.txt" &&
   grep -q "design	designs/bb-1.1.2" "$out/project-after-restart.txt" && grep -q "design	designs/bb-1.1.3" "$out/project-after-restart.txt" &&
-  grep -q "pack	packs/jetson" "$out/project-after-restart.txt"; then
-  echo "PASS: after the schematic was replaced and the server restarted, the report says it ran on earlier files, and bench still holds both designs and packs/jetson"
+  grep -q "rule set	rulesets/jetson" "$out/project-after-restart.txt"; then
+  echo "PASS: after the schematic was replaced and the server restarted, the report says it ran on earlier files, and bench still holds both designs and rulesets/jetson"
 else
   echo "FAIL: after the restart, the report or the project differs; see $out/reports-after-restart.txt and $out/project-after-restart.txt" >&2
   fail=1

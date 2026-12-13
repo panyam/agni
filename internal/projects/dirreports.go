@@ -77,7 +77,7 @@ func (r *DirReports) CreateReport(ctx context.Context, design, id string, in *we
 	out := proto.Clone(in).(*webapi.Report)
 	out.Name = service.ReportName(design, id)
 	out.CreateTime = timestamppb.New(now)
-	out.DesignChanged, out.PacksChanged = false, nil
+	out.DesignChanged, out.LibrariesChanged, out.RuleSetsChanged = false, nil, nil
 	b, err := protojson.Marshal(out)
 	if err != nil {
 		return nil, err

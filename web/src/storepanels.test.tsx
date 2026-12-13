@@ -2,9 +2,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { DesignSchema, ProjectSchema, SeriesSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
+import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
+import { LibrarySchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
-import { packIsland, packsIsland, projectIsland, projectsIsland } from "./storepanels.jsx";
+import { keptIsland, keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
 
 const fake = vi.hoisted(() => ({
   project: undefined as unknown,
@@ -13,6 +14,7 @@ const fake = vi.hoisted(() => ({
   packs: [] as unknown[],
   updates: [] as unknown[],
   pack: undefined as unknown,
+  library: undefined as unknown,
   links: [] as unknown[],
   syncs: [] as string[],
   mounts: [] as unknown[],
@@ -44,24 +46,28 @@ vi.mock("./api.js", () => ({
       fake.madeProjects.push(req);
       return create(ProjectSchema, { name: "projects/pk7m2qd9" });
     },
-    updateProject: async (req: { project: { defaultPacks?: string[] } }) => {
+    updateProject: async (req: { project: { defaultRuleSets?: string[] } }) => {
       fake.updates.push(req);
-      const p = fake.project as { defaultPacks: string[] };
+      const p = fake.project as { defaultRuleSets: string[] };
       fake.project = create(ProjectSchema, { ...p, ...req.project });
       return fake.project;
     },
   }),
-  packClient: () => ({
-    listPacks: async () => ({ packs: fake.packs, nextPageToken: "" }),
-    getPack: async () => fake.pack,
-    linkPack: async (req: unknown) => {
+  ruleSetClient: () => ({
+    listRuleSets: async () => ({ ruleSets: fake.packs, nextPageToken: "" }),
+    getRuleSet: async () => fake.pack,
+    linkRuleSet: async (req: unknown) => {
       fake.links.push(req);
-      return create(PackSchema, { name: "packs/house" });
+      return create(RuleSetSchema, { name: "rulesets/house" });
     },
-    syncPack: async (req: { name: string }) => {
+    syncRuleSet: async (req: { name: string }) => {
       fake.syncs.push(req.name);
-      return { pack: fake.pack, changed: true, fromVersion: "c1", toVersion: "c2c2c2c2c2c2c2c2" };
+      return { ruleSet: fake.pack, changed: true, fromVersion: "c1", toVersion: "c2c2c2c2c2c2c2c2" };
     },
+  }),
+  libraryClient: () => ({
+    listLibraries: async () => ({ libraries: [], nextPageToken: "" }),
+    getLibrary: async () => fake.library,
   }),
   workspaceClient: () => ({
     listMounts: async () => ({ mounts: fake.mounts, canCreateMounts: false, signInUrl: "" }),
@@ -106,37 +112,37 @@ describe("a project's page", () => {
     expect(fake.madeSeries).toEqual([{ series: { title: "DV1", project: "projects/pmb" } }]);
   });
 
-  it("lists the project's designs through the design list's filter, and orders its default packs", async () => {
-    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", defaultPacks: ["packs/a", "packs/b"] });
+  it("lists the project's designs through the design list's filter, and orders its default rule sets", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", defaultRuleSets: ["rulesets/a", "rulesets/b"] });
     fake.designs = [create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3" }), create(DesignSchema, { name: "designs/other" })];
-    fake.packs = [create(PackSchema, { name: "packs/a" }), create(PackSchema, { name: "packs/b" }), create(PackSchema, { name: "packs/c" })];
+    fake.packs = [create(RuleSetSchema, { name: "rulesets/a" }), create(RuleSetSchema, { name: "rulesets/b" }), create(RuleSetSchema, { name: "rulesets/c" })];
     const el = mount((e) => projectIsland(e, null, "bench"));
     await vi.waitFor(() => expect(el.querySelectorAll(".lb-row").length).toBe(1));
     expect(fake.filters).toContain('project = "projects/bench"');
-    expect([...el.querySelectorAll("[data-testid=project-packs] li")].map((li) => (li as HTMLElement).dataset.pack)).toEqual(["packs/a", "packs/b"]);
-    const up = [...el.querySelectorAll("[data-testid=project-packs] li[data-pack='packs/b'] button")].find((b) => b.textContent === "Up") as HTMLButtonElement;
+    expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/a", "rulesets/b"]);
+    const up = [...el.querySelectorAll("[data-testid=project-rulesets] li[data-ruleset='rulesets/b'] button")].find((b) => b.textContent === "Up") as HTMLButtonElement;
     up.click();
     await vi.waitFor(() => expect(fake.updates.length).toBe(1));
-    expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultPacks: ["packs/b", "packs/a"] }, updateMask: { paths: ["default_packs"] } });
-    await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=project-packs] li")].map((li) => (li as HTMLElement).dataset.pack)).toEqual(["packs/b", "packs/a"]));
-    expect([...el.querySelectorAll("[data-testid=add-pack] option")].map((o) => o.textContent)).toContain("c");
+    expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultRuleSets: ["rulesets/b", "rulesets/a"] }, updateMask: { paths: ["default_rule_sets"] } });
+    await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/b", "rulesets/a"]));
+    expect([...el.querySelectorAll("[data-testid=add-ruleset] option")].map((o) => o.textContent)).toContain("c");
   });
 });
 
-describe("a pack's page", () => {
-  it("shows the pack's convention, checklists and file tiers", async () => {
-    fake.pack = create(PackSchema, {
-      name: "packs/jetson",
+describe("a rule set's page", () => {
+  it("shows the rule set's naming rules, checklists and file sections", async () => {
+    fake.pack = create(RuleSetSchema, {
+      name: "rulesets/jetson",
       title: "Jetson rules",
       hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
-      config: { conventions: { name: "jetson", rules: [{ name: "r" }] }, checklists: [{ name: "review" }, { name: "drc" }], profileUris: ["profiles"], paramUris: ["params"] },
+      config: { namingNamespace: "jetson", namingRules: [{ name: "r" }], checklists: [{ name: "review" }, { name: "drc" }], profileUris: ["profiles"], paramUris: ["params"] },
       files: [{ path: "profiles/can.yaml" }, { path: "params/a.textproto" }],
     });
-    const el = mount((e) => packIsland(e, null, "jetson"));
+    const el = mount((e) => keptIsland(e, null, RULE_SETS, "jetson"));
     await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("Jetson rules"));
-    const rows = [...el.querySelectorAll("[data-testid=pack-tiers] tr")].map((tr) => [tr.querySelector("th")?.textContent, tr.querySelector("td")?.textContent]);
+    const rows = [...el.querySelectorAll("[data-testid=kept-sections] tr")].map((tr) => [tr.querySelector("th")?.textContent, tr.querySelector("td")?.textContent]);
     expect(rows).toEqual([
-      ["Convention", "jetson (1 rule)"],
+      ["Naming rules", "jetson (1 rule)"],
       ["Checklists", "review, drc"],
       ["Profiles", "profiles"],
       ["Params", "params"],
@@ -144,31 +150,51 @@ describe("a pack's page", () => {
   });
 });
 
-describe("a linked pack", () => {
-  it("shows where its pack came from, syncs it, and offers no upload over it", async () => {
-    fake.pack = create(PackSchema, {
-      name: "packs/house",
+describe("a library's page", () => {
+  it("shows the library's lexicon, BOM mapping and symbols", async () => {
+    fake.library = create(LibrarySchema, {
+      name: "libraries/mb",
+      title: "MotherBoard libraries",
+      hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
+      config: { lexicon: { assign: [{}] }, bom: {}, symbolPathUris: ["symbols"] },
+      files: [{ path: "symbols/a.kicad_sym" }],
+    });
+    const el = mount((e) => keptIsland(e, null, LIBRARIES, "mb"));
+    await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("MotherBoard libraries"));
+    const rows = [...el.querySelectorAll("[data-testid=kept-sections] tr")].map((tr) => [tr.querySelector("th")?.textContent, tr.querySelector("td")?.textContent]);
+    expect(rows).toEqual([
+      ["Lexicon", "declared, 1 assignments"],
+      ["BOM mapping", "declared"],
+      ["Symbols", "symbols"],
+    ]);
+  });
+});
+
+describe("a linked rule set", () => {
+  it("shows where it came from, syncs it, and offers no upload over it", async () => {
+    fake.pack = create(RuleSetSchema, {
+      name: "rulesets/house",
       title: "House rules",
       hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
       source: { mount: "rules", ref: "main", follow: true, version: "0b3cf5c09bee7fe29d6b", readHash: "sha256:ab" },
     });
-    const el = mount((e) => packIsland(e, null, "house"));
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=pack-source]")?.textContent).toContain("From rules@main at 0b3cf5c09bee, followed"));
-    expect(el.querySelector("[data-testid=pack-upload]")).toBeNull();
-    const sync = [...el.querySelectorAll("[data-testid=pack-source] button")].find((b) => b.textContent === "Sync") as HTMLButtonElement;
+    const el = mount((e) => keptIsland(e, null, RULE_SETS, "house"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=kept-source]")?.textContent).toContain("From rules@main at 0b3cf5c09bee, followed"));
+    expect(el.querySelector("[data-testid=kept-upload]")).toBeNull();
+    const sync = [...el.querySelectorAll("[data-testid=kept-source] button")].find((b) => b.textContent === "Sync") as HTMLButtonElement;
     sync.click();
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=pack-status]")?.textContent).toBe("Moved to c2c2c2c2c2c2."));
-    expect(fake.syncs).toEqual(["packs/house"]);
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=kept-status]")?.textContent).toBe("Moved to c2c2c2c2c2c2."));
+    expect(fake.syncs).toEqual(["rulesets/house"]);
   });
 
-  it("links a pack from a mount's folder at the ref the person names", async () => {
+  it("links a rule set from a mount's folder at the ref the person names", async () => {
     fake.packs = [];
     fake.mounts = [create(MountSchema, { name: "rules", source: "github://hw/agni-packs", ref: "main", kind: MountKind.GITHUB }), create(MountSchema, { name: "uploads", kind: MountKind.UPLOADS })];
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
-    const el = mount((e) => packsIsland(e, null));
+    const el = mount((e) => keptListIsland(e, null, RULE_SETS));
     const form = await vi.waitFor(() => {
-      const f = el.querySelector("[data-testid=pack-link]") as HTMLFormElement;
+      const f = el.querySelector("[data-testid=kept-link]") as HTMLFormElement;
       expect(f.querySelectorAll("select[name=mount] option").length).toBe(2);
       return f;
     });
@@ -184,8 +210,8 @@ describe("a linked pack", () => {
     path.dispatchEvent(new Event("input", { bubbles: true }));
     form.requestSubmit();
     await vi.waitFor(() => expect(fake.links.length).toBe(1));
-    expect(fake.links[0]).toEqual({ packId: "house", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
-    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/packs/house"));
+    expect(fake.links[0]).toEqual({ ruleSetId: "house", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/rulesets/house"));
     vi.unstubAllGlobals();
   });
 });

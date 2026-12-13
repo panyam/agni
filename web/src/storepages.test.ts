@@ -4,14 +4,15 @@ import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema, type SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
-import { designViewUrl, diffUrl, findingUrl, importPack, packUrl, projectUrl, reportState, seriesUrl, storeRoute, whereOf } from "./storepages.js";
+import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
+import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptUrl, projectUrl, reportState, seriesUrl, storeRoute, whereOf } from "./storepages.js";
+import { LIBRARIES, RULE_SETS } from "./keptkinds.js";
 import { moveUp } from "./storepanels.jsx";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
 describe("storeRoute", () => {
-  it("reads the list or one resource under each of the three prefixes", () => {
+  it("reads the list or one resource under each of the prefixes", () => {
     expect(storeRoute("/designs/")).toEqual({ kind: "designs" });
     expect(storeRoute("/designs/bb-1.1.3")).toEqual({ kind: "design", id: "bb-1.1.3" });
     expect(storeRoute("/projects/")).toEqual({ kind: "projects" });
@@ -19,8 +20,12 @@ describe("storeRoute", () => {
     expect(storeRoute("/series/")).toEqual({ kind: "projects" });
     expect(seriesUrl("s4qd2m7x")).toBe("/series/s4qd2m7x");
     expect(storeRoute(projectUrl("bench") + "/")).toEqual({ kind: "project", id: "bench" });
-    expect(storeRoute("/packs")).toEqual({ kind: "designs" });
-    expect(storeRoute(packUrl("jetson"))).toEqual({ kind: "pack", id: "jetson" });
+    expect(storeRoute("/packs/jetson")).toEqual({ kind: "designs" });
+    expect(storeRoute("/rulesets/")).toEqual({ kind: "rulesets" });
+    expect(storeRoute(keptUrl(RULE_SETS, "jetson"))).toEqual({ kind: "ruleset", id: "jetson" });
+    expect(storeRoute(keptUrl(LIBRARIES, "jetson"))).toEqual({ kind: "library", id: "jetson" });
+    expect(keptPageOf("libraries/mb")).toBe("/libraries/mb");
+    expect(keptPageOf("rulesets/team")).toBe("/rulesets/team");
   });
 });
 
@@ -34,7 +39,7 @@ describe("whereOf", () => {
 describe("reportState", () => {
   it("says current, or what changed since the report ran", () => {
     expect(reportState(create(ReportSchema, {}))).toBe("current");
-    expect(reportState(create(ReportSchema, { designChanged: true, packsChanged: ["packs/a"] }))).toBe("run on earlier design files; packs/a changed since");
+    expect(reportState(create(ReportSchema, { designChanged: true, librariesChanged: ["libraries/b"], ruleSetsChanged: ["rulesets/a"] }))).toBe("run on earlier design files; libraries/b changed since; rulesets/a changed since");
   });
 });
 
@@ -48,34 +53,34 @@ describe("diffUrl", () => {
 });
 
 describe("designViewUrl", () => {
-  it("names the design and each pack in order, as the server's redirect reads them", () => {
-    expect(designViewUrl("designs/bb-1.1.3", ["packs/jetson", "packs/house"])).toBe("/designs/bb-1.1.3/view?pack=jetson&pack=house");
+  it("names the design and each rule set in order, as the server's redirect reads them", () => {
+    expect(designViewUrl("designs/bb-1.1.3", ["rulesets/jetson", "rulesets/house"])).toBe("/designs/bb-1.1.3/view?ruleset=jetson&ruleset=house");
     expect(designViewUrl("designs/bb", [])).toBe("/designs/bb/view");
   });
 });
 
 describe("findingUrl", () => {
-  it("opens the finding's verdict under the report's packs, and nothing for a finding with no verdict", () => {
-    expect(findingUrl("designs/bb", ["packs/jetson"], { rule: "r", verdictIds: ["r:(net:A,net:B)"] })).toBe("/designs/bb/view?pack=jetson&verdict=r%3A%28net%3AA%2Cnet%3AB%29&rule=r");
+  it("opens the finding's verdict under the report's rule sets, and nothing for a finding with no verdict", () => {
+    expect(findingUrl("designs/bb", ["rulesets/jetson"], { rule: "r", verdictIds: ["r:(net:A,net:B)"] })).toBe("/designs/bb/view?ruleset=jetson&verdict=r%3A%28net%3AA%2Cnet%3AB%29&rule=r");
     expect(findingUrl("designs/bb", [], { rule: "r", verdictIds: ["r:(net:A)"] })).toBe("/designs/bb/view?verdict=r%3A%28net%3AA%29&rule=r");
     expect(findingUrl("designs/bb", [], { rule: "r", verdictIds: [] })).toBe("");
   });
 });
 
-describe("importPack", () => {
-  it("uploads what each answer asks for until the server keeps the pack", async () => {
+describe("importKept", () => {
+  it("uploads what each answer asks for until the server keeps the rule set", async () => {
     const files = { "proj/project.yaml": bytes("name: house\n"), "proj/profiles/can.yaml": bytes("name: can\n"), "proj/designs/g/g.edn": bytes("(edif g)") };
     const sent: SnapshotFile[][] = [];
     const uploaded: string[] = [];
     let calls = 0;
     const packs = {
-      importPackFiles: async (req: { files: SnapshotFile[] }) => {
+      importFiles: async (req: { files: SnapshotFile[] }) => {
         sent.push(req.files);
         calls++;
         const byPath = new Map(req.files.map((f) => [f.path, f.sha256]));
         if (calls === 1) throw new ConnectError("missing", Code.FailedPrecondition, undefined, [{ desc: BlobsMissingSchema, value: { sha256: [byPath.get("project.yaml")!] } }]);
         if (calls === 2) throw new ConnectError("missing", Code.FailedPrecondition, undefined, [{ desc: BlobsMissingSchema, value: { sha256: [byPath.get("profiles/can.yaml")!] } }]);
-        return create(PackSchema, { name: "packs/house" });
+        return create(RuleSetSchema, { name: "rulesets/house" });
       },
     };
     const uploads = {
@@ -83,8 +88,8 @@ describe("importPack", () => {
         uploaded.push(...req.contents.map((b) => new TextDecoder().decode(b)));
       },
     };
-    const made = await importPack(packs, uploads, { packId: "", title: "" }, files);
-    expect(made.name).toBe("packs/house");
+    const made = await importKept(packs, uploads, { id: "", title: "" }, files);
+    expect(made.name).toBe("rulesets/house");
     expect(calls).toBe(3);
     expect(uploaded).toEqual(["name: house\n", "name: can\n"]);
     expect(sent[0].map((f) => f.path)).toEqual(["designs/g/g.edn", "profiles/can.yaml", "project.yaml"]);
@@ -92,11 +97,11 @@ describe("importPack", () => {
 
   it("passes an error that names no contents on", async () => {
     const packs = {
-      importPackFiles: async () => {
+      importFiles: async () => {
         throw new ConnectError("no project.yaml", Code.InvalidArgument);
       },
     };
-    await expect(importPack(packs, { uploadBlobs: async () => undefined }, { packId: "", title: "" }, { "a.txt": bytes("a") })).rejects.toThrow(/no project.yaml/);
+    await expect(importKept(packs, { uploadBlobs: async () => undefined }, { id: "", title: "" }, { "a.txt": bytes("a") })).rejects.toThrow(/no project.yaml/);
   });
 });
 

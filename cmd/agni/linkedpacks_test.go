@@ -50,10 +50,11 @@ func withStrictRule(t *testing.T, projectYAML string) string {
 	return strings.Replace(projectYAML, anchor, anchor+"    - name: strict-net-naming\n      severity: warning\n      why: \"a stricter house style\"\n      allow: [\"^(PMIC|CAN[0-9]+|I2C|MCU|GND)\"]\n", 1)
 }
 
-// A pack linked from a repo on main moves when GitHub reports a push to main, the next check runs
-// the rule the push added, and each report names the commit its pack was read at. A pack pinned at
-// a commit stays, and the mount can't be deleted under the packs (agni issue 1801).
-func TestAPushMovesALinkedPackAndTheReportNamesItsCommit(t *testing.T) {
+// A rule set linked from a repo on main moves when GitHub reports a push to main, the next check runs
+// the rule the push added, and each report names the commit its rule set was read at. A rule set
+// pinned at a commit stays, and the mount can't be deleted under the rule sets (agni issues 1801,
+// 2451).
+func TestAPushMovesALinkedRuleSetAndTheReportNamesItsCommit(t *testing.T) {
 	gh := githubtest.New(t)
 	files := tutorialRules(t)
 	repo := gh.AddRepo("acme", "rules", false, files)
@@ -76,20 +77,20 @@ func TestAPushMovesALinkedPackAndTheReportNamesItsCommit(t *testing.T) {
 	must(runDesigns(t, url, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"))
 	must(runMounts(t, "add", "rules", repo.Source(), "--remote", url))
 
-	out := must(runPacks(t, url, "link", "house", "rules@main"))
-	if !strings.Contains(out, "packs/house\t") || !strings.Contains(out, "from rules@main at "+c1+", followed") || !strings.Contains(out, "profiles: profiles") {
-		t.Errorf("packs link house rules@main =\n%s\nwant the pack from main at its head, followed, with its profiles", out)
+	out := must(runRuleSets(t, url, "link", "house", "rules@main"))
+	if !strings.Contains(out, "rulesets/house\t") || !strings.Contains(out, "from rules@main at "+c1+", followed") || !strings.Contains(out, "profiles: profiles") {
+		t.Errorf("rulesets link house rules@main =\n%s\nwant the rule set from main at its head, followed, with its profiles", out)
 	}
-	out = must(runPacks(t, url, "link", "pinned", "rules@"+c1))
+	out = must(runRuleSets(t, url, "link", "pinned", "rules@"+c1))
 	if !strings.Contains(out, "from rules@"+c1+", pinned") {
-		t.Errorf("packs link at a commit =\n%s\nwant it pinned", out)
+		t.Errorf("rulesets link at a commit =\n%s\nwant it pinned", out)
 	}
-	before := findingKeys(t, "check", "designs/gw", "--pack", "house", "--remote", url)
+	before := findingKeys(t, "check", "designs/gw", "--rule-set", "house", "--remote", url)
 	if !hasRulePrefix(before, "gateway/signal-net-naming") || hasRulePrefix(before, "gateway/strict-net-naming") {
-		t.Fatalf("check under the linked pack before the push = %v; want the house rule and not the new one", before)
+		t.Fatalf("check under the linked rule set before the push = %v; want the house rule and not the new one", before)
 	}
-	if out := must(runReports(t, url, "create", "gw", "--pack", "house")); !strings.Contains(out, "packs/house at "+c1[:12]) {
-		t.Errorf("reports create gw --pack house =\n%s\nwant it to name the pack's commit", out)
+	if out := must(runReports(t, url, "create", "gw", "--rule-set", "house")); !strings.Contains(out, "rulesets/house at "+c1[:12]) {
+		t.Errorf("reports create gw --rule-set house =\n%s\nwant it to name the rule set's commit", out)
 	}
 
 	files["project.yaml"] = withStrictRule(t, files["project.yaml"])
@@ -103,41 +104,41 @@ func TestAPushMovesALinkedPackAndTheReportNamesItsCommit(t *testing.T) {
 	if resp.StatusCode != http.StatusAccepted {
 		t.Fatalf("a signed push = %d; want 202", resp.StatusCode)
 	}
-	if out := must(runPacks(t, url, "get", "house")); !strings.Contains(out, "at "+c2+", followed") {
-		t.Errorf("after a push of %s to main, packs get house =\n%s\nwant the pack at it", c2, out)
+	if out := must(runRuleSets(t, url, "get", "house")); !strings.Contains(out, "at "+c2+", followed") {
+		t.Errorf("after a push of %s to main, rulesets get house =\n%s\nwant the rule set at it", c2, out)
 	}
-	if out := must(runPacks(t, url, "get", "pinned")); !strings.Contains(out, "from rules@"+c1+", pinned") {
-		t.Errorf("after the push, packs get pinned =\n%s\nwant it left at %s", out, c1)
+	if out := must(runRuleSets(t, url, "get", "pinned")); !strings.Contains(out, "from rules@"+c1+", pinned") {
+		t.Errorf("after the push, rulesets get pinned =\n%s\nwant it left at %s", out, c1)
 	}
-	after := findingKeys(t, "check", "designs/gw", "--pack", "house", "--remote", url)
+	after := findingKeys(t, "check", "designs/gw", "--rule-set", "house", "--remote", url)
 	if !hasRulePrefix(after, "gateway/strict-net-naming") {
-		t.Errorf("check under the linked pack after the push = %v; want the rule the push added", after)
+		t.Errorf("check under the linked rule set after the push = %v; want the rule the push added", after)
 	}
-	if out := must(runReports(t, url, "create", "gw", "--pack", "house")); !strings.Contains(out, "packs/house at "+c2[:12]) {
+	if out := must(runReports(t, url, "create", "gw", "--rule-set", "house")); !strings.Contains(out, "rulesets/house at "+c2[:12]) {
 		t.Errorf("reports create after the push =\n%s\nwant it to name the new commit", out)
 	}
-	if out := must(runReports(t, url, "list", "gw")); !strings.Contains(out, "packs/house changed since; packs/house at "+c1[:12]) {
-		t.Errorf("reports list gw =\n%s\nwant the first report to say its pack changed, at %s", out, c1[:12])
+	if out := must(runReports(t, url, "list", "gw")); !strings.Contains(out, "rulesets/house changed since; rulesets/house at "+c1[:12]) {
+		t.Errorf("reports list gw =\n%s\nwant the first report to say its rule set changed, at %s", out, c1[:12])
 	}
-	if out := must(runPacks(t, url, "sync", "house")); !strings.Contains(out, "packs/house\tunchanged\t"+c2[:12]+" -> "+c2[:12]) {
-		t.Errorf("packs sync house with main unmoved = %q; want unchanged", out)
+	if out := must(runRuleSets(t, url, "sync", "house")); !strings.Contains(out, "rulesets/house\tunchanged\t"+c2[:12]+" -> "+c2[:12]) {
+		t.Errorf("rulesets sync house with main unmoved = %q; want unchanged", out)
 	}
 
-	if out, err := runPacks(t, url, "push", project, "--id", "house"); err == nil || !strings.Contains(err.Error(), "UnlinkPack") {
-		t.Errorf("packs push over a linked pack = %q, %v; want a refusal saying to unlink", out, err)
+	if out, err := runRuleSets(t, url, "push", project, "--id", "house"); err == nil || !strings.Contains(err.Error(), "UnlinkRuleSet") {
+		t.Errorf("rulesets push over a linked rule set = %q, %v; want a refusal saying to unlink", out, err)
 	}
-	if out, err := runMounts(t, "rm", "rules", "--remote", url); err == nil || !strings.Contains(err.Error(), "packs/house, packs/pinned") {
-		t.Errorf("mounts rm with packs linked = %q, %v; want a refusal naming both", out, err)
+	if out, err := runMounts(t, "rm", "rules", "--remote", url); err == nil || !strings.Contains(err.Error(), "rulesets/house, rulesets/pinned") {
+		t.Errorf("mounts rm with rulesets linked = %q, %v; want a refusal naming both", out, err)
 	}
-	if out := must(runPacks(t, url, "unlink", "house")); strings.Contains(out, "from rules") {
-		t.Errorf("packs unlink house = %q; want no source", out)
+	if out := must(runRuleSets(t, url, "unlink", "house")); strings.Contains(out, "from rules") {
+		t.Errorf("rulesets unlink house = %q; want no source", out)
 	}
 }
 
-// A pack linked from a folder that keeps its boards beside project.yaml reads what `packs push`
-// sends. The boards count against no size cap, and a board edited beside the pack leaves it
-// unchanged on sync (agni issue 1871).
-func TestALinkedPackBesideItsBoardsReadsWhatPushSends(t *testing.T) {
+// A rule set linked from a folder that keeps its boards beside project.yaml reads what `rulesets
+// push` sends. The boards count against no size cap, and a board edited beside the rule set leaves it
+// unchanged on sync (agni issues 1871, 2451).
+func TestALinkedRuleSetBesideItsBoardsReadsWhatPushSends(t *testing.T) {
 	lab := t.TempDir()
 	rules := tutorialRules(t)
 	size := 0
@@ -146,7 +147,7 @@ func TestALinkedPackBesideItsBoardsReadsWhatPushSends(t *testing.T) {
 	}
 	writeFiles(t, lab, rules)
 	writeFiles(t, lab, map[string]string{"boards/gw/gw.tgz": strings.Repeat("x", 8192)})
-	// The cap holds the pack's files and not the folder, as 256 MB holds a project and not the
+	// The cap holds the rule set's files and not the folder, as 256 MB holds a project and not the
 	// boards beside it.
 	was := mounts.DefaultLimits
 	mounts.DefaultLimits.MaxBytes = int64(size + 4096)
@@ -163,29 +164,29 @@ func TestALinkedPackBesideItsBoardsReadsWhatPushSends(t *testing.T) {
 		}
 		return out
 	}
-	// filesAndHash reads the file count and content hash off a pack's first printed line.
+	// filesAndHash reads the file count and content hash off a rule set's first printed line.
 	filesAndHash := func(out string) string {
 		f := strings.Split(strings.SplitN(out, "\n", 2)[0], "\t")
 		if len(f) < 4 {
-			t.Fatalf("pack line %q has no file count and hash", out)
+			t.Fatalf("rule set line %q has no file count and hash", out)
 		}
 		return f[2] + " " + f[3]
 	}
-	linked := must(runPacks(t, url, "link", "house", "lab"))
-	pushed := must(runPacks(t, url, "push", lab, "--id", "pushed"))
+	linked := must(runRuleSets(t, url, "link", "house", "lab"))
+	pushed := must(runRuleSets(t, url, "push", lab, "--id", "pushed"))
 	if filesAndHash(linked) != filesAndHash(pushed) {
-		t.Errorf("packs link house lab =\n%s\npacks push =\n%s\nwant the same files and hash", linked, pushed)
+		t.Errorf("rulesets link house lab =\n%s\nrulesets push =\n%s\nwant the same files and hash", linked, pushed)
 	}
-	if byDescriptor := must(runPacks(t, url, "link", "named", "lab/project.yaml")); filesAndHash(byDescriptor) != filesAndHash(pushed) {
-		t.Errorf("packs link named lab/project.yaml =\n%s\nwant the files and hash push sends", byDescriptor)
+	if byDescriptor := must(runRuleSets(t, url, "link", "named", "lab/project.yaml")); filesAndHash(byDescriptor) != filesAndHash(pushed) {
+		t.Errorf("rulesets link named lab/project.yaml =\n%s\nwant the files and hash push sends", byDescriptor)
 	}
 
 	writeFiles(t, lab, map[string]string{"boards/gw/gw.tgz": strings.Repeat("y", 100)})
-	if out := must(runPacks(t, url, "sync", "house")); !strings.Contains(out, "packs/house\tunchanged\t") {
-		t.Errorf("packs sync house after a board edit = %q; want packs/house unchanged", out)
+	if out := must(runRuleSets(t, url, "sync", "house")); !strings.Contains(out, "rulesets/house\tunchanged\t") {
+		t.Errorf("rulesets sync house after a board edit = %q; want rulesets/house unchanged", out)
 	}
 	writeFiles(t, lab, map[string]string{"project.yaml": withStrictRule(t, rules["project.yaml"])})
-	if out := must(runPacks(t, url, "sync", "house")); !strings.Contains(out, "packs/house\tchanged\t") {
-		t.Errorf("packs sync house after a project.yaml edit = %q; want packs/house changed", out)
+	if out := must(runRuleSets(t, url, "sync", "house")); !strings.Contains(out, "rulesets/house\tchanged\t") {
+		t.Errorf("rulesets sync house after a project.yaml edit = %q; want rulesets/house changed", out)
 	}
 }

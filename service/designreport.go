@@ -12,6 +12,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -60,7 +61,7 @@ func ReportID(name string) (design, report string, ok bool) {
 // WithReports lets the service keep reports in store, running each with checks, and returns s (agni
 // issue 1704). checks must share the resolver whose Designs and Packs this service's snapshots read.
 // Without it, every report method answers FAILED_PRECONDITION.
-func (s *DesignService) WithReports(store ReportStore, checks *CheckService, packs PackLookup) *DesignService {
+func (s *DesignService) WithReports(store ReportStore, checks *CheckService, packs KeptLookup) *DesignService {
 	s.reports, s.checks, s.packs = store, checks, packs
 	return s
 }
@@ -88,19 +89,18 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	if base, rev := SplitRevision(parent); rev != "" {
 		parent = RevisionName(base, revision)
 	}
-	// A report reads under the packs attached to the design, then its own, as a snapshot naming the
-	// design does (agni issues 1756, 2433). A project the request names stands in for the design's.
-	var attached []string
-	if !req.GetIgnoreAttachedPacks() {
-		if attached, err = s.attachedPacks(ctx, parent, req.GetProject()); err != nil {
-			return nil, err
-		}
-	}
-	packs, err := s.reportPacks(attached, req.GetReport().GetPacks())
+	// A report reads under the design's libraries, then its project's default rule sets, then its
+	// own, as a snapshot naming the design does (agni issues 1756, 2433, 2451). A project the request
+	// names stands in for the design's.
+	attached, err := s.attachedPacks(ctx, parent, req.GetProject(), !req.GetIgnoreDefaultRuleSets())
 	if err != nil {
 		return nil, err
 	}
-	read, err := ResolvePacks(ctx, s.packs, packs)
+	packs, err := s.reportPacks(attached, req.GetReport().GetRuleSets())
+	if err != nil {
+		return nil, err
+	}
+	read, err := ResolveKept(ctx, s.packs, packs)
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +118,7 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	} else if after != before {
 		return nil, fmt.Errorf("%w: %s changed while its report ran; ask again", ErrFailedPrecondition, parent)
 	}
-	r := &webapi.Report{Packs: packs, Project: req.GetProject(), DesignHash: before, Results: results, Revision: revision}
+	r := &webapi.Report{Project: req.GetProject(), DesignHash: before, Results: results, Revision: revision}
 	// The report names the commit each linked artifact was read at, so it says what it ran on after a
 	// sync moves the design (agni issue 1725).
 	arts, err := s.catalog.Artifacts(ctx, parent)
@@ -126,12 +126,19 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 		return nil, err
 	}
 	r.SourceVersions = sourceVersions(arts)
+	// It names each library and rule set it read with its hash, and the commit each linked one was
+	// read at, so a report after a push says which rules it ran (agni issues 1801, 2451).
+	var libs, sets []*storepb.KeptRecord
 	for _, p := range read {
-		r.PackHashes = append(r.PackHashes, p.GetHash())
+		if _, ok := librariesKind.id(p.GetName()); ok {
+			libs = append(libs, p)
+			r.Libraries, r.LibraryHashes = append(r.Libraries, p.GetName()), append(r.LibraryHashes, p.GetHash())
+		} else {
+			sets = append(sets, p)
+			r.RuleSets, r.RuleSetHashes = append(r.RuleSets, p.GetName()), append(r.RuleSetHashes, p.GetHash())
+		}
 	}
-	// It names the commit each linked pack was read at too, so a report after a push says which rules
-	// it ran (agni issue 1801).
-	r.PackVersions = PackVersions(read)
+	r.LibraryVersions, r.RuleSetVersions = KeptVersions(libs), KeptVersions(sets)
 	kept, err := s.reports.CreateReport(ctx, design, req.GetReportId(), r)
 	if err != nil {
 		return nil, err
@@ -183,22 +190,29 @@ func (s *DesignService) reportable(ctx context.Context, name string) (string, st
 	return id, "", nil
 }
 
-// reportPacks lists the packs a report applies: the attached ones, then the request's. A pack named
-// twice applies once, at its first place.
+// reportPacks lists what a report reads under: the attached libraries and rule sets, then the
+// request's rule sets. A name given twice applies once, at its first place.
 func (s *DesignService) reportPacks(attached, named []string) ([]string, error) {
-	out := appendNew(attached, named...)
-	for _, n := range out {
-		if _, ok := PackID(n); !ok {
-			return nil, fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, n)
+	for _, n := range named {
+		if _, ok := ruleSetsKind.id(n); !ok {
+			return nil, ruleSetsKind.badName(n)
 		}
 	}
-	return out, nil
+	return appendNew(attached, named...), nil
 }
 
 // runReport ingests the design under packs, checks the whole catalog, and drops the snapshot.
 func (s *DesignService) runReport(ctx context.Context, design string, packs []string) (*webapi.CheckDesignResponse, error) {
 	snaps := s.checks.Snapshots()
-	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: design, Packs: packs}})
+	// The snapshot reads under the design's libraries itself, and under exactly the rule sets this
+	// report chose, so a project the request names stands in for the design's.
+	var sets []string
+	for _, n := range packs {
+		if _, ok := ruleSetsKind.id(n); ok {
+			sets = append(sets, n)
+		}
+	}
+	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: design, RuleSets: sets, IgnoreDefaultRuleSets: true}})
 	if err != nil {
 		return nil, err
 	}
@@ -357,7 +371,7 @@ func (c *currentHashes) packNow(ctx context.Context, name string) (string, error
 	}
 	h := ""
 	if c.s.packs != nil {
-		p, err := c.s.packs.GetPack(ctx, &webapi.GetPackRequest{Name: name})
+		p, err := c.s.packs.Kept(ctx, name)
 		switch {
 		case err == nil:
 			h = p.GetHash()
@@ -378,14 +392,26 @@ func (s *DesignService) withChanges(ctx context.Context, r *webapi.Report, hashe
 		return nil, err
 	}
 	out.DesignChanged = now != r.GetDesignHash()
-	out.PacksChanged = nil
-	for i, p := range r.GetPacks() {
+	if out.LibrariesChanged, err = changedSince(ctx, hashes, r.GetLibraries(), r.GetLibraryHashes()); err != nil {
+		return nil, err
+	}
+	if out.RuleSetsChanged, err = changedSince(ctx, hashes, r.GetRuleSets(), r.GetRuleSetHashes()); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// changedSince names each of names whose hash now differs from the one at its place in was, or which
+// is gone.
+func changedSince(ctx context.Context, hashes *currentHashes, names, was []string) ([]string, error) {
+	var out []string
+	for i, p := range names {
 		h, err := hashes.packNow(ctx, p)
 		if err != nil {
 			return nil, err
 		}
-		if i >= len(r.GetPackHashes()) || h != r.GetPackHashes()[i] {
-			out.PacksChanged = append(out.PacksChanged, p)
+		if i >= len(was) || h != was[i] {
+			out = append(out, p)
 		}
 	}
 	return out, nil

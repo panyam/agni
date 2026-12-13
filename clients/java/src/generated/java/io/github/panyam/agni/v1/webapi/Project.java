@@ -12,7 +12,8 @@ package io.github.panyam.agni.v1.webapi;
  *
  * One declared in a mounted folder is read-only, and the service refuses a write to it. One the
  * server stores is a title and a list of designs, written through CreateProject, UpdateProject and
- * DeleteProject (agni issue 1694). It carries no configuration until packs do (agni issue 1704).
+ * DeleteProject (agni issue 1694). It names the rule sets its designs are checked under (agni issue
+ * 2451).
  * The server never generates design intent either way. Writing intent from a design is a judgment
  * step with a confidentiality boundary, not a server operation. `agni start` scaffolds a project at
  * the CLI edge, and writing descriptors into a folder an operator named is not a server mutating a
@@ -47,7 +48,7 @@ private static final long serialVersionUID = 0L;
     name_ = "";
     title_ = "";
     uri_ = "";
-    defaultPacks_ =
+    defaultRuleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
@@ -287,69 +288,69 @@ private static final long serialVersionUID = 0L;
     return config_ == null ? io.github.panyam.agni.v1.webapi.AnalysisConfig.getDefaultInstance() : config_;
   }
 
-  public static final int DEFAULT_PACKS_FIELD_NUMBER = 11;
+  public static final int DEFAULT_RULE_SETS_FIELD_NUMBER = 12;
   @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList defaultPacks_ =
+  private com.google.protobuf.LazyStringArrayList defaultRuleSets_ =
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-   * @return A list containing the defaultPacks.
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return A list containing the defaultRuleSets.
    */
   public com.google.protobuf.ProtocolStringList
-      getDefaultPacksList() {
-    return defaultPacks_;
+      getDefaultRuleSetsList() {
+    return defaultRuleSets_;
   }
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-   * @return The count of defaultPacks.
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return The count of defaultRuleSets.
    */
-  public int getDefaultPacksCount() {
-    return defaultPacks_.size();
+  public int getDefaultRuleSetsCount() {
+    return defaultRuleSets_.size();
   }
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
    * @param index The index of the element to return.
-   * @return The defaultPacks at the given index.
+   * @return The defaultRuleSets at the given index.
    */
-  public java.lang.String getDefaultPacks(int index) {
-    return defaultPacks_.get(index);
+  public java.lang.String getDefaultRuleSets(int index) {
+    return defaultRuleSets_.get(index);
   }
   /**
    * <pre>
-   * default_packs names the packs a report on one of this project's designs applies first, each
-   * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-   * when it names this project, and the packs it names layer over them. A stored project keeps the
-   * list the caller wrote. A mounted project has none.
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
    * </pre>
    *
-   * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
    * @param index The index of the value to return.
-   * @return The bytes of the defaultPacks at the given index.
+   * @return The bytes of the defaultRuleSets at the given index.
    */
   public com.google.protobuf.ByteString
-      getDefaultPacksBytes(int index) {
-    return defaultPacks_.getByteString(index);
+      getDefaultRuleSetsBytes(int index) {
+    return defaultRuleSets_.getByteString(index);
   }
 
   private byte memoizedIsInitialized = -1;
@@ -378,8 +379,8 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(9, getConfig());
     }
-    for (int i = 0; i < defaultPacks_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 11, defaultPacks_.getRaw(i));
+    for (int i = 0; i < defaultRuleSets_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 12, defaultRuleSets_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -400,11 +401,11 @@ private static final long serialVersionUID = 0L;
     }
     {
       int dataSize = 0;
-      for (int i = 0; i < defaultPacks_.size(); i++) {
-        dataSize += computeStringSizeNoTag(defaultPacks_.getRaw(i));
+      for (int i = 0; i < defaultRuleSets_.size(); i++) {
+        dataSize += computeStringSizeNoTag(defaultRuleSets_.getRaw(i));
       }
       size += dataSize;
-      size += 1 * getDefaultPacksList().size();
+      size += 1 * getDefaultRuleSetsList().size();
     }
     return size;
   }
@@ -441,8 +442,8 @@ private static final long serialVersionUID = 0L;
       if (!getConfig()
           .equals(other.getConfig())) return false;
     }
-    if (!getDefaultPacksList()
-        .equals(other.getDefaultPacksList())) return false;
+    if (!getDefaultRuleSetsList()
+        .equals(other.getDefaultRuleSetsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -464,9 +465,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + CONFIG_FIELD_NUMBER;
       hash = (53 * hash) + getConfig().hashCode();
     }
-    if (getDefaultPacksCount() > 0) {
-      hash = (37 * hash) + DEFAULT_PACKS_FIELD_NUMBER;
-      hash = (53 * hash) + getDefaultPacksList().hashCode();
+    if (getDefaultRuleSetsCount() > 0) {
+      hash = (37 * hash) + DEFAULT_RULE_SETS_FIELD_NUMBER;
+      hash = (53 * hash) + getDefaultRuleSetsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -572,7 +573,8 @@ private static final long serialVersionUID = 0L;
    *
    * One declared in a mounted folder is read-only, and the service refuses a write to it. One the
    * server stores is a title and a list of designs, written through CreateProject, UpdateProject and
-   * DeleteProject (agni issue 1694). It carries no configuration until packs do (agni issue 1704).
+   * DeleteProject (agni issue 1694). It names the rule sets its designs are checked under (agni issue
+   * 2451).
    * The server never generates design intent either way. Writing intent from a design is a judgment
    * step with a confidentiality boundary, not a server operation. `agni start` scaffolds a project at
    * the CLI edge, and writing descriptors into a folder an operator named is not a server mutating a
@@ -629,7 +631,7 @@ private static final long serialVersionUID = 0L;
         configBuilder_.dispose();
         configBuilder_ = null;
       }
-      defaultPacks_ =
+      defaultRuleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
@@ -681,8 +683,8 @@ private static final long serialVersionUID = 0L;
         to_bitField0_ |= 0x00000001;
       }
       if (((from_bitField0_ & 0x00000010) != 0)) {
-        defaultPacks_.makeImmutable();
-        result.defaultPacks_ = defaultPacks_;
+        defaultRuleSets_.makeImmutable();
+        result.defaultRuleSets_ = defaultRuleSets_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -717,13 +719,13 @@ private static final long serialVersionUID = 0L;
       if (other.hasConfig()) {
         mergeConfig(other.getConfig());
       }
-      if (!other.defaultPacks_.isEmpty()) {
-        if (defaultPacks_.isEmpty()) {
-          defaultPacks_ = other.defaultPacks_;
+      if (!other.defaultRuleSets_.isEmpty()) {
+        if (defaultRuleSets_.isEmpty()) {
+          defaultRuleSets_ = other.defaultRuleSets_;
           bitField0_ |= 0x00000010;
         } else {
-          ensureDefaultPacksIsMutable();
-          defaultPacks_.addAll(other.defaultPacks_);
+          ensureDefaultRuleSetsIsMutable();
+          defaultRuleSets_.addAll(other.defaultRuleSets_);
         }
         onChanged();
       }
@@ -773,11 +775,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 74
-            case 90: {
-              ensureDefaultPacksIsMutable();
-              defaultPacks_.add(input.readStringRequireUtf8());
+            case 98: {
+              ensureDefaultRuleSetsIsMutable();
+              defaultRuleSets_.add(input.readStringRequireUtf8());
               break;
-            } // case 90
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1336,152 +1338,152 @@ private static final long serialVersionUID = 0L;
       return configBuilder_;
     }
 
-    private com.google.protobuf.LazyStringArrayList defaultPacks_ =
+    private com.google.protobuf.LazyStringArrayList defaultRuleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensureDefaultPacksIsMutable() {
-      if (!defaultPacks_.isModifiable()) {
-        defaultPacks_ = new com.google.protobuf.LazyStringArrayList(defaultPacks_);
+    private void ensureDefaultRuleSetsIsMutable() {
+      if (!defaultRuleSets_.isModifiable()) {
+        defaultRuleSets_ = new com.google.protobuf.LazyStringArrayList(defaultRuleSets_);
       }
       bitField0_ |= 0x00000010;
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-     * @return A list containing the defaultPacks.
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @return A list containing the defaultRuleSets.
      */
     public com.google.protobuf.ProtocolStringList
-        getDefaultPacksList() {
-      defaultPacks_.makeImmutable();
-      return defaultPacks_;
+        getDefaultRuleSetsList() {
+      defaultRuleSets_.makeImmutable();
+      return defaultRuleSets_;
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-     * @return The count of defaultPacks.
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @return The count of defaultRuleSets.
      */
-    public int getDefaultPacksCount() {
-      return defaultPacks_.size();
+    public int getDefaultRuleSetsCount() {
+      return defaultRuleSets_.size();
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
      * @param index The index of the element to return.
-     * @return The defaultPacks at the given index.
+     * @return The defaultRuleSets at the given index.
      */
-    public java.lang.String getDefaultPacks(int index) {
-      return defaultPacks_.get(index);
+    public java.lang.String getDefaultRuleSets(int index) {
+      return defaultRuleSets_.get(index);
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
      * @param index The index of the value to return.
-     * @return The bytes of the defaultPacks at the given index.
+     * @return The bytes of the defaultRuleSets at the given index.
      */
     public com.google.protobuf.ByteString
-        getDefaultPacksBytes(int index) {
-      return defaultPacks_.getByteString(index);
+        getDefaultRuleSetsBytes(int index) {
+      return defaultRuleSets_.getByteString(index);
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
      * @param index The index to set the value at.
-     * @param value The defaultPacks to set.
+     * @param value The defaultRuleSets to set.
      * @return This builder for chaining.
      */
-    public Builder setDefaultPacks(
+    public Builder setDefaultRuleSets(
         int index, java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      ensureDefaultPacksIsMutable();
-      defaultPacks_.set(index, value);
+      ensureDefaultRuleSetsIsMutable();
+      defaultRuleSets_.set(index, value);
       bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-     * @param value The defaultPacks to add.
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param value The defaultRuleSets to add.
      * @return This builder for chaining.
      */
-    public Builder addDefaultPacks(
+    public Builder addDefaultRuleSets(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      ensureDefaultPacksIsMutable();
-      defaultPacks_.add(value);
+      ensureDefaultRuleSetsIsMutable();
+      defaultRuleSets_.add(value);
       bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-     * @param values The defaultPacks to add.
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param values The defaultRuleSets to add.
      * @return This builder for chaining.
      */
-    public Builder addAllDefaultPacks(
+    public Builder addAllDefaultRuleSets(
         java.lang.Iterable<java.lang.String> values) {
-      ensureDefaultPacksIsMutable();
+      ensureDefaultRuleSetsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, defaultPacks_);
+          values, defaultRuleSets_);
       bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearDefaultPacks() {
-      defaultPacks_ =
+    public Builder clearDefaultRuleSets() {
+      defaultRuleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
       bitField0_ = (bitField0_ & ~0x00000010);;
       onChanged();
@@ -1489,22 +1491,22 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * default_packs names the packs a report on one of this project's designs applies first, each
-     * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-     * when it names this project, and the packs it names layer over them. A stored project keeps the
-     * list the caller wrote. A mounted project has none.
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
      * </pre>
      *
-     * <code>repeated string default_packs = 11 [json_name = "defaultPacks"];</code>
-     * @param value The bytes of the defaultPacks to add.
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param value The bytes of the defaultRuleSets to add.
      * @return This builder for chaining.
      */
-    public Builder addDefaultPacksBytes(
+    public Builder addDefaultRuleSetsBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      ensureDefaultPacksIsMutable();
-      defaultPacks_.add(value);
+      ensureDefaultRuleSetsIsMutable();
+      defaultRuleSets_.add(value);
       bitField0_ |= 0x00000010;
       onChanged();
       return this;

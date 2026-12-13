@@ -35,8 +35,9 @@ const githubHookPath = "/hooks/github"
 // one design at once.
 type follower struct {
 	designs *service.DesignService
-	// packs, when set, moves the linked packs a push or a poll names too (agni issue 1801).
-	packs *service.PackService
+	// packs, when set, moves the linked libraries and rule sets a push or a poll names too (agni
+	// issues 1801, 2451).
+	packs *keepers
 	// life ends with the server. A move runs on it rather than on the request, since GitHub hangs up
 	// after ten seconds and a sync of a large board takes longer.
 	life context.Context
@@ -421,7 +422,7 @@ func (f *follower) report(what string, moves []service.SourceMove, err error) {
 }
 
 // reportPacks logs one line per pack a move touched, and the error that stopped it.
-func (f *follower) reportPacks(what string, moves []service.PackMove, err error) {
+func (f *follower) reportPacks(what string, moves []service.KeptMove, err error) {
 	for _, m := range moves {
 		if m.Err != nil {
 			f.log.Printf("%s: could not move %s: %v", what, m.Pack, m.Err)

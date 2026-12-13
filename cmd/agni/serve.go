@@ -1308,7 +1308,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			connectURL = authgate.ConnectPath
 		}
 		designSvc.WithImports(table, connectURL)
-		// A pack links to a project folder in a mount the same way (agni issue 1801).
+		// A library or a rule set links to a project folder in a mount the same way (agni issues 1801,
+		// 2451).
 		packSvc.WithLinks(table.Readers, uploadsMount, table, table.MountsOf)
 		workspace.WithLinkedArtifacts(func(ctx context.Context, mount string) ([]string, error) {
 			arts, err := designSvc.LinkedTo(ctx, mount)
@@ -1319,12 +1320,12 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			return append(arts, packs...), err
 		})
 		// People publish into a mount's source through agni when a write grant names them (agni
-		// issue 1910). The designs and packs that follow the folder then move, as a change notice
+		// issue 1910). The designs, libraries and rule sets that follow the folder then move, as a change notice
 		// would move them.
 		workspace.WithMountWriter(table, func(ctx context.Context, changed string) ([]string, error) {
 			c := mounts.Change{Source: changed, Default: true}
 			if _, err := packSvc.SourceChanged(ctx, c); err != nil {
-				lines.Printf("a write into %s: moving packs: %v", changed, err)
+				lines.Printf("a write into %s: moving libraries and rule sets: %v", changed, err)
 			}
 			moves, err := designSvc.SourceChanged(ctx, c)
 			var names []string
@@ -1333,8 +1334,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			return names, err
 		})
-		// A push or a poll moves the designs and packs that follow a branch or a folder (agni
-		// issues 1726, 1801).
+		// A push or a poll moves the designs, libraries and rule sets that follow a branch or a folder
+		// (agni issues 1726, 1801).
 		f := &follower{designs: designSvc, packs: packSvc, life: life, log: lines, ingest: o.ingest, mountsOf: table.MountsOf}
 		// Replicas sharing a store take turns through leases in it, so one of them polls and one
 		// renews the Graph subscriptions (agni issue 1827).
@@ -1376,7 +1377,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		if o.bootstrap != nil {
 			boot = &bootstrapper{
-				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Packs: packSvc, Designs: designSvc, Projects: projectSvc},
+				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Libraries: packSvc.libraries, RuleSets: packSvc.ruleSets, Designs: designSvc, Projects: projectSvc},
 				plan: o.bootstrap, lock: &f.mu, log: lines,
 			}
 			// A bootstrap may make the mount an --ingest-mount names, so the first ingest waits for it.
@@ -1395,7 +1396,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Workspace:    workspace,
 		Project:      projectSvc,
 		Design:       designSvc,
-		Pack:         packSvc,
+		Library:      service.NewLibraryService(packSvc.libraries),
+		RuleSet:      service.NewRuleSetService(packSvc.ruleSets),
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   snapshots,
@@ -1713,10 +1715,12 @@ const (
 	storeSnapshotsDir = "snapshots"
 	// storeOperationsDir holds the server's operations (agni issue 2318).
 	storeOperationsDir = "operations"
-	storePacksDir      = "packs"
-	storeReportsDir    = "reports"
-	storeReviewsDir    = "reviews"
-	storeMountsDir     = mountset.RecordsDir
+	// storeLibrariesDir and storeRuleSetsDir hold the libraries and rule sets (agni issue 2451).
+	storeLibrariesDir = "libraries"
+	storeRuleSetsDir  = "rulesets"
+	storeReportsDir   = "reports"
+	storeReviewsDir   = "reviews"
+	storeMountsDir    = mountset.RecordsDir
 	// storeDevicesDir holds the device sign-ins agni login has started and not finished.
 	storeDevicesDir = "signins/devices"
 	// storeLeasesDir holds the leases replicas take turns through, such as the poll's.

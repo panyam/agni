@@ -232,8 +232,10 @@ func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 	switch {
 	case strings.HasPrefix(r.URL.Path, projectsPrefix):
 		p.Title = p.BrandName + " projects"
-	case strings.HasPrefix(r.URL.Path, packsPrefix):
-		p.Title = p.BrandName + " packs"
+	case strings.HasPrefix(r.URL.Path, librariesPrefix):
+		p.Title = p.BrandName + " libraries"
+	case strings.HasPrefix(r.URL.Path, ruleSetsPrefix):
+		p.Title = p.BrandName + " rule sets"
 	case strings.HasPrefix(r.URL.Path, seriesPrefix):
 		p.Title = p.BrandName + " series"
 	default:
@@ -248,12 +250,14 @@ func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 // out of /designs/.
 const designsPrefix = "/designs/"
 
-// projectsPrefix and packsPrefix are the store's other two URL spaces (agni issue 1697), the mirrors
-// of PROJECTS_PREFIX and PACKS_PREFIX in web/src/storepages.ts. Each lists its resources and shows
-// one by id, through the designs page's shell.
+// projectsPrefix, librariesPrefix and ruleSetsPrefix are the store's other URL spaces (agni issues
+// 1697, 2451), the mirrors of PROJECTS_PREFIX, LIBRARIES_PREFIX and RULESETS_PREFIX in
+// web/src/storepages.ts. Each lists its resources and shows one by id, through the designs page's
+// shell.
 const (
-	projectsPrefix = "/projects/"
-	packsPrefix    = "/packs/"
+	projectsPrefix  = "/projects/"
+	librariesPrefix = "/libraries/"
+	ruleSetsPrefix  = "/rulesets/"
 	// seriesPrefix shows one series and its revisions, /series/<id> (agni issue 2442). The mirror is
 	// SERIES_PREFIX in web/src/storepages.ts.
 	seriesPrefix = "/series/"
@@ -306,7 +310,7 @@ func designsSpace(designs http.Handler, lookup service.DesignLookup) http.Handle
 }
 
 // viewDesign redirects /designs/<id>/view to the viewer on the design's entry, with `design=` naming
-// the design so the page reads it by name, and the request's own query, such as `pack=`, kept. The
+// the design so the page reads it by name, and the request's own query, such as `ruleset=`, kept. The
 // redirect is not permanent, since the entry moves to a new revision's folder on every write.
 func viewDesign(w http.ResponseWriter, r *http.Request, lookup service.DesignLookup, id string) {
 	name := service.StandaloneDesignName(id)
@@ -416,7 +420,8 @@ func registerPages(app *goal.App[*serveApp], mux *http.ServeMux) {
 	mux.Handle(mountsPrefix, mountsRouter(pageHandler[*BrowsePage](app), pageHandler[*ViewerPage](app), pageHandler[*LoadPage](app), app.Context.designs))
 	mux.Handle(designsPrefix, designsSpace(pageHandler[*LibraryPage](app), app.Context.designs))
 	mux.Handle(projectsPrefix, pageHandler[*LibraryPage](app))
-	mux.Handle(packsPrefix, pageHandler[*LibraryPage](app))
+	mux.Handle(librariesPrefix, pageHandler[*LibraryPage](app))
+	mux.Handle(ruleSetsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(seriesPrefix, pageHandler[*LibraryPage](app))
 }
 

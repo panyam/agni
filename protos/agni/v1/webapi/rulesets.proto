@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/config/naming.proto";
+import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/designs.proto";
+import "agni/v1/webapi/snapshot.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// This file defines RuleSetService, which keeps the rule sets a server holds (agni issue 2451). A rule
+// set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
+// review checklists and naming rules. A design needs none of it to read, so a design names no rule
+// set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
+// the design is in a library instead (libraries.proto).
+//
+// A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
+// can say the rules changed since.
+service RuleSetService {
+  // CreateRuleSet keeps a new rule set. An id a rule set already holds is ALREADY_EXISTS. A server
+  // started without --store answers FAILED_PRECONDITION. A rule set with files needs --uploads too,
+  // and contents the server lacks are FAILED_PRECONDITION with a BlobsMissing detail.
+  rpc CreateRuleSet(CreateRuleSetRequest) returns (RuleSet);
+
+  // GetRuleSet returns one rule set by resource name.
+  rpc GetRuleSet(GetRuleSetRequest) returns (RuleSet);
+
+  // ListRuleSets returns the rule sets this server holds, ordered by name.
+  rpc ListRuleSets(ListRuleSetsRequest) returns (ListRuleSetsResponse);
+
+  // UpdateRuleSet changes a rule set's title, config or files, the fields update_mask names. A rule
+  // set's hash moves whenever its config or its files change.
+  rpc UpdateRuleSet(UpdateRuleSetRequest) returns (RuleSet);
+
+  // DeleteRuleSet removes a rule set. A snapshot or a project that names it then fails to read,
+  // naming the rule set.
+  rpc DeleteRuleSet(DeleteRuleSetRequest) returns (google.protobuf.Empty);
+
+  // ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
+  // whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
+  // checklist and naming rule sections, and keeps the files those name. Errors are as for
+  // ImportLibraryFiles.
+  rpc ImportRuleSetFiles(ImportRuleSetFilesRequest) returns (RuleSet);
+
+  // LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
+  // library, with the same errors.
+  rpc LinkRuleSet(LinkRuleSetRequest) returns (RuleSet);
+
+  // UnlinkRuleSet makes a linked rule set an uploaded one. Its config and files stay as they are.
+  rpc UnlinkRuleSet(UnlinkRuleSetRequest) returns (RuleSet);
+
+  // SyncRuleSet brings a followed rule set to its source's current version. A pinned rule set, or one
+  // whose source hasn't moved, is left as it is. An uploaded rule set is INVALID_ARGUMENT.
+  rpc SyncRuleSet(SyncRuleSetRequest) returns (SyncRuleSetResponse);
+}
+
+// RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
+// to the rule set's own files.
+message RuleSetConfig {
+  // rule_uris are rule files, `rules:` in project.yaml.
+  repeated string rule_uris = 1;
+  // query_set_uris are query sets, `query_sets:` in project.yaml.
+  repeated string query_set_uris = 2;
+  // profile_uris are interface profiles, `profiles:` in project.yaml.
+  repeated string profile_uris = 3;
+  // param_uris are datasheet parameter folders, `params:` in project.yaml.
+  repeated string param_uris = 4;
+  // checklists are review checklists, by name.
+  repeated NamedChecklist checklists = 5;
+  // naming_namespace is the catalog namespace the naming rules appear under, such as "acme" for
+  // acme/signal-net-naming. The naming lexicon they read is a library's.
+  string naming_namespace = 6;
+  // naming_rules are the naming rules, `conventions.rules` in project.yaml.
+  repeated agni.v1.config.NamingRule naming_rules = 7;
+}
+
+// RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".
+message RuleSet {
+  string name = 1; // "rulesets/{rule_set}"
+  // title is the human-readable label, falling back to the id.
+  string title = 2;
+  RuleSetConfig config = 3;
+  // files are the rule set's own files, such as a profiles folder, each with its path relative to the
+  // rule set. The contents go up with SnapshotService.UploadBlobs.
+  repeated SnapshotFile files = 4;
+  // uri is the folder the server reads the rule set's files from. Empty for one with no files. Output
+  // only.
+  string uri = 5;
+  // hash names the rule set's config and files as they are now, "sha256:<hex>". Output only.
+  string hash = 6;
+  // update_time is when the rule set last changed. Output only.
+  google.protobuf.Timestamp update_time = 7;
+  // source is where a linked rule set was read from. Output only.
+  ArtifactSource source = 8;
+}
+
+message CreateRuleSetRequest {
+  // rule_set_id is the new rule set's id, lowercase letters, digits, '.', '_' or '-'.
+  string rule_set_id = 1;
+  // rule_set carries the new rule set's title, config and files. Its name is ignored.
+  RuleSet rule_set = 2;
+}
+
+message GetRuleSetRequest {
+  string name = 1; // "rulesets/{rule_set}"
+}
+
+message ListRuleSetsRequest {
+  // page_size is the maximum number of rule sets to return. 0 uses the server default.
+  int32 page_size = 1;
+  // page_token continues a previous call.
+  string page_token = 2;
+  // filter narrows the listing (AIP-160). None is supported yet, so any filter is INVALID_ARGUMENT.
+  string filter = 3;
+}
+
+message ListRuleSetsResponse {
+  repeated RuleSet rule_sets = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+message UpdateRuleSetRequest {
+  // rule_set names the rule set to change and carries the new values.
+  RuleSet rule_set = 1;
+  // update_mask names the fields to change, among `title`, `config` and `files`. An empty mask
+  // changes all three.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteRuleSetRequest {
+  string name = 1; // "rulesets/{rule_set}"
+}
+
+message ImportRuleSetFilesRequest {
+  // rule_set_id is the rule set's id. Empty takes project.yaml's name.
+  string rule_set_id = 1;
+  // files are the folder's files, each path relative to the folder, project.yaml among them at the
+  // top. The contents go up with SnapshotService.UploadBlobs.
+  repeated SnapshotFile files = 2;
+  // title is the rule set's title. Empty takes project.yaml's title.
+  string title = 3;
+}
+
+message LinkRuleSetRequest {
+  // rule_set_id is the rule set's id. Empty takes project.yaml's name.
+  string rule_set_id = 1;
+  // source names the mount, the folder holding project.yaml, and the ref.
+  ArtifactSource source = 2;
+  // title is the rule set's title. Empty takes project.yaml's title.
+  string title = 3;
+}
+
+message UnlinkRuleSetRequest {
+  string name = 1; // "rulesets/{rule_set}"
+}
+
+message SyncRuleSetRequest {
+  string name = 1; // "rulesets/{rule_set}"
+}
+
+message SyncRuleSetResponse {
+  // rule_set is the rule set after the sync.
+  RuleSet rule_set = 1;
+  // from_version and to_version are the versions it held before and holds now, equal when nothing
+  // moved.
+  string from_version = 2;
+  string to_version = 3;
+  // changed is true when the sync read new config or files.
+  bool changed = 4;
+}

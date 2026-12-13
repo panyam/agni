@@ -15,8 +15,8 @@ import (
 	"github.com/panyam/agni/service"
 )
 
-// bootWorld is a server's design, pack and project services over fresh stores. The mount "board"
-// reads a private repo only alice may read, and bootstrap runs with no caller at all.
+// bootWorld is a server's design, library, rule set and project services over fresh stores. The
+// mount "board" reads a private repo only alice may read, and bootstrap runs with no caller at all.
 type bootWorld struct {
 	boot    *service.Bootstrap
 	board   *fakeMount
@@ -47,32 +47,35 @@ func bootstrapWorld(t *testing.T) *bootWorld {
 		}
 		return nil, service.ErrNotFound
 	}, "uploads")
-	packs := packsOver(t, b, map[string]*fakeMount{"rules": rules}, access).WithGuard(guard)
+	libs, sets := keepersOver(t, b, map[string]*fakeMount{"rules": rules}, access)
 	projectSvc := wireSeries(designs)
 	return &bootWorld{
-		boot:  &service.Bootstrap{Designs: designs, Packs: packs, Projects: projectSvc},
+		boot:  &service.Bootstrap{Designs: designs, Libraries: libs.WithGuard(guard), RuleSets: sets.WithGuard(guard), Projects: projectSvc},
 		board: board, designs: designs, catalog: catalog, blobs: b,
 	}
 }
 
-// bootPlan is a pack from the rules repo, the design bb from the private board repo at ref, read
-// under the pack, and a project grouping them.
+// bootPlan is a library and a rule set from the rules repo, the design bb from the private board
+// repo at ref, read under the library, and a project grouping them that applies the rule set.
 func bootPlan(t *testing.T, ref string) *service.BootstrapPlan {
 	t.Helper()
 	p, err := service.ParseBootstrap([]byte(`
-packs:
+libraries:
+  - id: house
+    link: rules/rules@main
+rule_sets:
   - id: house
     link: rules/rules@main
 designs:
   - id: bb
     title: Baseboard
-    packs: [house]
+    libraries: [house]
     link:
       schematic: board/hw/bb.kicad_sch@` + ref + `
 projects:
   - id: team
     designs: [bb]
-    packs: [house]
+    rule_sets: [house]
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -97,7 +100,7 @@ func TestBootstrapAppliesAPlanAndASecondApplyWritesNothing(t *testing.T) {
 	if !r.OK() {
 		t.Fatalf("first apply failed: %v", failures(r))
 	}
-	if want := []string{"packs/house", "designs/bb", "projects/team"}; !slices.Equal(r.Applied, want) {
+	if want := []string{"libraries/house", "rulesets/house", "designs/bb", "projects/team"}; !slices.Equal(r.Applied, want) {
 		t.Errorf("first apply made %v; want %v", r.Applied, want)
 	}
 	a, err := w.designs.GetArtifact(as("alice"), &webapi.GetArtifactRequest{Name: "designs/bb/artifacts/schematic"})
@@ -107,8 +110,8 @@ func TestBootstrapAppliesAPlanAndASecondApplyWritesNothing(t *testing.T) {
 	if _, err := w.designs.GetArtifact(as("mallory"), &webapi.GetArtifactRequest{Name: "designs/bb/artifacts/schematic"}); !errors.Is(err, service.ErrPermissionDenied) {
 		t.Errorf("designs/bb's schematic as mallory: %v; want permission denied, as for any design linked from the repo", err)
 	}
-	if d, err := w.designs.GetDesign(as("alice"), &webapi.GetDesignRequest{Name: "designs/bb"}); err != nil || !slices.Equal(d.GetPacks(), []string{"packs/house"}) || d.GetTitle() != "Baseboard" {
-		t.Errorf("designs/bb = %v, %v; want the title Baseboard, read under packs/house", d, err)
+	if d, err := w.designs.GetDesign(as("alice"), &webapi.GetDesignRequest{Name: "designs/bb"}); err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/house"}) || d.GetTitle() != "Baseboard" {
+		t.Errorf("designs/bb = %v, %v; want the title Baseboard, read under libraries/house", d, err)
 	}
 	if list, err := w.designs.ListDesigns(as("alice"), &webapi.ListDesignsRequest{Filter: `project = "projects/team"`}); err != nil || len(list.GetDesigns()) != 1 || list.GetDesigns()[0].GetName() != "designs/bb" {
 		t.Errorf("projects/team's designs = %v, %v; want designs/bb, whose series the plan put in it", list.GetDesigns(), err)
@@ -119,7 +122,7 @@ func TestBootstrapAppliesAPlanAndASecondApplyWritesNothing(t *testing.T) {
 	if !again.OK() || len(again.Applied) != 0 {
 		t.Errorf("second apply = applied %v, failed %v; want nothing applied", again.Applied, failures(again))
 	}
-	if want := []string{"packs/house", "designs/bb", "projects/team"}; !slices.Equal(again.Unchanged, want) {
+	if want := []string{"libraries/house", "rulesets/house", "designs/bb", "projects/team"}; !slices.Equal(again.Unchanged, want) {
 		t.Errorf("second apply left %v unchanged; want %v", again.Unchanged, want)
 	}
 	if len(w.board.fetches) != fetched {
@@ -224,7 +227,7 @@ func TestBootstrapKeepsGoingPastAFailedEntryAndThenPrunesNothing(t *testing.T) {
 	if len(r.Failed) != 1 || r.Failed[0].Name != "designs/psu" || !errors.Is(r.Failed[0].Err, service.ErrNotFound) {
 		t.Errorf("apply = failed %v; want designs/psu alone, not found", failures(r))
 	}
-	if want := []string{"packs/house", "designs/bb", "projects/team"}; !slices.Equal(r.Applied, want) {
+	if want := []string{"libraries/house", "rulesets/house", "designs/bb", "projects/team"}; !slices.Equal(r.Applied, want) {
 		t.Errorf("apply made %v; want %v despite the failure", r.Applied, want)
 	}
 	if len(r.Unnamed) != 0 || len(r.Pruned) != 0 {
@@ -239,8 +242,9 @@ func TestBootstrapKeepsGoingPastAFailedEntryAndThenPrunesNothing(t *testing.T) {
 func TestParseBootstrapRefusesWhatThePlanCannotMean(t *testing.T) {
 	for _, tc := range []struct{ yaml, want string }{
 		{"design:\n  - id: bb\n", "field design not found"},
-		{"packs:\n  - id: house\n    link: rules\n  - id: house\n    link: rules\n", "packs/house is declared twice"},
-		{"packs:\n  - link: rules\n", "packs entry 1 has no id"},
+		{"rule_sets:\n  - id: house\n    link: rules\n  - id: house\n    link: rules\n", "rulesets/house is declared twice"},
+		{"libraries:\n  - link: rules\n", "libraries entry 1 has no id"},
+		{"packs:\n  - id: house\n    link: rules\n", "field packs not found"},
 		{"designs:\n  - id: bb\n    link: {schematic: \"@main\"}\n", "names no mount"},
 		{"designs:\n  - id: bb\n", "designs/bb links no artifact"},
 		{"connections:\n  - id: hw\n    kind: github-user\n", "kind \"github-user\" must be"},

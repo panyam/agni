@@ -89,7 +89,8 @@ service ProjectService {
 //
 // One declared in a mounted folder is read-only, and the service refuses a write to it. One the
 // server stores is a title and a list of designs, written through CreateProject, UpdateProject and
-// DeleteProject (agni issue 1694). It carries no configuration until packs do (agni issue 1704).
+// DeleteProject (agni issue 1694). It names the rule sets its designs are checked under (agni issue
+// 2451).
 // The server never generates design intent either way. Writing intent from a design is a judgment
 // step with a confidentiality boundary, not a server operation. `agni start` scaffolds a project at
 // the CLI edge, and writing descriptors into a folder an operator named is not a server mutating a
@@ -122,17 +123,17 @@ message Project {
   // disagree about what config is. A design's own layer goes on top of its project's.
   AnalysisConfig config = 9;
 
-  // default_packs names the packs a report on one of this project's designs applies first, each
-  // "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-  // when it names this project, and the packs it names layer over them. A stored project keeps the
-  // list the caller wrote. A mounted project has none.
-  repeated string default_packs = 11;
+  // default_rule_sets names the rule sets a check of one of this project's designs applies, each
+  // "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+  // before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+  // project has none.
+  repeated string default_rule_sets = 12;
 
   // conventions, profile_uris, param_uris, checklist_uri and conventions_uri, which moved into config.
   // 10 was designs. Each series names its project now, so ListDesigns with a filter on the series'
-  // project lists a project's designs (agni issue 2441).
-  reserved 4, 5, 6, 7, 8, 10;
-  reserved "designs";
+  // project lists a project's designs (agni issue 2441). 11 was default_packs (agni issue 2451).
+  reserved 4, 5, 6, 7, 8, 10, 11;
+  reserved "designs", "default_packs";
 }
 
 // Design is one declared design: an identity, an entry file, and its companion views.
@@ -206,9 +207,9 @@ message Design {
   RemovedDesign removed_predecessor = 25;
   // removed_related are the related designs forced deletes removed. Output only.
   repeated RemovedDesign removed_related = 26;
-  // packs_update_time is when this design's packs last changed, by a create, a copy forward from
-  // its predecessor, or an update (agni issue 2433). Output only.
-  google.protobuf.Timestamp packs_update_time = 27;
+  // libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+  // from its predecessor, or an update. Output only.
+  google.protobuf.Timestamp libraries_update_time = 29;
   // flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
   // that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
   // 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -224,13 +225,12 @@ message Design {
   // read_only is true on a design a mounted folder declares, whose every write is refused, and false
   // on one the server stores (agni issue 1697). Output only.
   bool read_only = 14;
-  // packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-  // 1756). A read layers them after its project's default packs and before the request's (agni issue
-  // 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-  // from the project the design's folder extends, so every design added from one project reads one
-  // copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-  // update_mask "packs". A design in a mounted folder has none.
-  repeated string packs = 15;
+  // libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+  // (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+  // copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+  // the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+  // mounted folder has none.
+  repeated string libraries = 28;
   // access_sources name the private sources that decide who may open this design, such as
   // "github://acme/board", one per source its artifacts were read from through a connection (agni
   // issue 1728). On a server with --auth, only a caller whose own connection can read every one of
@@ -251,8 +251,8 @@ message Design {
   // intent_uri, which moved into config and is now config.intent. revisions, whose versions became
   // designs of their own named by series (agni issue 1692).
   // series_latest, which a series' highest revision replaced (agni issue 2430).
-  reserved 6, 8, 12;
-  reserved "revisions", "series_latest";
+  reserved 6, 8, 12, 15, 27;
+  reserved "revisions", "series_latest", "packs", "packs_update_time";
 }
 
 // RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).
@@ -401,7 +401,7 @@ message CreateProjectRequest {
 message UpdateProjectRequest {
   // project names the project and carries the new values.
   Project project = 1;
-  // update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+  // update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
   // changes all three.
   google.protobuf.FieldMask update_mask = 2;
 }

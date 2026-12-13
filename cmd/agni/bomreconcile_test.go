@@ -81,8 +81,9 @@ func bomFindings(t *testing.T, dir string) []string {
 
 // A design pushed to a server keeps the BOM its design.yaml names as an artifact of its own, and a
 // check of the stored design by name reports the same four disagreements the folder does (agni issue
-// 2106). The bom_mapping comes from the project, which push keeps as a pack. This check names the
-// pack with --pack, and TestAPushedDesignReadsItsBomUnderItsProject checks without it.
+// 2106). The bom_mapping comes from the project, which push keeps as a library the design reads
+// under. This check names the project's rule set with --rule-set, and
+// TestAPushedDesignReadsItsBomUnderItsProject checks without it.
 func TestAPushedDesignKeepsItsBom(t *testing.T) {
 	dir, err := filepath.Abs(filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway"))
 	if err != nil {
@@ -96,7 +97,7 @@ func TestAPushedDesignKeepsItsBom(t *testing.T) {
 	if !strings.Contains(out, "designs/gateway/artifacts/bom\tbom\t") || strings.Contains(out, "bom.csv") {
 		t.Errorf("push kept no bom artifact:\n%s", out)
 	}
-	out, err = runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--pack", "bom-reconcile", "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
+	out, err = runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--rule-set", "bom-reconcile", "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
 	if err != nil {
 		t.Fatalf("check by name: %v\n%s", err, out)
 	}
@@ -173,8 +174,8 @@ func TestAPushedDesignReadsItsBomUnderItsProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := d.GetPacks(); !slices.Equal(got, []string{"packs/bom-reconcile"}) {
-		t.Errorf("the pushed design's packs = %v; want [packs/bom-reconcile]", got)
+	if got := d.GetLibraries(); !slices.Equal(got, []string{"libraries/bom-reconcile"}) {
+		t.Errorf("the pushed design's libraries = %v; want [libraries/bom-reconcile]", got)
 	}
 	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
 	if err != nil {

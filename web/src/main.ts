@@ -466,7 +466,7 @@ class AppRoot extends BaseComponent {
       if (viewerDock) openDiffPanel(viewerDock.dock);
       void diffPresenter.open(pred, openFile);
     };
-    const seriesNav = storedHere && seriesNavEl ? seriesNavIsland(seriesNavEl, this._eventBus, storedHere.name, storedHere.packs, compareFromPredecessor) : null;
+    const seriesNav = storedHere && seriesNavEl ? seriesNavIsland(seriesNavEl, this._eventBus, storedHere.name, storedHere.ruleSets, compareFromPredecessor) : null;
     // WS9-049 added the visited-sheet tab strip, and it is the only SheetsView in sheetNavs.
     // Selecting a tab emits the same showSheet intent as the sheet overview.
     const sheetTabs = sheetTabsIsland(sheetTabsEl, this._eventBus, {
@@ -739,7 +739,7 @@ class AppRoot extends BaseComponent {
     // sheet.
     const [storedFiles, setStoredFiles] = createSignal<FilesControl | undefined>();
     const stored = pageDesign(window.location.pathname, window.location.search);
-    if (stored) void storedFilesControl(stored.name, stored.packs).then(setStoredFiles, () => undefined);
+    if (stored) void storedFilesControl(stored.name, stored.ruleSets).then(setStoredFiles, () => undefined);
     const sheetOverview = sheetOverviewPanelIsland(sheetOverviewEl, this._eventBus, {
       // Choosing a sheet closes the Sheets drawer, so the sheet chosen is in view (agni issue 1542).
       onSelect: (sheetId) => {

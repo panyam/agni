@@ -1,27 +1,31 @@
 // The store's pages beyond the design list (agni issue 1697): which page a URL addresses, how the
-// design list filters, how a report reads as current or stale, and how a pack goes up from a dropped
-// project folder. The panels in librarypanels.tsx and storepanels.tsx render these.
+// design list filters, how a report reads as current or stale, and how a library or a rule set goes
+// up from a dropped project folder. The panels in librarypanels.tsx and storepanels.tsx render these.
 import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { Report } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { uriMount, uriPath } from "@agni/web-shared/uri.js";
 import { emptyLocation, locationToUrl } from "./router.js";
 import { manifestOf, missingHashes, stripCommonFolder, uploadMissing, type Picked, type UploadsClient } from "./libraryupload.js";
+import type { Kept, KeptKind } from "./keptkinds.js";
 
-// StoreRoute is the page a URL under /designs/, /projects/ or /packs/ addresses.
+// StoreRoute is the page a URL under /designs/, /projects/, /libraries/ or /rulesets/ addresses.
 export type StoreRoute =
   | { kind: "designs" }
   | { kind: "design"; id: string }
   | { kind: "projects" }
   | { kind: "project"; id: string }
-  | { kind: "packs" }
-  | { kind: "pack"; id: string }
+  | { kind: "libraries" }
+  | { kind: "library"; id: string }
+  | { kind: "rulesets" }
+  | { kind: "ruleset"; id: string }
   | { kind: "series"; id: string };
 
-// PROJECTS_PREFIX and PACKS_PREFIX mirror projectsPrefix and packsPrefix in cmd/agni/webpage.go.
+// PROJECTS_PREFIX, LIBRARIES_PREFIX and RULESETS_PREFIX mirror projectsPrefix, librariesPrefix and
+// ruleSetsPrefix in cmd/agni/webpage.go.
 export const PROJECTS_PREFIX = "/projects/";
-export const PACKS_PREFIX = "/packs/";
+export const LIBRARIES_PREFIX = "/libraries/";
+export const RULESETS_PREFIX = "/rulesets/";
 // SERIES_PREFIX mirrors seriesPrefix in cmd/agni/webpage.go. A series has a page of its own and no
 // list, since a project's page lists its series (agni issue 2442).
 export const SERIES_PREFIX = "/series/";
@@ -37,7 +41,8 @@ export function storeRoute(pathname: string): StoreRoute {
   for (const [prefix, list, one] of [
     [DESIGNS, "designs", "design"],
     [PROJECTS_PREFIX, "projects", "project"],
-    [PACKS_PREFIX, "packs", "pack"],
+    [LIBRARIES_PREFIX, "libraries", "library"],
+    [RULESETS_PREFIX, "rulesets", "ruleset"],
   ] as const) {
     if (!pathname.startsWith(prefix)) continue;
     const rest = pathname.slice(prefix.length).replace(/\/+$/, "");
@@ -46,13 +51,19 @@ export function storeRoute(pathname: string): StoreRoute {
   return { kind: "designs" };
 }
 
-// projectUrl and packUrl are one project's and one pack's pages.
+// projectUrl is one project's page, and keptUrl one library's or rule set's.
 export function projectUrl(id: string): string {
   return PROJECTS_PREFIX + encodeURIComponent(id);
 }
 
-export function packUrl(id: string): string {
-  return PACKS_PREFIX + encodeURIComponent(id);
+export function keptUrl(k: KeptKind, id: string): string {
+  return k.page + encodeURIComponent(id);
+}
+
+// keptPageOf is the page of a library or a rule set by its resource name.
+export function keptPageOf(name: string): string {
+  const prefix = name.startsWith("libraries/") ? LIBRARIES_PREFIX : RULESETS_PREFIX;
+  return prefix + encodeURIComponent(lastSegment(name));
 }
 
 // seriesUrl is one series' page.
@@ -60,7 +71,7 @@ export function seriesUrl(id: string): string {
   return SERIES_PREFIX + encodeURIComponent(id);
 }
 
-// lastSegment is the id at the end of a resource name, "packs/jetson" giving "jetson".
+// lastSegment is the id at the end of a resource name, "rulesets/jetson" giving "jetson".
 export function lastSegment(name: string): string {
   return name.slice(name.lastIndexOf("/") + 1);
 }
@@ -96,11 +107,12 @@ export function filterDesigns(designs: Design[], f: DesignFilter): Design[] {
   });
 }
 
-// reportState says whether a report ran on the design and packs as they are now.
+// reportState says whether a report ran on the design, its libraries and its rule sets as they are
+// now.
 export function reportState(r: Report): string {
   const said: string[] = [];
   if (r.designChanged) said.push("run on earlier design files");
-  for (const p of r.packsChanged) said.push(`${p} changed since`);
+  for (const p of [...r.librariesChanged, ...r.ruleSetsChanged]) said.push(`${p} changed since`);
   return said.length ? said.join("; ") : "current";
 }
 
@@ -110,11 +122,11 @@ export function diffUrl(a: Design, b: Design): string {
   return locationToUrl({ ...emptyLocation(), mount: uriMount(a.entryUri), path: uriPath(a.entryUri), against: `${uriMount(b.entryUri)}/${uriPath(b.entryUri)}` });
 }
 
-// designViewUrl opens the viewer on a stored design read by name under packs, in order (agni issue
-// 1697). The server redirects it to the design's current entry.
-export function designViewUrl(design: string, packs: string[]): string {
+// designViewUrl opens the viewer on a stored design read by name and checked under rule sets, in
+// order (agni issues 1697, 2451). The server redirects it to the design's current entry.
+export function designViewUrl(design: string, ruleSets: string[]): string {
   const q = new URLSearchParams();
-  for (const k of packs) q.append("pack", lastSegment(k));
+  for (const k of ruleSets) q.append("ruleset", lastSegment(k));
   const qs = q.toString();
   return `${DESIGNS}${encodeURIComponent(design.replace(/^designs\//, ""))}/view${qs ? `?${qs}` : ""}`;
 }
@@ -125,37 +137,37 @@ interface ReportFinding {
   verdictIds: string[];
 }
 
-// findingUrl opens the viewer on the verdict a report's finding was projected from, read under the
-// report's packs, or "" for a finding of a rule that states no verdicts (agni issue 1753). The link
+// findingUrl opens the viewer on the verdict a report's finding was projected from, checked under
+// the report's rule sets, or "" for a finding of a rule that states no verdicts (agni issue 1753). The link
 // names the rule, so the viewer runs that one rule to find the verdict.
-export function findingUrl(design: string, packs: string[], f: ReportFinding): string {
+export function findingUrl(design: string, ruleSets: string[], f: ReportFinding): string {
   const id = f.verdictIds[0];
   if (!id) return "";
   const q = new URLSearchParams();
   q.set("verdict", id);
   q.set("rule", f.rule);
-  const base = designViewUrl(design, packs);
+  const base = designViewUrl(design, ruleSets);
   return `${base}${base.includes("?") ? "&" : "?"}${q.toString()}`;
 }
 
-// PacksClient is the part of PackService the packs page's upload calls.
-export interface PacksClient {
-  importPackFiles(req: { packId: string; title: string; files: SnapshotFile[] }): Promise<Pack>;
+// KeptImportClient is the part of a kind's calls the upload form calls.
+export interface KeptImportClient {
+  importFiles(req: { id: string; title: string; files: SnapshotFile[] }): Promise<Kept>;
 }
 
 // importRounds bounds how many times an import asks again. The server names project.yaml's contents,
 // then the files it names, so two rounds of uploads and a third call are the most one needs.
 const importRounds = 4;
 
-// importPack keeps the pack a dropped project folder makes. The server reads its project.yaml and
-// asks only for the files the pack holds, so a folder's designs are never sent.
-export async function importPack(packs: PacksClient, uploads: UploadsClient, req: { packId: string; title: string }, files: Picked): Promise<Pack> {
+// importKept keeps the library or rule set a dropped project folder makes. The server reads its
+// project.yaml and asks only for the files that kind holds, so a folder's designs are never sent.
+export async function importKept(c: KeptImportClient, uploads: UploadsClient, req: { id: string; title: string }, files: Picked): Promise<Kept> {
   const m = await manifestOf(stripCommonFolder(files));
   if (m.files.length === 0) throw new Error("nothing to send: every file picked is hidden");
   const sent = new Set<string>();
   for (let i = 0; ; i++) {
     try {
-      return await packs.importPackFiles({ ...req, files: m.files });
+      return await c.importFiles({ ...req, files: m.files });
     } catch (err) {
       const missing = missingHashes(err).filter((h) => !sent.has(h));
       if (missing.length === 0 || i + 1 >= importRounds) throw err;
@@ -165,9 +177,9 @@ export async function importPack(packs: PacksClient, uploads: UploadsClient, req
   }
 }
 
-// packSourceWords says where a linked pack was read from, as `agni packs get` prints it:
-// "rules@main at 3f2a9c1b04de, followed". An uploaded pack has none, and gives "".
-export function packSourceWords(p: Pack): string {
+// keptSourceWords says where a linked library or rule set was read from, as `agni rulesets get`
+// prints it: "rules@main at 3f2a9c1b04de, followed". An uploaded one has none, and gives "".
+export function keptSourceWords(p: Kept): string {
   const s = p.source;
   if (!s?.readHash) return "";
   let out = s.mount + (s.path ? `/${s.path}` : "") + (s.ref ? `@${s.ref}` : "");
@@ -175,14 +187,15 @@ export function packSourceWords(p: Pack): string {
   return out + (s.follow ? ", followed" : ", pinned");
 }
 
-// PackLinkClient is the part of PackService the packs page's link form calls.
-export interface PackLinkClient {
-  linkPack(req: { packId: string; title: string; source: { mount: string; path: string; ref: string } }): Promise<Pack>;
+// KeptLinkClient is the part of a kind's calls the link form calls.
+export interface KeptLinkClient {
+  link(req: { id: string; title: string; source: { mount: string; path: string; ref: string } }): Promise<Kept>;
 }
 
-// linkPack points a pack at a project folder in a mount at a ref (agni issue 1801). An empty id takes
-// project.yaml's name, an empty path is the mount's root, and an empty ref follows the mount's branch.
-export function linkPack(c: PackLinkClient, req: { packId: string; mount: string; path: string; ref: string }): Promise<Pack> {
+// linkKept points a library or a rule set at a project folder in a mount at a ref (agni issue 1801).
+// An empty id takes project.yaml's name, an empty path is the mount's root, and an empty ref follows
+// the mount's branch.
+export function linkKept(c: KeptLinkClient, req: { id: string; mount: string; path: string; ref: string }): Promise<Kept> {
   const path = req.path.trim().replace(/^\/+|\/+$/g, "");
-  return c.linkPack({ packId: req.packId.trim(), title: "", source: { mount: req.mount, path, ref: req.ref.trim() } });
+  return c.link({ id: req.id.trim(), title: "", source: { mount: req.mount, path, ref: req.ref.trim() } });
 }

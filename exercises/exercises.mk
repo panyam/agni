@@ -17,8 +17,8 @@ exercise-revision-audit: agni python-venv
 	$(PY_VENV)/bin/python $(PY_CLIENT)/examples/revision_audit.py --agni $(CURDIR)/bin/agni -o $(EXERCISE_OUT)/revision-audit.xlsx
 
 # The design-store mission's exercise (agni issues 1691, 1696, 1746): Jetson 1.1.2 and 1.1.3 pushed to
-# a server as two designs of one series with their project as a pack, a report kept through a project,
-# 1.1.3's schematic replaced, and the store read back after a restart. It runs the checkout's binary on
+# a server as two designs of one series with their project as a library and a rule set, a report
+# kept through a project, 1.1.3's schematic replaced, and the store read back after a restart. It runs the checkout's binary on
 # its own port and writes under EXERCISE_OUT. STORE=sqlite keeps the store in sqlite, and STORE_URL
 # names any other store, such as postgres:// or datastore:// (agni issue 1733).
 STORE ?= file

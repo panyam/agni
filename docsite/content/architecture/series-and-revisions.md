@@ -33,17 +33,17 @@ series/s6tt4r2b                "RAM controller V1"  project: projects/p7k2qd9x
 ```
 
 A **design** is one revision. It is the same design the engine reads today: one netlist, one
-schematic and one board, checked against packs. It holds its artifacts, its own intent and its
-reports, as it does now. The code keeps the name `Design`, and the viewer's crumb shows a design by
-its project, series and number, "MotherBoard / DV0 @12", with steps to the revisions on either side
-(agni issue 2436).
+schematic and one board, read under libraries and checked against rule sets. It holds its artifacts,
+its own intent and its reports, as it does now. The code keeps the name `Design`, and the viewer's
+crumb shows a design by its project, series and number, "MotherBoard / DV0 @12", with steps to the
+revisions on either side (agni issue 2436).
 
 A **series** is an ordered list of designs. It is the generation the team works on for a while,
 such as DV0. Saving a revision appends a design to the series. It is a resource of its own,
 `series/{series}`, and names the project it belongs to. Moving a series to another project changes
 that one field.
 
-A **project** is always present. Series name it, and it names default packs. A design created with
+A **project** is always present. Series name it, and it names default rule sets. A design created with
 no series gets a series of its own, titled after it, in the implicit project `projects/global`. Two
 unrelated boards in one series would each read as the other's predecessor. A one-file read on a
 laptop works off the same model in memory, and writes nothing.
@@ -51,7 +51,7 @@ laptop works off the same model in memory, and writes nothing.
 ## Ids and labels
 
 The server assigns every id, and an id never changes. That holds for a project, a series, a design
-and a pack. An assigned id starts with its kind's letter, `p`, `s` or `d`, then seven random letters
+and a library or a rule set. An assigned id starts with its kind's letter, `p`, `s` or `d`, then seven random letters
 and digits, so a bare id read in a ticket says what it names. A request may still give an id, and a
 taken one is refused. The id is canonical. A resource's `name`, as AIP uses the word, is its path with that
 id, such as `designs/d81c`. A person gives each one a label, the `title` field the records already
@@ -177,80 +177,79 @@ call that internal step a version from now on, so that "revision" means only the
 Reports run before the replacement keep their hashes, and `design_changed` flags them, as it does
 today.
 
-## Packs, conventions and labels
+## Libraries, rule sets, conventions and labels
 
-Attaching packs, the layering and copying them forward are built (agni issue 2433).
-Revision label templates, ship reports and pinning are still proposals (agni issue 2434).
+Libraries, rule sets, their layering and copying libraries forward are built (agni issues 2433,
+2451). Revision label templates, ship reports and pinning are still proposals (agni issue 2434).
 
 Three different things get called "naming", and they live in different places.
 
-- **Labels** name a project, a series, a design or a pack for people. They live on each record,
-  and they change nothing a check reads.
-- **Naming conventions** decide what a net called `+3V3_SYS` means to a rule. They live in a pack,
-  next to profiles, params, symbols, libraries, rules, query sets and checklists. They change
-  findings.
+- **Labels** name a project, a series, a design, a library or a rule set for people. They live on
+  each record, and they change nothing a check reads.
+- **Naming conventions** decide what a net called `+3V3_SYS` means to a rule. Their lexicon lives in
+  a library, next to symbols, part libraries and the BOM mapping, since it stamps properties on nets
+  as the design is read. Their naming rules live in a rule set, next to profiles, params, rules,
+  query sets and checklists. Both change findings.
 - **A revision label scheme** is how a team labels its revisions, such as "DV0-r17" or "1.1.3".
   It lives on the project as a template, with `r{n}` as the default, and a series can override
   it. The server fills a new design's label from the template unless the request gives one. It
-  changes no finding, so it never goes in a pack.
+  changes no finding, so it goes in neither.
 
-Packs answer "what is this judged against", and the grouping answers "what belongs together". They
-meet only where a pack is attached. A pack has a server-assigned id and a label, like everything
-else here. A pack can be attached to a project or to a design. A read layers them in this order.
-Each later layer replaces conventions, intent and params and adds profiles, symbols and libraries,
-as packs do today.
+A library answers "how is this design read", a rule set "what is it checked for", and the grouping
+"what belongs together". A design names the libraries it reads under, and a project names the rule
+sets its designs are checked under. Each has a server-assigned id and a label, like everything else
+here. A read layers them in this order. Each later layer replaces the lexicon, the naming rules and
+params, and adds profiles, symbols and part libraries.
 
 1. The design's own intent.
-2. The project's packs: the default packs of the project the design's series names.
-3. The design's packs.
-4. The packs the request names.
+2. The design's libraries.
+3. The project's rule sets: the default rule sets of the project the design's series names.
+4. The rule sets the request names.
 
-A pack named in two layers applies once, at its first place. A snapshot or a report that sets
-`ignore_attached_packs` reads under the request's packs alone, such as to try one pack by itself.
+A rule set named in two layers applies once, at its first place. A snapshot or a report that sets
+`ignore_default_rule_sets` leaves the project's out, such as to try one rule set by itself. The
+design's libraries still apply, since without them it reads wrong.
 
-A new revision copies its predecessor's pack attachments forward, as it copies artifacts and intent.
-So a pack attached to DV1 rev 1 reaches every later DV1 revision, and a RAM controller series that
-attaches its own team's pack keeps it. Git works the same way. It has no per-branch config, and a
-`.gitattributes` travels in each commit's tree. Each revision records when its packs changed in
-`packs_update_time`. A series has no packs of its own. One can be added later as a layer between
-the project and the design without changing any existing design.
+A new revision copies its predecessor's libraries forward, as it copies artifacts and intent. So a
+library named on DV1 rev 1 reaches every later DV1 revision, and a RAM controller series that reads
+under its own team's library keeps it. Git works the same way. It has no per-branch config, and a
+`.gitattributes` travels in each commit's tree. Each revision records when its libraries changed in
+`libraries_update_time`. A series has neither of its own. One can be added later as a layer between
+the project and the design without changing any existing design. Rules are a check-time choice, so
+nothing attaches a rule set to a design.
 
-A design holds only the packs it reads under, such as one with its project's symbols, libraries and
-BOM mapping. Without them the design reads wrong, so its next revision needs them too. Rules are a
-check-time choice: a report or a check names them, and the project's default packs give the rest.
-Nothing attaches rules to a design. Today one pack can carry both kinds, since a pack holds a whole
-`project.yaml`. Agni issue 2451 splits packs into libraries a design reads under and rule sets a
-check names.
+A library or a rule set changes over time, and its content hash moves with it. A design follows its
+libraries' latest content by default, and a check follows its rule sets', as a snapshot does today.
+A report pins the hash of every library and rule set it ran under, so a later change flags the
+report with `libraries_changed` or `rule_sets_changed` and never rewrites it.
 
-A pack changes over time, and its content hash moves with it. An attachment follows the pack's
-latest content by default, as a snapshot does today. A report pins the hash of every pack it ran
-under, so a later change to a pack flags the report with `packs_changed` and never rewrites it.
-
-A shipped revision keeps following its packs. Picture a team that adds an ESD rule in June after a
-field failure. They need to know which boards shipped in March have the same gap, so the new rule
+A shipped revision keeps following its rule sets. Picture a team that adds an ESD rule in June after
+a field failure. They need to know which boards shipped in March have the same gap, so the new rule
 has to reach them. The record of what a board shipped with is its **ship report**. Freezing a
-revision takes a report and marks it as the ship report. The viewer shows the revision under the
-latest packs, with the gap marked: "ship report under `packs/team@h1`, 3 new findings since, from
-`packs/team` changes". Each new finding links to the pack change that brought it.
+revision takes a report and marks it as the ship report. Freezing pins the design's library hashes,
+so the shipped board still reads as it did, and keeps following its rule sets. The viewer shows the
+revision under the latest rule sets, with the gap marked: "ship report under `rulesets/team@h1`, 3
+new findings since, from `rulesets/team` changes". Each new finding links to the rule set change
+that brought it, so "new findings since" always means new rules, never a re-read design.
 
-A team that wants a frozen rule set can pin an attachment to one pack hash. Pinning is opt-in, and a
-pinned pack version is kept and counts toward the project's storage. Today the startup sweep removes
-a pack view an hour after no pack reads it (agni issue 1746), so a report records `h1` but nothing
-can run `h1` again. Pinning changes that for the pinned version only.
+A team that wants a frozen rule set can pin a check to one rule set hash. Pinning is opt-in, and a
+pinned version is kept and counts toward the project's storage. Today the startup sweep removes a
+view an hour after no record reads it (agni issue 1746), so a report records `h1` but nothing can
+run `h1` again. Pinning changes that for the pinned version only.
 
 Each design sits in one project, so a report no longer needs to name a project to find its default
-packs. A revision never needs its own copy of a pack.
+rule sets. A revision never needs its own copy of a library or a rule set.
 
 A `design.yaml` can carry its own conventions or checklists today, and a stored design keeps only
-its intent. In this model a push makes those sections a pack attached to the design. So a board
-kept under an older naming scheme keeps its scheme on the server.
+its intent. In this model a push makes those sections a library and a rule set of the design's
+own. So a board kept under an older naming scheme keeps its scheme on the server.
 
 ## The local folder
 
 `agni designs push` does what this section says, apart from its last paragraph (agni issue 2432).
 
-The folder layout already has this shape. A folder's `project.yaml` becomes a pack, as `agni
-designs push` keeps it today. Each `design.yaml` names its series, and that becomes the series in
+The folder layout already has this shape. A folder's `project.yaml` becomes a library and a rule
+set, as `agni designs push` keeps it today. Each `design.yaml` names its series, and that becomes the series in
 the project. Each folder holding a `design.yaml` is one revision. A `design.yaml` gains an optional
 `title:` and an optional `predecessor:`, which names another design. `agni check <folder>` reads the
 folder as it does now.
@@ -287,7 +286,7 @@ mount, path and ref, and that source names the series.
 `agni serve` moves a store written before series at startup, under a lease, so one of several
 servers sharing the store does it while the rest serve (agni issue 2435).
 
-- Existing designs, projects and packs keep the ids they have, since those ids already never
+- Existing designs and projects keep the ids they have, since those ids already never
   change. A record with no `title` shows its id. Only new records get server-assigned ids.
 - Designs sharing one series label join one series titled with the label. Its id is the label when
   that is a free id, such as `series/jetson`. A design with no label gets a series of its own,
@@ -315,8 +314,8 @@ A checkout is a user's private working copy of a revision. It holds artifact rep
 design-level assignments, such as intent rows and pin-role overrides, and nothing else. Saving it
 appends a revision whose predecessor is the checked-out one, or replaces that revision. A checkout
 records its base's hash, so when someone replaces the base while the checkout is open, the checkout
-says so and asks whether to rebase before saving. A change to a pack is a pack draft, tried against
-every design that attaches the pack, since a pack reaches beyond one revision. Marks get a draft
+says so and asks whether to rebase before saving. A change to a rule set is a rule set draft, tried
+against every design checked under it, since a rule set reaches beyond one revision. Marks get a draft
 state in the markup mission (agni issue 1611). Checkouts get a page of their own when they are built.
 
 A design never has two predecessors. Picture DV1 integrating a separate power board, PWR rev 5,

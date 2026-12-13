@@ -116,7 +116,7 @@ func rootCmd() *cobra.Command {
 		"NAME=dir: a path variable a footprint's 3D model names, such as Antmicro's ANT3DMDL, and the "+
 			"folder it stands for. A KiCad board takes a part's height from the model it finds there "+
 			"(repeatable). Defaults to "+envModelVars+" when unset.")
-	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), packsCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
+	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), librariesCmd(), ruleSetsCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
 	return root
 }
 
@@ -569,7 +569,7 @@ func statsJSON(cmd *cobra.Command, design string, maskPaths, nets, refs []string
 func checkCmd() *cobra.Command {
 	var ruleNames, tagPairs []string
 	var format, failOn, paramsDir, conventions, profilePath, intentPath, resultsOut, boardPath string
-	var packs []string
+	var ruleSets []string
 	var verdicts bool
 	var serverVal, outPath string
 	var orderBy []string
@@ -705,15 +705,15 @@ func checkCmd() *cobra.Command {
 			// from the server's listing.
 			var runRules []*check.Rule
 			rulesRun := 0
-			if len(packs) == 0 {
-				if packs, err = storedDesignPacks(cmd, remoteURL, args[0]); err != nil {
+			if len(ruleSets) == 0 {
+				if ruleSets, err = storedDesignRuleSets(cmd, remoteURL, args[0]); err != nil {
 					return err
 				}
 			}
-			// A design the server keeps composes its catalog on the server, from its own intent and its
-			// packs, and this process never sees it. So --rule names go as written and the server
+			// A design the server keeps composes its catalog on the server, from its own intent, its
+			// libraries and its rule sets, and this process never sees it. So --rule names go as written and the server
 			// refuses one it lacks, and no --rule runs the whole catalog (agni issues 1704, 1854).
-			serverCatalog := len(packs) > 0 || (remoteURL != "" && storedDesignArg(args[0]))
+			serverCatalog := len(ruleSets) > 0 || (remoteURL != "" && storedDesignArg(args[0]))
 			if serverCatalog {
 				if len(tagPairs) > 0 {
 					return fmt.Errorf("--tag selects rules from a catalog this process builds, and the server builds the catalog of a design it keeps; name the rules with --rule")
@@ -756,8 +756,8 @@ func checkCmd() *cobra.Command {
 			var snaps snapshotAPI
 			var queries queryAPI
 			addr := cliArgURI
-			if len(packs) > 0 && (remoteURL == "" || !storedDesignArg(args[0])) {
-				return fmt.Errorf("--pack names a pack an agni server keeps, so it applies to a design that server keeps: agni check designs/<id> --pack <k> --remote <url>")
+			if len(ruleSets) > 0 && (remoteURL == "" || !storedDesignArg(args[0])) {
+				return fmt.Errorf("--rule-set names a rule set an agni server keeps, so it applies to a design that server keeps: agni check designs/<id> --rule-set <k> --remote <url>")
 			}
 			if remoteURL != "" {
 				if err := refuseLocalOnly(cmd, "params", "profile-path"); err != nil {
@@ -792,7 +792,7 @@ func checkCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			snap, drop, err := ingest(ctx, snaps, &webapi.Snapshot{Uri: designURI, Overlay: overlay, BoardUri: boardURI, AsNamed: readAsNamed, Packs: packNames(packs)})
+			snap, drop, err := ingest(ctx, snaps, &webapi.Snapshot{Uri: designURI, Overlay: overlay, BoardUri: boardURI, AsNamed: readAsNamed, RuleSets: ruleSetNames(ruleSets)})
 			if err != nil {
 				return rpcFailed(err)
 			}
@@ -971,7 +971,7 @@ func checkCmd() *cobra.Command {
 	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations; their rules join the catalog alongside the built-in profiles")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "compose an operator naming-convention config (YAML) into the catalog; its rules appear namespaced as <config name>/<rule name>")
 	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog")
-	cmd.Flags().StringArrayVar(&packs, "pack", nil, "check a design an agni server keeps, designs/<id>, against this pack the server keeps, as <k> or packs/<k> (agni issue 1704). Repeatable: each pack layers over the one before, and over the design's own intent. Needs --remote")
+	cmd.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "check a design an agni server keeps, designs/<id>, against this rule set the server keeps, as <k> or rulesets/<k> (agni issue 2451). Repeatable: each layers over the one before, after the design's libraries and its project's rule sets. Needs --remote")
 	cmd.Flags().StringVar(&boardPath, "board-path", "", "a board-geometry file (.kicad_pcb / IPC-2581 .xml|.cvg) attached to the netlist design so board-tier rules resolve instead of reading not-applicable. Only needed for a board that is NOT a declared companion of the design: a fab's returned file, or a layout not yet landed")
 	cmd.Flags().StringVar(&resultsOut, "results-out", "", "also write the run as a self-contained check-result document (JSON) at this path; render it later with `agni results`")
 	return cmd
@@ -1072,7 +1072,7 @@ func reviewCmd() *cobra.Command {
 	var ratifiedFloor float64
 	var failOnOutcome string
 	var minAnswered int
-	var reviewLibs, orderBy, externalPaths, packs []string
+	var reviewLibs, orderBy, externalPaths, ruleSets []string
 	var remoteURL string
 	cmd := &cobra.Command{
 		Use:   "review <file>...",
@@ -1113,22 +1113,22 @@ func reviewCmd() *cobra.Command {
 			// The checklist travels as a value and where it came from is the caller's business
 			// (WS9-050). With no --checklist the design's PROJECT supplies one, and the note names it,
 			// since a checklist nobody typed cannot be recovered from the outcomes.
-			// Under --pack the designs are ones a server keeps, and a checklist named or left out
-			// comes from the packs, once the server is dialled below (agni issue 1746).
-			if len(packs) == 0 && len(args) == 1 {
+			// Under --rule-set the designs are ones a server keeps, and a checklist named or left out
+			// comes from the rule sets, once the server is dialled below (agni issues 1746, 2451).
+			if len(ruleSets) == 0 && len(args) == 1 {
 				var err error
-				if packs, err = storedDesignPacks(cmd, remoteURL, args[0]); err != nil {
+				if ruleSets, err = storedDesignRuleSets(cmd, remoteURL, args[0]); err != nil {
 					return err
 				}
 			}
-			if len(packs) > 0 {
+			if len(ruleSets) > 0 {
 				if remoteURL == "" || slices.ContainsFunc(args, func(a string) bool { return !storedDesignArg(a) }) {
-					return fmt.Errorf("--pack names a pack an agni server keeps, so it applies to designs that server keeps: agni review designs/<id> --pack <k> --remote <url>")
+					return fmt.Errorf("--rule-set names a rule set an agni server keeps, so it applies to designs that server keeps: agni review designs/<id> --rule-set <k> --remote <url>")
 				}
 			}
-			fromPacks := len(packs) > 0 && checklist != "-" && !isChecklistFile(checklist)
+			fromRuleSets := len(ruleSets) > 0 && checklist != "-" && !isChecklistFile(checklist)
 			var man review.Manifest
-			if !fromPacks {
+			if !fromRuleSets {
 				var checklistNote string
 				man, checklistNote, err = reviewManifestFor(cmd.Context(), checklist, cmd.InOrStdin(), args)
 				if err != nil {
@@ -1197,9 +1197,9 @@ func reviewCmd() *cobra.Command {
 					return err
 				}
 				svc, snaps, addr = r.review(), r.snapshots(), r.uri
-				if fromPacks {
+				if fromRuleSets {
 					var checklistNote string
-					if man, checklistNote, err = packChecklist(cmd.Context(), r.getPack, packNames(packs), checklist); err != nil {
+					if man, checklistNote, err = packChecklist(cmd.Context(), r.getRuleSet, ruleSetNames(ruleSets), checklist); err != nil {
 						return err
 					}
 					noteChecklist(cmd.ErrOrStderr(), checklistNote)
@@ -1259,7 +1259,7 @@ func reviewCmd() *cobra.Command {
 				}
 				// --conventions travels in the snapshot's definition as a value, and the service composes
 				// it (WS3-102).
-				snap, drop, err := ingest(cmd.Context(), snaps, &webapi.Snapshot{Uri: designURI, BoardUri: boardURI, AsNamed: readAsNamed, Overlay: overlay, Packs: packNames(packs)})
+				snap, drop, err := ingest(cmd.Context(), snaps, &webapi.Snapshot{Uri: designURI, BoardUri: boardURI, AsNamed: readAsNamed, Overlay: overlay, RuleSets: ruleSetNames(ruleSets)})
 				if err != nil {
 					return rpcFailed(err)
 				}
@@ -1390,7 +1390,7 @@ func reviewCmd() *cobra.Command {
 	serverFlag(cmd, &serverVal)
 	withSelfServer(cmd, &srvSpec)
 	remoteFlag(cmd, &remoteURL)
-	cmd.Flags().StringArrayVar(&packs, "pack", nil, "review designs an agni server keeps, designs/<id>, against this pack the server keeps, as <k> or packs/<k> (agni issue 1746). Repeatable: each pack layers over the one before. With no --checklist, or a checklist name, the checklist comes from the packs. Needs --remote")
+	cmd.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "review designs an agni server keeps, designs/<id>, against this rule set the server keeps, as <k> or rulesets/<k> (agni issues 1746, 2451). Repeatable: each layers over the one before. With no --checklist, or a checklist name, the checklist comes from the rule sets. Needs --remote")
 	outFileFlag(cmd, &reviewOutPath)
 	cmd.Flags().StringVar(&renderDir, "render", "", "also write an annotated schematic SVG per design (each finding highlighted in place) to <dir>/<design-stem>/<sheet>.svg")
 	cmd.Flags().StringVar(&companion, "companion", "", "geometry file (.eds) to draw the --render images on, joined to the netlist findings by net name; with one design only (else a sibling <stem>.eds is auto-detected per design)")

@@ -1,8 +1,8 @@
 // The designs page uploads designs to a server's store, and they come back after a restart (agni
 // issues 1719, 1697). It drives the pages as a person does. Two Jetson baseboards go up as two designs
-// of the series jetson through the new-design form. The Jetson project's rules go up as a pack from its
-// folder, and the newer design is validated against it, which keeps a report. The two designs go
-// into a project with the pack as its default, and the newer one is diffed against the older. Its
+// of the series jetson through the new-design form. The Jetson project's rules go up as a rule set from
+// its folder, and the newer design is validated against it, which keeps a report. The two designs go
+// into a project with the rule set as its default, and the newer one is diffed against the older. Its
 // schematic is replaced on its page, which marks the report as run on earlier files. The server
 // restarts over the same --store and --uploads, everything reads back, and the newer design opens
 // in the viewer.
@@ -146,28 +146,28 @@ describe("the designs page", () => {
       expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
       await shot(page, "library.png");
 
-      // The Jetson project's rules go up as a pack from a copy of its folder holding a design too.
+      // The Jetson project's rules go up as a rule set from a copy of its folder holding a design too.
       // The server keeps the files project.yaml names and never asks for the design's.
       const project = mkdtempSync(join(tmpdir(), "agni-library-project-"));
       for (const f of ["project.yaml", "profiles", "params", "checklist"]) cpSync(join(repoRoot, "examples", "jetson-project", f), join(project, f), { recursive: true });
       mkdirSync(join(project, "boards", "big"), { recursive: true });
       cpSync(join(newer, "jetson-agx-thor-baseboard.kicad_pcb"), join(project, "boards", "big", "jetson-agx-thor-baseboard.kicad_pcb"));
-      await page.goto(`${server.base}/packs/`);
-      await page.getByTestId("pack-files-folder").setInputFiles(project);
-      await page.getByTestId("pack-upload").locator("text=files picked").waitFor();
-      await page.getByTestId("pack-upload").locator("button.lb-submit").click();
-      await page.waitForURL(`${server.base}/packs/jetson`, { timeout: 60_000 });
-      await expect.poll(() => page.locator("[data-testid=pack-tiers] tr").allTextContents()).toContain("Profilesprofiles");
+      await page.goto(`${server.base}/rulesets/`);
+      await page.getByTestId("kept-files-folder").setInputFiles(project);
+      await page.getByTestId("kept-upload").locator("text=files picked").waitFor();
+      await page.getByTestId("kept-upload").locator("button.lb-submit").click();
+      await page.waitForURL(`${server.base}/rulesets/jetson`, { timeout: 60_000 });
+      await expect.poll(() => page.locator("[data-testid=kept-sections] tr").allTextContents()).toContain("Profilesprofiles");
       expect(await page.locator(".lb-files li").allTextContents()).not.toContain("boards/big/jetson-agx-thor-baseboard.kicad_pcb");
-      // The power checklist is a folder of item files (agni issue 1812), and they go up with the pack.
-      expect(await page.locator("[data-testid=pack-tiers] tr").allTextContents()).toContain("Checklistsreview, drc, power");
+      // The power checklist is a folder of item files (agni issue 1812), and they go up with the rule set.
+      expect(await page.locator("[data-testid=kept-sections] tr").allTextContents()).toContain("Checklistsreview, drc, power");
       expect(await page.locator(".lb-files li").allTextContents()).toEqual(expect.arrayContaining(["checklist/01-power/p1-bulk.md", "checklist/01-power/p2-decoupling.md"]));
-      await shot(page, "pack.png");
+      await shot(page, "ruleset.png");
 
-      // Validate 1.1.3 against the pack, which keeps a report as a tab.
+      // Validate 1.1.3 against the rule set, which keeps a report as a tab.
       await page.goto(`${server.base}/designs/bb-1.1.3`);
       await page.getByTestId("validate").locator("summary").click();
-      await page.locator('input[name="pack"][value="packs/jetson"]').check();
+      await page.locator('input[name="ruleset"][value="rulesets/jetson"]').check();
       await page.getByTestId("validate").locator("button.lb-submit").click();
       await page.getByTestId("report").waitFor({ timeout: 120_000 });
       expect(await page.getByTestId("report-state").textContent()).toBe("current");
@@ -178,7 +178,7 @@ describe("the designs page", () => {
 
       // A finding in the report opens the viewer on its own verdict, which the canvas lights.
       const finding = await page.locator(".lb-rule li a.lb-subject").first().getAttribute("href");
-      expect(finding).toMatch(/^\/designs\/bb-1\.1\.3\/view\?pack=jetson&verdict=.+&rule=/);
+      expect(finding).toMatch(/^\/designs\/bb-1\.1\.3\/view\?ruleset=jetson&verdict=.+&rule=/);
       await page.goto(`${server.base}${finding}`);
       await page.waitForURL(/\/mounts\/uploads\/bb-1\.1\.3\/.*\/view\?.*verdict=/, { timeout: 120_000 });
       await page.waitForFunction(() => [...document.querySelectorAll("[data-highlight]")].some((e) => e.getAttribute("data-highlight") !== ""), null, { timeout: 120_000 });
@@ -186,18 +186,18 @@ describe("the designs page", () => {
       await page.goBack();
       await page.getByTestId("report").waitFor({ timeout: 60_000 });
 
-      // The report opens the viewer on 1.1.3 read by name under the pack, and the viewer's own run
-      // checks it under the pack's convention, which a read by file address lacks.
+      // The report opens the viewer on 1.1.3 read by name under the rule set, and the viewer's own run
+      // checks it under the rule set's naming rules, which a read by file address lacks.
       await page.getByTestId("report-view").click();
-      await page.waitForURL(/\/mounts\/uploads\/bb-1\.1\.3\/[0-9a-f]{12}\/schematic\/.*\/view\?.*design=designs%2Fbb-1\.1\.3.*pack=jetson/, { timeout: 120_000 });
+      await page.waitForURL(/\/mounts\/uploads\/bb-1\.1\.3\/[0-9a-f]{12}\/schematic\/.*\/view\?.*design=designs%2Fbb-1\.1\.3.*ruleset=jetson/, { timeout: 120_000 });
       await page.locator(".sheet-tile-name").first().waitFor({ state: "attached", timeout: 120_000 });
       await showPanel(page, "checks");
       await page.click(".checks-run", { timeout: 120_000 });
       await page.locator("text=jetson/active-low-overbar").first().waitFor({ state: "attached", timeout: 120_000 });
       await hideDrawers(page);
-      await shot(page, "viewer-under-pack.png");
+      await shot(page, "viewer-under-ruleset.png");
 
-      // A project holds both designs once their series moves into it, with the pack as its default.
+      // A project holds both designs once their series moves into it, with the rule set as its default.
       await page.goto(`${server.base}/projects/`);
       await page.getByTestId("new-project").locator('input[name="id"]').fill("bench");
       await page.getByTestId("new-project").locator("button.lb-submit").click();
@@ -207,9 +207,9 @@ describe("the designs page", () => {
       for (const d of ["designs/bb-1.1.2", "designs/bb-1.1.3"]) {
         await page.locator(`.lb-row[data-design="${d}"]`).waitFor();
       }
-      await page.getByTestId("add-pack").locator("select").selectOption("packs/jetson");
-      await page.getByTestId("add-pack").locator("button").click();
-      await page.locator('[data-testid=project-packs] li[data-pack="packs/jetson"]').waitFor();
+      await page.getByTestId("add-ruleset").locator("select").selectOption("rulesets/jetson");
+      await page.getByTestId("add-ruleset").locator("button").click();
+      await page.locator('[data-testid=project-rulesets] li[data-ruleset="rulesets/jetson"]').waitFor();
       await shot(page, "project.png");
 
       // The newer design diffs against the older from its page.
@@ -242,7 +242,7 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/projects/bench`);
       await page.locator('.lb-row[data-design="designs/bb-1.1.2"]').waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
-      expect(await page.locator("[data-testid=project-packs] li").count()).toBe(1);
+      expect(await page.locator("[data-testid=project-rulesets] li").count()).toBe(1);
       await page.goto(`${server.base}/designs/bb-1.1.3`);
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
       expect(Number(await page.getByTestId("report").getAttribute("data-total"))).toBe(findings);

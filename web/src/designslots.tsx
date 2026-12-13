@@ -175,13 +175,13 @@ export interface StoredClient {
 }
 
 // storedFilesControl is the Sheets panel's slots for the stored design name, "designs/<id>", read
-// under packs, or undefined when the viewer may not change it. That is a revision, named
+// under rule sets, or undefined when the viewer may not change it. That is a revision, named
 // "designs/<id>@<ref>", a design declared in a mounted folder, or a server that keeps no files. An
 // upload waits until the server prepared the design, then opens its current version through
 // /designs/<id>/view, which redirects to it. A preparation that failed stays on the page and says why.
 export async function storedFilesControl(
   name: string,
-  packs: string[],
+  ruleSets: string[],
   go: (url: string) => void = (u) => window.location.assign(u),
   c: StoredClient = designClient(),
   ops: OperationsClient = operationsClient(),
@@ -208,7 +208,7 @@ export async function storedFilesControl(
       await addArtifact(designClient(), uploadsClient(), name, slotId(kind, await artifacts()), kind, files);
       // A failed preparation keeps the page, and the preparing line says why.
       const op = await preparing.afterWrite();
-      if (op?.state !== OperationState.FAILED) go(designViewUrl(name, packs));
+      if (op?.state !== OperationState.FAILED) go(designViewUrl(name, ruleSets));
     },
   };
 }

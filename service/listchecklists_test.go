@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -99,11 +100,11 @@ func TestListChecklistsReportsABrokenDescriptor(t *testing.T) {
 	}
 }
 
-// fixedPacks is a PackLookup over packs held by name.
-type fixedPacks map[string]*webapi.Pack
+// fixedPacks is a KeptLookup over packs held by name.
+type fixedPacks map[string]*storepb.KeptRecord
 
-func (p fixedPacks) GetPack(_ context.Context, req *webapi.GetPackRequest) (*webapi.Pack, error) {
-	if pk, ok := p[req.GetName()]; ok {
+func (p fixedPacks) Kept(_ context.Context, name string) (*storepb.KeptRecord, error) {
+	if pk, ok := p[name]; ok {
 		return pk, nil
 	}
 	return nil, ErrNotFound
@@ -120,15 +121,15 @@ func TestListChecklistsOffersThePacksTheSnapshotReadUnder(t *testing.T) {
 		}},
 	}}
 	packs := fixedPacks{
-		"packs/house": {Name: "packs/house", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{
+		"rulesets/house": {Name: "rulesets/house", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{
 			{Name: "release", Manifest: &checkspb.ReviewManifest{Name: "house release"}}, {Name: "bringup"},
 		}}},
-		"packs/extra": {Name: "packs/extra", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{
+		"rulesets/extra": {Name: "rulesets/extra", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{
 			{Name: "release", Manifest: &checkspb.ReviewManifest{Name: "extra release"}}, {Name: "emc"},
 		}}},
 	}
 	svc := NewReviewService(dirReviewLoader{}, NewMemReviewStore(), check.DefaultCatalog(), nil, nil, testReviewEnv, "", &ProjectResolver{Store: store, Packs: packs})
-	snap := ingestWith(t, svc.Snapshots(), &webapi.Snapshot{Uri: "mount://m/d/board.edn", Packs: []string{"packs/house", "packs/extra"}})
+	snap := ingestWith(t, svc.Snapshots(), &webapi.Snapshot{Uri: "mount://m/d/board.edn", RuleSets: []string{"rulesets/house", "rulesets/extra"}})
 	got, err := svc.ListChecklists(context.Background(), &webapi.ListChecklistsRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)

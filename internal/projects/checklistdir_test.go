@@ -72,7 +72,7 @@ func TestAFolderChecklistReadsAsItsInlineTwin(t *testing.T) {
 		paths = append(paths, p)
 	}
 	slices.Sort(paths)
-	_, pack, kept, err := PackFromFiles(paths, func(p string) ([]byte, error) {
+	_, pack, kept, err := KeptFromFiles(paths, func(p string) ([]byte, error) {
 		b, ok := files[p]
 		if !ok {
 			return nil, os.ErrNotExist
@@ -122,7 +122,7 @@ func TestAFolderChecklistNamesItsBrokenFile(t *testing.T) {
 		for p := range files {
 			paths = append(paths, p)
 		}
-		_, _, _, perr := PackFromFiles(paths, func(p string) ([]byte, error) { return []byte(files[p]), nil })
+		_, _, _, perr := KeptFromFiles(paths, func(p string) ([]byte, error) { return []byte(files[p]), nil })
 		if !errors.Is(perr, service.ErrInvalidArgument) {
 			t.Errorf("%s: a pack = %v; want ErrInvalidArgument", label, perr)
 		}

@@ -4,7 +4,7 @@
 # chart renders only the ingest and hub pods (render.only, agni issue 2375), and the platform chart
 # pastes them into its release. The steps check that one serve.yaml starts every role, the chart
 # renders only those pieces, the release installs, a push through the public route reaches ingest,
-# a design with a pack opens from its file link on a serve pod,
+# a design with a library opens from its file link on a serve pod,
 # Jetson opens through it, an upgrade to another build keeps it open, and the hub's tap names each
 # pod and its role.
 #
@@ -239,11 +239,12 @@ cluster() {
     fi
   done
 
-  step "a design with a pack opens from its file link on a serve pod"
-  # gateway's design.yaml extends the tutorial project, so push keeps that project as a pack and
-  # attaches it. A link to the design's file has to read the design by name, packs and all, or a
-  # serve pod looks for its parts under a key ingest never wrote (agni issue 2385). A serve pod that
-  # started before the pack was pushed also needs the pack's view (agni issue 2390).
+  step "a design with a library opens from its file link on a serve pod"
+  # gateway's design.yaml extends the tutorial project, so push keeps that project as a library and
+  # a rule set, and the design reads under the library. A link to the design's file has to read the
+  # design by name, libraries and all, or a serve pod looks for its parts under a key ingest never
+  # wrote (agni issue 2385). A serve pod that started before the library was pushed also needs its
+  # view (agni issue 2390).
   ip=${ip:-$(forward svc/agni-ingest 80)} || { no "no port-forward to agni-ingest"; return 1; }
   AGNI_TOKEN=$token "$agni" series create --id gateway --title gateway --remote "http://127.0.0.1:$ip" >/dev/null 2>&1 || true
   if ! AGNI_TOKEN=$token "$agni" designs push "$root/examples/tutorial-project/boards/gateway" --id gateway --series series/gateway --remote "http://127.0.0.1:$ip" >"$out/push-gateway.log" 2>&1; then

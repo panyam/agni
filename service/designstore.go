@@ -92,12 +92,12 @@ type DesignRecord struct {
 	RemovedPredecessor *RemovedDesign
 	RemovedRelated     []RemovedDesign
 	FlattenHierarchy   bool
-	// Packs are the packs a read of the design layers its config over when the request names none,
-	// each "packs/{pack}" (agni issue 1756).
-	Packs []string
-	// PacksUpdateTime is when Packs last changed, by a create, a copy forward from the predecessor
-	// or an update (agni issue 2433). Zero on a design whose packs never changed.
-	PacksUpdateTime time.Time
+	// Libraries are the libraries every read of the design layers its config over, each
+	// "libraries/{library}" (agni issues 1756, 2451).
+	Libraries []string
+	// LibrariesUpdateTime is when Libraries last changed, by a create, a copy forward from the
+	// predecessor or an update (agni issue 2433). Zero on a design whose libraries never changed.
+	LibrariesUpdateTime time.Time
 	// Intent is the design's declared architecture (agni issue 1704), as `intent:` in a design.yaml.
 	// Nil declares none. A pack's intent, or a request's, replaces it for one read.
 	Intent *configpb.DesignIntent

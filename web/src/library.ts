@@ -5,7 +5,7 @@
 
 import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
 import { designIsland, libraryIsland } from "./librarypanels.jsx";
-import { packIsland, packsIsland, projectIsland, projectsIsland } from "./storepanels.jsx";
+import { keptIsland, keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
 import { seriesIsland } from "./seriespanels.jsx";
 import { storeRoute } from "./storepages.js";
 import { brandName } from "./brand.js";
@@ -25,15 +25,21 @@ class LibraryRoot extends BaseComponent {
       case "project":
         document.title = `${route.id} — ${brandName()} projects`;
         return [projectIsland(el, this._eventBus, route.id)];
-      case "packs":
-        document.title = `${brandName()} packs`;
-        return [packsIsland(el, this._eventBus)];
+      case "libraries":
+        document.title = `${brandName()} libraries`;
+        return [keptListIsland(el, this._eventBus, LIBRARIES)];
+      case "rulesets":
+        document.title = `${brandName()} rule sets`;
+        return [keptListIsland(el, this._eventBus, RULE_SETS)];
       case "series":
         document.title = `${route.id} — ${brandName()} series`;
         return [seriesIsland(el, this._eventBus, route.id)];
-      case "pack":
-        document.title = `${route.id} — ${brandName()} packs`;
-        return [packIsland(el, this._eventBus, route.id)];
+      case "library":
+        document.title = `${route.id} — ${brandName()} libraries`;
+        return [keptIsland(el, this._eventBus, LIBRARIES, route.id)];
+      case "ruleset":
+        document.title = `${route.id} — ${brandName()} rule sets`;
+        return [keptIsland(el, this._eventBus, RULE_SETS, route.id)];
       default:
         return [libraryIsland(el, this._eventBus)];
     }

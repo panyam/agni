@@ -1,9 +1,9 @@
 // Command keep-a-design is the walkthrough of the designs a server keeps (agni issues 1694, 1696).
 // It stores two revisions of a board as designs of one series, each holding a netlist artifact, keeps a
-// pack of house rules and a report under it (agni issue 1704), groups the designs in a project with a design
+// library of house names and a report under it (agni issues 1704, 2451), groups the designs in a project with a design
 // from a mounted folder, and shows what a mounted folder will not let it change. Last, it links a
 // design to a folder and lets a poll follow the folder's changes (agni issue 1726), and does the same
-// for a pack read from a project folder (agni issue 1801). The narration is in
+// for a rule set read from a project folder (agni issue 1801). The narration is in
 // the sidecar walkthrough.md, so this file only binds the steps that run engine code.
 //
 // The Makefile has four run modes. `make run` prints plain text, `make demo` draws TUI boxes,
@@ -75,10 +75,10 @@ func main() {
 		return nil
 	})
 
-	demo.Bind("pack").Run(func(demokit.StepContext) *demokit.StepResult {
-		before, after, err := t.keepPack(ctx)
+	demo.Bind("library").Run(func(demokit.StepContext) *demokit.StepResult {
+		before, after, err := t.keepLibrary(ctx)
 		if err != nil {
-			return demokit.Errf("keep the pack: %v", err)
+			return demokit.Errf("keep the library: %v", err)
 		}
 		fmt.Printf("kept %s, %q\n  hash %s\n", before.GetName(), before.GetTitle(), before.GetHash())
 		fmt.Printf("after its rail pattern changed\n  hash %s\n", after.GetHash())
@@ -90,7 +90,7 @@ func main() {
 		if err != nil {
 			return demokit.Errf("report: %v", err)
 		}
-		fmt.Printf("kept %s\n  packs %v, %d findings\n", kept.GetName(), kept.GetPacks(), len(kept.GetResults().GetFindings()))
+		fmt.Printf("kept %s\n  libraries %v, %d findings\n", kept.GetName(), kept.GetLibraries(), len(kept.GetResults().GetFindings()))
 		fmt.Printf("after rev B's netlist was replaced\n  design_changed %v\n", after.GetDesignChanged())
 		return nil
 	})
@@ -153,13 +153,13 @@ func main() {
 		return nil
 	})
 
-	demo.Bind("followpack").Run(func(demokit.StepContext) *demokit.StepResult {
-		linked, moved, err := t.followPack(ctx)
+	demo.Bind("followruleset").Run(func(demokit.StepContext) *demokit.StepResult {
+		linked, moved, err := t.followRuleSet(ctx)
 		if err != nil {
 			return demokit.Errf("follow the rules folder: %v", err)
 		}
-		fmt.Printf("linked packs/house-live to the rules folder\n  %d house rule, hash %s\n", len(linked.GetConfig().GetConventions().GetRules()), linked.GetHash())
-		fmt.Printf("after a rule was added to its project.yaml, a poll moved it\n  %d house rules, hash %s\n", len(moved.GetConfig().GetConventions().GetRules()), moved.GetHash())
+		fmt.Printf("linked rulesets/house-live to the rules folder\n  %d house rule, hash %s\n", len(linked.GetConfig().GetNamingRules()), linked.GetHash())
+		fmt.Printf("after a rule was added to its project.yaml, a poll moved it\n  %d house rules, hash %s\n", len(moved.GetConfig().GetNamingRules()), moved.GetHash())
 		return nil
 	})
 

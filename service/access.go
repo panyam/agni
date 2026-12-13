@@ -33,8 +33,18 @@ type AccessGuard struct {
 	uploads string
 	// design checks the caller may open the design named "designs/{d}". The catalog sets it.
 	design func(ctx context.Context, name string) error
-	// pack checks the caller may open the pack with id. PackService.WithGuard sets it.
-	pack func(ctx context.Context, id string) error
+	// views checks the caller may open the library, rule set or pack with id, keyed by the uploads
+	// folder its kind's files sit in, such as "@libraries". KeptService.WithGuard adds each.
+	views map[string]func(ctx context.Context, id string) error
+}
+
+// guardViews has files under the uploads mount's folder dir guarded by open, which is called with
+// the id of the record the files belong to.
+func (g *AccessGuard) guardViews(dir string, open func(ctx context.Context, id string) error) {
+	if g.views == nil {
+		g.views = map[string]func(ctx context.Context, id string) error{}
+	}
+	g.views[dir] = open
 }
 
 // NewAccessGuard returns a guard over src. uploads names the mount uploaded designs' files are
@@ -43,8 +53,6 @@ func NewAccessGuard(src SourceAccess, uploads string) *AccessGuard {
 	return &AccessGuard{src: src, uploads: uploads}
 }
 
-// packViews is the folder under the uploads mount that holds packs' files rather than a design's.
-const packViews = "@packs"
 
 // Sources returns the private sources arts were read from, sorted, with none repeated. An artifact
 // names its own when it was read, and one written before agni issue 1728 is guarded by its mount. An
@@ -134,14 +142,15 @@ func (g *AccessGuard) URI(ctx context.Context, uri mounts.URI) error {
 		return g.Mount(ctx, uri.Mount)
 	}
 	id, rest, _ := strings.Cut(uri.Path, "/")
-	if id == packViews {
-		// A pack's files sit at @packs/<pack>/<rev>/, and a pack read from a private source
-		// guards them (agni issue 1801).
+	if strings.HasPrefix(id, "@") {
+		// A library's files sit at @libraries/<library>/<rev>/, a rule set's under @rulesets, and
+		// one read from a private source guards them (agni issues 1801, 2451).
 		pid, _, _ := strings.Cut(rest, "/")
-		if pid == "" || g.pack == nil {
+		open := g.views[id]
+		if pid == "" || open == nil {
 			return nil
 		}
-		err := g.pack(ctx, pid)
+		err := open(ctx, pid)
 		if errors.Is(err, ErrNotFound) || errors.Is(err, ErrInvalidArgument) {
 			return nil
 		}

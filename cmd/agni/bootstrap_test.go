@@ -37,8 +37,8 @@ func waitReadyz(t *testing.T, url string, code int) string {
 	return ""
 }
 
-// A server started with --bootstrap makes the connection, mounts, pack, design and project its file
-// names. It answers /readyz with 503 naming the entry that fails while the connection's token is
+// A server started with --bootstrap makes the connection, mounts, library, rule set, design and
+// project its file names. It answers /readyz with 503 naming the entry that fails while the connection's token is
 // missing, and 200 once a retry applies everything. A restart over the same store is ready again
 // with nothing changed (agni issue 1808).
 func TestBootstrapBuildsTheServerFromItsFileAndIsReadyOnceEveryEntryApplies(t *testing.T) {
@@ -63,19 +63,22 @@ mounts:
   - id: rules
     source: `+rules.Source()+`
     ref: main
-packs:
+libraries:
+  - id: house
+    link: rules@main
+rule_sets:
   - id: house
     link: rules@main
 designs:
   - id: bb
     title: Baseboard
-    packs: [house]
+    libraries: [house]
     link:
       schematic: board/hw/bb.kicad_sch@main
 projects:
   - id: team
     designs: [bb]
-    packs: [house]
+    rule_sets: [house]
 `), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -114,11 +117,14 @@ projects:
 		if out := must(runDesigns(t, url, "get", "bb")); !strings.Contains(out, `"Baseboard"`) || !strings.Contains(out, "2 files") || !strings.Contains(out, "from board/hw/bb.kicad_sch@main") {
 			t.Errorf("designs get bb =\n%s\nwant Baseboard with its root sheet and child, linked from main", out)
 		}
-		if out := must(runPacks(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
-			t.Errorf("packs get house =\n%s\nwant it linked from rules on main", out)
+		if out := must(runRuleSets(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
+			t.Errorf("rulesets get house =\n%s\nwant it linked from rules on main", out)
 		}
-		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, `"Baseboard"`) || !strings.Contains(out, "packs/house") {
-			t.Errorf("projects get team =\n%s\nwant bb's series, Baseboard, under packs/house", out)
+		if out := must(runLibraries(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
+			t.Errorf("libraries get house =\n%s\nwant it linked from rules on main", out)
+		}
+		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, `"Baseboard"`) || !strings.Contains(out, "rulesets/house") {
+			t.Errorf("projects get team =\n%s\nwant bb's series, Baseboard, under rulesets/house", out)
 		}
 	}
 	check(url)
