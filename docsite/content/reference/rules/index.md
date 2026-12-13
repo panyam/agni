@@ -77,6 +77,7 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 | [fet-vdss-below-switched-rail](fet-vdss-below-switched-rail/) | built-in | error | A MOSFET sits on a rail at or above its datasheet drain-source breakdown voltage. |
 | [fet-vgs-gate-rail](fet-vgs-gate-rail/) | built-in | error | A MOSFET's gate sits on a rail that puts its gate-source voltage at or above its datasheet rating. |
 | [load-switch-trip-above-fet-rating](load-switch-trip-above-fet-rating/) | built-in | error | A controller-based load switch trips above the continuous drain rating of its external MOSFET. |
+| [pin-claims-agree](pin-claims-agree/) | built-in | info | A pin assignment overrides what the part's datasheet says of a pin. |
 | [pin-exceeds-abs-max](pin-exceeds-abs-max/) | built-in | error | A supply pin sits on a rail whose nominal voltage exceeds that pin's own absolute-maximum rating. |
 | [pin-out-of-recommended](pin-out-of-recommended/) | built-in | warning | A supply pin sits on a rail whose nominal voltage is outside that pin's own recommended operating range. |
 | [pin-tracking-advisory](pin-tracking-advisory/) | built-in | warning | Two pins of one part sit outside a tracking bound their datasheet recommends between them. |
