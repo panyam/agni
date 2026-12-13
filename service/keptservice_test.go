@@ -11,6 +11,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -44,16 +45,16 @@ func TestAPackRefusesConfigItCannotRead(t *testing.T) {
 		"a path naming no file":   {&webapi.AnalysisConfig{ParamUris: []string{"params"}}, false},
 		"a prefix of a file name": {&webapi.AnalysisConfig{ProfileUris: []string{"prof"}}, false},
 	} {
-		err := checkPackOf(ruleSetsKind, &webapi.PackRecord{Config: c.cfg, Files: files})
+		err := checkKeptOf(ruleSetsKind, &storepb.KeptRecord{Config: c.cfg, Files: files})
 		if c.ok != (err == nil) || (!c.ok && !errors.Is(err, ErrInvalidArgument)) {
-			t.Errorf("%s: checkPack = %v; want ok=%v", name, err, c.ok)
+			t.Errorf("%s: checkKept = %v; want ok=%v", name, err, c.ok)
 		}
 	}
 }
 
 // A pack's relative paths become URIs under its own folder, and a mount:// URI stays as written.
 func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
-	cfg, err := packConfigURIs(&webapi.PackRecord{
+	cfg, err := keptConfigURIs(&storepb.KeptRecord{
 		Name:   "packs/house",
 		Uri:    "mount://uploads/@packs/house/abc123def456",
 		Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}, ParamUris: []string{"mount://team/params"}},
@@ -67,14 +68,14 @@ func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
 	if got := cfg.GetParamUris(); len(got) != 1 || got[0] != "mount://team/params" {
 		t.Errorf("param uris = %v; want the mount uri as written", got)
 	}
-	if _, err := packConfigURIs(&webapi.PackRecord{Name: "packs/x", Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}}); !errors.Is(err, ErrFailedPrecondition) {
+	if _, err := keptConfigURIs(&storepb.KeptRecord{Name: "packs/x", Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("a relative path on a pack with no files = %v; want ErrFailedPrecondition", err)
 	}
 }
 
-type packMap map[string]*webapi.PackRecord
+type packMap map[string]*storepb.KeptRecord
 
-func (m packMap) Kept(_ context.Context, name string) (*webapi.PackRecord, error) {
+func (m packMap) Kept(_ context.Context, name string) (*storepb.KeptRecord, error) {
 	if p, ok := m[name]; ok {
 		return p, nil
 	}
@@ -83,14 +84,14 @@ func (m packMap) Kept(_ context.Context, name string) (*webapi.PackRecord, error
 
 func TestResolvePacksRefusesWhatItCannotRead(t *testing.T) {
 	ctx := context.Background()
-	if _, err := ResolvePacks(ctx, nil, []string{"packs/a"}); !errors.Is(err, ErrFailedPrecondition) {
+	if _, err := ResolveKept(ctx, nil, []string{"packs/a"}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("a host with no packs = %v; want ErrFailedPrecondition", err)
 	}
 	m := packMap{"packs/a": {Name: "packs/a"}}
-	if _, err := ResolvePacks(ctx, m, []string{"packs/a", "packs/a"}); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := ResolveKept(ctx, m, []string{"packs/a", "packs/a"}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("a pack named twice = %v; want ErrInvalidArgument", err)
 	}
-	if _, err := ResolvePacks(ctx, m, []string{"packs/none"}); !errors.Is(err, ErrNotFound) {
+	if _, err := ResolveKept(ctx, m, []string{"packs/none"}); !errors.Is(err, ErrNotFound) {
 		t.Errorf("a pack the host lacks = %v; want ErrNotFound", err)
 	}
 }
@@ -107,20 +108,20 @@ func TestPacksLayerBetweenTheDesignAndTheRequest(t *testing.T) {
 		return &configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{"VCC": {Domain: domain, Nominal: gproto.Float64(3.3)}}}
 	}
 	design := &webapi.Design{Name: "designs/gw", Config: &webapi.AnalysisConfig{Conventions: conv("board", "^D$"), Intent: intentFor("design")}}
-	a := &webapi.PackRecord{Name: "packs/a", Config: &webapi.AnalysisConfig{Conventions: conv("a", "^A$"), Intent: intentFor("a")}}
-	b := &webapi.PackRecord{Name: "packs/b", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{{Name: "b"}}}}
+	a := &storepb.KeptRecord{Name: "packs/a", Config: &webapi.AnalysisConfig{Conventions: conv("a", "^A$"), Intent: intentFor("a")}}
+	b := &storepb.KeptRecord{Name: "packs/b", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{{Name: "b"}}}}
 	for _, c := range []struct {
 		name   string
-		packs  []*webapi.PackRecord
+		packs  []*storepb.KeptRecord
 		req    *webapi.OverlayConfig
 		conv   string
 		src    webapi.LexiconSource
 		domain string
 	}{
 		{"no packs", nil, nil, "board", webapi.LexiconSource_LEXICON_SOURCE_DESIGN, "design"},
-		{"one pack", []*webapi.PackRecord{a}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
-		{"a later pack with no convention keeps the earlier one's", []*webapi.PackRecord{a, b}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
-		{"the request over the packs", []*webapi.PackRecord{a}, &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{Conventions: conv("try", "^R$"), Intent: intentFor("request")}},
+		{"one pack", []*storepb.KeptRecord{a}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
+		{"a later pack with no convention keeps the earlier one's", []*storepb.KeptRecord{a, b}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
+		{"the request over the packs", []*storepb.KeptRecord{a}, &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{Conventions: conv("try", "^R$"), Intent: intentFor("request")}},
 			"try", webapi.LexiconSource_LEXICON_SOURCE_REQUEST, "request"},
 	} {
 		ov, err := overlayFor(ctx, nil, nil, nil, design, c.packs, c.req, "")
@@ -165,16 +166,16 @@ func TestRuleSetServiceRefusesBadRequests(t *testing.T) {
 	}
 }
 
-// nopPacks is a PackStore that holds nothing, for checks that never reach it.
+// nopPacks is a KeptStore that holds nothing, for checks that never reach it.
 type nopPacks struct{}
 
-func (nopPacks) Pack(context.Context, string) (*webapi.PackRecord, error) { return nil, ErrNotFound }
-func (nopPacks) Packs(context.Context) ([]*webapi.PackRecord, error)      { return nil, nil }
-func (nopPacks) DeletePack(context.Context, string) error           { return ErrNotFound }
-func (nopPacks) CreatePack(context.Context, string, *webapi.PackRecord, BlobSource) (*webapi.PackRecord, error) {
+func (nopPacks) Record(context.Context, string) (*storepb.KeptRecord, error) { return nil, ErrNotFound }
+func (nopPacks) Records(context.Context) ([]*storepb.KeptRecord, error)      { return nil, nil }
+func (nopPacks) DeleteRecord(context.Context, string) error                  { return ErrNotFound }
+func (nopPacks) CreateRecord(context.Context, string, *storepb.KeptRecord, BlobSource) (*storepb.KeptRecord, error) {
 	return nil, errors.New("unreached")
 }
-func (nopPacks) UpdatePack(context.Context, string, func(*webapi.PackRecord) error, BlobSource) (*webapi.PackRecord, error) {
+func (nopPacks) UpdateRecord(context.Context, string, func(*storepb.KeptRecord) error, BlobSource) (*storepb.KeptRecord, error) {
 	return nil, errors.New("unreached")
 }
 
@@ -195,11 +196,11 @@ func TestAStoredDesignKeepsItsIntentAlone(t *testing.T) {
 // pack's rules join the earlier one's lexicon rather than replacing the whole convention.
 func TestALaterPacksNamingRulesKeepTheEarlierPacksLexicon(t *testing.T) {
 	ctx := context.Background()
-	lex := &webapi.PackRecord{Name: "packs/lib", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Lexicon: &configpb.NamingLexicon{
+	lex := &storepb.KeptRecord{Name: "packs/lib", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Lexicon: &configpb.NamingLexicon{
 		Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^VRAIL_"}}}}}}}
-	rules := &webapi.PackRecord{Name: "packs/team", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "team",
+	rules := &storepb.KeptRecord{Name: "packs/team", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "team",
 		Rules: []*configpb.NamingRule{{Name: "signal-net-naming", Allow: []string{"^[A-Z0-9_]+$"}}}}}}
-	ov, err := overlayFor(ctx, nil, nil, nil, &webapi.Design{Name: "designs/gw"}, []*webapi.PackRecord{lex, rules}, nil, "")
+	ov, err := overlayFor(ctx, nil, nil, nil, &webapi.Design{Name: "designs/gw"}, []*storepb.KeptRecord{lex, rules}, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}

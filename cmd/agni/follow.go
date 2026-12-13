@@ -422,7 +422,7 @@ func (f *follower) report(what string, moves []service.SourceMove, err error) {
 }
 
 // reportPacks logs one line per pack a move touched, and the error that stopped it.
-func (f *follower) reportPacks(what string, moves []service.PackMove, err error) {
+func (f *follower) reportPacks(what string, moves []service.KeptMove, err error) {
 	for _, m := range moves {
 		if m.Err != nil {
 			f.log.Printf("%s: could not move %s: %v", what, m.Pack, m.Err)

@@ -632,8 +632,8 @@ func TestImportRuleSetFilesAsksOnlyForWhatTheRuleSetHolds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if service.PackHash(set) != made.GetHash() {
-		t.Errorf("the CLI's hash of the folder's rule set %s differs from the server's %s; want one reading of a folder", service.PackHash(set), made.GetHash())
+	if service.KeptHash(set) != made.GetHash() {
+		t.Errorf("the CLI's hash of the folder's rule set %s differs from the server's %s; want one reading of a folder", service.KeptHash(set), made.GetHash())
 	}
 }
 

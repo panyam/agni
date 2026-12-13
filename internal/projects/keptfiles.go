@@ -7,14 +7,15 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
 )
 
-// PackFromFiles is PackFromFolder over a folder whose paths are all of files, relative to it and
+// KeptFromFiles is KeptFromFolder over a folder whose paths are all of files, relative to it and
 // slash-separated. `agni packs push` and ImportPackFiles read a folder this way.
-func PackFromFiles(files []string, read func(string) ([]byte, error)) (id string, pack *webapi.PackRecord, kept []string, err error) {
-	return PackFromFolder(ListFiles(files), read)
+func KeptFromFiles(files []string, read func(string) ([]byte, error)) (id string, pack *storepb.KeptRecord, kept []string, err error) {
+	return KeptFromFolder(ListFiles(files), read)
 }
 
 // ListFiles is a folder lister over files, a folder's paths relative to it and slash-separated. It
@@ -31,7 +32,7 @@ func ListFiles(files []string) func(rel string) ([]string, error) {
 	}
 }
 
-// PackFromFolder reads the record a project folder makes, its whole config before a library or a
+// KeptFromFolder reads the record a project folder makes, its whole config before a library or a
 // rule set keeps its part of it (agni issues 1697, 1746, 1871, 2451). list returns
 // the folder's paths that equal a relative path or sit under it, relative to the folder and
 // slash-separated, and none for a path the folder lacks. read returns one file's contents. Only the
@@ -47,7 +48,7 @@ func ListFiles(files []string) func(rel string) ([]string, error) {
 //
 // A folder with no project.yaml, a project.yaml that extends another, or a tier naming a path
 // outside the folder or among no files is service.ErrInvalidArgument.
-func PackFromFolder(list func(rel string) ([]string, error), read func(string) ([]byte, error)) (id string, pack *webapi.PackRecord, kept []string, err error) {
+func KeptFromFolder(list func(rel string) ([]string, error), read func(string) ([]byte, error)) (id string, pack *storepb.KeptRecord, kept []string, err error) {
 	// within keeps what list gives that equals rel or sits under it, so a lister that returns more
 	// can't widen a tier.
 	known := map[string]bool{}
@@ -143,7 +144,7 @@ func PackFromFolder(list func(rel string) ([]string, error), read func(string) (
 		}
 	}
 	slices.Sort(kept)
-	pack = &webapi.PackRecord{Title: project.GetTitle(), Config: cfg}
+	pack = &storepb.KeptRecord{Title: project.GetTitle(), Config: cfg}
 	for _, f := range kept {
 		pack.Files = append(pack.Files, &webapi.SnapshotFile{Path: f})
 	}

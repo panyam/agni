@@ -29,7 +29,7 @@ type DesignService struct {
 	// reports, checks and packs serve a design's reports (agni issue 1704). WithReports sets them.
 	reports ReportStore
 	checks  *CheckService
-	packs   PackLookup
+	packs   KeptLookup
 	// proposer and mountRead read mounted folders into designs (agni issue 1736).
 	proposer  DesignProposer
 	mountRead FileReader

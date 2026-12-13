@@ -9,9 +9,9 @@ import (
 	"github.com/panyam/agni/service"
 )
 
-// PackFromFiles keeps the files a project.yaml's tiers name and leaves out the rest of its folder,
+// KeptFromFiles keeps the files a project.yaml's tiers name and leaves out the rest of its folder,
 // and refuses a folder that makes no pack (agni issue 1697).
-func TestPackFromFilesKeepsWhatTheTiersName(t *testing.T) {
+func TestKeptFromFilesKeepsWhatTheTiersName(t *testing.T) {
 	folder := func(descriptor string) ([]string, func(string) ([]byte, error)) {
 		files := map[string]string{
 			"project.yaml":          descriptor,
@@ -34,7 +34,7 @@ func TestPackFromFilesKeepsWhatTheTiersName(t *testing.T) {
 		}
 	}
 	paths, read := folder("name: house\ntitle: House rules\nprofiles: [profiles]\nparams: [params/a.textproto]\n")
-	id, pack, kept, err := PackFromFiles(paths, read)
+	id, pack, kept, err := KeptFromFiles(paths, read)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,11 +53,11 @@ func TestPackFromFilesKeepsWhatTheTiersName(t *testing.T) {
 		"a tier naming nothing": "name: house\nprofiles: [missing]\n",
 	} {
 		paths, read := folder(descriptor)
-		if _, _, _, err := PackFromFiles(paths, read); !errors.Is(err, service.ErrInvalidArgument) {
+		if _, _, _, err := KeptFromFiles(paths, read); !errors.Is(err, service.ErrInvalidArgument) {
 			t.Errorf("a project.yaml with %s = %v; want ErrInvalidArgument", name, err)
 		}
 	}
-	if _, _, _, err := PackFromFiles([]string{"profiles/can.yaml"}, read); !errors.Is(err, service.ErrInvalidArgument) {
+	if _, _, _, err := KeptFromFiles([]string{"profiles/can.yaml"}, read); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("a folder with no project.yaml = %v; want ErrInvalidArgument", err)
 	}
 }

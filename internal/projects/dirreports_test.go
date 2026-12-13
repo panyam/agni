@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/records/recordstest"
@@ -73,7 +74,7 @@ func TestStoredRecordsAreCompactJSON(t *testing.T) {
 	if err := NewProjects(records.Sub(recs, "projects")).Put(ctx, "p", &webapi.Project{Name: "projects/p", DefaultRuleSets: []string{"rulesets/a", "rulesets/b"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewKindPacks(records.Sub(recs, "rulesets"), nil, "", "uploads", "rulesets/", "@rulesets").CreatePack(ctx, "k", &webapi.PackRecord{Title: "K"}, nil); err != nil {
+	if _, err := NewDirKept(records.Sub(recs, "rulesets"), nil, "", "uploads", "rulesets/", "@rulesets").CreateRecord(ctx, "k", &storepb.KeptRecord{Title: "K"}, nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, k := range []string{"reports/gw/r.json", "projects/p.json", "rulesets/k.json"} {

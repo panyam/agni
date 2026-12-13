@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -99,10 +100,10 @@ func TestListChecklistsReportsABrokenDescriptor(t *testing.T) {
 	}
 }
 
-// fixedPacks is a PackLookup over packs held by name.
-type fixedPacks map[string]*webapi.PackRecord
+// fixedPacks is a KeptLookup over packs held by name.
+type fixedPacks map[string]*storepb.KeptRecord
 
-func (p fixedPacks) Kept(_ context.Context, name string) (*webapi.PackRecord, error) {
+func (p fixedPacks) Kept(_ context.Context, name string) (*storepb.KeptRecord, error) {
 	if pk, ok := p[name]; ok {
 		return pk, nil
 	}

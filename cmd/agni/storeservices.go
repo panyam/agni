@@ -14,7 +14,7 @@ import (
 	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 
-	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/storeurl"
@@ -75,7 +75,7 @@ func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.Desig
 func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *keepers, error) {
 	projectSvc := service.NewProjectService(projectStore)
 	var store service.DesignStore
-	var libStore, setStore service.PackStore
+	var libStore, setStore service.KeptStore
 	var reportStore service.ReportStore
 	var seriesRecs service.SeriesRecords
 	if st != nil {
@@ -96,8 +96,8 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			return nil, nil, nil, err
 		}
 		projectRecs := projects.NewProjects(recs[storeProjectsDir])
-		libs := projects.NewKindPacks(recs[storeLibrariesDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "libraries/", "@libraries")
-		sets := projects.NewKindPacks(recs[storeRuleSetsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "rulesets/", "@rulesets")
+		libs := projects.NewDirKept(recs[storeLibrariesDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "libraries/", "@libraries")
+		sets := projects.NewDirKept(recs[storeRuleSetsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "rulesets/", "@rulesets")
 		reports := projects.NewReports(recs[storeReportsDir])
 		// A view the uploads folder lacks, as after a bucket --uploads lost its local copy, is built
 		// again from the blobs (agni issue 1730).
@@ -143,7 +143,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
 			// server up for weeks doesn't keep every replaced artifact's files (agni issue 1742).
 			sweep := func() error {
-				if err := sweepUploads(ms, dirStore, []*projects.DirPacks{libs, sets}, snapshots, log); err != nil {
+				if err := sweepUploads(ms, dirStore, []*projects.DirKept{libs, sets}, snapshots, log); err != nil {
 					return err
 				}
 				return trimUploads(ctx, dirStore, st.UploadsCacheMax, log)
@@ -303,7 +303,7 @@ func storeRecords(store *storeurl.Store, name string) (records.Store, error) {
 // sweepUploads removes the design views, pack views and blobs in --uploads that nothing names and
 // that are older than sweepGrace. A blob is named by a design's record, a stored snapshot, a pack,
 // or a runtime mount's snapshot manifest through the mounts registry. It logs what it removed.
-func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*projects.DirPacks, snapshots *osSnapshotStore, log *serveLog) error {
+func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*projects.DirKept, snapshots *osSnapshotStore, log *serveLog) error {
 	ctx := context.Background()
 	keep, err := snapshots.Hashes(ctx)
 	if err != nil {
@@ -413,10 +413,10 @@ func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore)
 		}
 		put := false
 		for _, part := range []struct {
-			keeper *service.PackService
-			want   *webapi.PackRecord
+			keeper *service.KeptService
+			want   *storepb.KeptRecord
 		}{{kept.libraries, lib}, {kept.ruleSets, set}} {
-			if have, err := part.keeper.Kept(ctx, part.want.GetName()); err == nil && have.GetHash() == service.PackHash(part.want) {
+			if have, err := part.keeper.Kept(ctx, part.want.GetName()); err == nil && have.GetHash() == service.KeptHash(part.want) {
 				continue
 			}
 			if !put {
@@ -456,7 +456,7 @@ func sourceProject(ctx context.Context, project mounts.URI, files service.Projec
 		u.Path = path.Join(dir.Path, rel)
 		return files.ReadFile(ctx, u)
 	}
-	declared, rec, kept, err := projects.PackFromFiles(rels, read)
+	declared, rec, kept, err := projects.KeptFromFiles(rels, read)
 	if err != nil {
 		return localProject{}, fmt.Errorf("%w: %s: %v", service.ErrInvalidArgument, project, err)
 	}

@@ -7,12 +7,13 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
 // librariesKind keeps how to read a design (agni issue 2451): its symbols, part libraries, BOM
 // mapping and naming lexicon.
-var librariesKind = packKind{
+var librariesKind = keptKind{
 	prefix: "libraries/", pattern: "libraries/{library}", noun: "library", nouns: "libraries", rpc: "Library",
 	viewsDir: "@libraries", part: libraryPart,
 }
@@ -46,7 +47,7 @@ func libraryConfigOf(cfg *webapi.AnalysisConfig) *webapi.LibraryConfig {
 
 // libraryRecord is the record a server keeps l as: its config in the project.yaml shape, which the
 // overlay layers. The lexicon becomes a convention holding a lexicon alone.
-func libraryRecord(l *webapi.LibraryConfig) *webapi.PackRecord {
+func libraryRecord(l *webapi.LibraryConfig) *storepb.KeptRecord {
 	cfg := &webapi.AnalysisConfig{
 		SymbolPathUris: l.GetSymbolPathUris(),
 		LibraryUris:    l.GetLibraryUris(),
@@ -57,16 +58,16 @@ func libraryRecord(l *webapi.LibraryConfig) *webapi.PackRecord {
 	if l.GetLexicon() != nil {
 		cfg.Conventions = &configpb.NamingConvention{Lexicon: l.GetLexicon()}
 	}
-	return &webapi.PackRecord{Config: cfg}
+	return &storepb.KeptRecord{Config: cfg}
 }
 
-func toLibraryRecord(l *webapi.Library) *webapi.PackRecord {
+func toLibraryRecord(l *webapi.Library) *storepb.KeptRecord {
 	p := libraryRecord(l.GetConfig())
 	p.Name, p.Title, p.Files = l.GetName(), l.GetTitle(), l.GetFiles()
 	return p
 }
 
-func libraryOf(p *webapi.PackRecord) *webapi.Library {
+func libraryOf(p *storepb.KeptRecord) *webapi.Library {
 	if p == nil {
 		return nil
 	}
@@ -76,7 +77,7 @@ func libraryOf(p *webapi.PackRecord) *webapi.Library {
 	}
 }
 
-func librariesOf(ps []*webapi.PackRecord) []*webapi.Library {
+func librariesOf(ps []*storepb.KeptRecord) []*webapi.Library {
 	out := make([]*webapi.Library, 0, len(ps))
 	for _, p := range ps {
 		out = append(out, libraryOf(p))
@@ -86,16 +87,16 @@ func librariesOf(ps []*webapi.PackRecord) []*webapi.Library {
 
 // NewLibraryKeeper returns the store-backed kernel LibraryService serves, over store, reading
 // uploaded file contents from blobs. Its WithImporter, WithLinks and WithGuard wire it as they wire
-// a PackService.
-func NewLibraryKeeper(store PackStore, blobs BlobSource) *PackService {
-	return newPackService(librariesKind, store, blobs)
+// a KeptService.
+func NewLibraryKeeper(store KeptStore, blobs BlobSource) *KeptService {
+	return newKeptService(librariesKind, store, blobs)
 }
 
 // LibraryService serves "libraries/{library}" over a kernel NewLibraryKeeper made (agni issue 2451).
-type LibraryService struct{ k *PackService }
+type LibraryService struct{ k *KeptService }
 
 // NewLibraryService serves the libraries k keeps. A nil k keeps none.
-func NewLibraryService(k *PackService) *LibraryService {
+func NewLibraryService(k *KeptService) *LibraryService {
 	if k == nil {
 		k = NewLibraryKeeper(nil, nil)
 	}

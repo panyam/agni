@@ -34,7 +34,7 @@ func rulesFolder(t *testing.T, rules ...string) map[string]string {
 
 // keepersOver are a library keeper and a rule set keeper over one fresh folder store, linking to the
 // mounts in readers. mountsOf says "rules" reads github://acme/rules.
-func keepersOver(t *testing.T, b blobs, readers map[string]*fakeMount, access service.SourceAccess) (libs, sets *service.PackService) {
+func keepersOver(t *testing.T, b blobs, readers map[string]*fakeMount, access service.SourceAccess) (libs, sets *service.KeptService) {
 	t.Helper()
 	root := t.TempDir()
 	store, err := projects.NewDirStore(filepath.Join(root, "records"), filepath.Join(root, "uploads"), "uploads")
@@ -56,20 +56,20 @@ func keepersOver(t *testing.T, b blobs, readers map[string]*fakeMount, access se
 		}
 		return nil, service.ErrNotFound
 	}
-	keep := func(dir, prefix, viewsDir string) *projects.DirPacks {
+	keep := func(dir, prefix, viewsDir string) *projects.DirKept {
 		recs, err := records.NewDir(filepath.Join(root, dir))
 		if err != nil {
 			t.Fatal(err)
 		}
-		return projects.NewKindPacks(recs, store.Blobs(), projects.ViewsRoot(filepath.Join(root, "uploads")), "uploads", prefix, viewsDir)
+		return projects.NewDirKept(recs, store.Blobs(), projects.ViewsRoot(filepath.Join(root, "uploads")), "uploads", prefix, viewsDir)
 	}
-	libs = service.NewLibraryKeeper(keep("libraries", "libraries/", "@libraries"), b.source).WithImporter(projects.PackFromFolder).WithLinks(links, "uploads", access, mountsOf)
-	sets = service.NewRuleSetKeeper(keep("rulesets", "rulesets/", "@rulesets"), b.source).WithImporter(projects.PackFromFolder).WithLinks(links, "uploads", access, mountsOf)
+	libs = service.NewLibraryKeeper(keep("libraries", "libraries/", "@libraries"), b.source).WithImporter(projects.KeptFromFolder).WithLinks(links, "uploads", access, mountsOf)
+	sets = service.NewRuleSetKeeper(keep("rulesets", "rulesets/", "@rulesets"), b.source).WithImporter(projects.KeptFromFolder).WithLinks(links, "uploads", access, mountsOf)
 	return libs, sets
 }
 
 // ruleSetsOver is the rule set keeper of keepersOver.
-func ruleSetsOver(t *testing.T, b blobs, readers map[string]*fakeMount, access service.SourceAccess) *service.PackService {
+func ruleSetsOver(t *testing.T, b blobs, readers map[string]*fakeMount, access service.SourceAccess) *service.KeptService {
 	t.Helper()
 	_, sets := keepersOver(t, b, readers, access)
 	return sets
@@ -215,8 +215,8 @@ func TestALinkedRuleSetFromAPrivateRepoOpensOnlyForItsReaders(t *testing.T) {
 	}
 	_, err = svc.GetRuleSet(bob, &webapi.GetRuleSetRequest{Name: "rulesets/house"})
 	denied("GetPack", err)
-	_, err = service.ResolvePacks(bob, keep, []string{"rulesets/house"})
-	denied("ResolvePacks, as a check under the pack reads it", err)
+	_, err = service.ResolveKept(bob, keep, []string{"rulesets/house"})
+	denied("ResolveKept, as a check under the pack reads it", err)
 	_, err = svc.SyncRuleSet(bob, &webapi.SyncRuleSetRequest{Name: "rulesets/house"})
 	denied("SyncPack", err)
 	denied("DeletePack", second(svc.DeleteRuleSet(bob, &webapi.DeleteRuleSetRequest{Name: "rulesets/house"})))

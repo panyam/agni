@@ -317,7 +317,7 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 // keptNames checks a list of names of kind k, such as a project's default rule sets or a design's
 // libraries, each named once (agni issues 1704, 2451). A name here need not exist yet, as a design a
 // project lists need not.
-func keptNames(k packKind, names []string) ([]string, error) {
+func keptNames(k keptKind, names []string) ([]string, error) {
 	seen := map[string]bool{}
 	for _, n := range names {
 		if _, ok := k.id(n); !ok {

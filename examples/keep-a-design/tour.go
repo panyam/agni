@@ -32,8 +32,8 @@ type tour struct {
 	designs  *service.DesignService
 	projects *service.ProjectService
 	// libraries and ruleSets keep each kind of record a project folder makes (agni issue 2451).
-	libraries *service.PackService
-	ruleSets  *service.PackService
+	libraries *service.KeptService
+	ruleSets  *service.KeptService
 	checks    *service.CheckService
 	uploaded  map[string][]byte
 	root      string
@@ -67,8 +67,8 @@ func newTourOver(recs records.Store, root, mounted string) (*tour, error) {
 	catalog := service.NewDesignCatalog(store, projects.NewMountedDesigns(tree))
 	t.designs = service.NewDesignService(catalog, t.blob).WithProjects(t.projects).WithSeries(series)
 	views := projects.ViewsRoot(filepath.Join(root, "uploads"))
-	t.libraries = service.NewLibraryKeeper(projects.NewKindPacks(records.Sub(recs, "libraries"), store.Blobs(), views, "uploads", "libraries/", "@libraries"), t.blob)
-	t.ruleSets = service.NewRuleSetKeeper(projects.NewKindPacks(records.Sub(recs, "rulesets"), store.Blobs(), views, "uploads", "rulesets/", "@rulesets"), t.blob)
+	t.libraries = service.NewLibraryKeeper(projects.NewDirKept(records.Sub(recs, "libraries"), store.Blobs(), views, "uploads", "libraries/", "@libraries"), t.blob)
+	t.ruleSets = service.NewRuleSetKeeper(projects.NewDirKept(records.Sub(recs, "rulesets"), store.Blobs(), views, "uploads", "rulesets/", "@rulesets"), t.blob)
 	// A report runs a check, so the tour serves the uploads mount through fshost, the way the lexicon
 	// example serves a folder, and checks a stored design by name under its libraries (agni issues
 	// 1704, 2451).
@@ -303,7 +303,7 @@ func (t *tour) followRuleSet(ctx context.Context) (linked, moved *webapi.RuleSet
 	if err != nil {
 		return nil, nil, err
 	}
-	t.ruleSets.WithImporter(projects.PackFromFolder).WithLinks(table.Readers, "uploads", table, table.MountsOf)
+	t.ruleSets.WithImporter(projects.KeptFromFolder).WithLinks(table.Readers, "uploads", table, table.MountsOf)
 	sets := service.NewRuleSetService(t.ruleSets)
 	if linked, err = sets.LinkRuleSet(ctx, &webapi.LinkRuleSetRequest{RuleSetId: "house-live", Source: &webapi.ArtifactSource{Mount: "rules"}}); err != nil {
 		return nil, nil, err

@@ -15,7 +15,7 @@ import (
 )
 
 // libraryAndRuleSets are a LibraryService and a RuleSetService over one fresh folder store, as
-// `agni serve` builds them, reading a project folder through projects.PackFromFolder.
+// `agni serve` builds them, reading a project folder through projects.KeptFromFolder.
 func libraryAndRuleSets(t *testing.T, b blobs) (*service.LibraryService, *service.RuleSetService) {
 	t.Helper()
 	root := t.TempDir()
@@ -24,15 +24,15 @@ func libraryAndRuleSets(t *testing.T, b blobs) (*service.LibraryService, *servic
 		t.Fatal(err)
 	}
 	views := projects.ViewsRoot(filepath.Join(root, "uploads"))
-	keep := func(dir, prefix, viewsDir string) *projects.DirPacks {
+	keep := func(dir, prefix, viewsDir string) *projects.DirKept {
 		recs, err := records.NewDir(filepath.Join(root, dir))
 		if err != nil {
 			t.Fatal(err)
 		}
-		return projects.NewKindPacks(recs, store.Blobs(), views, "uploads", prefix, viewsDir)
+		return projects.NewDirKept(recs, store.Blobs(), views, "uploads", prefix, viewsDir)
 	}
-	libs := service.NewLibraryKeeper(keep("libraries", "libraries/", "@libraries"), b.source).WithImporter(projects.PackFromFolder)
-	sets := service.NewRuleSetKeeper(keep("rulesets", "rulesets/", "@rulesets"), b.source).WithImporter(projects.PackFromFolder)
+	libs := service.NewLibraryKeeper(keep("libraries", "libraries/", "@libraries"), b.source).WithImporter(projects.KeptFromFolder)
+	sets := service.NewRuleSetKeeper(keep("rulesets", "rulesets/", "@rulesets"), b.source).WithImporter(projects.KeptFromFolder)
 	return service.NewLibraryService(libs), service.NewRuleSetService(sets)
 }
 

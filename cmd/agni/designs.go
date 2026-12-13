@@ -22,6 +22,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/service"
@@ -781,10 +782,10 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 		return "", "", "", fmt.Errorf("%s: %w", p.descriptor, err)
 	}
 	// keep sends the folder for one part unless the server holds it with the same hash.
-	keep := func(want *webapi.PackRecord, have func() (keptView, error), put func() (keptView, error)) error {
+	keep := func(want *storepb.KeptRecord, have func() (keptView, error), put func() (keptView, error)) error {
 		h, err := have()
 		switch {
-		case err == nil && h.hash == service.PackHash(want):
+		case err == nil && h.hash == service.KeptHash(want):
 			fmt.Fprintf(w, "%s\tunchanged\n", want.GetName())
 			return nil
 		case err != nil && connect.CodeOf(err) != connect.CodeNotFound:

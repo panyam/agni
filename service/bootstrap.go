@@ -210,8 +210,8 @@ type Bootstrap struct {
 	Workspace   *WorkspaceService
 	// Libraries and RuleSets keep the plan's libraries and rule sets, as NewLibraryKeeper and
 	// NewRuleSetKeeper make them.
-	Libraries *PackService
-	RuleSets  *PackService
+	Libraries *KeptService
+	RuleSets  *KeptService
 	Designs   *DesignService
 	Projects  *ProjectService
 }
@@ -376,7 +376,7 @@ func (b *Bootstrap) mount(ctx context.Context, m BootstrapMount) (bool, error) {
 }
 
 // pack links k into keeper, of kind, or links it again when it reads from somewhere else.
-func (b *Bootstrap) pack(ctx context.Context, keeper *PackService, kind packKind, k BootstrapPack) (bool, error) {
+func (b *Bootstrap) pack(ctx context.Context, keeper *KeptService, kind keptKind, k BootstrapPack) (bool, error) {
 	if keeper == nil {
 		return false, kind.noStore()
 	}
@@ -389,7 +389,7 @@ func (b *Bootstrap) pack(ctx context.Context, keeper *PackService, kind packKind
 	case errors.Is(err, ErrNotFound):
 	case err != nil:
 		return false, err
-	case packLinked(have) && sameSource(have.GetSource(), src) && (k.Title == "" || have.GetTitle() == k.Title):
+	case keptLinked(have) && sameSource(have.GetSource(), src) && (k.Title == "" || have.GetTitle() == k.Title):
 		return false, nil
 	}
 	_, err = keeper.link(ctx, k.ID, k.Title, src)
@@ -637,11 +637,11 @@ func (b *Bootstrap) unnamed(ctx context.Context, plan *BootstrapPlan) ([]string,
 			}
 		}
 	}
-	for _, keeper := range []*PackService{b.Libraries, b.RuleSets} {
+	for _, keeper := range []*KeptService{b.Libraries, b.RuleSets} {
 		if keeper == nil || keeper.store == nil {
 			continue
 		}
-		all, err := keeper.store.Packs(ctx)
+		all, err := keeper.store.Records(ctx)
 		if err != nil {
 			return nil, err
 		}
