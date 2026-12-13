@@ -32,18 +32,18 @@ export interface SnapshotCalls {
 interface Definition {
   uri?: string;
   design?: string;
-  packs?: string[];
+  ruleSets?: string[];
   overlay?: OverlayConfig;
   flattenHierarchy?: boolean;
   boardUri?: string;
 }
 
-// PageDesign is a stored design the page reads by name under packs, at the entry uri it opened
+// PageDesign is a stored design the page reads by name under rule sets, at the entry uri it opened
 // (agni issue 1697). The page's other designs, such as one it compares against, are read by uri.
 export interface PageDesign {
   uri: string;
   name: string;
-  packs: string[];
+  ruleSets: string[];
 }
 
 // RegistryOptions apply to every snapshot that a page ingests.
@@ -55,9 +55,9 @@ export interface RegistryOptions {
   // board attaches a board to every design the page ingests (Snapshot.board_uri, agni issue 1367),
   // a mount:// URI. The page sets it from its address (pageBoard).
   board?: string;
-  // design names the page's own design and the packs it is read under, from its address
+  // design names the page's own design and the rule sets it is checked under, from its address
   // (pageDesign). Its snapshots name the design rather than its files, so the server reads the
-  // design's current files and layers the packs.
+  // design's current files and layers its libraries and these rule sets.
   design?: PageDesign;
 }
 
@@ -90,7 +90,7 @@ export class SnapshotRegistry implements SnapshotSource {
   private def(uri: string, overlay?: OverlayConfig): Definition {
     const d = this.options.design;
     if (d && d.uri === uri) {
-      const def: Definition = { design: d.name, packs: d.packs, overlay };
+      const def: Definition = { design: d.name, ruleSets: d.ruleSets, overlay };
       if (this.options.flatten) def.flattenHierarchy = true;
       return def;
     }

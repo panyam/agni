@@ -89,17 +89,17 @@ describe("SnapshotRegistry on a page attaching a board", () => {
 });
 
 describe("SnapshotRegistry on a page reading a stored design by name", () => {
-  it("names the design and its packs for the page's own file, and reads any other file by uri (agni issue 1697)", async () => {
-    const { reg, ingests, updates } = registry({ board: "mount://m/other.kicad_pcb", design: { uri: "mount://uploads/bb/r/schematic/bb.kicad_sch", name: "designs/bb", packs: ["packs/jetson"] } });
+  it("names the design and its rule sets for the page's own file, and reads any other file by uri (agni issue 1697)", async () => {
+    const { reg, ingests, updates } = registry({ board: "mount://m/other.kicad_pcb", design: { uri: "mount://uploads/bb/r/schematic/bb.kicad_sch", name: "designs/bb", ruleSets: ["rulesets/jetson"] } });
     const own = await reg.of("mount://uploads/bb/r/schematic/bb.kicad_sch", conv);
     await reg.of("mount://uploads/old/r/schematic/old.kicad_sch");
     expect(ingests).toEqual([
-      { snapshot: { design: "designs/bb", packs: ["packs/jetson"], overlay: conv }, snapshotId: "id1" },
+      { snapshot: { design: "designs/bb", ruleSets: ["rulesets/jetson"], overlay: conv }, snapshotId: "id1" },
       { snapshot: { uri: "mount://uploads/old/r/schematic/old.kicad_sch", overlay: undefined, boardUri: "mount://m/other.kicad_pcb" }, snapshotId: "id2" },
     ]);
     expect(reg.uriOf(own)).toBe("mount://uploads/bb/r/schematic/bb.kicad_sch");
     await reg.recover(own, SnapshotUnavailable_Reason.STALE);
-    expect(updates).toEqual([{ snapshot: { name: own, design: "designs/bb", packs: ["packs/jetson"], overlay: conv } }]);
+    expect(updates).toEqual([{ snapshot: { name: own, design: "designs/bb", ruleSets: ["rulesets/jetson"], overlay: conv } }]);
   });
 });
 

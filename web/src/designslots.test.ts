@@ -39,12 +39,12 @@ describe("storedFilesControl", () => {
     expect(await storedFilesControl("designs/g", [], vi.fn(), client(false))).toBeUndefined();
   });
 
-  it("writes an upload over the slot's artifact, then opens the design's current version under its packs", async () => {
+  it("writes an upload over the slot's artifact, then opens the design's current version under its rule sets", async () => {
     const go = vi.fn();
-    const c = await storedFilesControl("designs/g", ["packs/house"], go, client(false));
+    const c = await storedFilesControl("designs/g", ["rulesets/house"], go, client(false));
     await c!.upload("board", { "g.kicad_pcb": new TextEncoder().encode("(kicad_pcb)") });
     expect(fake.updated).toEqual([{ name: "designs/g/artifacts/pcb", expectType: ArtifactType.BOARD }]);
-    expect(go).toHaveBeenCalledWith("/designs/g/view?pack=house");
+    expect(go).toHaveBeenCalledWith("/designs/g/view?ruleset=house");
   });
 
   // agni issue 2318: the upload waits on the write's preparation before it opens the new version.

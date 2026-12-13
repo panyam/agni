@@ -726,7 +726,7 @@ class AppRoot extends BaseComponent {
     // sheet.
     const [storedFiles, setStoredFiles] = createSignal<FilesControl | undefined>();
     const stored = pageDesign(window.location.pathname, window.location.search);
-    if (stored) void storedFilesControl(stored.name, stored.packs).then(setStoredFiles, () => undefined);
+    if (stored) void storedFilesControl(stored.name, stored.ruleSets).then(setStoredFiles, () => undefined);
     const sheetOverview = sheetOverviewPanelIsland(sheetOverviewEl, this._eventBus, {
       // Choosing a sheet closes the Sheets drawer, so the sheet chosen is in view (agni issue 1542).
       onSelect: (sheetId) => {
