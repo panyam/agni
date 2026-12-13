@@ -130,33 +130,30 @@ func plainStyle(n *yaml.Node) {
 }
 
 // ExplainNet returns one net's stamped roles, its claims and the net-name entries its name matches.
+// It is PropertyService.ExplainEntity on a net, with the claims' layers and agreements left off and
+// the lexicon's matches added.
 func (s *LexiconService) ExplainNet(ctx context.Context, req *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {
-	ctx, snap, err := s.checks.projects.Snapshot(ctx, req.GetSnapshot())
-	if err != nil {
-		return nil, err
-	}
 	if req.GetNet() == "" {
+		if _, _, err := s.checks.projects.Snapshot(ctx, req.GetSnapshot()); err != nil {
+			return nil, err
+		}
 		return nil, fmt.Errorf("%w: ExplainNet needs a net", ErrInvalidArgument)
 	}
-	// Read through the model, as a rule reads the net, so a role backed by a datasheet shows that
-	// evidence. No role reads the copper, so the board is not read.
-	b, err := buildModelEntry(ctx, LoaderOr(snap, s.checks.loader), snap.Netlist, snap.Board, snap.Overlay, s.checks.specs, SkipBoard, nil)
+	e, err := NewPropertyService(s.checks).ExplainEntity(ctx, &webapi.ExplainEntityRequest{
+		Snapshot: req.GetSnapshot(), Subject: &checkspb.Subject{Kind: "net", Ref: req.GetNet()}})
 	if err != nil {
 		return nil, err
 	}
-	n, err := findNet(b.model.Nets(), req.GetNet())
+	resp := &webapi.ExplainNetResponse{Net: e.GetSubject().GetRef(), Roles: e.GetRoles()}
+	for _, c := range e.GetClaims() {
+		resp.Claims = append(resp.Claims, c.GetProperty())
+	}
+	_, snap, err := s.checks.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err
 	}
 	conv, src := conventionOf(snap)
-	resp := &webapi.ExplainNetResponse{Net: n.GetName()}
-	for _, r := range n.GetRoles() {
-		resp.Roles = append(resp.Roles, proto.Clone(r).(*ir.NetRole))
-	}
-	for _, p := range n.GetProperties() {
-		resp.Claims = append(resp.Claims, proto.Clone(p).(*ir.Property))
-	}
-	leaf := classify.RoleLeaf(n.GetName())
+	leaf := classify.RoleLeaf(resp.Net)
 	for _, e := range lexiconEntries(conv, src) {
 		if !strings.HasPrefix(e.GetVocabulary(), "net.") || e.GetReplaced() || (e.GetKind() != "pattern" && e.GetKind() != "exclude") {
 			continue

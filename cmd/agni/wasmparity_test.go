@@ -135,6 +135,7 @@ type parityClients struct {
 	review webapiconnect.ReviewServiceClient
 	diff   webapiconnect.DiffServiceClient
 	lex    webapiconnect.LexiconServiceClient
+	prop   webapiconnect.PropertyServiceClient
 }
 
 func newParityClients(t *testing.T, h http.Handler) parityClients {
@@ -152,6 +153,7 @@ func newParityClients(t *testing.T, h http.Handler) parityClients {
 		table:  webapiconnect.NewTableServiceClient(c, srv.URL),
 		diff:   webapiconnect.NewDiffServiceClient(c, srv.URL),
 		lex:    webapiconnect.NewLexiconServiceClient(c, srv.URL),
+		prop:   webapiconnect.NewPropertyServiceClient(c, srv.URL),
 	}
 }
 
@@ -326,6 +328,11 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		if s := v.GetSubjects()[0]; s.GetKind() == "net" {
 			ask("ExplainNet "+s.GetRef(), func(c parityClients) (proto.Message, error) {
 				r, err := c.lex.ExplainNet(ctx, &webapi.ExplainNetRequest{Snapshot: snapOn(c), Net: s.GetRef()})
+				return msgOf(r, err)
+			})
+			// The claims of one net, with their layers and agreements (agni issue 2420).
+			ask("ExplainEntity "+s.GetRef(), func(c parityClients) (proto.Message, error) {
+				r, err := c.prop.ExplainEntity(ctx, &webapi.ExplainEntityRequest{Snapshot: snapOn(c), Subject: &checkspb.Subject{Kind: "net", Ref: s.GetRef()}})
 				return msgOf(r, err)
 			})
 			break
