@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -229,6 +230,43 @@ func TestCompareAssignmentsBeatsTheClaimsAnOverrideNames(t *testing.T) {
 	} {
 		if _, err := svc.CompareAssignments(ctx, &webapi.CompareAssignmentsRequest{Snapshots: []string{rev1}, Operations: []*webapi.AssignmentOperation{op}}); !errors.Is(err, service.ErrInvalidArgument) {
 			t.Errorf("%v: err = %v; want INVALID_ARGUMENT", op, err)
+		}
+	}
+}
+
+// agni explain prints each claim with its source, producer and layer, and the disagreement in words.
+// --pin takes the datasheet's pin name, and --claims lists what a filter selects.
+func TestExplainCLIPrintsClaimsAndTheirDisagreement(t *testing.T) {
+	out, err := runAgni(t, "explain", propertiesRev+"rev-2b", "--net", "PMIC_IO_1V8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []*regexp.Regexp{
+		regexp.MustCompile(`(?m)^PMIC_IO_1V8, a net$`),
+		regexp.MustCompile(`(?m)^  volts +1\.8 +name +assign:rail-volts +project \(properties\) +counts$`),
+		regexp.MustCompile(`(?m)^  volts +3 \(2\.94 to 3\.06\) +datasheet +datasheet:SYN-LDO-3V0 +datasheet \(SYN-LDO-3V0\) +counts$`),
+		regexp.MustCompile(`(?m)^  volts +1\.8 +declared +intent:io_rail +intent +counts$`),
+		regexp.MustCompile(`(?m)^  volts disagrees: the design declares 1\.8 V \(intent:io_rail\), and the datasheet says 2\.94 to 3\.06 V`),
+	} {
+		if !want.MatchString(out) {
+			t.Errorf("agni explain --net PMIC_IO_1V8 lacks %s:\n%s", want, out)
+		}
+	}
+	out, err = runAgni(t, "explain", propertiesRev+"rev-1", "--pin", "U3.VOUT")
+	if err != nil || !strings.Contains(out, "U3 pin 5\n") || !regexp.MustCompile(`(?m)^  role +power_out +datasheet +datasheet:SYN-LDO-1V8 `).MatchString(out) {
+		t.Errorf("agni explain --pin U3.VOUT: %v\n%s", err, out)
+	}
+	out, err = runAgni(t, "explain", propertiesRev+"rev-2b", "--claims", `key = "volts" AND disagrees`)
+	if err != nil || !strings.HasSuffix(out, "\n4 claims\n") || !strings.Contains(out, "3 (2.94 to 3.06)") {
+		t.Errorf("agni explain --claims: %v\n%s", err, out)
+	}
+	out, err = runAgni(t, "explain", propertiesRev+"rev-2b", "--claims", `subject = U3 AND key = class`, "--format", "csv")
+	if err != nil || !strings.HasPrefix(out, "subject_kind,subject,pin,key,value,") || !strings.Contains(out, "component,U3,,class,regulator,") {
+		t.Errorf("agni explain --claims --format csv: %v\n%s", err, out)
+	}
+	for _, args := range [][]string{{"--net", "VBAT", "--component", "U3"}, {}, {"--pin", "U3"}, {"--net", "VBAT", "--format", "csv"}} {
+		if _, err := runAgni(t, append([]string{"explain", propertiesRev + "rev-1"}, args...)...); err == nil {
+			t.Errorf("agni explain %v ran; want it refused", args)
 		}
 	}
 }

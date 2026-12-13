@@ -717,6 +717,34 @@ datasheet as well does not change when its name pattern goes.
 | `--remote <url>` | ask a running `agni serve` |
 | `-o, --out <file>` | write to this file, `-` for stdout (the default) |
 
+### `explain <design>`
+
+Say what one net, pin or part is claimed to be, and by which source (agni issue 2420). Picture
+`PMIC_IO_1V8` on a board whose LDO was swapped for a 3.0 V part. Its name and its intent still say
+1.8 V. `agni explain <design> --net PMIC_IO_1V8` lists each claim on one line: the key, the value
+(with a datasheet's range), the source (`name`, `declared` or `datasheet`), the producer, the layer
+that made it, and whether it counts. A claim an override beat says so, and so does a claim in an
+unresolved overlap. Below the claims, `agreement` compares the claims of different kinds about each
+key. Here it says "volts disagrees: the design declares 1.8 V (intent:io_rail), and the datasheet
+says 2.94 to 3.06 V", the same comparison `volts-agreement` makes.
+
+`--claims <filter>` lists every claim in the design instead, one per line, filtered by an AIP-160
+expression over the fields `subject_kind`, `subject`, `pin`, `key`, `value`, `num`, `source`,
+`producer`, `layer`, `counts`, `overridden`, `conflicting` and `disagrees`. A bare name tests one of
+the last four, so `key = "volts" AND disagrees` lists every volts claim on an entity whose volts
+claims disagree. Quote a value holding `:` or `*`, as in `producer = "intent:*"`. `agni lexicon
+--net` stays, for a net's roles and the patterns its name matches.
+
+| flag | what it does |
+|---|---|
+| `--net <name>` | explain this net, by its name or a hierarchy leaf only one net carries |
+| `--pin <ref.pin>` | explain this pin, by designator or datasheet name, as `U3.VOUT` or `U3.5` |
+| `--component <ref>` | explain this part |
+| `--claims <filter>` | list every claim the filter selects; `""` lists them all |
+| `--format text\|json\|csv` | `json` is the wire message; `csv` writes the `--claims` table |
+| `--remote <url>` | ask a running `agni serve` |
+| `-o, --out <file>` | write to this file, `-` for stdout (the default) |
+
 ### `tabulate <request.json|->`
 
 Project an answer into tables. Every csv and workbook of that answer holds the same tables. The

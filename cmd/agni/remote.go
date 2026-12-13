@@ -405,6 +405,10 @@ func (r *remoteServer) lexicon() lexiconAPI {
 	return webapiconnect.NewLexiconServiceClient(r.http, r.url)
 }
 
+func (r *remoteServer) properties() propertyAPI {
+	return webapiconnect.NewPropertyServiceClient(r.http, r.url)
+}
+
 // storedDesignRuleSets is the rule sets a stored design is checked under by default, its project's,
 // when check or review names one, designs/<id>, on a server and passes no --rule-set (agni issues
 // 1756, 2451). A design added from a mounted project sits in the project that checks under that
