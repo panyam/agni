@@ -264,3 +264,63 @@ func TestYieldsToResolvesTheOverlap(t *testing.T) {
 		t.Error("OverridesAssignment(3V3_FB, rail-prefix) = false, want true through yields_to")
 	}
 }
+
+// stbOverride is a design's override of a CAN transceiver's STB pin: the board drives it from a
+// GPIO rather than the CAN controller (agni 2417).
+func stbOverride() *configpb.Assignment {
+	return &configpb.Assignment{Name: "stb-gpio", AppliesTo: "pin", Pin: &configpb.PinSelect{Part: "syn-can-dual", Pin: "stb"}, Sets: map[string]string{"interface": "GPIO"}}
+}
+
+// A pin assignment puts a declared claim on the pin of that part number and name, on every
+// instance, and on no other pin.
+func TestAPinAssignmentClaimsOnePinOfAPart(t *testing.T) {
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{stbOverride()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := &ir.Design{
+		Libraries: []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{{Name: "CAN2", Pins: []*ir.Pin{{Name: "STB", Designator: "8"}, {Name: "TXD1", Designator: "1"}}}}}},
+		Components: []*ir.Component{
+			{RefDes: "U1", Mpn: "SYN-CAN-DUAL", Sections: []*ir.ComponentSection{{PartRef: "CAN2", LibraryRef: "lib"}}},
+			{RefDes: "U2", Mpn: "OTHER", Sections: []*ir.ComponentSection{{PartRef: "CAN2", LibraryRef: "lib"}}},
+		},
+	}
+	(&Lexicon{Role: v}).StampProperties(d)
+	declared := func(c *ir.Component) []string {
+		var out []string
+		for _, pp := range c.GetPinProperties() {
+			for _, p := range pp.GetProperties() {
+				if p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED {
+					out = append(out, pp.GetDesignator()+" "+p.GetKey()+"="+p.GetValue()+" "+p.GetSource().GetProducer())
+				}
+			}
+		}
+		return out
+	}
+	if got := strings.Join(declared(d.Components[0]), "; "); got != "8 interface=GPIO assign:stb-gpio" {
+		t.Errorf("U1 declared pin claims = %q", got)
+	}
+	if got := declared(d.Components[1]); len(got) != 0 {
+		t.Errorf("U2, another part number, got %q", got)
+	}
+}
+
+// A pin assignment's mistakes fail at load, naming the assignment.
+func TestPinAssignmentLoadErrors(t *testing.T) {
+	for _, c := range []struct {
+		why  string
+		a    *configpb.Assignment
+		want string
+	}{
+		{"no pin", &configpb.Assignment{Name: "a", AppliesTo: "pin", Sets: map[string]string{"k": "v"}}, "needs pin: {part, pin}"},
+		{"match too", &configpb.Assignment{Name: "a", AppliesTo: "pin", Pin: &configpb.PinSelect{Part: "P", Pin: "X"}, Match: []string{"X"}, Sets: map[string]string{"k": "v"}}, "selects with pin alone"},
+		{"bad role", &configpb.Assignment{Name: "a", AppliesTo: "pin", Pin: &configpb.PinSelect{Part: "P", Pin: "X"}, Sets: map[string]string{"role": "rail"}}, "not a pin role"},
+		{"pin on a net", &configpb.Assignment{Name: "a", Match: []string{"X"}, Pin: &configpb.PinSelect{Part: "P", Pin: "X"}, Sets: map[string]string{"k": "v"}}, "needs applies_to: pin"},
+		{"overrides", &configpb.Assignment{Name: "a", AppliesTo: "pin", Pin: &configpb.PinSelect{Part: "P", Pin: "X"}, Overrides: []string{"rail"}, Sets: map[string]string{"k": "v"}}, "net assignments only"},
+	} {
+		_, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{c.a}})
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: error %v, want one saying %q", c.why, err, c.want)
+		}
+	}
+}

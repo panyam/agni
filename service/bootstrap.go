@@ -85,8 +85,8 @@ type BootstrapDesign struct {
 	FlattenHierarchy *bool `yaml:"flatten_hierarchy"`
 }
 
-// BootstrapProject is a stored project grouping designs, with the rule sets a check of its designs
-// applies by default.
+// BootstrapProject is a stored project with the rule sets a check of its designs applies by default.
+// Designs names designs by id, and the series holding each moves into the project.
 type BootstrapProject struct {
 	ID       string   `yaml:"id"`
 	Title    string   `yaml:"title"`
@@ -210,8 +210,8 @@ type Bootstrap struct {
 	Workspace   *WorkspaceService
 	// Libraries and RuleSets keep the plan's libraries and rule sets, as NewLibraryKeeper and
 	// NewRuleSetKeeper make them.
-	Libraries *PackService
-	RuleSets  *PackService
+	Libraries *KeptService
+	RuleSets  *KeptService
 	Designs   *DesignService
 	Projects  *ProjectService
 }
@@ -376,7 +376,7 @@ func (b *Bootstrap) mount(ctx context.Context, m BootstrapMount) (bool, error) {
 }
 
 // pack links k into keeper, of kind, or links it again when it reads from somewhere else.
-func (b *Bootstrap) pack(ctx context.Context, keeper *PackService, kind packKind, k BootstrapPack) (bool, error) {
+func (b *Bootstrap) pack(ctx context.Context, keeper *KeptService, kind keptKind, k BootstrapPack) (bool, error) {
 	if keeper == nil {
 		return false, kind.noStore()
 	}
@@ -389,7 +389,7 @@ func (b *Bootstrap) pack(ctx context.Context, keeper *PackService, kind packKind
 	case errors.Is(err, ErrNotFound):
 	case err != nil:
 		return false, err
-	case packLinked(have) && sameSource(have.GetSource(), src) && (k.Title == "" || have.GetTitle() == k.Title):
+	case keptLinked(have) && sameSource(have.GetSource(), src) && (k.Title == "" || have.GetTitle() == k.Title):
 		return false, nil
 	}
 	_, err = keeper.link(ctx, k.ID, k.Title, src)
@@ -513,7 +513,9 @@ func (b *Bootstrap) design(ctx context.Context, d BootstrapDesign) (bool, error)
 	return changed, nil
 }
 
-// project makes p, or changes its title, designs and default rule sets to the plan's.
+// project makes p, or changes its title and default rule sets to the plan's, then moves the series of
+// each design the plan lists into it. A series names its project (agni issue 2441), so listing a
+// design in a plan's project puts every revision in its series there.
 func (b *Bootstrap) project(ctx context.Context, p BootstrapProject) (bool, error) {
 	if b.Projects == nil {
 		return false, errNoProjectStore
@@ -528,20 +530,48 @@ func (b *Bootstrap) project(ctx context.Context, p BootstrapProject) (bool, erro
 	}
 	name := ProjectName(p.ID)
 	have, err := b.Projects.GetProject(ctx, &webapi.GetProjectRequest{Name: name})
+	changed := false
 	switch {
 	case errors.Is(err, ErrNotFound):
-		_, err := b.Projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: p.ID, Project: &webapi.Project{Title: p.Title, Designs: designs, DefaultRuleSets: packs}})
-		return err == nil, err
+		if _, err := b.Projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: p.ID, Project: &webapi.Project{Title: p.Title, DefaultRuleSets: packs}}); err != nil {
+			return false, err
+		}
+		changed = true
 	case err != nil:
 		return false, err
 	case have.GetUri() != "":
 		return false, fmt.Errorf("%w: a mounted folder already declares %s", ErrAlreadyExists, name)
+	case (p.Title != "" && have.GetTitle() != p.Title) || !slices.Equal(have.GetDefaultRuleSets(), packs):
+		in := &webapi.Project{Name: name, Title: orID(p.Title, p.ID), DefaultRuleSets: packs}
+		if _, err := b.Projects.UpdateProject(ctx, &webapi.UpdateProjectRequest{Project: in}); err != nil {
+			return false, err
+		}
+		changed = true
 	}
-	if (p.Title == "" || have.GetTitle() == p.Title) && slices.Equal(have.GetDesigns(), designs) && slices.Equal(have.GetDefaultRuleSets(), packs) {
-		return false, nil
+	for _, d := range designs {
+		moved, err := b.moveSeries(ctx, d, name)
+		if err != nil {
+			return changed, err
+		}
+		changed = changed || moved
 	}
-	in := &webapi.Project{Name: name, Title: orID(p.Title, p.ID), Designs: designs, DefaultRuleSets: packs}
-	_, err = b.Projects.UpdateProject(ctx, &webapi.UpdateProjectRequest{Project: in})
+	return changed, nil
+}
+
+// moveSeries puts the series holding design into project, unless it is there already.
+func (b *Bootstrap) moveSeries(ctx context.Context, design, project string) (bool, error) {
+	if b.Designs == nil {
+		return false, fmt.Errorf("%w: %s lists %s, and this server keeps no designs", ErrFailedPrecondition, project, design)
+	}
+	d, err := b.Designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: design})
+	if err != nil {
+		return false, err
+	}
+	s, err := b.Projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: d.GetSeries()})
+	if err != nil || s.GetProject() == project {
+		return false, err
+	}
+	_, err = b.Projects.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{Series: &webapi.Series{Name: s.GetName(), Project: project}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}}})
 	return err == nil, err
 }
 
@@ -607,11 +637,11 @@ func (b *Bootstrap) unnamed(ctx context.Context, plan *BootstrapPlan) ([]string,
 			}
 		}
 	}
-	for _, keeper := range []*PackService{b.Libraries, b.RuleSets} {
+	for _, keeper := range []*KeptService{b.Libraries, b.RuleSets} {
 		if keeper == nil || keeper.store == nil {
 			continue
 		}
-		all, err := keeper.store.Packs(ctx)
+		all, err := keeper.store.Records(ctx)
 		if err != nil {
 			return nil, err
 		}

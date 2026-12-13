@@ -23,6 +23,7 @@ func fullIntent() *configpb.DesignIntent {
 				Protect: []string{"ovp", "discharge"}, Reset_: "low", Strap: "high",
 				MinOhms: 1000, MaxOhms: 47000, AcCoupled: true, PullUpReachHops: 4,
 			},
+			"io_rail": {Select: &configpb.NetSelector{Pin: "U4.VDDIO"}, Nominal: proto.Float64(3.3), Domain: "io"},
 		},
 		Sequences: []*configpb.PowerSequence{{
 			Name: "soc", Relation: SequenceEnableGated,
@@ -80,6 +81,8 @@ func TestFromProtoCarriesEveryField(t *testing.T) {
 
 		"agni.v1.config.NetIntent.nominal": func() bool { return d.VoltageDomains[0].Nominal == 3.3 && d.VoltageDomains[0].Rails[0] == "VDD" },
 		"agni.v1.config.NetIntent.domain":  func() bool { return d.VoltageDomains[0].Name == "io" },
+		"agni.v1.config.NetIntent.select":  func() bool { return d.Selectors["io_rail"] == "U4.VDDIO" },
+		"agni.v1.config.NetSelector.pin":   func() bool { return d.Selectors["io_rail"] == "U4.VDDIO" && d.VoltageDomains[0].Rails[1] == "io_rail" },
 		"agni.v1.config.NetIntent.peak":    func() bool { return len(d.RailBudgets) == 1 && d.RailBudgets[0].Peak == 0.8 },
 		"agni.v1.config.NetIntent.protect": func() bool {
 			return len(d.Protections) == 2 && d.Protections[1].Kind == ProtectionDischarge

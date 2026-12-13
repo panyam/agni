@@ -29767,217 +29767,6 @@ impl<'de> serde::Deserialize<'de> for OverlayConfig {
         deserializer.deserialize_struct("agni.v1.webapi.OverlayConfig", FIELDS, GeneratedVisitor)
     }
 }
-impl serde::Serialize for PackRecord {
-    #[allow(deprecated)]
-    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        use serde::ser::SerializeStruct;
-        let mut len = 0;
-        if !self.name.is_empty() {
-            len += 1;
-        }
-        if !self.title.is_empty() {
-            len += 1;
-        }
-        if self.config.is_some() {
-            len += 1;
-        }
-        if !self.files.is_empty() {
-            len += 1;
-        }
-        if !self.uri.is_empty() {
-            len += 1;
-        }
-        if !self.hash.is_empty() {
-            len += 1;
-        }
-        if self.update_time.is_some() {
-            len += 1;
-        }
-        if self.source.is_some() {
-            len += 1;
-        }
-        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.PackRecord", len)?;
-        if !self.name.is_empty() {
-            struct_ser.serialize_field("name", &self.name)?;
-        }
-        if !self.title.is_empty() {
-            struct_ser.serialize_field("title", &self.title)?;
-        }
-        if let Some(v) = self.config.as_ref() {
-            struct_ser.serialize_field("config", v)?;
-        }
-        if !self.files.is_empty() {
-            struct_ser.serialize_field("files", &self.files)?;
-        }
-        if !self.uri.is_empty() {
-            struct_ser.serialize_field("uri", &self.uri)?;
-        }
-        if !self.hash.is_empty() {
-            struct_ser.serialize_field("hash", &self.hash)?;
-        }
-        if let Some(v) = self.update_time.as_ref() {
-            struct_ser.serialize_field("updateTime", v)?;
-        }
-        if let Some(v) = self.source.as_ref() {
-            struct_ser.serialize_field("source", v)?;
-        }
-        struct_ser.end()
-    }
-}
-impl<'de> serde::Deserialize<'de> for PackRecord {
-    #[allow(deprecated)]
-    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        const FIELDS: &[&str] = &[
-            "name",
-            "title",
-            "config",
-            "files",
-            "uri",
-            "hash",
-            "update_time",
-            "updateTime",
-            "source",
-        ];
-
-        #[allow(clippy::enum_variant_names)]
-        enum GeneratedField {
-            Name,
-            Title,
-            Config,
-            Files,
-            Uri,
-            Hash,
-            UpdateTime,
-            Source,
-        }
-        impl<'de> serde::Deserialize<'de> for GeneratedField {
-            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
-            where
-                D: serde::Deserializer<'de>,
-            {
-                struct GeneratedVisitor;
-
-                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-                    type Value = GeneratedField;
-
-                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                        write!(formatter, "expected one of: {:?}", &FIELDS)
-                    }
-
-                    #[allow(unused_variables)]
-                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
-                    where
-                        E: serde::de::Error,
-                    {
-                        match value {
-                            "name" => Ok(GeneratedField::Name),
-                            "title" => Ok(GeneratedField::Title),
-                            "config" => Ok(GeneratedField::Config),
-                            "files" => Ok(GeneratedField::Files),
-                            "uri" => Ok(GeneratedField::Uri),
-                            "hash" => Ok(GeneratedField::Hash),
-                            "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
-                            "source" => Ok(GeneratedField::Source),
-                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
-                        }
-                    }
-                }
-                deserializer.deserialize_identifier(GeneratedVisitor)
-            }
-        }
-        struct GeneratedVisitor;
-        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-            type Value = PackRecord;
-
-            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                formatter.write_str("struct agni.v1.webapi.PackRecord")
-            }
-
-            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PackRecord, V::Error>
-                where
-                    V: serde::de::MapAccess<'de>,
-            {
-                let mut name__ = None;
-                let mut title__ = None;
-                let mut config__ = None;
-                let mut files__ = None;
-                let mut uri__ = None;
-                let mut hash__ = None;
-                let mut update_time__ = None;
-                let mut source__ = None;
-                while let Some(k) = map_.next_key()? {
-                    match k {
-                        GeneratedField::Name => {
-                            if name__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("name"));
-                            }
-                            name__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Title => {
-                            if title__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("title"));
-                            }
-                            title__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Config => {
-                            if config__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("config"));
-                            }
-                            config__ = map_.next_value()?;
-                        }
-                        GeneratedField::Files => {
-                            if files__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("files"));
-                            }
-                            files__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Uri => {
-                            if uri__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("uri"));
-                            }
-                            uri__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::Hash => {
-                            if hash__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("hash"));
-                            }
-                            hash__ = Some(map_.next_value()?);
-                        }
-                        GeneratedField::UpdateTime => {
-                            if update_time__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("updateTime"));
-                            }
-                            update_time__ = map_.next_value()?;
-                        }
-                        GeneratedField::Source => {
-                            if source__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("source"));
-                            }
-                            source__ = map_.next_value()?;
-                        }
-                    }
-                }
-                Ok(PackRecord {
-                    name: name__.unwrap_or_default(),
-                    title: title__.unwrap_or_default(),
-                    config: config__,
-                    files: files__.unwrap_or_default(),
-                    uri: uri__.unwrap_or_default(),
-                    hash: hash__.unwrap_or_default(),
-                    update_time: update_time__,
-                    source: source__,
-                })
-            }
-        }
-        deserializer.deserialize_struct("agni.v1.webapi.PackRecord", FIELDS, GeneratedVisitor)
-    }
-}
 impl serde::Serialize for ParseQuerySetRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -31425,9 +31214,6 @@ impl serde::Serialize for Project {
         if self.config.is_some() {
             len += 1;
         }
-        if !self.designs.is_empty() {
-            len += 1;
-        }
         if !self.default_rule_sets.is_empty() {
             len += 1;
         }
@@ -31443,9 +31229,6 @@ impl serde::Serialize for Project {
         }
         if let Some(v) = self.config.as_ref() {
             struct_ser.serialize_field("config", v)?;
-        }
-        if !self.designs.is_empty() {
-            struct_ser.serialize_field("designs", &self.designs)?;
         }
         if !self.default_rule_sets.is_empty() {
             struct_ser.serialize_field("defaultRuleSets", &self.default_rule_sets)?;
@@ -31464,7 +31247,6 @@ impl<'de> serde::Deserialize<'de> for Project {
             "title",
             "uri",
             "config",
-            "designs",
             "default_rule_sets",
             "defaultRuleSets",
         ];
@@ -31475,7 +31257,6 @@ impl<'de> serde::Deserialize<'de> for Project {
             Title,
             Uri,
             Config,
-            Designs,
             DefaultRuleSets,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -31502,7 +31283,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                             "title" => Ok(GeneratedField::Title),
                             "uri" => Ok(GeneratedField::Uri),
                             "config" => Ok(GeneratedField::Config),
-                            "designs" => Ok(GeneratedField::Designs),
                             "defaultRuleSets" | "default_rule_sets" => Ok(GeneratedField::DefaultRuleSets),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -31527,7 +31307,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                 let mut title__ = None;
                 let mut uri__ = None;
                 let mut config__ = None;
-                let mut designs__ = None;
                 let mut default_rule_sets__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -31555,12 +31334,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                             }
                             config__ = map_.next_value()?;
                         }
-                        GeneratedField::Designs => {
-                            if designs__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("designs"));
-                            }
-                            designs__ = Some(map_.next_value()?);
-                        }
                         GeneratedField::DefaultRuleSets => {
                             if default_rule_sets__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("defaultRuleSets"));
@@ -31574,7 +31347,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                     title: title__.unwrap_or_default(),
                     uri: uri__.unwrap_or_default(),
                     config: config__,
-                    designs: designs__.unwrap_or_default(),
                     default_rule_sets: default_rule_sets__.unwrap_or_default(),
                 })
             }

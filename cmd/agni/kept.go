@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/spf13/cobra"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/projects"
@@ -20,11 +21,11 @@ import (
 // keepers are the library and rule set kernels `agni serve` keeps (agni issue 2451). Both kinds are
 // linked, synced and swept the same way, so a push webhook, a poll or a mount's deletion asks both.
 type keepers struct {
-	libraries, ruleSets *service.PackService
+	libraries, ruleSets *service.KeptService
 }
 
-func (k *keepers) all() []*service.PackService {
-	return []*service.PackService{k.libraries, k.ruleSets}
+func (k *keepers) all() []*service.KeptService {
+	return []*service.KeptService{k.libraries, k.ruleSets}
 }
 
 // lookup finds a library or a rule set by its name.
@@ -38,8 +39,8 @@ func (k *keepers) WithLinks(readers service.MountReaders, uploads string, src se
 }
 
 // SourceChanged moves every linked library and rule set that follows c.
-func (k *keepers) SourceChanged(ctx context.Context, c mounts.Change) ([]service.PackMove, error) {
-	var out []service.PackMove
+func (k *keepers) SourceChanged(ctx context.Context, c mounts.Change) ([]service.KeptMove, error) {
+	var out []service.KeptMove
 	for _, s := range k.all() {
 		moves, err := s.SourceChanged(ctx, c)
 		if err != nil {
@@ -51,8 +52,8 @@ func (k *keepers) SourceChanged(ctx context.Context, c mounts.Change) ([]service
 }
 
 // PollSources makes one pass over every linked library and rule set.
-func (k *keepers) PollSources(ctx context.Context) ([]service.PackMove, error) {
-	var out []service.PackMove
+func (k *keepers) PollSources(ctx context.Context) ([]service.KeptMove, error) {
+	var out []service.KeptMove
 	for _, s := range k.all() {
 		moves, err := s.PollSources(ctx)
 		if err != nil {
@@ -483,13 +484,13 @@ func ruleSetNames(args []string) []string {
 // server would keep from it, the files to send, project.yaml first, and the descriptor's path.
 type localProject struct {
 	id, title  string
-	record     *webapi.PackRecord
+	record     *storepb.KeptRecord
 	files      fileSet
 	descriptor string
 }
 
 // readLocalProject reads the project.yaml at arg, or in the folder arg names, as the server reads
-// one (projects.PackFromFiles). files holds project.yaml and the files its relative sections name,
+// one (projects.KeptFromFiles). files holds project.yaml and the files its relative sections name,
 // with their hashes.
 func readLocalProject(arg string) (localProject, error) {
 	descriptor := arg
@@ -505,7 +506,7 @@ func readLocalProject(arg string) (localProject, error) {
 	if err != nil {
 		return localProject{}, err
 	}
-	declared, rec, kept, err := projects.PackFromFiles(rels, func(rel string) ([]byte, error) {
+	declared, rec, kept, err := projects.KeptFromFiles(rels, func(rel string) ([]byte, error) {
 		return os.ReadFile(filepath.Join(dir, filepath.FromSlash(rel))) // #nosec G304 -- a file in the project folder the user named
 	})
 	if err != nil {

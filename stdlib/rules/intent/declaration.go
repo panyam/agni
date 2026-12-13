@@ -31,6 +31,10 @@ type Declaration struct {
 	// voltageDomainRule fails when a declared rail is absent. It also fails when the rail is present
 	// and its name-derived nominal disagrees with the declared domain (a rail on the wrong domain).
 	VoltageDomains []VoltageDomain
+	// Selectors maps a nets row's key to its pin selector, "REF.PIN", for a row that finds its net by
+	// where it is rather than by its name (agni 2416). The key is then a label, and a rule finds the
+	// row's net through Model.IntentNet. selector-unmatched reports a selector that finds none.
+	Selectors map[string]string
 	// Subsystems lists the named architectural subsystems that the design must instantiate, such as a
 	// clock tree, a reset scheme or the power tree. Each compiles to one rule, intent/subsystem-<slug>.
 	// A subsystem fails when its declared source component is absent or any of its declared nets is

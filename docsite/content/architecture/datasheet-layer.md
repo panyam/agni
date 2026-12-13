@@ -237,6 +237,13 @@ A pin is a property of the **part type**, never of a placement. One `PartSpec` d
 a design may place fifty instances, so no {{ explainable "reference-designator" }} appears anywhere
 in this contract. The rule fans a type-level pin fact out across instances.
 
+A pin also carries `interface`, `signal` and `channel` where its table states them (agni issue
+2417). A CAN transceiver's CANH is `{interface: CAN, signal: CANH}`, and a dual transceiver numbers
+its two copies, so TXD1, RXD1, CANH1 and CANL1 are channel 1. With a params tier, each placed pin
+that resolves to a spec pin gets these, and its role from the pin's function, as datasheet claims in
+`pin.property`. A pack or a design overrides one pin with an assignment that selects the part number
+and the pin name, and `pin-claims-agree` reports the override at info severity.
+
 ![pin resolution precedence]({{.Site.PathPrefix}}/static/images/datasheet/pin-precedence.svg)
 
 Resolution leads with the pin NAME and uses the number only to break ties. **A pin number is a fact

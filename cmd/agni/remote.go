@@ -17,6 +17,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/spf13/cobra"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/teamca"
@@ -446,12 +447,12 @@ func storedDesignRuleSets(cmd *cobra.Command, remoteURL, arg string) ([]string, 
 
 // getRuleSet reads one rule set the server keeps, by resource name, as the record its checklists are
 // layered from.
-func (r *remoteServer) getRuleSet(ctx context.Context, name string) (*webapi.PackRecord, error) {
+func (r *remoteServer) getRuleSet(ctx context.Context, name string) (*storepb.KeptRecord, error) {
 	s, err := webapiconnect.NewRuleSetServiceClient(r.http, r.url).GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: name})
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	return &webapi.PackRecord{Name: s.GetName(), Title: s.GetTitle(), Config: &webapi.AnalysisConfig{Checklists: s.GetConfig().GetChecklists()}}, nil
+	return &storepb.KeptRecord{Name: s.GetName(), Title: s.GetTitle(), Config: &webapi.AnalysisConfig{Checklists: s.GetConfig().GetChecklists()}}, nil
 }
 
 // envToken names the variable a CLI command reads its --remote server's token from.

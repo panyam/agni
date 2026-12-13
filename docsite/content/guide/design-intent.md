@@ -43,6 +43,22 @@ because the project reads its descriptor and finds the section:
 
 {{ agniRun "content/guide/runs/intent-domain-mismatch.yaml" }}
 
+Two rules share the work. `intent/voltage-domain-mismatch` checks that each rail the intent names is
+on the board. Each row's nominal is also a declared claim on its rail, and `volts-agreement` compares
+it with the voltage the rail's name states and, with `--params`, the voltage its regulator gives.
+
+A row keyed by a net's name stops finding the rail when the rail is renamed. Key it by where the
+rail is instead, and it follows the rail (agni issue 2416):
+
+```yaml
+intent:
+  nets:
+    io_rail: {select: {pin: U4.VDDIO}, nominal: 1.8, domain: io}
+```
+
+The row finds the net on U4's pin named VDDIO, whatever the net is called. A selector that finds no
+net is `intent/selector-unmatched`'s finding. A selector row declares `nominal` and `domain` today.
+
 Intent is usually per-**design**, where naming conventions, interface profiles and seeded parameters
 are usually per-project. Each board has its own intended architecture, so the declaration lives with
 the board rather than with the team, in the one file that already says which files the board is. A

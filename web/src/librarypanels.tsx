@@ -797,7 +797,7 @@ function Validate(props: { design: string; onMade: (r: Report) => void }) {
   const load = () => {
     void listKept(RULE_SETS).then(setPacks).catch((err) => setStatus(explain(err)));
     void listProjects()
-      .then((ps) => setProjects(ps.filter((p) => p.designs.includes(props.design) || p.defaultRuleSets.length > 0)))
+      .then((ps) => setProjects(ps.filter((p) => p.defaultRuleSets.length > 0)))
       .catch(() => setProjects([]));
   };
   const toggle = (name: string, on: boolean) => setChosen(on ? [...chosen(), name] : chosen().filter((n) => n !== name));

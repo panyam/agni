@@ -1,4 +1,4 @@
-#agni-run dd4d90162a7ccfe4
+#agni-run 22a67269c6358529
 n               provenance
 PMIC_MAIN_12V0  boards/gateway/gateway.edn:PMIC_MAIN_12V0
 

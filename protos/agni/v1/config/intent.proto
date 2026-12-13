@@ -85,6 +85,17 @@ message NetIntent {
   // walks to a pull-up asks at this limit. Those rules are i2c-pull-up, the redundant and split-rail
   // counts, and a profile's missing-pullup.
   int32 pull_up_reach_hops = 10;
+  // select finds the net by where it is rather than by its name, so the row follows the net through
+  // a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+  // "io_rail", and names no net. A selector that finds no net is a finding of its own.
+  NetSelector select = 11;
+}
+
+// NetSelector names a net by structure. One field is set.
+message NetSelector {
+  // pin is a component's pin as "REF.PIN", such as "U4.VDDIO". PIN is the pin's name in the part
+  // type, or its designator. The selector finds the net that pin connects to.
+  string pin = 1;
 }
 
 message PowerSequence {

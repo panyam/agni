@@ -16,6 +16,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/query"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/stdlib/profiles"
 	"github.com/panyam/agni/stdlib/rulefiles"
@@ -392,7 +393,7 @@ func OverlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 // issue 1704). Each pack is a tier of its own, applied in order the way a request's config is: its
 // convention and intent replace what came before, its params replace the corpus, and its profiles,
 // symbols and library accumulate. Its profiles register under the pack's name, as a project's do.
-func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore, p *webapi.Project, d *webapi.Design, packs []*webapi.PackRecord, req *webapi.OverlayConfig, baseConvention string) (Overlay, error) {
+func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore, p *webapi.Project, d *webapi.Design, packs []*storepb.KeptRecord, req *webapi.OverlayConfig, baseConvention string) (Overlay, error) {
 	// Seeded with every input this call can see. What a resolver reads is folded in below, where it is
 	// read, because only the resolver knows what it opened.
 	id := &overlayID{}
@@ -502,10 +503,10 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 // A pack's naming convention layers field by field over the one before it: its lexicon replaces the
 // lexicon, and its name and rules replace the rules. So a pack that teaches the design's names and a
 // later one that checks them both apply.
-func layerPacks(ctx context.Context, resolver ConfigResolver, packs []*webapi.PackRecord, base Overlay, baseConvention string, id *overlayID) (Overlay, error) {
+func layerPacks(ctx context.Context, resolver ConfigResolver, packs []*storepb.KeptRecord, base Overlay, baseConvention string, id *overlayID) (Overlay, error) {
 	conv := base.Convention
 	for _, pk := range packs {
-		cfg, err := packConfigURIs(pk)
+		cfg, err := keptConfigURIs(pk)
 		if err != nil {
 			return Overlay{}, err
 		}
@@ -768,19 +769,17 @@ func designInput(d *webapi.Design) *webapi.Design {
 	return d
 }
 
-// projectInput is p without its designs, which lists who extends it rather than what it configures.
+// projectInput is p as a run reads it.
 func projectInput(p *webapi.Project) *webapi.Project {
 	if p == nil {
 		return nil
 	}
-	p = proto.CloneOf(p)
-	p.Designs = nil
-	return p
+	return proto.CloneOf(p)
 }
 
 // packInput is pk without when it changed and where it was read from. Its hash, files and uri stay,
 // since they say what a read of it reads.
-func packInput(pk *webapi.PackRecord) *webapi.PackRecord {
+func packInput(pk *storepb.KeptRecord) *storepb.KeptRecord {
 	if pk == nil {
 		return nil
 	}

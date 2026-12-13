@@ -21,6 +21,7 @@ import (
 
 	"github.com/panyam/agni/examples/common"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 //go:embed walkthrough.md
@@ -95,9 +96,15 @@ func main() {
 	})
 
 	demo.Bind("group").Run(func(demokit.StepContext) *demokit.StepResult {
-		names := []string{"designs/mixer", "designs/mixer-rev-a", "designs/mixer-rev-b"}
-		if _, err := t.projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Title: "Mixer lab", Designs: names}}); err != nil {
+		if _, err := t.projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Title: "Mixer lab"}}); err != nil {
 			return demokit.Errf("create the project: %v", err)
+		}
+		// A series names its project, so moving the mixer's series moves its three revisions (agni issue 2441).
+		if _, err := t.projects.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{
+			Series:     &webapi.Series{Name: mixerSeries, Project: "projects/lab"},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}},
+		}); err != nil {
+			return demokit.Errf("move the series: %v", err)
 		}
 		list, err := t.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/lab"`})
 		if err != nil {
@@ -116,6 +123,14 @@ func main() {
 	})
 
 	demo.Bind("ungroup").Run(func(demokit.StepContext) *demokit.StepResult {
+		_, err := t.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"})
+		fmt.Printf("DeleteProject(projects/lab) while it holds the series: %v\n", err)
+		if _, err := t.projects.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{
+			Series:     &webapi.Series{Name: mixerSeries, Project: "projects/global"},
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}},
+		}); err != nil {
+			return demokit.Errf("move the series back: %v", err)
+		}
 		if _, err := t.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); err != nil {
 			return demokit.Errf("delete the project: %v", err)
 		}

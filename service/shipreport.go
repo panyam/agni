@@ -16,7 +16,7 @@ import (
 // and it keeps following its rule sets, so a rule added later reaches it. GetShipDelta then says what
 // the later rules find that the ship report did not.
 
-// Pinner keeps a version of a library or a rule set past the startup sweep, as PackService.Pin does.
+// Pinner keeps a version of a library or a rule set past the startup sweep, as KeptService.Pin does.
 type Pinner interface {
 	Pin(ctx context.Context, name, hash string) (string, error)
 }

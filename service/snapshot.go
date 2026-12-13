@@ -18,6 +18,7 @@ import (
 	"github.com/panyam/agni/core/timing"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/readers/formats"
 	"google.golang.org/protobuf/proto"
@@ -85,7 +86,7 @@ type Snap struct {
 	Config *webapi.OverlayConfig
 	// Packs are the packs the design was read under, in order, as they were read. ListChecklists
 	// offers their checklists (agni issue 1851).
-	Packs    []*webapi.PackRecord
+	Packs    []*storepb.KeptRecord
 	Revision string
 	// Imagine a client sends a design's files. A snapshot of those files reads through Loader and
 	// Projects. A snapshot of files the host serves has both nil, and it reads through the service's
@@ -768,16 +769,16 @@ func (s *SnapshotService) designURI(ctx context.Context, def *webapi.Snapshot) (
 
 // definitionPacks looks up the packs a definition names and returns them with each one's hash, in
 // order (agni issue 1704). A definition naming none returns nil.
-func (s *SnapshotService) definitionPacks(ctx context.Context, def *webapi.Snapshot) ([]*webapi.PackRecord, []string, error) {
+func (s *SnapshotService) definitionPacks(ctx context.Context, def *webapi.Snapshot) ([]*storepb.KeptRecord, []string, error) {
 	names, err := s.packNamesOf(ctx, def)
 	if err != nil || len(names) == 0 {
 		return nil, nil, err
 	}
-	var lookup PackLookup
+	var lookup KeptLookup
 	if s.projects != nil {
 		lookup = s.projects.Packs
 	}
-	packs, err := ResolvePacks(ctx, lookup, names)
+	packs, err := ResolveKept(ctx, lookup, names)
 	if err != nil {
 		return nil, nil, err
 	}

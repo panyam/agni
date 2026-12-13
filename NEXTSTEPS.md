@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-12, at `5ced77aa8`.
+Last pruned 2026-12-13, at `763c68e8d`.
 
 ## At a glance
 
@@ -27,18 +27,14 @@ Last pruned 2026-12-12, at `5ced77aa8`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (4 of 18, active). PR 2437 closed #2410, and PR 2450 closed #2412 and
-  #2414; #2411 is closed too. Next by the queue: #2420 (PropertyService). Intent goes away as #2416
-  lands: its nets and components become the design's assignments. Its modules, sequences, strap
-  groups and IO map move to templates, and no ticket covers that move yet. #1709 (rule authoring)
-  waits on #2413, #2417 and #2419.
-- **#2427, series** (8 of 10, active). PRs 2438, 2440, 2443, 2445, 2446 and 2447 merged.
-  `make -C exercises series` gives 25 pass, 3 wait, 0 fail at `5ced77aa8`, on file and sqlite;
-  the waits are #2434's. Next: #2434 (ship reports), then #2436 (viewer revisions). #2441 and
-  #2444 are waiting follow-ups. #2451 (P2, on #1709) splits packs into libraries a design reads
-  under and rule sets a check names.
-- This run: PRs 2445 and 2447 merged; dropped series/cli-2432, series/packs-2433 and
-  series/library-2442 (merged).
+- **#2409, properties** (8 of 18, active). PR 2459 closed #2416: intent's nets and components are
+  the design's assignments now. Next by the queue: #2420 (PropertyService). #2453 moves intent's
+  modules, sequences, strap groups and IO map to templates, and waits on #1709's template tickets.
+- **#2427, series** (10 of 11, active). PRs 2456 (#2436), 2458 (#2441) and 2457 (#2451) merged.
+  `make -C exercises series` gives 26 pass, 3 wait, 0 fail at `763c68e8d`, on file and sqlite; the
+  waits are #2434's. Next: PR 2460 (#2434, ship reports), retargeted to main. It needs main merged in,
+  and `webapi.PackRecord` becomes `storepb.KeptRecord`. #2444, #2455 and #2461 are waiting follow-ups.
+- This run: PRs 2456, 2457 and 2458 merged; dropped the #2451 thread (merged).
 
 ## Across threads
 

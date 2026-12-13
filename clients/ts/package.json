@@ -31,7 +31,7 @@
     "dist"
   ],
   "scripts": {
-    "gen": "buf generate ../../protos --template buf.gen.ts.yaml",
+    "gen": "buf generate ../../protos --template buf.gen.ts.yaml --exclude-path ../../protos/agni/v1/store",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

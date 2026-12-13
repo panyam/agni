@@ -34,7 +34,7 @@ type AccessGuard struct {
 	// design checks the caller may open the design named "designs/{d}". The catalog sets it.
 	design func(ctx context.Context, name string) error
 	// views checks the caller may open the library, rule set or pack with id, keyed by the uploads
-	// folder its kind's files sit in, such as "@libraries". PackService.WithGuard adds each.
+	// folder its kind's files sit in, such as "@libraries". KeptService.WithGuard adds each.
 	views map[string]func(ctx context.Context, id string) error
 }
 

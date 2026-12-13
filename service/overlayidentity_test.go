@@ -6,6 +6,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -121,7 +122,7 @@ func TestHandBuiltOverlayRefusesToIdentify(t *testing.T) {
 // the same blobs gives the design a new update_time, and without this every stored answer missed.
 func TestOutputOnlyFieldsLeaveTheIdentity(t *testing.T) {
 	cfg := digestResolver{digest: "sha256:cfg"}
-	id := func(p *webapi.Project, d *webapi.Design, packs ...*webapi.PackRecord) string {
+	id := func(p *webapi.Project, d *webapi.Design, packs ...*storepb.KeptRecord) string {
 		t.Helper()
 		o, err := overlayFor(context.Background(), cfg, nil, p, d, packs, &webapi.OverlayConfig{}, "house")
 		if err != nil {
@@ -133,8 +134,8 @@ func TestOutputOnlyFieldsLeaveTheIdentity(t *testing.T) {
 		}
 		return v
 	}
-	pack := func() *webapi.PackRecord {
-		return &webapi.PackRecord{Name: "packs/house", Uri: "mount://packs/house", Hash: "sha256:h"}
+	pack := func() *storepb.KeptRecord {
+		return &storepb.KeptRecord{Name: "packs/house", Uri: "mount://packs/house", Hash: "sha256:h"}
 	}
 	baseline := id(project("projects/p"), &webapi.Design{Name: "designs/d", Uri: "mount://uploads/d/1/x.kicad_sch"}, pack())
 
@@ -144,12 +145,11 @@ func TestOutputOnlyFieldsLeaveTheIdentity(t *testing.T) {
 		Related:       []*webapi.RelatedDesign{{Design: "designs/pwr", Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}},
 		AccessSources: []string{"github://hw/board"}, RoutingKey: "12345",
 	}
-	withDesigns := project("projects/p")
-	withDesigns.Designs = []string{"designs/d", "designs/e"}
+	plain := project("projects/p")
 	synced := pack()
 	synced.UpdateTime = timestamppb.Now()
 	synced.Source = &webapi.ArtifactSource{Mount: "packs", ReadTime: timestamppb.Now()}
-	if got := id(withDesigns, stored, synced); got != baseline {
+	if got := id(plain, stored, synced); got != baseline {
 		t.Errorf("output-only fields moved the identity from %s to %s", baseline, got)
 	}
 

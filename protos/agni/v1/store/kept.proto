@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package agni.v1.store;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/store;storepb";
+
+import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/designs.proto";
+import "agni/v1/webapi/snapshot.proto";
+import "google/protobuf/timestamp.proto";
+
+// KeptRecord is how a server keeps a library or a rule set (agni issue 2451): its config in the shape
+// a `project.yaml` binds to, holding only that kind's sections, and the files they name. The overlay
+// layers it as it layers a project's config. It sits in its own package because no RPC carries it:
+// LibraryService and RuleSetService answer with Library and RuleSet, a folder store keeps one as
+// `<id>.json`, and the client generators skip this package.
+message KeptRecord {
+  // name is "libraries/{library}" or "rulesets/{rule_set}".
+  string name = 1;
+  string title = 2;
+  // config holds the kind's sections. Its file tiers are each a `mount://` URI or a path among files.
+  agni.v1.webapi.AnalysisConfig config = 3;
+  repeated agni.v1.webapi.SnapshotFile files = 4;
+  // uri is the folder the files are read from, against which config's relative paths resolve.
+  string uri = 5;
+  // hash names config and files, "sha256:<hex>".
+  string hash = 6;
+  google.protobuf.Timestamp update_time = 7;
+  // source is where a linked record was read from.
+  agni.v1.webapi.ArtifactSource source = 8;
+}

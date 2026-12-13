@@ -124,7 +124,7 @@ checklists:
         items:
           - id: "A1"
             title: each rail sits at its declared voltage
-            rule: intent/voltage-domain-mismatch
+            rule: volts-agreement
           - id: "A2"
             title: every connector declared internal exists
             rule: intent/exposure-declared

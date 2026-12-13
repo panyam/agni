@@ -10,7 +10,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/service"
 )
 
@@ -28,7 +28,7 @@ func versionKey(id string) (base, key string, ok bool) {
 }
 
 // Pin keeps the version of pack id named version as `<id>@<version>`.
-func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.PackRecord, error) {
+func (r *DirKept) Pin(ctx context.Context, id, version string) (*storepb.KeptRecord, error) {
 	vid := id + "@" + version
 	_, key, ok := versionKey(vid)
 	if !ok {
@@ -48,7 +48,7 @@ func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.PackRec
 	if v := service.PackVersion(cur.GetHash()); v != version {
 		return nil, fmt.Errorf("%w: %s holds version %s now, not %s, and only its current version can be pinned", service.ErrFailedPrecondition, r.name(id), v, version)
 	}
-	pinned := proto.Clone(cur).(*webapi.PackRecord)
+	pinned := proto.Clone(cur).(*storepb.KeptRecord)
 	pinned.Name = r.name(vid)
 	b, err := protojson.Marshal(pinned)
 	if err != nil {
@@ -62,12 +62,12 @@ func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.PackRec
 }
 
 // pinnedVersions reads every pinned version, of every pack.
-func (r *DirPacks) pinnedVersions(ctx context.Context) ([]*webapi.PackRecord, error) {
+func (r *DirKept) pinnedVersions(ctx context.Context) ([]*storepb.KeptRecord, error) {
 	entries, err := r.recs.List(ctx, "")
 	if err != nil {
 		return nil, err
 	}
-	var out []*webapi.PackRecord
+	var out []*storepb.KeptRecord
 	for _, e := range entries {
 		id, ok := strings.CutSuffix(e.Name, ".json")
 		if !ok || e.Dir {
@@ -86,8 +86,8 @@ func (r *DirPacks) pinnedVersions(ctx context.Context) ([]*webapi.PackRecord, er
 }
 
 // keptAndPinned is every pack as kept now, then every pinned version.
-func (r *DirPacks) keptAndPinned(ctx context.Context) ([]*webapi.PackRecord, error) {
-	all, err := r.Packs(ctx)
+func (r *DirKept) keptAndPinned(ctx context.Context) ([]*storepb.KeptRecord, error) {
+	all, err := r.Records(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -134,122 +134,122 @@ public final class ProjectProto extends com.google.protobuf.GeneratedFile {
       "webapi\032\033agni/v1/webapi/config.proto\032 goo" +
       "gle/protobuf/field_mask.proto\032\033google/pr" +
       "otobuf/empty.proto\032\037google/protobuf/time" +
-      "stamp.proto\"\366\001\n\007Project\022\022\n\004name\030\001 \001(\tR\004n" +
+      "stamp.proto\"\353\001\n\007Project\022\022\n\004name\030\001 \001(\tR\004n" +
       "ame\022\024\n\005title\030\002 \001(\tR\005title\022\020\n\003uri\030\003 \001(\tR\003" +
       "uri\0226\n\006config\030\t \001(\0132\036.agni.v1.webapi.Ana" +
-      "lysisConfigR\006config\022\030\n\007designs\030\n \003(\tR\007de" +
-      "signs\022*\n\021default_rule_sets\030\014 \003(\tR\017defaul" +
-      "tRuleSetsJ\004\010\004\020\005J\004\010\005\020\006J\004\010\006\020\007J\004\010\007\020\010J\004\010\010\020\tJ" +
-      "\004\010\013\020\014R\rdefault_packs\"\330\t\n\006Design\022\022\n\004name\030" +
-      "\001 \001(\tR\004name\022\024\n\005title\030\002 \001(\tR\005title\022\020\n\003uri" +
-      "\030\003 \001(\tR\003uri\022\033\n\tentry_uri\030\004 \001(\tR\010entryUri" +
-      "\022%\n\016companion_uris\030\005 \003(\tR\rcompanionUris\022" +
-      "\027\n\007bom_uri\030\022 \001(\tR\006bomUri\0226\n\006config\030\007 \001(\013" +
-      "2\036.agni.v1.webapi.AnalysisConfigR\006config" +
-      "\022\026\n\006series\030\n \001(\tR\006series\022\032\n\010revision\030\024 \001" +
-      "(\005R\010revision\022 \n\013predecessor\030\025 \001(\tR\013prede" +
-      "cessor\0227\n\007related\030\026 \003(\0132\035.agni.v1.webapi" +
-      ".RelatedDesignR\007related\022\032\n\010archived\030\027 \001(" +
-      "\010R\010archived\022=\n\014archive_time\030\030 \001(\0132\032.goog" +
-      "le.protobuf.TimestampR\013archiveTime\022N\n\023re" +
-      "moved_predecessor\030\031 \001(\0132\035.agni.v1.webapi" +
-      ".RemovedDesignR\022removedPredecessor\022F\n\017re" +
-      "moved_related\030\032 \003(\0132\035.agni.v1.webapi.Rem" +
-      "ovedDesignR\016removedRelated\022N\n\025libraries_" +
-      "update_time\030\035 \001(\0132\032.google.protobuf.Time" +
-      "stampR\023librariesUpdateTime\022+\n\021flatten_hi" +
-      "erarchy\030\t \001(\010R\020flattenHierarchy\022;\n\013updat" +
-      "e_time\030\013 \001(\0132\032.google.protobuf.Timestamp" +
-      "R\nupdateTime\022\034\n\tartifacts\030\r \003(\tR\tartifac" +
-      "ts\022\033\n\tread_only\030\016 \001(\010R\010readOnly\022\034\n\tlibra" +
-      "ries\030\034 \003(\tR\tlibraries\022%\n\016access_sources\030" +
-      "\020 \003(\tR\raccessSources\022F\n\020on_source_change" +
-      "\030\021 \001(\0162\034.agni.v1.webapi.SourceChangeR\016on" +
-      "SourceChange\022\037\n\013routing_key\030\023 \001(\tR\nrouti" +
-      "ngKey\022\037\n\013ship_report\030( \001(\tR\nshipReport\022;" +
-      "\n\013freeze_time\030) \001(\0132\032.google.protobuf.Ti" +
-      "mestampR\nfreezeTime\022(\n\020pinned_rule_sets\030" +
-      "* \003(\tR\016pinnedRuleSetsJ\004\010\006\020\007J\004\010\010\020\tJ\004\010\014\020\rJ" +
-      "\004\010\017\020\020J\004\010\033\020\034R\trevisionsR\rseries_latestR\005p" +
-      "acksR\021packs_update_time\"X\n\rRelatedDesign" +
-      "\022\026\n\006design\030\001 \001(\tR\006design\022/\n\004kind\030\002 \001(\0162\033" +
-      ".agni.v1.webapi.RelatedKindR\004kind\"\316\001\n\rRe" +
-      "movedDesign\022\026\n\006design\030\001 \001(\tR\006design\022\024\n\005t" +
-      "itle\030\002 \001(\tR\005title\022!\n\014content_hash\030\003 \001(\tR" +
-      "\013contentHash\022/\n\004kind\030\004 \001(\0162\033.agni.v1.web" +
-      "api.RelatedKindR\004kind\022;\n\013remove_time\030\005 \001" +
-      "(\0132\032.google.protobuf.TimestampR\nremoveTi" +
-      "me\"\316\001\n\006Series\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005tit" +
-      "le\030\002 \001(\tR\005title\022\030\n\007project\030\003 \001(\tR\007projec" +
-      "t\022\'\n\017latest_revision\030\004 \001(\005R\016latestRevisi" +
-      "on\022;\n\013update_time\030\005 \001(\0132\032.google.protobu" +
-      "f.TimestampR\nupdateTime\022\032\n\010archived\030\006 \001(" +
-      "\010R\010archived\"b\n\023CreateSeriesRequest\022\033\n\tse" +
-      "ries_id\030\001 \001(\tR\010seriesId\022.\n\006series\030\002 \001(\0132" +
-      "\026.agni.v1.webapi.SeriesR\006series\"&\n\020GetSe" +
-      "riesRequest\022\022\n\004name\030\001 \001(\tR\004name\"\214\001\n\021List" +
-      "SeriesRequest\022\033\n\tpage_size\030\001 \001(\005R\010pageSi" +
-      "ze\022\035\n\npage_token\030\002 \001(\tR\tpageToken\022\026\n\006fil" +
-      "ter\030\003 \001(\tR\006filter\022#\n\rshow_archived\030\004 \001(\010" +
-      "R\014showArchived\"l\n\022ListSeriesResponse\022.\n\006" +
-      "series\030\001 \003(\0132\026.agni.v1.webapi.SeriesR\006se" +
-      "ries\022&\n\017next_page_token\030\002 \001(\tR\rnextPageT" +
-      "oken\"\202\001\n\023UpdateSeriesRequest\022.\n\006series\030\001" +
-      " \001(\0132\026.agni.v1.webapi.SeriesR\006series\022;\n\013" +
-      "update_mask\030\002 \001(\0132\032.google.protobuf.Fiel" +
-      "dMaskR\nupdateMask\"?\n\023DeleteSeriesRequest" +
-      "\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005force\030\002 \001(\010R\005for" +
-      "ce\"\'\n\021GetProjectRequest\022\022\n\004name\030\001 \001(\tR\004n" +
-      "ame\"i\n\023ListProjectsRequest\022\033\n\tpage_size\030" +
-      "\001 \001(\005R\010pageSize\022\035\n\npage_token\030\002 \001(\tR\tpag" +
-      "eToken\022\026\n\006filter\030\003 \001(\tR\006filter\"s\n\024ListPr" +
-      "ojectsResponse\0223\n\010projects\030\001 \003(\0132\027.agni." +
-      "v1.webapi.ProjectR\010projects\022&\n\017next_page" +
-      "_token\030\002 \001(\tR\rnextPageToken\"h\n\024CreatePro" +
-      "jectRequest\022\035\n\nproject_id\030\001 \001(\tR\tproject" +
-      "Id\0221\n\007project\030\002 \001(\0132\027.agni.v1.webapi.Pro" +
-      "jectR\007project\"\206\001\n\024UpdateProjectRequest\0221" +
-      "\n\007project\030\001 \001(\0132\027.agni.v1.webapi.Project" +
-      "R\007project\022;\n\013update_mask\030\002 \001(\0132\032.google." +
-      "protobuf.FieldMaskR\nupdateMask\"@\n\024Delete" +
-      "ProjectRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005fo" +
-      "rce\030\002 \001(\010R\005force\"(\n\024ResolveDesignRequest" +
-      "\022\020\n\003uri\030\001 \001(\tR\003uri\"z\n\025ResolveDesignRespo" +
-      "nse\022.\n\006design\030\001 \001(\0132\026.agni.v1.webapi.Des" +
-      "ignR\006design\0221\n\007project\030\002 \001(\0132\027.agni.v1.w" +
-      "ebapi.ProjectR\007project*g\n\013RelatedKind\022\034\n" +
-      "\030RELATED_KIND_UNSPECIFIED\020\000\022\035\n\031RELATED_K" +
-      "IND_INCORPORATES\020\001\022\033\n\027RELATED_KIND_VARIA" +
-      "NT_OF\020\002*]\n\014SourceChange\022\035\n\031SOURCE_CHANGE" +
-      "_UNSPECIFIED\020\000\022\026\n\022SOURCE_CHANGE_SYNC\020\001\022\026" +
-      "\n\022SOURCE_CHANGE_MARK\020\0022\205\007\n\016ProjectServic" +
-      "e\022H\n\nGetProject\022!.agni.v1.webapi.GetProj" +
-      "ectRequest\032\027.agni.v1.webapi.Project\022Y\n\014L" +
-      "istProjects\022#.agni.v1.webapi.ListProject" +
-      "sRequest\032$.agni.v1.webapi.ListProjectsRe" +
-      "sponse\022N\n\rCreateProject\022$.agni.v1.webapi" +
-      ".CreateProjectRequest\032\027.agni.v1.webapi.P" +
-      "roject\022N\n\rUpdateProject\022$.agni.v1.webapi" +
-      ".UpdateProjectRequest\032\027.agni.v1.webapi.P" +
-      "roject\022M\n\rDeleteProject\022$.agni.v1.webapi" +
-      ".DeleteProjectRequest\032\026.google.protobuf." +
-      "Empty\022K\n\014CreateSeries\022#.agni.v1.webapi.C" +
-      "reateSeriesRequest\032\026.agni.v1.webapi.Seri" +
-      "es\022E\n\tGetSeries\022 .agni.v1.webapi.GetSeri" +
-      "esRequest\032\026.agni.v1.webapi.Series\022S\n\nLis" +
-      "tSeries\022!.agni.v1.webapi.ListSeriesReque" +
-      "st\032\".agni.v1.webapi.ListSeriesResponse\022K" +
-      "\n\014UpdateSeries\022#.agni.v1.webapi.UpdateSe" +
-      "riesRequest\032\026.agni.v1.webapi.Series\022K\n\014D" +
-      "eleteSeries\022#.agni.v1.webapi.DeleteSerie" +
-      "sRequest\032\026.google.protobuf.Empty\022\\\n\rReso" +
-      "lveDesign\022$.agni.v1.webapi.ResolveDesign" +
-      "Request\032%.agni.v1.webapi.ResolveDesignRe" +
-      "sponseB\267\001\n\037io.github.panyam.agni.v1.weba" +
-      "piB\014ProjectProtoP\001Z,github.com/panyam/ag" +
-      "ni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1" +
-      ".Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webap" +
-      "i\\GPBMetadata\352\002\020Agni::V1::Webapib\006proto3"
+      "lysisConfigR\006config\022*\n\021default_rule_sets" +
+      "\030\014 \003(\tR\017defaultRuleSetsJ\004\010\004\020\005J\004\010\005\020\006J\004\010\006\020" +
+      "\007J\004\010\007\020\010J\004\010\010\020\tJ\004\010\n\020\013J\004\010\013\020\014R\007designsR\rdefa" +
+      "ult_packs\"\330\t\n\006Design\022\022\n\004name\030\001 \001(\tR\004name" +
+      "\022\024\n\005title\030\002 \001(\tR\005title\022\020\n\003uri\030\003 \001(\tR\003uri" +
+      "\022\033\n\tentry_uri\030\004 \001(\tR\010entryUri\022%\n\016compani" +
+      "on_uris\030\005 \003(\tR\rcompanionUris\022\027\n\007bom_uri\030" +
+      "\022 \001(\tR\006bomUri\0226\n\006config\030\007 \001(\0132\036.agni.v1." +
+      "webapi.AnalysisConfigR\006config\022\026\n\006series\030" +
+      "\n \001(\tR\006series\022\032\n\010revision\030\024 \001(\005R\010revisio" +
+      "n\022 \n\013predecessor\030\025 \001(\tR\013predecessor\0227\n\007r" +
+      "elated\030\026 \003(\0132\035.agni.v1.webapi.RelatedDes" +
+      "ignR\007related\022\032\n\010archived\030\027 \001(\010R\010archived" +
+      "\022=\n\014archive_time\030\030 \001(\0132\032.google.protobuf" +
+      ".TimestampR\013archiveTime\022N\n\023removed_prede" +
+      "cessor\030\031 \001(\0132\035.agni.v1.webapi.RemovedDes" +
+      "ignR\022removedPredecessor\022F\n\017removed_relat" +
+      "ed\030\032 \003(\0132\035.agni.v1.webapi.RemovedDesignR" +
+      "\016removedRelated\022N\n\025libraries_update_time" +
+      "\030\035 \001(\0132\032.google.protobuf.TimestampR\023libr" +
+      "ariesUpdateTime\022+\n\021flatten_hierarchy\030\t \001" +
+      "(\010R\020flattenHierarchy\022;\n\013update_time\030\013 \001(" +
+      "\0132\032.google.protobuf.TimestampR\nupdateTim" +
+      "e\022\034\n\tartifacts\030\r \003(\tR\tartifacts\022\033\n\tread_" +
+      "only\030\016 \001(\010R\010readOnly\022\034\n\tlibraries\030\034 \003(\tR" +
+      "\tlibraries\022%\n\016access_sources\030\020 \003(\tR\racce" +
+      "ssSources\022F\n\020on_source_change\030\021 \001(\0162\034.ag" +
+      "ni.v1.webapi.SourceChangeR\016onSourceChang" +
+      "e\022\037\n\013routing_key\030\023 \001(\tR\nroutingKey\022\037\n\013sh" +
+      "ip_report\030( \001(\tR\nshipReport\022;\n\013freeze_ti" +
+      "me\030) \001(\0132\032.google.protobuf.TimestampR\nfr" +
+      "eezeTime\022(\n\020pinned_rule_sets\030* \003(\tR\016pinn" +
+      "edRuleSetsJ\004\010\006\020\007J\004\010\010\020\tJ\004\010\014\020\rJ\004\010\017\020\020J\004\010\033\020\034" +
+      "R\trevisionsR\rseries_latestR\005packsR\021packs" +
+      "_update_time\"X\n\rRelatedDesign\022\026\n\006design\030" +
+      "\001 \001(\tR\006design\022/\n\004kind\030\002 \001(\0162\033.agni.v1.we" +
+      "bapi.RelatedKindR\004kind\"\316\001\n\rRemovedDesign" +
+      "\022\026\n\006design\030\001 \001(\tR\006design\022\024\n\005title\030\002 \001(\tR" +
+      "\005title\022!\n\014content_hash\030\003 \001(\tR\013contentHas" +
+      "h\022/\n\004kind\030\004 \001(\0162\033.agni.v1.webapi.Related" +
+      "KindR\004kind\022;\n\013remove_time\030\005 \001(\0132\032.google" +
+      ".protobuf.TimestampR\nremoveTime\"\316\001\n\006Seri" +
+      "es\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005title\030\002 \001(\tR\005t" +
+      "itle\022\030\n\007project\030\003 \001(\tR\007project\022\'\n\017latest" +
+      "_revision\030\004 \001(\005R\016latestRevision\022;\n\013updat" +
+      "e_time\030\005 \001(\0132\032.google.protobuf.Timestamp" +
+      "R\nupdateTime\022\032\n\010archived\030\006 \001(\010R\010archived" +
+      "\"b\n\023CreateSeriesRequest\022\033\n\tseries_id\030\001 \001" +
+      "(\tR\010seriesId\022.\n\006series\030\002 \001(\0132\026.agni.v1.w" +
+      "ebapi.SeriesR\006series\"&\n\020GetSeriesRequest" +
+      "\022\022\n\004name\030\001 \001(\tR\004name\"\214\001\n\021ListSeriesReque" +
+      "st\022\033\n\tpage_size\030\001 \001(\005R\010pageSize\022\035\n\npage_" +
+      "token\030\002 \001(\tR\tpageToken\022\026\n\006filter\030\003 \001(\tR\006" +
+      "filter\022#\n\rshow_archived\030\004 \001(\010R\014showArchi" +
+      "ved\"l\n\022ListSeriesResponse\022.\n\006series\030\001 \003(" +
+      "\0132\026.agni.v1.webapi.SeriesR\006series\022&\n\017nex" +
+      "t_page_token\030\002 \001(\tR\rnextPageToken\"\202\001\n\023Up" +
+      "dateSeriesRequest\022.\n\006series\030\001 \001(\0132\026.agni" +
+      ".v1.webapi.SeriesR\006series\022;\n\013update_mask" +
+      "\030\002 \001(\0132\032.google.protobuf.FieldMaskR\nupda" +
+      "teMask\"?\n\023DeleteSeriesRequest\022\022\n\004name\030\001 " +
+      "\001(\tR\004name\022\024\n\005force\030\002 \001(\010R\005force\"\'\n\021GetPr" +
+      "ojectRequest\022\022\n\004name\030\001 \001(\tR\004name\"i\n\023List" +
+      "ProjectsRequest\022\033\n\tpage_size\030\001 \001(\005R\010page" +
+      "Size\022\035\n\npage_token\030\002 \001(\tR\tpageToken\022\026\n\006f" +
+      "ilter\030\003 \001(\tR\006filter\"s\n\024ListProjectsRespo" +
+      "nse\0223\n\010projects\030\001 \003(\0132\027.agni.v1.webapi.P" +
+      "rojectR\010projects\022&\n\017next_page_token\030\002 \001(" +
+      "\tR\rnextPageToken\"h\n\024CreateProjectRequest" +
+      "\022\035\n\nproject_id\030\001 \001(\tR\tprojectId\0221\n\007proje" +
+      "ct\030\002 \001(\0132\027.agni.v1.webapi.ProjectR\007proje" +
+      "ct\"\206\001\n\024UpdateProjectRequest\0221\n\007project\030\001" +
+      " \001(\0132\027.agni.v1.webapi.ProjectR\007project\022;" +
+      "\n\013update_mask\030\002 \001(\0132\032.google.protobuf.Fi" +
+      "eldMaskR\nupdateMask\"@\n\024DeleteProjectRequ" +
+      "est\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005force\030\002 \001(\010R\005" +
+      "force\"(\n\024ResolveDesignRequest\022\020\n\003uri\030\001 \001" +
+      "(\tR\003uri\"z\n\025ResolveDesignResponse\022.\n\006desi" +
+      "gn\030\001 \001(\0132\026.agni.v1.webapi.DesignR\006design" +
+      "\0221\n\007project\030\002 \001(\0132\027.agni.v1.webapi.Proje" +
+      "ctR\007project*g\n\013RelatedKind\022\034\n\030RELATED_KI" +
+      "ND_UNSPECIFIED\020\000\022\035\n\031RELATED_KIND_INCORPO" +
+      "RATES\020\001\022\033\n\027RELATED_KIND_VARIANT_OF\020\002*]\n\014" +
+      "SourceChange\022\035\n\031SOURCE_CHANGE_UNSPECIFIE" +
+      "D\020\000\022\026\n\022SOURCE_CHANGE_SYNC\020\001\022\026\n\022SOURCE_CH" +
+      "ANGE_MARK\020\0022\205\007\n\016ProjectService\022H\n\nGetPro" +
+      "ject\022!.agni.v1.webapi.GetProjectRequest\032" +
+      "\027.agni.v1.webapi.Project\022Y\n\014ListProjects" +
+      "\022#.agni.v1.webapi.ListProjectsRequest\032$." +
+      "agni.v1.webapi.ListProjectsResponse\022N\n\rC" +
+      "reateProject\022$.agni.v1.webapi.CreateProj" +
+      "ectRequest\032\027.agni.v1.webapi.Project\022N\n\rU" +
+      "pdateProject\022$.agni.v1.webapi.UpdateProj" +
+      "ectRequest\032\027.agni.v1.webapi.Project\022M\n\rD" +
+      "eleteProject\022$.agni.v1.webapi.DeleteProj" +
+      "ectRequest\032\026.google.protobuf.Empty\022K\n\014Cr" +
+      "eateSeries\022#.agni.v1.webapi.CreateSeries" +
+      "Request\032\026.agni.v1.webapi.Series\022E\n\tGetSe" +
+      "ries\022 .agni.v1.webapi.GetSeriesRequest\032\026" +
+      ".agni.v1.webapi.Series\022S\n\nListSeries\022!.a" +
+      "gni.v1.webapi.ListSeriesRequest\032\".agni.v" +
+      "1.webapi.ListSeriesResponse\022K\n\014UpdateSer" +
+      "ies\022#.agni.v1.webapi.UpdateSeriesRequest" +
+      "\032\026.agni.v1.webapi.Series\022K\n\014DeleteSeries" +
+      "\022#.agni.v1.webapi.DeleteSeriesRequest\032\026." +
+      "google.protobuf.Empty\022\\\n\rResolveDesign\022$" +
+      ".agni.v1.webapi.ResolveDesignRequest\032%.a" +
+      "gni.v1.webapi.ResolveDesignResponseB\267\001\n\037" +
+      "io.github.panyam.agni.v1.webapiB\014Project" +
+      "ProtoP\001Z,github.com/panyam/agni/gen/go/a" +
+      "gni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016A" +
+      "gni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetada" +
+      "ta\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -264,7 +264,7 @@ public final class ProjectProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_Project_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_Project_descriptor,
-        new java.lang.String[] { "Name", "Title", "Uri", "Config", "Designs", "DefaultRuleSets", });
+        new java.lang.String[] { "Name", "Title", "Uri", "Config", "DefaultRuleSets", });
     internal_static_agni_v1_webapi_Design_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_agni_v1_webapi_Design_fieldAccessorTable = new

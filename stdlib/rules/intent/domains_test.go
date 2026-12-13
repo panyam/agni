@@ -25,14 +25,15 @@ func TestVoltageDomainFiresOnAbsentRail(t *testing.T) {
 	}
 }
 
-func TestVoltageDomainFiresOnWrongDomain(t *testing.T) {
-	// A rail named 5V0 is declared to be in the 3.3V domain, but its name declares a different voltage
-	// than the domain, so it is on the wrong domain and must fire.
+// A rail named 5V0 declared in the 3.3V domain is on the design, so this rule passes it. The voltage
+// its name states against the one declared is volts-agreement's finding now (agni 2416,
+// TestVoltsAgreementComparesTheDeclaredVoltage in stdlib/rules/builtin).
+func TestVoltageDomainLeavesTheVoltageToVoltsAgreement(t *testing.T) {
 	decl := declOf(t, "name: I\nintent:\n  nets:\n    5V0: {nominal: 3.3, domain: io_3v3}\n")
 	d := &ir.Design{Nets: []*ir.Net{{Name: "5V0"}}}
-	fs := check.RunBackground(check.NewModel(d), Compile(decl))
-	if len(fs) != 1 || check.EntityRef(fs[0].Subject) != "5V0" {
-		t.Fatalf("want one wrong-domain finding for 5V0, got %+v", fs)
+	vs := verdictsFor(t, decl, check.NewModel(d), RuleVoltageDomain)
+	if len(vs) != 1 || vs[0].Outcome != check.Pass || vs[0].Finding != nil {
+		t.Fatalf("voltage-domain-mismatch on a present 5V0 = %+v, want one pass", vs)
 	}
 }
 

@@ -11,7 +11,7 @@ import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/we
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { projectClient, uploadsClient, workspaceClient } from "./api.js";
 import { DesignList, explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
-import { designId, type Picked } from "./libraryupload.js";
+import { type Picked } from "./libraryupload.js";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
 import { importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
 
@@ -39,7 +39,7 @@ function Projects() {
   return (
     <div class="lb-library">
       <StoreNav here="projects" />
-      <p class="lb-tagline">A project lists designs and the rule sets a check of them applies first. A design can be in several projects.</p>
+      <p class="lb-tagline">A project holds series of designs, and the rule sets a check of them applies first.</p>
       <p class="lb-status" data-testid="projects-status">
         {status()}
       </p>
@@ -51,10 +51,9 @@ function Projects() {
                 <span class="lb-label">{p.title || lastSegment(p.name)}</span>
                 <span class="lb-id">{lastSegment(p.name)}</span>
               </a>
-              <span class="lb-when">
-                {p.designs.length} designs
-                <Show when={p.defaultRuleSets.length}> · rule sets {p.defaultRuleSets.map(lastSegment).join(", ")}</Show>
-              </span>
+              <Show when={p.defaultRuleSets.length}>
+                <span class="lb-when">rule sets {p.defaultRuleSets.map(lastSegment).join(", ")}</span>
+              </Show>
             </li>
           )}
         </For>
@@ -145,7 +144,6 @@ function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
   const [designs, setDesigns] = createSignal<Design[]>([]);
-  const [all, setAll] = createSignal<Design[]>([]);
   const [packs, setPacks] = createSignal<Kept[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   const load = async () => {
@@ -155,22 +153,17 @@ function ProjectPage(props: { id: string }) {
     setStatus("");
   };
   void load().catch((err) => setStatus(explain(err)));
-  void listAll()
-    .then((r) => setAll(r.designs))
-    .catch(() => setAll([]));
   void listKept(RULE_SETS)
     .then(setPacks)
     .catch(() => setPacks([]));
-  const update = (patch: { designs?: string[]; defaultRuleSets?: string[] }, paths: string[]) => {
+  const update = (patch: { defaultRuleSets?: string[] }, paths: string[]) => {
     setStatus("Saving…");
     void projectClient()
       .updateProject({ project: { name, ...patch }, updateMask: { paths } })
       .then(load)
       .catch((err) => setStatus(explain(err)));
   };
-  const setDesignList = (names: string[]) => update({ designs: names }, ["designs"]);
   const setPackList = (names: string[]) => update({ defaultRuleSets: names }, ["default_rule_sets"]);
-  const outside = () => all().filter((d) => !project()?.designs.includes(d.name));
   const unused = () => packs().filter((k) => !project()?.defaultRuleSets.includes(k.name));
   return (
     <div class="lb-design" data-testid="project-page">
@@ -204,18 +197,9 @@ function ProjectPage(props: { id: string }) {
               <AddOne label="Add a rule set" testid="add-ruleset" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultRuleSets, k])} />
             </Show>
             <h2>Designs</h2>
+            <p class="lb-note">The designs in this project's series. A design moves with its series.</p>
             <Show when={designs().length > 0} fallback={<p class="lb-note">No designs in this project yet.</p>}>
-              <DesignList
-                designs={designs()}
-                action={(d) => (
-                  <button type="button" class="lb-delete" onClick={() => setDesignList(p().designs.filter((n) => n !== d.name))}>
-                    Remove
-                  </button>
-                )}
-              />
-            </Show>
-            <Show when={outside().length > 0}>
-              <AddOne label="Add a design" testid="add-design" options={outside().map((d) => ({ value: d.name, label: d.title || designId(d.name) }))} onAdd={(d) => setDesignList([...p().designs, d])} />
+              <DesignList designs={designs()} />
             </Show>
           </>
         )}

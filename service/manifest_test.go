@@ -10,6 +10,7 @@ import (
 	"github.com/panyam/goapplib/storage/blobs"
 
 	"github.com/panyam/agni/core/render"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -80,7 +81,7 @@ func TestAManifestsInputsFollowEachLibrarysContent(t *testing.T) {
 	svc := NewDesignViewService(fakeLoader{}, noNative{}, render.DefaultStyle, nil)
 	rec := &webapi.Design{Libraries: []string{"libraries/house"}}
 	inputs := func(hash string) string {
-		snap := Snap{Packs: []*webapi.PackRecord{{Name: "libraries/house", Hash: hash}}}
+		snap := Snap{Packs: []*storepb.KeptRecord{{Name: "libraries/house", Hash: hash}}}
 		return partInputs(svc, snap, boardParts{}, "", rec, nil)
 	}
 	before, same, after := inputs("sha256:aaa"), inputs("sha256:aaa"), inputs("sha256:bbb")

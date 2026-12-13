@@ -40,7 +40,7 @@ func ValidVersion(v string) bool { return versionPattern.MatchString(v) }
 // "libraries/mb@3f2a9c1b7d0e". Pinning a version already kept returns it. The record must hold that
 // version now, since an earlier one's config is gone: a record that moved on is
 // FAILED_PRECONDITION. A name that already names a version returns itself once it is found.
-func (s *PackService) Pin(ctx context.Context, name, hash string) (string, error) {
+func (s *KeptService) Pin(ctx context.Context, name, hash string) (string, error) {
 	id, ok := s.kind.id(name)
 	if !ok {
 		return "", s.kind.badName(name)
@@ -49,7 +49,7 @@ func (s *PackService) Pin(ctx context.Context, name, hash string) (string, error
 		return "", s.kind.noStore()
 	}
 	if _, v := SplitVersion(id); v != "" {
-		if _, err := s.store.Pack(ctx, id); err != nil {
+		if _, err := s.store.Record(ctx, id); err != nil {
 			return "", err
 		}
 		return name, nil

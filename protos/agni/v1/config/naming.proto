@@ -68,8 +68,8 @@ message Assignment {
   // name identifies the assignment in a producer token (assign:<name>) and in another assignment's
   // overrides. It is required, and unique within one list.
   string name = 1;
-  // applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-  // net.
+  // applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+  // the pin field (agni 2417).
   string applies_to = 2;
   // match lists patterns, RE2 and matched without regard to case on the hierarchy leaf. The first
   // pattern that matches a name supplies the groups.
@@ -88,13 +88,25 @@ message Assignment {
   // name on anything but letters, digits, "." and "+". When two tokens read different values for a
   // key, the name reads no value for it, so 12V_TO_5V states no voltage.
   bool tokens = 8;
-  // Field 9 is kept for a query selector (agni 2416) and field 10 for a part type and pin name (agni
-  // 2417).
-  reserved 9, 10;
+  // Field 9 is kept for a query selector.
+  reserved 9;
+  // pin selects one pin of every placed part with a part number, in place of match or name_is, when
+  // applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+  // this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+  // from the datasheet's.
+  PinSelect pin = 10;
   // yields_to names assignments that beat this one, as if each named it in its overrides. A project
   // adds an assignment and lets one of the default pack's win on the nets both select, since it
   // cannot edit the pack's overrides (agni 2415).
   repeated string yields_to = 11;
+}
+
+// PinSelect names a pin of a part type: a part number and the pin's name in that part's datasheet.
+message PinSelect {
+  // part is the part number, compared without regard to case, as the datasheet layer joins.
+  string part = 1;
+  // pin is the pin's name, such as "STB".
+  string pin = 2;
 }
 
 // AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and

@@ -191,4 +191,37 @@ public interface NetIntentOrBuilder extends
    * @return The pullUpReachHops.
    */
   int getPullUpReachHops();
+
+  /**
+   * <pre>
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   * </pre>
+   *
+   * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+   * @return Whether the select field is set.
+   */
+  boolean hasSelect();
+  /**
+   * <pre>
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   * </pre>
+   *
+   * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+   * @return The select.
+   */
+  io.github.panyam.agni.v1.config.NetSelector getSelect();
+  /**
+   * <pre>
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   * </pre>
+   *
+   * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+   */
+  io.github.panyam.agni.v1.config.NetSelectorOrBuilder getSelectOrBuilder();
 }

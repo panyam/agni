@@ -110,6 +110,8 @@ type RoleVocab struct {
 	attrs attrVocab
 	// assigns are the default pack's assignments and the lexicon's own, compiled (agni 2412).
 	assigns []*assignment
+	// pinAssigns are the lexicon's assignments that select one pin of a part number (agni 2417).
+	pinAssigns []*pinAssignment
 	// inferRail is NetNameVocab.infer_rail_from_supply_pins, resolved (absent reads as on).
 	inferRail bool
 	// throughPairs are PinNameVocab.through_pair's templates, compiled.
@@ -463,6 +465,11 @@ func BuildRoleVocab(over *configpb.NamingLexicon) (*RoleVocab, error) {
 		return nil, err
 	}
 	v.assigns = assigns
+	pins, err := buildPinAssignments(merged, assigns)
+	if err != nil {
+		return nil, err
+	}
+	v.pinAssigns = pins
 	return v, nil
 }
 

@@ -1,4 +1,4 @@
-#agni-run e7c8263bb7e98b26
+#agni-run 417a46624333df8b
 findings by rule:
   dl/bus-lines-swapped   2
   esd-protection         4
@@ -9,4 +9,4 @@ findings by rule:
   test-point-coverage    29
 
 44 finding(s) total
-32438 subject(s) considered by 47 rule(s), 1065 not considered (--verdicts for the detail)
+32444 subject(s) considered by 48 rule(s), 1065 not considered (--verdicts for the detail)

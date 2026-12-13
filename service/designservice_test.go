@@ -7,6 +7,7 @@ import (
 	"errors"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"testing"
 	"testing/fstest"
 
@@ -240,18 +241,35 @@ func TestADesignServiceRefusesWhatItCannotWrite(t *testing.T) {
 
 func TestListDesignsFiltersByProjectAndRefusesOtherFilters(t *testing.T) {
 	ctx := context.Background()
-	svc, b, _ := designService(t)
-	for _, id := range []string{"a", "b"} {
-		newDesign(t, svc, b, id, "", "(edif "+id+")")
-	}
-	ps := service.NewProjectService(nil).WithRecords(service.NewMemProjectRecords())
-	if _, err := ps.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Designs: []string{"designs/b", "designs/g", "designs/gone"}}}); err != nil {
+	svc, projects, dv0, dv1 := seriesDesigns(t)
+	a := save(t, svc, &webapi.Design{Series: dv0})
+	b := save(t, svc, &webapi.Design{Series: dv1})
+	save(t, svc, &webapi.Design{Title: "elsewhere"})
+	s, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0})
+	if err != nil {
 		t.Fatal(err)
 	}
-	svc.WithProjects(ps)
-	list, err := svc.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/b200"`})
-	if err != nil || len(list.GetDesigns()) != 2 || list.GetDesigns()[0].GetName() != "designs/b" || list.GetDesigns()[1].GetName() != "designs/g" {
-		t.Errorf("project filter = %v, %v; want designs/b and designs/g", list.GetDesigns(), err)
+	mb := s.GetProject()
+	names := func() []string {
+		t.Helper()
+		list, err := svc.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "` + mb + `"`})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []string
+		for _, d := range list.GetDesigns() {
+			out = append(out, d.GetName())
+		}
+		return out
+	}
+	if got, want := names(), []string{a.GetName(), b.GetName()}; !slices.Equal(got, want) && !slices.Equal(got, []string{want[1], want[0]}) {
+		t.Errorf("project filter = %v; want the designs in DV0 and DV1, %v", got, want)
+	}
+	if _, err := projects.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{Series: &webapi.Series{Name: dv1, Project: service.GlobalProject}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := names(); !slices.Equal(got, []string{a.GetName()}) {
+		t.Errorf("project filter after DV1 moved to %s = %v; want DV0's design alone", service.GlobalProject, got)
 	}
 	if _, err := svc.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/none"`}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("filter on a missing project = %v, want ErrNotFound", err)

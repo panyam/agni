@@ -12,6 +12,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -60,7 +61,7 @@ func ReportID(name string) (design, report string, ok bool) {
 // WithReports lets the service keep reports in store, running each with checks, and returns s (agni
 // issue 1704). checks must share the resolver whose Designs and Packs this service's snapshots read.
 // Without it, every report method answers FAILED_PRECONDITION.
-func (s *DesignService) WithReports(store ReportStore, checks *CheckService, packs PackLookup) *DesignService {
+func (s *DesignService) WithReports(store ReportStore, checks *CheckService, packs KeptLookup) *DesignService {
 	s.reports, s.checks, s.packs = store, checks, packs
 	return s
 }
@@ -99,7 +100,7 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	if err != nil {
 		return nil, err
 	}
-	read, err := ResolvePacks(ctx, s.packs, packs)
+	read, err := ResolveKept(ctx, s.packs, packs)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +128,7 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	r.SourceVersions = sourceVersions(arts)
 	// It names each library and rule set it read with its hash, and the commit each linked one was
 	// read at, so a report after a push says which rules it ran (agni issues 1801, 2451).
-	var libs, sets []*webapi.PackRecord
+	var libs, sets []*storepb.KeptRecord
 	for _, p := range read {
 		if _, ok := librariesKind.id(p.GetName()); ok {
 			libs = append(libs, p)
@@ -137,7 +138,7 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 			r.RuleSets, r.RuleSetHashes = append(r.RuleSets, p.GetName()), append(r.RuleSetHashes, p.GetHash())
 		}
 	}
-	r.LibraryVersions, r.RuleSetVersions = PackVersions(libs), PackVersions(sets)
+	r.LibraryVersions, r.RuleSetVersions = KeptVersions(libs), KeptVersions(sets)
 	kept, err := s.reports.CreateReport(ctx, design, req.GetReportId(), r)
 	if err != nil {
 		return nil, err

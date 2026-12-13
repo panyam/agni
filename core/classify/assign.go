@@ -71,7 +71,10 @@ func compileAssignment(a *configpb.Assignment, origin string) (*assignment, erro
 		return nil, fmt.Errorf("an assignment needs a name")
 	}
 	if t := a.GetAppliesTo(); t != "" && t != "net" {
-		return nil, fmt.Errorf("assignment %s: applies_to %q, but only net is read today", a.GetName(), t)
+		return nil, fmt.Errorf("assignment %s: applies_to %q, but only net and pin are read today", a.GetName(), t)
+	}
+	if a.GetPin() != nil {
+		return nil, fmt.Errorf("assignment %s: pin selects a part's pin, so it needs applies_to: pin", a.GetName())
 	}
 	if len(a.GetMatch()) > 0 && a.GetNameIs() != "" {
 		return nil, fmt.Errorf("assignment %s: give match or name_is, not both", a.GetName())
@@ -439,6 +442,9 @@ func buildAssignments(merged, over *configpb.NamingLexicon) ([]*assignment, erro
 		}
 	}
 	for _, ua := range merged.GetAssign() {
+		if ua.GetAppliesTo() == "pin" {
+			continue
+		}
 		a, err := compileAssignment(ua, OriginConventions)
 		if err != nil {
 			return nil, err
@@ -492,4 +498,78 @@ func orEmpty(v *configpb.VocabPatterns) *configpb.VocabPatterns {
 		return &configpb.VocabPatterns{}
 	}
 	return v
+}
+
+// PinRoles are the values a pin's role takes from a datasheet's pin table, one per pin function. A
+// pin assignment that sets role must use one (agni 2417).
+var PinRoles = []string{"power_in", "power_out", "ground", "input", "output", "bidirectional", "passive", "no_connect"}
+
+// pinAssignment is a compiled assignment that selects one pin of a part number. Its claims override,
+// on this design, what the part's datasheet says of the pin. They are declared claims, and
+// pin-claims-agree reports one that differs from the datasheet.
+type pinAssignment struct {
+	name, part, pin string
+	sets            [][2]string
+}
+
+// buildPinAssignments compiles the lexicon's applies_to: pin assignments. nets are the net
+// assignments already compiled, so a name used by both is refused.
+func buildPinAssignments(merged *configpb.NamingLexicon, nets []*assignment) ([]*pinAssignment, error) {
+	names := map[string]bool{}
+	for _, a := range nets {
+		names[a.name] = true
+	}
+	var out []*pinAssignment
+	for _, a := range merged.GetAssign() {
+		if a.GetAppliesTo() != "pin" {
+			continue
+		}
+		name := a.GetName()
+		switch {
+		case name == "":
+			return nil, fmt.Errorf("an assignment needs a name")
+		case names[name]:
+			return nil, fmt.Errorf("assignment %s is named twice", name)
+		case a.GetPin().GetPart() == "" || a.GetPin().GetPin() == "":
+			return nil, fmt.Errorf("assignment %s applies to a pin, so it needs pin: {part, pin}", name)
+		case len(a.GetMatch()) > 0 || a.GetNameIs() != "" || len(a.GetExclude()) > 0 || a.GetTokens():
+			return nil, fmt.Errorf("assignment %s applies to a pin, so it selects with pin alone", name)
+		case len(a.GetOverrides()) > 0 || len(a.GetYieldsTo()) > 0:
+			return nil, fmt.Errorf("assignment %s applies to a pin; overrides and yields_to rank net assignments only", name)
+		case len(a.GetSets()) == 0:
+			return nil, fmt.Errorf("assignment %s sets nothing: give sets", name)
+		}
+		names[name] = true
+		p := &pinAssignment{name: name, part: a.GetPin().GetPart(), pin: a.GetPin().GetPin()}
+		for k, val := range a.GetSets() {
+			if !keyName.MatchString(k) {
+				return nil, fmt.Errorf("assignment %s: sets key %q is not a key name (lowercase letters, digits and _)", name, k)
+			}
+			if k == PropRole && !slices.Contains(PinRoles, val) {
+				return nil, fmt.Errorf("assignment %s: sets role %q, which is not a pin role (%s)", name, val, strings.Join(PinRoles, ", "))
+			}
+			p.sets = append(p.sets, [2]string{k, val})
+		}
+		sort.Slice(p.sets, func(i, j int) bool { return p.sets[i][0] < p.sets[j][0] })
+		out = append(out, p)
+	}
+	return out, nil
+}
+
+// pinClaims returns the declared claims the pin assignments make about one pin of a part, keyed by
+// the part number and the pin's name, both compared without regard to case.
+func (v *RoleVocab) pinClaims(mpn, pinName string) []*ir.Property {
+	var out []*ir.Property
+	for _, a := range v.pinAssigns {
+		if mpn == "" || !strings.EqualFold(a.part, mpn) || !strings.EqualFold(a.pin, pinName) {
+			continue
+		}
+		for _, kv := range a.sets {
+			out = append(out, &ir.Property{Key: kv[0], Value: kv[1], Source: &ir.PropertySource{
+				Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: OriginConventions,
+				Producer: ProducerAssign + a.name, Rule: "the assignment " + a.name + " sets it for " + a.part + " pin " + a.pin,
+			}})
+		}
+	}
+	return out
 }

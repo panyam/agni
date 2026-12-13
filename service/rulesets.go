@@ -6,12 +6,13 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
 // ruleSetsKind keeps what to check a design for (agni issue 2451): rules, query sets, profiles,
 // params, checklists and naming rules.
-var ruleSetsKind = packKind{
+var ruleSetsKind = keptKind{
 	prefix: "rulesets/", pattern: "rulesets/{rule_set}", noun: "rule set", nouns: "rule sets", rpc: "RuleSet",
 	viewsDir: "@rulesets", part: ruleSetPart,
 }
@@ -41,7 +42,7 @@ func ruleSetConfigOf(cfg *webapi.AnalysisConfig) *webapi.RuleSetConfig {
 // ruleSetRecord is the record a server keeps r as: its config in the project.yaml shape, which the
 // overlay layers. The naming rules become a convention with no lexicon, so they check names under
 // whatever lexicon the design's libraries teach.
-func ruleSetRecord(r *webapi.RuleSetConfig) *webapi.PackRecord {
+func ruleSetRecord(r *webapi.RuleSetConfig) *storepb.KeptRecord {
 	cfg := &webapi.AnalysisConfig{
 		RuleUris:     r.GetRuleUris(),
 		QuerySetUris: r.GetQuerySetUris(),
@@ -52,16 +53,16 @@ func ruleSetRecord(r *webapi.RuleSetConfig) *webapi.PackRecord {
 	if r.GetNamingNamespace() != "" || len(r.GetNamingRules()) > 0 {
 		cfg.Conventions = &configpb.NamingConvention{Name: r.GetNamingNamespace(), Rules: r.GetNamingRules()}
 	}
-	return &webapi.PackRecord{Config: cfg}
+	return &storepb.KeptRecord{Config: cfg}
 }
 
-func toRuleSetRecord(r *webapi.RuleSet) *webapi.PackRecord {
+func toRuleSetRecord(r *webapi.RuleSet) *storepb.KeptRecord {
 	p := ruleSetRecord(r.GetConfig())
 	p.Name, p.Title, p.Files = r.GetName(), r.GetTitle(), r.GetFiles()
 	return p
 }
 
-func ruleSetOf(p *webapi.PackRecord) *webapi.RuleSet {
+func ruleSetOf(p *storepb.KeptRecord) *webapi.RuleSet {
 	if p == nil {
 		return nil
 	}
@@ -71,7 +72,7 @@ func ruleSetOf(p *webapi.PackRecord) *webapi.RuleSet {
 	}
 }
 
-func ruleSetsOf(ps []*webapi.PackRecord) []*webapi.RuleSet {
+func ruleSetsOf(ps []*storepb.KeptRecord) []*webapi.RuleSet {
 	out := make([]*webapi.RuleSet, 0, len(ps))
 	for _, p := range ps {
 		out = append(out, ruleSetOf(p))
@@ -81,15 +82,15 @@ func ruleSetsOf(ps []*webapi.PackRecord) []*webapi.RuleSet {
 
 // NewRuleSetKeeper returns the store-backed kernel RuleSetService serves, as NewLibraryKeeper does
 // for libraries.
-func NewRuleSetKeeper(store PackStore, blobs BlobSource) *PackService {
-	return newPackService(ruleSetsKind, store, blobs)
+func NewRuleSetKeeper(store KeptStore, blobs BlobSource) *KeptService {
+	return newKeptService(ruleSetsKind, store, blobs)
 }
 
 // RuleSetService serves "rulesets/{rule_set}" over a kernel NewRuleSetKeeper made (agni issue 2451).
-type RuleSetService struct{ k *PackService }
+type RuleSetService struct{ k *KeptService }
 
 // NewRuleSetService serves the rule sets k keeps. A nil k keeps none.
-func NewRuleSetService(k *PackService) *RuleSetService {
+func NewRuleSetService(k *KeptService) *RuleSetService {
 	if k == nil {
 		k = NewRuleSetKeeper(nil, nil)
 	}

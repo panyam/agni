@@ -75,15 +75,15 @@ func unlistedTiers(src Sources, isDir func(name string) bool) []string {
 }
 
 // UnlistedInFiles is UnlistedInFolder over a folder whose paths are all of files, relative and
-// slash-separated, as PackFromFiles takes them.
+// slash-separated, as KeptFromFiles takes them.
 func UnlistedInFiles(files []string, read func(string) ([]byte, error)) ([]string, error) {
 	return UnlistedInFolder(ListFiles(files), read)
 }
 
 // UnlistedInFolder reads the project.yaml at the top of a project folder and returns the tier
 // folders in it that project.yaml lists none of, for a pack read through a lister rather than a
-// tree. list and read are PackFromFolder's. A folder with no project.yaml returns nil, since
-// PackFromFolder refuses it on its own.
+// tree. list and read are KeptFromFolder's. A folder with no project.yaml returns nil, since
+// KeptFromFolder refuses it on its own.
 func UnlistedInFolder(list func(rel string) ([]string, error), read func(string) ([]byte, error)) ([]string, error) {
 	top, err := list(ProjectDescriptor)
 	if err != nil || !slices.Contains(top, ProjectDescriptor) {

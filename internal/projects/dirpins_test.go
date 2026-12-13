@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
 )
@@ -20,7 +21,7 @@ func TestAPinnedVersionOutlivesThePacksNextVersion(t *testing.T) {
 	ps, _, l := dirPacks(t)
 	cfg := &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	first, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: cfg, Files: v1.files}, v1.source)
+	first, err := ps.CreateRecord(ctx, "house", &storepb.KeptRecord{Config: cfg, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +34,7 @@ func TestAPinnedVersionOutlivesThePacksNextVersion(t *testing.T) {
 		t.Errorf("pinning the same version again = %v, %v; want it as kept", again, err)
 	}
 	v2 := uploadOf(map[string]string{"profiles/can.yaml": "name: can2\n"})
-	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.PackRecord) error { p.Files = v2.files; return nil }, v2.source)
+	next, err := ps.UpdateRecord(ctx, "house", func(p *storepb.KeptRecord) error { p.Files = v2.files; return nil }, v2.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +44,7 @@ func TestAPinnedVersionOutlivesThePacksNextVersion(t *testing.T) {
 	if n, err := ps.Sweep(ctx, 0); err != nil || n != 0 {
 		t.Errorf("Sweep = %d, %v; want the pinned view kept", n, err)
 	}
-	got, err := ps.Pack(ctx, "house@"+version)
+	got, err := ps.Record(ctx, "house@"+version)
 	if err != nil || got.GetHash() != first.GetHash() {
 		t.Fatalf("Pack(house@%s) = %v, %v; want the first version", version, got, err)
 	}
@@ -55,14 +56,14 @@ func TestAPinnedVersionOutlivesThePacksNextVersion(t *testing.T) {
 	if err != nil || !hashes[v1.files[0].GetSha256()] || !hashes[v2.files[0].GetSha256()] {
 		t.Errorf("Hashes = %v, %v; want both versions' files", hashes, err)
 	}
-	all, err := ps.Packs(ctx)
+	all, err := ps.Records(ctx)
 	if err != nil || len(all) != 1 || all[0].GetHash() != next.GetHash() {
 		t.Errorf("Packs = %v, %v; want only the pack as it is now", all, err)
 	}
-	if err := ps.DeletePack(ctx, "house"); err != nil {
+	if err := ps.DeleteRecord(ctx, "house"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ps.Pack(ctx, "house@"+version); err != nil {
+	if _, err := ps.Record(ctx, "house@"+version); err != nil {
 		t.Errorf("the pinned version after the pack is deleted = %v; want it kept", err)
 	}
 	if n, err := ps.Sweep(ctx, 0); err != nil || n != 1 {
@@ -78,7 +79,7 @@ func TestAReadBuildsAPinnedViewThisPodLacks(t *testing.T) {
 	ctx := context.Background()
 	ps, _, l := dirPacks(t)
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	first, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: v1.files}, v1.source)
+	first, err := ps.CreateRecord(ctx, "house", &storepb.KeptRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +91,7 @@ func TestAReadBuildsAPinnedViewThisPodLacks(t *testing.T) {
 	if err := os.RemoveAll(view); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ps.Pack(ctx, "house@"+version); err != nil {
+	if _, err := ps.Record(ctx, "house@"+version); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(view, "profiles", "can.yaml")); err != nil {

@@ -34,8 +34,8 @@ public interface AssignmentOrBuilder extends
 
   /**
    * <pre>
-   * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-   * net.
+   * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+   * the pin field (agni 2417).
    * </pre>
    *
    * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -44,8 +44,8 @@ public interface AssignmentOrBuilder extends
   java.lang.String getAppliesTo();
   /**
    * <pre>
-   * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-   * net.
+   * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+   * the pin field (agni 2417).
    * </pre>
    *
    * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -274,6 +274,42 @@ java.lang.String defaultValue);
    * @return The tokens.
    */
   boolean getTokens();
+
+  /**
+   * <pre>
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   * </pre>
+   *
+   * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+   * @return Whether the pin field is set.
+   */
+  boolean hasPin();
+  /**
+   * <pre>
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   * </pre>
+   *
+   * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+   * @return The pin.
+   */
+  io.github.panyam.agni.v1.config.PinSelect getPin();
+  /**
+   * <pre>
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   * </pre>
+   *
+   * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+   */
+  io.github.panyam.agni.v1.config.PinSelectOrBuilder getPinOrBuilder();
 
   /**
    * <pre>

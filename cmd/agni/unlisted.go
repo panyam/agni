@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/service"
 )
@@ -55,12 +55,12 @@ func localUnlisted(descriptor string) string {
 	return projects.Unlisted{Tiers: tiers}.Note(descriptor)
 }
 
-// notingImporter is projects.PackFromFolder, writing to log the note for a project.yaml that leaves
+// notingImporter is projects.KeptFromFolder, writing to log the note for a project.yaml that leaves
 // out a tier folder beside it. A library or a rule set linked by --bootstrap or pushed by a client
 // reads through it, so the server's log names the folder.
-func notingImporter(log io.Writer) service.PackImporter {
-	return func(list func(string) ([]string, error), read func(string) ([]byte, error)) (string, *webapi.PackRecord, []string, error) {
-		id, pack, kept, err := projects.PackFromFolder(list, read)
+func notingImporter(log io.Writer) service.KeptImporter {
+	return func(list func(string) ([]string, error), read func(string) ([]byte, error)) (string, *storepb.KeptRecord, []string, error) {
+		id, pack, kept, err := projects.KeptFromFolder(list, read)
 		if err != nil || log == nil {
 			return id, pack, kept, err
 		}

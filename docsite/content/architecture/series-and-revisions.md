@@ -4,7 +4,8 @@ description: "A project holds series, a series holds a board's revisions, and ea
 ---
 
 Series, revision numbers, predecessors, related links, server-assigned ids, the move of a store
-written before series, and deleting and archiving are built (agni issues 2429, 2430, 2431, 2435). Each section below says when it is
+written before series, deleting and archiving, and the viewer's series line and compare picker are
+built (agni issues 2429, 2430, 2431, 2435, 2436). Each section below says when it is
 still a proposal. [Projects and designs](../projects-and-designs/) describes the folders a local
 read uses.
 
@@ -32,9 +33,10 @@ series/s6tt4r2b                "RAM controller V1"  project: projects/p7k2qd9x
 ```
 
 A **design** is one revision. It is the same design the engine reads today: one netlist, one
-schematic and one board, read under libraries and checked against rule sets. It holds its artifacts, its own intent and its
-reports, as it does now. The code keeps the name `Design`, and the UI shows a design by its labels,
-"MotherBoard · DV0 · r12".
+schematic and one board, read under libraries and checked against rule sets. It holds its artifacts,
+its own intent and its reports, as it does now. The code keeps the name `Design`, and the viewer's
+crumb shows a design by its project, series and number, "MotherBoard / DV0 @12", with steps to the
+revisions on either side (agni issue 2436).
 
 A **series** is an ordered list of designs. It is the generation the team works on for a while,
 such as DV0. Saving a revision appends a design to the series. It is a resource of its own,
@@ -68,7 +70,8 @@ So one design has two addresses, and both are ids.
 - `designs/{design}` names it directly.
 - `series/{series}@{n}` names the nth revision of a series, and resolves to the same design.
   `GetDesign`, `UpdateDesign`, `DeleteDesign` and a snapshot's design take it, and every answer
-  carries the design's own name.
+  carries the design's own name. It is an artifact's parent too, as in
+  `series/{series}@{n}/artifacts/{artifact}` (agni issue 2441).
 
 The series id `s` is never a design id. A series is the list, and `@n` picks one design from it.
 
@@ -77,8 +80,10 @@ resolve it to an id at once and refuse a label that matches more than one record
 matches. Everything the server stores names ids. Labels need not be unique, but the server warns
 when a new label repeats one already in use in the same project or series.
 
-Each series belongs to one project, and each design belongs to one series. Today a stored design
-belongs to no project, and many projects can list it (agni issue 1694). This model gives that up.
+Each series belongs to one project, and each design belongs to one series. A project keeps no list
+of designs. `ListDesigns` with `project = "projects/p"` returns the designs in p's series (agni issue
+2441). Before series, a stored design belonged to no project, and many projects could list it (agni
+issue 1694). This model gives that up.
 
 ## A design's predecessor
 
@@ -96,7 +101,8 @@ time. So deleting, archiving or reordering a design never changes another design
 without a write that says so.
 
 "Series B follows series A" is never stored. It is derived. B follows A when B's first design has
-its predecessor in A. The viewer can then offer "compare with DV0 rev 17" on DV1 rev 1.
+its predecessor in A. The viewer offers "Compare with DV0 @17" on DV1 @1, which diffs DV1 @1
+against DV0 @17 in one click (agni issue 2436).
 
 The designs form a graph with one parent each, much like git commits. A series is a named, ordered
 run through that graph, much like a branch. Three rules hold.
@@ -149,7 +155,7 @@ and `revision`, the number within its series. A snapshot, a report, an artifact 
 minted today keep resolving unchanged (C32).
 
 `series/{series}@{n}` is to take over from `designs/{d}@{rev}` (agni issue 1725), which names a git
-ref on a linked design, and both resolve today. A git-linked series creates one design per tag. The tag name
+ref on a linked design, and both resolve today (agni issue 2455). A git-linked series creates one design per tag. The tag name
 becomes the design's label, so a person can still type the tag, and the CLI resolves it.
 
 | Resource | Methods |
@@ -281,7 +287,7 @@ it, whose first revision names DV0's latest as its predecessor. Without a termin
 `--new-series` answers. That test is a heuristic, and a DV1 that keeps DV0's file names passes it.
 The printed line is the last guard.
 
-This last part is still a proposal, with agni issue 2441: a series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
+This last part is still a proposal, with agni issue 2455: a series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
 mount, path and ref, and that source names the series.
 
 ## Moving existing designs
@@ -294,8 +300,8 @@ servers sharing the store does it while the rest serve (agni issue 2435).
 - Designs sharing one series label join one series titled with the label. Its id is the label when
   that is a free id, such as `series/jetson`. A design with no label gets a series of its own,
   titled after the design.
-- A series belongs to the one stored project listing its designs. A series whose designs no project
-  lists, or several do, goes into `projects/global`, and the server logs a design several projects
+- A series belongs to the one stored project whose record listed its designs, as records did before
+  agni issue 2441. A series whose designs no project lists, or several do, goes into `projects/global`, and the server logs a design several projects
   list, for an operator to move with `UpdateSeries`.
 - Revision numbers follow each design's update time, then its name. Each design's predecessor is the
   one before, written onto its record. The move stamps each record's update time.
@@ -324,7 +330,9 @@ state in the markup mission (agni issue 1611). Checkouts get a page of their own
 A design never has two predecessors. Picture DV1 integrating a separate power board, PWR rev 5,
 onto the mainboard. DV1 rev 1 names DV0 rev 17 as its predecessor and lists PWR rev 5 under
 `related`, as `incorporates`. A related link is a design id and a kind, such as `incorporates` or
-`variant_of`. The viewer's diff picker offers related designs beside the predecessor. Nothing carries
+`variant_of`. The viewer's compare picker offers the predecessor first and the related designs
+next, then the rest of the series and the predecessor's series, with archived revisions on request
+(agni issue 2436). Nothing carries
 forward through a related link, since the merged board renumbers its parts and PWR's U1 is not
 DV1's U1. Mapping identities across a merge waits on agni issue 971. A plain delete of a design that
 another design lists as related is refused, with the same archive and unlink paths as a predecessor.

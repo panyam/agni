@@ -169,11 +169,6 @@ type Project struct {
 	// 1136). The shape really is the same. Two copies of it would be one more place for two layers to
 	// disagree about what config is. A design's own layer goes on top of its project's.
 	Config *AnalysisConfig `protobuf:"bytes,9,opt,name=config,proto3" json:"config,omitempty"`
-	// designs lists the designs this project groups, each "designs/{design}" (agni issue 1694). A
-	// design can sit in many projects, and deleting a project deletes none of them. A stored project
-	// keeps the list the caller wrote, and a name may outlive the design it names. A project declared in
-	// a mounted folder lists the designs whose `extends` names it, and that list is output only.
-	Designs []string `protobuf:"bytes,10,rep,name=designs,proto3" json:"designs,omitempty"`
 	// default_rule_sets names the rule sets a check of one of this project's designs applies, each
 	// "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
 	// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
@@ -237,13 +232,6 @@ func (x *Project) GetUri() string {
 func (x *Project) GetConfig() *AnalysisConfig {
 	if x != nil {
 		return x.Config
-	}
-	return nil
-}
-
-func (x *Project) GetDesigns() []string {
-	if x != nil {
-		return x.Designs
 	}
 	return nil
 }
@@ -1615,15 +1603,14 @@ var File_agni_v1_webapi_project_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\n" +
-	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x01\n" +
+	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xeb\x01\n" +
 	"\aProject\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03uri\x18\x03 \x01(\tR\x03uri\x126\n" +
-	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12\x18\n" +
-	"\adesigns\x18\n" +
-	" \x03(\tR\adesigns\x12*\n" +
-	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSetsJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\v\x10\fR\rdefault_packs\"\xd8\t\n" +
+	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12*\n" +
+	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSetsJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vJ\x04\b\v\x10\fR\adesignsR\rdefault_packs\"\xd8\t\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +

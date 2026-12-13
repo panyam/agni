@@ -175,7 +175,8 @@ step 6 "rule names and verdicts on rev 1 match today's agni check through the de
 # the built-in lexicon became the default pack (agni 2414), captured by main at 0ad79c54d with this
 # same reduction. Main gives two more rows, esd-protection and esd-clamp-not-tvs on MY_HAPPY_ELEPHANT.
 # The project's elephant assignment makes that net a rail, and the ESD rules skip rails, so the
-# baseline leaves those two out.
+# baseline leaves those two out. intent/voltage-domain-mismatch on VBAT is pass rather than
+# not-considered, since that rule decides presence now and volts-agreement the voltage (agni 2416).
 "$agni" check "$rev1" --verdicts --format csv -o "$out/verdicts-raw.csv" >"$out/verdicts.log" 2>&1 || true
 # A rule added since the baseline adds rows of its own, so only the baseline's rules are compared.
 baseline=$root/exercises/properties-rev1-verdicts.csv
