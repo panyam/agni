@@ -28,6 +28,8 @@ These guides are for people extending Agni. Most assume you read Go.
   it over postMessage, and gives the contract for what a link carries.
 - **[Native verification](native-verification/)** checks a reader against the format's own EDA
   tool as an oracle.
+- **[A team's install on your machine](team-install/)** runs agni's chart on kind the way a team's
+  server runs, seeded from agni-samples, and reloads a change into it without an image build.
 - **[Running the gate](the-gate/)** says what `make testall` covers, and the three ways it reads
   green when it is not.
 - **[Evidence](evidence/)** is about measuring, testing, and the habits that keep a result falsifiable.
