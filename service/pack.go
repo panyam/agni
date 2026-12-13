@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -50,17 +49,52 @@ const packsNamePrefix = "packs/"
 
 var errNoPackStore = fmt.Errorf("%w: this server keeps no packs; start it with --store", ErrFailedPrecondition)
 
-// PackName builds a pack's resource name, "packs/{pack}".
-func PackName(id string) string { return packsNamePrefix + id }
+// packKind is what a PackService keeps: libraries, rule sets, or the packs they replace (agni issue
+// 2451). Each kind is a project folder's config plus the files it names, kept, hashed, linked and
+// synced the same way. They differ in their names and in which part of project.yaml they keep.
+type packKind struct {
+	// prefix starts each resource name, "libraries/", and pattern shows the whole name in an error,
+	// "libraries/{library}".
+	prefix, pattern string
+	// noun and nouns name one and several in messages, "library" and "libraries", and rpc names the
+	// kind in its RPCs, "Library" as in UnlinkLibrary.
+	noun, nouns, rpc string
+	// viewsDir is the folder under the uploads mount that holds this kind's files, "@libraries".
+	viewsDir string
+	// part reduces the config a project.yaml makes to what this kind keeps. nil keeps it whole.
+	part func(*webapi.AnalysisConfig) (*webapi.AnalysisConfig, error)
+}
 
-// PackID extracts the id from "packs/{pack}", with the containment checks of ProjectID.
-func PackID(name string) (string, bool) {
-	id, ok := strings.CutPrefix(name, packsNamePrefix)
+var packsKind = packKind{prefix: packsNamePrefix, pattern: "packs/{pack}", noun: "pack", nouns: "packs", rpc: "Pack", viewsDir: packViews}
+
+func (k packKind) name(id string) string { return k.prefix + id }
+
+// id extracts the id from a resource name of this kind, with the containment checks of ProjectID.
+func (k packKind) id(name string) (string, bool) {
+	id, ok := strings.CutPrefix(name, k.prefix)
 	if !ok {
 		return "", false
 	}
 	return id, validResourceID(id)
 }
+
+func (k packKind) badName(name string) error {
+	return fmt.Errorf("%w: %q is not a %s resource name, %s", ErrInvalidArgument, name, k.noun, k.pattern)
+}
+
+func (k packKind) badID(id string) error {
+	return fmt.Errorf("%w: %s id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, k.noun, id)
+}
+
+func (k packKind) noStore() error {
+	return fmt.Errorf("%w: this server keeps no %s; start it with --store", ErrFailedPrecondition, k.nouns)
+}
+
+// PackName builds a pack's resource name, "packs/{pack}".
+func PackName(id string) string { return packsNamePrefix + id }
+
+// PackID extracts the id from "packs/{pack}", with the containment checks of ProjectID.
+func PackID(name string) (string, bool) { return packsKind.id(name) }
 
 // PackHash names a pack's config and files, "sha256:<hex>". It hashes the config's deterministic
 // encoding and each file's path and content hash, sorted by path. A file's contents are named by
@@ -151,10 +185,12 @@ func packConfigURIs(p *webapi.Pack) (*webapi.AnalysisConfig, error) {
 
 // checkPack refuses a pack whose config cannot be read the way a pack is read: one that extends
 // another, or names a relative path no file of its own sits at.
-func checkPack(p *webapi.Pack) error {
+func (s *PackService) checkPack(p *webapi.Pack) error { return checkPackOf(s.kind, p) }
+
+func checkPackOf(k packKind, p *webapi.Pack) error {
 	cfg := p.GetConfig()
 	if cfg.GetExtends() != "" {
-		return fmt.Errorf("%w: a pack extends nothing; name the packs to layer on the snapshot instead (extends %q)", ErrInvalidArgument, cfg.GetExtends())
+		return fmt.Errorf("%w: a %s extends nothing; name the %s to layer instead (extends %q)", ErrInvalidArgument, k.noun, k.nouns, cfg.GetExtends())
 	}
 	var paths []string
 	for _, f := range p.GetFiles() {
@@ -167,14 +203,31 @@ func checkPack(p *webapi.Pack) error {
 			}
 			clean := path.Clean(r)
 			if clean == ".." || strings.HasPrefix(clean, "../") || path.IsAbs(clean) {
-				return fmt.Errorf("%w: %q leaves the pack; name a path among its files or a mount:// URI", ErrInvalidArgument, r)
+				return fmt.Errorf("%w: %q leaves the %s; name a path among its files or a mount:// URI", ErrInvalidArgument, r, k.noun)
 			}
 			if !slices.ContainsFunc(paths, func(f string) bool { return clean == "." || f == clean || strings.HasPrefix(f, clean+"/") }) {
-				return fmt.Errorf("%w: %q names no file among the pack's files", ErrInvalidArgument, r)
+				return fmt.Errorf("%w: %q names no file among the %s's files", ErrInvalidArgument, r, k.noun)
 			}
 		}
 	}
 	return nil
+}
+
+// configNames reports whether one of cfg's relative file tiers names file, as the file itself or a
+// folder holding it.
+func configNames(cfg *webapi.AnalysisConfig, file string) bool {
+	for _, refs := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris()} {
+		for _, r := range refs {
+			if strings.Contains(r, "://") {
+				continue
+			}
+			clean := path.Clean(r)
+			if clean == "." || clean == file || strings.HasPrefix(file, clean+"/") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // noFilter refuses any AIP-160 filter on a listing that implements none, so a client that believed it
@@ -189,6 +242,7 @@ func noFilter(what, filter string) error {
 // PackService serves the pack resource, "packs/{pack}", over a PackStore (agni issue 1704). It does
 // no I/O itself. It validates requests and applies AIP-158 pagination.
 type PackService struct {
+	kind     packKind
 	store    PackStore
 	blobs    BlobSource
 	importer PackImporter
@@ -211,35 +265,40 @@ func (s *PackService) clock() time.Time {
 // NewPackService returns a PackService over store, reading uploaded file contents from blobs. A nil
 // store keeps no packs: a read answers NOT_FOUND and a write FAILED_PRECONDITION naming --store.
 func NewPackService(store PackStore, blobs BlobSource) *PackService {
+	return newPackService(packsKind, store, blobs)
+}
+
+func newPackService(kind packKind, store PackStore, blobs BlobSource) *PackService {
 	if blobs == nil {
 		blobs = func(context.Context, string) ([]byte, bool) { return nil, false }
 	}
-	return &PackService{store: store, blobs: blobs}
+	return &PackService{kind: kind, store: store, blobs: blobs}
 }
 
-// CreatePack keeps a new pack.
-func (s *PackService) CreatePack(ctx context.Context, req *webapi.CreatePackRequest) (*webapi.Pack, error) {
+// create keeps a new record as id.
+func (s *PackService) create(ctx context.Context, id string, p *webapi.Pack) (*webapi.Pack, error) {
 	if s.store == nil {
-		return nil, errNoPackStore
+		return nil, s.kind.noStore()
 	}
-	if !newIDPattern.MatchString(req.GetPackId()) {
-		return nil, fmt.Errorf("%w: pack id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, req.GetPackId())
+	if !newIDPattern.MatchString(id) {
+		return nil, s.kind.badID(id)
 	}
-	if err := checkPack(req.GetPack()); err != nil {
+	if err := s.checkPack(p); err != nil {
 		return nil, err
 	}
-	return s.store.CreatePack(ctx, req.GetPackId(), req.GetPack(), s.blobs)
+	return s.store.CreatePack(ctx, id, p, s.blobs)
 }
 
-// GetPack returns one pack by resource name. A malformed name is INVALID_ARGUMENT, and a pack the
-// server lacks is NOT_FOUND.
-func (s *PackService) GetPack(ctx context.Context, req *webapi.GetPackRequest) (*webapi.Pack, error) {
-	id, ok := PackID(req.GetName())
+// Kept returns one record by resource name. A malformed name is INVALID_ARGUMENT, and a record the
+// server lacks is NOT_FOUND. It opens a record read from a private source only for a caller who can
+// read that source, as GetLibrary and GetRuleSet do.
+func (s *PackService) Kept(ctx context.Context, name string) (*webapi.Pack, error) {
+	id, ok := s.kind.id(name)
 	if !ok {
-		return nil, fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, req.GetName())
+		return nil, s.kind.badName(name)
 	}
 	if s.store == nil {
-		return nil, fmt.Errorf("%w: no pack %s; this server keeps no packs (start it with --store)", ErrNotFound, req.GetName())
+		return nil, fmt.Errorf("%w: no %s %s; this server keeps no %s (start it with --store)", ErrNotFound, s.kind.noun, name, s.kind.nouns)
 	}
 	p, err := s.store.Pack(ctx, id)
 	if err != nil {
@@ -251,17 +310,18 @@ func (s *PackService) GetPack(ctx context.Context, req *webapi.GetPackRequest) (
 	return p, nil
 }
 
-// ListPacks returns the packs this server holds, ordered by name.
-func (s *PackService) ListPacks(ctx context.Context, req *webapi.ListPacksRequest) (*webapi.ListPacksResponse, error) {
-	if err := noFilter("packs", req.GetFilter()); err != nil {
-		return nil, err
+// list returns one page of the records this server holds, ordered by name, and the token for the
+// next page.
+func (s *PackService) list(ctx context.Context, pageSize int32, pageToken, filter string) ([]*webapi.Pack, string, error) {
+	if err := noFilter(s.kind.nouns, filter); err != nil {
+		return nil, "", err
 	}
 	if s.store == nil {
-		return &webapi.ListPacksResponse{}, nil
+		return nil, "", nil
 	}
 	stored, err := s.store.Packs(ctx)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	// A pack the caller can't open is left out, as a design is.
 	var all []*webapi.Pack
@@ -271,45 +331,44 @@ func (s *PackService) ListPacks(ctx context.Context, req *webapi.ListPacksReques
 			continue
 		}
 		if err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		all = append(all, p)
 	}
-	page, next := paginate(len(all), req.GetPageSize(), req.GetPageToken(), func(i int) string { return all[i].GetName() })
-	resp := &webapi.ListPacksResponse{NextPageToken: next}
+	page, next := paginate(len(all), pageSize, pageToken, func(i int) string { return all[i].GetName() })
+	out := make([]*webapi.Pack, 0, len(page))
 	for _, i := range page {
-		resp.Packs = append(resp.Packs, all[i])
+		out = append(out, all[i])
 	}
-	return resp, nil
+	return out, next, nil
 }
 
-// UpdatePack changes a pack's title, config or files, as update_mask names.
-func (s *PackService) UpdatePack(ctx context.Context, req *webapi.UpdatePackRequest) (*webapi.Pack, error) {
+// update changes a record's title, config or files, the fields paths names. No paths changes all
+// three.
+func (s *PackService) update(ctx context.Context, in *webapi.Pack, paths []string) (*webapi.Pack, error) {
 	if s.store == nil {
-		return nil, errNoPackStore
+		return nil, s.kind.noStore()
 	}
-	in := req.GetPack()
-	id, ok := PackID(in.GetName())
+	id, ok := s.kind.id(in.GetName())
 	if !ok {
-		return nil, fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, in.GetName())
+		return nil, s.kind.badName(in.GetName())
 	}
-	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
 		paths = []string{"title", "config", "files"}
 	}
 	for _, p := range paths {
 		if p != "title" && p != "config" && p != "files" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a pack's title, config and files can be changed", ErrInvalidArgument, p)
+			return nil, fmt.Errorf("%w: update_mask path %q; a %s's title, config and files can be changed", ErrInvalidArgument, p, s.kind.noun)
 		}
 	}
-	cur, err := s.GetPack(ctx, &webapi.GetPackRequest{Name: in.GetName()})
+	cur, err := s.Kept(ctx, in.GetName())
 	if err != nil {
 		return nil, err
 	}
 	// A sync would overwrite what a person put by hand, so a linked pack's config and files come
 	// from its source alone.
 	if packLinked(cur) && (slices.Contains(paths, "config") || slices.Contains(paths, "files")) {
-		return nil, fmt.Errorf("%w: %s is linked to %s; UnlinkPack it before changing its config or files", ErrFailedPrecondition, cur.GetName(), SourceString(cur.GetSource()))
+		return nil, fmt.Errorf("%w: %s is linked to %s; Unlink%s it before changing its config or files", ErrFailedPrecondition, cur.GetName(), SourceString(cur.GetSource()), s.kind.rpc)
 	}
 	return s.store.UpdatePack(ctx, id, func(p *webapi.Pack) error {
 		for _, f := range paths {
@@ -322,25 +381,20 @@ func (s *PackService) UpdatePack(ctx context.Context, req *webapi.UpdatePackRequ
 				p.Files = in.GetFiles()
 			}
 		}
-		return checkPack(p)
+		return s.checkPack(p)
 	}, s.blobs)
 }
 
-// DeletePack removes a pack.
-func (s *PackService) DeletePack(ctx context.Context, req *webapi.DeletePackRequest) (*emptypb.Empty, error) {
-	return emptied(s.deletePack(ctx, req))
-}
-
-// deletePack is DeletePack for the service's own callers, which want only the error.
-func (s *PackService) deletePack(ctx context.Context, req *webapi.DeletePackRequest) error {
-	id, ok := PackID(req.GetName())
+// remove deletes the record named name.
+func (s *PackService) remove(ctx context.Context, name string) error {
+	id, ok := s.kind.id(name)
 	if !ok {
-		return fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, req.GetName())
+		return s.kind.badName(name)
 	}
 	if s.store == nil {
-		return fmt.Errorf("%w: no pack %s", ErrNotFound, req.GetName())
+		return fmt.Errorf("%w: no %s %s", ErrNotFound, s.kind.noun, name)
 	}
-	if _, err := s.GetPack(ctx, &webapi.GetPackRequest{Name: req.GetName()}); err != nil {
+	if _, err := s.Kept(ctx, name); err != nil {
 		return err
 	}
 	return s.store.DeletePack(ctx, id)
@@ -366,21 +420,22 @@ type missingContent struct{ hash string }
 
 func (m *missingContent) Error() string { return "contents " + m.hash + " are missing" }
 
-// ImportPackFiles keeps the pack a project folder's files make, creating it or replacing it whole.
-func (s *PackService) ImportPackFiles(ctx context.Context, req *webapi.ImportPackFilesRequest) (*webapi.Pack, error) {
+// importFiles keeps the record a project folder's files make as id, creating it or replacing it
+// whole. An empty id or title takes project.yaml's.
+func (s *PackService) importFiles(ctx context.Context, id, title string, files []*webapi.SnapshotFile) (*webapi.Pack, error) {
 	if s.store == nil {
-		return nil, errNoPackStore
+		return nil, s.kind.noStore()
 	}
 	seen := map[string]bool{}
-	for _, f := range req.GetFiles() {
+	for _, f := range files {
 		if seen[f.GetPath()] {
 			return nil, fmt.Errorf("%w: %q is listed twice", ErrInvalidArgument, f.GetPath())
 		}
 		seen[f.GetPath()] = true
 	}
 	byPath := map[string]*webapi.SnapshotFile{}
-	paths := make([]string, 0, len(req.GetFiles()))
-	for _, f := range req.GetFiles() {
+	paths := make([]string, 0, len(files))
+	for _, f := range files {
 		byPath[f.GetPath()] = f
 		paths = append(paths, f.GetPath())
 	}
@@ -400,7 +455,7 @@ func (s *PackService) ImportPackFiles(ctx context.Context, req *webapi.ImportPac
 	if err != nil {
 		return nil, err
 	}
-	return s.keepPack(ctx, req.GetPackId(), req.GetTitle(), pid, pack, nil)
+	return s.keepPack(ctx, id, title, pid, pack, nil)
 }
 
 // packFolder is a project folder a pack is read from. list is PackImporter's. file returns the
@@ -446,6 +501,12 @@ func (s *PackService) importFolder(ctx context.Context, f packFolder) (string, *
 	if err != nil {
 		return "", nil, nil, err
 	}
+	if s.kind.part != nil {
+		if pack.Config, err = s.kind.part(pack.GetConfig()); err != nil {
+			return "", nil, nil, err
+		}
+		kept = slices.DeleteFunc(kept, func(p string) bool { return !configNames(pack.GetConfig(), p) })
+	}
 	pack.Files = nil
 	for _, p := range kept {
 		sf, err := f.file(p)
@@ -471,14 +532,14 @@ func (s *PackService) keepPack(ctx context.Context, id, title, pid string, pack 
 		id = pid
 	}
 	if !newIDPattern.MatchString(id) {
-		return nil, fmt.Errorf("%w: pack id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, id)
+		return nil, s.kind.badID(id)
 	}
 	if title != "" {
 		pack.Title = title
 	}
-	pack.Name = PackName(id)
+	pack.Name = s.kind.name(id)
 	pack.Source = src
-	if err := checkPack(pack); err != nil {
+	if err := s.checkPack(pack); err != nil {
 		return nil, err
 	}
 	cur, err := s.store.Pack(ctx, id)
@@ -492,7 +553,7 @@ func (s *PackService) keepPack(ctx context.Context, id, title, pid string, pack 
 		return nil, err
 	}
 	if src == nil && packLinked(cur) {
-		return nil, fmt.Errorf("%w: %s is linked to %s; UnlinkPack it before putting files", ErrFailedPrecondition, cur.GetName(), SourceString(cur.GetSource()))
+		return nil, fmt.Errorf("%w: %s is linked to %s; Unlink%s it before putting files", ErrFailedPrecondition, cur.GetName(), SourceString(cur.GetSource()), s.kind.rpc)
 	}
 	return s.store.UpdatePack(ctx, id, func(p *webapi.Pack) error {
 		p.Title, p.Config, p.Files, p.Source = pack.GetTitle(), pack.GetConfig(), pack.GetFiles(), pack.GetSource()

@@ -30,10 +30,10 @@ func (s *PackService) WithLinks(readers MountReaders, uploads string, src Source
 func (s *PackService) WithGuard(g *AccessGuard) *PackService {
 	s.guard = g
 	if g != nil {
-		g.pack = func(ctx context.Context, id string) error {
-			_, err := s.GetPack(ctx, &webapi.GetPackRequest{Name: PackName(id)})
+		g.guardViews(s.kind.viewsDir, func(ctx context.Context, id string) error {
+			_, err := s.Kept(ctx, s.kind.name(id))
 			return err
-		}
+		})
 	}
 	return s
 }
@@ -56,20 +56,20 @@ func (s *PackService) open(ctx context.Context, p *webapi.Pack) error {
 	return nil
 }
 
-// LinkPack reads a project folder in a mount into a pack, and records where it came from.
-func (s *PackService) LinkPack(ctx context.Context, req *webapi.LinkPackRequest) (*webapi.Pack, error) {
+// link reads a project folder in a mount into the record id, and records where it came from. An
+// empty id or title takes project.yaml's.
+func (s *PackService) link(ctx context.Context, id, title string, src *webapi.ArtifactSource) (*webapi.Pack, error) {
 	if s.store == nil {
-		return nil, errNoPackStore
+		return nil, s.kind.noStore()
 	}
 	if s.readers == nil {
-		return nil, fmt.Errorf("%w: this server links no packs; start it with --store and --uploads", ErrFailedPrecondition)
+		return nil, fmt.Errorf("%w: this server links no %s; start it with --store and --uploads", ErrFailedPrecondition, s.kind.nouns)
 	}
-	src := req.GetSource()
 	if src.GetMount() == "" {
 		return nil, fmt.Errorf("%w: the source names no mount", ErrInvalidArgument)
 	}
 	if src.GetMount() == s.uploadsMount {
-		return nil, fmt.Errorf("%w: the mount %q holds uploaded files; ImportPackFiles puts a pack's files", ErrInvalidArgument, src.GetMount())
+		return nil, fmt.Errorf("%w: the mount %q holds uploaded files; Import%sFiles puts a %s's files", ErrInvalidArgument, src.GetMount(), s.kind.rpc, s.kind.noun)
 	}
 	p, err := cleanSourcePath(src.GetPath())
 	if err != nil {
@@ -88,7 +88,7 @@ func (s *PackService) LinkPack(ctx context.Context, req *webapi.LinkPackRequest)
 	if err != nil {
 		return nil, err
 	}
-	return s.readLinked(ctx, r, req.GetPackId(), req.GetTitle(), &webapi.ArtifactSource{
+	return s.readLinked(ctx, r, id, title, &webapi.ArtifactSource{
 		Mount: src.GetMount(), Path: p, Ref: src.GetRef(), Follow: follow, Version: version,
 	})
 }
@@ -165,16 +165,16 @@ func linkedFolder(ctx context.Context, r MountReader, version, dir string) packF
 	}
 }
 
-// UnlinkPack makes a linked pack an uploaded one, keeping its config and files.
-func (s *PackService) UnlinkPack(ctx context.Context, req *webapi.UnlinkPackRequest) (*webapi.Pack, error) {
-	cur, err := s.GetPack(ctx, &webapi.GetPackRequest{Name: req.GetName()})
+// unlink makes the linked record name an uploaded one, keeping its config and files.
+func (s *PackService) unlink(ctx context.Context, name string) (*webapi.Pack, error) {
+	cur, err := s.Kept(ctx, name)
 	if err != nil {
 		return nil, err
 	}
 	if !packLinked(cur) {
 		return cur, nil
 	}
-	id, _ := PackID(cur.GetName())
+	id, _ := s.kind.id(cur.GetName())
 	return s.store.UpdatePack(ctx, id, func(p *webapi.Pack) error {
 		// The files keep the private source they came from, so unlinking them never opens them to a
 		// caller who can't read it (agni issue 1728).
@@ -186,17 +186,25 @@ func (s *PackService) UnlinkPack(ctx context.Context, req *webapi.UnlinkPackRequ
 	}, nil)
 }
 
-// SyncPack brings a followed pack to its source's current version.
-func (s *PackService) SyncPack(ctx context.Context, req *webapi.SyncPackRequest) (*webapi.SyncPackResponse, error) {
+// syncResult is what a sync did to one record: the record after it, the source versions it held
+// before and holds now, and whether it read new config or files.
+type syncResult struct {
+	kept     *webapi.Pack
+	from, to string
+	changed  bool
+}
+
+// syncOne brings the followed record name to its source's current version.
+func (s *PackService) syncOne(ctx context.Context, name string) (syncResult, error) {
 	if s.readers == nil {
-		return nil, fmt.Errorf("%w: this server links no packs; start it with --store and --uploads", ErrFailedPrecondition)
+		return syncResult{}, fmt.Errorf("%w: this server links no %s; start it with --store and --uploads", ErrFailedPrecondition, s.kind.nouns)
 	}
-	cur, err := s.GetPack(ctx, &webapi.GetPackRequest{Name: req.GetName()})
+	cur, err := s.Kept(ctx, name)
 	if err != nil {
-		return nil, err
+		return syncResult{}, err
 	}
 	if !packLinked(cur) {
-		return nil, fmt.Errorf("%w: %s is uploaded, not linked, so it has nothing to sync from", ErrInvalidArgument, cur.GetName())
+		return syncResult{}, fmt.Errorf("%w: %s is uploaded, not linked, so it has nothing to sync from", ErrInvalidArgument, cur.GetName())
 	}
 	return s.sync(ctx, cur, "")
 }
@@ -204,30 +212,30 @@ func (s *PackService) SyncPack(ctx context.Context, req *webapi.SyncPackRequest)
 // sync moves a linked pack to what its source names now. A pinned pack, or one already at the
 // source's version, is returned as it is. version, when set, is what the source was resolved to by
 // the caller, so a pass over many packs resolves each mount and ref once.
-func (s *PackService) sync(ctx context.Context, cur *webapi.Pack, version string) (*webapi.SyncPackResponse, error) {
+func (s *PackService) sync(ctx context.Context, cur *webapi.Pack, version string) (syncResult, error) {
 	src := cur.GetSource()
-	resp := &webapi.SyncPackResponse{Pack: cur, FromVersion: src.GetVersion(), ToVersion: src.GetVersion()}
+	resp := syncResult{kept: cur, from: src.GetVersion(), to: src.GetVersion()}
 	if !src.GetFollow() {
 		return resp, nil
 	}
 	r, err := s.readers(ctx, src.GetMount())
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", cur.GetName(), err)
+		return syncResult{}, fmt.Errorf("%s: %w", cur.GetName(), err)
 	}
 	if version == "" {
 		if version, _, err = r.Resolve(ctx, src.GetRef()); err != nil {
-			return nil, fmt.Errorf("%s: %w", cur.GetName(), err)
+			return syncResult{}, fmt.Errorf("%s: %w", cur.GetName(), err)
 		}
 	}
-	resp.ToVersion = version
+	resp.to = version
 	if version != "" && version == src.GetVersion() {
 		return resp, nil
 	}
-	id, _ := PackID(cur.GetName())
+	id, _ := s.kind.id(cur.GetName())
 	next := &webapi.ArtifactSource{Mount: src.GetMount(), Path: src.GetPath(), Ref: src.GetRef(), Follow: true, Version: version}
 	pid, pack, touched, err := s.importFolder(ctx, linkedFolder(ctx, r, version, src.GetPath()))
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", cur.GetName(), err)
+		return syncResult{}, fmt.Errorf("%s: %w", cur.GetName(), err)
 	}
 	// A pack whose own files read the same stays as it is, at the source's new version, so a board
 	// edited beside its project.yaml doesn't move it (agni issue 1871).
@@ -240,16 +248,16 @@ func (s *PackService) sync(ctx context.Context, cur *webapi.Pack, version string
 			return nil
 		}, s.blobs)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", cur.GetName(), err)
+			return syncResult{}, fmt.Errorf("%s: %w", cur.GetName(), err)
 		}
-		resp.Pack = out
+		resp.kept = out
 		return resp, nil
 	}
 	out, err := s.keepLinked(ctx, id, cur.GetTitle(), pid, pack, touched, next)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", cur.GetName(), err)
+		return syncResult{}, fmt.Errorf("%s: %w", cur.GetName(), err)
 	}
-	resp.Pack, resp.Changed = out, true
+	resp.kept, resp.changed = out, true
 	return resp, nil
 }
 
@@ -336,8 +344,8 @@ func (s *PackService) catchUp(ctx context.Context, want func(*webapi.ArtifactSou
 			out = append(out, PackMove{Pack: p.GetName(), From: src.GetVersion(), To: ans.version, Err: err})
 			continue
 		}
-		if resp.GetChanged() {
-			out = append(out, PackMove{Pack: p.GetName(), From: resp.GetFromVersion(), To: resp.GetToVersion()})
+		if resp.changed {
+			out = append(out, PackMove{Pack: p.GetName(), From: resp.from, To: resp.to})
 		}
 	}
 	return out, nil

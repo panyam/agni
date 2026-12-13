@@ -41,7 +41,11 @@ type DirPacks struct {
 	blobs *BlobDir // nil when the server keeps no files
 	views string   // the uploads mount's root, "" when the server keeps no files
 	mount string
-	mu    sync.Mutex
+	// prefix starts each record's resource name, such as "libraries/", and viewsDir is the folder
+	// under the uploads mount's root that holds each record's files, such as "@libraries".
+	prefix   string
+	viewsDir string
+	mu       sync.Mutex
 	// viewMu serialises building a missing view on a read. It is apart from mu, since Sweep holds mu
 	// while it lists the packs.
 	viewMu sync.Mutex
@@ -63,8 +67,17 @@ func NewDirPacks(dir string, blobs *BlobDir, views, mount string) (*DirPacks, er
 
 // NewPacks is NewDirPacks with the records in recs, each pack at `<id>.json` (agni issue 1733).
 func NewPacks(recs records.Store, blobs *BlobDir, views, mount string) *DirPacks {
-	return &DirPacks{recs: recs, blobs: blobs, views: views, mount: mount}
+	return NewKindPacks(recs, blobs, views, mount, "packs/", packViewsDir)
 }
+
+// NewKindPacks is NewPacks for one kind of record, libraries or rule sets (agni issue 2451). Each
+// record is named prefix+id, and its files are linked under viewsDir in the uploads mount, so two
+// kinds sharing one uploads folder never meet. viewsDir must start with '@', as no design id can.
+func NewKindPacks(recs records.Store, blobs *BlobDir, views, mount, prefix, viewsDir string) *DirPacks {
+	return &DirPacks{recs: recs, blobs: blobs, views: views, mount: mount, prefix: prefix, viewsDir: viewsDir}
+}
+
+func (r *DirPacks) name(id string) string { return r.prefix + id }
 
 func (r *DirPacks) clock() time.Time {
 	if r.now != nil {
@@ -101,7 +114,7 @@ func (r *DirPacks) ensureView(id string, p *webapi.Pack) error {
 		return nil
 	}
 	rev := strings.TrimPrefix(p.GetHash(), "sha256:")[:12]
-	if _, err := os.Stat(filepath.Join(r.views, packViewsDir, id, rev)); err == nil {
+	if _, err := os.Stat(filepath.Join(r.views, r.viewsDir, id, rev)); err == nil {
 		return nil
 	}
 	r.viewMu.Lock()
@@ -111,11 +124,11 @@ func (r *DirPacks) ensureView(id string, p *webapi.Pack) error {
 
 func (r *DirPacks) load(ctx context.Context, id string) (*webapi.Pack, error) {
 	if !idPattern.MatchString(id) {
-		return nil, fmt.Errorf("%w: no pack %s", service.ErrNotFound, service.PackName(id))
+		return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	}
 	b, err := r.recs.Get(ctx, id+".json")
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, fmt.Errorf("%w: no pack %s", service.ErrNotFound, service.PackName(id))
+		return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	}
 	if err != nil {
 		return nil, err
@@ -162,7 +175,7 @@ func (r *DirPacks) CreatePack(ctx context.Context, id string, p *webapi.Pack, bl
 	}
 	// The store refuses a taken id, across servers sharing it too (agni issue 1823).
 	if err := r.recs.Create(ctx, id+".json", b); errors.Is(err, fs.ErrExist) {
-		return nil, fmt.Errorf("%w: %s", service.ErrAlreadyExists, service.PackName(id))
+		return nil, fmt.Errorf("%w: %s", service.ErrAlreadyExists, r.name(id))
 	} else if err != nil {
 		return nil, err
 	}
@@ -174,18 +187,18 @@ func (r *DirPacks) CreatePack(ctx context.Context, id string, p *webapi.Pack, bl
 func (r *DirPacks) UpdatePack(ctx context.Context, id string, update func(*webapi.Pack) error, blobs service.BlobSource) (*webapi.Pack, error) {
 	k, err := r.key(id)
 	if err != nil {
-		return nil, fmt.Errorf("%w: no pack %s", service.ErrNotFound, service.PackName(id))
+		return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	var out *webapi.Pack
 	err = records.Update(ctx, r.recs, k, func(old []byte, exists bool) ([]byte, error) {
 		if !exists {
-			return nil, fmt.Errorf("%w: no pack %s", service.ErrNotFound, service.PackName(id))
+			return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 		}
 		next := &webapi.Pack{}
 		if err := protojson.Unmarshal(old, next); err != nil {
-			return nil, fmt.Errorf("pack %s: %w", id, err)
+			return nil, fmt.Errorf("%s: %w", r.name(id), err)
 		}
 		if err := update(next); err != nil {
 			return nil, err
@@ -210,7 +223,7 @@ func (r *DirPacks) DeletePack(ctx context.Context, id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if err := r.recs.Delete(ctx, k); errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("%w: no pack %s", service.ErrNotFound, service.PackName(id))
+		return fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	} else if err != nil {
 		return err
 	}
@@ -236,7 +249,7 @@ func (r *DirPacks) Hashes(ctx context.Context) (map[string]bool, error) {
 // caller to write. The view goes first, so a reader of the new record finds its files.
 func (r *DirPacks) build(ctx context.Context, id string, in *webapi.Pack, blobs service.BlobSource) (*webapi.Pack, []byte, error) {
 	p := &webapi.Pack{
-		Name:   service.PackName(id),
+		Name:   r.name(id),
 		Title:  in.GetTitle(),
 		Config: in.GetConfig(),
 		Source: in.GetSource(),
@@ -255,7 +268,7 @@ func (r *DirPacks) build(ctx context.Context, id string, in *webapi.Pack, blobs 
 		if err := r.buildView(id, rev, files); err != nil {
 			return nil, nil, err
 		}
-		u, err := mounts.NewURI(r.mount, path.Join(packViewsDir, id, rev))
+		u, err := mounts.NewURI(r.mount, path.Join(r.viewsDir, id, rev))
 		if err != nil {
 			return nil, nil, err
 		}
@@ -322,7 +335,7 @@ func (r *DirPacks) keepFiles(ctx context.Context, files []*webapi.SnapshotFile, 
 // buildView links a pack's files into `@packs/<id>/<rev>/`, unless that view exists. It builds the
 // view in a dot-folder and renames it into place, so no reader sees half of one.
 func (r *DirPacks) buildView(id, rev string, files []*webapi.SnapshotFile) error {
-	parent := filepath.Join(r.views, packViewsDir, id)
+	parent := filepath.Join(r.views, r.viewsDir, id)
 	dst := filepath.Join(parent, rev)
 	if _, err := os.Stat(dst); err == nil {
 		return nil
@@ -372,7 +385,7 @@ func (r *DirPacks) Sweep(ctx context.Context, grace time.Duration) (int, error) 
 		return 0, err
 	}
 	defer root.Close()
-	packs, err := fs.ReadDir(root.FS(), packViewsDir)
+	packs, err := fs.ReadDir(root.FS(), r.viewsDir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return 0, nil
 	}
@@ -385,7 +398,7 @@ func (r *DirPacks) Sweep(ctx context.Context, grace time.Duration) (int, error) 
 		if !p.IsDir() || !idPattern.MatchString(p.Name()) {
 			continue
 		}
-		dir := path.Join(packViewsDir, p.Name())
+		dir := path.Join(r.viewsDir, p.Name())
 		revs, err := fs.ReadDir(root.FS(), dir)
 		if err != nil {
 			return removed, err
@@ -429,9 +442,9 @@ func (r *DirPacks) RebuildViews(ctx context.Context) (int, error) {
 		if len(p.GetFiles()) == 0 {
 			continue
 		}
-		id := strings.TrimPrefix(p.GetName(), "packs/")
+		id := strings.TrimPrefix(p.GetName(), r.prefix)
 		rev := strings.TrimPrefix(p.GetHash(), "sha256:")[:12]
-		if _, err := os.Stat(filepath.Join(r.views, packViewsDir, id, rev)); err == nil {
+		if _, err := os.Stat(filepath.Join(r.views, r.viewsDir, id, rev)); err == nil {
 			continue
 		}
 		if err := r.buildView(id, rev, p.GetFiles()); err != nil {

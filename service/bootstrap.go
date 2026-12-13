@@ -614,7 +614,7 @@ func (b *Bootstrap) remove(ctx context.Context, name string) error {
 	case strings.HasPrefix(name, projectNamePrefix):
 		return b.Projects.deleteProject(ctx, &webapi.DeleteProjectRequest{Name: name})
 	case strings.HasPrefix(name, packsNamePrefix):
-		return b.Packs.deletePack(ctx, &webapi.DeletePackRequest{Name: name})
+		return b.Packs.remove(ctx, name)
 	case strings.Contains(name, "/artifacts/"):
 		return b.Designs.deleteArtifact(ctx, &webapi.DeleteArtifactRequest{Name: name})
 	default:

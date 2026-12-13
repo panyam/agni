@@ -44,7 +44,7 @@ func TestAPackRefusesConfigItCannotRead(t *testing.T) {
 		"a path naming no file":   {&webapi.AnalysisConfig{ParamUris: []string{"params"}}, false},
 		"a prefix of a file name": {&webapi.AnalysisConfig{ProfileUris: []string{"prof"}}, false},
 	} {
-		err := checkPack(&webapi.Pack{Config: c.cfg, Files: files})
+		err := checkPackOf(packsKind, &webapi.Pack{Config: c.cfg, Files: files})
 		if c.ok != (err == nil) || (!c.ok && !errors.Is(err, ErrInvalidArgument)) {
 			t.Errorf("%s: checkPack = %v; want ok=%v", name, err, c.ok)
 		}
