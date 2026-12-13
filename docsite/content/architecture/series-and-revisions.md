@@ -3,10 +3,11 @@ title: "Series and revisions"
 description: "A project holds series, a series holds a board's revisions, and each revision is one design."
 ---
 
-Series, revision numbers, predecessors, related links, server-assigned ids, the move of a store
-written before series, deleting and archiving, and the viewer's series line and compare picker are
-built (agni issues 2429, 2430, 2431, 2435, 2436). Each section below says when it is
-still a proposal. [Projects and designs](../projects-and-designs/) describes the folders a local
+Everything on this page is built, by agni issues 2429 to 2436, 2441, 2442 and 2451. That covers
+series, revision numbers, predecessors, related links and server-assigned ids. It covers deleting,
+archiving and moving a store written before series. It covers push writing the series id, libraries
+copied forward, ship reports, the library pages, and the viewer's series line and compare picker.
+Each section below says when a part of it is still a proposal. [Projects and designs](../projects-and-designs/) describes the folders a local
 read uses.
 
 Picture a team that starts a board called MotherBoard. They build the first generation, DV0, and
@@ -15,9 +16,10 @@ DV0 rev 17's files. DV0 carries on too, and gets rev 18 and rev 19 for a test bu
 project also holds a RAM controller board, with revisions of its own.
 
 The team names four things here. There is the project, the generation, the saved revision, and the
-link from DV1 back to the DV0 revision it started from. Today agni names a design and a project, and a
-design carries a `series` string. A stored design changes in place when its files are replaced. So
-a saved revision has no name, and the link from DV1 to DV0 has no place to live.
+link from DV1 back to the DV0 revision it started from. Before series, agni named only a design
+and a project, and a stored design changed in place when its files were replaced. A saved revision
+had no name, and the link from DV1 to DV0 had no place to live. Series and revisions give each of
+the four a name.
 
 ## The model
 
