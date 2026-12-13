@@ -30,6 +30,7 @@ func init() {
 var rules = []*check.Rule{
 	singlePinNet,
 	assignmentOverlap,
+	voltsAgreement,
 	unconnectedComponent,
 	unconnectedPin,
 	danglingEndpoint,
