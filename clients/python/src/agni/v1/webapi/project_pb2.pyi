@@ -32,20 +32,18 @@ SOURCE_CHANGE_SYNC: SourceChange
 SOURCE_CHANGE_MARK: SourceChange
 
 class Project(_message.Message):
-    __slots__ = ("name", "title", "uri", "config", "designs", "default_packs")
+    __slots__ = ("name", "title", "uri", "config", "default_packs")
     NAME_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
     CONFIG_FIELD_NUMBER: _ClassVar[int]
-    DESIGNS_FIELD_NUMBER: _ClassVar[int]
     DEFAULT_PACKS_FIELD_NUMBER: _ClassVar[int]
     name: str
     title: str
     uri: str
     config: _config_pb2.AnalysisConfig
-    designs: _containers.RepeatedScalarFieldContainer[str]
     default_packs: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., designs: _Optional[_Iterable[str]] = ..., default_packs: _Optional[_Iterable[str]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., default_packs: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class Design(_message.Message):
     __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "revision", "predecessor", "related", "archived", "archive_time", "removed_predecessor", "removed_related", "packs_update_time", "flatten_hierarchy", "update_time", "artifacts", "read_only", "packs", "access_sources", "on_source_change", "routing_key")
