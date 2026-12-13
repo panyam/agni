@@ -37,8 +37,10 @@ else()
   find_program(AGNI_PROTOC protoc REQUIRED)
 endif()
 
-# One protoc run writes the messages and the stubs for every proto under agni/v1.
-file(GLOB_RECURSE AGNI_PROTOS CONFIGURE_DEPENDS RELATIVE "${AGNI_PROTO_DIR}" "${AGNI_PROTO_DIR}/agni/v1/*.proto")
+# One protoc run writes the messages and the stubs for every proto under agni/v1, and for protokit's
+# annotation proto, which geom imports (agni issue 2314).
+file(GLOB_RECURSE AGNI_PROTOS CONFIGURE_DEPENDS RELATIVE "${AGNI_PROTO_DIR}"
+  "${AGNI_PROTO_DIR}/agni/v1/*.proto" "${AGNI_PROTO_DIR}/protokit/*.proto")
 if(NOT AGNI_PROTOS)
   message(FATAL_ERROR "no protos under ${AGNI_PROTO_DIR}/agni/v1; set AGNI_PROTO_DIR to an agni checkout's protos/")
 endif()

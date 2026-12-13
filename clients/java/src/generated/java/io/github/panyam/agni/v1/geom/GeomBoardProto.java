@@ -201,115 +201,116 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
   static {
     java.lang.String[] descriptorData = {
       "\n\035agni/v1/geom/geom_board.proto\022\014agni.v1" +
-      ".geom\032\027agni/v1/geom/geom.proto\"\273\005\n\rBoard" +
-      "Geometry\022\035\n\ndesign_ref\030\001 \001(\tR\tdesignRef\022" +
-      "\027\n\007unit_nm\030\002 \001(\003R\006unitNm\0220\n\006layers\030\003 \003(\013" +
-      "2\030.agni.v1.geom.BoardLayerR\006layers\0224\n\007ou" +
-      "tline\030\004 \001(\0132\032.agni.v1.geom.BoardOutlineR" +
-      "\007outline\022@\n\nplacements\030\005 \003(\0132 .agni.v1.g" +
-      "eom.ComponentPlacementR\nplacements\022+\n\004ne" +
-      "ts\030\006 \003(\0132\027.agni.v1.geom.NetCopperR\004nets\022" +
-      "(\n\005zones\030\007 \003(\0132\022.agni.v1.geom.ZoneR\005zone" +
-      "s\022-\n\005texts\030\010 \003(\0132\027.agni.v1.geom.BoardTex" +
-      "tR\005texts\0226\n\010graphics\030\t \003(\0132\032.agni.v1.geo" +
-      "m.BoardGraphicR\010graphics\0224\n\tpadstacks\030\n " +
-      "\003(\0132\026.agni.v1.geom.PadstackR\tpadstacks\022/" +
-      "\n\007stackup\030\013 \001(\0132\025.agni.v1.geom.StackupR\007" +
-      "stackup\022>\n\runread_models\030\014 \003(\0132\031.agni.v1" +
-      ".geom.UnreadModelR\014unreadModels\0225\n\nread_" +
-      "notes\030\r \003(\0132\026.agni.v1.geom.ReadNoteR\trea" +
-      "dNotes\022,\n\004prov\030\020 \001(\0132\030.agni.v1.geom.Prov" +
-      "enanceR\004prov\"\246\002\n\tBoardText\022\022\n\004text\030\001 \001(\t" +
-      "R\004text\022#\n\002at\030\002 \001(\0132\023.agni.v1.geom.PointR" +
-      "\002at\022!\n\014rotation_deg\030\003 \001(\001R\013rotationDeg\022\026" +
-      "\n\006height\030\004 \001(\003R\006height\022\024\n\005layer\030\005 \001(\tR\005l" +
-      "ayer\022\026\n\006mirror\030\006 \001(\010R\006mirror\022\030\n\007justify\030" +
-      "\007 \001(\tR\007justify\022\027\n\007ref_des\030\010 \001(\tR\006refDes\022" +
-      "\022\n\004kind\030\t \001(\tR\004kind\022\022\n\004font\030\n \001(\tR\004font\022" +
-      "\034\n\tthickness\030\013 \001(\003R\tthickness\"\254\001\n\014BoardG" +
-      "raphic\022)\n\005shape\030\001 \001(\0132\023.agni.v1.geom.Sha" +
-      "peR\005shape\022\024\n\005layer\030\002 \001(\tR\005layer\022\027\n\007ref_d" +
-      "es\030\003 \001(\tR\006refDes\022\024\n\005width\030\004 \001(\003R\005width\022," +
-      "\n\005holes\030\005 \003(\0132\026.agni.v1.geom.PolylineR\005h" +
-      "oles\"L\n\nBoardLayer\022\026\n\006number\030\001 \001(\005R\006numb" +
-      "er\022\022\n\004name\030\002 \001(\tR\004name\022\022\n\004kind\030\003 \001(\tR\004ki" +
-      "nd\"l\n\007Stackup\0220\n\006layers\030\001 \003(\0132\030.agni.v1." +
-      "geom.StackLayerR\006layers\022!\n\tthickness\030\002 \001" +
-      "(\003H\000R\tthickness\210\001\001B\014\n\n_thickness\"\305\002\n\nSta" +
-      "ckLayer\022\022\n\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(" +
-      "\tR\004kind\022\024\n\005layer\030\003 \001(\tR\005layer\022!\n\tthickne" +
-      "ss\030\004 \001(\003H\000R\tthickness\210\001\001\022\032\n\010material\030\005 \001" +
-      "(\tR\010material\022\'\n\017dielectric_type\030\006 \001(\tR\016d" +
-      "ielectricType\022 \n\tepsilon_r\030\007 \001(\001H\001R\010epsi" +
-      "lonR\210\001\001\022&\n\014loss_tangent\030\010 \001(\001H\002R\013lossTan" +
-      "gent\210\001\001\022\032\n\010supplied\030\t \003(\tR\010suppliedB\014\n\n_" +
-      "thicknessB\014\n\n_epsilon_rB\017\n\r_loss_tangent" +
-      "\"<\n\014BoardOutline\022,\n\005paths\030\001 \003(\0132\026.agni.v" +
-      "1.geom.PolylineR\005paths\"O\n\013UnreadModel\022\022\n" +
-      "\004path\030\001 \001(\tR\004path\022\026\n\006reason\030\002 \001(\tR\006reaso" +
-      "n\022\024\n\005parts\030\003 \001(\005R\005parts\"v\n\010ReadNote\022\022\n\004f" +
-      "ile\030\001 \001(\tR\004file\022\022\n\004line\030\002 \001(\005R\004line\022\024\n\005f" +
-      "ield\030\003 \001(\tR\005field\022\024\n\005value\030\004 \001(\tR\005value\022" +
-      "\026\n\006reason\030\005 \001(\tR\006reason\"\225\003\n\022ComponentPla" +
-      "cement\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022#\n\002at\030\002 " +
-      "\001(\0132\023.agni.v1.geom.PointR\002at\022!\n\014rotation" +
-      "_deg\030\003 \001(\001R\013rotationDeg\022\024\n\005layer\030\004 \001(\tR\005" +
-      "layer\022%\n\004pads\030\005 \003(\0132\021.agni.v1.geom.PadR\004" +
-      "pads\022\026\n\006mirror\030\006 \001(\010R\006mirror\022\033\n\006height\030\007" +
-      " \001(\003H\000R\006height\210\001\001\022D\n\017model_instances\030\010 \003" +
-      "(\0132\033.agni.v1.geom.ModelInstanceR\016modelIn" +
-      "stances\022-\n\010openings\030\t \003(\0132\021.agni.v1.geom" +
-      ".PadR\010openings\022,\n\004prov\030\020 \001(\0132\030.agni.v1.g" +
-      "eom.ProvenanceR\004provB\t\n\007_height\"A\n\rModel" +
-      "Instance\022\022\n\004mesh\030\001 \001(\tR\004mesh\022\034\n\ttransfor" +
-      "m\030\002 \003(\001R\ttransform\"v\n\tModelMesh\022\020\n\003key\030\001" +
-      " \001(\tR\003key\022,\n\005parts\030\002 \003(\0132\026.agni.v1.geom." +
-      "MeshPartR\005parts\022)\n\020source_triangles\030\003 \001(" +
-      "\005R\017sourceTriangles\"V\n\010MeshPart\022\034\n\tpositi" +
-      "ons\030\001 \003(\002R\tpositions\022\030\n\007indices\030\002 \003(\rR\007i" +
-      "ndices\022\022\n\004rgba\030\003 \001(\007R\004rgba\"\215\004\n\003Pad\022\026\n\006nu" +
-      "mber\030\001 \001(\tR\006number\022#\n\002at\030\002 \001(\0132\023.agni.v1" +
-      ".geom.PointR\002at\022!\n\014rotation_deg\030\003 \001(\001R\013r" +
-      "otationDeg\022\'\n\004size\030\004 \001(\0132\023.agni.v1.geom." +
-      "PointR\004size\022\024\n\005shape\030\005 \001(\tR\005shape\022\026\n\006lay" +
-      "ers\030\006 \003(\tR\006layers\022\024\n\005drill\030\007 \001(\003R\005drill\022" +
-      "\020\n\003net\030\010 \001(\tR\003net\022\032\n\010padstack\030\t \001(\tR\010pad" +
-      "stack\0226\n\ndrill_slot\030\n \001(\0132\027.agni.v1.geom" +
-      ".DrillSlotR\tdrillSlot\022/\n\007chamfer\030\013 \001(\0132\025" +
-      ".agni.v1.geom.ChamferR\007chamfer\022$\n\013round_" +
-      "ratio\030\014 \001(\001H\000R\nroundRatio\210\001\001\022$\n\013mask_mar" +
-      "gin\030\r \001(\003H\001R\nmaskMargin\210\001\001\0226\n\014paste_marg" +
-      "in\030\016 \001(\0132\023.agni.v1.geom.PointR\013pasteMarg" +
-      "inB\016\n\014_round_ratioB\016\n\014_mask_margin\"9\n\007Ch" +
-      "amfer\022\024\n\005ratio\030\001 \001(\001R\005ratio\022\030\n\007corners\030\002" +
-      " \003(\tR\007corners\"F\n\tDrillSlot\022\026\n\006length\030\001 \001" +
-      "(\003R\006length\022!\n\014rotation_deg\030\002 \001(\001R\013rotati" +
-      "onDeg\"c\n\010Padstack\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004nam" +
-      "e\030\002 \001(\tR\004name\0223\n\006layers\030\003 \003(\0132\033.agni.v1." +
-      "geom.PadstackLayerR\006layers\"\263\001\n\rPadstackL" +
-      "ayer\022\024\n\005layer\030\001 \001(\tR\005layer\022(\n\003pad\030\002 \001(\0132" +
-      "\026.agni.v1.geom.PadShapeR\003pad\0220\n\007thermal\030" +
-      "\003 \001(\0132\026.agni.v1.geom.PadShapeR\007thermal\0220" +
-      "\n\007antipad\030\004 \001(\0132\026.agni.v1.geom.PadShapeR" +
-      "\007antipad\"\214\002\n\010PadShape\022\024\n\005shape\030\001 \001(\tR\005sh" +
-      "ape\022\'\n\004size\030\002 \001(\0132\023.agni.v1.geom.PointR\004" +
-      "size\022+\n\006offset\030\003 \001(\0132\023.agni.v1.geom.Poin" +
-      "tR\006offset\022-\n\007outline\030\004 \003(\0132\023.agni.v1.geo" +
-      "m.PointR\007outline\022/\n\007chamfer\030\005 \001(\0132\025.agni" +
-      ".v1.geom.ChamferR\007chamfer\022$\n\013round_ratio" +
-      "\030\006 \001(\001H\000R\nroundRatio\210\001\001B\016\n\014_round_ratio\"" +
-      "\257\001\n\tNetCopper\022\020\n\003net\030\001 \001(\tR\003net\0226\n\010segme" +
-      "nts\030\002 \003(\0132\032.agni.v1.geom.TrackSegmentR\010s" +
-      "egments\022%\n\004vias\030\003 \003(\0132\021.agni.v1.geom.Via" +
-      "R\004vias\0221\n\006shapes\030\004 \003(\0132\031.agni.v1.geom.Co" +
-      "pperShapeR\006shapes\"\203\001\n\013CopperShape\022\024\n\005lay" +
-      "er\030\001 \001(\tR\005layer\0220\n\007outline\030\002 \001(\0132\026.agni." +
-      "v1.geom.PolylineR\007outline\022,\n\005holes\030\003 \003(\013" +
-      "2\026.agni.v1.geom.PolylineR\005holes\"\247\001\n\014Trac" +
-      "kSegment\022!\n\001a\030\001 \001(\0132\023.agni.v1.geom.Point" +
-      "R\001a\022!\n\001b\030\002 \001(\0132\023.agni.v1.geom.PointR\001b\022\024" +
-      "\n\005width\030\003 \001(\003R\005width\022\024\n\005layer\030\004 \001(\tR\005lay" +
-      "er\022%\n\003mid\030\005 \001(\0132\023.agni.v1.geom.PointR\003mi" +
+      ".geom\032\036protokit/core/v1/options.proto\032\027a" +
+      "gni/v1/geom/geom.proto\"\273\005\n\rBoardGeometry" +
+      "\022\035\n\ndesign_ref\030\001 \001(\tR\tdesignRef\022\027\n\007unit_" +
+      "nm\030\002 \001(\003R\006unitNm\0220\n\006layers\030\003 \003(\0132\030.agni." +
+      "v1.geom.BoardLayerR\006layers\0224\n\007outline\030\004 " +
+      "\001(\0132\032.agni.v1.geom.BoardOutlineR\007outline" +
+      "\022@\n\nplacements\030\005 \003(\0132 .agni.v1.geom.Comp" +
+      "onentPlacementR\nplacements\022+\n\004nets\030\006 \003(\013" +
+      "2\027.agni.v1.geom.NetCopperR\004nets\022(\n\005zones" +
+      "\030\007 \003(\0132\022.agni.v1.geom.ZoneR\005zones\022-\n\005tex" +
+      "ts\030\010 \003(\0132\027.agni.v1.geom.BoardTextR\005texts" +
+      "\0226\n\010graphics\030\t \003(\0132\032.agni.v1.geom.BoardG" +
+      "raphicR\010graphics\0224\n\tpadstacks\030\n \003(\0132\026.ag" +
+      "ni.v1.geom.PadstackR\tpadstacks\022/\n\007stacku" +
+      "p\030\013 \001(\0132\025.agni.v1.geom.StackupR\007stackup\022" +
+      ">\n\runread_models\030\014 \003(\0132\031.agni.v1.geom.Un" +
+      "readModelR\014unreadModels\0225\n\nread_notes\030\r " +
+      "\003(\0132\026.agni.v1.geom.ReadNoteR\treadNotes\022," +
+      "\n\004prov\030\020 \001(\0132\030.agni.v1.geom.ProvenanceR\004" +
+      "prov\"\246\002\n\tBoardText\022\022\n\004text\030\001 \001(\tR\004text\022#" +
+      "\n\002at\030\002 \001(\0132\023.agni.v1.geom.PointR\002at\022!\n\014r" +
+      "otation_deg\030\003 \001(\001R\013rotationDeg\022\026\n\006height" +
+      "\030\004 \001(\003R\006height\022\024\n\005layer\030\005 \001(\tR\005layer\022\026\n\006" +
+      "mirror\030\006 \001(\010R\006mirror\022\030\n\007justify\030\007 \001(\tR\007j" +
+      "ustify\022\027\n\007ref_des\030\010 \001(\tR\006refDes\022\022\n\004kind\030" +
+      "\t \001(\tR\004kind\022\022\n\004font\030\n \001(\tR\004font\022\034\n\tthick" +
+      "ness\030\013 \001(\003R\tthickness\"\254\001\n\014BoardGraphic\022)" +
+      "\n\005shape\030\001 \001(\0132\023.agni.v1.geom.ShapeR\005shap" +
+      "e\022\024\n\005layer\030\002 \001(\tR\005layer\022\027\n\007ref_des\030\003 \001(\t" +
+      "R\006refDes\022\024\n\005width\030\004 \001(\003R\005width\022,\n\005holes\030" +
+      "\005 \003(\0132\026.agni.v1.geom.PolylineR\005holes\"L\n\n" +
+      "BoardLayer\022\026\n\006number\030\001 \001(\005R\006number\022\022\n\004na" +
+      "me\030\002 \001(\tR\004name\022\022\n\004kind\030\003 \001(\tR\004kind\"l\n\007St" +
+      "ackup\0220\n\006layers\030\001 \003(\0132\030.agni.v1.geom.Sta" +
+      "ckLayerR\006layers\022!\n\tthickness\030\002 \001(\003H\000R\tth" +
+      "ickness\210\001\001B\014\n\n_thickness\"\305\002\n\nStackLayer\022" +
+      "\022\n\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022" +
+      "\024\n\005layer\030\003 \001(\tR\005layer\022!\n\tthickness\030\004 \001(\003" +
+      "H\000R\tthickness\210\001\001\022\032\n\010material\030\005 \001(\tR\010mate" +
+      "rial\022\'\n\017dielectric_type\030\006 \001(\tR\016dielectri" +
+      "cType\022 \n\tepsilon_r\030\007 \001(\001H\001R\010epsilonR\210\001\001\022" +
+      "&\n\014loss_tangent\030\010 \001(\001H\002R\013lossTangent\210\001\001\022" +
+      "\032\n\010supplied\030\t \003(\tR\010suppliedB\014\n\n_thicknes" +
+      "sB\014\n\n_epsilon_rB\017\n\r_loss_tangent\"<\n\014Boar" +
+      "dOutline\022,\n\005paths\030\001 \003(\0132\026.agni.v1.geom.P" +
+      "olylineR\005paths\"O\n\013UnreadModel\022\022\n\004path\030\001 " +
+      "\001(\tR\004path\022\026\n\006reason\030\002 \001(\tR\006reason\022\024\n\005par" +
+      "ts\030\003 \001(\005R\005parts\"v\n\010ReadNote\022\022\n\004file\030\001 \001(" +
+      "\tR\004file\022\022\n\004line\030\002 \001(\005R\004line\022\024\n\005field\030\003 \001" +
+      "(\tR\005field\022\024\n\005value\030\004 \001(\tR\005value\022\026\n\006reaso" +
+      "n\030\005 \001(\tR\006reason\"\225\003\n\022ComponentPlacement\022\027" +
+      "\n\007ref_des\030\001 \001(\tR\006refDes\022#\n\002at\030\002 \001(\0132\023.ag" +
+      "ni.v1.geom.PointR\002at\022!\n\014rotation_deg\030\003 \001" +
+      "(\001R\013rotationDeg\022\024\n\005layer\030\004 \001(\tR\005layer\022%\n" +
+      "\004pads\030\005 \003(\0132\021.agni.v1.geom.PadR\004pads\022\026\n\006" +
+      "mirror\030\006 \001(\010R\006mirror\022\033\n\006height\030\007 \001(\003H\000R\006" +
+      "height\210\001\001\022D\n\017model_instances\030\010 \003(\0132\033.agn" +
+      "i.v1.geom.ModelInstanceR\016modelInstances\022" +
+      "-\n\010openings\030\t \003(\0132\021.agni.v1.geom.PadR\010op" +
+      "enings\022,\n\004prov\030\020 \001(\0132\030.agni.v1.geom.Prov" +
+      "enanceR\004provB\t\n\007_height\"A\n\rModelInstance" +
+      "\022\022\n\004mesh\030\001 \001(\tR\004mesh\022\034\n\ttransform\030\002 \003(\001R" +
+      "\ttransform\"v\n\tModelMesh\022\020\n\003key\030\001 \001(\tR\003ke" +
+      "y\022,\n\005parts\030\002 \003(\0132\026.agni.v1.geom.MeshPart" +
+      "R\005parts\022)\n\020source_triangles\030\003 \001(\005R\017sourc" +
+      "eTriangles\"V\n\010MeshPart\022\034\n\tpositions\030\001 \003(" +
+      "\002R\tpositions\022\030\n\007indices\030\002 \003(\rR\007indices\022\022" +
+      "\n\004rgba\030\003 \001(\007R\004rgba\"\215\004\n\003Pad\022\026\n\006number\030\001 \001" +
+      "(\tR\006number\022#\n\002at\030\002 \001(\0132\023.agni.v1.geom.Po" +
+      "intR\002at\022!\n\014rotation_deg\030\003 \001(\001R\013rotationD" +
+      "eg\022\'\n\004size\030\004 \001(\0132\023.agni.v1.geom.PointR\004s" +
+      "ize\022\024\n\005shape\030\005 \001(\tR\005shape\022\026\n\006layers\030\006 \003(" +
+      "\tR\006layers\022\024\n\005drill\030\007 \001(\003R\005drill\022\020\n\003net\030\010" +
+      " \001(\tR\003net\022\032\n\010padstack\030\t \001(\tR\010padstack\0226\n" +
+      "\ndrill_slot\030\n \001(\0132\027.agni.v1.geom.DrillSl" +
+      "otR\tdrillSlot\022/\n\007chamfer\030\013 \001(\0132\025.agni.v1" +
+      ".geom.ChamferR\007chamfer\022$\n\013round_ratio\030\014 " +
+      "\001(\001H\000R\nroundRatio\210\001\001\022$\n\013mask_margin\030\r \001(" +
+      "\003H\001R\nmaskMargin\210\001\001\0226\n\014paste_margin\030\016 \001(\013" +
+      "2\023.agni.v1.geom.PointR\013pasteMarginB\016\n\014_r" +
+      "ound_ratioB\016\n\014_mask_margin\"9\n\007Chamfer\022\024\n" +
+      "\005ratio\030\001 \001(\001R\005ratio\022\030\n\007corners\030\002 \003(\tR\007co" +
+      "rners\"F\n\tDrillSlot\022\026\n\006length\030\001 \001(\003R\006leng" +
+      "th\022!\n\014rotation_deg\030\002 \001(\001R\013rotationDeg\"c\n" +
+      "\010Padstack\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR" +
+      "\004name\0223\n\006layers\030\003 \003(\0132\033.agni.v1.geom.Pad" +
+      "stackLayerR\006layers\"\263\001\n\rPadstackLayer\022\024\n\005" +
+      "layer\030\001 \001(\tR\005layer\022(\n\003pad\030\002 \001(\0132\026.agni.v" +
+      "1.geom.PadShapeR\003pad\0220\n\007thermal\030\003 \001(\0132\026." +
+      "agni.v1.geom.PadShapeR\007thermal\0220\n\007antipa" +
+      "d\030\004 \001(\0132\026.agni.v1.geom.PadShapeR\007antipad" +
+      "\"\214\002\n\010PadShape\022\024\n\005shape\030\001 \001(\tR\005shape\022\'\n\004s" +
+      "ize\030\002 \001(\0132\023.agni.v1.geom.PointR\004size\022+\n\006" +
+      "offset\030\003 \001(\0132\023.agni.v1.geom.PointR\006offse" +
+      "t\022-\n\007outline\030\004 \003(\0132\023.agni.v1.geom.PointR" +
+      "\007outline\022/\n\007chamfer\030\005 \001(\0132\025.agni.v1.geom" +
+      ".ChamferR\007chamfer\022$\n\013round_ratio\030\006 \001(\001H\000" +
+      "R\nroundRatio\210\001\001B\016\n\014_round_ratio\"\257\001\n\tNetC" +
+      "opper\022\020\n\003net\030\001 \001(\tR\003net\0226\n\010segments\030\002 \003(" +
+      "\0132\032.agni.v1.geom.TrackSegmentR\010segments\022" +
+      "%\n\004vias\030\003 \003(\0132\021.agni.v1.geom.ViaR\004vias\0221" +
+      "\n\006shapes\030\004 \003(\0132\031.agni.v1.geom.CopperShap" +
+      "eR\006shapes\"\203\001\n\013CopperShape\022\024\n\005layer\030\001 \001(\t" +
+      "R\005layer\0220\n\007outline\030\002 \001(\0132\026.agni.v1.geom." +
+      "PolylineR\007outline\022,\n\005holes\030\003 \003(\0132\026.agni." +
+      "v1.geom.PolylineR\005holes\"\257\001\n\014TrackSegment" +
+      "\022!\n\001a\030\001 \001(\0132\023.agni.v1.geom.PointR\001a\022!\n\001b" +
+      "\030\002 \001(\0132\023.agni.v1.geom.PointR\001b\022\024\n\005width\030" +
+      "\003 \001(\003R\005width\022\024\n\005layer\030\004 \001(\tR\005layer\022-\n\003mi" +
+      "d\030\005 \001(\0132\023.agni.v1.geom.PointB\006\232\227\"\002\010\001R\003mi" +
       "d\"\271\002\n\003Via\022#\n\002at\030\001 \001(\0132\023.agni.v1.geom.Poi" +
       "ntR\002at\022\022\n\004size\030\002 \001(\003R\004size\022\024\n\005drill\030\003 \001(" +
       "\003R\005drill\022\035\n\nlayer_from\030\004 \001(\tR\tlayerFrom\022" +
@@ -353,6 +354,7 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
+          io.github.panyam.protokit.core.v1.OptionsProto.getDescriptor(),
           io.github.panyam.agni.v1.geom.GeomProto.getDescriptor(),
         });
     internal_static_agni_v1_geom_BoardGeometry_descriptor =
@@ -554,7 +556,13 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_geom_BoardPlacements_descriptor,
         new java.lang.String[] { "Placements", });
     descriptor.resolveAllFeaturesImmutable();
+    io.github.panyam.protokit.core.v1.OptionsProto.getDescriptor();
     io.github.panyam.agni.v1.geom.GeomProto.getDescriptor();
+    com.google.protobuf.ExtensionRegistry registry =
+        com.google.protobuf.ExtensionRegistry.newInstance();
+    registry.add(io.github.panyam.protokit.core.v1.OptionsProto.field);
+    com.google.protobuf.Descriptors.FileDescriptor
+        .internalUpdateFileDescriptor(descriptor, registry);
   }
 
   // @@protoc_insertion_point(outer_class_scope)

@@ -41,6 +41,7 @@ require (
 	github.com/panyam/demokit/notebook v0.0.35 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect
+	github.com/panyam/protokit v0.4.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/spf13/afero v1.15.0 // indirect

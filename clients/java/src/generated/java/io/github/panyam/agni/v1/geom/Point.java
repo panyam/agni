@@ -7,7 +7,8 @@ package io.github.panyam.agni.v1.geom;
 
 /**
  * <pre>
- * Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit).
+ * Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit). Lean
+ * structs hold it by value (agni issue 2314).
  * </pre>
  *
  * Protobuf type {@code agni.v1.geom.Point}
@@ -250,7 +251,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit).
+   * Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit). Lean
+   * structs hold it by value (agni issue 2314).
    * </pre>
    *
    * Protobuf type {@code agni.v1.geom.Point}

@@ -38,3 +38,12 @@ pub mod agni {
         }
     }
 }
+pub mod protokit {
+    pub mod core {
+        // @@protoc_insertion_point(attribute:protokit.core.v1)
+        pub mod v1 {
+            include!("protokit/core/v1/protokit.core.v1.rs");
+            // @@protoc_insertion_point(protokit.core.v1)
+        }
+    }
+}

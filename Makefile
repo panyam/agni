@@ -35,7 +35,7 @@ proto-web:
 # package's own src/, which also holds hand-written code, so it cannot use buf's `clean` and removes
 # the generated subtree itself instead.
 proto-py:
-	rm -rf clients/python/src/agni/v1
+	rm -rf clients/python/src/agni/v1 clients/python/src/protokit
 	cd clients/python && buf generate ../../protos --template buf.gen.py.yaml $(CLIENT_PROTO_SKIP)
 
 # Regenerate the Rust half (agni issue 1631) into clients/rust/src/gen. The template sets `clean`,
@@ -111,11 +111,13 @@ proto-check: proto-check-rust
 		diff -rq datasheet/web/src/gen "$$tmp/dsweb/src/gen" 2>&1 | sed 's/^/  /'; \
 		fail=1; \
 	fi; \
-	if ! diff -r -x __pycache__ clients/python/src/agni/v1 "$$tmp/py/src/agni/v1" >/dev/null 2>&1; then \
-		echo "generated Python is stale — run 'make proto-py' and commit the result:"; \
-		diff -rq -x __pycache__ clients/python/src/agni/v1 "$$tmp/py/src/agni/v1" 2>&1 | sed 's/^/  /'; \
-		fail=1; \
-	fi; \
+	for d in agni/v1 protokit; do \
+		if ! diff -r -x __pycache__ clients/python/src/$$d "$$tmp/py/src/$$d" >/dev/null 2>&1; then \
+			echo "generated Python is stale — run 'make proto-py' and commit the result:"; \
+			diff -rq -x __pycache__ clients/python/src/$$d "$$tmp/py/src/$$d" 2>&1 | sed 's/^/  /'; \
+			fail=1; \
+		fi; \
+	done; \
 	if ! diff -r clients/ts/src/gen "$$tmp/ts/src/gen" >/dev/null 2>&1; then \
 		echo "generated TypeScript for the TypeScript client is stale; run 'make proto-web' and commit the result:"; \
 		diff -rq clients/ts/src/gen "$$tmp/ts/src/gen" 2>&1 | sed 's/^/  /'; \

@@ -46,6 +46,7 @@ require (
 	github.com/panyam/oneauth/oauth2 v0.4.1
 	github.com/panyam/oneauth/stores/gae v0.4.0
 	github.com/panyam/oneauth/stores/gorm v0.4.0
+	github.com/panyam/protokit v0.4.0
 	github.com/panyam/servicekit v0.2.10
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10

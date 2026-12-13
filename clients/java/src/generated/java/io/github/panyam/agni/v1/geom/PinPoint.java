@@ -197,7 +197,7 @@ private static final long serialVersionUID = 0L;
    * symbol-local origin of the pin NAME label (nil if hidden)
    * </pre>
    *
-   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return Whether the labelOrigin field is set.
    */
   @java.lang.Override
@@ -209,7 +209,7 @@ private static final long serialVersionUID = 0L;
    * symbol-local origin of the pin NAME label (nil if hidden)
    * </pre>
    *
-   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return The labelOrigin.
    */
   @java.lang.Override
@@ -221,7 +221,7 @@ private static final long serialVersionUID = 0L;
    * symbol-local origin of the pin NAME label (nil if hidden)
    * </pre>
    *
-   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
    */
   @java.lang.Override
   public io.github.panyam.agni.v1.geom.PointOrBuilder getLabelOriginOrBuilder() {
@@ -351,7 +351,7 @@ private static final long serialVersionUID = 0L;
    * the pins in a real export set this.
    * </pre>
    *
-   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return Whether the numberOrigin field is set.
    */
   @java.lang.Override
@@ -367,7 +367,7 @@ private static final long serialVersionUID = 0L;
    * the pins in a real export set this.
    * </pre>
    *
-   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return The numberOrigin.
    */
   @java.lang.Override
@@ -383,7 +383,7 @@ private static final long serialVersionUID = 0L;
    * the pins in a real export set this.
    * </pre>
    *
-   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
    */
   @java.lang.Override
   public io.github.panyam.agni.v1.geom.PointOrBuilder getNumberOriginOrBuilder() {
@@ -1365,7 +1365,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      * @return Whether the labelOrigin field is set.
      */
     public boolean hasLabelOrigin() {
@@ -1376,7 +1376,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      * @return The labelOrigin.
      */
     public io.github.panyam.agni.v1.geom.Point getLabelOrigin() {
@@ -1391,7 +1391,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder setLabelOrigin(io.github.panyam.agni.v1.geom.Point value) {
       if (labelOriginBuilder_ == null) {
@@ -1409,7 +1409,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder setLabelOrigin(
         io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
@@ -1427,7 +1427,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder mergeLabelOrigin(io.github.panyam.agni.v1.geom.Point value) {
       if (labelOriginBuilder_ == null) {
@@ -1452,7 +1452,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder clearLabelOrigin() {
       bitField0_ = (bitField0_ & ~0x00000008);
@@ -1469,7 +1469,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public io.github.panyam.agni.v1.geom.Point.Builder getLabelOriginBuilder() {
       bitField0_ |= 0x00000008;
@@ -1481,7 +1481,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public io.github.panyam.agni.v1.geom.PointOrBuilder getLabelOriginOrBuilder() {
       if (labelOriginBuilder_ != null) {
@@ -1496,7 +1496,7 @@ private static final long serialVersionUID = 0L;
      * symbol-local origin of the pin NAME label (nil if hidden)
      * </pre>
      *
-     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+     * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> 
@@ -1761,7 +1761,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      * @return Whether the numberOrigin field is set.
      */
     public boolean hasNumberOrigin() {
@@ -1776,7 +1776,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      * @return The numberOrigin.
      */
     public io.github.panyam.agni.v1.geom.Point getNumberOrigin() {
@@ -1795,7 +1795,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder setNumberOrigin(io.github.panyam.agni.v1.geom.Point value) {
       if (numberOriginBuilder_ == null) {
@@ -1817,7 +1817,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder setNumberOrigin(
         io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
@@ -1839,7 +1839,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder mergeNumberOrigin(io.github.panyam.agni.v1.geom.Point value) {
       if (numberOriginBuilder_ == null) {
@@ -1868,7 +1868,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder clearNumberOrigin() {
       bitField0_ = (bitField0_ & ~0x00000080);
@@ -1889,7 +1889,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public io.github.panyam.agni.v1.geom.Point.Builder getNumberOriginBuilder() {
       bitField0_ |= 0x00000080;
@@ -1905,7 +1905,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     public io.github.panyam.agni.v1.geom.PointOrBuilder getNumberOriginOrBuilder() {
       if (numberOriginBuilder_ != null) {
@@ -1924,7 +1924,7 @@ private static final long serialVersionUID = 0L;
      * the pins in a real export set this.
      * </pre>
      *
-     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+     * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> 

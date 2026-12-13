@@ -7,6 +7,7 @@
 package geom
 
 import (
+	_ "github.com/panyam/protokit/protos/gen/protokit/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -412,7 +413,8 @@ func (x *Provenance) GetSourceId() string {
 	return ""
 }
 
-// Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit).
+// Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit). Lean
+// structs hold it by value (agni issue 2314).
 type Point struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	X             int64                  `protobuf:"varint,1,opt,name=x,proto3" json:"x,omitempty"`
@@ -2286,18 +2288,18 @@ var File_agni_v1_geom_geom_proto protoreflect.FileDescriptor
 
 const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\n" +
-	"\x17agni/v1/geom/geom.proto\x12\fagni.v1.geom\"J\n" +
+	"\x17agni/v1/geom/geom.proto\x12\fagni.v1.geom\x1a\x1eprotokit/core/v1/options.proto\"J\n" +
 	"\n" +
 	"Provenance\x12\x1f\n" +
 	"\vsource_file\x18\x01 \x01(\tR\n" +
 	"sourceFile\x12\x1b\n" +
-	"\tsource_id\x18\x02 \x01(\tR\bsourceId\"#\n" +
+	"\tsource_id\x18\x02 \x01(\tR\bsourceId\"+\n" +
 	"\x05Point\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x03R\x01x\x12\f\n" +
-	"\x01y\x18\x02 \x01(\x03R\x01y\"T\n" +
+	"\x01y\x18\x02 \x01(\x03R\x01y:\x06\x92\x97\"\x02\b\x01\"\\\n" +
 	"\x04BBox\x12%\n" +
 	"\x03min\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x03min\x12%\n" +
-	"\x03max\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x03max\"\xc3\x01\n" +
+	"\x03max\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x03max:\x06\x92\x97\"\x02\b\x01\"\xc3\x01\n" +
 	"\tTransform\x12+\n" +
 	"\x06origin\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x06origin\x12!\n" +
 	"\frotation_deg\x18\x02 \x01(\x05R\vrotationDeg\x12\x19\n" +
@@ -2325,16 +2327,16 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\fFILL_OUTLINE\x10\x01\x12\x13\n" +
 	"\x0fFILL_BACKGROUND\x10\x02\x12\x0e\n" +
 	"\n" +
-	"FILL_COLOR\x10\x03\"\xf4\x02\n" +
+	"FILL_COLOR\x10\x03\"\x84\x03\n" +
 	"\bPinPoint\x12\x19\n" +
 	"\bport_ref\x18\x01 \x01(\tR\aportRef\x12%\n" +
 	"\x03loc\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x03loc\x12\x1b\n" +
-	"\tsource_id\x18\x03 \x01(\tR\bsourceId\x126\n" +
-	"\flabel_origin\x18\x04 \x01(\v2\x13.agni.v1.geom.PointR\vlabelOrigin\x12\x18\n" +
+	"\tsource_id\x18\x03 \x01(\tR\bsourceId\x12>\n" +
+	"\flabel_origin\x18\x04 \x01(\v2\x13.agni.v1.geom.PointB\x06\x9a\x97\"\x02\b\x01R\vlabelOrigin\x12\x18\n" +
 	"\ajustify\x18\x05 \x01(\tR\ajustify\x12\x12\n" +
 	"\x04name\x18\x06 \x01(\tR\x04name\x12\x16\n" +
-	"\x06height\x18\a \x01(\x03R\x06height\x128\n" +
-	"\rnumber_origin\x18\b \x01(\v2\x13.agni.v1.geom.PointR\fnumberOrigin\x12%\n" +
+	"\x06height\x18\a \x01(\x03R\x06height\x12@\n" +
+	"\rnumber_origin\x18\b \x01(\v2\x13.agni.v1.geom.PointB\x06\x9a\x97\"\x02\b\x01R\fnumberOrigin\x12%\n" +
 	"\x0enumber_justify\x18\t \x01(\tR\rnumberJustify\x12*\n" +
 	"\x11text_rotation_deg\x18\n" +
 	" \x01(\x05R\x0ftextRotationDeg\"\xe4\x01\n" +

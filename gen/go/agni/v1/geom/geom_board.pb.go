@@ -7,6 +7,7 @@
 package geom
 
 import (
+	_ "github.com/panyam/protokit/protos/gen/protokit/core/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -2610,7 +2611,7 @@ var File_agni_v1_geom_geom_board_proto protoreflect.FileDescriptor
 
 const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/geom/geom_board.proto\x12\fagni.v1.geom\x1a\x17agni/v1/geom/geom.proto\"\xbb\x05\n" +
+	"\x1dagni/v1/geom/geom_board.proto\x12\fagni.v1.geom\x1a\x1eprotokit/core/v1/options.proto\x1a\x17agni/v1/geom/geom.proto\"\xbb\x05\n" +
 	"\rBoardGeometry\x12\x1d\n" +
 	"\n" +
 	"design_ref\x18\x01 \x01(\tR\tdesignRef\x12\x17\n" +
@@ -2764,13 +2765,13 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\vCopperShape\x12\x14\n" +
 	"\x05layer\x18\x01 \x01(\tR\x05layer\x120\n" +
 	"\aoutline\x18\x02 \x01(\v2\x16.agni.v1.geom.PolylineR\aoutline\x12,\n" +
-	"\x05holes\x18\x03 \x03(\v2\x16.agni.v1.geom.PolylineR\x05holes\"\xa7\x01\n" +
+	"\x05holes\x18\x03 \x03(\v2\x16.agni.v1.geom.PolylineR\x05holes\"\xaf\x01\n" +
 	"\fTrackSegment\x12!\n" +
 	"\x01a\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x01a\x12!\n" +
 	"\x01b\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x01b\x12\x14\n" +
 	"\x05width\x18\x03 \x01(\x03R\x05width\x12\x14\n" +
-	"\x05layer\x18\x04 \x01(\tR\x05layer\x12%\n" +
-	"\x03mid\x18\x05 \x01(\v2\x13.agni.v1.geom.PointR\x03mid\"\xb9\x02\n" +
+	"\x05layer\x18\x04 \x01(\tR\x05layer\x12-\n" +
+	"\x03mid\x18\x05 \x01(\v2\x13.agni.v1.geom.PointB\x06\x9a\x97\"\x02\b\x01R\x03mid\"\xb9\x02\n" +
 	"\x03Via\x12#\n" +
 	"\x02at\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x03R\x04size\x12\x14\n" +

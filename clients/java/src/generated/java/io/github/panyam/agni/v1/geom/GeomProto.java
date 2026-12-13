@@ -150,145 +150,147 @@ public final class GeomProto extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\027agni/v1/geom/geom.proto\022\014agni.v1.geom\"" +
-      "J\n\nProvenance\022\037\n\013source_file\030\001 \001(\tR\nsour" +
-      "ceFile\022\033\n\tsource_id\030\002 \001(\tR\010sourceId\"#\n\005P" +
-      "oint\022\014\n\001x\030\001 \001(\003R\001x\022\014\n\001y\030\002 \001(\003R\001y\"T\n\004BBox" +
+      "\n\027agni/v1/geom/geom.proto\022\014agni.v1.geom\032" +
+      "\036protokit/core/v1/options.proto\"J\n\nProve" +
+      "nance\022\037\n\013source_file\030\001 \001(\tR\nsourceFile\022\033" +
+      "\n\tsource_id\030\002 \001(\tR\010sourceId\"+\n\005Point\022\014\n\001" +
+      "x\030\001 \001(\003R\001x\022\014\n\001y\030\002 \001(\003R\001y:\006\222\227\"\002\010\001\"\\\n\004BBox" +
       "\022%\n\003min\030\001 \001(\0132\023.agni.v1.geom.PointR\003min\022" +
-      "%\n\003max\030\002 \001(\0132\023.agni.v1.geom.PointR\003max\"\303" +
-      "\001\n\tTransform\022+\n\006origin\030\001 \001(\0132\023.agni.v1.g" +
-      "eom.PointR\006origin\022!\n\014rotation_deg\030\002 \001(\005R" +
-      "\013rotationDeg\022\031\n\010mirror_x\030\003 \001(\010R\007mirrorX\022" +
-      "\031\n\010mirror_y\030\004 \001(\010R\007mirrorY\022\027\n\007scale_x\030\005 " +
-      "\001(\001R\006scaleX\022\027\n\007scale_y\030\006 \001(\001R\006scaleY\"\254\003\n" +
-      "\005Shape\022,\n\004kind\030\001 \001(\0162\030.agni.v1.geom.Shap" +
-      "e.KindR\004kind\022+\n\006points\030\002 \003(\0132\023.agni.v1.g" +
-      "eom.PointR\006points\022\026\n\006radius\030\003 \001(\003R\006radiu" +
-      "s\022!\n\014figure_group\030\004 \001(\tR\013figureGroup\022,\n\004" +
-      "fill\030\005 \001(\0162\030.agni.v1.geom.Shape.FillR\004fi" +
-      "ll\022\035\n\nfill_color\030\006 \001(\tR\tfillColor\"k\n\004Kin" +
-      "d\022\024\n\020KIND_UNSPECIFIED\020\000\022\021\n\rKIND_POLYLINE" +
-      "\020\001\022\r\n\tKIND_RECT\020\002\022\017\n\013KIND_CIRCLE\020\003\022\014\n\010KI" +
-      "ND_ARC\020\004\022\014\n\010KIND_DOT\020\005\"S\n\004Fill\022\024\n\020FILL_U" +
-      "NSPECIFIED\020\000\022\020\n\014FILL_OUTLINE\020\001\022\023\n\017FILL_B" +
-      "ACKGROUND\020\002\022\016\n\nFILL_COLOR\020\003\"\364\002\n\010PinPoint" +
-      "\022\031\n\010port_ref\030\001 \001(\tR\007portRef\022%\n\003loc\030\002 \001(\013" +
-      "2\023.agni.v1.geom.PointR\003loc\022\033\n\tsource_id\030" +
-      "\003 \001(\tR\010sourceId\0226\n\014label_origin\030\004 \001(\0132\023." +
-      "agni.v1.geom.PointR\013labelOrigin\022\030\n\007justi" +
-      "fy\030\005 \001(\tR\007justify\022\022\n\004name\030\006 \001(\tR\004name\022\026\n" +
-      "\006height\030\007 \001(\003R\006height\0228\n\rnumber_origin\030\010" +
-      " \001(\0132\023.agni.v1.geom.PointR\014numberOrigin\022" +
-      "%\n\016number_justify\030\t \001(\tR\rnumberJustify\022*" +
-      "\n\021text_rotation_deg\030\n \001(\005R\017textRotationD" +
-      "eg\"\344\001\n\005Asset\022,\n\004kind\030\001 \001(\0162\030.agni.v1.geo" +
-      "m.Asset.KindR\004kind\022\016\n\002id\030\002 \001(\tR\002id\022,\n\004pr" +
-      "ov\030\003 \001(\0132\030.agni.v1.geom.ProvenanceR\004prov" +
-      "\022 \n\013placeholder\030\004 \001(\010R\013placeholder\"M\n\004Ki" +
-      "nd\022\024\n\020KIND_UNSPECIFIED\020\000\022\017\n\013KIND_SYMBOL\020" +
-      "\001\022\016\n\nKIND_IMAGE\020\002\022\016\n\nKIND_GROUP\020\003\"\275\001\n\005Im" +
-      "age\022&\n\004bbox\030\001 \001(\0132\022.agni.v1.geom.BBoxR\004b" +
-      "box\022\022\n\004mime\030\002 \001(\tR\004mime\022\022\n\004data\030\003 \001(\014R\004d" +
-      "ata\022!\n\014rotation_deg\030\004 \001(\005R\013rotationDeg\022\026" +
-      "\n\006mirror\030\005 \001(\010R\006mirror\022)\n\005asset\030\006 \001(\0132\023." +
-      "agni.v1.geom.AssetR\005asset\"\240\003\n\tSymbolDef\022" +
-      "\031\n\010cell_ref\030\001 \001(\tR\007cellRef\022\037\n\013library_re" +
-      "f\030\002 \001(\tR\nlibraryRef\022&\n\004bbox\030\003 \001(\0132\022.agni" +
-      ".v1.geom.BBoxR\004bbox\022+\n\006shapes\030\004 \003(\0132\023.ag" +
-      "ni.v1.geom.ShapeR\006shapes\022*\n\004pins\030\005 \003(\0132\026" +
-      ".agni.v1.geom.PinPointR\004pins\022\031\n\010view_ref" +
-      "\030\006 \001(\tR\007viewRef\0225\n\013annotations\030\007 \003(\0132\023.a" +
-      "gni.v1.geom.LabelR\013annotations\022)\n\005asset\030" +
-      "\010 \001(\0132\023.agni.v1.geom.AssetR\005asset\022+\n\006ima" +
-      "ges\030\t \003(\0132\023.agni.v1.geom.ImageR\006images\022," +
+      "%\n\003max\030\002 \001(\0132\023.agni.v1.geom.PointR\003max:\006" +
+      "\222\227\"\002\010\001\"\303\001\n\tTransform\022+\n\006origin\030\001 \001(\0132\023.a" +
+      "gni.v1.geom.PointR\006origin\022!\n\014rotation_de" +
+      "g\030\002 \001(\005R\013rotationDeg\022\031\n\010mirror_x\030\003 \001(\010R\007" +
+      "mirrorX\022\031\n\010mirror_y\030\004 \001(\010R\007mirrorY\022\027\n\007sc" +
+      "ale_x\030\005 \001(\001R\006scaleX\022\027\n\007scale_y\030\006 \001(\001R\006sc" +
+      "aleY\"\254\003\n\005Shape\022,\n\004kind\030\001 \001(\0162\030.agni.v1.g" +
+      "eom.Shape.KindR\004kind\022+\n\006points\030\002 \003(\0132\023.a" +
+      "gni.v1.geom.PointR\006points\022\026\n\006radius\030\003 \001(" +
+      "\003R\006radius\022!\n\014figure_group\030\004 \001(\tR\013figureG" +
+      "roup\022,\n\004fill\030\005 \001(\0162\030.agni.v1.geom.Shape." +
+      "FillR\004fill\022\035\n\nfill_color\030\006 \001(\tR\tfillColo" +
+      "r\"k\n\004Kind\022\024\n\020KIND_UNSPECIFIED\020\000\022\021\n\rKIND_" +
+      "POLYLINE\020\001\022\r\n\tKIND_RECT\020\002\022\017\n\013KIND_CIRCLE" +
+      "\020\003\022\014\n\010KIND_ARC\020\004\022\014\n\010KIND_DOT\020\005\"S\n\004Fill\022\024" +
+      "\n\020FILL_UNSPECIFIED\020\000\022\020\n\014FILL_OUTLINE\020\001\022\023" +
+      "\n\017FILL_BACKGROUND\020\002\022\016\n\nFILL_COLOR\020\003\"\204\003\n\010" +
+      "PinPoint\022\031\n\010port_ref\030\001 \001(\tR\007portRef\022%\n\003l" +
+      "oc\030\002 \001(\0132\023.agni.v1.geom.PointR\003loc\022\033\n\tso" +
+      "urce_id\030\003 \001(\tR\010sourceId\022>\n\014label_origin\030" +
+      "\004 \001(\0132\023.agni.v1.geom.PointB\006\232\227\"\002\010\001R\013labe" +
+      "lOrigin\022\030\n\007justify\030\005 \001(\tR\007justify\022\022\n\004nam" +
+      "e\030\006 \001(\tR\004name\022\026\n\006height\030\007 \001(\003R\006height\022@\n" +
+      "\rnumber_origin\030\010 \001(\0132\023.agni.v1.geom.Poin" +
+      "tB\006\232\227\"\002\010\001R\014numberOrigin\022%\n\016number_justif" +
+      "y\030\t \001(\tR\rnumberJustify\022*\n\021text_rotation_" +
+      "deg\030\n \001(\005R\017textRotationDeg\"\344\001\n\005Asset\022,\n\004" +
+      "kind\030\001 \001(\0162\030.agni.v1.geom.Asset.KindR\004ki" +
+      "nd\022\016\n\002id\030\002 \001(\tR\002id\022,\n\004prov\030\003 \001(\0132\030.agni." +
+      "v1.geom.ProvenanceR\004prov\022 \n\013placeholder\030" +
+      "\004 \001(\010R\013placeholder\"M\n\004Kind\022\024\n\020KIND_UNSPE" +
+      "CIFIED\020\000\022\017\n\013KIND_SYMBOL\020\001\022\016\n\nKIND_IMAGE\020" +
+      "\002\022\016\n\nKIND_GROUP\020\003\"\275\001\n\005Image\022&\n\004bbox\030\001 \001(" +
+      "\0132\022.agni.v1.geom.BBoxR\004bbox\022\022\n\004mime\030\002 \001(" +
+      "\tR\004mime\022\022\n\004data\030\003 \001(\014R\004data\022!\n\014rotation_" +
+      "deg\030\004 \001(\005R\013rotationDeg\022\026\n\006mirror\030\005 \001(\010R\006" +
+      "mirror\022)\n\005asset\030\006 \001(\0132\023.agni.v1.geom.Ass" +
+      "etR\005asset\"\240\003\n\tSymbolDef\022\031\n\010cell_ref\030\001 \001(" +
+      "\tR\007cellRef\022\037\n\013library_ref\030\002 \001(\tR\nlibrary" +
+      "Ref\022&\n\004bbox\030\003 \001(\0132\022.agni.v1.geom.BBoxR\004b" +
+      "box\022+\n\006shapes\030\004 \003(\0132\023.agni.v1.geom.Shape" +
+      "R\006shapes\022*\n\004pins\030\005 \003(\0132\026.agni.v1.geom.Pi" +
+      "nPointR\004pins\022\031\n\010view_ref\030\006 \001(\tR\007viewRef\022" +
+      "5\n\013annotations\030\007 \003(\0132\023.agni.v1.geom.Labe" +
+      "lR\013annotations\022)\n\005asset\030\010 \001(\0132\023.agni.v1." +
+      "geom.AssetR\005asset\022+\n\006images\030\t \003(\0132\023.agni" +
+      ".v1.geom.ImageR\006images\022,\n\004prov\030\020 \001(\0132\030.a" +
+      "gni.v1.geom.ProvenanceR\004prov\"\341\001\n\005Field\022\022" +
+      "\n\004name\030\001 \001(\tR\004name\022\024\n\005value\030\002 \001(\tR\005value" +
+      "\022+\n\006origin\030\003 \001(\0132\023.agni.v1.geom.PointR\006o" +
+      "rigin\022\030\n\007justify\030\004 \001(\tR\007justify\022\026\n\006heigh" +
+      "t\030\005 \001(\003R\006height\022!\n\014rotation_deg\030\006 \001(\005R\013r" +
+      "otationDeg\022\030\n\007visible\030\007 \001(\010R\007visible\022\022\n\004" +
+      "font\030\010 \001(\tR\004font\"\313\003\n\017SymbolPlacement\022\027\n\007" +
+      "ref_des\030\001 \001(\tR\006refDes\022\031\n\010cell_ref\030\002 \001(\tR" +
+      "\007cellRef\022\037\n\013library_ref\030\003 \001(\tR\nlibraryRe" +
+      "f\0225\n\ttransform\030\004 \001(\0132\027.agni.v1.geom.Tran" +
+      "sformR\ttransform\022\031\n\010view_ref\030\005 \001(\tR\007view" +
+      "Ref\022+\n\006fields\030\006 \003(\0132\023.agni.v1.geom.Field" +
+      "R\006fields\022\035\n\nnet_anchor\030\007 \001(\tR\tnetAnchor\022" +
+      "\020\n\003dnp\030\010 \001(\010R\003dnp\022H\n\tpin_names\030\t \003(\0132+.a" +
+      "gni.v1.geom.SymbolPlacement.PinNamesEntr" +
+      "yR\010pinNames\022,\n\004prov\030\020 \001(\0132\030.agni.v1.geom" +
+      ".ProvenanceR\004prov\032;\n\rPinNamesEntry\022\020\n\003ke" +
+      "y\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"7" +
+      "\n\010Polyline\022+\n\006points\030\001 \003(\0132\023.agni.v1.geo" +
+      "m.PointR\006points\"\237\002\n\014WireGeometry\022\020\n\003net\030" +
+      "\001 \001(\tR\003net\022\025\n\006net_id\030\003 \001(\tR\005netId\0224\n\tpol" +
+      "ylines\030\002 \003(\0132\026.agni.v1.geom.PolylineR\tpo" +
+      "lylines\0223\n\004kind\030\004 \001(\0162\037.agni.v1.geom.Wir" +
+      "eGeometry.KindR\004kind\022,\n\004prov\030\020 \001(\0132\030.agn" +
+      "i.v1.geom.ProvenanceR\004prov\"M\n\004Kind\022\024\n\020KI" +
+      "ND_UNSPECIFIED\020\000\022\r\n\tKIND_WIRE\020\001\022\014\n\010KIND_" +
+      "BUS\020\002\022\022\n\016KIND_BUS_ENTRY\020\003\"7\n\010WireNets\022+\n" +
+      "\005wires\030\001 \003(\0132\025.agni.v1.geom.WireNetR\005wir" +
+      "es\"\\\n\007WireNet\022\024\n\005sheet\030\001 \001(\tR\005sheet\022\022\n\004w" +
+      "ire\030\002 \001(\tR\004wire\022\020\n\003net\030\003 \001(\tR\003net\022\025\n\006net" +
+      "_id\030\004 \001(\tR\005netId\"\356\002\n\005Label\022\022\n\004text\030\001 \001(\t" +
+      "R\004text\022+\n\006origin\030\002 \001(\0132\023.agni.v1.geom.Po" +
+      "intR\006origin\022\026\n\006height\030\003 \001(\003R\006height\022\030\n\007j" +
+      "ustify\030\004 \001(\tR\007justify\022!\n\014rotation_deg\030\005 " +
+      "\001(\005R\013rotationDeg\022,\n\004flag\030\006 \001(\0162\030.agni.v1" +
+      ".geom.Label.FlagR\004flag\022+\n\006anchor\030\007 \001(\0132\023" +
+      ".agni.v1.geom.PointR\006anchor\"t\n\004Flag\022\r\n\tF" +
+      "LAG_NONE\020\000\022\020\n\014FLAG_PASSIVE\020\001\022\016\n\nFLAG_INP" +
+      "UT\020\002\022\017\n\013FLAG_OUTPUT\020\003\022\026\n\022FLAG_BIDIRECTIO" +
+      "NAL\020\004\022\022\n\016FLAG_TRI_STATE\020\005\"\210\004\n\rSheetGeome" +
+      "try\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022" +
+      "\033\n\tparent_id\030\010 \001(\tR\010parentId\022&\n\004size\030\003 \001" +
+      "(\0132\022.agni.v1.geom.BBoxR\004size\022=\n\nplacemen" +
+      "ts\030\004 \003(\0132\035.agni.v1.geom.SymbolPlacementR" +
+      "\nplacements\0220\n\005wires\030\005 \003(\0132\032.agni.v1.geo" +
+      "m.WireGeometryR\005wires\022+\n\006labels\030\006 \003(\0132\023." +
+      "agni.v1.geom.LabelR\006labels\022+\n\006shapes\030\007 \003" +
+      "(\0132\023.agni.v1.geom.ShapeR\006shapes\0229\n\013title" +
+      "_block\030\t \001(\0132\030.agni.v1.geom.TitleBlockR\n" +
+      "titleBlock\022+\n\006images\030\n \003(\0132\023.agni.v1.geo" +
+      "m.ImageR\006images\022-\n\022suppress_worksheet\030\013 " +
+      "\001(\010R\021suppressWorksheet\022,\n\004prov\030\020 \001(\0132\030.a" +
+      "gni.v1.geom.ProvenanceR\004prov\"\271\001\n\nTitleBl" +
+      "ock\022\024\n\005title\030\001 \001(\tR\005title\022\020\n\003rev\030\002 \001(\tR\003" +
+      "rev\022\022\n\004date\030\003 \001(\tR\004date\022\030\n\007company\030\004 \001(\t" +
+      "R\007company\022\032\n\010comments\030\005 \003(\tR\010comments\0229\n" +
+      "\014extra_fields\030\006 \003(\0132\026.agni.v1.geom.KeyVa" +
+      "lueR\013extraFields\"2\n\010KeyValue\022\020\n\003key\030\001 \001(" +
+      "\tR\003key\022\024\n\005value\030\002 \001(\tR\005value\"\305\003\n\021Schemat" +
+      "icGeometry\022\035\n\ndesign_ref\030\001 \001(\tR\tdesignRe" +
+      "f\022\027\n\007unit_nm\030\002 \001(\003R\006unitNm\0221\n\007symbols\030\003 " +
+      "\003(\0132\027.agni.v1.geom.SymbolDefR\007symbols\0223\n" +
+      "\006sheets\030\004 \003(\0132\033.agni.v1.geom.SheetGeomet" +
+      "ryR\006sheets\0228\n\007undrawn\030\005 \003(\0132\036.agni.v1.ge" +
+      "om.UndrawnPlacementR\007undrawn\022K\n\016back_ann" +
+      "otated\030\006 \003(\0132$.agni.v1.geom.BackAnnotate" +
+      "dPlacementR\rbackAnnotated\022\037\n\013text_markup" +
+      "\030\007 \001(\tR\ntextMarkup\022:\n\tworksheet\030\010 \001(\0162\034." +
+      "agni.v1.geom.WorksheetStyleR\tworksheet\022," +
       "\n\004prov\030\020 \001(\0132\030.agni.v1.geom.ProvenanceR\004" +
-      "prov\"\341\001\n\005Field\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005va" +
-      "lue\030\002 \001(\tR\005value\022+\n\006origin\030\003 \001(\0132\023.agni." +
-      "v1.geom.PointR\006origin\022\030\n\007justify\030\004 \001(\tR\007" +
-      "justify\022\026\n\006height\030\005 \001(\003R\006height\022!\n\014rotat" +
-      "ion_deg\030\006 \001(\005R\013rotationDeg\022\030\n\007visible\030\007 " +
-      "\001(\010R\007visible\022\022\n\004font\030\010 \001(\tR\004font\"\313\003\n\017Sym" +
-      "bolPlacement\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\031\n" +
-      "\010cell_ref\030\002 \001(\tR\007cellRef\022\037\n\013library_ref\030" +
-      "\003 \001(\tR\nlibraryRef\0225\n\ttransform\030\004 \001(\0132\027.a" +
-      "gni.v1.geom.TransformR\ttransform\022\031\n\010view" +
-      "_ref\030\005 \001(\tR\007viewRef\022+\n\006fields\030\006 \003(\0132\023.ag" +
-      "ni.v1.geom.FieldR\006fields\022\035\n\nnet_anchor\030\007" +
-      " \001(\tR\tnetAnchor\022\020\n\003dnp\030\010 \001(\010R\003dnp\022H\n\tpin" +
-      "_names\030\t \003(\0132+.agni.v1.geom.SymbolPlacem" +
-      "ent.PinNamesEntryR\010pinNames\022,\n\004prov\030\020 \001(" +
-      "\0132\030.agni.v1.geom.ProvenanceR\004prov\032;\n\rPin" +
-      "NamesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 " +
-      "\001(\tR\005value:\0028\001\"7\n\010Polyline\022+\n\006points\030\001 \003" +
-      "(\0132\023.agni.v1.geom.PointR\006points\"\237\002\n\014Wire" +
-      "Geometry\022\020\n\003net\030\001 \001(\tR\003net\022\025\n\006net_id\030\003 \001" +
-      "(\tR\005netId\0224\n\tpolylines\030\002 \003(\0132\026.agni.v1.g" +
-      "eom.PolylineR\tpolylines\0223\n\004kind\030\004 \001(\0162\037." +
-      "agni.v1.geom.WireGeometry.KindR\004kind\022,\n\004" +
-      "prov\030\020 \001(\0132\030.agni.v1.geom.ProvenanceR\004pr" +
-      "ov\"M\n\004Kind\022\024\n\020KIND_UNSPECIFIED\020\000\022\r\n\tKIND" +
-      "_WIRE\020\001\022\014\n\010KIND_BUS\020\002\022\022\n\016KIND_BUS_ENTRY\020" +
-      "\003\"7\n\010WireNets\022+\n\005wires\030\001 \003(\0132\025.agni.v1.g" +
-      "eom.WireNetR\005wires\"\\\n\007WireNet\022\024\n\005sheet\030\001" +
-      " \001(\tR\005sheet\022\022\n\004wire\030\002 \001(\tR\004wire\022\020\n\003net\030\003" +
-      " \001(\tR\003net\022\025\n\006net_id\030\004 \001(\tR\005netId\"\356\002\n\005Lab" +
-      "el\022\022\n\004text\030\001 \001(\tR\004text\022+\n\006origin\030\002 \001(\0132\023" +
-      ".agni.v1.geom.PointR\006origin\022\026\n\006height\030\003 " +
-      "\001(\003R\006height\022\030\n\007justify\030\004 \001(\tR\007justify\022!\n" +
-      "\014rotation_deg\030\005 \001(\005R\013rotationDeg\022,\n\004flag" +
-      "\030\006 \001(\0162\030.agni.v1.geom.Label.FlagR\004flag\022+" +
-      "\n\006anchor\030\007 \001(\0132\023.agni.v1.geom.PointR\006anc" +
-      "hor\"t\n\004Flag\022\r\n\tFLAG_NONE\020\000\022\020\n\014FLAG_PASSI" +
-      "VE\020\001\022\016\n\nFLAG_INPUT\020\002\022\017\n\013FLAG_OUTPUT\020\003\022\026\n" +
-      "\022FLAG_BIDIRECTIONAL\020\004\022\022\n\016FLAG_TRI_STATE\020" +
-      "\005\"\210\004\n\rSheetGeometry\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004n" +
-      "ame\030\002 \001(\tR\004name\022\033\n\tparent_id\030\010 \001(\tR\010pare" +
-      "ntId\022&\n\004size\030\003 \001(\0132\022.agni.v1.geom.BBoxR\004" +
-      "size\022=\n\nplacements\030\004 \003(\0132\035.agni.v1.geom." +
-      "SymbolPlacementR\nplacements\0220\n\005wires\030\005 \003" +
-      "(\0132\032.agni.v1.geom.WireGeometryR\005wires\022+\n" +
-      "\006labels\030\006 \003(\0132\023.agni.v1.geom.LabelR\006labe" +
-      "ls\022+\n\006shapes\030\007 \003(\0132\023.agni.v1.geom.ShapeR" +
-      "\006shapes\0229\n\013title_block\030\t \001(\0132\030.agni.v1.g" +
-      "eom.TitleBlockR\ntitleBlock\022+\n\006images\030\n \003" +
-      "(\0132\023.agni.v1.geom.ImageR\006images\022-\n\022suppr" +
-      "ess_worksheet\030\013 \001(\010R\021suppressWorksheet\022," +
-      "\n\004prov\030\020 \001(\0132\030.agni.v1.geom.ProvenanceR\004" +
-      "prov\"\271\001\n\nTitleBlock\022\024\n\005title\030\001 \001(\tR\005titl" +
-      "e\022\020\n\003rev\030\002 \001(\tR\003rev\022\022\n\004date\030\003 \001(\tR\004date\022" +
-      "\030\n\007company\030\004 \001(\tR\007company\022\032\n\010comments\030\005 " +
-      "\003(\tR\010comments\0229\n\014extra_fields\030\006 \003(\0132\026.ag" +
-      "ni.v1.geom.KeyValueR\013extraFields\"2\n\010KeyV" +
-      "alue\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005v" +
-      "alue\"\305\003\n\021SchematicGeometry\022\035\n\ndesign_ref" +
-      "\030\001 \001(\tR\tdesignRef\022\027\n\007unit_nm\030\002 \001(\003R\006unit" +
-      "Nm\0221\n\007symbols\030\003 \003(\0132\027.agni.v1.geom.Symbo" +
-      "lDefR\007symbols\0223\n\006sheets\030\004 \003(\0132\033.agni.v1." +
-      "geom.SheetGeometryR\006sheets\0228\n\007undrawn\030\005 " +
-      "\003(\0132\036.agni.v1.geom.UndrawnPlacementR\007und" +
-      "rawn\022K\n\016back_annotated\030\006 \003(\0132$.agni.v1.g" +
-      "eom.BackAnnotatedPlacementR\rbackAnnotate" +
-      "d\022\037\n\013text_markup\030\007 \001(\tR\ntextMarkup\022:\n\two" +
-      "rksheet\030\010 \001(\0162\034.agni.v1.geom.WorksheetSt" +
-      "yleR\tworksheet\022,\n\004prov\030\020 \001(\0132\030.agni.v1.g" +
-      "eom.ProvenanceR\004prov\"p\n\026BackAnnotatedPla" +
-      "cement\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\"\n\rdrawn" +
-      "_ref_des\030\002 \001(\tR\013drawnRefDes\022\031\n\010sheet_id\030" +
-      "\003 \001(\tR\007sheetId\"\202\001\n\020UndrawnPlacement\022\027\n\007r" +
-      "ef_des\030\001 \001(\tR\006refDes\022\031\n\010cell_ref\030\002 \001(\tR\007" +
-      "cellRef\022\037\n\013library_ref\030\003 \001(\tR\nlibraryRef" +
-      "\022\031\n\010sheet_id\030\004 \001(\tR\007sheetId*L\n\016Worksheet" +
-      "Style\022\037\n\033WORKSHEET_STYLE_UNSPECIFIED\020\000\022\031" +
-      "\n\025WORKSHEET_STYLE_ORCAD\020\001B\250\001\n\035io.github." +
-      "panyam.agni.v1.geomB\tGeomProtoP\001Z*github" +
-      ".com/panyam/agni/gen/go/agni/v1/geom\242\002\003A" +
-      "VG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\" +
-      "V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006pr" +
-      "oto3"
+      "prov\"p\n\026BackAnnotatedPlacement\022\027\n\007ref_de" +
+      "s\030\001 \001(\tR\006refDes\022\"\n\rdrawn_ref_des\030\002 \001(\tR\013" +
+      "drawnRefDes\022\031\n\010sheet_id\030\003 \001(\tR\007sheetId\"\202" +
+      "\001\n\020UndrawnPlacement\022\027\n\007ref_des\030\001 \001(\tR\006re" +
+      "fDes\022\031\n\010cell_ref\030\002 \001(\tR\007cellRef\022\037\n\013libra" +
+      "ry_ref\030\003 \001(\tR\nlibraryRef\022\031\n\010sheet_id\030\004 \001" +
+      "(\tR\007sheetId*L\n\016WorksheetStyle\022\037\n\033WORKSHE" +
+      "ET_STYLE_UNSPECIFIED\020\000\022\031\n\025WORKSHEET_STYL" +
+      "E_ORCAD\020\001B\250\001\n\035io.github.panyam.agni.v1.g" +
+      "eomB\tGeomProtoP\001Z*github.com/panyam/agni" +
+      "/gen/go/agni/v1/geom\242\002\003AVG\252\002\014Agni.V1.Geo" +
+      "m\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Geom\\GPBMetad" +
+      "ata\352\002\016Agni::V1::Geomb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
+          io.github.panyam.protokit.core.v1.OptionsProto.getDescriptor(),
         });
     internal_static_agni_v1_geom_Provenance_descriptor =
       getDescriptor().getMessageType(0);
@@ -429,6 +431,13 @@ public final class GeomProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_geom_UndrawnPlacement_descriptor,
         new java.lang.String[] { "RefDes", "CellRef", "LibraryRef", "SheetId", });
     descriptor.resolveAllFeaturesImmutable();
+    io.github.panyam.protokit.core.v1.OptionsProto.getDescriptor();
+    com.google.protobuf.ExtensionRegistry registry =
+        com.google.protobuf.ExtensionRegistry.newInstance();
+    registry.add(io.github.panyam.protokit.core.v1.OptionsProto.field);
+    registry.add(io.github.panyam.protokit.core.v1.OptionsProto.message);
+    com.google.protobuf.Descriptors.FileDescriptor
+        .internalUpdateFileDescriptor(descriptor, registry);
   }
 
   // @@protoc_insertion_point(outer_class_scope)
