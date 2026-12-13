@@ -317,34 +317,26 @@ func (m *irModel) IsGroundNet(n *ir.Net) bool {
 	return NetHasRole(n, ir.Role_ROLE_GROUND, m.IsGroundName)
 }
 
-// IsRailNet reports whether a net carries the rail role and is not a regulator internal. A REGULATOR
-// INTERNAL IS NOT A RAIL, and this is the one place that decides it (agni 679, 680). A buck's
-// feedback tap, switch node, bootstrap node, mode straps, enable and gate-drive supply are named after
-// the rail they serve, and none of them carries that rail's voltage.
-//
-// The vocabularies encode one rule piecemeal. WHEN A RAIL TOKEN IS A PREFIX AND A KNOWN
-// REGULATOR-PIN-FUNCTION SUFFIX FOLLOWS, THE TOKEN NAMES THE CONVERTER RATHER THAN THE VOLTAGE. So
-// net.signal_level's free-standing token (agni 194's `U3_12_U7_4_3V3`) is untouched. Encoding the
-// grammar in general was held back because it would decide railhood from a suffix list nobody has
-// enumerated. DECISIONS.md has the reasoning.
+// IsRailNet reports whether a net carries the rail role. A REGULATOR INTERNAL IS NOT A RAIL (agni
+// 679, 680). A buck's feedback tap, switch node, bootstrap node, mode straps, enable and gate-drive
+// supply are named after the rail they serve, and none of them carries that rail's voltage. The
+// default pack says so with data. Its feedback, switching, control and gate_drive assignments
+// override rail, so such a net's rail claim is marked beaten and never becomes a role (agni 2414).
+// A project that names its internals differently says so in its own vocabulary or assignments.
 //
 // Of seven rail-quantified consumers only one excluded feedback for itself, which left 48 of 77
 // "rails" on one real board as regulator internals. A consumer that wants every rail-NAMED net uses
 // IsPowerRailName.
 func (m *irModel) IsRailNet(n *ir.Net) bool {
-	if !NetHasRole(n, ir.Role_ROLE_RAIL, m.IsPowerRailName) {
-		return false
-	}
-	return !m.IsRegulatorInternalNet(n)
+	return NetHasRole(n, ir.Role_ROLE_RAIL, m.nameMatcherFor(ir.Role_ROLE_RAIL))
 }
 
 // IsRegulatorInternalNet reports whether a net is a regulator's own plumbing (a feedback tap, a
 // power-stage node, a configuration or enable input, or a gate-drive supply) rather than a supply it
 // produces. See IsRailNet for why the voltage token in such a name identifies the CONVERTER.
 //
-// It is exported and on the interface so its two callers cannot drift. IsRailNet subtracts it from
-// the rail role, and the two name-derived voltage relations subtract it from BOTH sides of their split
-// so a net dropped from one does not reappear in the other.
+// Nothing subtracts it from the rail role any more. The default pack's overrides keep the rail role
+// and the name's voltage off such a net (agni 2414), and this answers which nets those are.
 func (m *irModel) IsRegulatorInternalNet(n *ir.Net) bool {
 	return m.HasAnyRole(n, ir.Role_ROLE_FEEDBACK, ir.Role_ROLE_SWITCHING, ir.Role_ROLE_CONTROL, ir.Role_ROLE_GATE_DRIVE)
 }
@@ -362,24 +354,12 @@ func (m *irModel) HasAnyRole(n *ir.Net, roles ...ir.Role) bool {
 }
 
 // nameMatcherFor returns the lexicon projection that answers for a role when a net has no stamped
-// role set. NetHasRole falls back to it on that hand-authored-IR path. A role with no matcher here
-// answers on the stamp alone, which is correct for anything the lexicon does not name.
+// role set. NetHasRole falls back to it on that hand-authored-IR path. It reads the roles the name's
+// assignments establish once overrides apply, the reading StampNetRoles stamps (agni 2414), so a
+// hand-built 12V_FB is no rail either.
 func (m *irModel) nameMatcherFor(role ir.Role) func(string) bool {
-	switch role {
-	case ir.Role_ROLE_RAIL:
-		return m.IsPowerRailName
-	case ir.Role_ROLE_GROUND:
-		return m.IsGroundName
-	case ir.Role_ROLE_FEEDBACK:
-		return m.IsFeedbackName
-	case ir.Role_ROLE_SWITCHING:
-		return m.IsSwitchingName
-	case ir.Role_ROLE_CONTROL:
-		return m.IsControlName
-	case ir.Role_ROLE_GATE_DRIVE:
-		return m.IsGateDriveName
-	}
-	return func(string) bool { return false }
+	v := m.lexicon().RoleVocab()
+	return func(name string) bool { return v.NameHasRole(name, role) }
 }
 
 // componentClassesOf resolves a component's device_classes SET. It reads the normalized set stamped

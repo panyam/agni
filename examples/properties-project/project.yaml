@@ -9,11 +9,27 @@ params: [params]
 
 # The house names rails function-first, PMIC_CORE_3V3, and ends each with its voltage. The built-in
 # rail vocabulary is start-anchored on VCC, VDD and +3V3, so without this pattern it finds none of
-# them. The built-in rail pattern ^[0-9]+V also matches 12V_FB and 12V_SW, beside the feedback and
-# switching patterns, so those nets take two roles today (agni issues 2414, 2415).
+# them. The built-in rail pattern ^[0-9]+V also matches 12V_FB and 12V_SW. The default pack's
+# feedback and switching assignments override rail, so those nets are feedback and switching alone
+# (agni 2414).
+#
+# rail-volts reads the house name's three parts. PMIC_IO_1V8 gets domain PMIC, type IO and 1.8 V,
+# each a claim with assign:rail-volts as its producer (agni 2412). The default pack's voltage
+# assignment reads 1.8 V off the same token, so the net has two volts claims that agree.
+#
+# MY_HAPPY_ELEPHANT brings in an external 8.2 V supply on J2, and its name says none of that. The
+# elephant assignment selects that one net with name_is and states its properties by hand, each a
+# claim with assign:elephant as its producer.
 conventions:
   name: properties
   lexicon:
     net:
       rail:
         patterns: ["_[0-9]+V[0-9]$"]
+    assign:
+      - name: rail-volts
+        match: ['^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$']
+        sets: {role: rail}
+      - name: elephant
+        name_is: MY_HAPPY_ELEPHANT
+        sets: {role: rail, domain: power, type: IO, volts: 8.2V}

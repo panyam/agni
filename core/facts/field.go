@@ -13,6 +13,7 @@ const (
 	FieldConditions              // Row.Conditions, a parameter's test conditions
 	FieldMin                     // Row.Min, the SECOND numeric slot (a two-sided range's lower bound)
 	FieldQualifier               // Row.Qualifier, the SECOND string slot (a discriminator when Value is spent)
+	FieldTag                     // Row.Tag, the THIRD string slot (when Qualifier and Conditions are spent too)
 )
 
 // Label names a field for a synthesized template argument, used where a relation registers a layout
@@ -33,6 +34,8 @@ func (f Field) Label() string {
 		return "min"
 	case FieldQualifier:
 		return "qualifier"
+	case FieldTag:
+		return "tag"
 	}
 	return "arg"
 }

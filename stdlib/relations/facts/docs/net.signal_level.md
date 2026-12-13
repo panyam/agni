@@ -52,9 +52,10 @@ pin-tracking rules are the worked example.
 ### Go projector
 
 `netSignalLevelFacts` in `stdlib/relations/facts.go` iterates `Model.Nets()`, skips any net carrying
-the rail role or classed as a regulator internal (`Model.IsRegulatorInternalNet`), and emits one row
-per remaining net whose name parses, with `Num` set to the voltage and a citation to the net's IR
-provenance. The relation is netlist-tier and needs no `--params`.
+the rail role, and emits one row per remaining net with a volts claim that counts
+(`Model.NameVoltage`), with `Num` set to the voltage and a citation to the net's IR provenance. A
+regulator internal's volts claim is beaten by the default pack's overrides (agni 2414), so it has no
+row. The relation is netlist-tier and needs no `--params`.
 
 ### Datalog
 

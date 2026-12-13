@@ -181,3 +181,19 @@ func TestAPartNumberFamilyDecidesTheClass(t *testing.T) {
 		t.Errorf("a project family must add to the built-ins: PESD5V0 classified %q", got)
 	}
 }
+
+// A name assignment that overrides rail beats an inferred rail too (agni 2414). LPC_VCC_FB has a
+// later supply word and feeds U1's VDD, and the feedback assignment matches its _FB.
+func TestAnOverrideBeatsAnInferredRail(t *testing.T) {
+	d := supplyFedDesign()
+	d.Nets[0].Name = "LPC_VCC_FB"
+	l := &Lexicon{}
+	l.StampPowerInPins(d)
+	l.StampNetRoles(d)
+	if r := roleOf(d, "LPC_VCC_FB", ir.Role_ROLE_RAIL); r != nil {
+		t.Errorf("LPC_VCC_FB is a rail by %q, want the feedback assignment to beat the inference", r.GetReason())
+	}
+	if roleOf(d, "LPC_VCC_FB", ir.Role_ROLE_FEEDBACK) == nil {
+		t.Error("LPC_VCC_FB has no feedback role")
+	}
+}

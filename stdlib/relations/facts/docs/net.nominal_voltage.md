@@ -54,10 +54,10 @@ on the SET, and a rule authored against this relation has to account for that.
 ### Go projector
 
 `netNominalVoltageFacts` in `stdlib/relations/facts.go` iterates `Model.Nets()`. It skips any net
-that is not a rail (`Model.IsRailNet`) or is a regulator internal (`Model.IsRegulatorInternalNet`).
-It parses each remaining name via `check.NominalVoltageFromName`, and for each name that parses it
-emits one row with `Num` set to the voltage and a citation to the net's IR provenance. Nets with no
-parseable name-nominal are skipped. This relation is netlist-tier, so it needs no `--params` and is
+that is not a rail (`Model.IsRailNet`). For each remaining net it reads the volts claim that counts
+(`Model.NameVoltage`), and emits one row with `Num` set to the voltage and a citation to the net's IR
+provenance. A regulator internal has no rail role and no counting volts claim, since the default
+pack's overrides beat both (agni 2414). This relation is netlist-tier, so it needs no `--params` and is
 populated on any read design.
 
 ### Datalog

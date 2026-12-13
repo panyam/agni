@@ -17,7 +17,7 @@ class NamingConvention(_message.Message):
     def __init__(self, name: _Optional[str] = ..., lexicon: _Optional[_Union[NamingLexicon, _Mapping]] = ..., rules: _Optional[_Iterable[_Union[NamingRule, _Mapping]]] = ...) -> None: ...
 
 class NamingLexicon(_message.Message):
-    __slots__ = ("net", "pin", "value_unit", "attribute")
+    __slots__ = ("net", "pin", "value_unit", "attribute", "assign")
     class ClassEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -37,11 +37,40 @@ class NamingLexicon(_message.Message):
     CLASS_FIELD_NUMBER: _ClassVar[int]
     VALUE_UNIT_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTE_FIELD_NUMBER: _ClassVar[int]
+    ASSIGN_FIELD_NUMBER: _ClassVar[int]
     net: NetNameVocab
     pin: PinNameVocab
     value_unit: _containers.ScalarMap[str, str]
     attribute: AttributeVocab
-    def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., **kwargs) -> None: ...
+    assign: _containers.RepeatedCompositeFieldContainer[Assignment]
+    def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., assign: _Optional[_Iterable[_Union[Assignment, _Mapping]]] = ..., **kwargs) -> None: ...
+
+class Assignment(_message.Message):
+    __slots__ = ("name", "applies_to", "match", "exclude", "name_is", "sets", "overrides", "tokens")
+    class SetsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    APPLIES_TO_FIELD_NUMBER: _ClassVar[int]
+    MATCH_FIELD_NUMBER: _ClassVar[int]
+    EXCLUDE_FIELD_NUMBER: _ClassVar[int]
+    NAME_IS_FIELD_NUMBER: _ClassVar[int]
+    SETS_FIELD_NUMBER: _ClassVar[int]
+    OVERRIDES_FIELD_NUMBER: _ClassVar[int]
+    TOKENS_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    applies_to: str
+    match: _containers.RepeatedScalarFieldContainer[str]
+    exclude: _containers.RepeatedScalarFieldContainer[str]
+    name_is: str
+    sets: _containers.ScalarMap[str, str]
+    overrides: _containers.RepeatedScalarFieldContainer[str]
+    tokens: bool
+    def __init__(self, name: _Optional[str] = ..., applies_to: _Optional[str] = ..., match: _Optional[_Iterable[str]] = ..., exclude: _Optional[_Iterable[str]] = ..., name_is: _Optional[str] = ..., sets: _Optional[_Mapping[str, str]] = ..., overrides: _Optional[_Iterable[str]] = ..., tokens: _Optional[bool] = ...) -> None: ...
 
 class AttributeVocab(_message.Message):
     __slots__ = ("mpn", "value", "dnp", "dnp_values")

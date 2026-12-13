@@ -715,6 +715,10 @@ pub struct NetRole {
     /// role that a source format declared.
     #[prost(string, tag="4")]
     pub reason: ::prost::alloc::string::String,
+    /// producer names what made the claim, in PropertySource.producer's form. The role's property copies
+    /// it (agni 2412).
+    #[prost(string, tag="5")]
+    pub producer: ::prost::alloc::string::String,
 }
 /// PropertySource says how a property is known, so "why is PMIC_IO_3V3 3.3 V" has an answer.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -735,6 +739,13 @@ pub struct PropertySource {
     /// property copies its role's reason. It is empty when the origin has nothing finer to name.
     #[prost(string, tag="4")]
     pub rule: ::prost::alloc::string::String,
+    /// producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+    /// producers that agree on a value are two claims, told apart here. It is "assign:<name>" for an
+    /// assignment, such as "assign:voltage", "vocab:<name>" for a pin or class vocabulary,
+    /// "datasheet:<mpn>" for a datasheet, "format:<format>" for a source format's declaration, and
+    /// "infer:supply_pin" for a rail read off a supply pin it feeds.
+    #[prost(string, tag="5")]
+    pub producer: ::prost::alloc::string::String,
 }
 /// Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
 /// may set one key on one entity, and both are kept.
@@ -753,6 +764,11 @@ pub struct Property {
     pub unit: ::prost::alloc::string::String,
     #[prost(message, optional, tag="5")]
     pub source: ::core::option::Option<PropertySource>,
+    /// overridden_by names the producer of a claim that beat this one, through an assignment's
+    /// overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+    /// rules and views skip it. It is empty for a claim that counts.
+    #[prost(string, tag="6")]
+    pub overridden_by: ::prost::alloc::string::String,
 }
 /// PinProperties holds the properties of one pin of a placed component, keyed by its designator.
 #[derive(Clone, PartialEq, ::prost::Message)]

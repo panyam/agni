@@ -2722,7 +2722,10 @@ type NetRole struct {
 	// is the vocabulary pattern that the name matched. For a rail inferred from its supply pins or
 	// read from a datasheet, it is the pin that justified the role (agni 1265, 1266). It is empty for a
 	// role that a source format declared.
-	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	Reason string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	// producer names what made the claim, in PropertySource.producer's form. The role's property copies
+	// it (agni 2412).
+	Producer      string `protobuf:"bytes,5,opt,name=producer,proto3" json:"producer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2778,6 +2781,13 @@ func (x *NetRole) GetReason() string {
 	return ""
 }
 
+func (x *NetRole) GetProducer() string {
+	if x != nil {
+		return x.Producer
+	}
+	return ""
+}
+
 // PropertySource says how a property is known, so "why is PMIC_IO_3V3 3.3 V" has an answer.
 type PropertySource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2792,7 +2802,13 @@ type PropertySource struct {
 	// rule says in words which part of the origin spoke, such as "the name matches the voltage pattern
 	// ..." or the pin that justified a datasheet claim. It is NetRole.reason's shape, and a role
 	// property copies its role's reason. It is empty when the origin has nothing finer to name.
-	Rule          string `protobuf:"bytes,4,opt,name=rule,proto3" json:"rule,omitempty"`
+	Rule string `protobuf:"bytes,4,opt,name=rule,proto3" json:"rule,omitempty"`
+	// producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+	// producers that agree on a value are two claims, told apart here. It is "assign:<name>" for an
+	// assignment, such as "assign:voltage", "vocab:<name>" for a pin or class vocabulary,
+	// "datasheet:<mpn>" for a datasheet, "format:<format>" for a source format's declaration, and
+	// "infer:supply_pin" for a rail read off a supply pin it feeds.
+	Producer      string `protobuf:"bytes,5,opt,name=producer,proto3" json:"producer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2855,6 +2871,13 @@ func (x *PropertySource) GetRule() string {
 	return ""
 }
 
+func (x *PropertySource) GetProducer() string {
+	if x != nil {
+		return x.Producer
+	}
+	return ""
+}
+
 // Property is one claim about an entity, a key with a value and its source (agni 2411). Two sources
 // may set one key on one entity, and both are kept.
 type Property struct {
@@ -2865,8 +2888,12 @@ type Property struct {
 	// num is the value in SI base units, for a numeric key. It is absent for a key that is not a number.
 	Num *float64 `protobuf:"fixed64,3,opt,name=num,proto3,oneof" json:"num,omitempty"`
 	// unit is num's SI base unit, such as "V". It is empty when num is absent.
-	Unit          string          `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
-	Source        *PropertySource `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	Unit   string          `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
+	Source *PropertySource `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	// overridden_by names the producer of a claim that beat this one, through an assignment's
+	// overrides (agni 2414). The claim is kept so a reader can ask why it does not count, and the
+	// rules and views skip it. It is empty for a claim that counts.
+	OverriddenBy  string `protobuf:"bytes,6,opt,name=overridden_by,json=overriddenBy,proto3" json:"overridden_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2934,6 +2961,13 @@ func (x *Property) GetSource() *PropertySource {
 		return x.Source
 	}
 	return nil
+}
+
+func (x *Property) GetOverriddenBy() string {
+	if x != nil {
+		return x.OverriddenBy
+	}
+	return ""
 }
 
 // PinProperties holds the properties of one pin of a placed component, keyed by its designator.
@@ -3850,23 +3884,26 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\x04prov\x18\x10 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8c\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa8\x01\n" +
 	"\aNetRole\x12-\n" +
 	"\trole_kind\x18\x03 \x01(\x0e2\x10.agni.v1.ir.RoleR\broleKind\x12.\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x16.agni.v1.ir.RoleSourceR\x06source\x12\x16\n" +
-	"\x06reason\x18\x04 \x01(\tR\x06reasonJ\x04\b\x01\x10\x02R\x04role\"\x91\x01\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x1a\n" +
+	"\bproducer\x18\x05 \x01(\tR\bproducerJ\x04\b\x01\x10\x02R\x04role\"\xad\x01\n" +
 	"\x0ePropertySource\x122\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1e.agni.v1.ir.PropertySourceKindR\x04kind\x12\x16\n" +
 	"\x06origin\x18\x02 \x01(\tR\x06origin\x12\x1f\n" +
 	"\vorigin_hash\x18\x03 \x01(\tR\n" +
 	"originHash\x12\x12\n" +
-	"\x04rule\x18\x04 \x01(\tR\x04rule\"\x99\x01\n" +
+	"\x04rule\x18\x04 \x01(\tR\x04rule\x12\x1a\n" +
+	"\bproducer\x18\x05 \x01(\tR\bproducer\"\xbe\x01\n" +
 	"\bProperty\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12\x15\n" +
 	"\x03num\x18\x03 \x01(\x01H\x00R\x03num\x88\x01\x01\x12\x12\n" +
 	"\x04unit\x18\x04 \x01(\tR\x04unit\x122\n" +
-	"\x06source\x18\x05 \x01(\v2\x1a.agni.v1.ir.PropertySourceR\x06sourceB\x06\n" +
+	"\x06source\x18\x05 \x01(\v2\x1a.agni.v1.ir.PropertySourceR\x06source\x12#\n" +
+	"\roverridden_by\x18\x06 \x01(\tR\foverriddenByB\x06\n" +
 	"\x04_num\"e\n" +
 	"\rPinProperties\x12\x1e\n" +
 	"\n" +

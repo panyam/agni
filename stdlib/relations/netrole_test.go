@@ -16,6 +16,7 @@ func rolesDesign() *ir.Design {
 		{Name: "12V_MODE1", Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "12V_VDRV", Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "GND", Prov: &ir.Provenance{SourceFile: "t"}},
+		{Name: "GND_SENSE", Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "SDA", Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "SCL", Attributes: map[string]string{"external": "true"}, Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
@@ -50,9 +51,14 @@ func TestNetRoleProjectsEveryStampedRole(t *testing.T) {
 			t.Errorf("net.role(%s, %s) missing; got %v", c.net, c.role, got[c.net])
 		}
 	}
-	// A net can have several, and 12V_SW is rail by prefix and switching by suffix.
-	if !got["12V_SW"][classify.RoleToken(ir.Role_ROLE_RAIL)] {
-		t.Errorf("net.role must emit EVERY role, not the first: 12V_SW = %v", got["12V_SW"])
+	// A net can have several, and GND_SENSE is ground by GND and feedback by its _SENSE suffix.
+	// feedback overrides rail and voltage, never ground, so both count.
+	if !got["GND_SENSE"][classify.RoleToken(ir.Role_ROLE_GROUND)] || !got["GND_SENSE"][classify.RoleToken(ir.Role_ROLE_FEEDBACK)] {
+		t.Errorf("net.role must emit EVERY role, not the first: GND_SENSE = %v", got["GND_SENSE"])
+	}
+	// 12V_SW is rail by prefix and switching by suffix, and switching overrides rail (agni 2414).
+	if got["12V_SW"][classify.RoleToken(ir.Role_ROLE_RAIL)] {
+		t.Errorf("net.role(12V_SW) includes rail, want switching alone: %v", got["12V_SW"])
 	}
 	// The negative half. A plain signal has none.
 	if len(got["SDA"]) != 0 {

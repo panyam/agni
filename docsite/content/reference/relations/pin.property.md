@@ -1,13 +1,14 @@
 ---
 title: "pin.property"
-description: "a property stamped on a pin of a placed component at ingestion (role), with the kind of claim that set it (name, declared, datasheet)"
+description: "a property stamped on a pin of a placed component at ingestion (role), with the kind of claim that set it (name, declared, datasheet) and its producer"
 ---
 
 ### What it is
 
-`pin.property(ref_des, pin, key, value, source)` yields one row per property stamped on a pin of a
-placed component. One key is stamped today. `role` is the role the pin's name reads as: `power`,
-`ground`, `anode`, `cathode`, `gate`, `source` or `drain`. `source` says what kind of claim set it.
+`pin.property(ref_des, pin, key, value, source, producer)` yields one row per property stamped on a
+pin of a placed component. One key is stamped today. `role` is the role the pin's name reads as:
+`power`, `ground`, `anode`, `cathode`, `gate`, `source` or `drain`. `source` says what kind of claim
+set it, and `producer` names the vocabulary that matched, such as `vocab:anode`.
 
 It has the same shape as `net.property` and `component.property`, with the pin designator as a
 second key. The design is in `architecture/names-intent-and-properties.md`.
@@ -33,5 +34,5 @@ property. It derives nothing.
 Every power pin and the net it sits on:
 
 ```
-pin.property(?c, ?p, "role", "power", ?s), pin.net(?c, ?p, ?n) => ?c, ?p, ?n
+pin.property(?c, ?p, "role", "power", ?s, ?by), pin.net(?c, ?p, ?n) => ?c, ?p, ?n
 ```

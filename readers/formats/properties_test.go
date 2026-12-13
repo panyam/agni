@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/check"
@@ -34,6 +35,21 @@ func propertyCorpus(t *testing.T) []string {
 	return out
 }
 
+// allProperties lists every property list in a design: each net's, each component's and each pin's.
+func allProperties(d *ir.Design) [][]*ir.Property {
+	var out [][]*ir.Property
+	for _, n := range d.GetNets() {
+		out = append(out, n.GetProperties())
+	}
+	for _, c := range d.GetComponents() {
+		out = append(out, c.GetProperties())
+		for _, pp := range c.GetPinProperties() {
+			out = append(out, pp.GetProperties())
+		}
+	}
+	return out
+}
+
 func propsOf(ps []*ir.Property, key string) []*ir.Property {
 	var out []*ir.Property
 	for _, p := range ps {
@@ -49,7 +65,8 @@ func propsOf(ps []*ir.Property, key string) []*ir.Property {
 // role set, its "volts" is the voltage the name-voltage relations report, a pin's "role" is
 // Model.PinRole and a component's "class" set is Model.Classes. Every property names a source.
 func TestPropertiesReadAsTheModelDoes(t *testing.T) {
-	var designs, nets, roles, volts, internalSkipped, pinRoles, classes int
+	var designs, nets, roles, volts, internalSkipped, overriddenRoles, pinRoles, classes int
+	producers := map[string]int{}
 	for _, path := range propertyCorpus(t) {
 		d, err := (&Loader{}).ReadDesign(path)
 		if err != nil {
@@ -57,13 +74,29 @@ func TestPropertiesReadAsTheModelDoes(t *testing.T) {
 		}
 		designs++
 		m := check.NewModel(d)
+		for _, ps := range allProperties(d) {
+			for _, p := range ps {
+				if p.GetSource().GetProducer() == "" {
+					t.Errorf("%s: property %s=%s from %q names no producer", path, p.GetKey(), p.GetValue(), p.GetSource().GetRule())
+				}
+				producers[strings.SplitN(p.GetSource().GetProducer(), ":", 2)[0]]++
+			}
+		}
 		for _, n := range d.GetNets() {
 			nets++
+			// A role can have several claims, a declared one and a name's, and each is kept. The
+			// claims that count give the role set, each role once. A beaten claim stays, marked.
 			var got []string
 			for _, p := range propsOf(n.GetProperties(), classify.PropRole) {
-				got = append(got, p.GetValue())
 				if p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_UNSPECIFIED {
 					t.Errorf("%s: net %s role %s has no source kind", path, n.GetName(), p.GetValue())
+				}
+				if p.GetOverriddenBy() != "" {
+					overriddenRoles++
+					continue
+				}
+				if !slices.Contains(got, p.GetValue()) {
+					got = append(got, p.GetValue())
 				}
 			}
 			if want := classify.RoleTokens(n); !slices.Equal(got, want) {
@@ -72,11 +105,22 @@ func TestPropertiesReadAsTheModelDoes(t *testing.T) {
 			roles += len(got)
 
 			want, ok := m.NominalVoltage(n.GetName())
+			var vs []*ir.Property
+			beaten := false
+			for _, p := range propsOf(n.GetProperties(), classify.PropVolts) {
+				if p.GetOverriddenBy() != "" {
+					beaten = true
+					continue
+				}
+				vs = append(vs, p)
+			}
 			if ok && m.IsRegulatorInternalNet(n) {
 				ok = false
+				if !beaten {
+					t.Errorf("%s: net %s is a regulator internal whose name reads %g, and has no overridden volts claim", path, n.GetName(), want)
+				}
 				internalSkipped++
 			}
-			vs := propsOf(n.GetProperties(), classify.PropVolts)
 			switch {
 			case !ok && len(vs) != 0:
 				t.Errorf("%s: net %s has volts %s, want none", path, n.GetName(), vs[0].GetValue())
@@ -135,9 +179,13 @@ func TestPropertiesReadAsTheModelDoes(t *testing.T) {
 	// Count guards. A corpus that failed to read, or a pass that stamped nothing, must not pass.
 	// internalSkipped is the positive control for the regulator-internal rule: some net such as
 	// 12V_FB reads a voltage off its name and still gets no volts.
-	t.Logf("designs %d, nets %d, roles %d, volts %d, internals skipped %d, pin roles %d, classes %d",
-		designs, nets, roles, volts, internalSkipped, pinRoles, classes)
-	if designs < 10 || nets < 1000 || roles < 100 || volts < 50 || internalSkipped < 1 || pinRoles < 200 || classes < 200 {
+	t.Logf("designs %d, nets %d, roles %d, volts %d, internals skipped %d, overridden roles %d, pin roles %d, classes %d",
+		designs, nets, roles, volts, internalSkipped, overriddenRoles, pinRoles, classes)
+	t.Logf("producers by prefix %v", producers)
+	if producers["assign"] < 1000 || producers["vocab"] < 1000 || producers["format"] < 1 || producers["infer"] < 1 {
+		t.Errorf("producers by prefix %v, want assignments, vocabularies, a format declaration and a supply-pin inference among them", producers)
+	}
+	if designs < 10 || nets < 1000 || roles < 100 || volts < 50 || internalSkipped < 1 || overriddenRoles < 1 || pinRoles < 200 || classes < 200 {
 		t.Fatalf("corpus too small to trust: designs %d, nets %d, roles %d, volts %d, internals skipped %d, pin roles %d, classes %d",
 			designs, nets, roles, volts, internalSkipped, pinRoles, classes)
 	}

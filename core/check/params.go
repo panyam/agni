@@ -90,7 +90,8 @@ func (m *irModel) enrichRolesFromParams() {
 				continue
 			}
 			classify.AddNetRoleWhy(n, role, ir.RoleSource_ROLE_SOURCE_DATASHEET,
-				fmt.Sprintf("the datasheet lists %s pin %s as a power pin", c.GetComponentRef(), c.GetPinRef()))
+				fmt.Sprintf("the datasheet lists %s pin %s as a power pin", c.GetComponentRef(), c.GetPinRef()),
+				classify.ProducerDatasheet+m.ComponentMPN(c.GetComponentRef()))
 		}
 	}
 }
@@ -814,4 +815,9 @@ func (m *irModel) RailMaxVoltage(n *ir.Net) (volts float64, ok bool) {
 // (classify.RoleVocab.NominalVoltage has the contract).
 func (m *irModel) NominalVoltage(name string) (volts float64, ok bool) {
 	return m.lexicon().RoleVocab().NominalVoltage(name)
+}
+
+// NameVoltage implements Model.NameVoltage through classify.RoleVocab.NameVolts.
+func (m *irModel) NameVoltage(n *ir.Net) (volts float64, ok bool) {
+	return m.lexicon().RoleVocab().NameVolts(n)
 }

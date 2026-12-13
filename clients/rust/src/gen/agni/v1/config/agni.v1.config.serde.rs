@@ -1,4 +1,218 @@
 // @generated
+impl serde::Serialize for Assignment {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.applies_to.is_empty() {
+            len += 1;
+        }
+        if !self.r#match.is_empty() {
+            len += 1;
+        }
+        if !self.exclude.is_empty() {
+            len += 1;
+        }
+        if !self.name_is.is_empty() {
+            len += 1;
+        }
+        if !self.sets.is_empty() {
+            len += 1;
+        }
+        if !self.overrides.is_empty() {
+            len += 1;
+        }
+        if self.tokens {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.config.Assignment", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.applies_to.is_empty() {
+            struct_ser.serialize_field("appliesTo", &self.applies_to)?;
+        }
+        if !self.r#match.is_empty() {
+            struct_ser.serialize_field("match", &self.r#match)?;
+        }
+        if !self.exclude.is_empty() {
+            struct_ser.serialize_field("exclude", &self.exclude)?;
+        }
+        if !self.name_is.is_empty() {
+            struct_ser.serialize_field("nameIs", &self.name_is)?;
+        }
+        if !self.sets.is_empty() {
+            struct_ser.serialize_field("sets", &self.sets)?;
+        }
+        if !self.overrides.is_empty() {
+            struct_ser.serialize_field("overrides", &self.overrides)?;
+        }
+        if self.tokens {
+            struct_ser.serialize_field("tokens", &self.tokens)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Assignment {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "applies_to",
+            "appliesTo",
+            "match",
+            "exclude",
+            "name_is",
+            "nameIs",
+            "sets",
+            "overrides",
+            "tokens",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            AppliesTo,
+            Match,
+            Exclude,
+            NameIs,
+            Sets,
+            Overrides,
+            Tokens,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "appliesTo" | "applies_to" => Ok(GeneratedField::AppliesTo),
+                            "match" => Ok(GeneratedField::Match),
+                            "exclude" => Ok(GeneratedField::Exclude),
+                            "nameIs" | "name_is" => Ok(GeneratedField::NameIs),
+                            "sets" => Ok(GeneratedField::Sets),
+                            "overrides" => Ok(GeneratedField::Overrides),
+                            "tokens" => Ok(GeneratedField::Tokens),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Assignment;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.config.Assignment")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Assignment, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut applies_to__ = None;
+                let mut r#match__ = None;
+                let mut exclude__ = None;
+                let mut name_is__ = None;
+                let mut sets__ = None;
+                let mut overrides__ = None;
+                let mut tokens__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AppliesTo => {
+                            if applies_to__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("appliesTo"));
+                            }
+                            applies_to__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Match => {
+                            if r#match__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("match"));
+                            }
+                            r#match__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Exclude => {
+                            if exclude__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("exclude"));
+                            }
+                            exclude__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NameIs => {
+                            if name_is__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nameIs"));
+                            }
+                            name_is__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sets => {
+                            if sets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sets"));
+                            }
+                            sets__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
+                        GeneratedField::Overrides => {
+                            if overrides__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("overrides"));
+                            }
+                            overrides__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Tokens => {
+                            if tokens__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tokens"));
+                            }
+                            tokens__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(Assignment {
+                    name: name__.unwrap_or_default(),
+                    applies_to: applies_to__.unwrap_or_default(),
+                    r#match: r#match__.unwrap_or_default(),
+                    exclude: exclude__.unwrap_or_default(),
+                    name_is: name_is__.unwrap_or_default(),
+                    sets: sets__.unwrap_or_default(),
+                    overrides: overrides__.unwrap_or_default(),
+                    tokens: tokens__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.config.Assignment", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for AttributeKeys {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1410,6 +1624,9 @@ impl serde::Serialize for NamingLexicon {
         if self.attribute.is_some() {
             len += 1;
         }
+        if !self.assign.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.NamingLexicon", len)?;
         if let Some(v) = self.net.as_ref() {
             struct_ser.serialize_field("net", v)?;
@@ -1425,6 +1642,9 @@ impl serde::Serialize for NamingLexicon {
         }
         if let Some(v) = self.attribute.as_ref() {
             struct_ser.serialize_field("attribute", v)?;
+        }
+        if !self.assign.is_empty() {
+            struct_ser.serialize_field("assign", &self.assign)?;
         }
         struct_ser.end()
     }
@@ -1442,6 +1662,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
             "value_unit",
             "valueUnit",
             "attribute",
+            "assign",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1451,6 +1672,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
             Class,
             ValueUnit,
             Attribute,
+            Assign,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1477,6 +1699,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                             "class" => Ok(GeneratedField::Class),
                             "valueUnit" | "value_unit" => Ok(GeneratedField::ValueUnit),
                             "attribute" => Ok(GeneratedField::Attribute),
+                            "assign" => Ok(GeneratedField::Assign),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1501,6 +1724,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                 let mut class__ = None;
                 let mut value_unit__ = None;
                 let mut attribute__ = None;
+                let mut assign__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Net => {
@@ -1537,6 +1761,12 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                             }
                             attribute__ = map_.next_value()?;
                         }
+                        GeneratedField::Assign => {
+                            if assign__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("assign"));
+                            }
+                            assign__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(NamingLexicon {
@@ -1545,6 +1775,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                     class: class__.unwrap_or_default(),
                     value_unit: value_unit__.unwrap_or_default(),
                     attribute: attribute__,
+                    assign: assign__.unwrap_or_default(),
                 })
             }
         }

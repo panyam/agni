@@ -39,6 +39,7 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private NamingLexicon() {
+    assign_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -389,6 +390,82 @@ java.lang.String defaultValue) {
     return attribute_ == null ? io.github.panyam.agni.v1.config.AttributeVocab.getDefaultInstance() : attribute_;
   }
 
+  public static final int ASSIGN_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.config.Assignment> assign_;
+  /**
+   * <pre>
+   * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+   * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+   * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+   * those names, so a vocabulary block above adds patterns to the assignment of its name.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.config.Assignment> getAssignList() {
+    return assign_;
+  }
+  /**
+   * <pre>
+   * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+   * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+   * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+   * those names, so a vocabulary block above adds patterns to the assignment of its name.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.config.AssignmentOrBuilder> 
+      getAssignOrBuilderList() {
+    return assign_;
+  }
+  /**
+   * <pre>
+   * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+   * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+   * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+   * those names, so a vocabulary block above adds patterns to the assignment of its name.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+   */
+  @java.lang.Override
+  public int getAssignCount() {
+    return assign_.size();
+  }
+  /**
+   * <pre>
+   * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+   * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+   * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+   * those names, so a vocabulary block above adds patterns to the assignment of its name.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.Assignment getAssign(int index) {
+    return assign_.get(index);
+  }
+  /**
+   * <pre>
+   * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+   * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+   * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+   * those names, so a vocabulary block above adds patterns to the assignment of its name.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.AssignmentOrBuilder getAssignOrBuilder(
+      int index) {
+    return assign_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -423,6 +500,9 @@ java.lang.String defaultValue) {
         4);
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(5, getAttribute());
+    }
+    for (int i = 0; i < assign_.size(); i++) {
+      output.writeMessage(6, assign_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -460,6 +540,15 @@ java.lang.String defaultValue) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getAttribute());
     }
+
+        {
+          final int count = assign_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(assign_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -503,6 +592,8 @@ java.lang.String defaultValue) {
       if (!getAttribute()
           .equals(other.getAttribute())) return false;
     }
+    if (!getAssignList()
+        .equals(other.getAssignList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -533,6 +624,10 @@ java.lang.String defaultValue) {
     if (hasAttribute()) {
       hash = (37 * hash) + ATTRIBUTE_FIELD_NUMBER;
       hash = (53 * hash) + getAttribute().hashCode();
+    }
+    if (getAssignCount() > 0) {
+      hash = (37 * hash) + ASSIGN_FIELD_NUMBER;
+      hash = (53 * hash) + getAssignList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -704,6 +799,7 @@ java.lang.String defaultValue) {
         internalGetNetFieldBuilder();
         internalGetPinFieldBuilder();
         internalGetAttributeFieldBuilder();
+        internalGetAssignFieldBuilder();
       }
     }
     @java.lang.Override
@@ -727,6 +823,13 @@ java.lang.String defaultValue) {
         attributeBuilder_.dispose();
         attributeBuilder_ = null;
       }
+      if (assignBuilder_ == null) {
+        assign_ = java.util.Collections.emptyList();
+      } else {
+        assign_ = null;
+        assignBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000020);
       return this;
     }
 
@@ -753,9 +856,22 @@ java.lang.String defaultValue) {
     @java.lang.Override
     public io.github.panyam.agni.v1.config.NamingLexicon buildPartial() {
       io.github.panyam.agni.v1.config.NamingLexicon result = new io.github.panyam.agni.v1.config.NamingLexicon(this);
+      buildPartialRepeatedFields(result);
       if (bitField0_ != 0) { buildPartial0(result); }
       onBuilt();
       return result;
+    }
+
+    private void buildPartialRepeatedFields(io.github.panyam.agni.v1.config.NamingLexicon result) {
+      if (assignBuilder_ == null) {
+        if (((bitField0_ & 0x00000020) != 0)) {
+          assign_ = java.util.Collections.unmodifiableList(assign_);
+          bitField0_ = (bitField0_ & ~0x00000020);
+        }
+        result.assign_ = assign_;
+      } else {
+        result.assign_ = assignBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.config.NamingLexicon result) {
@@ -815,6 +931,32 @@ java.lang.String defaultValue) {
       bitField0_ |= 0x00000008;
       if (other.hasAttribute()) {
         mergeAttribute(other.getAttribute());
+      }
+      if (assignBuilder_ == null) {
+        if (!other.assign_.isEmpty()) {
+          if (assign_.isEmpty()) {
+            assign_ = other.assign_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+          } else {
+            ensureAssignIsMutable();
+            assign_.addAll(other.assign_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.assign_.isEmpty()) {
+          if (assignBuilder_.isEmpty()) {
+            assignBuilder_.dispose();
+            assignBuilder_ = null;
+            assign_ = other.assign_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+            assignBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetAssignFieldBuilder() : null;
+          } else {
+            assignBuilder_.addAllMessages(other.assign_);
+          }
+        }
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -879,6 +1021,19 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000010;
               break;
             } // case 42
+            case 50: {
+              io.github.panyam.agni.v1.config.Assignment m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.config.Assignment.parser(),
+                      extensionRegistry);
+              if (assignBuilder_ == null) {
+                ensureAssignIsMutable();
+                assign_.add(m);
+              } else {
+                assignBuilder_.addMessage(m);
+              }
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1696,6 +1851,366 @@ java.lang.String defaultValue) {
         attribute_ = null;
       }
       return attributeBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.config.Assignment> assign_ =
+      java.util.Collections.emptyList();
+    private void ensureAssignIsMutable() {
+      if (!((bitField0_ & 0x00000020) != 0)) {
+        assign_ = new java.util.ArrayList<io.github.panyam.agni.v1.config.Assignment>(assign_);
+        bitField0_ |= 0x00000020;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.config.Assignment, io.github.panyam.agni.v1.config.Assignment.Builder, io.github.panyam.agni.v1.config.AssignmentOrBuilder> assignBuilder_;
+
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.config.Assignment> getAssignList() {
+      if (assignBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(assign_);
+      } else {
+        return assignBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public int getAssignCount() {
+      if (assignBuilder_ == null) {
+        return assign_.size();
+      } else {
+        return assignBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assignment getAssign(int index) {
+      if (assignBuilder_ == null) {
+        return assign_.get(index);
+      } else {
+        return assignBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder setAssign(
+        int index, io.github.panyam.agni.v1.config.Assignment value) {
+      if (assignBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureAssignIsMutable();
+        assign_.set(index, value);
+        onChanged();
+      } else {
+        assignBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder setAssign(
+        int index, io.github.panyam.agni.v1.config.Assignment.Builder builderForValue) {
+      if (assignBuilder_ == null) {
+        ensureAssignIsMutable();
+        assign_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        assignBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder addAssign(io.github.panyam.agni.v1.config.Assignment value) {
+      if (assignBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureAssignIsMutable();
+        assign_.add(value);
+        onChanged();
+      } else {
+        assignBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder addAssign(
+        int index, io.github.panyam.agni.v1.config.Assignment value) {
+      if (assignBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureAssignIsMutable();
+        assign_.add(index, value);
+        onChanged();
+      } else {
+        assignBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder addAssign(
+        io.github.panyam.agni.v1.config.Assignment.Builder builderForValue) {
+      if (assignBuilder_ == null) {
+        ensureAssignIsMutable();
+        assign_.add(builderForValue.build());
+        onChanged();
+      } else {
+        assignBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder addAssign(
+        int index, io.github.panyam.agni.v1.config.Assignment.Builder builderForValue) {
+      if (assignBuilder_ == null) {
+        ensureAssignIsMutable();
+        assign_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        assignBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder addAllAssign(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.config.Assignment> values) {
+      if (assignBuilder_ == null) {
+        ensureAssignIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, assign_);
+        onChanged();
+      } else {
+        assignBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder clearAssign() {
+      if (assignBuilder_ == null) {
+        assign_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000020);
+        onChanged();
+      } else {
+        assignBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public Builder removeAssign(int index) {
+      if (assignBuilder_ == null) {
+        ensureAssignIsMutable();
+        assign_.remove(index);
+        onChanged();
+      } else {
+        assignBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assignment.Builder getAssignBuilder(
+        int index) {
+      return internalGetAssignFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public io.github.panyam.agni.v1.config.AssignmentOrBuilder getAssignOrBuilder(
+        int index) {
+      if (assignBuilder_ == null) {
+        return assign_.get(index);  } else {
+        return assignBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.config.AssignmentOrBuilder> 
+         getAssignOrBuilderList() {
+      if (assignBuilder_ != null) {
+        return assignBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(assign_);
+      }
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assignment.Builder addAssignBuilder() {
+      return internalGetAssignFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.config.Assignment.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assignment.Builder addAssignBuilder(
+        int index) {
+      return internalGetAssignFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.config.Assignment.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * assign lists assignments, each a selector and the properties it sets on what it selects (agni
+     * 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+     * feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+     * those names, so a vocabulary block above adds patterns to the assignment of its name.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.config.Assignment assign = 6 [json_name = "assign"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.config.Assignment.Builder> 
+         getAssignBuilderList() {
+      return internalGetAssignFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.config.Assignment, io.github.panyam.agni.v1.config.Assignment.Builder, io.github.panyam.agni.v1.config.AssignmentOrBuilder> 
+        internalGetAssignFieldBuilder() {
+      if (assignBuilder_ == null) {
+        assignBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.config.Assignment, io.github.panyam.agni.v1.config.Assignment.Builder, io.github.panyam.agni.v1.config.AssignmentOrBuilder>(
+                assign_,
+                ((bitField0_ & 0x00000020) != 0),
+                getParentForChildren(),
+                isClean());
+        assign_ = null;
+      }
+      return assignBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.NamingLexicon)

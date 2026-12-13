@@ -50,6 +50,47 @@ message NamingLexicon {
   // attribute names which component attributes hold a part number, a value and a do-not-populate
   // flag. So a house property such as "Part Number" or "DNF" reaches the rules.
   AttributeVocab attribute = 5;
+  // assign lists assignments, each a selector and the properties it sets on what it selects (agni
+  // 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
+  // feedback, switching, control, gate_drive and voltage are assignments of the default pack under
+  // those names, so a vocabulary block above adds patterns to the assignment of its name.
+  repeated Assignment assign = 6;
+}
+
+// Assignment is a selector and a property map (agni 2412). For every net it selects, it sets the
+// properties in sets, plus one per named group of the pattern that matched. A group's name is the key
+// and the text it matched is the value, so '^(?P<domain>[A-Z]+)_IO_' sets domain on PMIC_IO_1V8. A
+// group named volts reads its text as a voltage, so 3V3 is 3.3 V.
+//
+// Each property is a claim with the assignment as its producer. A net may carry claims from several
+// assignments, and they are all kept.
+message Assignment {
+  // name identifies the assignment in a producer token (assign:<name>) and in another assignment's
+  // overrides. It is required, and unique within one list.
+  string name = 1;
+  // applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
+  // net.
+  string applies_to = 2;
+  // match lists patterns, RE2 and matched without regard to case on the hierarchy leaf. The first
+  // pattern that matches a name supplies the groups.
+  repeated string match = 3;
+  // exclude takes a name out even when a pattern matches it, as on VocabPatterns.
+  repeated string exclude = 4;
+  // name_is selects the one net with this exact name, in place of match.
+  string name_is = 5;
+  // sets adds these properties to every net selected, the same value on each.
+  map<string, string> sets = 6;
+  // overrides names assignments this one beats. On a net that both select, the beaten assignment's
+  // claims stay in the IR marked overridden, and the rules and the views skip them. Overriding beats
+  // the whole assignment, every key it sets on that net.
+  repeated string overrides = 7;
+  // tokens matches each token of the name rather than the whole leaf. Tokens come from splitting the
+  // name on anything but letters, digits, "." and "+". When two tokens read different values for a
+  // key, the name reads no value for it, so 12V_TO_5V states no voltage.
+  bool tokens = 8;
+  // Field 9 is kept for a query selector (agni 2416) and field 10 for a part type and pin name (agni
+  // 2417).
+  reserved 9, 10;
 }
 
 // AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
@@ -80,7 +121,8 @@ message NetNameVocab {
   VocabPatterns feedback = 3;
   // feedback, switching, control and gate_drive are four ways a net can be NAMED after a rail
   // without being one. A regulator's pins are conventionally named for the supply they serve.
-  // Model.IsRailNet subtracts all four. They are four vocabularies, not one, because the nets differ.
+  // The default pack's assignments for all four override rail and voltage (agni 2414), so such a
+  // net is not a rail. They are four vocabularies, not one, because the nets differ.
   // Feedback and switching nets are the regulator's power plumbing, and must never be probed. A
   // control input is an ordinary signal, and a test point on it is welcome. A gate drive is a real
   // supply, at a voltage its name does not state.

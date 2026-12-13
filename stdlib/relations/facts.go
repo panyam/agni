@@ -97,11 +97,15 @@ const (
 	RelFeedback          = "net.feedback"           // net.feedback(net): the net is a regulator feedback/sense node (naming lexicon). doc: facts/docs/net.feedback.md
 	RelSwitching         = "net.switching"          // net.switching(net): the net is a regulator power-stage node (naming lexicon). doc: facts/docs/net.switching.md
 	RelNetRole           = "net.role"               // net.role(net, role): a role the net carries, one row per role. doc: facts/docs/net.role.md
-	RelNetProperty       = "net.property"           // net.property(net, key, value, source): a stamped property of a net. doc: facts/docs/net.property.md
-	RelComponentProperty = "component.property"     // component.property(ref_des, key, value, source): a stamped property of a component. doc: facts/docs/component.property.md
-	RelPinProperty       = "pin.property"           // pin.property(ref_des, pin, key, value, source): a stamped property of a pin. doc: facts/docs/pin.property.md
+	RelNetProperty       = "net.property"           // net.property(net, key, value, source, producer): a stamped property of a net. doc: facts/docs/net.property.md
+	RelComponentProperty = "component.property"     // component.property(ref_des, key, value, source, producer): a stamped property of a component. doc: facts/docs/component.property.md
+	RelPinProperty       = "pin.property"           // pin.property(ref_des, pin, key, value, source, producer): a stamped property of a pin. doc: facts/docs/pin.property.md
 	RelNetAttr           = "net.attr"               // net.attr(net, key, value): a net-level attribute. doc: facts/docs/net.attr.md
 	RelComponentAttr     = "component.attr"         // component.attr(ref_des, key, value): a component-level attribute. doc: facts/docs/component.attr.md
+
+	// RelNetOverridden lists a claim another assignment's overrides beat (agni 2414). net.property
+	// lists the claims that count. doc: facts/docs/net.overridden_property.md
+	RelNetOverridden = "net.overridden_property"
 
 	// Device-class and net-attribute relations (WS3-074). component.class has one row per tag in the
 	// device_classes SET (WS3-071), so a family tag answers too. net.ground isolates the ground half
@@ -366,8 +370,9 @@ func netMaxVoltageFacts(m check.Model) []facts.Row {
 	return out
 }
 
-// netNominalVoltageFacts emits the name-derived nominal of each RAIL (3V3 -> 3.3). It reads only
-// the NAME, never the max_voltage attribute, and a name with no parseable nominal yields no row.
+// netNominalVoltageFacts emits the name-derived nominal of each RAIL (3V3 -> 3.3). It reads the
+// name's volts claim that counts (Model.NameVoltage), never the max_voltage attribute, and a name
+// with no such claim yields no row. It is a view over the net's properties (agni 2414).
 //
 // The relation gates on rails (agni issue 194). NominalVoltage token-scans the whole name, so
 // without the gate a signal net like `U3_12_U7_4_3V3` projected 3.3 as a rail nominal. That level
@@ -379,10 +384,10 @@ func netMaxVoltageFacts(m check.Model) []facts.Row {
 func netNominalVoltageFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, n := range m.Nets() {
-		if !m.IsRailNet(n) || m.IsRegulatorInternalNet(n) {
+		if !m.IsRailNet(n) {
 			continue
 		}
-		if v, ok := m.NominalVoltage(n.Name); ok {
+		if v, ok := m.NameVoltage(n); ok {
 			vv := v
 			out = append(out, facts.Row{Relation: RelNetNominalVoltage, Subject: n.Name, Value: fmt.Sprintf("%gV", v), Num: &vv, BaseUnit: unitVolt, Cites: cite(irCite(n.Prov))})
 		}
@@ -396,15 +401,16 @@ func netNominalVoltageFacts(m check.Model) []facts.Row {
 // The two relations are DISJOINT but not exhaustive (agni 679). A regulator internal such as
 // "12V_FB" gets NO row in either, because the number in its name is a DIFFERENT net's voltage (the
 // tap sits near the internal reference, typically 0.6V to 0.8V). Moving those nets to this relation
-// would state the same wrong number under a new name. Ground is a rail role, so a ground net gets
-// its row in net.nominal_voltage.
+// would state the same wrong number under a new name. The default pack's feedback assignment beats
+// the name's voltage claim, so Model.NameVoltage states none (agni 2414). Ground is a rail role, so
+// a ground net gets its row in net.nominal_voltage.
 func netSignalLevelFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, n := range m.Nets() {
-		if m.IsRailNet(n) || m.IsRegulatorInternalNet(n) {
+		if m.IsRailNet(n) {
 			continue
 		}
-		if v, ok := m.NominalVoltage(n.Name); ok {
+		if v, ok := m.NameVoltage(n); ok {
 			vv := v
 			out = append(out, facts.Row{Relation: RelNetSignalLevel, Subject: n.Name, Value: fmt.Sprintf("%gV", v), Num: &vv, BaseUnit: unitVolt, Cites: cite(irCite(n.Prov))})
 		}
@@ -1052,20 +1058,25 @@ func propertyFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, n := range m.Nets() {
 		for _, p := range n.GetProperties() {
+			if by := p.GetOverriddenBy(); by != "" {
+				out = append(out, facts.Row{Relation: RelNetOverridden, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
+					Tag: p.GetSource().GetProducer(), Qualifier: by, Cites: cite(irCite(n.Prov))})
+				continue
+			}
 			out = append(out, facts.Row{Relation: RelNetProperty, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
-				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Cites: cite(irCite(n.Prov))})
+				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cite(irCite(n.Prov))})
 		}
 	}
 	for _, c := range m.Components() {
 		cites := cite(irCite(c.Prov))
 		for _, p := range c.GetProperties() {
 			out = append(out, facts.Row{Relation: RelComponentProperty, Subject: c.GetRefDes(), Object: p.GetKey(), Value: p.GetValue(),
-				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Cites: cites})
+				Qualifier: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cites})
 		}
 		for _, pp := range c.GetPinProperties() {
 			for _, p := range pp.GetProperties() {
 				out = append(out, facts.Row{Relation: RelPinProperty, Subject: c.GetRefDes(), Object: pp.GetDesignator(), Qualifier: p.GetKey(),
-					Value: p.GetValue(), Conditions: classify.SourceKindToken(p.GetSource().GetKind()), Cites: cites})
+					Value: p.GetValue(), Conditions: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cites})
 			}
 		}
 	}

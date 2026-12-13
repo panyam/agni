@@ -3,8 +3,9 @@ package classify
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"slices"
 	"sort"
-	"strconv"
+	"strings"
 
 	"github.com/panyam/agni/core/model"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
@@ -30,15 +31,33 @@ const (
 	OriginDatasheet   = "datasheet"
 )
 
+// The prefixes of PropertySource.producer (agni 2412). A producer is a prefix and a name, such as
+// "assign:voltage", so a query can match the claims of one assignment, one datasheet or one format.
+const (
+	// ProducerVocab prefixes a lexicon vocabulary that is not an assignment yet, such as "vocab:anode"
+	// for a pin's name.
+	ProducerVocab = "vocab:"
+	// ProducerDatasheet prefixes a part number whose datasheet made the claim.
+	ProducerDatasheet = "datasheet:"
+	// ProducerFormat prefixes the source format that declared the claim.
+	ProducerFormat = "format:"
+	// ProducerSupplyPinInference names the pass that reads a rail off a later supply token and a fed
+	// supply pin.
+	ProducerSupplyPinInference = "infer:supply_pin"
+	// ProducerClassifier names the component classifier's lexicon reading.
+	ProducerClassifier = "vocab:class"
+)
+
 // StampProperties fills each net's, component's and pin's properties from the evidence the earlier
 // passes stamped, so every claim carries its source (agni 2411). It reads the net roles, the device
 // classes and the pin names, so it runs after StampNetRoles and StampClassesFromSpecs. It replaces
 // the properties rather than adding to them, so a re-stamp after a datasheet tier is idempotent.
 //
-// A net gets a "role" per stamped role and a "volts" where its name reads one. A regulator internal
-// such as 12V_FB gets no "volts", since the number in its name is another net's voltage. The two
-// name-voltage relations leave it out for the same reason (agni 679). A component gets a "class" per
-// device-class tag. A pin of a placed part gets a "role" when its name reads one.
+// A net gets a "role" per stamped role and every claim its name's assignments make, such as "volts"
+// (agni 2412). On a regulator internal such as 12V_FB, the feedback assignment overrides rail and
+// voltage, since the number in its name is another net's voltage. Those two claims stay, marked
+// overridden (agni 2414). A component gets a "class" per device-class tag. A pin of a placed part
+// gets a "role" when its name reads one.
 func (l *Lexicon) StampProperties(d *ir.Design) {
 	v := l.role()
 	name := nameSource(v)
@@ -88,58 +107,98 @@ func SourceKindToken(k ir.PropertySourceKind) string {
 	return "name"
 }
 
-// withRule copies a shared source and names the rule that spoke.
-func withRule(src *ir.PropertySource, rule string) *ir.PropertySource {
+// withRule copies a shared source and names the rule that spoke and its producer.
+func withRule(src *ir.PropertySource, rule, producer string) *ir.PropertySource {
 	out := proto.Clone(src).(*ir.PropertySource)
 	out.Rule = rule
+	out.Producer = producer
 	return out
 }
 
+// netProperties lists a net's claims. Each stamped role comes first, in the role set's order: a
+// role from a name assignment as that assignment's claim, and any other role from its own evidence.
+// Then come the name's other claims, such as volts and the claims an override beat, which stay marked
+// (agni 2414).
 func netProperties(v *RoleVocab, n *ir.Net, name *ir.PropertySource, format string) []*ir.Property {
+	claims := v.NetNameClaims(n.GetName())
+	used := make([]bool, len(claims))
 	var out []*ir.Property
-	internal := false
 	for _, r := range n.GetRoles() {
+		if fromName(r) {
+			if i := slices.IndexFunc(claims, func(c NameClaim) bool {
+				return c.Key == PropRole && c.Value == RoleToken(r.GetRoleKind()) && c.OverriddenBy == "" && c.Producer == r.GetProducer()
+			}); i >= 0 {
+				out = append(out, claimProperty(claims[i], name))
+				used[i] = true
+				continue
+			}
+		}
 		out = append(out, &ir.Property{Key: PropRole, Value: RoleToken(r.GetRoleKind()), Source: roleSource(r, name, format)})
-		switch r.GetRoleKind() {
-		case ir.Role_ROLE_FEEDBACK, ir.Role_ROLE_SWITCHING, ir.Role_ROLE_CONTROL, ir.Role_ROLE_GATE_DRIVE:
-			internal = true
+	}
+	for i, c := range claims {
+		if !used[i] {
+			out = append(out, claimProperty(c, name))
 		}
 	}
-	if internal {
-		return out
-	}
-	if volts, why, ok := v.NominalVoltageWhy(n.GetName()); ok {
-		num := volts
-		out = append(out, &ir.Property{
-			Key: PropVolts, Value: strconv.FormatFloat(volts, 'g', -1, 64), Num: &num, Unit: "V",
-			Source: withRule(name, "the name matches the voltage pattern "+why),
-		})
-	}
 	return out
+}
+
+// fromName reports whether a stamped role came from a name assignment, so its property is that
+// assignment's claim.
+func fromName(r *ir.NetRole) bool {
+	return r.GetSource() == ir.RoleSource_ROLE_SOURCE_CONVENTION && strings.HasPrefix(r.GetProducer(), ProducerAssign)
+}
+
+// claimProperty is one name claim as a property.
+func claimProperty(c NameClaim, name *ir.PropertySource) *ir.Property {
+	src := withRule(name, c.Rule, c.Producer)
+	if c.Origin != "" {
+		src.Origin = c.Origin
+	}
+	return &ir.Property{Key: c.Key, Value: c.Value, Num: c.Num, Unit: c.Unit, Source: src, OverriddenBy: c.OverriddenBy}
 }
 
 // roleSource maps a role's evidence onto a property source. A role with no stated source was a
-// convention historically, so it reads as a NAME claim, as RoleSource's contract says.
+// convention historically, so it reads as a NAME claim, as RoleSource's contract says. A role with no
+// producer, such as a declared role or one a test fixture built, takes its kind's default producer.
 func roleSource(r *ir.NetRole, name *ir.PropertySource, format string) *ir.PropertySource {
+	producer := r.GetProducer()
 	switch r.GetSource() {
 	case ir.RoleSource_ROLE_SOURCE_DECLARED:
-		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: format, Rule: r.GetReason()}
+		if producer == "" {
+			producer = ProducerFormat + format
+		}
+		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: format, Rule: r.GetReason(), Producer: producer}
 	case ir.RoleSource_ROLE_SOURCE_DATASHEET:
-		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: r.GetReason()}
+		if producer == "" {
+			producer = strings.TrimSuffix(ProducerDatasheet, ":")
+		}
+		return &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: r.GetReason(), Producer: producer}
 	}
-	return withRule(name, r.GetReason())
+	if producer == "" {
+		producer = ProducerAssign + RoleToken(r.GetRoleKind())
+	}
+	return withRule(name, r.GetReason(), producer)
 }
 
 func componentProperties(c *ir.Component, name *ir.PropertySource) []*ir.Property {
 	var out []*ir.Property
 	for _, t := range c.GetDeviceClasses() {
-		src := name
+		src := withRule(name, "", ProducerClassifier)
 		if t.GetSource() == ir.ClassSource_CLASS_SOURCE_DATASHEET {
-			src = &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: c.GetMpn()}
+			src = &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: OriginDatasheet, Rule: c.GetMpn(), Producer: ProducerDatasheet + c.GetMpn()}
 		}
-		out = append(out, &ir.Property{Key: PropClass, Value: t.GetClass(), Source: proto.Clone(src).(*ir.PropertySource)})
+		out = append(out, &ir.Property{Key: PropClass, Value: t.GetClass(), Source: src})
 	}
 	return out
+}
+
+// pinRoleVocab names the vocabulary PinRole reads each role from. A power pin reads the net rail
+// vocabulary.
+var pinRoleVocab = map[model.PinRole]string{
+	model.RoleAnode: "anode", model.RoleCathode: "cathode",
+	model.RoleGate: "gate", model.RoleSource: "source", model.RoleDrain: "drain",
+	model.RoleGround: "ground", model.RolePower: "rail",
 }
 
 // pinProperties stamps each declared pin's role, deduplicated by designator the way check.Model
@@ -164,9 +223,32 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 			continue
 		}
 		out = append(out, &ir.PinProperties{Designator: des, Properties: []*ir.Property{
-			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why)},
+			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why, ProducerVocab+pinRoleVocab[role])},
 		}})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })
 	return out
+}
+
+// NameVolts is the voltage a net's name states, read from the volts claims that count: its stamped
+// properties when it has any, and its name's assignments otherwise, for a net built without the
+// ingestion pass (agni 2414). The first counting claim answers. A regulator internal such as 12V_FB
+// states none, since the feedback assignment beats its voltage claim. The two name-voltage relations
+// read it.
+func (v *RoleVocab) NameVolts(n *ir.Net) (float64, bool) {
+	if ps := n.GetProperties(); len(ps) > 0 {
+		for _, p := range ps {
+			if p.GetKey() == PropVolts && p.GetOverriddenBy() == "" && p.Num != nil &&
+				p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME {
+				return p.GetNum(), true
+			}
+		}
+		return 0, false
+	}
+	for _, c := range v.NetNameClaims(n.GetName()) {
+		if c.Key == PropVolts && c.OverriddenBy == "" && c.Num != nil {
+			return *c.Num, true
+		}
+	}
+	return 0, false
 }

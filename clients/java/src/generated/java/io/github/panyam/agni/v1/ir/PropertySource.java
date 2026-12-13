@@ -36,6 +36,7 @@ private static final long serialVersionUID = 0L;
     origin_ = "";
     originHash_ = "";
     rule_ = "";
+    producer_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -225,6 +226,61 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int PRODUCER_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object producer_ = "";
+  /**
+   * <pre>
+   * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+   * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+   * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+   * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+   * "infer:supply_pin" for a rail read off a supply pin it feeds.
+   * </pre>
+   *
+   * <code>string producer = 5 [json_name = "producer"];</code>
+   * @return The producer.
+   */
+  @java.lang.Override
+  public java.lang.String getProducer() {
+    java.lang.Object ref = producer_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      producer_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+   * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+   * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+   * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+   * "infer:supply_pin" for a rail read off a supply pin it feeds.
+   * </pre>
+   *
+   * <code>string producer = 5 [json_name = "producer"];</code>
+   * @return The bytes for producer.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getProducerBytes() {
+    java.lang.Object ref = producer_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      producer_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -251,6 +307,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(rule_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 4, rule_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(producer_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, producer_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -267,6 +326,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(rule_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(4, rule_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(producer_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(5, producer_);
     }
     return size;
   }
@@ -299,6 +361,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getOriginHash())) return false;
     if (!getRule()
         .equals(other.getRule())) return false;
+    if (!getProducer()
+        .equals(other.getProducer())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -318,6 +382,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getOriginHash().hashCode();
     hash = (37 * hash) + RULE_FIELD_NUMBER;
     hash = (53 * hash) + getRule().hashCode();
+    hash = (37 * hash) + PRODUCER_FIELD_NUMBER;
+    hash = (53 * hash) + getProducer().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -457,6 +523,7 @@ private static final long serialVersionUID = 0L;
       origin_ = "";
       originHash_ = "";
       rule_ = "";
+      producer_ = "";
       return this;
     }
 
@@ -502,6 +569,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.rule_ = rule_;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.producer_ = producer_;
+      }
     }
 
     @java.lang.Override
@@ -532,6 +602,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getRule().isEmpty()) {
         rule_ = other.rule_;
         bitField0_ |= 0x00000008;
+        onChanged();
+      }
+      if (!other.getProducer().isEmpty()) {
+        producer_ = other.producer_;
+        bitField0_ |= 0x00000010;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -578,6 +653,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 42: {
+              producer_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -944,6 +1024,118 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       rule_ = value;
       bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object producer_ = "";
+    /**
+     * <pre>
+     * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+     * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+     * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+     * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+     * "infer:supply_pin" for a rail read off a supply pin it feeds.
+     * </pre>
+     *
+     * <code>string producer = 5 [json_name = "producer"];</code>
+     * @return The producer.
+     */
+    public java.lang.String getProducer() {
+      java.lang.Object ref = producer_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        producer_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+     * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+     * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+     * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+     * "infer:supply_pin" for a rail read off a supply pin it feeds.
+     * </pre>
+     *
+     * <code>string producer = 5 [json_name = "producer"];</code>
+     * @return The bytes for producer.
+     */
+    public com.google.protobuf.ByteString
+        getProducerBytes() {
+      java.lang.Object ref = producer_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        producer_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+     * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+     * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+     * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+     * "infer:supply_pin" for a rail read off a supply pin it feeds.
+     * </pre>
+     *
+     * <code>string producer = 5 [json_name = "producer"];</code>
+     * @param value The producer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setProducer(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      producer_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+     * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+     * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+     * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+     * "infer:supply_pin" for a rail read off a supply pin it feeds.
+     * </pre>
+     *
+     * <code>string producer = 5 [json_name = "producer"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearProducer() {
+      producer_ = getDefaultInstance().getProducer();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * producer is a short token naming what made the claim, for a query to match on (agni 2412). Two
+     * producers that agree on a value are two claims, told apart here. It is "assign:&lt;name&gt;" for an
+     * assignment, such as "assign:voltage", "vocab:&lt;name&gt;" for a pin or class vocabulary,
+     * "datasheet:&lt;mpn&gt;" for a datasheet, "format:&lt;format&gt;" for a source format's declaration, and
+     * "infer:supply_pin" for a rail read off a supply pin it feeds.
+     * </pre>
+     *
+     * <code>string producer = 5 [json_name = "producer"];</code>
+     * @param value The bytes for producer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setProducerBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      producer_ = value;
+      bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }

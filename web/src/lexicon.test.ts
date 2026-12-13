@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
-import { ClassVocabSchema, NamingConventionSchema, NamingRuleSchema, type NamingConvention } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
+import { ClassVocabSchema, NamingConventionSchema, NamingLexiconSchema, NamingRuleSchema, type NamingConvention } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import { LexiconEntrySchema, LexiconSource, type LexiconEntry } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
 import { LexiconPresenter, addEntry, canRemove, emptyLexicon, removeEntry, rowsOf, setInference, setOff, subjectOf, type LexiconClient, type LexiconState } from "./lexicon.js";
 import { TableSchema } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
@@ -65,7 +65,7 @@ describe("draft edits", () => {
 
   it("keeps a class's prefixes when its patterns go off, since replace leaves them", () => {
     const d = conv();
-    d.lexicon = { $typeName: "agni.v1.config.NamingLexicon", class: { tvs: create(ClassVocabSchema, { prefixes: ["TV"], patterns: ["x"] }) }, valueUnit: {} };
+    d.lexicon = create(NamingLexiconSchema, { class: { tvs: create(ClassVocabSchema, { prefixes: ["TV"], patterns: ["x"] }) } });
     const v = setOff(d, "class.tvs", true).lexicon?.class.tvs;
     expect(v?.prefixes).toEqual(["TV"]);
     expect(v?.patterns).toEqual([]);
