@@ -228,6 +228,30 @@ message Report {
   // then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
   // with no history, has none. Output only.
   map<string, string> pack_versions = 13;
+  // libraries are the libraries the run read the design under, each "libraries/{library}", in order
+  // (agni issue 2451). Output only.
+  repeated string libraries = 14;
+  // library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
+  repeated string library_hashes = 15;
+  // libraries_changed names each library whose hash differs now from what the run read, or which is
+  // gone. Computed on every read. Output only.
+  repeated string libraries_changed = 16;
+  // library_versions maps each linked library the run read to the source version it held then.
+  // Output only.
+  map<string, string> library_versions = 17;
+  // rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
+  // layered: the project's default rule sets, then the ones the request named. CreateReport reads the
+  // request's from here.
+  repeated string rule_sets = 18;
+  // rule_set_hashes is each rule set's hash as the run read it, in the order of rule_sets. Output
+  // only.
+  repeated string rule_set_hashes = 19;
+  // rule_sets_changed names each rule set whose hash differs now from what the run read, or which is
+  // gone. Computed on every read. Output only.
+  repeated string rule_sets_changed = 20;
+  // rule_set_versions maps each linked rule set the run read to the source version it held then.
+  // Output only.
+  map<string, string> rule_set_versions = 21;
 }
 
 // DesignRevision is a design's files as of one version of each linked source (agni issue 1725). Its
@@ -314,6 +338,9 @@ message CreateReportRequest {
   // ignore_attached_packs applies the report's packs alone, leaving out the project's and the
   // design's own.
   bool ignore_attached_packs = 5;
+  // ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
+  // ones. The design's libraries still apply.
+  bool ignore_default_rule_sets = 6;
 }
 
 message GetReportRequest {

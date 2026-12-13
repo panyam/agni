@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/config/bom.proto";
+import "agni/v1/config/naming.proto";
+import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/designs.proto";
+import "agni/v1/webapi/snapshot.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// This file defines LibraryService, which keeps the libraries a server holds (agni issue 2451). A
+// library says how to read a design: where its symbols are, its part libraries, how its BOM's columns
+// map, and the naming lexicon that stamps properties on its nets at ingestion. A design without its
+// libraries reads wrong, so a design names its libraries, and a new revision copies them from its
+// predecessor. What a check runs is in a rule set instead (rulesets.proto).
+//
+// A library is a resource (CONSTRAINTS C23). A report records each library's hash, so a later read can
+// say the design reads differently since.
+service LibraryService {
+  // CreateLibrary keeps a new library. An id a library already holds is ALREADY_EXISTS. A server
+  // started without --store answers FAILED_PRECONDITION. A library with files needs --uploads too,
+  // and contents the server lacks are FAILED_PRECONDITION with a BlobsMissing detail.
+  rpc CreateLibrary(CreateLibraryRequest) returns (Library);
+
+  // GetLibrary returns one library by resource name.
+  rpc GetLibrary(GetLibraryRequest) returns (Library);
+
+  // ListLibraries returns the libraries this server holds, ordered by name.
+  rpc ListLibraries(ListLibrariesRequest) returns (ListLibrariesResponse);
+
+  // UpdateLibrary changes a library's title, config or files, the fields update_mask names. A
+  // library's hash moves whenever its config or its files change.
+  rpc UpdateLibrary(UpdateLibraryRequest) returns (Library);
+
+  // DeleteLibrary removes a library. A design that names it then fails to read, naming the library.
+  rpc DeleteLibrary(DeleteLibraryRequest) returns (google.protobuf.Empty);
+
+  // ImportLibraryFiles keeps the library a project folder's files make, creating it or replacing it
+  // whole. The server reads the folder's project.yaml, takes its symbol, library, BOM and lexicon
+  // sections, and keeps the files those name. Contents the server lacks are FAILED_PRECONDITION with a
+  // BlobsMissing detail, so a client sends what is named and asks again until the call succeeds. A
+  // folder with no project.yaml, one that extends another, or one whose project.yaml declares intent,
+  // is INVALID_ARGUMENT. Intent belongs in a design's design.yaml.
+  rpc ImportLibraryFiles(ImportLibraryFilesRequest) returns (Library);
+
+  // LinkLibrary points a library at a project folder in a mount, at a ref, and reads it as
+  // ImportLibraryFiles reads an uploaded folder. A ref that names a branch, or none, is followed: a
+  // push webhook, a poll or SyncLibrary moves the library to the branch's new commit. A tag or a commit
+  // is pinned. The caller must be able to read the mount, and a library read through a connection then
+  // opens only for a caller whose own connection can read the same source. An unknown mount or path is
+  // NOT_FOUND, the uploads mount is INVALID_ARGUMENT, and a source the server can't reach is
+  // UNAVAILABLE.
+  rpc LinkLibrary(LinkLibraryRequest) returns (Library);
+
+  // UnlinkLibrary makes a linked library an uploaded one. Its config and files stay as they are.
+  rpc UnlinkLibrary(UnlinkLibraryRequest) returns (Library);
+
+  // SyncLibrary brings a followed library to its source's current version. A pinned library, or one
+  // whose source hasn't moved, is left as it is. An uploaded library is INVALID_ARGUMENT.
+  rpc SyncLibrary(SyncLibraryRequest) returns (SyncLibraryResponse);
+}
+
+// LibraryConfig is how to read a design. Each file tier is a `mount://` URI or a path relative to the
+// library's own files.
+message LibraryConfig {
+  // symbol_path_uris are folders of schematic symbols, `symbols:` in project.yaml.
+  repeated string symbol_path_uris = 1;
+  // library_uris are part libraries, `library:` in project.yaml.
+  repeated string library_uris = 2;
+  // library_modules and library_docs are part library modules sent as values.
+  repeated LibraryModule library_modules = 3;
+  map<string, string> library_docs = 4;
+  // bom maps a BOM's columns to part attributes, `bom_mapping:` in project.yaml.
+  agni.v1.config.BomMapping bom = 5;
+  // lexicon is the naming lexicon: which names mean a rail, a ground or a class, which attributes hold
+  // a part number, and the assignments that stamp properties on nets (agni issue 2412). It changes
+  // what the design is, so it reads with the design. The naming rules that check names are a rule
+  // set's.
+  agni.v1.config.NamingLexicon lexicon = 6;
+}
+
+// Library is how to read a design, kept on a server, named "libraries/{library}".
+message Library {
+  string name = 1; // "libraries/{library}"
+  // title is the human-readable label, falling back to the id.
+  string title = 2;
+  LibraryConfig config = 3;
+  // files are the library's own files, such as a symbols folder, each with its path relative to the
+  // library. The contents go up with SnapshotService.UploadBlobs.
+  repeated SnapshotFile files = 4;
+  // uri is the folder the server reads the library's files from, against which config's relative
+  // paths resolve. It is empty for a library with no files. Output only.
+  string uri = 5;
+  // hash names the library's config and files as they are now, "sha256:<hex>". Output only.
+  string hash = 6;
+  // update_time is when the library last changed. Output only.
+  google.protobuf.Timestamp update_time = 7;
+  // source is where a linked library was read from, as on a linked artifact. Output only.
+  ArtifactSource source = 8;
+}
+
+message CreateLibraryRequest {
+  // library_id is the new library's id, lowercase letters, digits, '.', '_' or '-'.
+  string library_id = 1;
+  // library carries the new library's title, config and files. Its name is ignored.
+  Library library = 2;
+}
+
+message GetLibraryRequest {
+  string name = 1; // "libraries/{library}"
+}
+
+message ListLibrariesRequest {
+  // page_size is the maximum number of libraries to return. 0 uses the server default.
+  int32 page_size = 1;
+  // page_token continues a previous call.
+  string page_token = 2;
+  // filter narrows the listing (AIP-160). None is supported yet, so any filter is INVALID_ARGUMENT.
+  string filter = 3;
+}
+
+message ListLibrariesResponse {
+  repeated Library libraries = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+message UpdateLibraryRequest {
+  // library names the library to change and carries the new values.
+  Library library = 1;
+  // update_mask names the fields to change, among `title`, `config` and `files`. An empty mask
+  // changes all three.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteLibraryRequest {
+  string name = 1; // "libraries/{library}"
+}
+
+message ImportLibraryFilesRequest {
+  // library_id is the library's id. Empty takes project.yaml's name.
+  string library_id = 1;
+  // files are the folder's files, each path relative to the folder, project.yaml among them at the
+  // top. The contents go up with SnapshotService.UploadBlobs.
+  repeated SnapshotFile files = 2;
+  // title is the library's title. Empty takes project.yaml's title.
+  string title = 3;
+}
+
+message LinkLibraryRequest {
+  // library_id is the library's id. Empty takes project.yaml's name.
+  string library_id = 1;
+  // source names the mount, the folder holding project.yaml, and the ref.
+  ArtifactSource source = 2;
+  // title is the library's title. Empty takes project.yaml's title.
+  string title = 3;
+}
+
+message UnlinkLibraryRequest {
+  string name = 1; // "libraries/{library}"
+}
+
+message SyncLibraryRequest {
+  string name = 1; // "libraries/{library}"
+}
+
+message SyncLibraryResponse {
+  // library is the library after the sync.
+  Library library = 1;
+  // from_version and to_version are the versions it held before and holds now, equal when nothing
+  // moved.
+  string from_version = 2;
+  string to_version = 3;
+  // changed is true when the sync read new config or files.
+  bool changed = 4;
+}
