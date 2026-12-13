@@ -44,14 +44,16 @@ func teamFolder(t *testing.T) map[string]string {
 	delete(f, "rules/project.yaml")
 	f["rules/project.yaml"] = "name: team\ntitle: Team\nsymbols: [symbols]\nprofiles: [profiles]\nconventions:\n  name: team\n" +
 		"  lexicon:\n    net:\n      rail:\n        patterns: [\"^VRAIL_\"]\n" +
-		"  rules:\n    - name: gnd-first\n      allow: [\"^GND\"]\n"
+		"  rules:\n    - name: gnd-first\n      allow: [\"^GND\"]\n" +
+		"checklists:\n  split:\n    name: Power\n    items_dir: checklist\n"
 	f["rules/symbols/team.kicad_sym"] = "(kicad_symbol_lib)"
+	f["rules/checklist/01-power/p1.md"] = "---\nid: P1\ntitle: every rail carries a bulk capacitor\nrule: bulk-cap\n---\n"
 	return f
 }
 
 // One project folder makes a library and a rule set. The library keeps the symbols and the lexicon,
-// the rule set keeps the profile and the naming rule, and each keeps only the files its own sections
-// name, so a changed profile moves the rule set's hash and leaves the library's alone.
+// the rule set keeps the profile, the naming rule and a checklist's item files, and each keeps only
+// the files that are its own, so a changed profile moves the rule set's hash and leaves the library's alone.
 func TestAProjectFolderSplitsIntoALibraryAndARuleSet(t *testing.T) {
 	ctx := context.Background()
 	b := blobs{}
@@ -89,8 +91,8 @@ func TestAProjectFolderSplitsIntoALibraryAndARuleSet(t *testing.T) {
 	if got := paths(lib.GetFiles()); !slices.Equal(got, []string{"symbols/team.kicad_sym"}) {
 		t.Errorf("library files = %v; want the symbols alone", got)
 	}
-	if got := paths(set.GetFiles()); !slices.Equal(got, []string{"profiles/can.yaml"}) {
-		t.Errorf("rule set files = %v; want the profile alone", got)
+	if got := paths(set.GetFiles()); !slices.Equal(got, []string{"checklist/01-power/p1.md", "profiles/can.yaml"}) {
+		t.Errorf("rule set files = %v; want the checklist's item file and the profile", got)
 	}
 	lc, rc := lib.GetConfig(), set.GetConfig()
 	if !slices.Equal(lc.GetSymbolPathUris(), []string{"symbols"}) || len(lc.GetLexicon().GetNet().GetRail().GetPatterns()) != 1 {

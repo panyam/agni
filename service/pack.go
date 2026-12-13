@@ -229,7 +229,7 @@ func ProjectParts(id string, p *webapi.PackRecord) (library, ruleSet *webapi.Pac
 		}
 		out := &webapi.PackRecord{Name: k.name(id), Title: p.GetTitle(), Config: cfg}
 		for _, f := range p.GetFiles() {
-			if configNames(cfg, f.GetPath()) {
+			if k.keeps(p.GetConfig(), cfg, f.GetPath()) {
 				out.Files = append(out.Files, f)
 			}
 		}
@@ -242,6 +242,21 @@ func ProjectParts(id string, p *webapi.PackRecord) (library, ruleSet *webapi.Pac
 		return nil, nil, err
 	}
 	return library, ruleSet, nil
+}
+
+// keeps reports whether a record of kind k, whose part of the project's full config is cfg, keeps
+// the project folder's file. A library keeps the files its own sections name. A rule set keeps every
+// other file the folder sends, since a checklist's item folder holds checks that no section's URIs
+// name (agni issue 1812).
+func (k packKind) keeps(full, cfg *webapi.AnalysisConfig, file string) bool {
+	if configNames(cfg, file) {
+		return true
+	}
+	if k.prefix != ruleSetsKind.prefix {
+		return false
+	}
+	lib, err := libraryPart(full)
+	return err == nil && !configNames(lib, file)
 }
 
 // configNames reports whether one of cfg's relative file tiers names file, as the file itself or a
@@ -527,10 +542,11 @@ func (s *PackService) importFolder(ctx context.Context, f packFolder) (string, *
 		return "", nil, nil, err
 	}
 	if s.kind.part != nil {
-		if pack.Config, err = s.kind.part(pack.GetConfig()); err != nil {
+		full := pack.GetConfig()
+		if pack.Config, err = s.kind.part(full); err != nil {
 			return "", nil, nil, err
 		}
-		kept = slices.DeleteFunc(kept, func(p string) bool { return !configNames(pack.GetConfig(), p) })
+		kept = slices.DeleteFunc(kept, func(p string) bool { return !s.kind.keeps(full, pack.GetConfig(), p) })
 	}
 	pack.Files = nil
 	for _, p := range kept {
