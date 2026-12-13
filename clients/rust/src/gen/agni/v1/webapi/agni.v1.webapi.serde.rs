@@ -8395,6 +8395,15 @@ impl serde::Serialize for Design {
         if !self.routing_key.is_empty() {
             len += 1;
         }
+        if !self.ship_report.is_empty() {
+            len += 1;
+        }
+        if self.freeze_time.is_some() {
+            len += 1;
+        }
+        if !self.pinned_rule_sets.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Design", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -8476,6 +8485,15 @@ impl serde::Serialize for Design {
         if !self.routing_key.is_empty() {
             struct_ser.serialize_field("routingKey", &self.routing_key)?;
         }
+        if !self.ship_report.is_empty() {
+            struct_ser.serialize_field("shipReport", &self.ship_report)?;
+        }
+        if let Some(v) = self.freeze_time.as_ref() {
+            struct_ser.serialize_field("freezeTime", v)?;
+        }
+        if !self.pinned_rule_sets.is_empty() {
+            struct_ser.serialize_field("pinnedRuleSets", &self.pinned_rule_sets)?;
+        }
         struct_ser.end()
     }
 }
@@ -8526,6 +8544,12 @@ impl<'de> serde::Deserialize<'de> for Design {
             "onSourceChange",
             "routing_key",
             "routingKey",
+            "ship_report",
+            "shipReport",
+            "freeze_time",
+            "freezeTime",
+            "pinned_rule_sets",
+            "pinnedRuleSets",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8556,6 +8580,9 @@ impl<'de> serde::Deserialize<'de> for Design {
             AccessSources,
             OnSourceChange,
             RoutingKey,
+            ShipReport,
+            FreezeTime,
+            PinnedRuleSets,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8603,6 +8630,9 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "accessSources" | "access_sources" => Ok(GeneratedField::AccessSources),
                             "onSourceChange" | "on_source_change" => Ok(GeneratedField::OnSourceChange),
                             "routingKey" | "routing_key" => Ok(GeneratedField::RoutingKey),
+                            "shipReport" | "ship_report" => Ok(GeneratedField::ShipReport),
+                            "freezeTime" | "freeze_time" => Ok(GeneratedField::FreezeTime),
+                            "pinnedRuleSets" | "pinned_rule_sets" => Ok(GeneratedField::PinnedRuleSets),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8648,6 +8678,9 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut access_sources__ = None;
                 let mut on_source_change__ = None;
                 let mut routing_key__ = None;
+                let mut ship_report__ = None;
+                let mut freeze_time__ = None;
+                let mut pinned_rule_sets__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -8808,6 +8841,24 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             routing_key__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ShipReport => {
+                            if ship_report__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("shipReport"));
+                            }
+                            ship_report__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::FreezeTime => {
+                            if freeze_time__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("freezeTime"));
+                            }
+                            freeze_time__ = map_.next_value()?;
+                        }
+                        GeneratedField::PinnedRuleSets => {
+                            if pinned_rule_sets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pinnedRuleSets"));
+                            }
+                            pinned_rule_sets__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Design {
@@ -8837,6 +8888,9 @@ impl<'de> serde::Deserialize<'de> for Design {
                     access_sources: access_sources__.unwrap_or_default(),
                     on_source_change: on_source_change__.unwrap_or_default(),
                     routing_key: routing_key__.unwrap_or_default(),
+                    ship_report: ship_report__.unwrap_or_default(),
+                    freeze_time: freeze_time__,
+                    pinned_rule_sets: pinned_rule_sets__.unwrap_or_default(),
                 })
             }
         }
@@ -12360,6 +12414,150 @@ impl<'de> serde::Deserialize<'de> for FirstLayers {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.FirstLayers", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for FreezeDesignRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.report.is_empty() {
+            len += 1;
+        }
+        if !self.rule_sets.is_empty() {
+            len += 1;
+        }
+        if self.pin_rule_sets {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.FreezeDesignRequest", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.report.is_empty() {
+            struct_ser.serialize_field("report", &self.report)?;
+        }
+        if !self.rule_sets.is_empty() {
+            struct_ser.serialize_field("ruleSets", &self.rule_sets)?;
+        }
+        if self.pin_rule_sets {
+            struct_ser.serialize_field("pinRuleSets", &self.pin_rule_sets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for FreezeDesignRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "report",
+            "rule_sets",
+            "ruleSets",
+            "pin_rule_sets",
+            "pinRuleSets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            Report,
+            RuleSets,
+            PinRuleSets,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "report" => Ok(GeneratedField::Report),
+                            "ruleSets" | "rule_sets" => Ok(GeneratedField::RuleSets),
+                            "pinRuleSets" | "pin_rule_sets" => Ok(GeneratedField::PinRuleSets),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = FreezeDesignRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.FreezeDesignRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<FreezeDesignRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut report__ = None;
+                let mut rule_sets__ = None;
+                let mut pin_rule_sets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Report => {
+                            if report__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("report"));
+                            }
+                            report__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RuleSets => {
+                            if rule_sets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ruleSets"));
+                            }
+                            rule_sets__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PinRuleSets => {
+                            if pin_rule_sets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pinRuleSets"));
+                            }
+                            pin_rule_sets__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(FreezeDesignRequest {
+                    name: name__.unwrap_or_default(),
+                    report: report__.unwrap_or_default(),
+                    rule_sets: rule_sets__.unwrap_or_default(),
+                    pin_rule_sets: pin_rule_sets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.FreezeDesignRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for GeometryCounts {
@@ -17715,6 +17913,97 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.GetSheetResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetShipDeltaRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetShipDeltaRequest", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetShipDeltaRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetShipDeltaRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.GetShipDeltaRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetShipDeltaRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(GetShipDeltaRequest {
+                    name: name__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.GetShipDeltaRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for GetSnapshotRequest {
@@ -37710,6 +37999,134 @@ impl<'de> serde::Deserialize<'de> for RuleSet {
         deserializer.deserialize_struct("agni.v1.webapi.RuleSet", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for RuleSetChange {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.rule_set.is_empty() {
+            len += 1;
+        }
+        if !self.shipped_version.is_empty() {
+            len += 1;
+        }
+        if !self.current_version.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.RuleSetChange", len)?;
+        if !self.rule_set.is_empty() {
+            struct_ser.serialize_field("ruleSet", &self.rule_set)?;
+        }
+        if !self.shipped_version.is_empty() {
+            struct_ser.serialize_field("shippedVersion", &self.shipped_version)?;
+        }
+        if !self.current_version.is_empty() {
+            struct_ser.serialize_field("currentVersion", &self.current_version)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for RuleSetChange {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "rule_set",
+            "ruleSet",
+            "shipped_version",
+            "shippedVersion",
+            "current_version",
+            "currentVersion",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RuleSet,
+            ShippedVersion,
+            CurrentVersion,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ruleSet" | "rule_set" => Ok(GeneratedField::RuleSet),
+                            "shippedVersion" | "shipped_version" => Ok(GeneratedField::ShippedVersion),
+                            "currentVersion" | "current_version" => Ok(GeneratedField::CurrentVersion),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = RuleSetChange;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.RuleSetChange")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<RuleSetChange, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut rule_set__ = None;
+                let mut shipped_version__ = None;
+                let mut current_version__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RuleSet => {
+                            if rule_set__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ruleSet"));
+                            }
+                            rule_set__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ShippedVersion => {
+                            if shipped_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("shippedVersion"));
+                            }
+                            shipped_version__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::CurrentVersion => {
+                            if current_version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("currentVersion"));
+                            }
+                            current_version__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(RuleSetChange {
+                    rule_set: rule_set__.unwrap_or_default(),
+                    shipped_version: shipped_version__.unwrap_or_default(),
+                    current_version: current_version__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.RuleSetChange", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for RuleSetConfig {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -39955,6 +40372,278 @@ impl<'de> serde::Deserialize<'de> for SheetRef {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.SheetRef", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ShipDelta {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.ship_report.is_empty() {
+            len += 1;
+        }
+        if !self.rule_set_changes.is_empty() {
+            len += 1;
+        }
+        if !self.new_findings.is_empty() {
+            len += 1;
+        }
+        if !self.resolved_findings.is_empty() {
+            len += 1;
+        }
+        if !self.summary.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ShipDelta", len)?;
+        if !self.ship_report.is_empty() {
+            struct_ser.serialize_field("shipReport", &self.ship_report)?;
+        }
+        if !self.rule_set_changes.is_empty() {
+            struct_ser.serialize_field("ruleSetChanges", &self.rule_set_changes)?;
+        }
+        if !self.new_findings.is_empty() {
+            struct_ser.serialize_field("newFindings", &self.new_findings)?;
+        }
+        if !self.resolved_findings.is_empty() {
+            struct_ser.serialize_field("resolvedFindings", &self.resolved_findings)?;
+        }
+        if !self.summary.is_empty() {
+            struct_ser.serialize_field("summary", &self.summary)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ShipDelta {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ship_report",
+            "shipReport",
+            "rule_set_changes",
+            "ruleSetChanges",
+            "new_findings",
+            "newFindings",
+            "resolved_findings",
+            "resolvedFindings",
+            "summary",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            ShipReport,
+            RuleSetChanges,
+            NewFindings,
+            ResolvedFindings,
+            Summary,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "shipReport" | "ship_report" => Ok(GeneratedField::ShipReport),
+                            "ruleSetChanges" | "rule_set_changes" => Ok(GeneratedField::RuleSetChanges),
+                            "newFindings" | "new_findings" => Ok(GeneratedField::NewFindings),
+                            "resolvedFindings" | "resolved_findings" => Ok(GeneratedField::ResolvedFindings),
+                            "summary" => Ok(GeneratedField::Summary),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ShipDelta;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ShipDelta")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ShipDelta, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ship_report__ = None;
+                let mut rule_set_changes__ = None;
+                let mut new_findings__ = None;
+                let mut resolved_findings__ = None;
+                let mut summary__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ShipReport => {
+                            if ship_report__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("shipReport"));
+                            }
+                            ship_report__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RuleSetChanges => {
+                            if rule_set_changes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ruleSetChanges"));
+                            }
+                            rule_set_changes__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NewFindings => {
+                            if new_findings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("newFindings"));
+                            }
+                            new_findings__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ResolvedFindings => {
+                            if resolved_findings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resolvedFindings"));
+                            }
+                            resolved_findings__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Summary => {
+                            if summary__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("summary"));
+                            }
+                            summary__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ShipDelta {
+                    ship_report: ship_report__.unwrap_or_default(),
+                    rule_set_changes: rule_set_changes__.unwrap_or_default(),
+                    new_findings: new_findings__.unwrap_or_default(),
+                    resolved_findings: resolved_findings__.unwrap_or_default(),
+                    summary: summary__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ShipDelta", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ShipFinding {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.finding.is_some() {
+            len += 1;
+        }
+        if !self.rule_sets.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ShipFinding", len)?;
+        if let Some(v) = self.finding.as_ref() {
+            struct_ser.serialize_field("finding", v)?;
+        }
+        if !self.rule_sets.is_empty() {
+            struct_ser.serialize_field("ruleSets", &self.rule_sets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ShipFinding {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "finding",
+            "rule_sets",
+            "ruleSets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Finding,
+            RuleSets,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "finding" => Ok(GeneratedField::Finding),
+                            "ruleSets" | "rule_sets" => Ok(GeneratedField::RuleSets),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ShipFinding;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ShipFinding")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ShipFinding, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut finding__ = None;
+                let mut rule_sets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Finding => {
+                            if finding__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("finding"));
+                            }
+                            finding__ = map_.next_value()?;
+                        }
+                        GeneratedField::RuleSets => {
+                            if rule_sets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ruleSets"));
+                            }
+                            rule_sets__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ShipFinding {
+                    finding: finding__,
+                    rule_sets: rule_sets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ShipFinding", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SignalCoverage {

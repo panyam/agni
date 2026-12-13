@@ -26,7 +26,7 @@ var servedWrites = []string{
 // refuses and the chart routes to ingest, or in servedWrites. A new write rpc fails here until it
 // picks one.
 func TestEveryWriteRPCHasARole(t *testing.T) {
-	writes := regexp.MustCompile(`^(Create|Update|Delete|BatchUpdate|Import|Add|Link|Unlink|Sync|Write|Rotate|Upload)`)
+	writes := regexp.MustCompile(`^(Create|Update|Delete|BatchUpdate|Import|Add|Link|Unlink|Sync|Write|Rotate|Upload|Freeze)`)
 	seen := 0
 	protoregistry.GlobalFiles.RangeFilesByPackage("agni.v1.webapi", func(f protoreflect.FileDescriptor) bool {
 		for i := range f.Services().Len() {

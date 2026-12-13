@@ -766,6 +766,68 @@ public final class DesignServiceGrpc {
     return getDeleteReportMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.FreezeDesignRequest,
+      io.github.panyam.agni.v1.webapi.Design> getFreezeDesignMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "FreezeDesign",
+      requestType = io.github.panyam.agni.v1.webapi.FreezeDesignRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Design.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.FreezeDesignRequest,
+      io.github.panyam.agni.v1.webapi.Design> getFreezeDesignMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.FreezeDesignRequest, io.github.panyam.agni.v1.webapi.Design> getFreezeDesignMethod;
+    if ((getFreezeDesignMethod = DesignServiceGrpc.getFreezeDesignMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getFreezeDesignMethod = DesignServiceGrpc.getFreezeDesignMethod) == null) {
+          DesignServiceGrpc.getFreezeDesignMethod = getFreezeDesignMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.FreezeDesignRequest, io.github.panyam.agni.v1.webapi.Design>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "FreezeDesign"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.FreezeDesignRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Design.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("FreezeDesign"))
+              .build();
+        }
+      }
+    }
+    return getFreezeDesignMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetShipDeltaRequest,
+      io.github.panyam.agni.v1.webapi.ShipDelta> getGetShipDeltaMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetShipDelta",
+      requestType = io.github.panyam.agni.v1.webapi.GetShipDeltaRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ShipDelta.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetShipDeltaRequest,
+      io.github.panyam.agni.v1.webapi.ShipDelta> getGetShipDeltaMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetShipDeltaRequest, io.github.panyam.agni.v1.webapi.ShipDelta> getGetShipDeltaMethod;
+    if ((getGetShipDeltaMethod = DesignServiceGrpc.getGetShipDeltaMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getGetShipDeltaMethod = DesignServiceGrpc.getGetShipDeltaMethod) == null) {
+          DesignServiceGrpc.getGetShipDeltaMethod = getGetShipDeltaMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetShipDeltaRequest, io.github.panyam.agni.v1.webapi.ShipDelta>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetShipDelta"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetShipDeltaRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ShipDelta.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("GetShipDelta"))
+              .build();
+        }
+      }
+    }
+    return getGetShipDeltaMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -1164,6 +1226,35 @@ public final class DesignServiceGrpc {
     default void deleteReport(io.github.panyam.agni.v1.webapi.DeleteReportRequest request,
         io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteReportMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+     * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+     * runs it. Freezing pins each library the ship report read the design under at the version it
+     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
+     * its title, its related designs and being archived. Its next revision follows each library's
+     * latest version again. A design already frozen or archived, a report on another design, and a
+     * library that changed after the report read it are FAILED_PRECONDITION.
+     * </pre>
+     */
+    default void freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Design> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getFreezeDesignMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+     * </pre>
+     */
+    default void getShipDelta(io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ShipDelta> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetShipDeltaMethod(), responseObserver);
     }
   }
 
@@ -1564,6 +1655,37 @@ public final class DesignServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getDeleteReportMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+     * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+     * runs it. Freezing pins each library the ship report read the design under at the version it
+     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
+     * its title, its related designs and being archived. Its next revision follows each library's
+     * latest version again. A design already frozen or archived, a report on another design, and a
+     * library that changed after the report read it are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public void freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Design> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getFreezeDesignMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public void getShipDelta(io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ShipDelta> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetShipDeltaMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -1918,6 +2040,35 @@ public final class DesignServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getDeleteReportMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+     * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+     * runs it. Freezing pins each library the ship report read the design under at the version it
+     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
+     * its title, its related designs and being archived. Its next revision follows each library's
+     * latest version again. A design already frozen or archived, a report on another design, and a
+     * library that changed after the report read it are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Design freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getFreezeDesignMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ShipDelta getShipDelta(io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetShipDeltaMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -2271,6 +2422,35 @@ public final class DesignServiceGrpc {
     public com.google.protobuf.Empty deleteReport(io.github.panyam.agni.v1.webapi.DeleteReportRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getDeleteReportMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+     * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+     * runs it. Freezing pins each library the ship report read the design under at the version it
+     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
+     * its title, its related designs and being archived. Its next revision follows each library's
+     * latest version again. A design already frozen or archived, a report on another design, and a
+     * library that changed after the report read it are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Design freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getFreezeDesignMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ShipDelta getShipDelta(io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetShipDeltaMethod(), getCallOptions(), request);
     }
   }
 
@@ -2650,6 +2830,37 @@ public final class DesignServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getDeleteReportMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+     * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+     * runs it. Freezing pins each library the ship report read the design under at the version it
+     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
+     * its title, its related designs and being archived. Its next revision follows each library's
+     * latest version again. A design already frozen or archived, a report on another design, and a
+     * library that changed after the report read it are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Design> freezeDesign(
+        io.github.panyam.agni.v1.webapi.FreezeDesignRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getFreezeDesignMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ShipDelta> getShipDelta(
+        io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetShipDeltaMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_CREATE_DESIGN = 0;
@@ -2676,6 +2887,8 @@ public final class DesignServiceGrpc {
   private static final int METHODID_GET_REPORT = 21;
   private static final int METHODID_LIST_REPORTS = 22;
   private static final int METHODID_DELETE_REPORT = 23;
+  private static final int METHODID_FREEZE_DESIGN = 24;
+  private static final int METHODID_GET_SHIP_DELTA = 25;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2789,6 +3002,14 @@ public final class DesignServiceGrpc {
         case METHODID_DELETE_REPORT:
           serviceImpl.deleteReport((io.github.panyam.agni.v1.webapi.DeleteReportRequest) request,
               (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
+          break;
+        case METHODID_FREEZE_DESIGN:
+          serviceImpl.freezeDesign((io.github.panyam.agni.v1.webapi.FreezeDesignRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Design>) responseObserver);
+          break;
+        case METHODID_GET_SHIP_DELTA:
+          serviceImpl.getShipDelta((io.github.panyam.agni.v1.webapi.GetShipDeltaRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ShipDelta>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -2976,6 +3197,20 @@ public final class DesignServiceGrpc {
               io.github.panyam.agni.v1.webapi.DeleteReportRequest,
               com.google.protobuf.Empty>(
                 service, METHODID_DELETE_REPORT)))
+        .addMethod(
+          getFreezeDesignMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.FreezeDesignRequest,
+              io.github.panyam.agni.v1.webapi.Design>(
+                service, METHODID_FREEZE_DESIGN)))
+        .addMethod(
+          getGetShipDeltaMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetShipDeltaRequest,
+              io.github.panyam.agni.v1.webapi.ShipDelta>(
+                service, METHODID_GET_SHIP_DELTA)))
         .build();
   }
 
@@ -3048,6 +3283,8 @@ public final class DesignServiceGrpc {
               .addMethod(getGetReportMethod())
               .addMethod(getListReportsMethod())
               .addMethod(getDeleteReportMethod())
+              .addMethod(getFreezeDesignMethod())
+              .addMethod(getGetShipDeltaMethod())
               .build();
         }
       }
