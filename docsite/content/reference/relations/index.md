@@ -33,6 +33,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.attr(net, key, value)`](net.attr/) | a net-level attribute DECLARED by the source file (external, global, power_driven), the twin of component.attr; a role the engine derived is net.role |
 | [`net.bias(net, level)`](net.bias/) | a bias resistor holds the net at a rail (high) or ground (low); absent when unbiased or held by a divider |
 | [`net.bus_like(net)`](net.bus_like/) | a shared-distribution net (ground plane, global rail, or rail-scale fan-out), the series-reach walk's stop predicate |
+| [`net.conflicting_property(net, key, value, producer, conflicts_with)`](net.conflicting_property/) | a name claim on a net that another assignment's claim contradicts, where neither beats the other, with the producer of each |
 | [`net.connector_signal(net)`](net.connector_signal/) | a connector-facing signal net (not a rail, ground, no-connect, or power path), the scope the ESD rules share |
 | [`net.declared_track_width(net, mm)`](net.declared_track_width/) | the track width a net SHOULD route at, cascaded across its classes by priority (join this, not the per-class rows) |
 | [`net.declared_via_drill(net, mm)`](net.declared_via_drill/) | the via drill a net SHOULD route at, cascaded across its classes by priority (join this, not the per-class rows) |

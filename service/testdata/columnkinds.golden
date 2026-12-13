@@ -88,6 +88,11 @@ net.attr	arg2=value	kind=""	kindVar=""	ref=-
 net.bias	arg0=net	kind="net"	kindVar=""	ref=-
 net.bias	arg1=level	kind=""	kindVar=""	ref=-
 net.bus_like	arg0=net	kind="net"	kindVar=""	ref=-
+net.conflicting_property	arg0=net	kind="net"	kindVar=""	ref=-
+net.conflicting_property	arg1=key	kind=""	kindVar=""	ref=-
+net.conflicting_property	arg2=value	kind=""	kindVar=""	ref=-
+net.conflicting_property	arg3=producer	kind=""	kindVar=""	ref=-
+net.conflicting_property	arg4=conflicts_with	kind=""	kindVar=""	ref=-
 net.connector_fitted	arg0=n	kind="net"	kindVar=""	ref=-
 net.connector_signal	arg0=net	kind="net"	kindVar=""	ref=-
 net.connectors_unfitted	arg0=n	kind="net"	kindVar=""	ref=-
