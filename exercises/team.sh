@@ -39,7 +39,7 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2467 2468 2469 2470 2471; do
+    for n in 2467 2468 2469 2470 2471 2476; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
@@ -87,6 +87,17 @@ every_series() {
   local t
   while read -r t; do as_admin series get "$t" >/dev/null || { echo "no series $t"; return 1; }; done < <(series_titles)
 }
+# all_run succeeds when the three agni pods, two serve and one ingest, each run build $1. A pod a
+# rollout is replacing still reports Running while it stops, so a pod being deleted is left out.
+all_run() {
+  local p n=0
+  for p in $(kube get pods -l app.kubernetes.io/name=agni --field-selector=status.phase=Running \
+    -o go-template='{{range .items}}{{if not .metadata.deletionTimestamp}}{{.metadata.name}}{{"\n"}}{{end}}{{end}}'); do
+    grep -q "$1" <<<"$(kube exec "$p" -- agni version)" || return 1
+    n=$((n + 1))
+  done
+  [ "$n" = 3 ]
+}
 cleanup() {
   [ "${EXERCISE_KEEP:-0}" = 1 ] && { echo "left $TEAM_CLUSTER up at $url; make team-delete TEAM_CLUSTER=$TEAM_CLUSTER removes it"; return; }
   make -C "$root" team-delete >>"$out/team-delete.log" 2>&1 || true
@@ -119,10 +130,10 @@ check "2467 2471" "alice lists DV0" \
   eval 'grep -q "\"DV0\"" <<<"$(HOME=$out/alice XDG_CONFIG_HOME=$out/alice/.config "$agni" series list --remote "$url")"'
 d2=$(revision 2 || true) d3=$(revision 3 || true)
 check 2471 "DV0 @3 diffs against @2 on the server" \
-  eval '[ -n "$d2" ] && [ -n "$d3" ] && as_admin diff "$d2" "$d3" >"$out/diff.txt" && [ -s "$out/diff.txt" ]'
+  eval '[ -n "$d2" ] && [ -n "$d3" ] && as_admin diff "$d2" "$d3" --format json >"$out/diff.txt" && [ -s "$out/diff.txt" ]'
 check 2471 "the Jetson project checks under rulesets/jetson" \
   eval 'grep -q "rulesets/jetson" <<<"$(as_admin projects get "Jetson AGX Thor baseboard")"'
-check 2471 "a check of DV0 @3 by name runs on the server" eval '[ -n "$d3" ] && as_admin check "$d3" >"$out/check.txt"'
+check 2476 "a check of DV0 @3 by name runs on the server" eval '[ -n "$d3" ] && as_admin check "$d3" >"$out/check.txt"'
 
 step "5. take it down and bring it up again"
 team down || true
@@ -134,7 +145,7 @@ step "6. reload a new build into the running install"
 stamp=reload-$(date +%s)
 team reload AGNI_STAMP="$stamp" || true
 check 2467 "every agni pod runs the reloaded build" \
-  eval 'n=0; for p in $(kube get pods -l app.kubernetes.io/name=agni,app.kubernetes.io/component!=telemetry-hub -o name); do grep -q "$stamp" <<<"$(kube exec "$p" -- agni version)" || exit 1; n=$((n + 1)); done; [ "$n" = 3 ]'
+  all_run "$stamp"
 check 2467 "the reloaded install still answers" healthy
 
 step "7. reset to a clean slate and seed one folder at a time"
