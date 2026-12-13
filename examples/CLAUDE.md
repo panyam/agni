@@ -9,3 +9,4 @@ This file covers how examples are written, and how to point them at a board this
 - **Run an example over a REAL board before trusting it** (agni 644). The fixtures are small enough to hide scale bugs, such as a list of every ref-des in a bucket.
 - **`AGNI_EXAMPLE_REVIEW` does the same for a review manifest.** `design-review` needs one beside the design, and a team's checklist is as unshippable here as their board.
 - **Clear both variables in a package's `TestMain`.** They replace the defaults the tests assert against. A developer who exports either one otherwise fails the gate locally, and the failure prints their path into the log.
+- **Each example is its own Go module, so the root `go build ./...` and `go vet ./...` never compile it.** After changing an API an example calls, vet each one (`for d in examples/*/; do (cd $d && go vet ./...); done`). Otherwise only CI's `testall-dist` (`make examples-test`) finds the break (agni 2441).
