@@ -412,7 +412,7 @@ func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore)
 		put := false
 		for _, part := range []struct {
 			keeper *service.PackService
-			want   *webapi.Pack
+			want   *webapi.PackRecord
 		}{{kept.libraries, lib}, {kept.ruleSets, set}} {
 			if have, err := part.keeper.Kept(ctx, part.want.GetName()); err == nil && have.GetHash() == service.PackHash(part.want) {
 				continue

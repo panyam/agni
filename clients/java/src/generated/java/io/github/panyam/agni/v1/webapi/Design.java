@@ -49,8 +49,6 @@ private static final long serialVersionUID = 0L;
     removedRelated_ = java.util.Collections.emptyList();
     artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    packs_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
     libraries_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     accessSources_ =
@@ -811,47 +809,6 @@ private static final long serialVersionUID = 0L;
     return removedRelated_.get(index);
   }
 
-  public static final int PACKS_UPDATE_TIME_FIELD_NUMBER = 27;
-  private com.google.protobuf.Timestamp packsUpdateTime_;
-  /**
-   * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   * @return Whether the packsUpdateTime field is set.
-   */
-  @java.lang.Override
-  public boolean hasPacksUpdateTime() {
-    return ((bitField0_ & 0x00000008) != 0);
-  }
-  /**
-   * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   * @return The packsUpdateTime.
-   */
-  @java.lang.Override
-  public com.google.protobuf.Timestamp getPacksUpdateTime() {
-    return packsUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
-  }
-  /**
-   * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   */
-  @java.lang.Override
-  public com.google.protobuf.TimestampOrBuilder getPacksUpdateTimeOrBuilder() {
-    return packsUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
-  }
-
   public static final int LIBRARIES_UPDATE_TIME_FIELD_NUMBER = 29;
   private com.google.protobuf.Timestamp librariesUpdateTime_;
   /**
@@ -865,7 +822,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasLibrariesUpdateTime() {
-    return ((bitField0_ & 0x00000010) != 0);
+    return ((bitField0_ & 0x00000008) != 0);
   }
   /**
    * <pre>
@@ -924,7 +881,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasUpdateTime() {
-    return ((bitField0_ & 0x00000020) != 0);
+    return ((bitField0_ & 0x00000010) != 0);
   }
   /**
    * <pre>
@@ -1027,79 +984,6 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public boolean getReadOnly() {
     return readOnly_;
-  }
-
-  public static final int PACKS_FIELD_NUMBER = 15;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList packs_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return A list containing the packs.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getPacksList() {
-    return packs_;
-  }
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return The count of packs.
-   */
-  public int getPacksCount() {
-    return packs_.size();
-  }
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @param index The index of the element to return.
-   * @return The packs at the given index.
-   */
-  public java.lang.String getPacks(int index) {
-    return packs_.get(index);
-  }
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getPacksBytes(int index) {
-    return packs_.getByteString(index);
   }
 
   public static final int LIBRARIES_FIELD_NUMBER = 28;
@@ -1361,7 +1245,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(series_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 10, series_);
     }
-    if (((bitField0_ & 0x00000020) != 0)) {
+    if (((bitField0_ & 0x00000010) != 0)) {
       output.writeMessage(11, getUpdateTime());
     }
     for (int i = 0; i < artifacts_.size(); i++) {
@@ -1369,9 +1253,6 @@ private static final long serialVersionUID = 0L;
     }
     if (readOnly_ != false) {
       output.writeBool(14, readOnly_);
-    }
-    for (int i = 0; i < packs_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 15, packs_.getRaw(i));
     }
     for (int i = 0; i < accessSources_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 16, accessSources_.getRaw(i));
@@ -1406,13 +1287,10 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < removedRelated_.size(); i++) {
       output.writeMessage(26, removedRelated_.get(i));
     }
-    if (((bitField0_ & 0x00000008) != 0)) {
-      output.writeMessage(27, getPacksUpdateTime());
-    }
     for (int i = 0; i < libraries_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 28, libraries_.getRaw(i));
     }
-    if (((bitField0_ & 0x00000010) != 0)) {
+    if (((bitField0_ & 0x00000008) != 0)) {
       output.writeMessage(29, getLibrariesUpdateTime());
     }
     getUnknownFields().writeTo(output);
@@ -1450,7 +1328,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(series_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(10, series_);
     }
-    if (((bitField0_ & 0x00000020) != 0)) {
+    if (((bitField0_ & 0x00000010) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getUpdateTime());
     }
@@ -1465,14 +1343,6 @@ private static final long serialVersionUID = 0L;
     if (readOnly_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(14, readOnly_);
-    }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < packs_.size(); i++) {
-        dataSize += computeStringSizeNoTag(packs_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getPacksList().size();
     }
     {
       int dataSize = 0;
@@ -1529,10 +1399,6 @@ private static final long serialVersionUID = 0L;
           }
           size += 2 * count;
         }
-    if (((bitField0_ & 0x00000008) != 0)) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(27, getPacksUpdateTime());
-    }
     {
       int dataSize = 0;
       for (int i = 0; i < libraries_.size(); i++) {
@@ -1541,7 +1407,7 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 2 * getLibrariesList().size();
     }
-    if (((bitField0_ & 0x00000010) != 0)) {
+    if (((bitField0_ & 0x00000008) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(29, getLibrariesUpdateTime());
     }
@@ -1608,11 +1474,6 @@ private static final long serialVersionUID = 0L;
     }
     if (!getRemovedRelatedList()
         .equals(other.getRemovedRelatedList())) return false;
-    if (hasPacksUpdateTime() != other.hasPacksUpdateTime()) return false;
-    if (hasPacksUpdateTime()) {
-      if (!getPacksUpdateTime()
-          .equals(other.getPacksUpdateTime())) return false;
-    }
     if (hasLibrariesUpdateTime() != other.hasLibrariesUpdateTime()) return false;
     if (hasLibrariesUpdateTime()) {
       if (!getLibrariesUpdateTime()
@@ -1629,8 +1490,6 @@ private static final long serialVersionUID = 0L;
         .equals(other.getArtifactsList())) return false;
     if (getReadOnly()
         != other.getReadOnly()) return false;
-    if (!getPacksList()
-        .equals(other.getPacksList())) return false;
     if (!getLibrariesList()
         .equals(other.getLibrariesList())) return false;
     if (!getAccessSourcesList()
@@ -1692,10 +1551,6 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + REMOVED_RELATED_FIELD_NUMBER;
       hash = (53 * hash) + getRemovedRelatedList().hashCode();
     }
-    if (hasPacksUpdateTime()) {
-      hash = (37 * hash) + PACKS_UPDATE_TIME_FIELD_NUMBER;
-      hash = (53 * hash) + getPacksUpdateTime().hashCode();
-    }
     if (hasLibrariesUpdateTime()) {
       hash = (37 * hash) + LIBRARIES_UPDATE_TIME_FIELD_NUMBER;
       hash = (53 * hash) + getLibrariesUpdateTime().hashCode();
@@ -1714,10 +1569,6 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + READ_ONLY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getReadOnly());
-    if (getPacksCount() > 0) {
-      hash = (37 * hash) + PACKS_FIELD_NUMBER;
-      hash = (53 * hash) + getPacksList().hashCode();
-    }
     if (getLibrariesCount() > 0) {
       hash = (37 * hash) + LIBRARIES_FIELD_NUMBER;
       hash = (53 * hash) + getLibrariesList().hashCode();
@@ -1873,7 +1724,6 @@ private static final long serialVersionUID = 0L;
         internalGetArchiveTimeFieldBuilder();
         internalGetRemovedPredecessorFieldBuilder();
         internalGetRemovedRelatedFieldBuilder();
-        internalGetPacksUpdateTimeFieldBuilder();
         internalGetLibrariesUpdateTimeFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
       }
@@ -1922,11 +1772,6 @@ private static final long serialVersionUID = 0L;
         removedRelatedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00004000);
-      packsUpdateTime_ = null;
-      if (packsUpdateTimeBuilder_ != null) {
-        packsUpdateTimeBuilder_.dispose();
-        packsUpdateTimeBuilder_ = null;
-      }
       librariesUpdateTime_ = null;
       if (librariesUpdateTimeBuilder_ != null) {
         librariesUpdateTimeBuilder_.dispose();
@@ -1941,8 +1786,6 @@ private static final long serialVersionUID = 0L;
       artifacts_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       readOnly_ = false;
-      packs_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
       libraries_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       accessSources_ =
@@ -2055,49 +1898,39 @@ private static final long serialVersionUID = 0L;
         to_bitField0_ |= 0x00000004;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
-        result.packsUpdateTime_ = packsUpdateTimeBuilder_ == null
-            ? packsUpdateTime_
-            : packsUpdateTimeBuilder_.build();
-        to_bitField0_ |= 0x00000008;
-      }
-      if (((from_bitField0_ & 0x00010000) != 0)) {
         result.librariesUpdateTime_ = librariesUpdateTimeBuilder_ == null
             ? librariesUpdateTime_
             : librariesUpdateTimeBuilder_.build();
-        to_bitField0_ |= 0x00000010;
+        to_bitField0_ |= 0x00000008;
       }
-      if (((from_bitField0_ & 0x00020000) != 0)) {
+      if (((from_bitField0_ & 0x00010000) != 0)) {
         result.flattenHierarchy_ = flattenHierarchy_;
       }
-      if (((from_bitField0_ & 0x00040000) != 0)) {
+      if (((from_bitField0_ & 0x00020000) != 0)) {
         result.updateTime_ = updateTimeBuilder_ == null
             ? updateTime_
             : updateTimeBuilder_.build();
-        to_bitField0_ |= 0x00000020;
+        to_bitField0_ |= 0x00000010;
       }
-      if (((from_bitField0_ & 0x00080000) != 0)) {
+      if (((from_bitField0_ & 0x00040000) != 0)) {
         artifacts_.makeImmutable();
         result.artifacts_ = artifacts_;
       }
-      if (((from_bitField0_ & 0x00100000) != 0)) {
+      if (((from_bitField0_ & 0x00080000) != 0)) {
         result.readOnly_ = readOnly_;
       }
-      if (((from_bitField0_ & 0x00200000) != 0)) {
-        packs_.makeImmutable();
-        result.packs_ = packs_;
-      }
-      if (((from_bitField0_ & 0x00400000) != 0)) {
+      if (((from_bitField0_ & 0x00100000) != 0)) {
         libraries_.makeImmutable();
         result.libraries_ = libraries_;
       }
-      if (((from_bitField0_ & 0x00800000) != 0)) {
+      if (((from_bitField0_ & 0x00200000) != 0)) {
         accessSources_.makeImmutable();
         result.accessSources_ = accessSources_;
       }
-      if (((from_bitField0_ & 0x01000000) != 0)) {
+      if (((from_bitField0_ & 0x00400000) != 0)) {
         result.onSourceChange_ = onSourceChange_;
       }
-      if (((from_bitField0_ & 0x02000000) != 0)) {
+      if (((from_bitField0_ & 0x00800000) != 0)) {
         result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -2227,9 +2060,6 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (other.hasPacksUpdateTime()) {
-        mergePacksUpdateTime(other.getPacksUpdateTime());
-      }
       if (other.hasLibrariesUpdateTime()) {
         mergeLibrariesUpdateTime(other.getLibrariesUpdateTime());
       }
@@ -2242,7 +2072,7 @@ private static final long serialVersionUID = 0L;
       if (!other.artifacts_.isEmpty()) {
         if (artifacts_.isEmpty()) {
           artifacts_ = other.artifacts_;
-          bitField0_ |= 0x00080000;
+          bitField0_ |= 0x00040000;
         } else {
           ensureArtifactsIsMutable();
           artifacts_.addAll(other.artifacts_);
@@ -2252,20 +2082,10 @@ private static final long serialVersionUID = 0L;
       if (other.getReadOnly() != false) {
         setReadOnly(other.getReadOnly());
       }
-      if (!other.packs_.isEmpty()) {
-        if (packs_.isEmpty()) {
-          packs_ = other.packs_;
-          bitField0_ |= 0x00200000;
-        } else {
-          ensurePacksIsMutable();
-          packs_.addAll(other.packs_);
-        }
-        onChanged();
-      }
       if (!other.libraries_.isEmpty()) {
         if (libraries_.isEmpty()) {
           libraries_ = other.libraries_;
-          bitField0_ |= 0x00400000;
+          bitField0_ |= 0x00100000;
         } else {
           ensureLibrariesIsMutable();
           libraries_.addAll(other.libraries_);
@@ -2275,7 +2095,7 @@ private static final long serialVersionUID = 0L;
       if (!other.accessSources_.isEmpty()) {
         if (accessSources_.isEmpty()) {
           accessSources_ = other.accessSources_;
-          bitField0_ |= 0x00800000;
+          bitField0_ |= 0x00200000;
         } else {
           ensureAccessSourcesIsMutable();
           accessSources_.addAll(other.accessSources_);
@@ -2287,7 +2107,7 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x02000000;
+        bitField0_ |= 0x00800000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -2348,7 +2168,7 @@ private static final long serialVersionUID = 0L;
             } // case 58
             case 72: {
               flattenHierarchy_ = input.readBool();
-              bitField0_ |= 0x00020000;
+              bitField0_ |= 0x00010000;
               break;
             } // case 72
             case 82: {
@@ -2360,7 +2180,7 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00040000;
+              bitField0_ |= 0x00020000;
               break;
             } // case 90
             case 106: {
@@ -2370,14 +2190,9 @@ private static final long serialVersionUID = 0L;
             } // case 106
             case 112: {
               readOnly_ = input.readBool();
-              bitField0_ |= 0x00100000;
+              bitField0_ |= 0x00080000;
               break;
             } // case 112
-            case 122: {
-              ensurePacksIsMutable();
-              packs_.add(input.readStringRequireUtf8());
-              break;
-            } // case 122
             case 130: {
               ensureAccessSourcesIsMutable();
               accessSources_.add(input.readStringRequireUtf8());
@@ -2385,7 +2200,7 @@ private static final long serialVersionUID = 0L;
             } // case 130
             case 136: {
               onSourceChange_ = input.readEnum();
-              bitField0_ |= 0x01000000;
+              bitField0_ |= 0x00400000;
               break;
             } // case 136
             case 146: {
@@ -2395,7 +2210,7 @@ private static final long serialVersionUID = 0L;
             } // case 146
             case 154: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x02000000;
+              bitField0_ |= 0x00800000;
               break;
             } // case 154
             case 160: {
@@ -2453,13 +2268,6 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 210
-            case 218: {
-              input.readMessage(
-                  internalGetPacksUpdateTimeFieldBuilder().getBuilder(),
-                  extensionRegistry);
-              bitField0_ |= 0x00008000;
-              break;
-            } // case 218
             case 226: {
               ensureLibrariesIsMutable();
               libraries_.add(input.readStringRequireUtf8());
@@ -2469,7 +2277,7 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetLibrariesUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00010000;
+              bitField0_ |= 0x00008000;
               break;
             } // case 234
             default: {
@@ -4666,170 +4474,6 @@ private static final long serialVersionUID = 0L;
       return removedRelatedBuilder_;
     }
 
-    private com.google.protobuf.Timestamp packsUpdateTime_;
-    private com.google.protobuf.SingleFieldBuilder<
-        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> packsUpdateTimeBuilder_;
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     * @return Whether the packsUpdateTime field is set.
-     */
-    public boolean hasPacksUpdateTime() {
-      return ((bitField0_ & 0x00008000) != 0);
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     * @return The packsUpdateTime.
-     */
-    public com.google.protobuf.Timestamp getPacksUpdateTime() {
-      if (packsUpdateTimeBuilder_ == null) {
-        return packsUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
-      } else {
-        return packsUpdateTimeBuilder_.getMessage();
-      }
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    public Builder setPacksUpdateTime(com.google.protobuf.Timestamp value) {
-      if (packsUpdateTimeBuilder_ == null) {
-        java.util.Objects.requireNonNull(value);
-        packsUpdateTime_ = value;
-      } else {
-        packsUpdateTimeBuilder_.setMessage(value);
-      }
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    public Builder setPacksUpdateTime(
-        com.google.protobuf.Timestamp.Builder builderForValue) {
-      if (packsUpdateTimeBuilder_ == null) {
-        packsUpdateTime_ = builderForValue.build();
-      } else {
-        packsUpdateTimeBuilder_.setMessage(builderForValue.build());
-      }
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    public Builder mergePacksUpdateTime(com.google.protobuf.Timestamp value) {
-      if (packsUpdateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00008000) != 0) &&
-          packsUpdateTime_ != null &&
-          packsUpdateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
-          getPacksUpdateTimeBuilder().mergeFrom(value);
-        } else {
-          packsUpdateTime_ = value;
-        }
-      } else {
-        packsUpdateTimeBuilder_.mergeFrom(value);
-      }
-      if (packsUpdateTime_ != null) {
-        bitField0_ |= 0x00008000;
-        onChanged();
-      }
-      return this;
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    public Builder clearPacksUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00008000);
-      packsUpdateTime_ = null;
-      if (packsUpdateTimeBuilder_ != null) {
-        packsUpdateTimeBuilder_.dispose();
-        packsUpdateTimeBuilder_ = null;
-      }
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    public com.google.protobuf.Timestamp.Builder getPacksUpdateTimeBuilder() {
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return internalGetPacksUpdateTimeFieldBuilder().getBuilder();
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    public com.google.protobuf.TimestampOrBuilder getPacksUpdateTimeOrBuilder() {
-      if (packsUpdateTimeBuilder_ != null) {
-        return packsUpdateTimeBuilder_.getMessageOrBuilder();
-      } else {
-        return packsUpdateTime_ == null ?
-            com.google.protobuf.Timestamp.getDefaultInstance() : packsUpdateTime_;
-      }
-    }
-    /**
-     * <pre>
-     * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-     * its predecessor, or an update (agni issue 2433). Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-     */
-    private com.google.protobuf.SingleFieldBuilder<
-        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> 
-        internalGetPacksUpdateTimeFieldBuilder() {
-      if (packsUpdateTimeBuilder_ == null) {
-        packsUpdateTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
-            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
-                getPacksUpdateTime(),
-                getParentForChildren(),
-                isClean());
-        packsUpdateTime_ = null;
-      }
-      return packsUpdateTimeBuilder_;
-    }
-
     private com.google.protobuf.Timestamp librariesUpdateTime_;
     private com.google.protobuf.SingleFieldBuilder<
         com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> librariesUpdateTimeBuilder_;
@@ -4843,7 +4487,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the librariesUpdateTime field is set.
      */
     public boolean hasLibrariesUpdateTime() {
-      return ((bitField0_ & 0x00010000) != 0);
+      return ((bitField0_ & 0x00008000) != 0);
     }
     /**
      * <pre>
@@ -4876,7 +4520,7 @@ private static final long serialVersionUID = 0L;
       } else {
         librariesUpdateTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4895,7 +4539,7 @@ private static final long serialVersionUID = 0L;
       } else {
         librariesUpdateTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4909,7 +4553,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeLibrariesUpdateTime(com.google.protobuf.Timestamp value) {
       if (librariesUpdateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00010000) != 0) &&
+        if (((bitField0_ & 0x00008000) != 0) &&
           librariesUpdateTime_ != null &&
           librariesUpdateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getLibrariesUpdateTimeBuilder().mergeFrom(value);
@@ -4920,7 +4564,7 @@ private static final long serialVersionUID = 0L;
         librariesUpdateTimeBuilder_.mergeFrom(value);
       }
       if (librariesUpdateTime_ != null) {
-        bitField0_ |= 0x00010000;
+        bitField0_ |= 0x00008000;
         onChanged();
       }
       return this;
@@ -4934,7 +4578,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
     public Builder clearLibrariesUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00010000);
+      bitField0_ = (bitField0_ & ~0x00008000);
       librariesUpdateTime_ = null;
       if (librariesUpdateTimeBuilder_ != null) {
         librariesUpdateTimeBuilder_.dispose();
@@ -4952,7 +4596,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getLibrariesUpdateTimeBuilder() {
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return internalGetLibrariesUpdateTimeFieldBuilder().getBuilder();
     }
@@ -5025,7 +4669,7 @@ private static final long serialVersionUID = 0L;
     public Builder setFlattenHierarchy(boolean value) {
 
       flattenHierarchy_ = value;
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -5041,7 +4685,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearFlattenHierarchy() {
-      bitField0_ = (bitField0_ & ~0x00020000);
+      bitField0_ = (bitField0_ & ~0x00010000);
       flattenHierarchy_ = false;
       onChanged();
       return this;
@@ -5060,7 +4704,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the updateTime field is set.
      */
     public boolean hasUpdateTime() {
-      return ((bitField0_ & 0x00040000) != 0);
+      return ((bitField0_ & 0x00020000) != 0);
     }
     /**
      * <pre>
@@ -5093,7 +4737,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5112,7 +4756,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5126,7 +4770,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeUpdateTime(com.google.protobuf.Timestamp value) {
       if (updateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00040000) != 0) &&
+        if (((bitField0_ & 0x00020000) != 0) &&
           updateTime_ != null &&
           updateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getUpdateTimeBuilder().mergeFrom(value);
@@ -5137,7 +4781,7 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.mergeFrom(value);
       }
       if (updateTime_ != null) {
-        bitField0_ |= 0x00040000;
+        bitField0_ |= 0x00020000;
         onChanged();
       }
       return this;
@@ -5151,7 +4795,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public Builder clearUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00040000);
+      bitField0_ = (bitField0_ & ~0x00020000);
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
         updateTimeBuilder_.dispose();
@@ -5169,7 +4813,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getUpdateTimeBuilder() {
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return internalGetUpdateTimeFieldBuilder().getBuilder();
     }
@@ -5217,7 +4861,7 @@ private static final long serialVersionUID = 0L;
       if (!artifacts_.isModifiable()) {
         artifacts_ = new com.google.protobuf.LazyStringArrayList(artifacts_);
       }
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
     }
     /**
      * <pre>
@@ -5293,7 +4937,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.set(index, value);
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -5313,7 +4957,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -5333,7 +4977,7 @@ private static final long serialVersionUID = 0L;
       ensureArtifactsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, artifacts_);
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -5350,7 +4994,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearArtifacts() {
       artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00080000);;
+      bitField0_ = (bitField0_ & ~0x00040000);;
       onChanged();
       return this;
     }
@@ -5371,7 +5015,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -5403,7 +5047,7 @@ private static final long serialVersionUID = 0L;
     public Builder setReadOnly(boolean value) {
 
       readOnly_ = value;
-      bitField0_ |= 0x00100000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -5417,200 +5061,8 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearReadOnly() {
-      bitField0_ = (bitField0_ & ~0x00100000);
+      bitField0_ = (bitField0_ & ~0x00080000);
       readOnly_ = false;
-      onChanged();
-      return this;
-    }
-
-    private com.google.protobuf.LazyStringArrayList packs_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensurePacksIsMutable() {
-      if (!packs_.isModifiable()) {
-        packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
-      }
-      bitField0_ |= 0x00200000;
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return A list containing the packs.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getPacksList() {
-      packs_.makeImmutable();
-      return packs_;
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return The count of packs.
-     */
-    public int getPacksCount() {
-      return packs_.size();
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param index The index of the element to return.
-     * @return The packs at the given index.
-     */
-    public java.lang.String getPacks(int index) {
-      return packs_.get(index);
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the packs at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getPacksBytes(int index) {
-      return packs_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param index The index to set the value at.
-     * @param value The packs to set.
-     * @return This builder for chaining.
-     */
-    public Builder setPacks(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.set(index, value);
-      bitField0_ |= 0x00200000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The packs to add.
-     * @return This builder for chaining.
-     */
-    public Builder addPacks(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
-      bitField0_ |= 0x00200000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param values The packs to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllPacks(
-        java.lang.Iterable<java.lang.String> values) {
-      ensurePacksIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, packs_);
-      bitField0_ |= 0x00200000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearPacks() {
-      packs_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00200000);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-     * 1756). A read layers them after its project's default packs and before the request's (agni issue
-     * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-     * from the project the design's folder extends, so every design added from one project reads one
-     * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-     * update_mask "packs". A design in a mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The bytes of the packs to add.
-     * @return This builder for chaining.
-     */
-    public Builder addPacksBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
-      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5621,7 +5073,7 @@ private static final long serialVersionUID = 0L;
       if (!libraries_.isModifiable()) {
         libraries_ = new com.google.protobuf.LazyStringArrayList(libraries_);
       }
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
     }
     /**
      * <pre>
@@ -5707,7 +5159,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureLibrariesIsMutable();
       libraries_.set(index, value);
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5729,7 +5181,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureLibrariesIsMutable();
       libraries_.add(value);
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5751,7 +5203,7 @@ private static final long serialVersionUID = 0L;
       ensureLibrariesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, libraries_);
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5770,7 +5222,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearLibraries() {
       libraries_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00400000);;
+      bitField0_ = (bitField0_ & ~0x00100000);;
       onChanged();
       return this;
     }
@@ -5793,7 +5245,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureLibrariesIsMutable();
       libraries_.add(value);
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5804,7 +5256,7 @@ private static final long serialVersionUID = 0L;
       if (!accessSources_.isModifiable()) {
         accessSources_ = new com.google.protobuf.LazyStringArrayList(accessSources_);
       }
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
     }
     /**
      * <pre>
@@ -5885,7 +5337,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.set(index, value);
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5906,7 +5358,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5927,7 +5379,7 @@ private static final long serialVersionUID = 0L;
       ensureAccessSourcesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, accessSources_);
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5945,7 +5397,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearAccessSources() {
       accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00800000);;
+      bitField0_ = (bitField0_ & ~0x00200000);;
       onChanged();
       return this;
     }
@@ -5967,7 +5419,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5999,7 +5451,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChangeValue(int value) {
       onSourceChange_ = value;
-      bitField0_ |= 0x01000000;
+      bitField0_ |= 0x00400000;
       onChanged();
       return this;
     }
@@ -6032,7 +5484,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChange(io.github.panyam.agni.v1.webapi.SourceChange value) {
       java.util.Objects.requireNonNull(value);
-      bitField0_ |= 0x01000000;
+      bitField0_ |= 0x00400000;
       onSourceChange_ = value.getNumber();
       onChanged();
       return this;
@@ -6048,7 +5500,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearOnSourceChange() {
-      bitField0_ = (bitField0_ & ~0x01000000);
+      bitField0_ = (bitField0_ & ~0x00400000);
       onSourceChange_ = 0;
       onChanged();
       return this;
@@ -6124,7 +5576,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x02000000;
+      bitField0_ |= 0x00800000;
       onChanged();
       return this;
     }
@@ -6143,7 +5595,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x02000000);
+      bitField0_ = (bitField0_ & ~0x00800000);
       onChanged();
       return this;
     }
@@ -6166,7 +5618,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x02000000;
+      bitField0_ |= 0x00800000;
       onChanged();
       return this;
     }

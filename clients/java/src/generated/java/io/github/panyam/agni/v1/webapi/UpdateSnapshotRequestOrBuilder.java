@@ -39,7 +39,7 @@ public interface UpdateSnapshotRequestOrBuilder extends
 
   /**
    * <pre>
-   * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+   * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
    * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
    * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
    * </pre>
@@ -50,7 +50,7 @@ public interface UpdateSnapshotRequestOrBuilder extends
   boolean hasUpdateMask();
   /**
    * <pre>
-   * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+   * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
    * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
    * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
    * </pre>
@@ -61,7 +61,7 @@ public interface UpdateSnapshotRequestOrBuilder extends
   com.google.protobuf.FieldMask getUpdateMask();
   /**
    * <pre>
-   * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+   * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
    * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
    * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
    * </pre>

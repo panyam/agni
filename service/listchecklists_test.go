@@ -100,9 +100,9 @@ func TestListChecklistsReportsABrokenDescriptor(t *testing.T) {
 }
 
 // fixedPacks is a PackLookup over packs held by name.
-type fixedPacks map[string]*webapi.Pack
+type fixedPacks map[string]*webapi.PackRecord
 
-func (p fixedPacks) Kept(_ context.Context, name string) (*webapi.Pack, error) {
+func (p fixedPacks) Kept(_ context.Context, name string) (*webapi.PackRecord, error) {
 	if pk, ok := p[name]; ok {
 		return pk, nil
 	}

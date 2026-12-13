@@ -446,12 +446,12 @@ func storedDesignRuleSets(cmd *cobra.Command, remoteURL, arg string) ([]string, 
 
 // getRuleSet reads one rule set the server keeps, by resource name, as the record its checklists are
 // layered from.
-func (r *remoteServer) getRuleSet(ctx context.Context, name string) (*webapi.Pack, error) {
+func (r *remoteServer) getRuleSet(ctx context.Context, name string) (*webapi.PackRecord, error) {
 	s, err := webapiconnect.NewRuleSetServiceClient(r.http, r.url).GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: name})
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	return &webapi.Pack{Name: s.GetName(), Title: s.GetTitle(), Config: &webapi.AnalysisConfig{Checklists: s.GetConfig().GetChecklists()}}, nil
+	return &webapi.PackRecord{Name: s.GetName(), Title: s.GetTitle(), Config: &webapi.AnalysisConfig{Checklists: s.GetConfig().GetChecklists()}}, nil
 }
 
 // envToken names the variable a CLI command reads its --remote server's token from.

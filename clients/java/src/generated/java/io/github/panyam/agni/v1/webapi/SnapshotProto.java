@@ -108,7 +108,7 @@ public final class SnapshotProto extends com.google.protobuf.GeneratedFile {
       "\n\035agni/v1/webapi/snapshot.proto\022\016agni.v1" +
       ".webapi\032\033agni/v1/webapi/config.proto\032\033go" +
       "ogle/protobuf/empty.proto\032 google/protob" +
-      "uf/field_mask.proto\"\317\005\n\010Snapshot\022\022\n\004name" +
+      "uf/field_mask.proto\"\257\005\n\010Snapshot\022\022\n\004name" +
       "\030\001 \001(\tR\004name\022\037\n\013revision_id\030\002 \001(\tR\nrevis" +
       "ionId\022\020\n\003uri\030\003 \001(\tR\003uri\022\033\n\tboard_uri\030\004 \001" +
       "(\tR\010boardUri\022!\n\014geometry_uri\030\005 \001(\tR\013geom" +
@@ -121,66 +121,65 @@ public final class SnapshotProto extends com.google.protobuf.GeneratedFile {
       "t\0222\n\005files\030\013 \003(\0132\034.agni.v1.webapi.Snapsh" +
       "otFileR\005files\022+\n\021flatten_hierarchy\030\014 \001(\010" +
       "R\020flattenHierarchy\022\030\n\007refresh\030\r \001(\010R\007ref" +
-      "resh\022\026\n\006design\030\016 \001(\tR\006design\022\024\n\005packs\030\017 " +
-      "\003(\tR\005packs\0222\n\025ignore_attached_packs\030\021 \001(" +
-      "\010R\023ignoreAttachedPacks\022\033\n\trule_sets\030\022 \003(" +
-      "\tR\010ruleSets\0227\n\030ignore_default_rule_sets\030" +
-      "\023 \001(\010R\025ignoreDefaultRuleSets\022\037\n\013routing_" +
-      "key\030\020 \001(\tR\nroutingKey\"N\n\014SnapshotFile\022\022\n" +
-      "\004path\030\001 \001(\tR\004path\022\026\n\006sha256\030\002 \001(\tR\006sha25" +
-      "6\022\022\n\004size\030\003 \001(\003R\004size\"\270\001\n\rSnapshotTiers\022" +
-      "\037\n\013netlist_uri\030\001 \001(\tR\nnetlistUri\022\033\n\tboar" +
-      "d_uri\030\002 \001(\tR\010boardUri\022!\n\014geometry_uri\030\003 " +
-      "\001(\tR\013geometryUri\022\035\n\nboard_read\030\004 \001(\010R\tbo" +
-      "ardRead\022\'\n\017board_persisted\030\005 \001(\010R\016boardP" +
-      "ersisted\"\257\001\n\023SnapshotConsistency\022\035\n\nboar" +
-      "d_only\030\001 \003(\tR\tboardOnly\022(\n\020board_only_co" +
-      "unt\030\002 \001(\005R\016boardOnlyCount\022!\n\014netlist_onl" +
-      "y\030\003 \003(\tR\013netlistOnly\022,\n\022netlist_only_cou" +
-      "nt\030\004 \001(\005R\020netlistOnlyCount\"\205\001\n\rIngestReq" +
-      "uest\0224\n\010snapshot\030\001 \001(\0132\030.agni.v1.webapi." +
-      "SnapshotR\010snapshot\022\037\n\013snapshot_id\030\002 \001(\tR" +
-      "\nsnapshotId\022\035\n\nread_board\030\003 \001(\010R\treadBoa" +
-      "rd\"(\n\022GetSnapshotRequest\022\022\n\004name\030\001 \001(\tR\004" +
-      "name\"j\n\024ListSnapshotsRequest\022\033\n\tpage_siz" +
-      "e\030\001 \001(\005R\010pageSize\022\035\n\npage_token\030\002 \001(\tR\tp" +
-      "ageToken\022\026\n\006filter\030\003 \001(\tR\006filter\"w\n\025List" +
-      "SnapshotsResponse\0226\n\tsnapshots\030\001 \003(\0132\030.a" +
-      "gni.v1.webapi.SnapshotR\tsnapshots\022&\n\017nex" +
-      "t_page_token\030\002 \001(\tR\rnextPageToken\"\251\001\n\025Up" +
-      "dateSnapshotRequest\0224\n\010snapshot\030\001 \001(\0132\030." +
-      "agni.v1.webapi.SnapshotR\010snapshot\022;\n\013upd" +
-      "ate_mask\030\002 \001(\0132\032.google.protobuf.FieldMa" +
-      "skR\nupdateMask\022\035\n\nread_board\030\003 \001(\010R\tread" +
-      "Board\"+\n\025DeleteSnapshotRequest\022\022\n\004name\030\001" +
-      " \001(\tR\004name\">\n\014BlobsMissing\022\026\n\006sha256\030\001 \003" +
-      "(\tR\006sha256\022\026\n\006unread\030\002 \003(\tR\006unread\"0\n\022Up" +
-      "loadBlobsRequest\022\032\n\010contents\030\001 \003(\014R\010cont" +
-      "ents\"-\n\023UploadBlobsResponse\022\026\n\006sha256\030\001 " +
-      "\003(\tR\006sha256\"\317\001\n\023SnapshotUnavailable\022\022\n\004n" +
-      "ame\030\001 \001(\tR\004name\022B\n\006reason\030\002 \001(\0162*.agni.v" +
-      "1.webapi.SnapshotUnavailable.ReasonR\006rea" +
-      "son\022\030\n\007changed\030\003 \003(\tR\007changed\"F\n\006Reason\022" +
-      "\026\n\022REASON_UNSPECIFIED\020\000\022\022\n\016REASON_MISSIN" +
-      "G\020\001\022\020\n\014REASON_STALE\020\0022\373\003\n\017SnapshotServic" +
-      "e\022A\n\006Ingest\022\035.agni.v1.webapi.IngestReque" +
-      "st\032\030.agni.v1.webapi.Snapshot\022K\n\013GetSnaps" +
-      "hot\022\".agni.v1.webapi.GetSnapshotRequest\032" +
-      "\030.agni.v1.webapi.Snapshot\022\\\n\rListSnapsho" +
-      "ts\022$.agni.v1.webapi.ListSnapshotsRequest" +
-      "\032%.agni.v1.webapi.ListSnapshotsResponse\022" +
-      "Q\n\016UpdateSnapshot\022%.agni.v1.webapi.Updat" +
-      "eSnapshotRequest\032\030.agni.v1.webapi.Snapsh" +
-      "ot\022O\n\016DeleteSnapshot\022%.agni.v1.webapi.De" +
-      "leteSnapshotRequest\032\026.google.protobuf.Em" +
-      "pty\022V\n\013UploadBlobs\022\".agni.v1.webapi.Uplo" +
-      "adBlobsRequest\032#.agni.v1.webapi.UploadBl" +
-      "obsResponseB\270\001\n\037io.github.panyam.agni.v1" +
-      ".webapiB\rSnapshotProtoP\001Z,github.com/pan" +
-      "yam/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016A" +
-      "gni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1" +
-      "\\Webapi\\GPBMetadata\352\002\020Agni::V1::Webapib\006" +
-      "proto3"
+      "resh\022\026\n\006design\030\016 \001(\tR\006design\022\033\n\trule_set" +
+      "s\030\022 \003(\tR\010ruleSets\0227\n\030ignore_default_rule" +
+      "_sets\030\023 \001(\010R\025ignoreDefaultRuleSets\022\037\n\013ro" +
+      "uting_key\030\020 \001(\tR\nroutingKeyJ\004\010\017\020\020J\004\010\021\020\022R" +
+      "\005packsR\025ignore_attached_packs\"N\n\014Snapsho" +
+      "tFile\022\022\n\004path\030\001 \001(\tR\004path\022\026\n\006sha256\030\002 \001(" +
+      "\tR\006sha256\022\022\n\004size\030\003 \001(\003R\004size\"\270\001\n\rSnapsh" +
+      "otTiers\022\037\n\013netlist_uri\030\001 \001(\tR\nnetlistUri" +
+      "\022\033\n\tboard_uri\030\002 \001(\tR\010boardUri\022!\n\014geometr" +
+      "y_uri\030\003 \001(\tR\013geometryUri\022\035\n\nboard_read\030\004" +
+      " \001(\010R\tboardRead\022\'\n\017board_persisted\030\005 \001(\010" +
+      "R\016boardPersisted\"\257\001\n\023SnapshotConsistency" +
+      "\022\035\n\nboard_only\030\001 \003(\tR\tboardOnly\022(\n\020board" +
+      "_only_count\030\002 \001(\005R\016boardOnlyCount\022!\n\014net" +
+      "list_only\030\003 \003(\tR\013netlistOnly\022,\n\022netlist_" +
+      "only_count\030\004 \001(\005R\020netlistOnlyCount\"\205\001\n\rI" +
+      "ngestRequest\0224\n\010snapshot\030\001 \001(\0132\030.agni.v1" +
+      ".webapi.SnapshotR\010snapshot\022\037\n\013snapshot_i" +
+      "d\030\002 \001(\tR\nsnapshotId\022\035\n\nread_board\030\003 \001(\010R" +
+      "\treadBoard\"(\n\022GetSnapshotRequest\022\022\n\004name" +
+      "\030\001 \001(\tR\004name\"j\n\024ListSnapshotsRequest\022\033\n\t" +
+      "page_size\030\001 \001(\005R\010pageSize\022\035\n\npage_token\030" +
+      "\002 \001(\tR\tpageToken\022\026\n\006filter\030\003 \001(\tR\006filter" +
+      "\"w\n\025ListSnapshotsResponse\0226\n\tsnapshots\030\001" +
+      " \003(\0132\030.agni.v1.webapi.SnapshotR\tsnapshot" +
+      "s\022&\n\017next_page_token\030\002 \001(\tR\rnextPageToke" +
+      "n\"\251\001\n\025UpdateSnapshotRequest\0224\n\010snapshot\030" +
+      "\001 \001(\0132\030.agni.v1.webapi.SnapshotR\010snapsho" +
+      "t\022;\n\013update_mask\030\002 \001(\0132\032.google.protobuf" +
+      ".FieldMaskR\nupdateMask\022\035\n\nread_board\030\003 \001" +
+      "(\010R\treadBoard\"+\n\025DeleteSnapshotRequest\022\022" +
+      "\n\004name\030\001 \001(\tR\004name\">\n\014BlobsMissing\022\026\n\006sh" +
+      "a256\030\001 \003(\tR\006sha256\022\026\n\006unread\030\002 \003(\tR\006unre" +
+      "ad\"0\n\022UploadBlobsRequest\022\032\n\010contents\030\001 \003" +
+      "(\014R\010contents\"-\n\023UploadBlobsResponse\022\026\n\006s" +
+      "ha256\030\001 \003(\tR\006sha256\"\317\001\n\023SnapshotUnavaila" +
+      "ble\022\022\n\004name\030\001 \001(\tR\004name\022B\n\006reason\030\002 \001(\0162" +
+      "*.agni.v1.webapi.SnapshotUnavailable.Rea" +
+      "sonR\006reason\022\030\n\007changed\030\003 \003(\tR\007changed\"F\n" +
+      "\006Reason\022\026\n\022REASON_UNSPECIFIED\020\000\022\022\n\016REASO" +
+      "N_MISSING\020\001\022\020\n\014REASON_STALE\020\0022\373\003\n\017Snapsh" +
+      "otService\022A\n\006Ingest\022\035.agni.v1.webapi.Ing" +
+      "estRequest\032\030.agni.v1.webapi.Snapshot\022K\n\013" +
+      "GetSnapshot\022\".agni.v1.webapi.GetSnapshot" +
+      "Request\032\030.agni.v1.webapi.Snapshot\022\\\n\rLis" +
+      "tSnapshots\022$.agni.v1.webapi.ListSnapshot" +
+      "sRequest\032%.agni.v1.webapi.ListSnapshotsR" +
+      "esponse\022Q\n\016UpdateSnapshot\022%.agni.v1.weba" +
+      "pi.UpdateSnapshotRequest\032\030.agni.v1.webap" +
+      "i.Snapshot\022O\n\016DeleteSnapshot\022%.agni.v1.w" +
+      "ebapi.DeleteSnapshotRequest\032\026.google.pro" +
+      "tobuf.Empty\022V\n\013UploadBlobs\022\".agni.v1.web" +
+      "api.UploadBlobsRequest\032#.agni.v1.webapi." +
+      "UploadBlobsResponseB\270\001\n\037io.github.panyam" +
+      ".agni.v1.webapiB\rSnapshotProtoP\001Z,github" +
+      ".com/panyam/agni/gen/go/agni/v1/webapi\242\002" +
+      "\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002" +
+      "\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::" +
+      "Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -194,7 +193,7 @@ public final class SnapshotProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_Snapshot_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_Snapshot_descriptor,
-        new java.lang.String[] { "Name", "RevisionId", "Uri", "BoardUri", "GeometryUri", "AsNamed", "Overlay", "Tiers", "Consistency", "Project", "Files", "FlattenHierarchy", "Refresh", "Design", "Packs", "IgnoreAttachedPacks", "RuleSets", "IgnoreDefaultRuleSets", "RoutingKey", });
+        new java.lang.String[] { "Name", "RevisionId", "Uri", "BoardUri", "GeometryUri", "AsNamed", "Overlay", "Tiers", "Consistency", "Project", "Files", "FlattenHierarchy", "Refresh", "Design", "RuleSets", "IgnoreDefaultRuleSets", "RoutingKey", });
     internal_static_agni_v1_webapi_SnapshotFile_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_agni_v1_webapi_SnapshotFile_fieldAccessorTable = new

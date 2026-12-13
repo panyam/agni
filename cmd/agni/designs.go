@@ -781,7 +781,7 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 		return "", "", "", fmt.Errorf("%s: %w", p.descriptor, err)
 	}
 	// keep sends the folder for one part unless the server holds it with the same hash.
-	keep := func(want *webapi.Pack, have func() (keptView, error), put func() (keptView, error)) error {
+	keep := func(want *webapi.PackRecord, have func() (keptView, error), put func() (keptView, error)) error {
 		h, err := have()
 		switch {
 		case err == nil && h.hash == service.PackHash(want):

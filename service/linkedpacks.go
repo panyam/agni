@@ -39,10 +39,10 @@ func (s *PackService) WithGuard(g *AccessGuard) *PackService {
 }
 
 // packLinked reports whether p was read from a mount by a link. Only a link records a read hash.
-func packLinked(p *webapi.Pack) bool { return p.GetSource().GetReadHash() != "" }
+func packLinked(p *webapi.PackRecord) bool { return p.GetSource().GetReadHash() != "" }
 
 // open returns ErrPermissionDenied when the caller may not read p's private source.
-func (s *PackService) open(ctx context.Context, p *webapi.Pack) error {
+func (s *PackService) open(ctx context.Context, p *webapi.PackRecord) error {
 	src := p.GetSource().GetAccessSource()
 	if src == "" || s.guard == nil || ctx.Value(unguardedKey{}) != nil {
 		return nil
@@ -58,7 +58,7 @@ func (s *PackService) open(ctx context.Context, p *webapi.Pack) error {
 
 // link reads a project folder in a mount into the record id, and records where it came from. An
 // empty id or title takes project.yaml's.
-func (s *PackService) link(ctx context.Context, id, title string, src *webapi.ArtifactSource) (*webapi.Pack, error) {
+func (s *PackService) link(ctx context.Context, id, title string, src *webapi.ArtifactSource) (*webapi.PackRecord, error) {
 	if s.store == nil {
 		return nil, s.kind.noStore()
 	}
@@ -95,7 +95,7 @@ func (s *PackService) link(ctx context.Context, id, title string, src *webapi.Ar
 
 // readLinked reads src's folder at src.version into the pack id, creating or replacing it, and
 // records src with the read's time and hash.
-func (s *PackService) readLinked(ctx context.Context, r MountReader, id, title string, src *webapi.ArtifactSource) (*webapi.Pack, error) {
+func (s *PackService) readLinked(ctx context.Context, r MountReader, id, title string, src *webapi.ArtifactSource) (*webapi.PackRecord, error) {
 	pid, pack, touched, err := s.importFolder(ctx, linkedFolder(ctx, r, src.GetVersion(), src.GetPath()))
 	if err != nil {
 		return nil, err
@@ -105,7 +105,7 @@ func (s *PackService) readLinked(ctx context.Context, r MountReader, id, title s
 
 // keepLinked keeps the pack importFolder read from src as id, recording src with the read's time and
 // the hash of the files the read touched.
-func (s *PackService) keepLinked(ctx context.Context, id, title, pid string, pack *webapi.Pack, touched []*webapi.SnapshotFile, src *webapi.ArtifactSource) (*webapi.Pack, error) {
+func (s *PackService) keepLinked(ctx context.Context, id, title, pid string, pack *webapi.PackRecord, touched []*webapi.SnapshotFile, src *webapi.ArtifactSource) (*webapi.PackRecord, error) {
 	src.ReadTime = timestamppb.New(s.clock())
 	src.ReadHash = manifestHash(touched)
 	if s.sources != nil {
@@ -166,7 +166,7 @@ func linkedFolder(ctx context.Context, r MountReader, version, dir string) packF
 }
 
 // unlink makes the linked record name an uploaded one, keeping its config and files.
-func (s *PackService) unlink(ctx context.Context, name string) (*webapi.Pack, error) {
+func (s *PackService) unlink(ctx context.Context, name string) (*webapi.PackRecord, error) {
 	cur, err := s.Kept(ctx, name)
 	if err != nil {
 		return nil, err
@@ -175,7 +175,7 @@ func (s *PackService) unlink(ctx context.Context, name string) (*webapi.Pack, er
 		return cur, nil
 	}
 	id, _ := s.kind.id(cur.GetName())
-	return s.store.UpdatePack(ctx, id, func(p *webapi.Pack) error {
+	return s.store.UpdatePack(ctx, id, func(p *webapi.PackRecord) error {
 		// The files keep the private source they came from, so unlinking them never opens them to a
 		// caller who can't read it (agni issue 1728).
 		p.Source = nil
@@ -189,7 +189,7 @@ func (s *PackService) unlink(ctx context.Context, name string) (*webapi.Pack, er
 // syncResult is what a sync did to one record: the record after it, the source versions it held
 // before and holds now, and whether it read new config or files.
 type syncResult struct {
-	kept     *webapi.Pack
+	kept     *webapi.PackRecord
 	from, to string
 	changed  bool
 }
@@ -212,7 +212,7 @@ func (s *PackService) syncOne(ctx context.Context, name string) (syncResult, err
 // sync moves a linked pack to what its source names now. A pinned pack, or one already at the
 // source's version, is returned as it is. version, when set, is what the source was resolved to by
 // the caller, so a pass over many packs resolves each mount and ref once.
-func (s *PackService) sync(ctx context.Context, cur *webapi.Pack, version string) (syncResult, error) {
+func (s *PackService) sync(ctx context.Context, cur *webapi.PackRecord, version string) (syncResult, error) {
 	src := cur.GetSource()
 	resp := syncResult{kept: cur, from: src.GetVersion(), to: src.GetVersion()}
 	if !src.GetFollow() {
@@ -243,7 +243,7 @@ func (s *PackService) sync(ctx context.Context, cur *webapi.Pack, version string
 		if version == src.GetVersion() {
 			return resp, nil
 		}
-		out, err := s.store.UpdatePack(ctx, id, func(p *webapi.Pack) error {
+		out, err := s.store.UpdatePack(ctx, id, func(p *webapi.PackRecord) error {
 			p.Source.Version = version
 			return nil
 		}, s.blobs)
@@ -372,7 +372,7 @@ func (s *PackService) LinkedTo(ctx context.Context, mount string) ([]string, err
 }
 
 // PackVersions maps each linked pack among packs that holds a version to it, for a report.
-func PackVersions(packs []*webapi.Pack) map[string]string {
+func PackVersions(packs []*webapi.PackRecord) map[string]string {
 	var out map[string]string
 	for _, p := range packs {
 		if v := p.GetSource().GetVersion(); packLinked(p) && v != "" {

@@ -21,7 +21,7 @@ func TestDirReportsKeepsAndListsNewestFirst(t *testing.T) {
 	rs := NewReports(recordstest.New(t))
 	clock := time.Date(2026, 11, 18, 10, 0, 0, 0, time.UTC)
 	rs.now = func() time.Time { return clock }
-	first, err := rs.CreateReport(ctx, "gw", "", &webapi.Report{Packs: []string{"packs/a"}, DesignChanged: true})
+	first, err := rs.CreateReport(ctx, "gw", "", &webapi.Report{RuleSets: []string{"rulesets/a"}, DesignChanged: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,16 +67,16 @@ func TestDirReportsKeepsAndListsNewestFirst(t *testing.T) {
 func TestStoredRecordsAreCompactJSON(t *testing.T) {
 	ctx := context.Background()
 	recs := recordstest.New(t)
-	if _, err := NewReports(records.Sub(recs, "reports")).CreateReport(ctx, "gw", "r", &webapi.Report{Packs: []string{"packs/a", "packs/b"}}); err != nil {
+	if _, err := NewReports(records.Sub(recs, "reports")).CreateReport(ctx, "gw", "r", &webapi.Report{RuleSets: []string{"rulesets/a", "rulesets/b"}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := NewProjects(records.Sub(recs, "projects")).Put(ctx, "p", &webapi.Project{Name: "projects/p", Designs: []string{"designs/a", "designs/b"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewPacks(records.Sub(recs, "packs"), nil, "", "uploads").CreatePack(ctx, "k", &webapi.Pack{Title: "K"}, nil); err != nil {
+	if _, err := NewKindPacks(records.Sub(recs, "rulesets"), nil, "", "uploads", "rulesets/", "@rulesets").CreatePack(ctx, "k", &webapi.PackRecord{Title: "K"}, nil); err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"reports/gw/r.json", "projects/p.json", "packs/k.json"} {
+	for _, k := range []string{"reports/gw/r.json", "projects/p.json", "rulesets/k.json"} {
 		b, err := recs.Get(ctx, k)
 		if err != nil {
 			t.Fatal(err)

@@ -38,7 +38,7 @@ public enum OnExists
   /**
    * <pre>
    * ON_EXISTS_UPDATE writes the proposal's artifacts over the existing design's when their files
-   * differ, and leaves a design whose files match alone. The design's title, series, packs and
+   * differ, and leaves a design whose files match alone. The design's title, series, libraries and
    * intent stay as they are.
    * </pre>
    *
@@ -80,7 +80,7 @@ public enum OnExists
   /**
    * <pre>
    * ON_EXISTS_UPDATE writes the proposal's artifacts over the existing design's when their files
-   * differ, and leaves a design whose files match alone. The design's title, series, packs and
+   * differ, and leaves a design whose files match alone. The design's title, series, libraries and
    * intent stay as they are.
    * </pre>
    *

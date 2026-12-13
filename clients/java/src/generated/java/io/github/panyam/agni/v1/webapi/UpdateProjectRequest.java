@@ -91,7 +91,7 @@ private static final long serialVersionUID = 0L;
   private com.google.protobuf.FieldMask updateMask_;
   /**
    * <pre>
-   * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+   * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
    * changes all three.
    * </pre>
    *
@@ -104,7 +104,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+   * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
    * changes all three.
    * </pre>
    *
@@ -117,7 +117,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+   * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
    * changes all three.
    * </pre>
    *
@@ -643,7 +643,7 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.FieldMask, com.google.protobuf.FieldMask.Builder, com.google.protobuf.FieldMaskOrBuilder> updateMaskBuilder_;
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -655,7 +655,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -671,7 +671,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -690,7 +690,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -709,7 +709,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -735,7 +735,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -753,7 +753,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -766,7 +766,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *
@@ -782,7 +782,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+     * update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
      * changes all three.
      * </pre>
      *

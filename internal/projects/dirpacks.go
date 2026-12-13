@@ -23,16 +23,12 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 )
 
-// packViewsDir is the folder under the uploads mount's root that holds each pack's files. No design
-// id can start with '@', so it never meets a design's views, and DirStore's sweep passes over it.
-const packViewsDir = "@packs"
-
-// DirPacks keeps packs as one protojson record each, `<id>.json`, in a records.Store (agni issues
-// 1704, 1733). A
-// pack's files are kept by hash in the uploads' BlobDir, beside the designs' files. Each version of a
-// pack's files is linked into a view, `@packs/<id>/<rev>/` under the uploads mount, which is never
-// changed once built. So a pack's relative paths resolve against a mount:// folder on any host that
-// serves the uploads mount.
+// DirPacks keeps one kind of record, libraries or rule sets, as one protojson record each,
+// `<id>.json`, in a records.Store (agni issues 1704, 1733, 2451). A record's files are kept by hash in
+// the uploads' BlobDir, beside the designs' files. Each version of its files is linked into a view,
+// such as `@rulesets/<id>/<rev>/` under the uploads mount, which is never changed once built. So a
+// record's relative paths resolve against a mount:// folder on any host that serves the uploads
+// mount.
 //
 // Each write replaces a record whole, so a reader sees the old record or the new one. One mutex
 // serialises every write.
@@ -54,25 +50,12 @@ type DirPacks struct {
 
 var _ service.PackStore = (*DirPacks)(nil)
 
-// NewDirPacks returns packs kept in dir, created if absent. blobs and views are the uploads store's
-// blob folder and the root it serves as the mount named mount, and both are nil and "" on a server
-// with no uploads. Such a store keeps packs whose config names only mount:// URIs.
-func NewDirPacks(dir string, blobs *BlobDir, views, mount string) (*DirPacks, error) {
-	d, err := records.NewDir(dir)
-	if err != nil {
-		return nil, err
-	}
-	return NewPacks(d, blobs, views, mount), nil
-}
-
-// NewPacks is NewDirPacks with the records in recs, each pack at `<id>.json` (agni issue 1733).
-func NewPacks(recs records.Store, blobs *BlobDir, views, mount string) *DirPacks {
-	return NewKindPacks(recs, blobs, views, mount, "packs/", packViewsDir)
-}
-
-// NewKindPacks is NewPacks for one kind of record, libraries or rule sets (agni issue 2451). Each
-// record is named prefix+id, and its files are linked under viewsDir in the uploads mount, so two
-// kinds sharing one uploads folder never meet. viewsDir must start with '@', as no design id can.
+// NewKindPacks returns one kind of record, libraries or rule sets, kept in recs at `<id>.json` (agni
+// issues 1704, 1733, 2451). blobs and views are the uploads store's blob folder and the root it
+// serves as the mount named mount, and both are nil and "" on a server with no uploads. Such a store
+// keeps records whose config names only mount:// URIs. Each record is named prefix+id, and its files
+// are linked under viewsDir in the uploads mount, so two kinds sharing one uploads folder never meet.
+// viewsDir must start with '@', as no design id can.
 func NewKindPacks(recs records.Store, blobs *BlobDir, views, mount, prefix, viewsDir string) *DirPacks {
 	return &DirPacks{recs: recs, blobs: blobs, views: views, mount: mount, prefix: prefix, viewsDir: viewsDir}
 }
@@ -97,7 +80,7 @@ func (r *DirPacks) key(id string) (string, error) {
 // folder lacks it, since another replica over the same records and bucket may have written the pack
 // after this one started, so RebuildViews never saw it (agni issue 2390). The blobs come from the
 // bucket on demand, as a design's do (agni issue 1827).
-func (r *DirPacks) Pack(ctx context.Context, id string) (*webapi.Pack, error) {
+func (r *DirPacks) Pack(ctx context.Context, id string) (*webapi.PackRecord, error) {
 	p, err := r.load(ctx, id)
 	if err != nil {
 		return nil, err
@@ -109,7 +92,7 @@ func (r *DirPacks) Pack(ctx context.Context, id string) (*webapi.Pack, error) {
 }
 
 // ensureView builds p's view when it has files and this server lacks the view.
-func (r *DirPacks) ensureView(id string, p *webapi.Pack) error {
+func (r *DirPacks) ensureView(id string, p *webapi.PackRecord) error {
 	if r.blobs == nil || r.views == "" || len(p.GetFiles()) == 0 {
 		return nil
 	}
@@ -122,7 +105,7 @@ func (r *DirPacks) ensureView(id string, p *webapi.Pack) error {
 	return r.buildView(id, rev, p.GetFiles())
 }
 
-func (r *DirPacks) load(ctx context.Context, id string) (*webapi.Pack, error) {
+func (r *DirPacks) load(ctx context.Context, id string) (*webapi.PackRecord, error) {
 	if !idPattern.MatchString(id) {
 		return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	}
@@ -133,7 +116,7 @@ func (r *DirPacks) load(ctx context.Context, id string) (*webapi.Pack, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := &webapi.Pack{}
+	out := &webapi.PackRecord{}
 	if err := protojson.Unmarshal(b, out); err != nil {
 		return nil, fmt.Errorf("%s.json: %w", id, err)
 	}
@@ -141,12 +124,12 @@ func (r *DirPacks) load(ctx context.Context, id string) (*webapi.Pack, error) {
 }
 
 // Packs reads every pack, ordered by name.
-func (r *DirPacks) Packs(ctx context.Context) ([]*webapi.Pack, error) {
+func (r *DirPacks) Packs(ctx context.Context) ([]*webapi.PackRecord, error) {
 	entries, err := r.recs.List(ctx, "")
 	if err != nil {
 		return nil, err
 	}
-	var out []*webapi.Pack
+	var out []*webapi.PackRecord
 	for _, e := range entries {
 		id, ok := strings.CutSuffix(e.Name, ".json")
 		if !ok || e.Dir || !idPattern.MatchString(id) {
@@ -163,7 +146,7 @@ func (r *DirPacks) Packs(ctx context.Context) ([]*webapi.Pack, error) {
 }
 
 // CreatePack keeps a new pack.
-func (r *DirPacks) CreatePack(ctx context.Context, id string, p *webapi.Pack, blobs service.BlobSource) (*webapi.Pack, error) {
+func (r *DirPacks) CreatePack(ctx context.Context, id string, p *webapi.PackRecord, blobs service.BlobSource) (*webapi.PackRecord, error) {
 	if !idPattern.MatchString(id) {
 		return nil, fmt.Errorf("%w: pack id %q must be lowercase letters, digits, '.', '_' or '-'", service.ErrInvalidArgument, id)
 	}
@@ -184,19 +167,19 @@ func (r *DirPacks) CreatePack(ctx context.Context, id string, p *webapi.Pack, bl
 
 // UpdatePack changes a pack as one change of its record (records.Update): when another server wrote
 // the pack in between, update runs again on what it wrote (agni issue 1823).
-func (r *DirPacks) UpdatePack(ctx context.Context, id string, update func(*webapi.Pack) error, blobs service.BlobSource) (*webapi.Pack, error) {
+func (r *DirPacks) UpdatePack(ctx context.Context, id string, update func(*webapi.PackRecord) error, blobs service.BlobSource) (*webapi.PackRecord, error) {
 	k, err := r.key(id)
 	if err != nil {
 		return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	var out *webapi.Pack
+	var out *webapi.PackRecord
 	err = records.Update(ctx, r.recs, k, func(old []byte, exists bool) ([]byte, error) {
 		if !exists {
 			return nil, fmt.Errorf("%w: no %s", service.ErrNotFound, r.name(id))
 		}
-		next := &webapi.Pack{}
+		next := &webapi.PackRecord{}
 		if err := protojson.Unmarshal(old, next); err != nil {
 			return nil, fmt.Errorf("%s: %w", r.name(id), err)
 		}
@@ -247,8 +230,8 @@ func (r *DirPacks) Hashes(ctx context.Context) (map[string]bool, error) {
 
 // build stores in's files and builds their view, and returns the pack's record and its bytes for the
 // caller to write. The view goes first, so a reader of the new record finds its files.
-func (r *DirPacks) build(ctx context.Context, id string, in *webapi.Pack, blobs service.BlobSource) (*webapi.Pack, []byte, error) {
-	p := &webapi.Pack{
+func (r *DirPacks) build(ctx context.Context, id string, in *webapi.PackRecord, blobs service.BlobSource) (*webapi.PackRecord, []byte, error) {
+	p := &webapi.PackRecord{
 		Name:   r.name(id),
 		Title:  in.GetTitle(),
 		Config: in.GetConfig(),

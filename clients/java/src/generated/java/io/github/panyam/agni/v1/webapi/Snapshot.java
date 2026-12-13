@@ -41,8 +41,6 @@ private static final long serialVersionUID = 0L;
     project_ = "";
     files_ = java.util.Collections.emptyList();
     design_ = "";
-    packs_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
     ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     routingKey_ = "";
@@ -687,111 +685,6 @@ private static final long serialVersionUID = 0L;
     }
   }
 
-  public static final int PACKS_FIELD_NUMBER = 15;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList packs_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return A list containing the packs.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getPacksList() {
-    return packs_;
-  }
-  /**
-   * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return The count of packs.
-   */
-  public int getPacksCount() {
-    return packs_.size();
-  }
-  /**
-   * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @param index The index of the element to return.
-   * @return The packs at the given index.
-   */
-  public java.lang.String getPacks(int index) {
-    return packs_.get(index);
-  }
-  /**
-   * <pre>
-   * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-   * layer over the design's own config in the order named, and the overlay's config layers over them.
-   * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-   * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-   * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-   * changed since is read as it is now. Part of the definition.
-   *
-   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-   * under these alone.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getPacksBytes(int index) {
-    return packs_.getByteString(index);
-  }
-
-  public static final int IGNORE_ATTACHED_PACKS_FIELD_NUMBER = 17;
-  private boolean ignoreAttachedPacks_ = false;
-  /**
-   * <pre>
-   * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-   * own, such as to try one pack by itself. Part of the definition.
-   * </pre>
-   *
-   * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-   * @return The ignoreAttachedPacks.
-   */
-  @java.lang.Override
-  public boolean getIgnoreAttachedPacks() {
-    return ignoreAttachedPacks_;
-  }
-
   public static final int RULE_SETS_FIELD_NUMBER = 18;
   @SuppressWarnings("serial")
   private com.google.protobuf.LazyStringArrayList ruleSets_ =
@@ -983,14 +876,8 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(design_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, design_);
     }
-    for (int i = 0; i < packs_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 15, packs_.getRaw(i));
-    }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 16, routingKey_);
-    }
-    if (ignoreAttachedPacks_ != false) {
-      output.writeBool(17, ignoreAttachedPacks_);
     }
     for (int i = 0; i < ruleSets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 18, ruleSets_.getRaw(i));
@@ -1056,20 +943,8 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(design_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(14, design_);
     }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < packs_.size(); i++) {
-        dataSize += computeStringSizeNoTag(packs_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getPacksList().size();
-    }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(16, routingKey_);
-    }
-    if (ignoreAttachedPacks_ != false) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeBoolSize(17, ignoreAttachedPacks_);
     }
     {
       int dataSize = 0;
@@ -1144,10 +1019,6 @@ private static final long serialVersionUID = 0L;
         != other.getRefresh()) return false;
     if (!getDesign()
         .equals(other.getDesign())) return false;
-    if (!getPacksList()
-        .equals(other.getPacksList())) return false;
-    if (getIgnoreAttachedPacks()
-        != other.getIgnoreAttachedPacks()) return false;
     if (!getRuleSetsList()
         .equals(other.getRuleSetsList())) return false;
     if (getIgnoreDefaultRuleSets()
@@ -1204,13 +1075,6 @@ private static final long serialVersionUID = 0L;
         getRefresh());
     hash = (37 * hash) + DESIGN_FIELD_NUMBER;
     hash = (53 * hash) + getDesign().hashCode();
-    if (getPacksCount() > 0) {
-      hash = (37 * hash) + PACKS_FIELD_NUMBER;
-      hash = (53 * hash) + getPacksList().hashCode();
-    }
-    hash = (37 * hash) + IGNORE_ATTACHED_PACKS_FIELD_NUMBER;
-    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-        getIgnoreAttachedPacks());
     if (getRuleSetsCount() > 0) {
       hash = (37 * hash) + RULE_SETS_FIELD_NUMBER;
       hash = (53 * hash) + getRuleSetsList().hashCode();
@@ -1397,9 +1261,6 @@ private static final long serialVersionUID = 0L;
       flattenHierarchy_ = false;
       refresh_ = false;
       design_ = "";
-      packs_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
-      ignoreAttachedPacks_ = false;
       ruleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       ignoreDefaultRuleSets_ = false;
@@ -1500,20 +1361,13 @@ private static final long serialVersionUID = 0L;
         result.design_ = design_;
       }
       if (((from_bitField0_ & 0x00004000) != 0)) {
-        packs_.makeImmutable();
-        result.packs_ = packs_;
-      }
-      if (((from_bitField0_ & 0x00008000) != 0)) {
-        result.ignoreAttachedPacks_ = ignoreAttachedPacks_;
-      }
-      if (((from_bitField0_ & 0x00010000) != 0)) {
         ruleSets_.makeImmutable();
         result.ruleSets_ = ruleSets_;
       }
-      if (((from_bitField0_ & 0x00020000) != 0)) {
+      if (((from_bitField0_ & 0x00008000) != 0)) {
         result.ignoreDefaultRuleSets_ = ignoreDefaultRuleSets_;
       }
-      if (((from_bitField0_ & 0x00040000) != 0)) {
+      if (((from_bitField0_ & 0x00010000) != 0)) {
         result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -1610,23 +1464,10 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00002000;
         onChanged();
       }
-      if (!other.packs_.isEmpty()) {
-        if (packs_.isEmpty()) {
-          packs_ = other.packs_;
-          bitField0_ |= 0x00004000;
-        } else {
-          ensurePacksIsMutable();
-          packs_.addAll(other.packs_);
-        }
-        onChanged();
-      }
-      if (other.getIgnoreAttachedPacks() != false) {
-        setIgnoreAttachedPacks(other.getIgnoreAttachedPacks());
-      }
       if (!other.ruleSets_.isEmpty()) {
         if (ruleSets_.isEmpty()) {
           ruleSets_ = other.ruleSets_;
-          bitField0_ |= 0x00010000;
+          bitField0_ |= 0x00004000;
         } else {
           ensureRuleSetsIsMutable();
           ruleSets_.addAll(other.ruleSets_);
@@ -1638,7 +1479,7 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x00040000;
+        bitField0_ |= 0x00010000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1749,21 +1590,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00002000;
               break;
             } // case 114
-            case 122: {
-              ensurePacksIsMutable();
-              packs_.add(input.readStringRequireUtf8());
-              break;
-            } // case 122
             case 130: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00040000;
+              bitField0_ |= 0x00010000;
               break;
             } // case 130
-            case 136: {
-              ignoreAttachedPacks_ = input.readBool();
-              bitField0_ |= 0x00008000;
-              break;
-            } // case 136
             case 146: {
               ensureRuleSetsIsMutable();
               ruleSets_.add(input.readStringRequireUtf8());
@@ -1771,7 +1602,7 @@ private static final long serialVersionUID = 0L;
             } // case 146
             case 152: {
               ignoreDefaultRuleSets_ = input.readBool();
-              bitField0_ |= 0x00020000;
+              bitField0_ |= 0x00008000;
               break;
             } // case 152
             default: {
@@ -3553,288 +3384,13 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private com.google.protobuf.LazyStringArrayList packs_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensurePacksIsMutable() {
-      if (!packs_.isModifiable()) {
-        packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
-      }
-      bitField0_ |= 0x00004000;
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return A list containing the packs.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getPacksList() {
-      packs_.makeImmutable();
-      return packs_;
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return The count of packs.
-     */
-    public int getPacksCount() {
-      return packs_.size();
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param index The index of the element to return.
-     * @return The packs at the given index.
-     */
-    public java.lang.String getPacks(int index) {
-      return packs_.get(index);
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the packs at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getPacksBytes(int index) {
-      return packs_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param index The index to set the value at.
-     * @param value The packs to set.
-     * @return This builder for chaining.
-     */
-    public Builder setPacks(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.set(index, value);
-      bitField0_ |= 0x00004000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The packs to add.
-     * @return This builder for chaining.
-     */
-    public Builder addPacks(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
-      bitField0_ |= 0x00004000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param values The packs to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllPacks(
-        java.lang.Iterable<java.lang.String> values) {
-      ensurePacksIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, packs_);
-      bitField0_ |= 0x00004000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearPacks() {
-      packs_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00004000);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-     * layer over the design's own config in the order named, and the overlay's config layers over them.
-     * A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-     * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-     * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-     * changed since is read as it is now. Part of the definition.
-     *
-     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
-     * under these alone.
-     * </pre>
-     *
-     * <code>repeated string packs = 15 [json_name = "packs"];</code>
-     * @param value The bytes of the packs to add.
-     * @return This builder for chaining.
-     */
-    public Builder addPacksBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensurePacksIsMutable();
-      packs_.add(value);
-      bitField0_ |= 0x00004000;
-      onChanged();
-      return this;
-    }
-
-    private boolean ignoreAttachedPacks_ ;
-    /**
-     * <pre>
-     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-     * own, such as to try one pack by itself. Part of the definition.
-     * </pre>
-     *
-     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-     * @return The ignoreAttachedPacks.
-     */
-    @java.lang.Override
-    public boolean getIgnoreAttachedPacks() {
-      return ignoreAttachedPacks_;
-    }
-    /**
-     * <pre>
-     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-     * own, such as to try one pack by itself. Part of the definition.
-     * </pre>
-     *
-     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-     * @param value The ignoreAttachedPacks to set.
-     * @return This builder for chaining.
-     */
-    public Builder setIgnoreAttachedPacks(boolean value) {
-
-      ignoreAttachedPacks_ = value;
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-     * own, such as to try one pack by itself. Part of the definition.
-     * </pre>
-     *
-     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearIgnoreAttachedPacks() {
-      bitField0_ = (bitField0_ & ~0x00008000);
-      ignoreAttachedPacks_ = false;
-      onChanged();
-      return this;
-    }
-
     private com.google.protobuf.LazyStringArrayList ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     private void ensureRuleSetsIsMutable() {
       if (!ruleSets_.isModifiable()) {
         ruleSets_ = new com.google.protobuf.LazyStringArrayList(ruleSets_);
       }
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00004000;
     }
     /**
      * <pre>
@@ -3915,7 +3471,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureRuleSetsIsMutable();
       ruleSets_.set(index, value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3936,7 +3492,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureRuleSetsIsMutable();
       ruleSets_.add(value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3957,7 +3513,7 @@ private static final long serialVersionUID = 0L;
       ensureRuleSetsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, ruleSets_);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3975,7 +3531,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearRuleSets() {
       ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00010000);;
+      bitField0_ = (bitField0_ & ~0x00004000);;
       onChanged();
       return this;
     }
@@ -3997,7 +3553,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureRuleSetsIsMutable();
       ruleSets_.add(value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -4031,7 +3587,7 @@ private static final long serialVersionUID = 0L;
     public Builder setIgnoreDefaultRuleSets(boolean value) {
 
       ignoreDefaultRuleSets_ = value;
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -4046,7 +3602,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearIgnoreDefaultRuleSets() {
-      bitField0_ = (bitField0_ & ~0x00020000);
+      bitField0_ = (bitField0_ & ~0x00008000);
       ignoreDefaultRuleSets_ = false;
       onChanged();
       return this;
@@ -4116,7 +3672,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -4133,7 +3689,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x00040000);
+      bitField0_ = (bitField0_ & ~0x00010000);
       onChanged();
       return this;
     }
@@ -4154,7 +3710,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }

@@ -38,8 +38,8 @@ func TestPackFromFilesKeepsWhatTheTiersName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if id != "house" || pack.GetName() != "packs/house" || pack.GetTitle() != "House rules" {
-		t.Errorf("pack = %q %s %q; want house, packs/house, House rules", id, pack.GetName(), pack.GetTitle())
+	if id != "house" || pack.GetName() != "" || pack.GetTitle() != "House rules" {
+		t.Errorf("record = %q %q %q; want house, unnamed until a kind keeps it, House rules", id, pack.GetName(), pack.GetTitle())
 	}
 	if !slices.Equal(kept, []string{"params/a.textproto", "profiles/can.yaml"}) {
 		t.Errorf("kept = %v; want the profile and the param, and no design file", kept)

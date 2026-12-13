@@ -59,7 +59,7 @@ func localUnlisted(descriptor string) string {
 // out a tier folder beside it. A library or a rule set linked by --bootstrap or pushed by a client
 // reads through it, so the server's log names the folder.
 func notingImporter(log io.Writer) service.PackImporter {
-	return func(list func(string) ([]string, error), read func(string) ([]byte, error)) (string, *webapi.Pack, []string, error) {
+	return func(list func(string) ([]string, error), read func(string) ([]byte, error)) (string, *webapi.PackRecord, []string, error) {
 		id, pack, kept, err := projects.PackFromFolder(list, read)
 		if err != nil || log == nil {
 			return id, pack, kept, err
