@@ -69,7 +69,7 @@ func main() {
 }
 
 func encode(path string) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := os.Open(path) // #nosec G304 -- a developer tool reading the board its own -board flag names
 	if err != nil {
 		return nil, err
 	}
