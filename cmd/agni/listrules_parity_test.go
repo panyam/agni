@@ -6,7 +6,6 @@ import (
 	"sort"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/wasmengine"
@@ -73,21 +72,21 @@ func TestListRulesAvailableIsWhatARunRuns(t *testing.T) {
 func listedAgreesWithRun(t *testing.T, c parityClients, design, runs, skips string) {
 	t.Helper()
 	ctx := context.Background()
-	s, err := c.snap.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}}))
+	s, err := c.snap.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}})
 	if err != nil {
 		t.Fatalf("Ingest %s: %v", design, err)
 	}
-	snap := s.Msg.GetName()
-	listed, err := c.check.ListRules(ctx, connect.NewRequest(&webapi.ListRulesRequest{Snapshot: snap}))
+	snap := s.GetName()
+	listed, err := c.check.ListRules(ctx, &webapi.ListRulesRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatalf("ListRules: %v", err)
 	}
-	run, err := c.check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap}))
+	run, err := c.check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatalf("CheckDesign: %v", err)
 	}
 	skipped := map[string]string{}
-	for _, sk := range run.Msg.GetSkipped() {
+	for _, sk := range run.GetSkipped() {
 		skipped[sk.GetName()] = sk.GetReason()
 	}
 	if _, skip := skipped[runs]; skip {
@@ -98,7 +97,7 @@ func listedAgreesWithRun(t *testing.T, c parityClients, design, runs, skips stri
 	}
 	var hidden, promised []string
 	ran, seen := 0, 0
-	for _, r := range listed.Msg.GetRules() {
+	for _, r := range listed.GetRules() {
 		if r.GetName() == runs || r.GetName() == skips {
 			seen++
 		}
@@ -114,8 +113,8 @@ func listedAgreesWithRun(t *testing.T, c parityClients, design, runs, skips stri
 		}
 	}
 	// A listing of nothing, or a run that ran nothing, agrees with anything.
-	if len(listed.Msg.GetRules()) < 20 || ran < 10 {
-		t.Fatalf("ListRules listed %d rules and the run ran %d, too few for the comparison to mean anything", len(listed.Msg.GetRules()), ran)
+	if len(listed.GetRules()) < 20 || ran < 10 {
+		t.Fatalf("ListRules listed %d rules and the run ran %d, too few for the comparison to mean anything", len(listed.GetRules()), ran)
 	}
 	if seen != 2 {
 		t.Fatalf("ListRules lists %d of %s and %s, so the comparison does not reach the rules this fixture is for", seen, runs, skips)

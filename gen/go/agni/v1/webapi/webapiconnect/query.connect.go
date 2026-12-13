@@ -57,7 +57,7 @@ type QueryServiceClient interface {
 	// (`--params` or `--params-url`), with the project's own `params/` layered over it per MPN.
 	// Datasheet data is deployment-bound (C16), so with no corpus a query over `param` returns no
 	// rows rather than an error.
-	RunQuery(context.Context, *connect.Request[webapi.RunQueryRequest]) (*connect.Response[webapi.RunQueryResponse], error)
+	RunQuery(context.Context, *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error)
 	// RunQueries answers a named list of queries over ONE read of the design (agni issue 729). An
 	// audit is usually a workbook rather than a question. Asking each table through RunQuery would
 	// read and project the design once per table. Every result has exactly the shape RunQuery would
@@ -65,7 +65,7 @@ type QueryServiceClient interface {
 	// the other queries still answer. Two cases fail the whole call. One is a set that is unusable
 	// as a whole, with no queries, a repeated name, or a preamble holding a goal. The other is a
 	// design that cannot be read.
-	RunQueries(context.Context, *connect.Request[webapi.RunQueriesRequest]) (*connect.Response[webapi.RunQueriesResponse], error)
+	RunQueries(context.Context, *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error)
 	// ListRelations returns the queryable relation catalog (WS9-037). The catalog holds the built-in
 	// relations, the shipped library's derived relations, the predicates, and any relations an
 	// overlay registers. Each entry has its argument labels, a one-line summary, and a kind for
@@ -75,17 +75,17 @@ type QueryServiceClient interface {
 	// With a path set, it answers one place in the namespace tree instead (agni issue 751). That
 	// place is a module and its members, or one member with its signature. A derived member also
 	// gets its definition. `agni query --relations <path>` prints the same answer.
-	ListRelations(context.Context, *connect.Request[webapi.ListRelationsRequest]) (*connect.Response[webapi.ListRelationsResponse], error)
+	ListRelations(context.Context, *webapi.ListRelationsRequest) (*webapi.ListRelationsResponse, error)
 	// ListQuerySets returns the query sets a design's project keeps (agni issue 745), inherited ones
 	// first. Each set is parsed and named by its file. A viewer can open a set as one tab per query
 	// and run it through RunQueries. A design in no project has no sets, and that is not an error.
-	ListQuerySets(context.Context, *connect.Request[webapi.ListQuerySetsRequest]) (*connect.Response[webapi.ListQuerySetsResponse], error)
+	ListQuerySets(context.Context, *webapi.ListQuerySetsRequest) (*webapi.ListQuerySetsResponse, error)
 	// ParseQuerySet reads a query set file's text into a QuerySet, which RunQueries takes. It serves
 	// a caller that holds the text and has no parser, such as a browser after the reader picks a
 	// file. It checks the same things `agni query --set` checks: an unknown key, no queries, a
 	// repeated name, and a preamble that holds a goal. Under C22, a client gets a config value it
 	// does not hold from that value's own rpc. So RunQueries itself never takes YAML.
-	ParseQuerySet(context.Context, *connect.Request[webapi.ParseQuerySetRequest]) (*connect.Response[webapi.ParseQuerySetResponse], error)
+	ParseQuerySet(context.Context, *webapi.ParseQuerySetRequest) (*webapi.ParseQuerySetResponse, error)
 }
 
 // NewQueryServiceClient constructs a client for the agni.v1.webapi.QueryService service. By
@@ -142,28 +142,48 @@ type queryServiceClient struct {
 }
 
 // RunQuery calls agni.v1.webapi.QueryService.RunQuery.
-func (c *queryServiceClient) RunQuery(ctx context.Context, req *connect.Request[webapi.RunQueryRequest]) (*connect.Response[webapi.RunQueryResponse], error) {
-	return c.runQuery.CallUnary(ctx, req)
+func (c *queryServiceClient) RunQuery(ctx context.Context, req *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error) {
+	response, err := c.runQuery.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // RunQueries calls agni.v1.webapi.QueryService.RunQueries.
-func (c *queryServiceClient) RunQueries(ctx context.Context, req *connect.Request[webapi.RunQueriesRequest]) (*connect.Response[webapi.RunQueriesResponse], error) {
-	return c.runQueries.CallUnary(ctx, req)
+func (c *queryServiceClient) RunQueries(ctx context.Context, req *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error) {
+	response, err := c.runQueries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListRelations calls agni.v1.webapi.QueryService.ListRelations.
-func (c *queryServiceClient) ListRelations(ctx context.Context, req *connect.Request[webapi.ListRelationsRequest]) (*connect.Response[webapi.ListRelationsResponse], error) {
-	return c.listRelations.CallUnary(ctx, req)
+func (c *queryServiceClient) ListRelations(ctx context.Context, req *webapi.ListRelationsRequest) (*webapi.ListRelationsResponse, error) {
+	response, err := c.listRelations.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListQuerySets calls agni.v1.webapi.QueryService.ListQuerySets.
-func (c *queryServiceClient) ListQuerySets(ctx context.Context, req *connect.Request[webapi.ListQuerySetsRequest]) (*connect.Response[webapi.ListQuerySetsResponse], error) {
-	return c.listQuerySets.CallUnary(ctx, req)
+func (c *queryServiceClient) ListQuerySets(ctx context.Context, req *webapi.ListQuerySetsRequest) (*webapi.ListQuerySetsResponse, error) {
+	response, err := c.listQuerySets.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ParseQuerySet calls agni.v1.webapi.QueryService.ParseQuerySet.
-func (c *queryServiceClient) ParseQuerySet(ctx context.Context, req *connect.Request[webapi.ParseQuerySetRequest]) (*connect.Response[webapi.ParseQuerySetResponse], error) {
-	return c.parseQuerySet.CallUnary(ctx, req)
+func (c *queryServiceClient) ParseQuerySet(ctx context.Context, req *webapi.ParseQuerySetRequest) (*webapi.ParseQuerySetResponse, error) {
+	response, err := c.parseQuerySet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // QueryServiceHandler is an implementation of the agni.v1.webapi.QueryService service.
@@ -175,7 +195,7 @@ type QueryServiceHandler interface {
 	// (`--params` or `--params-url`), with the project's own `params/` layered over it per MPN.
 	// Datasheet data is deployment-bound (C16), so with no corpus a query over `param` returns no
 	// rows rather than an error.
-	RunQuery(context.Context, *connect.Request[webapi.RunQueryRequest]) (*connect.Response[webapi.RunQueryResponse], error)
+	RunQuery(context.Context, *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error)
 	// RunQueries answers a named list of queries over ONE read of the design (agni issue 729). An
 	// audit is usually a workbook rather than a question. Asking each table through RunQuery would
 	// read and project the design once per table. Every result has exactly the shape RunQuery would
@@ -183,7 +203,7 @@ type QueryServiceHandler interface {
 	// the other queries still answer. Two cases fail the whole call. One is a set that is unusable
 	// as a whole, with no queries, a repeated name, or a preamble holding a goal. The other is a
 	// design that cannot be read.
-	RunQueries(context.Context, *connect.Request[webapi.RunQueriesRequest]) (*connect.Response[webapi.RunQueriesResponse], error)
+	RunQueries(context.Context, *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error)
 	// ListRelations returns the queryable relation catalog (WS9-037). The catalog holds the built-in
 	// relations, the shipped library's derived relations, the predicates, and any relations an
 	// overlay registers. Each entry has its argument labels, a one-line summary, and a kind for
@@ -193,17 +213,17 @@ type QueryServiceHandler interface {
 	// With a path set, it answers one place in the namespace tree instead (agni issue 751). That
 	// place is a module and its members, or one member with its signature. A derived member also
 	// gets its definition. `agni query --relations <path>` prints the same answer.
-	ListRelations(context.Context, *connect.Request[webapi.ListRelationsRequest]) (*connect.Response[webapi.ListRelationsResponse], error)
+	ListRelations(context.Context, *webapi.ListRelationsRequest) (*webapi.ListRelationsResponse, error)
 	// ListQuerySets returns the query sets a design's project keeps (agni issue 745), inherited ones
 	// first. Each set is parsed and named by its file. A viewer can open a set as one tab per query
 	// and run it through RunQueries. A design in no project has no sets, and that is not an error.
-	ListQuerySets(context.Context, *connect.Request[webapi.ListQuerySetsRequest]) (*connect.Response[webapi.ListQuerySetsResponse], error)
+	ListQuerySets(context.Context, *webapi.ListQuerySetsRequest) (*webapi.ListQuerySetsResponse, error)
 	// ParseQuerySet reads a query set file's text into a QuerySet, which RunQueries takes. It serves
 	// a caller that holds the text and has no parser, such as a browser after the reader picks a
 	// file. It checks the same things `agni query --set` checks: an unknown key, no queries, a
 	// repeated name, and a preamble that holds a goal. Under C22, a client gets a config value it
 	// does not hold from that value's own rpc. So RunQueries itself never takes YAML.
-	ParseQuerySet(context.Context, *connect.Request[webapi.ParseQuerySetRequest]) (*connect.Response[webapi.ParseQuerySetResponse], error)
+	ParseQuerySet(context.Context, *webapi.ParseQuerySetRequest) (*webapi.ParseQuerySetResponse, error)
 }
 
 // NewQueryServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -213,31 +233,31 @@ type QueryServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewQueryServiceHandler(svc QueryServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	queryServiceMethods := webapi.File_agni_v1_webapi_query_proto.Services().ByName("QueryService").Methods()
-	queryServiceRunQueryHandler := connect.NewUnaryHandler(
+	queryServiceRunQueryHandler := connect.NewUnaryHandlerSimple(
 		QueryServiceRunQueryProcedure,
 		svc.RunQuery,
 		connect.WithSchema(queryServiceMethods.ByName("RunQuery")),
 		connect.WithHandlerOptions(opts...),
 	)
-	queryServiceRunQueriesHandler := connect.NewUnaryHandler(
+	queryServiceRunQueriesHandler := connect.NewUnaryHandlerSimple(
 		QueryServiceRunQueriesProcedure,
 		svc.RunQueries,
 		connect.WithSchema(queryServiceMethods.ByName("RunQueries")),
 		connect.WithHandlerOptions(opts...),
 	)
-	queryServiceListRelationsHandler := connect.NewUnaryHandler(
+	queryServiceListRelationsHandler := connect.NewUnaryHandlerSimple(
 		QueryServiceListRelationsProcedure,
 		svc.ListRelations,
 		connect.WithSchema(queryServiceMethods.ByName("ListRelations")),
 		connect.WithHandlerOptions(opts...),
 	)
-	queryServiceListQuerySetsHandler := connect.NewUnaryHandler(
+	queryServiceListQuerySetsHandler := connect.NewUnaryHandlerSimple(
 		QueryServiceListQuerySetsProcedure,
 		svc.ListQuerySets,
 		connect.WithSchema(queryServiceMethods.ByName("ListQuerySets")),
 		connect.WithHandlerOptions(opts...),
 	)
-	queryServiceParseQuerySetHandler := connect.NewUnaryHandler(
+	queryServiceParseQuerySetHandler := connect.NewUnaryHandlerSimple(
 		QueryServiceParseQuerySetProcedure,
 		svc.ParseQuerySet,
 		connect.WithSchema(queryServiceMethods.ByName("ParseQuerySet")),
@@ -264,22 +284,22 @@ func NewQueryServiceHandler(svc QueryServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedQueryServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedQueryServiceHandler struct{}
 
-func (UnimplementedQueryServiceHandler) RunQuery(context.Context, *connect.Request[webapi.RunQueryRequest]) (*connect.Response[webapi.RunQueryResponse], error) {
+func (UnimplementedQueryServiceHandler) RunQuery(context.Context, *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.QueryService.RunQuery is not implemented"))
 }
 
-func (UnimplementedQueryServiceHandler) RunQueries(context.Context, *connect.Request[webapi.RunQueriesRequest]) (*connect.Response[webapi.RunQueriesResponse], error) {
+func (UnimplementedQueryServiceHandler) RunQueries(context.Context, *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.QueryService.RunQueries is not implemented"))
 }
 
-func (UnimplementedQueryServiceHandler) ListRelations(context.Context, *connect.Request[webapi.ListRelationsRequest]) (*connect.Response[webapi.ListRelationsResponse], error) {
+func (UnimplementedQueryServiceHandler) ListRelations(context.Context, *webapi.ListRelationsRequest) (*webapi.ListRelationsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.QueryService.ListRelations is not implemented"))
 }
 
-func (UnimplementedQueryServiceHandler) ListQuerySets(context.Context, *connect.Request[webapi.ListQuerySetsRequest]) (*connect.Response[webapi.ListQuerySetsResponse], error) {
+func (UnimplementedQueryServiceHandler) ListQuerySets(context.Context, *webapi.ListQuerySetsRequest) (*webapi.ListQuerySetsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.QueryService.ListQuerySets is not implemented"))
 }
 
-func (UnimplementedQueryServiceHandler) ParseQuerySet(context.Context, *connect.Request[webapi.ParseQuerySetRequest]) (*connect.Response[webapi.ParseQuerySetResponse], error) {
+func (UnimplementedQueryServiceHandler) ParseQuerySet(context.Context, *webapi.ParseQuerySetRequest) (*webapi.ParseQuerySetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.QueryService.ParseQuerySet is not implemented"))
 }

@@ -63,7 +63,7 @@ func TestASeriesIsCreatedRenamedListedAndDeleted(t *testing.T) {
 			t.Errorf("ListSeries(%q) = %v, want %v", filter, got, want)
 		}
 	}
-	if err := svc.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0.GetName()}); err != nil {
+	if _, err := svc.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0.GetName()}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0.GetName()}); !errors.Is(err, ErrNotFound) {
@@ -115,8 +115,8 @@ func TestASeriesRefusesWhatItCannotDo(t *testing.T) {
 		{"a malformed id", second(svc.CreateSeries(ctx, &webapi.CreateSeriesRequest{SeriesId: "DV0"})), ErrInvalidArgument},
 		{"a project the server lacks", second(svc.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Project: "projects/none"}})), ErrNotFound},
 		{"a malformed name", second(svc.GetSeries(ctx, &webapi.GetSeriesRequest{Name: "projects/mb/series/dv0"})), ErrInvalidArgument},
-		{"a series that holds a design", svc.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: "series/dv0"}), ErrFailedPrecondition},
-		{"a project a series names", svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/mb"}), ErrFailedPrecondition},
+		{"a series that holds a design", second(svc.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: "series/dv0"})), ErrFailedPrecondition},
+		{"a project a series names", second(svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/mb"})), ErrFailedPrecondition},
 		{"an unsupported filter", second(svc.ListSeries(ctx, &webapi.ListSeriesRequest{Filter: `latest_revision = 1`})), ErrInvalidArgument},
 		{"a field that never changes", second(svc.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{Series: &webapi.Series{Name: "series/dv0"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"latest_revision"}}})), ErrInvalidArgument},
 		{"no series store", second(NewProjectService(nil).WithRecords(NewMemProjectRecords()).CreateSeries(ctx, &webapi.CreateSeriesRequest{})), ErrFailedPrecondition},
@@ -125,7 +125,7 @@ func TestASeriesRefusesWhatItCannotDo(t *testing.T) {
 			t.Errorf("%s: %v, want %v", tc.what, tc.err, tc.want)
 		}
 	}
-	if err := svc.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: "series/dv0"}); err == nil || !strings.Contains(err.Error(), "designs/d1") {
+	if _, err := svc.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: "series/dv0"}); err == nil || !strings.Contains(err.Error(), "designs/d1") {
 		t.Errorf("the refused delete says %v, want it to name designs/d1", err)
 	}
 }

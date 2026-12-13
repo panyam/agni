@@ -81,7 +81,7 @@ func (s *DesignService) createStored(ctx context.Context, given string, rec Desi
 		}
 		var err error
 		if out, err = s.appendDesign(ctx, id, r); err != nil && made != "" {
-			err = errors.Join(err, s.projects.DeleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made}))
+			err = errors.Join(err, s.projects.deleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made}))
 			made = ""
 		}
 		return err
@@ -95,7 +95,7 @@ func (s *DesignService) unmake(ctx context.Context, d *webapi.Design, made strin
 	ctx = context.WithoutCancel(ctx)
 	err := errors.Join(s.catalog.DeleteDesign(ctx, d.GetName()), s.dropRevision(ctx, d.GetSeries(), d.GetName()))
 	if made != "" {
-		err = errors.Join(err, s.projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: made}))
+		err = errors.Join(err, s.projects.deleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: made}))
 	}
 	return err
 }

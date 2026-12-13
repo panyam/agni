@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -25,29 +23,29 @@ func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsPack(t *testing.T)
 	dir := t.TempDir()
 	srv := designServer(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), mountset.Folder("tut", "../../examples/tutorial-project"))
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	added, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://tut/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway-rev-b", DesignId: "rev-b"}}}))
+	added, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://tut/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway-rev-b", DesignId: "rev-b"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	d := added.Msg.GetDesigns()[0]
+	d := added.GetDesigns()[0]
 	if !slices.Equal(d.GetPacks(), []string{"packs/gateway"}) {
 		t.Errorf("rev-b's packs = %v; want the project it extends, packs/gateway", d.GetPacks())
 	}
 	if syms := d.GetConfig().GetSymbolPathUris(); len(syms) != 1 || !strings.HasSuffix(syms[0], "/symbols") {
 		t.Errorf("rev-b's symbol folders = %v; want the view's symbols artifact", syms)
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/rev-b"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/rev-b"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	var symbols *webapi.Artifact
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS {
 			symbols = a
 		}
 	}
 	if symbols == nil || symbols.GetName() != "designs/rev-b/artifacts/symbols" || symbols.GetSource().GetPath() != "boards/gateway/symbols" || len(symbols.GetFiles()) == 0 {
-		t.Fatalf("rev-b's artifacts = %v; want a symbols artifact copied from boards/gateway/symbols", arts.Msg.GetArtifacts())
+		t.Fatalf("rev-b's artifacts = %v; want a symbols artifact copied from boards/gateway/symbols", arts.GetArtifacts())
 	}
 
 	// The view's design.yaml, which a read opens, names the symbols artifact's folder.
@@ -79,18 +77,18 @@ func TestNoSymbolCopyLeavesTheFoldersOutAndSaysSo(t *testing.T) {
 	dir := t.TempDir()
 	srv := designServer(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), mountset.Folder("tut", "../../examples/tutorial-project"))
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	added, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://tut/boards", NoSymbolCopy: true, Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway-rev-b", DesignId: "rev-b"}}}))
+	added, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://tut/boards", NoSymbolCopy: true, Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway-rev-b", DesignId: "rev-b"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := added.Msg.GetUncopiedSymbols(); !slices.Equal(got, []string{"designs/rev-b: mount://tut/boards/gateway/symbols"}) {
+	if got := added.GetUncopiedSymbols(); !slices.Equal(got, []string{"designs/rev-b: mount://tut/boards/gateway/symbols"}) {
 		t.Errorf("uncopied_symbols = %v; want rev-b's one symbol folder", got)
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/rev-b"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/rev-b"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS {
 			t.Errorf("no_symbol_copy still copied %s", a.GetName())
 		}
@@ -124,20 +122,20 @@ func TestAnAddedDesignCopiesItsParams(t *testing.T) {
 	dir := t.TempDir()
 	srv := designServerCapped(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), 1<<28, mountset.Folder("boards", boards))
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	added, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://boards/glasgow-revC3", Designs: []*webapi.DesignToAdd{{Folder: "glasgow-revC3", DesignId: "glasgow"}}}))
+	added, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://boards/glasgow-revC3", Designs: []*webapi.DesignToAdd{{Folder: "glasgow-revC3", DesignId: "glasgow"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if uris := added.Msg.GetDesigns()[0].GetConfig().GetParamUris(); len(uris) != 1 || !strings.HasSuffix(uris[0], "/params") {
+	if uris := added.GetDesigns()[0].GetConfig().GetParamUris(); len(uris) != 1 || !strings.HasSuffix(uris[0], "/params") {
 		t.Errorf("glasgow's params folders = %v; want the view's params artifact", uris)
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/glasgow"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/glasgow"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.ContainsFunc(arts.Msg.GetArtifacts(), func(a *webapi.Artifact) bool {
+	if !slices.ContainsFunc(arts.GetArtifacts(), func(a *webapi.Artifact) bool {
 		return a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_PARAMS && a.GetName() == "designs/glasgow/artifacts/params" && len(a.GetFiles()) > 0
 	}) {
-		t.Errorf("glasgow's artifacts = %v; want a params artifact holding the TPD3S014 spec", arts.Msg.GetArtifacts())
+		t.Errorf("glasgow's artifacts = %v; want a params artifact holding the TPD3S014 spec", arts.GetArtifacts())
 	}
 }

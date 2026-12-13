@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/mounts/github/githubtest"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -79,7 +78,7 @@ func TestALocalAccountConnectsGitHubAndImportsThroughIt(t *testing.T) {
 		t.Fatal("carol didn't sign in")
 	}
 	ws := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, server, bearer(session))
-	if listed, err := ws.ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{})); err != nil || listed.Msg.GetSignInUrl() != "" {
+	if listed, err := ws.ListMounts(context.Background(), &webapi.ListMountsRequest{}); err != nil || listed.GetSignInUrl() != "" {
 		t.Errorf("carol's ListMounts = %v, %v; want no sign_in_url on a server that signs no one in with GitHub", listed, err)
 	}
 	path, body := browserConnect(t, gh, server, session, "alice")

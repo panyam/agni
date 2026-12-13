@@ -8,8 +8,10 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"strings"
+
+	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/readers/formats"
@@ -438,7 +440,12 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 // DeleteProject removes a stored project. The designs it lists stay. A project a series names is
 // refused, naming the series, since the series would then belong to nothing. A forced delete of one
 // archives every series naming it, and their designs, and keeps the project (agni issue 2431).
-func (s *ProjectService) DeleteProject(ctx context.Context, req *webapi.DeleteProjectRequest) error {
+func (s *ProjectService) DeleteProject(ctx context.Context, req *webapi.DeleteProjectRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteProject(ctx, req))
+}
+
+// deleteProject is DeleteProject for the service's own callers, which want only the error.
+func (s *ProjectService) deleteProject(ctx context.Context, req *webapi.DeleteProjectRequest) error {
 	id, _, err := s.stored(ctx, req.GetName())
 	if err != nil {
 		return err
@@ -450,7 +457,7 @@ func (s *ProjectService) DeleteProject(ctx context.Context, req *webapi.DeletePr
 	if len(held) > 0 && req.GetForce() {
 		// A forced delete archives what the project holds, and keeps the project they name.
 		for _, name := range held {
-			if err := s.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: name, Force: true}); err != nil {
+			if err := s.deleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: name, Force: true}); err != nil {
 				return err
 			}
 		}

@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
@@ -65,24 +63,24 @@ func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 		t.Errorf("push output does not name README.md as not sent:\n%s", out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/bb-1.1.3"}))
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/bb-1.1.3"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Msg.GetTitle() != "Baseboard 1.1.3" || !strings.HasPrefix(d.Msg.GetSeries(), "series/s") || d.Msg.GetRevision() != 1 ||
-		!inUploads("bb-1.1.3", "schematic/bb.kicad_sch").MatchString(d.Msg.GetEntryUri()) ||
-		len(d.Msg.GetCompanionUris()) != 1 || d.Msg.GetCompanionUris()[0] != d.Msg.GetUri()+"/board/bb.kicad_pcb" {
-		t.Errorf("pushed design = %v; want the descriptor's title, @1 of a series of its own, the root sheet as entry and the board as companion", d.Msg)
+	if d.GetTitle() != "Baseboard 1.1.3" || !strings.HasPrefix(d.GetSeries(), "series/s") || d.GetRevision() != 1 ||
+		!inUploads("bb-1.1.3", "schematic/bb.kicad_sch").MatchString(d.GetEntryUri()) ||
+		len(d.GetCompanionUris()) != 1 || d.GetCompanionUris()[0] != d.GetUri()+"/board/bb.kicad_pcb" {
+		t.Errorf("pushed design = %v; want the descriptor's title, @1 of a series of its own, the root sheet as entry and the board as companion", d)
 	}
 	if !strings.Contains(out, `design.yaml's series "bb" is not a series name`) {
 		t.Errorf("push output does not say design.yaml's series stays local:\n%s", out)
 	}
-	list, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/bb-1.1.3"}))
-	if err != nil || len(list.Msg.GetArtifacts()) != 2 {
+	list, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/bb-1.1.3"})
+	if err != nil || len(list.GetArtifacts()) != 2 {
 		t.Fatalf("artifacts = %v, %v; want board and schematic", list, err)
 	}
 	var sch []string
-	for _, f := range list.Msg.GetArtifacts()[1].GetFiles() {
+	for _, f := range list.GetArtifacts()[1].GetFiles() {
 		sch = append(sch, f.GetPath())
 	}
 	if !slices.Equal(sch, []string{"bb.kicad_pro", "bb.kicad_sch", "power.kicad_sch"}) {
@@ -91,12 +89,12 @@ func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 
 	// A second push replaces both artifacts in one write.
 	writeFiles(t, dir, map[string]string{"bb.kicad_pcb": "(kicad_pcb rev2)"})
-	before := list.Msg.GetArtifacts()[0].GetFiles()[0].GetSha256()
+	before := list.GetArtifacts()[0].GetFiles()[0].GetSha256()
 	if out, err := runDesigns(t, srv.URL, "push", dir); err != nil {
 		t.Fatalf("second push: %v\n%s", err, out)
 	}
-	b, err := designs.GetArtifact(ctx, connect.NewRequest(&webapi.GetArtifactRequest{Name: "designs/bb-1.1.3/artifacts/board"}))
-	if err != nil || b.Msg.GetFiles()[0].GetSha256() == before {
+	b, err := designs.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: "designs/bb-1.1.3/artifacts/board"})
+	if err != nil || b.GetFiles()[0].GetSha256() == before {
 		t.Errorf("board after the second push = %v, %v; want its new contents", b, err)
 	}
 }
@@ -130,8 +128,8 @@ func TestPutReplacesAnArtifactWhole(t *testing.T) {
 			t.Fatalf("put %s: %v\n%s", dir, err, out)
 		}
 	}
-	a, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL).GetArtifact(ctx, connect.NewRequest(&webapi.GetArtifactRequest{Name: "designs/mul/artifacts/schematic"}))
-	if err != nil || len(a.Msg.GetFiles()) != 1 || a.Msg.GetFiles()[0].GetPath() != "mul.kicad_sch" {
+	a, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL).GetArtifact(ctx, &webapi.GetArtifactRequest{Name: "designs/mul/artifacts/schematic"})
+	if err != nil || len(a.GetFiles()) != 1 || a.GetFiles()[0].GetPath() != "mul.kicad_sch" {
 		t.Errorf("schematic after the second put = %v, %v; want only mul.kicad_sch, the first put's sheet gone", a, err)
 	}
 	out, err := runDesigns(t, srv.URL, "get", "mul")

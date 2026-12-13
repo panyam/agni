@@ -6,7 +6,6 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -37,15 +36,15 @@ func opened(t *testing.T, eng *Engine) []proto.Message {
 	defer srv.Close()
 	ctx := context.Background()
 	snap := snapAt(t, srv)
-	d, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snap}))
+	d, err := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL).GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap}))
+	c, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return []proto.Message{d.Msg, c.Msg}
+	return []proto.Message{d, c}
 }
 
 func gatewayEngine(t *testing.T, store service.BlobStore, version string, edit func(map[string][]byte)) *Engine {

@@ -33,7 +33,7 @@ func TestAStoredProjectIsCreatedUpdatedListedAndDeleted(t *testing.T) {
 	if got, err := svc.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/b200"}); err != nil || got.GetTitle() != "B200" {
 		t.Errorf("GetProject = %+v, %v; want the stored project", got, err)
 	}
-	if err := svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/b200"}); err != nil {
+	if _, err := svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/b200"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/b200"}); !errors.Is(err, ErrNotFound) {
@@ -66,13 +66,13 @@ func TestAProjectServiceRefusesWhatItCannotWrite(t *testing.T) {
 	if _, err := svc.UpdateProject(ctx, &webapi.UpdateProjectRequest{Project: &webapi.Project{Name: "projects/gateway", Title: "x"}}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("UpdateProject of a mounted project = %v, want ErrFailedPrecondition", err)
 	}
-	if err := svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/gateway"}); !errors.Is(err, ErrFailedPrecondition) {
+	if _, err := svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/gateway"}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("DeleteProject of a mounted project = %v, want ErrFailedPrecondition", err)
 	}
 	if _, err := svc.UpdateProject(ctx, &webapi.UpdateProjectRequest{Project: &webapi.Project{Name: "projects/b200"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"uri"}}}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("UpdateProject of uri = %v, want ErrInvalidArgument", err)
 	}
-	if err := svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/none"}); !errors.Is(err, ErrNotFound) {
+	if _, err := svc.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/none"}); !errors.Is(err, ErrNotFound) {
 		t.Errorf("DeleteProject of a missing project = %v, want ErrNotFound", err)
 	}
 	unstored := NewProjectService(fixtureStore())

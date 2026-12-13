@@ -10,8 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -27,15 +25,15 @@ func TestAnIntervalLineNamesTheDrawingACheckLeftHeld(t *testing.T) {
 		s := serveAnswers(t, viewerOpts{extraMounts: tutorialMount(t), parts: parts, diagnostics: &diagnosticsConfig{path: path, every: time.Second}})
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 		check := webapiconnect.NewCheckServiceClient(http.DefaultClient, s.url)
-		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}}))
+		snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		run, err := check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap.Msg.GetName()}))
+		run, err := check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap.GetName()})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(run.Msg.GetFindings()) == 0 {
+		if len(run.GetFindings()) == 0 {
 			t.Fatal("the check found nothing, so nothing was placed on a sheet")
 		}
 		after := time.Now().Unix()

@@ -42,7 +42,7 @@ type DiffServiceClient interface {
 	// DiffDesigns loads both snapshots' netlist IR. It returns the classified report and the
 	// highlight maps, and the viewer joins those maps to geometry. If either side fails to load
 	// (unknown mount, escaping path, no netlist reader), the call fails. There is no partial diff.
-	DiffDesigns(context.Context, *connect.Request[webapi.DiffDesignsRequest]) (*connect.Response[webapi.DiffDesignsResponse], error)
+	DiffDesigns(context.Context, *webapi.DiffDesignsRequest) (*webapi.DiffDesignsResponse, error)
 }
 
 // NewDiffServiceClient constructs a client for the agni.v1.webapi.DiffService service. By default,
@@ -71,8 +71,12 @@ type diffServiceClient struct {
 }
 
 // DiffDesigns calls agni.v1.webapi.DiffService.DiffDesigns.
-func (c *diffServiceClient) DiffDesigns(ctx context.Context, req *connect.Request[webapi.DiffDesignsRequest]) (*connect.Response[webapi.DiffDesignsResponse], error) {
-	return c.diffDesigns.CallUnary(ctx, req)
+func (c *diffServiceClient) DiffDesigns(ctx context.Context, req *webapi.DiffDesignsRequest) (*webapi.DiffDesignsResponse, error) {
+	response, err := c.diffDesigns.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DiffServiceHandler is an implementation of the agni.v1.webapi.DiffService service.
@@ -80,7 +84,7 @@ type DiffServiceHandler interface {
 	// DiffDesigns loads both snapshots' netlist IR. It returns the classified report and the
 	// highlight maps, and the viewer joins those maps to geometry. If either side fails to load
 	// (unknown mount, escaping path, no netlist reader), the call fails. There is no partial diff.
-	DiffDesigns(context.Context, *connect.Request[webapi.DiffDesignsRequest]) (*connect.Response[webapi.DiffDesignsResponse], error)
+	DiffDesigns(context.Context, *webapi.DiffDesignsRequest) (*webapi.DiffDesignsResponse, error)
 }
 
 // NewDiffServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -90,7 +94,7 @@ type DiffServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewDiffServiceHandler(svc DiffServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	diffServiceMethods := webapi.File_agni_v1_webapi_diff_proto.Services().ByName("DiffService").Methods()
-	diffServiceDiffDesignsHandler := connect.NewUnaryHandler(
+	diffServiceDiffDesignsHandler := connect.NewUnaryHandlerSimple(
 		DiffServiceDiffDesignsProcedure,
 		svc.DiffDesigns,
 		connect.WithSchema(diffServiceMethods.ByName("DiffDesigns")),
@@ -109,6 +113,6 @@ func NewDiffServiceHandler(svc DiffServiceHandler, opts ...connect.HandlerOption
 // UnimplementedDiffServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDiffServiceHandler struct{}
 
-func (UnimplementedDiffServiceHandler) DiffDesigns(context.Context, *connect.Request[webapi.DiffDesignsRequest]) (*connect.Response[webapi.DiffDesignsResponse], error) {
+func (UnimplementedDiffServiceHandler) DiffDesigns(context.Context, *webapi.DiffDesignsRequest) (*webapi.DiffDesignsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DiffService.DiffDesigns is not implemented"))
 }

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -326,7 +327,12 @@ func (s *PackService) UpdatePack(ctx context.Context, req *webapi.UpdatePackRequ
 }
 
 // DeletePack removes a pack.
-func (s *PackService) DeletePack(ctx context.Context, req *webapi.DeletePackRequest) error {
+func (s *PackService) DeletePack(ctx context.Context, req *webapi.DeletePackRequest) (*emptypb.Empty, error) {
+	return emptied(s.deletePack(ctx, req))
+}
+
+// deletePack is DeletePack for the service's own callers, which want only the error.
+func (s *PackService) deletePack(ctx context.Context, req *webapi.DeletePackRequest) error {
 	id, ok := PackID(req.GetName())
 	if !ok {
 		return fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, req.GetName())

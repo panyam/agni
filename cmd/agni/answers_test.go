@@ -13,8 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/storeurl"
@@ -91,18 +89,18 @@ func (s *answersServer) openBoard(t *testing.T, def *webapi.Snapshot) string {
 	ctx := context.Background()
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
-	snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: def, ReadBoard: true}))
+	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: def, ReadBoard: true})
 	if err != nil {
 		t.Fatalf("Ingest %v: %v", def, err)
 	}
-	cat, err := view.GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+	cat, err := view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
 	if err != nil {
 		t.Fatalf("GetBoardCatalog: %v", err)
 	}
-	if len(cat.Msg.GetBoardLayers()) == 0 || cat.Msg.GetGeometryKey() == "" {
-		t.Fatalf("GetBoardCatalog = %v; want the board's rows and a geometry key", cat.Msg)
+	if len(cat.GetBoardLayers()) == 0 || cat.GetGeometryKey() == "" {
+		t.Fatalf("GetBoardCatalog = %v; want the board's rows and a geometry key", cat)
 	}
-	return cat.Msg.GetGeometryKey()
+	return cat.GetGeometryKey()
 }
 
 // tallies reads the cache's built and restored counts for each of boardLayers.
@@ -240,19 +238,19 @@ func TestAWrittenDesignIsPreparedBeforeItsFirstOpen(t *testing.T) {
 		files = append(files, &webapi.SnapshotFile{Path: name, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))})
 		contents = append(contents, b)
 	}
-	if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+	if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: contents}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	if n := countEntries(t, dir); n != 0 {
 		t.Fatalf("the store holds %d entries before the design has files; want none", n)
 	}
-	if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	if _, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/netlist", Files: files[:1]}, AllowMissing: true},
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: files[1:]}, AllowMissing: true},
-	}})); err != nil {
+	}}); err != nil {
 		t.Fatal(err)
 	}
 	deadline := time.Now().Add(60 * time.Second)
@@ -323,16 +321,16 @@ func storeGateway(t *testing.T, srv *answersServer) {
 		files = append(files, &webapi.SnapshotFile{Path: name, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))})
 		contents = append(contents, b)
 	}
-	if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+	if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: contents}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	if _, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/netlist", Files: files[:1]}, AllowMissing: true},
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: files[1:]}, AllowMissing: true},
-	}})); err != nil {
+	}}); err != nil {
 		t.Fatal(err)
 	}
 	deadline := time.Now().Add(60 * time.Second)

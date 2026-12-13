@@ -58,7 +58,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 			if project != "" {
 				req.Project = projectName(project)
 			}
-			r, err := unary(cmd.Context(), c.CreateReport, req)
+			r, err := c.CreateReport(cmd.Context(), req)
 			if err != nil {
 				return err
 			}
@@ -80,7 +80,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 				return err
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := unary(cmd.Context(), c.ListReports, &webapi.ListReportsRequest{Parent: designName(args[0]), PageToken: token})
+				resp, err := c.ListReports(cmd.Context(), &webapi.ListReportsRequest{Parent: designName(args[0]), PageToken: token})
 				if err != nil {
 					return err
 				}
@@ -106,7 +106,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 			if err != nil {
 				return err
 			}
-			r, err := unary(cmd.Context(), c.GetReport, &webapi.GetReportRequest{Name: args[0]})
+			r, err := c.GetReport(cmd.Context(), &webapi.GetReportRequest{Name: args[0]})
 			if err != nil {
 				return err
 			}
@@ -127,7 +127,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 			if err != nil {
 				return err
 			}
-			_, err = unary(cmd.Context(), c.DeleteReport, &webapi.DeleteReportRequest{Name: args[0]})
+			_, err = c.DeleteReport(cmd.Context(), &webapi.DeleteReportRequest{Name: args[0]})
 			return err
 		},
 	}

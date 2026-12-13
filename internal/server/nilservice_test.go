@@ -22,23 +22,23 @@ func TestANilServiceAnswersUnimplemented(t *testing.T) {
 	ctx := context.Background()
 	for name, call := range map[string]func() error{
 		"review": func() error {
-			_, err := webapiconnect.NewReviewServiceClient(http.DefaultClient, srv.URL).ListReviews(ctx, connect.NewRequest(&webapi.ListReviewsRequest{}))
+			_, err := webapiconnect.NewReviewServiceClient(http.DefaultClient, srv.URL).ListReviews(ctx, &webapi.ListReviewsRequest{})
 			return err
 		},
 		"check": func() error {
-			_, err := webapiconnect.NewCheckServiceClient(http.DefaultClient, srv.URL).ListRules(ctx, connect.NewRequest(&webapi.ListRulesRequest{}))
+			_, err := webapiconnect.NewCheckServiceClient(http.DefaultClient, srv.URL).ListRules(ctx, &webapi.ListRulesRequest{})
 			return err
 		},
 		"lexicon": func() error {
-			_, err := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL).GetLexicon(ctx, connect.NewRequest(&webapi.GetLexiconRequest{}))
+			_, err := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL).GetLexicon(ctx, &webapi.GetLexiconRequest{})
 			return err
 		},
 		"query": func() error {
-			_, err := webapiconnect.NewQueryServiceClient(http.DefaultClient, srv.URL).RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{}))
+			_, err := webapiconnect.NewQueryServiceClient(http.DefaultClient, srv.URL).RunQuery(ctx, &webapi.RunQueryRequest{})
 			return err
 		},
 		"workspace": func() error {
-			_, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, srv.URL).ListMounts(ctx, connect.NewRequest(&webapi.ListMountsRequest{}))
+			_, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, srv.URL).ListMounts(ctx, &webapi.ListMountsRequest{})
 			return err
 		},
 	} {

@@ -202,7 +202,7 @@ func TestALinkedPackFromAPrivateRepoOpensOnlyForItsReaders(t *testing.T) {
 	denied("ResolvePacks, as a check under the pack reads it", err)
 	_, err = svc.SyncPack(bob, &webapi.SyncPackRequest{Name: "packs/house"})
 	denied("SyncPack", err)
-	denied("DeletePack", svc.DeletePack(bob, &webapi.DeletePackRequest{Name: "packs/house"}))
+	denied("DeletePack", second(svc.DeletePack(bob, &webapi.DeletePackRequest{Name: "packs/house"})))
 	_, err = svc.LinkPack(bob, &webapi.LinkPackRequest{PackId: "mine", Source: &webapi.ArtifactSource{Mount: "rules", Path: "rules", Ref: "main"}})
 	denied("LinkPack from the repo", err)
 	files, err := mounts.ParseURI(house.GetUri() + "/profiles/can.yaml")

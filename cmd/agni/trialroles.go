@@ -12,7 +12,6 @@ import (
 	"slices"
 	"time"
 
-	"connectrpc.com/connect"
 	"gopkg.in/yaml.v3"
 
 	"github.com/panyam/agni/feedback"
@@ -232,26 +231,26 @@ func waitPrepared(ctx context.Context, p *roleProcess) ([]string, error) {
 // prepared answers the server's designs, and whether each has a manifest whose every producer is
 // done, with no build running. A failed build is an error.
 func prepared(ctx context.Context, designs webapiconnect.DesignServiceClient) ([]string, bool, error) {
-	list, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{}))
+	list, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{})
 	if err != nil {
 		return nil, false, err
 	}
 	var names []string
-	for _, d := range list.Msg.GetDesigns() {
+	for _, d := range list.GetDesigns() {
 		names = append(names, d.GetName())
 	}
 	if len(names) == 0 {
 		return nil, false, nil
 	}
 	for _, name := range names {
-		m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}))
+		m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"})
 		if err != nil {
 			return nil, false, err
 		}
-		if len(m.Msg.GetEntries()) == 0 {
+		if len(m.GetEntries()) == 0 {
 			return names, false, nil
 		}
-		for _, e := range m.Msg.GetEntries() {
+		for _, e := range m.GetEntries() {
 			if e.GetState() == webapi.PartsState_PARTS_STATE_FAILED || e.GetBuilding().GetState() == webapi.PartsState_PARTS_STATE_FAILED {
 				return nil, false, fmt.Errorf("a %s build failed", e.GetProducer())
 			}

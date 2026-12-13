@@ -33,7 +33,7 @@ func TestAWrittenDesignIsMadeIntoPartsOnce(t *testing.T) {
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.url)
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
 	fileOf := func(name string, b []byte) *webapi.SnapshotFile {
-		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 			t.Fatal(err)
 		}
 		sum := sha256.Sum256(b)
@@ -47,26 +47,26 @@ func TestAWrittenDesignIsMadeIntoPartsOnce(t *testing.T) {
 		return b
 	}
 	schematic, board := read("gateway.kicad_sch"), read("gateway.kicad_pcb")
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	write := func(board []byte) {
 		t.Helper()
-		if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+		if _, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
 			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/schematic", Files: []*webapi.SnapshotFile{fileOf("gateway.kicad_sch", schematic)}}, AllowMissing: true},
 			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{fileOf("gateway.kicad_pcb", board)}}, AllowMissing: true},
-		}})); err != nil {
+		}}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	manifest := func() map[string]*webapi.PartsEntry {
 		t.Helper()
-		m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+		m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		out := map[string]*webapi.PartsEntry{}
-		for _, e := range m.Msg.GetEntries() {
+		for _, e := range m.GetEntries() {
 			out[e.GetProducer()] = e
 		}
 		return out
@@ -113,7 +113,7 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.url)
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
 	fileOf := func(name string, b []byte) *webapi.SnapshotFile {
-		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 			t.Fatal(err)
 		}
 		sum := sha256.Sum256(b)
@@ -127,15 +127,15 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 		return b
 	}
 	schematic, board := read("gateway.kicad_sch"), read("gateway.kicad_pcb")
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	write := func(board []byte) {
 		t.Helper()
-		if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+		if _, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
 			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/schematic", Files: []*webapi.SnapshotFile{fileOf("gateway.kicad_sch", schematic)}}, AllowMissing: true},
 			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{fileOf("gateway.kicad_pcb", board)}}, AllowMissing: true},
-		}})); err != nil {
+		}}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -144,26 +144,26 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 		out := map[string]*webapi.Part{}
 		token := ""
 		for {
-			resp, err := designs.ListParts(ctx, connect.NewRequest(&webapi.ListPartsRequest{Parent: "designs/gateway", PageSize: 7, PageToken: token}))
+			resp, err := designs.ListParts(ctx, &webapi.ListPartsRequest{Parent: "designs/gateway", PageSize: 7, PageToken: token})
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, p := range resp.Msg.GetParts() {
+			for _, p := range resp.GetParts() {
 				out[p.GetProducer()+"|"+p.GetItem()] = p
 			}
-			if token = resp.Msg.GetNextPageToken(); token == "" {
+			if token = resp.GetNextPageToken(); token == "" {
 				return out
 			}
 		}
 	}
 
 	write(board)
-	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	counted := 0
-	for _, e := range m.Msg.GetEntries() {
+	for _, e := range m.GetEntries() {
 		counted += int(e.GetParts())
 	}
 	first := list()
@@ -174,12 +174,12 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 	if geometry == nil {
 		t.Fatalf("no part for the board's F.Cu geometry among %d", len(first))
 	}
-	got, err := designs.GetPart(ctx, connect.NewRequest(&webapi.GetPartRequest{Name: geometry.GetName()}))
+	got, err := designs.GetPart(ctx, &webapi.GetPartRequest{Name: geometry.GetName()})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Msg.GetEtag() != geometry.GetRef().GetHash() || got.Msg.GetName() != geometry.GetName() {
-		t.Errorf("GetPart = %v; want the part ListParts named", got.Msg)
+	if got.GetEtag() != geometry.GetRef().GetHash() || got.GetName() != geometry.GetName() {
+		t.Errorf("GetPart = %v; want the part ListParts named", got)
 	}
 	resp, err := http.Get(srv.url + geometry.GetRawUri())
 	if err != nil {
@@ -215,17 +215,17 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 	if r, err := noFollow.Get(srv.url + "/designs/gateway/parts/nosuchpart/raw"); err != nil || r.StatusCode != http.StatusNotFound {
 		t.Errorf("the raw link of a part the design lacks = %v, %v; want 404", r, err)
 	}
-	if _, err := designs.GetPart(ctx, connect.NewRequest(&webapi.GetPartRequest{Name: "designs/gateway/parts/nosuchpart"})); connect.CodeOf(err) != connect.CodeNotFound {
+	if _, err := designs.GetPart(ctx, &webapi.GetPartRequest{Name: "designs/gateway/parts/nosuchpart"}); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Errorf("GetPart of a part the design lacks = %v; want NOT_FOUND", err)
 	}
 
 	write(append(append([]byte{}, board...), '\n'))
-	rebuilt, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	rebuilt, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, e := range rebuilt.Msg.GetEntries() {
-		for _, f := range m.Msg.GetEntries() {
+	for _, e := range rebuilt.GetEntries() {
+		for _, f := range m.GetEntries() {
 			if e.GetProducer() == "board" && f.GetProducer() == "board" && e.GetBuilt().AsTime().Equal(f.GetBuilt().AsTime()) {
 				t.Fatal("the new board file built no new board parts, so the names below were not checked across a build")
 			}
@@ -288,30 +288,30 @@ func TestAPrepareLeavesADesignToAServerThatWroteItsManifestFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+	if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 		t.Fatal(err)
 	}
 	sum := sha256.Sum256(b)
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+	if _, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
-	}})); err != nil {
+	}}); err != nil {
 		t.Fatalf("the write answered %v; a prepare that lost its manifest's race still stores the design", err)
 	}
 	if !race.raced.Load() {
 		t.Fatal("the server never wrote a manifest, so nothing raced")
 	}
-	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	// Every write after the other server's lands on its version, so the generation counts on from
 	// 99. A store that fires the design's change again may prepare it once more, on top of 99. A write
 	// on the version this server first read would start again from where it left off, below 99.
-	if m.Msg.GetGeneration() < 99 {
-		t.Errorf("the manifest is at generation %d; want 99 or later, counted on from the other server's write", m.Msg.GetGeneration())
+	if m.GetGeneration() < 99 {
+		t.Errorf("the manifest is at generation %d; want 99 or later, counted on from the other server's write", m.GetGeneration())
 	}
 }
 
@@ -332,52 +332,52 @@ func TestAWritesPreparationIsAnOperation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	write := func(board []byte) string {
 		t.Helper()
-		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{board}})); err != nil {
+		if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{board}}); err != nil {
 			t.Fatal(err)
 		}
 		sum := sha256.Sum256(board)
-		resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+		resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
 			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(board))}}}, AllowMissing: true},
-		}}))
+		}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return resp.Msg.GetOperation()
+		return resp.GetOperation()
 	}
 	first := write(b)
 	if first == "" {
 		t.Fatal("the write named no operation")
 	}
-	op, err := operations.WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: first, TimeoutMs: 30_000}))
+	op, err := operations.WaitOperation(ctx, &webapi.WaitOperationRequest{Name: first, TimeoutMs: 30_000})
 	if err != nil {
 		t.Fatal(err)
 	}
-	o := op.Msg
+	o := op
 	if o.GetState() != webapi.OperationState_OPERATION_STATE_DONE || o.GetDesign() != "designs/gateway" || o.GetProducers() == 0 || o.GetProducersDone() != o.GetProducers() || o.GetGeneration() == 0 || o.GetDoneTime() == nil {
 		t.Errorf("the write's operation = %v; want DONE on designs/gateway, every producer finished, a generation and a done time", o)
 	}
-	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m.Msg.GetOperation() != first || m.Msg.GetGeneration() != o.GetGeneration() {
-		t.Errorf("the manifest names %q at generation %d; want %s at %d", m.Msg.GetOperation(), m.Msg.GetGeneration(), first, o.GetGeneration())
+	if m.GetOperation() != first || m.GetGeneration() != o.GetGeneration() {
+		t.Errorf("the manifest names %q at generation %d; want %s at %d", m.GetOperation(), m.GetGeneration(), first, o.GetGeneration())
 	}
 	second := write(append(append([]byte{}, b...), '\n'))
 	if second == "" || second == first {
 		t.Errorf("a second write named %q; want an operation of its own, not %s", second, first)
 	}
-	list, err := operations.ListOperations(ctx, connect.NewRequest(&webapi.ListOperationsRequest{Filter: `design = "designs/gateway"`}))
+	list, err := operations.ListOperations(ctx, &webapi.ListOperationsRequest{Filter: `design = "designs/gateway"`})
 	if err != nil {
 		t.Fatal(err)
 	}
 	var names []string
-	for _, op := range list.Msg.GetOperations() {
+	for _, op := range list.GetOperations() {
 		names = append(names, op.GetName())
 	}
 	if len(names) != 2 || names[0] != second || names[1] != first {

@@ -48,14 +48,14 @@ const (
 type OperationServiceClient interface {
 	// GetOperation answers one operation by name, "operations/{operation}". One expired or never made
 	// is NOT_FOUND.
-	GetOperation(context.Context, *connect.Request[webapi.GetOperationRequest]) (*connect.Response[webapi.Operation], error)
+	GetOperation(context.Context, *webapi.GetOperationRequest) (*webapi.Operation, error)
 	// ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
 	// `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
 	// keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
-	ListOperations(context.Context, *connect.Request[webapi.ListOperationsRequest]) (*connect.Response[webapi.ListOperationsResponse], error)
+	ListOperations(context.Context, *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error)
 	// WaitOperation answers the operation once it is done or failed, or as it stands when timeout
 	// passes first, as AIP-151's Wait does. A timeout of 0 uses the server's limit, a minute.
-	WaitOperation(context.Context, *connect.Request[webapi.WaitOperationRequest]) (*connect.Response[webapi.Operation], error)
+	WaitOperation(context.Context, *webapi.WaitOperationRequest) (*webapi.Operation, error)
 }
 
 // NewOperationServiceClient constructs a client for the agni.v1.webapi.OperationService service. By
@@ -98,32 +98,44 @@ type operationServiceClient struct {
 }
 
 // GetOperation calls agni.v1.webapi.OperationService.GetOperation.
-func (c *operationServiceClient) GetOperation(ctx context.Context, req *connect.Request[webapi.GetOperationRequest]) (*connect.Response[webapi.Operation], error) {
-	return c.getOperation.CallUnary(ctx, req)
+func (c *operationServiceClient) GetOperation(ctx context.Context, req *webapi.GetOperationRequest) (*webapi.Operation, error) {
+	response, err := c.getOperation.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListOperations calls agni.v1.webapi.OperationService.ListOperations.
-func (c *operationServiceClient) ListOperations(ctx context.Context, req *connect.Request[webapi.ListOperationsRequest]) (*connect.Response[webapi.ListOperationsResponse], error) {
-	return c.listOperations.CallUnary(ctx, req)
+func (c *operationServiceClient) ListOperations(ctx context.Context, req *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error) {
+	response, err := c.listOperations.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WaitOperation calls agni.v1.webapi.OperationService.WaitOperation.
-func (c *operationServiceClient) WaitOperation(ctx context.Context, req *connect.Request[webapi.WaitOperationRequest]) (*connect.Response[webapi.Operation], error) {
-	return c.waitOperation.CallUnary(ctx, req)
+func (c *operationServiceClient) WaitOperation(ctx context.Context, req *webapi.WaitOperationRequest) (*webapi.Operation, error) {
+	response, err := c.waitOperation.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // OperationServiceHandler is an implementation of the agni.v1.webapi.OperationService service.
 type OperationServiceHandler interface {
 	// GetOperation answers one operation by name, "operations/{operation}". One expired or never made
 	// is NOT_FOUND.
-	GetOperation(context.Context, *connect.Request[webapi.GetOperationRequest]) (*connect.Response[webapi.Operation], error)
+	GetOperation(context.Context, *webapi.GetOperationRequest) (*webapi.Operation, error)
 	// ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
 	// `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
 	// keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
-	ListOperations(context.Context, *connect.Request[webapi.ListOperationsRequest]) (*connect.Response[webapi.ListOperationsResponse], error)
+	ListOperations(context.Context, *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error)
 	// WaitOperation answers the operation once it is done or failed, or as it stands when timeout
 	// passes first, as AIP-151's Wait does. A timeout of 0 uses the server's limit, a minute.
-	WaitOperation(context.Context, *connect.Request[webapi.WaitOperationRequest]) (*connect.Response[webapi.Operation], error)
+	WaitOperation(context.Context, *webapi.WaitOperationRequest) (*webapi.Operation, error)
 }
 
 // NewOperationServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -133,19 +145,19 @@ type OperationServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewOperationServiceHandler(svc OperationServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	operationServiceMethods := webapi.File_agni_v1_webapi_operations_proto.Services().ByName("OperationService").Methods()
-	operationServiceGetOperationHandler := connect.NewUnaryHandler(
+	operationServiceGetOperationHandler := connect.NewUnaryHandlerSimple(
 		OperationServiceGetOperationProcedure,
 		svc.GetOperation,
 		connect.WithSchema(operationServiceMethods.ByName("GetOperation")),
 		connect.WithHandlerOptions(opts...),
 	)
-	operationServiceListOperationsHandler := connect.NewUnaryHandler(
+	operationServiceListOperationsHandler := connect.NewUnaryHandlerSimple(
 		OperationServiceListOperationsProcedure,
 		svc.ListOperations,
 		connect.WithSchema(operationServiceMethods.ByName("ListOperations")),
 		connect.WithHandlerOptions(opts...),
 	)
-	operationServiceWaitOperationHandler := connect.NewUnaryHandler(
+	operationServiceWaitOperationHandler := connect.NewUnaryHandlerSimple(
 		OperationServiceWaitOperationProcedure,
 		svc.WaitOperation,
 		connect.WithSchema(operationServiceMethods.ByName("WaitOperation")),
@@ -168,14 +180,14 @@ func NewOperationServiceHandler(svc OperationServiceHandler, opts ...connect.Han
 // UnimplementedOperationServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedOperationServiceHandler struct{}
 
-func (UnimplementedOperationServiceHandler) GetOperation(context.Context, *connect.Request[webapi.GetOperationRequest]) (*connect.Response[webapi.Operation], error) {
+func (UnimplementedOperationServiceHandler) GetOperation(context.Context, *webapi.GetOperationRequest) (*webapi.Operation, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.OperationService.GetOperation is not implemented"))
 }
 
-func (UnimplementedOperationServiceHandler) ListOperations(context.Context, *connect.Request[webapi.ListOperationsRequest]) (*connect.Response[webapi.ListOperationsResponse], error) {
+func (UnimplementedOperationServiceHandler) ListOperations(context.Context, *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.OperationService.ListOperations is not implemented"))
 }
 
-func (UnimplementedOperationServiceHandler) WaitOperation(context.Context, *connect.Request[webapi.WaitOperationRequest]) (*connect.Response[webapi.Operation], error) {
+func (UnimplementedOperationServiceHandler) WaitOperation(context.Context, *webapi.WaitOperationRequest) (*webapi.Operation, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.OperationService.WaitOperation is not implemented"))
 }

@@ -110,27 +110,27 @@ type DesignServiceClient interface {
 	// intent come from `design`. An id any design already holds is ALREADY_EXISTS. A server started without
 	// --store answers FAILED_PRECONDITION, and one without --uploads refuses an artifact's files the
 	// same way.
-	CreateDesign(context.Context, *connect.Request[webapi.CreateDesignRequest]) (*connect.Response[webapi.Design], error)
+	CreateDesign(context.Context, *webapi.CreateDesignRequest) (*webapi.Design, error)
 	// GetDesign returns one design by resource name. An id two mounted folders both declare is
 	// FAILED_PRECONDITION naming both, since answering with either could describe the wrong board.
-	GetDesign(context.Context, *connect.Request[webapi.GetDesignRequest]) (*connect.Response[webapi.Design], error)
+	GetDesign(context.Context, *webapi.GetDesignRequest) (*webapi.Design, error)
 	// ListDesigns returns the designs this server holds, ordered by resource name.
-	ListDesigns(context.Context, *connect.Request[webapi.ListDesignsRequest]) (*connect.Response[webapi.ListDesignsResponse], error)
+	ListDesigns(context.Context, *webapi.ListDesignsRequest) (*webapi.ListDesignsResponse, error)
 	// UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
 	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
-	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
+	UpdateDesign(context.Context, *webapi.UpdateDesignRequest) (*webapi.Design, error)
 	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
 	// design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
 	// them, unless the request forces it. A forced delete clears the link on each of them, records the
 	// removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
 	// To keep a design out of the way and every link working, archive it with UpdateDesign instead.
-	DeleteDesign(context.Context, *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteDesign(context.Context, *webapi.DeleteDesignRequest) (*emptypb.Empty, error)
 	// GetArtifact returns one artifact of a stored design.
-	GetArtifact(context.Context, *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	GetArtifact(context.Context, *webapi.GetArtifactRequest) (*webapi.Artifact, error)
 	// ListArtifacts returns a design's artifacts, ordered by name. A mounted design has none, since its
 	// folder names its files.
-	ListArtifacts(context.Context, *connect.Request[webapi.ListArtifactsRequest]) (*connect.Response[webapi.ListArtifactsResponse], error)
+	ListArtifacts(context.Context, *webapi.ListArtifactsRequest) (*webapi.ListArtifactsResponse, error)
 	// UpdateArtifact replaces an artifact's whole file set in one write, so a reader sees the old files
 	// or the new ones. With allow_missing it creates the artifact. Contents the server lacks are
 	// FAILED_PRECONDITION with a BlobsMissing detail naming their hashes, and the caller sends them with
@@ -139,11 +139,11 @@ type DesignServiceClient interface {
 	// The server reads the files to find the artifact's type and entry. Files that make two designs
 	// are INVALID_ARGUMENT. A write leaving the design with two netlists, two schematics and no netlist,
 	// or two boards is FAILED_PRECONDITION, since the server could not tell which one analysis reads.
-	UpdateArtifact(context.Context, *connect.Request[webapi.UpdateArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	UpdateArtifact(context.Context, *webapi.UpdateArtifactRequest) (*webapi.Artifact, error)
 	// BatchUpdateArtifacts applies several UpdateArtifact requests to one design in one write, so the
 	// design moves from its old artifacts to its new ones with no state in between. Any request failing
 	// fails the batch, and nothing is written.
-	BatchUpdateArtifacts(context.Context, *connect.Request[webapi.BatchUpdateArtifactsRequest]) (*connect.Response[webapi.BatchUpdateArtifactsResponse], error)
+	BatchUpdateArtifacts(context.Context, *webapi.BatchUpdateArtifactsRequest) (*webapi.BatchUpdateArtifactsResponse, error)
 	// ImportDesignFiles puts a folder's files into a design as its artifacts, grouped the way
 	// ProposeDesigns groups a dropped folder (agni issue 1719). The file analysis reads, with every file
 	// it reads, becomes one artifact, and each view of it, such as the board, becomes another. Each is
@@ -159,7 +159,7 @@ type DesignServiceClient interface {
 	// the next. A client sends what each answer names and asks again until none is missing. A folder
 	// of more files, or more bytes by the sizes it lists, than the server's --import-max-files or
 	// --import-max-bytes is INVALID_ARGUMENT before any contents are asked for.
-	ImportDesignFiles(context.Context, *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error)
+	ImportDesignFiles(context.Context, *webapi.ImportDesignFilesRequest) (*webapi.ImportDesignFilesResponse, error)
 	// GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
 	// the server turns each kind of its data into parts, the board's layers and each schematic sheet,
 	// and the manifest says for each kind which version of the design's files its parts were made
@@ -168,15 +168,15 @@ type DesignServiceClient interface {
 	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
 	// parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
 	// to the design's operations with agni issue 2318.
-	GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error)
+	GetPartsManifest(context.Context, *webapi.GetPartsManifestRequest) (*webapi.PartsManifest, error)
 	// ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
 	// features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
 	// what each is and where its bytes are. parent is "designs/{design}". A design the server has not
 	// prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
-	ListParts(context.Context, *connect.Request[webapi.ListPartsRequest]) (*connect.Response[webapi.ListPartsResponse], error)
+	ListParts(context.Context, *webapi.ListPartsRequest) (*webapi.ListPartsResponse, error)
 	// GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
 	// the design no longer has is NOT_FOUND.
-	GetPart(context.Context, *connect.Request[webapi.GetPartRequest]) (*connect.Response[webapi.Part], error)
+	GetPart(context.Context, *webapi.GetPartRequest) (*webapi.Part, error)
 	// AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
 	// the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
 	// Each added design is a stored one: the server copies its files by hash, groups them into
@@ -193,10 +193,10 @@ type DesignServiceClient interface {
 	// the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
 	// design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
 	// FAILED_PRECONDITION.
-	AddDesigns(context.Context, *connect.Request[webapi.AddDesignsRequest]) (*connect.Response[webapi.AddDesignsResponse], error)
+	AddDesigns(context.Context, *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error)
 	// DeleteArtifact removes one artifact. Removing the design's only netlist or schematic leaves the
 	// design unable to be read until another is put.
-	DeleteArtifact(context.Context, *connect.Request[webapi.DeleteArtifactRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteArtifact(context.Context, *webapi.DeleteArtifactRequest) (*emptypb.Empty, error)
 	// LinkArtifact points an artifact at a path in a mount, reads its files and keeps them by hash
 	// (agni issue 1723). With allow_missing it creates the artifact, and it replaces an uploaded one.
 	// A path naming a design's entry or companion takes the files a reader opens from it, grouped as
@@ -204,23 +204,23 @@ type DesignServiceClient interface {
 	// folder takes every file under it. A ref that names a branch, or none, is followed and a sync
 	// moves it. A tag or a commit is pinned. An unknown mount or path is NOT_FOUND, the uploads mount is
 	// INVALID_ARGUMENT, and a source the server can't reach is UNAVAILABLE.
-	LinkArtifact(context.Context, *connect.Request[webapi.LinkArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	LinkArtifact(context.Context, *webapi.LinkArtifactRequest) (*webapi.Artifact, error)
 	// UnlinkArtifact makes a linked artifact an uploaded one. Its files stay as they are, and its
 	// source becomes the uploads mount, so UpdateArtifact can replace them. An uploaded artifact is
 	// returned unchanged.
-	UnlinkArtifact(context.Context, *connect.Request[webapi.UnlinkArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	UnlinkArtifact(context.Context, *webapi.UnlinkArtifactRequest) (*webapi.Artifact, error)
 	// SyncDesign brings a design's followed artifacts to their sources' current versions in one write
 	// (agni issue 1723). Artifacts linked to one mount at one ref move to one version together. An
 	// artifact whose version hasn't changed fetches nothing, and a pinned one is never moved. With
 	// validate_only it reports what a sync would change and writes nothing.
-	SyncDesign(context.Context, *connect.Request[webapi.SyncDesignRequest]) (*connect.Response[webapi.SyncDesignResponse], error)
+	SyncDesign(context.Context, *webapi.SyncDesignRequest) (*webapi.SyncDesignResponse, error)
 	// ListDesignRevisions returns a design's revisions, newest first (agni issue 1725). A revision is
 	// the design's files as of one version of each linked source. By default it lists the ones the
 	// server has read: one is kept each time a link or a sync reads a source, and each time a read
 	// names the design at a ref, "designs/{design}@{ref}". With source set it lists the tags, or a
 	// branch's commits, of the repo the design links instead, read or not. A design with no linked
 	// artifact has none.
-	ListDesignRevisions(context.Context, *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error)
+	ListDesignRevisions(context.Context, *webapi.ListDesignRevisionsRequest) (*webapi.ListDesignRevisionsResponse, error)
 	// ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
 	// server reads the repo through a GitHub connection the caller holds: their own when the server
 	// signs people in, and the one connection everyone shares when it signs no one in. It pins every
@@ -230,20 +230,20 @@ type DesignServiceClient interface {
 	// answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
 	// the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
 	// INVALID_ARGUMENT naming what it makes.
-	ImportDesign(context.Context, *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error)
+	ImportDesign(context.Context, *webapi.ImportDesignRequest) (*webapi.ImportDesignResponse, error)
 	// CreateReport checks a stored design against packs and keeps the run as
 	// "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
 	// own intent: the default packs of the project the request names, then the packs the report names.
 	// The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
 	// report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
 	// hash a report records. A server without --store answers FAILED_PRECONDITION.
-	CreateReport(context.Context, *connect.Request[webapi.CreateReportRequest]) (*connect.Response[webapi.Report], error)
+	CreateReport(context.Context, *webapi.CreateReportRequest) (*webapi.Report, error)
 	// GetReport returns one report, and says whether the design or a pack changed since it ran.
-	GetReport(context.Context, *connect.Request[webapi.GetReportRequest]) (*connect.Response[webapi.Report], error)
+	GetReport(context.Context, *webapi.GetReportRequest) (*webapi.Report, error)
 	// ListReports returns a design's reports, newest first, each saying what changed since it ran.
-	ListReports(context.Context, *connect.Request[webapi.ListReportsRequest]) (*connect.Response[webapi.ListReportsResponse], error)
+	ListReports(context.Context, *webapi.ListReportsRequest) (*webapi.ListReportsResponse, error)
 	// DeleteReport removes one report. DeleteDesign removes a design's reports with it.
-	DeleteReport(context.Context, *connect.Request[webapi.DeleteReportRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteReport(context.Context, *webapi.DeleteReportRequest) (*emptypb.Empty, error)
 }
 
 // NewDesignServiceClient constructs a client for the agni.v1.webapi.DesignService service. By
@@ -433,123 +433,219 @@ type designServiceClient struct {
 }
 
 // CreateDesign calls agni.v1.webapi.DesignService.CreateDesign.
-func (c *designServiceClient) CreateDesign(ctx context.Context, req *connect.Request[webapi.CreateDesignRequest]) (*connect.Response[webapi.Design], error) {
-	return c.createDesign.CallUnary(ctx, req)
+func (c *designServiceClient) CreateDesign(ctx context.Context, req *webapi.CreateDesignRequest) (*webapi.Design, error) {
+	response, err := c.createDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetDesign calls agni.v1.webapi.DesignService.GetDesign.
-func (c *designServiceClient) GetDesign(ctx context.Context, req *connect.Request[webapi.GetDesignRequest]) (*connect.Response[webapi.Design], error) {
-	return c.getDesign.CallUnary(ctx, req)
+func (c *designServiceClient) GetDesign(ctx context.Context, req *webapi.GetDesignRequest) (*webapi.Design, error) {
+	response, err := c.getDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListDesigns calls agni.v1.webapi.DesignService.ListDesigns.
-func (c *designServiceClient) ListDesigns(ctx context.Context, req *connect.Request[webapi.ListDesignsRequest]) (*connect.Response[webapi.ListDesignsResponse], error) {
-	return c.listDesigns.CallUnary(ctx, req)
+func (c *designServiceClient) ListDesigns(ctx context.Context, req *webapi.ListDesignsRequest) (*webapi.ListDesignsResponse, error) {
+	response, err := c.listDesigns.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateDesign calls agni.v1.webapi.DesignService.UpdateDesign.
-func (c *designServiceClient) UpdateDesign(ctx context.Context, req *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error) {
-	return c.updateDesign.CallUnary(ctx, req)
+func (c *designServiceClient) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
+	response, err := c.updateDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteDesign calls agni.v1.webapi.DesignService.DeleteDesign.
-func (c *designServiceClient) DeleteDesign(ctx context.Context, req *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteDesign.CallUnary(ctx, req)
+func (c *designServiceClient) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetArtifact calls agni.v1.webapi.DesignService.GetArtifact.
-func (c *designServiceClient) GetArtifact(ctx context.Context, req *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
-	return c.getArtifact.CallUnary(ctx, req)
+func (c *designServiceClient) GetArtifact(ctx context.Context, req *webapi.GetArtifactRequest) (*webapi.Artifact, error) {
+	response, err := c.getArtifact.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListArtifacts calls agni.v1.webapi.DesignService.ListArtifacts.
-func (c *designServiceClient) ListArtifacts(ctx context.Context, req *connect.Request[webapi.ListArtifactsRequest]) (*connect.Response[webapi.ListArtifactsResponse], error) {
-	return c.listArtifacts.CallUnary(ctx, req)
+func (c *designServiceClient) ListArtifacts(ctx context.Context, req *webapi.ListArtifactsRequest) (*webapi.ListArtifactsResponse, error) {
+	response, err := c.listArtifacts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateArtifact calls agni.v1.webapi.DesignService.UpdateArtifact.
-func (c *designServiceClient) UpdateArtifact(ctx context.Context, req *connect.Request[webapi.UpdateArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
-	return c.updateArtifact.CallUnary(ctx, req)
+func (c *designServiceClient) UpdateArtifact(ctx context.Context, req *webapi.UpdateArtifactRequest) (*webapi.Artifact, error) {
+	response, err := c.updateArtifact.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // BatchUpdateArtifacts calls agni.v1.webapi.DesignService.BatchUpdateArtifacts.
-func (c *designServiceClient) BatchUpdateArtifacts(ctx context.Context, req *connect.Request[webapi.BatchUpdateArtifactsRequest]) (*connect.Response[webapi.BatchUpdateArtifactsResponse], error) {
-	return c.batchUpdateArtifacts.CallUnary(ctx, req)
+func (c *designServiceClient) BatchUpdateArtifacts(ctx context.Context, req *webapi.BatchUpdateArtifactsRequest) (*webapi.BatchUpdateArtifactsResponse, error) {
+	response, err := c.batchUpdateArtifacts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ImportDesignFiles calls agni.v1.webapi.DesignService.ImportDesignFiles.
-func (c *designServiceClient) ImportDesignFiles(ctx context.Context, req *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error) {
-	return c.importDesignFiles.CallUnary(ctx, req)
+func (c *designServiceClient) ImportDesignFiles(ctx context.Context, req *webapi.ImportDesignFilesRequest) (*webapi.ImportDesignFilesResponse, error) {
+	response, err := c.importDesignFiles.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetPartsManifest calls agni.v1.webapi.DesignService.GetPartsManifest.
-func (c *designServiceClient) GetPartsManifest(ctx context.Context, req *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error) {
-	return c.getPartsManifest.CallUnary(ctx, req)
+func (c *designServiceClient) GetPartsManifest(ctx context.Context, req *webapi.GetPartsManifestRequest) (*webapi.PartsManifest, error) {
+	response, err := c.getPartsManifest.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListParts calls agni.v1.webapi.DesignService.ListParts.
-func (c *designServiceClient) ListParts(ctx context.Context, req *connect.Request[webapi.ListPartsRequest]) (*connect.Response[webapi.ListPartsResponse], error) {
-	return c.listParts.CallUnary(ctx, req)
+func (c *designServiceClient) ListParts(ctx context.Context, req *webapi.ListPartsRequest) (*webapi.ListPartsResponse, error) {
+	response, err := c.listParts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetPart calls agni.v1.webapi.DesignService.GetPart.
-func (c *designServiceClient) GetPart(ctx context.Context, req *connect.Request[webapi.GetPartRequest]) (*connect.Response[webapi.Part], error) {
-	return c.getPart.CallUnary(ctx, req)
+func (c *designServiceClient) GetPart(ctx context.Context, req *webapi.GetPartRequest) (*webapi.Part, error) {
+	response, err := c.getPart.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // AddDesigns calls agni.v1.webapi.DesignService.AddDesigns.
-func (c *designServiceClient) AddDesigns(ctx context.Context, req *connect.Request[webapi.AddDesignsRequest]) (*connect.Response[webapi.AddDesignsResponse], error) {
-	return c.addDesigns.CallUnary(ctx, req)
+func (c *designServiceClient) AddDesigns(ctx context.Context, req *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error) {
+	response, err := c.addDesigns.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteArtifact calls agni.v1.webapi.DesignService.DeleteArtifact.
-func (c *designServiceClient) DeleteArtifact(ctx context.Context, req *connect.Request[webapi.DeleteArtifactRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteArtifact.CallUnary(ctx, req)
+func (c *designServiceClient) DeleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteArtifact.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LinkArtifact calls agni.v1.webapi.DesignService.LinkArtifact.
-func (c *designServiceClient) LinkArtifact(ctx context.Context, req *connect.Request[webapi.LinkArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
-	return c.linkArtifact.CallUnary(ctx, req)
+func (c *designServiceClient) LinkArtifact(ctx context.Context, req *webapi.LinkArtifactRequest) (*webapi.Artifact, error) {
+	response, err := c.linkArtifact.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UnlinkArtifact calls agni.v1.webapi.DesignService.UnlinkArtifact.
-func (c *designServiceClient) UnlinkArtifact(ctx context.Context, req *connect.Request[webapi.UnlinkArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
-	return c.unlinkArtifact.CallUnary(ctx, req)
+func (c *designServiceClient) UnlinkArtifact(ctx context.Context, req *webapi.UnlinkArtifactRequest) (*webapi.Artifact, error) {
+	response, err := c.unlinkArtifact.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SyncDesign calls agni.v1.webapi.DesignService.SyncDesign.
-func (c *designServiceClient) SyncDesign(ctx context.Context, req *connect.Request[webapi.SyncDesignRequest]) (*connect.Response[webapi.SyncDesignResponse], error) {
-	return c.syncDesign.CallUnary(ctx, req)
+func (c *designServiceClient) SyncDesign(ctx context.Context, req *webapi.SyncDesignRequest) (*webapi.SyncDesignResponse, error) {
+	response, err := c.syncDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListDesignRevisions calls agni.v1.webapi.DesignService.ListDesignRevisions.
-func (c *designServiceClient) ListDesignRevisions(ctx context.Context, req *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error) {
-	return c.listDesignRevisions.CallUnary(ctx, req)
+func (c *designServiceClient) ListDesignRevisions(ctx context.Context, req *webapi.ListDesignRevisionsRequest) (*webapi.ListDesignRevisionsResponse, error) {
+	response, err := c.listDesignRevisions.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ImportDesign calls agni.v1.webapi.DesignService.ImportDesign.
-func (c *designServiceClient) ImportDesign(ctx context.Context, req *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error) {
-	return c.importDesign.CallUnary(ctx, req)
+func (c *designServiceClient) ImportDesign(ctx context.Context, req *webapi.ImportDesignRequest) (*webapi.ImportDesignResponse, error) {
+	response, err := c.importDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CreateReport calls agni.v1.webapi.DesignService.CreateReport.
-func (c *designServiceClient) CreateReport(ctx context.Context, req *connect.Request[webapi.CreateReportRequest]) (*connect.Response[webapi.Report], error) {
-	return c.createReport.CallUnary(ctx, req)
+func (c *designServiceClient) CreateReport(ctx context.Context, req *webapi.CreateReportRequest) (*webapi.Report, error) {
+	response, err := c.createReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetReport calls agni.v1.webapi.DesignService.GetReport.
-func (c *designServiceClient) GetReport(ctx context.Context, req *connect.Request[webapi.GetReportRequest]) (*connect.Response[webapi.Report], error) {
-	return c.getReport.CallUnary(ctx, req)
+func (c *designServiceClient) GetReport(ctx context.Context, req *webapi.GetReportRequest) (*webapi.Report, error) {
+	response, err := c.getReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListReports calls agni.v1.webapi.DesignService.ListReports.
-func (c *designServiceClient) ListReports(ctx context.Context, req *connect.Request[webapi.ListReportsRequest]) (*connect.Response[webapi.ListReportsResponse], error) {
-	return c.listReports.CallUnary(ctx, req)
+func (c *designServiceClient) ListReports(ctx context.Context, req *webapi.ListReportsRequest) (*webapi.ListReportsResponse, error) {
+	response, err := c.listReports.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteReport calls agni.v1.webapi.DesignService.DeleteReport.
-func (c *designServiceClient) DeleteReport(ctx context.Context, req *connect.Request[webapi.DeleteReportRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteReport.CallUnary(ctx, req)
+func (c *designServiceClient) DeleteReport(ctx context.Context, req *webapi.DeleteReportRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DesignServiceHandler is an implementation of the agni.v1.webapi.DesignService service.
@@ -558,27 +654,27 @@ type DesignServiceHandler interface {
 	// intent come from `design`. An id any design already holds is ALREADY_EXISTS. A server started without
 	// --store answers FAILED_PRECONDITION, and one without --uploads refuses an artifact's files the
 	// same way.
-	CreateDesign(context.Context, *connect.Request[webapi.CreateDesignRequest]) (*connect.Response[webapi.Design], error)
+	CreateDesign(context.Context, *webapi.CreateDesignRequest) (*webapi.Design, error)
 	// GetDesign returns one design by resource name. An id two mounted folders both declare is
 	// FAILED_PRECONDITION naming both, since answering with either could describe the wrong board.
-	GetDesign(context.Context, *connect.Request[webapi.GetDesignRequest]) (*connect.Response[webapi.Design], error)
+	GetDesign(context.Context, *webapi.GetDesignRequest) (*webapi.Design, error)
 	// ListDesigns returns the designs this server holds, ordered by resource name.
-	ListDesigns(context.Context, *connect.Request[webapi.ListDesignsRequest]) (*connect.Response[webapi.ListDesignsResponse], error)
+	ListDesigns(context.Context, *webapi.ListDesignsRequest) (*webapi.ListDesignsResponse, error)
 	// UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
 	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
-	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
+	UpdateDesign(context.Context, *webapi.UpdateDesignRequest) (*webapi.Design, error)
 	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
 	// design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
 	// them, unless the request forces it. A forced delete clears the link on each of them, records the
 	// removed design there (removed_predecessor, removed_related), and then deletes (agni issue 2431).
 	// To keep a design out of the way and every link working, archive it with UpdateDesign instead.
-	DeleteDesign(context.Context, *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteDesign(context.Context, *webapi.DeleteDesignRequest) (*emptypb.Empty, error)
 	// GetArtifact returns one artifact of a stored design.
-	GetArtifact(context.Context, *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	GetArtifact(context.Context, *webapi.GetArtifactRequest) (*webapi.Artifact, error)
 	// ListArtifacts returns a design's artifacts, ordered by name. A mounted design has none, since its
 	// folder names its files.
-	ListArtifacts(context.Context, *connect.Request[webapi.ListArtifactsRequest]) (*connect.Response[webapi.ListArtifactsResponse], error)
+	ListArtifacts(context.Context, *webapi.ListArtifactsRequest) (*webapi.ListArtifactsResponse, error)
 	// UpdateArtifact replaces an artifact's whole file set in one write, so a reader sees the old files
 	// or the new ones. With allow_missing it creates the artifact. Contents the server lacks are
 	// FAILED_PRECONDITION with a BlobsMissing detail naming their hashes, and the caller sends them with
@@ -587,11 +683,11 @@ type DesignServiceHandler interface {
 	// The server reads the files to find the artifact's type and entry. Files that make two designs
 	// are INVALID_ARGUMENT. A write leaving the design with two netlists, two schematics and no netlist,
 	// or two boards is FAILED_PRECONDITION, since the server could not tell which one analysis reads.
-	UpdateArtifact(context.Context, *connect.Request[webapi.UpdateArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	UpdateArtifact(context.Context, *webapi.UpdateArtifactRequest) (*webapi.Artifact, error)
 	// BatchUpdateArtifacts applies several UpdateArtifact requests to one design in one write, so the
 	// design moves from its old artifacts to its new ones with no state in between. Any request failing
 	// fails the batch, and nothing is written.
-	BatchUpdateArtifacts(context.Context, *connect.Request[webapi.BatchUpdateArtifactsRequest]) (*connect.Response[webapi.BatchUpdateArtifactsResponse], error)
+	BatchUpdateArtifacts(context.Context, *webapi.BatchUpdateArtifactsRequest) (*webapi.BatchUpdateArtifactsResponse, error)
 	// ImportDesignFiles puts a folder's files into a design as its artifacts, grouped the way
 	// ProposeDesigns groups a dropped folder (agni issue 1719). The file analysis reads, with every file
 	// it reads, becomes one artifact, and each view of it, such as the board, becomes another. Each is
@@ -607,7 +703,7 @@ type DesignServiceHandler interface {
 	// the next. A client sends what each answer names and asks again until none is missing. A folder
 	// of more files, or more bytes by the sizes it lists, than the server's --import-max-files or
 	// --import-max-bytes is INVALID_ARGUMENT before any contents are asked for.
-	ImportDesignFiles(context.Context, *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error)
+	ImportDesignFiles(context.Context, *webapi.ImportDesignFilesRequest) (*webapi.ImportDesignFilesResponse, error)
 	// GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
 	// the server turns each kind of its data into parts, the board's layers and each schematic sheet,
 	// and the manifest says for each kind which version of the design's files its parts were made
@@ -616,15 +712,15 @@ type DesignServiceHandler interface {
 	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
 	// parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
 	// to the design's operations with agni issue 2318.
-	GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error)
+	GetPartsManifest(context.Context, *webapi.GetPartsManifestRequest) (*webapi.PartsManifest, error)
 	// ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
 	// features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
 	// what each is and where its bytes are. parent is "designs/{design}". A design the server has not
 	// prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
-	ListParts(context.Context, *connect.Request[webapi.ListPartsRequest]) (*connect.Response[webapi.ListPartsResponse], error)
+	ListParts(context.Context, *webapi.ListPartsRequest) (*webapi.ListPartsResponse, error)
 	// GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
 	// the design no longer has is NOT_FOUND.
-	GetPart(context.Context, *connect.Request[webapi.GetPartRequest]) (*connect.Response[webapi.Part], error)
+	GetPart(context.Context, *webapi.GetPartRequest) (*webapi.Part, error)
 	// AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
 	// the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
 	// Each added design is a stored one: the server copies its files by hash, groups them into
@@ -641,10 +737,10 @@ type DesignServiceHandler interface {
 	// the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
 	// design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
 	// FAILED_PRECONDITION.
-	AddDesigns(context.Context, *connect.Request[webapi.AddDesignsRequest]) (*connect.Response[webapi.AddDesignsResponse], error)
+	AddDesigns(context.Context, *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error)
 	// DeleteArtifact removes one artifact. Removing the design's only netlist or schematic leaves the
 	// design unable to be read until another is put.
-	DeleteArtifact(context.Context, *connect.Request[webapi.DeleteArtifactRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteArtifact(context.Context, *webapi.DeleteArtifactRequest) (*emptypb.Empty, error)
 	// LinkArtifact points an artifact at a path in a mount, reads its files and keeps them by hash
 	// (agni issue 1723). With allow_missing it creates the artifact, and it replaces an uploaded one.
 	// A path naming a design's entry or companion takes the files a reader opens from it, grouped as
@@ -652,23 +748,23 @@ type DesignServiceHandler interface {
 	// folder takes every file under it. A ref that names a branch, or none, is followed and a sync
 	// moves it. A tag or a commit is pinned. An unknown mount or path is NOT_FOUND, the uploads mount is
 	// INVALID_ARGUMENT, and a source the server can't reach is UNAVAILABLE.
-	LinkArtifact(context.Context, *connect.Request[webapi.LinkArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	LinkArtifact(context.Context, *webapi.LinkArtifactRequest) (*webapi.Artifact, error)
 	// UnlinkArtifact makes a linked artifact an uploaded one. Its files stay as they are, and its
 	// source becomes the uploads mount, so UpdateArtifact can replace them. An uploaded artifact is
 	// returned unchanged.
-	UnlinkArtifact(context.Context, *connect.Request[webapi.UnlinkArtifactRequest]) (*connect.Response[webapi.Artifact], error)
+	UnlinkArtifact(context.Context, *webapi.UnlinkArtifactRequest) (*webapi.Artifact, error)
 	// SyncDesign brings a design's followed artifacts to their sources' current versions in one write
 	// (agni issue 1723). Artifacts linked to one mount at one ref move to one version together. An
 	// artifact whose version hasn't changed fetches nothing, and a pinned one is never moved. With
 	// validate_only it reports what a sync would change and writes nothing.
-	SyncDesign(context.Context, *connect.Request[webapi.SyncDesignRequest]) (*connect.Response[webapi.SyncDesignResponse], error)
+	SyncDesign(context.Context, *webapi.SyncDesignRequest) (*webapi.SyncDesignResponse, error)
 	// ListDesignRevisions returns a design's revisions, newest first (agni issue 1725). A revision is
 	// the design's files as of one version of each linked source. By default it lists the ones the
 	// server has read: one is kept each time a link or a sync reads a source, and each time a read
 	// names the design at a ref, "designs/{design}@{ref}". With source set it lists the tags, or a
 	// branch's commits, of the repo the design links instead, read or not. A design with no linked
 	// artifact has none.
-	ListDesignRevisions(context.Context, *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error)
+	ListDesignRevisions(context.Context, *webapi.ListDesignRevisionsRequest) (*webapi.ListDesignRevisionsResponse, error)
 	// ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
 	// server reads the repo through a GitHub connection the caller holds: their own when the server
 	// signs people in, and the one connection everyone shares when it signs no one in. It pins every
@@ -678,20 +774,20 @@ type DesignServiceHandler interface {
 	// answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
 	// the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
 	// INVALID_ARGUMENT naming what it makes.
-	ImportDesign(context.Context, *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error)
+	ImportDesign(context.Context, *webapi.ImportDesignRequest) (*webapi.ImportDesignResponse, error)
 	// CreateReport checks a stored design against packs and keeps the run as
 	// "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
 	// own intent: the default packs of the project the request names, then the packs the report names.
 	// The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
 	// report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
 	// hash a report records. A server without --store answers FAILED_PRECONDITION.
-	CreateReport(context.Context, *connect.Request[webapi.CreateReportRequest]) (*connect.Response[webapi.Report], error)
+	CreateReport(context.Context, *webapi.CreateReportRequest) (*webapi.Report, error)
 	// GetReport returns one report, and says whether the design or a pack changed since it ran.
-	GetReport(context.Context, *connect.Request[webapi.GetReportRequest]) (*connect.Response[webapi.Report], error)
+	GetReport(context.Context, *webapi.GetReportRequest) (*webapi.Report, error)
 	// ListReports returns a design's reports, newest first, each saying what changed since it ran.
-	ListReports(context.Context, *connect.Request[webapi.ListReportsRequest]) (*connect.Response[webapi.ListReportsResponse], error)
+	ListReports(context.Context, *webapi.ListReportsRequest) (*webapi.ListReportsResponse, error)
 	// DeleteReport removes one report. DeleteDesign removes a design's reports with it.
-	DeleteReport(context.Context, *connect.Request[webapi.DeleteReportRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteReport(context.Context, *webapi.DeleteReportRequest) (*emptypb.Empty, error)
 }
 
 // NewDesignServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -701,145 +797,145 @@ type DesignServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	designServiceMethods := webapi.File_agni_v1_webapi_designs_proto.Services().ByName("DesignService").Methods()
-	designServiceCreateDesignHandler := connect.NewUnaryHandler(
+	designServiceCreateDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceCreateDesignProcedure,
 		svc.CreateDesign,
 		connect.WithSchema(designServiceMethods.ByName("CreateDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceGetDesignHandler := connect.NewUnaryHandler(
+	designServiceGetDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceGetDesignProcedure,
 		svc.GetDesign,
 		connect.WithSchema(designServiceMethods.ByName("GetDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceListDesignsHandler := connect.NewUnaryHandler(
+	designServiceListDesignsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceListDesignsProcedure,
 		svc.ListDesigns,
 		connect.WithSchema(designServiceMethods.ByName("ListDesigns")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceUpdateDesignHandler := connect.NewUnaryHandler(
+	designServiceUpdateDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceUpdateDesignProcedure,
 		svc.UpdateDesign,
 		connect.WithSchema(designServiceMethods.ByName("UpdateDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceDeleteDesignHandler := connect.NewUnaryHandler(
+	designServiceDeleteDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceDeleteDesignProcedure,
 		svc.DeleteDesign,
 		connect.WithSchema(designServiceMethods.ByName("DeleteDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceGetArtifactHandler := connect.NewUnaryHandler(
+	designServiceGetArtifactHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceGetArtifactProcedure,
 		svc.GetArtifact,
 		connect.WithSchema(designServiceMethods.ByName("GetArtifact")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceListArtifactsHandler := connect.NewUnaryHandler(
+	designServiceListArtifactsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceListArtifactsProcedure,
 		svc.ListArtifacts,
 		connect.WithSchema(designServiceMethods.ByName("ListArtifacts")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceUpdateArtifactHandler := connect.NewUnaryHandler(
+	designServiceUpdateArtifactHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceUpdateArtifactProcedure,
 		svc.UpdateArtifact,
 		connect.WithSchema(designServiceMethods.ByName("UpdateArtifact")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceBatchUpdateArtifactsHandler := connect.NewUnaryHandler(
+	designServiceBatchUpdateArtifactsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceBatchUpdateArtifactsProcedure,
 		svc.BatchUpdateArtifacts,
 		connect.WithSchema(designServiceMethods.ByName("BatchUpdateArtifacts")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceImportDesignFilesHandler := connect.NewUnaryHandler(
+	designServiceImportDesignFilesHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceImportDesignFilesProcedure,
 		svc.ImportDesignFiles,
 		connect.WithSchema(designServiceMethods.ByName("ImportDesignFiles")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceGetPartsManifestHandler := connect.NewUnaryHandler(
+	designServiceGetPartsManifestHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceGetPartsManifestProcedure,
 		svc.GetPartsManifest,
 		connect.WithSchema(designServiceMethods.ByName("GetPartsManifest")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceListPartsHandler := connect.NewUnaryHandler(
+	designServiceListPartsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceListPartsProcedure,
 		svc.ListParts,
 		connect.WithSchema(designServiceMethods.ByName("ListParts")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceGetPartHandler := connect.NewUnaryHandler(
+	designServiceGetPartHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceGetPartProcedure,
 		svc.GetPart,
 		connect.WithSchema(designServiceMethods.ByName("GetPart")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceAddDesignsHandler := connect.NewUnaryHandler(
+	designServiceAddDesignsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceAddDesignsProcedure,
 		svc.AddDesigns,
 		connect.WithSchema(designServiceMethods.ByName("AddDesigns")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceDeleteArtifactHandler := connect.NewUnaryHandler(
+	designServiceDeleteArtifactHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceDeleteArtifactProcedure,
 		svc.DeleteArtifact,
 		connect.WithSchema(designServiceMethods.ByName("DeleteArtifact")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceLinkArtifactHandler := connect.NewUnaryHandler(
+	designServiceLinkArtifactHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceLinkArtifactProcedure,
 		svc.LinkArtifact,
 		connect.WithSchema(designServiceMethods.ByName("LinkArtifact")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceUnlinkArtifactHandler := connect.NewUnaryHandler(
+	designServiceUnlinkArtifactHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceUnlinkArtifactProcedure,
 		svc.UnlinkArtifact,
 		connect.WithSchema(designServiceMethods.ByName("UnlinkArtifact")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceSyncDesignHandler := connect.NewUnaryHandler(
+	designServiceSyncDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceSyncDesignProcedure,
 		svc.SyncDesign,
 		connect.WithSchema(designServiceMethods.ByName("SyncDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceListDesignRevisionsHandler := connect.NewUnaryHandler(
+	designServiceListDesignRevisionsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceListDesignRevisionsProcedure,
 		svc.ListDesignRevisions,
 		connect.WithSchema(designServiceMethods.ByName("ListDesignRevisions")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceImportDesignHandler := connect.NewUnaryHandler(
+	designServiceImportDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceImportDesignProcedure,
 		svc.ImportDesign,
 		connect.WithSchema(designServiceMethods.ByName("ImportDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceCreateReportHandler := connect.NewUnaryHandler(
+	designServiceCreateReportHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceCreateReportProcedure,
 		svc.CreateReport,
 		connect.WithSchema(designServiceMethods.ByName("CreateReport")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceGetReportHandler := connect.NewUnaryHandler(
+	designServiceGetReportHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceGetReportProcedure,
 		svc.GetReport,
 		connect.WithSchema(designServiceMethods.ByName("GetReport")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceListReportsHandler := connect.NewUnaryHandler(
+	designServiceListReportsHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceListReportsProcedure,
 		svc.ListReports,
 		connect.WithSchema(designServiceMethods.ByName("ListReports")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceDeleteReportHandler := connect.NewUnaryHandler(
+	designServiceDeleteReportHandler := connect.NewUnaryHandlerSimple(
 		DesignServiceDeleteReportProcedure,
 		svc.DeleteReport,
 		connect.WithSchema(designServiceMethods.ByName("DeleteReport")),
@@ -904,98 +1000,98 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 // UnimplementedDesignServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDesignServiceHandler struct{}
 
-func (UnimplementedDesignServiceHandler) CreateDesign(context.Context, *connect.Request[webapi.CreateDesignRequest]) (*connect.Response[webapi.Design], error) {
+func (UnimplementedDesignServiceHandler) CreateDesign(context.Context, *webapi.CreateDesignRequest) (*webapi.Design, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.CreateDesign is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) GetDesign(context.Context, *connect.Request[webapi.GetDesignRequest]) (*connect.Response[webapi.Design], error) {
+func (UnimplementedDesignServiceHandler) GetDesign(context.Context, *webapi.GetDesignRequest) (*webapi.Design, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetDesign is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ListDesigns(context.Context, *connect.Request[webapi.ListDesignsRequest]) (*connect.Response[webapi.ListDesignsResponse], error) {
+func (UnimplementedDesignServiceHandler) ListDesigns(context.Context, *webapi.ListDesignsRequest) (*webapi.ListDesignsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListDesigns is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error) {
+func (UnimplementedDesignServiceHandler) UpdateDesign(context.Context, *webapi.UpdateDesignRequest) (*webapi.Design, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.UpdateDesign is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) DeleteDesign(context.Context, *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedDesignServiceHandler) DeleteDesign(context.Context, *webapi.DeleteDesignRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.DeleteDesign is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) GetArtifact(context.Context, *connect.Request[webapi.GetArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
+func (UnimplementedDesignServiceHandler) GetArtifact(context.Context, *webapi.GetArtifactRequest) (*webapi.Artifact, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetArtifact is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ListArtifacts(context.Context, *connect.Request[webapi.ListArtifactsRequest]) (*connect.Response[webapi.ListArtifactsResponse], error) {
+func (UnimplementedDesignServiceHandler) ListArtifacts(context.Context, *webapi.ListArtifactsRequest) (*webapi.ListArtifactsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListArtifacts is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) UpdateArtifact(context.Context, *connect.Request[webapi.UpdateArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
+func (UnimplementedDesignServiceHandler) UpdateArtifact(context.Context, *webapi.UpdateArtifactRequest) (*webapi.Artifact, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.UpdateArtifact is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) BatchUpdateArtifacts(context.Context, *connect.Request[webapi.BatchUpdateArtifactsRequest]) (*connect.Response[webapi.BatchUpdateArtifactsResponse], error) {
+func (UnimplementedDesignServiceHandler) BatchUpdateArtifacts(context.Context, *webapi.BatchUpdateArtifactsRequest) (*webapi.BatchUpdateArtifactsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.BatchUpdateArtifacts is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ImportDesignFiles(context.Context, *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error) {
+func (UnimplementedDesignServiceHandler) ImportDesignFiles(context.Context, *webapi.ImportDesignFilesRequest) (*webapi.ImportDesignFilesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ImportDesignFiles is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error) {
+func (UnimplementedDesignServiceHandler) GetPartsManifest(context.Context, *webapi.GetPartsManifestRequest) (*webapi.PartsManifest, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetPartsManifest is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ListParts(context.Context, *connect.Request[webapi.ListPartsRequest]) (*connect.Response[webapi.ListPartsResponse], error) {
+func (UnimplementedDesignServiceHandler) ListParts(context.Context, *webapi.ListPartsRequest) (*webapi.ListPartsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListParts is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) GetPart(context.Context, *connect.Request[webapi.GetPartRequest]) (*connect.Response[webapi.Part], error) {
+func (UnimplementedDesignServiceHandler) GetPart(context.Context, *webapi.GetPartRequest) (*webapi.Part, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetPart is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) AddDesigns(context.Context, *connect.Request[webapi.AddDesignsRequest]) (*connect.Response[webapi.AddDesignsResponse], error) {
+func (UnimplementedDesignServiceHandler) AddDesigns(context.Context, *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.AddDesigns is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) DeleteArtifact(context.Context, *connect.Request[webapi.DeleteArtifactRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedDesignServiceHandler) DeleteArtifact(context.Context, *webapi.DeleteArtifactRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.DeleteArtifact is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) LinkArtifact(context.Context, *connect.Request[webapi.LinkArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
+func (UnimplementedDesignServiceHandler) LinkArtifact(context.Context, *webapi.LinkArtifactRequest) (*webapi.Artifact, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.LinkArtifact is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) UnlinkArtifact(context.Context, *connect.Request[webapi.UnlinkArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
+func (UnimplementedDesignServiceHandler) UnlinkArtifact(context.Context, *webapi.UnlinkArtifactRequest) (*webapi.Artifact, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.UnlinkArtifact is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) SyncDesign(context.Context, *connect.Request[webapi.SyncDesignRequest]) (*connect.Response[webapi.SyncDesignResponse], error) {
+func (UnimplementedDesignServiceHandler) SyncDesign(context.Context, *webapi.SyncDesignRequest) (*webapi.SyncDesignResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.SyncDesign is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ListDesignRevisions(context.Context, *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error) {
+func (UnimplementedDesignServiceHandler) ListDesignRevisions(context.Context, *webapi.ListDesignRevisionsRequest) (*webapi.ListDesignRevisionsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListDesignRevisions is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ImportDesign(context.Context, *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error) {
+func (UnimplementedDesignServiceHandler) ImportDesign(context.Context, *webapi.ImportDesignRequest) (*webapi.ImportDesignResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ImportDesign is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) CreateReport(context.Context, *connect.Request[webapi.CreateReportRequest]) (*connect.Response[webapi.Report], error) {
+func (UnimplementedDesignServiceHandler) CreateReport(context.Context, *webapi.CreateReportRequest) (*webapi.Report, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.CreateReport is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) GetReport(context.Context, *connect.Request[webapi.GetReportRequest]) (*connect.Response[webapi.Report], error) {
+func (UnimplementedDesignServiceHandler) GetReport(context.Context, *webapi.GetReportRequest) (*webapi.Report, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetReport is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) ListReports(context.Context, *connect.Request[webapi.ListReportsRequest]) (*connect.Response[webapi.ListReportsResponse], error) {
+func (UnimplementedDesignServiceHandler) ListReports(context.Context, *webapi.ListReportsRequest) (*webapi.ListReportsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListReports is not implemented"))
 }
 
-func (UnimplementedDesignServiceHandler) DeleteReport(context.Context, *connect.Request[webapi.DeleteReportRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedDesignServiceHandler) DeleteReport(context.Context, *webapi.DeleteReportRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.DeleteReport is not implemented"))
 }

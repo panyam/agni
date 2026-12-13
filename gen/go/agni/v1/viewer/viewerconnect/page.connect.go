@@ -69,31 +69,31 @@ const (
 type ViewerPageServiceClient interface {
 	// GetLocation returns where the page is now. It changes nothing. NO_SIDE_EFFECTS records that, so
 	// an agent holding only read access may call it (agni issue 1154).
-	GetLocation(context.Context, *connect.Request[viewer.GetLocationRequest]) (*connect.Response[viewer.GetLocationResponse], error)
+	GetLocation(context.Context, *viewer.GetLocationRequest) (*viewer.GetLocationResponse, error)
 	// ApplyLocation moves the open page to a location, as following a link to it would. A location
 	// naming a different design, or a different flatten, opens that design. That is the cold path. A
 	// location naming the open design, or no design, applies to the page as it stands.
-	ApplyLocation(context.Context, *connect.Request[viewer.ApplyLocationRequest]) (*connect.Response[viewer.ApplyLocationResponse], error)
+	ApplyLocation(context.Context, *viewer.ApplyLocationRequest) (*viewer.ApplyLocationResponse, error)
 	// LocateVerdict focuses one verdict and draws its proof on a sheet it is drawn on.
-	LocateVerdict(context.Context, *connect.Request[viewer.LocateVerdictRequest]) (*connect.Response[viewer.LocateVerdictResponse], error)
+	LocateVerdict(context.Context, *viewer.LocateVerdictRequest) (*viewer.LocateVerdictResponse, error)
 	// SelectFinding focuses one finding of the last run, as clicking its row does.
-	SelectFinding(context.Context, *connect.Request[viewer.SelectFindingRequest]) (*connect.Response[viewer.SelectFindingResponse], error)
+	SelectFinding(context.Context, *viewer.SelectFindingRequest) (*viewer.SelectFindingResponse, error)
 	// LocateEntity highlights a net, part or pin, as clicking a query result cell does.
-	LocateEntity(context.Context, *connect.Request[viewer.LocateEntityRequest]) (*connect.Response[viewer.LocateEntityResponse], error)
+	LocateEntity(context.Context, *viewer.LocateEntityRequest) (*viewer.LocateEntityResponse, error)
 	// ShowSheet opens one sheet of the open design, on the canvas or in an open sheet view.
-	ShowSheet(context.Context, *connect.Request[viewer.ShowSheetRequest]) (*connect.Response[viewer.ShowSheetResponse], error)
+	ShowSheet(context.Context, *viewer.ShowSheetRequest) (*viewer.ShowSheetResponse, error)
 	// OpenSheetView opens a sheet view beside the canvas on one sheet of the open design, as the
 	// Sheets panel's "open beside" does (agni issues 1326, 1370).
-	OpenSheetView(context.Context, *connect.Request[viewer.OpenSheetViewRequest]) (*connect.Response[viewer.OpenSheetViewResponse], error)
+	OpenSheetView(context.Context, *viewer.OpenSheetViewRequest) (*viewer.OpenSheetViewResponse, error)
 	// CloseSheetView closes one sheet view.
-	CloseSheetView(context.Context, *connect.Request[viewer.CloseSheetViewRequest]) (*connect.Response[viewer.CloseSheetViewResponse], error)
+	CloseSheetView(context.Context, *viewer.CloseSheetViewRequest) (*viewer.CloseSheetViewResponse, error)
 	// ShowAnswer shows an agent's answer to the reader, beside the box the reader asks in (agni issue
 	// 1907). It changes nothing in the design or the canvas.
-	ShowAnswer(context.Context, *connect.Request[viewer.ShowAnswerRequest]) (*connect.Response[viewer.ShowAnswerResponse], error)
+	ShowAnswer(context.Context, *viewer.ShowAnswerRequest) (*viewer.ShowAnswerResponse, error)
 	// Propose shows the reader a next step to accept or dismiss, and returns at once. The reader's
 	// choice comes back later as the page event page.proposal_answered, so a transport that carries
 	// no page events refuses it (agni issue 1907).
-	Propose(context.Context, *connect.Request[viewer.ProposeRequest]) (*connect.Response[viewer.ProposeResponse], error)
+	Propose(context.Context, *viewer.ProposeRequest) (*viewer.ProposeResponse, error)
 }
 
 // NewViewerPageServiceClient constructs a client for the agni.v1.viewer.ViewerPageService service.
@@ -186,84 +186,124 @@ type viewerPageServiceClient struct {
 }
 
 // GetLocation calls agni.v1.viewer.ViewerPageService.GetLocation.
-func (c *viewerPageServiceClient) GetLocation(ctx context.Context, req *connect.Request[viewer.GetLocationRequest]) (*connect.Response[viewer.GetLocationResponse], error) {
-	return c.getLocation.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) GetLocation(ctx context.Context, req *viewer.GetLocationRequest) (*viewer.GetLocationResponse, error) {
+	response, err := c.getLocation.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ApplyLocation calls agni.v1.viewer.ViewerPageService.ApplyLocation.
-func (c *viewerPageServiceClient) ApplyLocation(ctx context.Context, req *connect.Request[viewer.ApplyLocationRequest]) (*connect.Response[viewer.ApplyLocationResponse], error) {
-	return c.applyLocation.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) ApplyLocation(ctx context.Context, req *viewer.ApplyLocationRequest) (*viewer.ApplyLocationResponse, error) {
+	response, err := c.applyLocation.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LocateVerdict calls agni.v1.viewer.ViewerPageService.LocateVerdict.
-func (c *viewerPageServiceClient) LocateVerdict(ctx context.Context, req *connect.Request[viewer.LocateVerdictRequest]) (*connect.Response[viewer.LocateVerdictResponse], error) {
-	return c.locateVerdict.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) LocateVerdict(ctx context.Context, req *viewer.LocateVerdictRequest) (*viewer.LocateVerdictResponse, error) {
+	response, err := c.locateVerdict.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SelectFinding calls agni.v1.viewer.ViewerPageService.SelectFinding.
-func (c *viewerPageServiceClient) SelectFinding(ctx context.Context, req *connect.Request[viewer.SelectFindingRequest]) (*connect.Response[viewer.SelectFindingResponse], error) {
-	return c.selectFinding.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) SelectFinding(ctx context.Context, req *viewer.SelectFindingRequest) (*viewer.SelectFindingResponse, error) {
+	response, err := c.selectFinding.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LocateEntity calls agni.v1.viewer.ViewerPageService.LocateEntity.
-func (c *viewerPageServiceClient) LocateEntity(ctx context.Context, req *connect.Request[viewer.LocateEntityRequest]) (*connect.Response[viewer.LocateEntityResponse], error) {
-	return c.locateEntity.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) LocateEntity(ctx context.Context, req *viewer.LocateEntityRequest) (*viewer.LocateEntityResponse, error) {
+	response, err := c.locateEntity.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ShowSheet calls agni.v1.viewer.ViewerPageService.ShowSheet.
-func (c *viewerPageServiceClient) ShowSheet(ctx context.Context, req *connect.Request[viewer.ShowSheetRequest]) (*connect.Response[viewer.ShowSheetResponse], error) {
-	return c.showSheet.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) ShowSheet(ctx context.Context, req *viewer.ShowSheetRequest) (*viewer.ShowSheetResponse, error) {
+	response, err := c.showSheet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // OpenSheetView calls agni.v1.viewer.ViewerPageService.OpenSheetView.
-func (c *viewerPageServiceClient) OpenSheetView(ctx context.Context, req *connect.Request[viewer.OpenSheetViewRequest]) (*connect.Response[viewer.OpenSheetViewResponse], error) {
-	return c.openSheetView.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) OpenSheetView(ctx context.Context, req *viewer.OpenSheetViewRequest) (*viewer.OpenSheetViewResponse, error) {
+	response, err := c.openSheetView.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CloseSheetView calls agni.v1.viewer.ViewerPageService.CloseSheetView.
-func (c *viewerPageServiceClient) CloseSheetView(ctx context.Context, req *connect.Request[viewer.CloseSheetViewRequest]) (*connect.Response[viewer.CloseSheetViewResponse], error) {
-	return c.closeSheetView.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) CloseSheetView(ctx context.Context, req *viewer.CloseSheetViewRequest) (*viewer.CloseSheetViewResponse, error) {
+	response, err := c.closeSheetView.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ShowAnswer calls agni.v1.viewer.ViewerPageService.ShowAnswer.
-func (c *viewerPageServiceClient) ShowAnswer(ctx context.Context, req *connect.Request[viewer.ShowAnswerRequest]) (*connect.Response[viewer.ShowAnswerResponse], error) {
-	return c.showAnswer.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) ShowAnswer(ctx context.Context, req *viewer.ShowAnswerRequest) (*viewer.ShowAnswerResponse, error) {
+	response, err := c.showAnswer.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // Propose calls agni.v1.viewer.ViewerPageService.Propose.
-func (c *viewerPageServiceClient) Propose(ctx context.Context, req *connect.Request[viewer.ProposeRequest]) (*connect.Response[viewer.ProposeResponse], error) {
-	return c.propose.CallUnary(ctx, req)
+func (c *viewerPageServiceClient) Propose(ctx context.Context, req *viewer.ProposeRequest) (*viewer.ProposeResponse, error) {
+	response, err := c.propose.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ViewerPageServiceHandler is an implementation of the agni.v1.viewer.ViewerPageService service.
 type ViewerPageServiceHandler interface {
 	// GetLocation returns where the page is now. It changes nothing. NO_SIDE_EFFECTS records that, so
 	// an agent holding only read access may call it (agni issue 1154).
-	GetLocation(context.Context, *connect.Request[viewer.GetLocationRequest]) (*connect.Response[viewer.GetLocationResponse], error)
+	GetLocation(context.Context, *viewer.GetLocationRequest) (*viewer.GetLocationResponse, error)
 	// ApplyLocation moves the open page to a location, as following a link to it would. A location
 	// naming a different design, or a different flatten, opens that design. That is the cold path. A
 	// location naming the open design, or no design, applies to the page as it stands.
-	ApplyLocation(context.Context, *connect.Request[viewer.ApplyLocationRequest]) (*connect.Response[viewer.ApplyLocationResponse], error)
+	ApplyLocation(context.Context, *viewer.ApplyLocationRequest) (*viewer.ApplyLocationResponse, error)
 	// LocateVerdict focuses one verdict and draws its proof on a sheet it is drawn on.
-	LocateVerdict(context.Context, *connect.Request[viewer.LocateVerdictRequest]) (*connect.Response[viewer.LocateVerdictResponse], error)
+	LocateVerdict(context.Context, *viewer.LocateVerdictRequest) (*viewer.LocateVerdictResponse, error)
 	// SelectFinding focuses one finding of the last run, as clicking its row does.
-	SelectFinding(context.Context, *connect.Request[viewer.SelectFindingRequest]) (*connect.Response[viewer.SelectFindingResponse], error)
+	SelectFinding(context.Context, *viewer.SelectFindingRequest) (*viewer.SelectFindingResponse, error)
 	// LocateEntity highlights a net, part or pin, as clicking a query result cell does.
-	LocateEntity(context.Context, *connect.Request[viewer.LocateEntityRequest]) (*connect.Response[viewer.LocateEntityResponse], error)
+	LocateEntity(context.Context, *viewer.LocateEntityRequest) (*viewer.LocateEntityResponse, error)
 	// ShowSheet opens one sheet of the open design, on the canvas or in an open sheet view.
-	ShowSheet(context.Context, *connect.Request[viewer.ShowSheetRequest]) (*connect.Response[viewer.ShowSheetResponse], error)
+	ShowSheet(context.Context, *viewer.ShowSheetRequest) (*viewer.ShowSheetResponse, error)
 	// OpenSheetView opens a sheet view beside the canvas on one sheet of the open design, as the
 	// Sheets panel's "open beside" does (agni issues 1326, 1370).
-	OpenSheetView(context.Context, *connect.Request[viewer.OpenSheetViewRequest]) (*connect.Response[viewer.OpenSheetViewResponse], error)
+	OpenSheetView(context.Context, *viewer.OpenSheetViewRequest) (*viewer.OpenSheetViewResponse, error)
 	// CloseSheetView closes one sheet view.
-	CloseSheetView(context.Context, *connect.Request[viewer.CloseSheetViewRequest]) (*connect.Response[viewer.CloseSheetViewResponse], error)
+	CloseSheetView(context.Context, *viewer.CloseSheetViewRequest) (*viewer.CloseSheetViewResponse, error)
 	// ShowAnswer shows an agent's answer to the reader, beside the box the reader asks in (agni issue
 	// 1907). It changes nothing in the design or the canvas.
-	ShowAnswer(context.Context, *connect.Request[viewer.ShowAnswerRequest]) (*connect.Response[viewer.ShowAnswerResponse], error)
+	ShowAnswer(context.Context, *viewer.ShowAnswerRequest) (*viewer.ShowAnswerResponse, error)
 	// Propose shows the reader a next step to accept or dismiss, and returns at once. The reader's
 	// choice comes back later as the page event page.proposal_answered, so a transport that carries
 	// no page events refuses it (agni issue 1907).
-	Propose(context.Context, *connect.Request[viewer.ProposeRequest]) (*connect.Response[viewer.ProposeResponse], error)
+	Propose(context.Context, *viewer.ProposeRequest) (*viewer.ProposeResponse, error)
 }
 
 // NewViewerPageServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -273,62 +313,62 @@ type ViewerPageServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewViewerPageServiceHandler(svc ViewerPageServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	viewerPageServiceMethods := viewer.File_agni_v1_viewer_page_proto.Services().ByName("ViewerPageService").Methods()
-	viewerPageServiceGetLocationHandler := connect.NewUnaryHandler(
+	viewerPageServiceGetLocationHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceGetLocationProcedure,
 		svc.GetLocation,
 		connect.WithSchema(viewerPageServiceMethods.ByName("GetLocation")),
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceApplyLocationHandler := connect.NewUnaryHandler(
+	viewerPageServiceApplyLocationHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceApplyLocationProcedure,
 		svc.ApplyLocation,
 		connect.WithSchema(viewerPageServiceMethods.ByName("ApplyLocation")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceLocateVerdictHandler := connect.NewUnaryHandler(
+	viewerPageServiceLocateVerdictHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceLocateVerdictProcedure,
 		svc.LocateVerdict,
 		connect.WithSchema(viewerPageServiceMethods.ByName("LocateVerdict")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceSelectFindingHandler := connect.NewUnaryHandler(
+	viewerPageServiceSelectFindingHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceSelectFindingProcedure,
 		svc.SelectFinding,
 		connect.WithSchema(viewerPageServiceMethods.ByName("SelectFinding")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceLocateEntityHandler := connect.NewUnaryHandler(
+	viewerPageServiceLocateEntityHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceLocateEntityProcedure,
 		svc.LocateEntity,
 		connect.WithSchema(viewerPageServiceMethods.ByName("LocateEntity")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceShowSheetHandler := connect.NewUnaryHandler(
+	viewerPageServiceShowSheetHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceShowSheetProcedure,
 		svc.ShowSheet,
 		connect.WithSchema(viewerPageServiceMethods.ByName("ShowSheet")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceOpenSheetViewHandler := connect.NewUnaryHandler(
+	viewerPageServiceOpenSheetViewHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceOpenSheetViewProcedure,
 		svc.OpenSheetView,
 		connect.WithSchema(viewerPageServiceMethods.ByName("OpenSheetView")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceCloseSheetViewHandler := connect.NewUnaryHandler(
+	viewerPageServiceCloseSheetViewHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceCloseSheetViewProcedure,
 		svc.CloseSheetView,
 		connect.WithSchema(viewerPageServiceMethods.ByName("CloseSheetView")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceShowAnswerHandler := connect.NewUnaryHandler(
+	viewerPageServiceShowAnswerHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceShowAnswerProcedure,
 		svc.ShowAnswer,
 		connect.WithSchema(viewerPageServiceMethods.ByName("ShowAnswer")),
 		connect.WithHandlerOptions(opts...),
 	)
-	viewerPageServiceProposeHandler := connect.NewUnaryHandler(
+	viewerPageServiceProposeHandler := connect.NewUnaryHandlerSimple(
 		ViewerPageServiceProposeProcedure,
 		svc.Propose,
 		connect.WithSchema(viewerPageServiceMethods.ByName("Propose")),
@@ -365,42 +405,42 @@ func NewViewerPageServiceHandler(svc ViewerPageServiceHandler, opts ...connect.H
 // UnimplementedViewerPageServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedViewerPageServiceHandler struct{}
 
-func (UnimplementedViewerPageServiceHandler) GetLocation(context.Context, *connect.Request[viewer.GetLocationRequest]) (*connect.Response[viewer.GetLocationResponse], error) {
+func (UnimplementedViewerPageServiceHandler) GetLocation(context.Context, *viewer.GetLocationRequest) (*viewer.GetLocationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.GetLocation is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) ApplyLocation(context.Context, *connect.Request[viewer.ApplyLocationRequest]) (*connect.Response[viewer.ApplyLocationResponse], error) {
+func (UnimplementedViewerPageServiceHandler) ApplyLocation(context.Context, *viewer.ApplyLocationRequest) (*viewer.ApplyLocationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.ApplyLocation is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) LocateVerdict(context.Context, *connect.Request[viewer.LocateVerdictRequest]) (*connect.Response[viewer.LocateVerdictResponse], error) {
+func (UnimplementedViewerPageServiceHandler) LocateVerdict(context.Context, *viewer.LocateVerdictRequest) (*viewer.LocateVerdictResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.LocateVerdict is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) SelectFinding(context.Context, *connect.Request[viewer.SelectFindingRequest]) (*connect.Response[viewer.SelectFindingResponse], error) {
+func (UnimplementedViewerPageServiceHandler) SelectFinding(context.Context, *viewer.SelectFindingRequest) (*viewer.SelectFindingResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.SelectFinding is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) LocateEntity(context.Context, *connect.Request[viewer.LocateEntityRequest]) (*connect.Response[viewer.LocateEntityResponse], error) {
+func (UnimplementedViewerPageServiceHandler) LocateEntity(context.Context, *viewer.LocateEntityRequest) (*viewer.LocateEntityResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.LocateEntity is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) ShowSheet(context.Context, *connect.Request[viewer.ShowSheetRequest]) (*connect.Response[viewer.ShowSheetResponse], error) {
+func (UnimplementedViewerPageServiceHandler) ShowSheet(context.Context, *viewer.ShowSheetRequest) (*viewer.ShowSheetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.ShowSheet is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) OpenSheetView(context.Context, *connect.Request[viewer.OpenSheetViewRequest]) (*connect.Response[viewer.OpenSheetViewResponse], error) {
+func (UnimplementedViewerPageServiceHandler) OpenSheetView(context.Context, *viewer.OpenSheetViewRequest) (*viewer.OpenSheetViewResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.OpenSheetView is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) CloseSheetView(context.Context, *connect.Request[viewer.CloseSheetViewRequest]) (*connect.Response[viewer.CloseSheetViewResponse], error) {
+func (UnimplementedViewerPageServiceHandler) CloseSheetView(context.Context, *viewer.CloseSheetViewRequest) (*viewer.CloseSheetViewResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.CloseSheetView is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) ShowAnswer(context.Context, *connect.Request[viewer.ShowAnswerRequest]) (*connect.Response[viewer.ShowAnswerResponse], error) {
+func (UnimplementedViewerPageServiceHandler) ShowAnswer(context.Context, *viewer.ShowAnswerRequest) (*viewer.ShowAnswerResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.ShowAnswer is not implemented"))
 }
 
-func (UnimplementedViewerPageServiceHandler) Propose(context.Context, *connect.Request[viewer.ProposeRequest]) (*connect.Response[viewer.ProposeResponse], error) {
+func (UnimplementedViewerPageServiceHandler) Propose(context.Context, *viewer.ProposeRequest) (*viewer.ProposeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.viewer.ViewerPageService.Propose is not implemented"))
 }

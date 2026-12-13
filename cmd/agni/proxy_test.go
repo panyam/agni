@@ -14,7 +14,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/mounts/github/githubtest"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -134,8 +133,8 @@ func TestASharedServerBehindAProxyThatEndsTLS(t *testing.T) {
 		}
 	}
 
-	info, err := webapiconnect.NewServerServiceClient(proxy.Client(), proxy.URL, bearer(ops)).GetServerInfo(context.Background(), connect.NewRequest(&webapi.GetServerInfoRequest{}))
-	if err != nil || info.Msg.GetVersion() == "" && len(info.Msg.GetFeatures()) == 0 {
+	info, err := webapiconnect.NewServerServiceClient(proxy.Client(), proxy.URL, bearer(ops)).GetServerInfo(context.Background(), &webapi.GetServerInfoRequest{})
+	if err != nil || info.GetVersion() == "" && len(info.GetFeatures()) == 0 {
 		t.Errorf("GetServerInfo with a token through the proxy = %v, %v; want an answer", info, err)
 	}
 

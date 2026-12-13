@@ -8,8 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -63,23 +61,23 @@ func TestAddDesignsKeepsWhatItCanWithAllowPartial(t *testing.T) {
 	srv := designServer(t, t.TempDir(), t.TempDir(), mountset.Folder("lab", boardsWithABrokenOne(t)))
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 
-	if _, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: allThree()})); err == nil || !strings.Contains(err.Error(), "nowhere") {
+	if _, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: allThree()}); err == nil || !strings.Contains(err.Error(), "nowhere") {
 		t.Fatalf("AddDesigns over the broken board = %v; want it refused, naming its missing symbol folder", err)
 	}
-	if list, _ := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{})); len(list.Msg.GetDesigns()) != 0 {
-		t.Fatalf("a refused AddDesigns kept %d designs; want none", len(list.Msg.GetDesigns()))
+	if list, _ := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{}); len(list.GetDesigns()) != 0 {
+		t.Fatalf("a refused AddDesigns kept %d designs; want none", len(list.GetDesigns()))
 	}
 
-	resp, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: allThree(), AllowPartial: true}))
+	resp, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://lab/boards", Designs: allThree(), AllowPartial: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := outcomes(resp.Msg)
+	got := outcomes(resp)
 	if got["boards/cut"] != "ADDED" || got["boards/gw"] != "ADDED" || !strings.HasPrefix(got["boards/broken"], "REFUSED: ") || !strings.Contains(got["boards/broken"], "nowhere") {
 		t.Errorf("outcomes = %v; want cut and gw added, broken refused naming its missing symbol folder", got)
 	}
-	if len(resp.Msg.GetDesigns()) != 2 {
-		t.Errorf("designs = %d; want the two kept", len(resp.Msg.GetDesigns()))
+	if len(resp.GetDesigns()) != 2 {
+		t.Errorf("designs = %d; want the two kept", len(resp.GetDesigns()))
 	}
 }
 
@@ -93,24 +91,24 @@ func TestAddDesignsOnAnExistingDesign(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	add := func(on webapi.OnExists) (map[string]string, error) {
 		t.Helper()
-		resp, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{
+		resp, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{
 			Uri: "mount://lab/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/gw"}}, OnExists: on, AllowPartial: true,
-		}))
+		})
 		if err != nil {
 			return nil, err
 		}
-		return outcomes(resp.Msg), nil
+		return outcomes(resp), nil
 	}
 	if got, err := add(webapi.OnExists_ON_EXISTS_UNSPECIFIED); err != nil || got["boards/gw"] != "ADDED" {
 		t.Fatalf("the first add = %v, %v; want gw added", got, err)
 	}
 	head := func() string {
 		t.Helper()
-		d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gw"}))
+		d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return d.Msg.GetEntryUri()
+		return d.GetEntryUri()
 	}
 	before := head()
 
@@ -146,11 +144,11 @@ func TestDesignsAddKeepsWhatValidatesAndRunsAgain(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	kept := func() int {
 		t.Helper()
-		list, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{}))
+		list, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return len(list.Msg.GetDesigns())
+		return len(list.GetDesigns())
 	}
 
 	if out, err := runDesigns(t, srv.URL, "add", "lab/boards", "--yes", "--only", "boards/cut"); err != nil || kept() != 1 {

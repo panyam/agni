@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -20,11 +19,11 @@ func gatewayQuery(t *testing.T, req *webapi.RunQueryRequest) *webapi.RunQueryRes
 	srv := httptest.NewServer(eng.Handler)
 	t.Cleanup(srv.Close)
 	req.Snapshot = snapAt(t, srv)
-	r, err := webapiconnect.NewQueryServiceClient(srv.Client(), srv.URL).RunQuery(context.Background(), connect.NewRequest(req))
+	r, err := webapiconnect.NewQueryServiceClient(srv.Client(), srv.URL).RunQuery(context.Background(), req)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return r.Msg
+	return r
 }
 
 // TestAnAnswerKeepsEachEntityAndSourceOnce holds the normalized answer (agni issue 916): every entity

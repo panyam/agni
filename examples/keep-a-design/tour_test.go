@@ -38,10 +38,10 @@ func TestTheTourKeepsTwoRevisionsAndRefusesTheMountedDesign(t *testing.T) {
 	if err != nil || len(list.GetDesigns()) != 3 {
 		t.Errorf("projects/lab = %v, %v; want three designs", list.GetDesigns(), err)
 	}
-	if err := tr.designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/mixer"}); !errors.Is(err, service.ErrFailedPrecondition) {
+	if _, err := tr.designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/mixer"}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("DeleteDesign of the mounted mixer = %v, want ErrFailedPrecondition", err)
 	}
-	if err := tr.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); err != nil {
+	if _, err := tr.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); err != nil {
 		t.Fatal(err)
 	}
 	if all, err := tr.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{}); err != nil || len(all.GetDesigns()) != 3 {

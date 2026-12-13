@@ -62,7 +62,7 @@ func TestAFirstVisitRestoresTheSeedWithoutTheBoard(t *testing.T) {
 				t.Fatal("the worker put none of the seed's entries")
 			}
 		}
-		_, err := webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest(context.Background(), connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m"}, ReadBoard: true}))
+		_, err := webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest(context.Background(), &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m"}, ReadBoard: true})
 		return srv, err
 	}
 

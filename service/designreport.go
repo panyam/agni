@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -321,7 +322,12 @@ func (s *DesignService) ListReports(ctx context.Context, req *webapi.ListReports
 }
 
 // DeleteReport removes one report.
-func (s *DesignService) DeleteReport(ctx context.Context, req *webapi.DeleteReportRequest) error {
+func (s *DesignService) DeleteReport(ctx context.Context, req *webapi.DeleteReportRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteReport(ctx, req))
+}
+
+// deleteReport is DeleteReport for the service's own callers, which want only the error.
+func (s *DesignService) deleteReport(ctx context.Context, req *webapi.DeleteReportRequest) error {
 	if s.reports == nil {
 		return errNoReports
 	}

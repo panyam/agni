@@ -100,7 +100,7 @@ func TestAPersonsConnectionIsTheirsAlone(t *testing.T) {
 	if _, err := svc.GetConnection(bob, &webapi.GetConnectionRequest{Name: "connections/alice-gh"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("bob reads alice's connection: %v; want not found", err)
 	}
-	if err := svc.DeleteConnection(bob, &webapi.DeleteConnectionRequest{Name: "connections/alice-gh"}); !errors.Is(err, service.ErrNotFound) {
+	if _, err := svc.DeleteConnection(bob, &webapi.DeleteConnectionRequest{Name: "connections/alice-gh"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("bob deletes alice's connection: %v; want not found", err)
 	}
 
@@ -129,7 +129,7 @@ func TestAPersonsConnectionIsTheirsAlone(t *testing.T) {
 	}
 	keeper.fail = nil
 
-	if err := svc.DeleteConnection(alice, &webapi.DeleteConnectionRequest{Name: "connections/alice-gh"}); err != nil {
+	if _, err := svc.DeleteConnection(alice, &webapi.DeleteConnectionRequest{Name: "connections/alice-gh"}); err != nil {
 		t.Fatalf("alice deletes her connection: %v", err)
 	}
 	if _, ok := keeper.tokens["alice-gh/alice"]; ok {
@@ -199,7 +199,7 @@ func TestTwoPeopleKeepConnectionsByOneID(t *testing.T) {
 		t.Errorf("ops reads connections/alice-gh = %v, %v; want the server's", c, err)
 	}
 
-	if err := svc.DeleteConnection(bob, &webapi.DeleteConnectionRequest{Name: "connections/alice-gh"}); err != nil {
+	if _, err := svc.DeleteConnection(bob, &webapi.DeleteConnectionRequest{Name: "connections/alice-gh"}); err != nil {
 		t.Fatalf("bob deletes his alice-gh: %v", err)
 	}
 	if _, ok := keeper.tokens["alice-gh/bob"]; ok {
@@ -271,7 +271,7 @@ func TestAServerConnectionKeepsItsSecretSealed(t *testing.T) {
 		t.Errorf("a sealed connection on a server with no connections key = %v; want ErrFailedPrecondition", err)
 	}
 
-	if err := svc.DeleteConnection(ops, &webapi.DeleteConnectionRequest{Name: "connections/hw"}); err != nil {
+	if _, err := svc.DeleteConnection(ops, &webapi.DeleteConnectionRequest{Name: "connections/hw"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, kept := keeper.tokens["hw/"]; kept {

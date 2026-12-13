@@ -53,7 +53,7 @@ connections).`,
 			if err != nil {
 				return err
 			}
-			resp, err := unary(cmd.Context(), c.ListMounts, &webapi.ListMountsRequest{})
+			resp, err := c.ListMounts(cmd.Context(), &webapi.ListMountsRequest{})
 			if err != nil {
 				return err
 			}
@@ -86,7 +86,7 @@ Blob Data role on it.`,
 			if err != nil {
 				return err
 			}
-			m, err := unary(cmd.Context(), c.CreateMount, &webapi.CreateMountRequest{Name: args[0], Source: args[1], Ref: ref, Connection: connection})
+			m, err := c.CreateMount(cmd.Context(), &webapi.CreateMountRequest{Name: args[0], Source: args[1], Ref: ref, Connection: connection})
 			if err != nil {
 				return err
 			}
@@ -106,7 +106,7 @@ Blob Data role on it.`,
 			if err != nil {
 				return err
 			}
-			if _, err := unary(cmd.Context(), c.DeleteMount, &webapi.DeleteMountRequest{Name: args[0]}); err != nil {
+			if _, err := c.DeleteMount(cmd.Context(), &webapi.DeleteMountRequest{Name: args[0]}); err != nil {
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "removed %s\n", args[0])
@@ -138,7 +138,7 @@ follows it.`,
 			if err != nil {
 				return err
 			}
-			h, err := unary(cmd.Context(), c.CreateMountWebhook, &webapi.CreateMountWebhookRequest{Name: args[0], Url: hookURL})
+			h, err := c.CreateMountWebhook(cmd.Context(), &webapi.CreateMountWebhookRequest{Name: args[0], Url: hookURL})
 			if err != nil {
 				return err
 			}
@@ -165,7 +165,7 @@ follows it.`,
 			if err != nil {
 				return err
 			}
-			resp, err := unary(cmd.Context(), c.ListMountWrites, &webapi.ListMountWritesRequest{Mount: args[0]})
+			resp, err := c.ListMountWrites(cmd.Context(), &webapi.ListMountWritesRequest{Mount: args[0]})
 			if err != nil {
 				return err
 			}

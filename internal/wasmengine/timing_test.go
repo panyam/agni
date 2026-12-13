@@ -19,23 +19,24 @@ func timedCheck(t *testing.T, eng *Engine, snap string, ask bool) (*webapi.Reque
 	t.Helper()
 	srv := httptest.NewServer(eng.Handler)
 	defer srv.Close()
-	req := connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap})
+	callCtx, call := connect.NewClientContext(context.Background())
+	req := &webapi.CheckDesignRequest{Snapshot: snap}
 	if ask {
-		req.Header().Set("Agni-Timing", "1")
+		call.RequestHeader().Set("Agni-Timing", "1")
 	}
-	resp, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(context.Background(), req)
+	_, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(callCtx, req)
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw := resp.Header().Get("Agni-Timing")
+	raw := call.ResponseHeader().Get("Agni-Timing")
 	if raw == "" {
-		return nil, resp.Header().Get("Server-Timing")
+		return nil, call.ResponseHeader().Get("Server-Timing")
 	}
 	var rt webapi.RequestTiming
 	if err := protojson.Unmarshal([]byte(raw), &rt); err != nil {
 		t.Fatalf("the Agni-Timing header is not a RequestTiming: %v\n%s", err, raw)
 	}
-	return &rt, resp.Header().Get("Server-Timing")
+	return &rt, call.ResponseHeader().Get("Server-Timing")
 }
 
 // timedIngest ingests the gateway on eng and asks for its timing. It returns the snapshot's name and
@@ -44,17 +45,18 @@ func timedIngest(t *testing.T, eng *Engine) (string, *webapi.RequestTiming) {
 	t.Helper()
 	srv := httptest.NewServer(eng.Handler)
 	defer srv.Close()
-	req := connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m"}})
-	req.Header().Set("Agni-Timing", "1")
-	resp, err := webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest(context.Background(), req)
+	callCtx, call := connect.NewClientContext(context.Background())
+	req := &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m"}}
+	call.RequestHeader().Set("Agni-Timing", "1")
+	resp, err := webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest(callCtx, req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var rt webapi.RequestTiming
-	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+	if err := protojson.Unmarshal([]byte(call.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 		t.Fatalf("the Agni-Timing header is not a RequestTiming: %v", err)
 	}
-	return resp.Msg.GetName(), &rt
+	return resp.GetName(), &rt
 }
 
 func lookup(rt *webapi.RequestTiming, layer string) string {
@@ -126,14 +128,15 @@ func TestARequestThatAsksIsToldWhereItsTimeWent(t *testing.T) {
 // coverageTiming asks GetInterfaceCoverage of the gateway's snapshot snap for its breakdown.
 func coverageTiming(t *testing.T, srv *httptest.Server, snap string) *webapi.RequestTiming {
 	t.Helper()
-	req := connect.NewRequest(&webapi.GetInterfaceCoverageRequest{Snapshot: snap})
-	req.Header().Set("Agni-Timing", "1")
-	resp, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).GetInterfaceCoverage(context.Background(), req)
+	callCtx, call := connect.NewClientContext(context.Background())
+	req := &webapi.GetInterfaceCoverageRequest{Snapshot: snap}
+	call.RequestHeader().Set("Agni-Timing", "1")
+	_, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).GetInterfaceCoverage(callCtx, req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var rt webapi.RequestTiming
-	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+	if err := protojson.Unmarshal([]byte(call.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 		t.Fatal(err)
 	}
 	return &rt
@@ -192,14 +195,15 @@ func TestCoverageIsToldWhereItsTimeWent(t *testing.T) {
 	eng := gatewayEngine(t, &wasmhost.MemCache{}, "v1", nil)
 	srv := httptest.NewServer(eng.Handler)
 	defer srv.Close()
-	req := connect.NewRequest(&webapi.GetInterfaceCoverageRequest{Snapshot: snapAt(t, srv)})
-	req.Header().Set("Agni-Timing", "1")
-	resp, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).GetInterfaceCoverage(context.Background(), req)
+	callCtx, call := connect.NewClientContext(context.Background())
+	req := &webapi.GetInterfaceCoverageRequest{Snapshot: snapAt(t, srv)}
+	call.RequestHeader().Set("Agni-Timing", "1")
+	_, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).GetInterfaceCoverage(callCtx, req)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var rt webapi.RequestTiming
-	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+	if err := protojson.Unmarshal([]byte(call.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 		t.Fatal(err)
 	}
 	stage := false
@@ -225,14 +229,15 @@ func TestARequestAskingForMemoryIsToldEachStagesMemory(t *testing.T) {
 	defer srv.Close()
 	snap := snapAt(t, srv)
 	for _, ask := range []string{"memory", "1"} {
-		req := connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snap})
-		req.Header().Set("Agni-Timing", ask)
-		resp, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(context.Background(), req)
+		callCtx, call := connect.NewClientContext(context.Background())
+		req := &webapi.CheckDesignRequest{Snapshot: snap}
+		call.RequestHeader().Set("Agni-Timing", ask)
+		_, err := webapiconnect.NewCheckServiceClient(srv.Client(), srv.URL).CheckDesign(callCtx, req)
 		if err != nil {
 			t.Fatal(err)
 		}
 		var rt webapi.RequestTiming
-		if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+		if err := protojson.Unmarshal([]byte(call.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 			t.Fatal(err)
 		}
 		if len(rt.GetStages()) == 0 {

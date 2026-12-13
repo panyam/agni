@@ -53,18 +53,18 @@ type LexiconServiceClient interface {
 	// Given a candidate convention, it lays that over the built-ins instead. So a client editing a
 	// convention lists what a read would use, and never merges a convention itself. A pattern that
 	// will not compile is INVALID_ARGUMENT.
-	GetLexicon(context.Context, *connect.Request[webapi.GetLexiconRequest]) (*connect.Response[webapi.GetLexiconResponse], error)
+	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error)
 	// ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
 	// effective lexicon that the net's name matches, exclusions included. So a name that missed a
 	// vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
-	ExplainNet(context.Context, *connect.Request[webapi.ExplainNetRequest]) (*connect.Response[webapi.ExplainNetResponse], error)
+	ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error)
 	// CompareLexicons reads the snapshot again, with a candidate convention replacing the original
 	// one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
 	// findings that appear or disappear.
-	CompareLexicons(context.Context, *connect.Request[webapi.CompareLexiconsRequest]) (*connect.Response[webapi.CompareLexiconsResponse], error)
+	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
-	RenderConvention(context.Context, *connect.Request[webapi.RenderConventionRequest]) (*connect.Response[webapi.RenderConventionResponse], error)
+	RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error)
 }
 
 // NewLexiconServiceClient constructs a client for the agni.v1.webapi.LexiconService service. By
@@ -114,23 +114,39 @@ type lexiconServiceClient struct {
 }
 
 // GetLexicon calls agni.v1.webapi.LexiconService.GetLexicon.
-func (c *lexiconServiceClient) GetLexicon(ctx context.Context, req *connect.Request[webapi.GetLexiconRequest]) (*connect.Response[webapi.GetLexiconResponse], error) {
-	return c.getLexicon.CallUnary(ctx, req)
+func (c *lexiconServiceClient) GetLexicon(ctx context.Context, req *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
+	response, err := c.getLexicon.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ExplainNet calls agni.v1.webapi.LexiconService.ExplainNet.
-func (c *lexiconServiceClient) ExplainNet(ctx context.Context, req *connect.Request[webapi.ExplainNetRequest]) (*connect.Response[webapi.ExplainNetResponse], error) {
-	return c.explainNet.CallUnary(ctx, req)
+func (c *lexiconServiceClient) ExplainNet(ctx context.Context, req *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {
+	response, err := c.explainNet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CompareLexicons calls agni.v1.webapi.LexiconService.CompareLexicons.
-func (c *lexiconServiceClient) CompareLexicons(ctx context.Context, req *connect.Request[webapi.CompareLexiconsRequest]) (*connect.Response[webapi.CompareLexiconsResponse], error) {
-	return c.compareLexicons.CallUnary(ctx, req)
+func (c *lexiconServiceClient) CompareLexicons(ctx context.Context, req *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error) {
+	response, err := c.compareLexicons.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // RenderConvention calls agni.v1.webapi.LexiconService.RenderConvention.
-func (c *lexiconServiceClient) RenderConvention(ctx context.Context, req *connect.Request[webapi.RenderConventionRequest]) (*connect.Response[webapi.RenderConventionResponse], error) {
-	return c.renderConvention.CallUnary(ctx, req)
+func (c *lexiconServiceClient) RenderConvention(ctx context.Context, req *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error) {
+	response, err := c.renderConvention.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LexiconServiceHandler is an implementation of the agni.v1.webapi.LexiconService service.
@@ -139,18 +155,18 @@ type LexiconServiceHandler interface {
 	// Given a candidate convention, it lays that over the built-ins instead. So a client editing a
 	// convention lists what a read would use, and never merges a convention itself. A pattern that
 	// will not compile is INVALID_ARGUMENT.
-	GetLexicon(context.Context, *connect.Request[webapi.GetLexiconRequest]) (*connect.Response[webapi.GetLexiconResponse], error)
+	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error)
 	// ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
 	// effective lexicon that the net's name matches, exclusions included. So a name that missed a
 	// vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
-	ExplainNet(context.Context, *connect.Request[webapi.ExplainNetRequest]) (*connect.Response[webapi.ExplainNetResponse], error)
+	ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error)
 	// CompareLexicons reads the snapshot again, with a candidate convention replacing the original
 	// one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
 	// findings that appear or disappear.
-	CompareLexicons(context.Context, *connect.Request[webapi.CompareLexiconsRequest]) (*connect.Response[webapi.CompareLexiconsResponse], error)
+	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
-	RenderConvention(context.Context, *connect.Request[webapi.RenderConventionRequest]) (*connect.Response[webapi.RenderConventionResponse], error)
+	RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error)
 }
 
 // NewLexiconServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -160,25 +176,25 @@ type LexiconServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	lexiconServiceMethods := webapi.File_agni_v1_webapi_lexicon_proto.Services().ByName("LexiconService").Methods()
-	lexiconServiceGetLexiconHandler := connect.NewUnaryHandler(
+	lexiconServiceGetLexiconHandler := connect.NewUnaryHandlerSimple(
 		LexiconServiceGetLexiconProcedure,
 		svc.GetLexicon,
 		connect.WithSchema(lexiconServiceMethods.ByName("GetLexicon")),
 		connect.WithHandlerOptions(opts...),
 	)
-	lexiconServiceExplainNetHandler := connect.NewUnaryHandler(
+	lexiconServiceExplainNetHandler := connect.NewUnaryHandlerSimple(
 		LexiconServiceExplainNetProcedure,
 		svc.ExplainNet,
 		connect.WithSchema(lexiconServiceMethods.ByName("ExplainNet")),
 		connect.WithHandlerOptions(opts...),
 	)
-	lexiconServiceCompareLexiconsHandler := connect.NewUnaryHandler(
+	lexiconServiceCompareLexiconsHandler := connect.NewUnaryHandlerSimple(
 		LexiconServiceCompareLexiconsProcedure,
 		svc.CompareLexicons,
 		connect.WithSchema(lexiconServiceMethods.ByName("CompareLexicons")),
 		connect.WithHandlerOptions(opts...),
 	)
-	lexiconServiceRenderConventionHandler := connect.NewUnaryHandler(
+	lexiconServiceRenderConventionHandler := connect.NewUnaryHandlerSimple(
 		LexiconServiceRenderConventionProcedure,
 		svc.RenderConvention,
 		connect.WithSchema(lexiconServiceMethods.ByName("RenderConvention")),
@@ -203,18 +219,18 @@ func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.Handler
 // UnimplementedLexiconServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedLexiconServiceHandler struct{}
 
-func (UnimplementedLexiconServiceHandler) GetLexicon(context.Context, *connect.Request[webapi.GetLexiconRequest]) (*connect.Response[webapi.GetLexiconResponse], error) {
+func (UnimplementedLexiconServiceHandler) GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.GetLexicon is not implemented"))
 }
 
-func (UnimplementedLexiconServiceHandler) ExplainNet(context.Context, *connect.Request[webapi.ExplainNetRequest]) (*connect.Response[webapi.ExplainNetResponse], error) {
+func (UnimplementedLexiconServiceHandler) ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.ExplainNet is not implemented"))
 }
 
-func (UnimplementedLexiconServiceHandler) CompareLexicons(context.Context, *connect.Request[webapi.CompareLexiconsRequest]) (*connect.Response[webapi.CompareLexiconsResponse], error) {
+func (UnimplementedLexiconServiceHandler) CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.CompareLexicons is not implemented"))
 }
 
-func (UnimplementedLexiconServiceHandler) RenderConvention(context.Context, *connect.Request[webapi.RenderConventionRequest]) (*connect.Response[webapi.RenderConventionResponse], error) {
+func (UnimplementedLexiconServiceHandler) RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.RenderConvention is not implemented"))
 }

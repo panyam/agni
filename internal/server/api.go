@@ -72,23 +72,25 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		connect.WithInterceptors(append([]connect.Interceptor{a.Timing.Interceptor(), refreshedHeader()}, a.Hooks...)...),
 		fastGzip(),
 	)
-	queried := append([]connect.HandlerOption{timed}, queryOpts...)
+	// CodedErrors goes last, so it runs inside every other interceptor (agni issue 2448).
+	queried := append(append([]connect.HandlerOption{timed}, queryOpts...), CodedErrors())
+	timed = connect.WithHandlerOptions(timed, CodedErrors())
 	// A service the host left nil answers UNIMPLEMENTED, rather than a wrapper calling a nil service
 	// and panicking in the handler (agni issue 1753).
 	add(pick(a.Workspace == nil, func() (string, http.Handler) {
 		return webapiconnect.NewWorkspaceServiceHandler(webapiconnect.UnimplementedWorkspaceServiceHandler{}, timed)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewWorkspaceServiceHandler(NewWorkspace(a.Workspace), timed)
+		return webapiconnect.NewWorkspaceServiceHandler(a.Workspace, timed)
 	}))
 	add(pick(a.Project == nil, func() (string, http.Handler) {
 		return webapiconnect.NewProjectServiceHandler(webapiconnect.UnimplementedProjectServiceHandler{}, timed)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewProjectServiceHandler(NewProject(a.Project), timed)
+		return webapiconnect.NewProjectServiceHandler(a.Project, timed)
 	}))
 	add(pick(a.Snapshot == nil, func() (string, http.Handler) {
 		return webapiconnect.NewSnapshotServiceHandler(webapiconnect.UnimplementedSnapshotServiceHandler{}, timed)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewSnapshotServiceHandler(NewSnapshot(a.Snapshot), timed)
+		return webapiconnect.NewSnapshotServiceHandler(a.Snapshot, timed)
 	}))
 	add(pick(a.DesignView == nil, func() (string, http.Handler) {
 		return webapiconnect.NewDesignViewServiceHandler(webapiconnect.UnimplementedDesignViewServiceHandler{}, timed)
@@ -109,54 +111,54 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	if design == nil {
 		design = service.NewDesignService(nil, nil)
 	}
-	add(webapiconnect.NewDesignServiceHandler(NewDesign(design), timed))
+	add(webapiconnect.NewDesignServiceHandler(design, timed))
 	mux.Handle(RawPartPath, rawPartHandler(design))
 	operation := a.Operation
 	if operation == nil {
 		operation = service.NewOperationService(service.NewMemoryOperations())
 	}
-	add(webapiconnect.NewOperationServiceHandler(NewOperation(operation), timed))
+	add(webapiconnect.NewOperationServiceHandler(operation, timed))
 	pack := a.Pack
 	if pack == nil {
 		pack = service.NewPackService(nil, nil)
 	}
-	add(webapiconnect.NewPackServiceHandler(NewPack(pack), timed))
+	add(webapiconnect.NewPackServiceHandler(pack, timed))
 	conns := a.Connection
 	if conns == nil {
 		conns = service.NewConnectionService(nil, nil)
 	}
-	add(webapiconnect.NewConnectionServiceHandler(NewConnection(conns), timed))
+	add(webapiconnect.NewConnectionServiceHandler(conns, timed))
 	add(pick(a.Check == nil, func() (string, http.Handler) {
 		return webapiconnect.NewCheckServiceHandler(webapiconnect.UnimplementedCheckServiceHandler{}, queried...)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewCheckServiceHandler(NewCheck(a.Check), queried...)
+		return webapiconnect.NewCheckServiceHandler(a.Check, queried...)
 	}))
 	// The lexicon questions run the check service's catalog over its loader, so they are built from
 	// the check service. A field would let a host fill in a different catalog (agni issue 1266).
 	add(pick(a.Check == nil, func() (string, http.Handler) {
 		return webapiconnect.NewLexiconServiceHandler(webapiconnect.UnimplementedLexiconServiceHandler{}, queried...)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewLexiconServiceHandler(NewLexicon(service.NewLexiconService(a.Check)), queried...)
+		return webapiconnect.NewLexiconServiceHandler(service.NewLexiconService(a.Check), queried...)
 	}))
 	add(pick(a.Diff == nil, func() (string, http.Handler) {
 		return webapiconnect.NewDiffServiceHandler(webapiconnect.UnimplementedDiffServiceHandler{}, timed)
-	}, func() (string, http.Handler) { return webapiconnect.NewDiffServiceHandler(NewDiff(a.Diff), timed) }))
-	add(webapiconnect.NewTableServiceHandler(NewTable(), timed))
+	}, func() (string, http.Handler) { return webapiconnect.NewDiffServiceHandler(a.Diff, timed) }))
+	add(webapiconnect.NewTableServiceHandler(service.TableService{}, timed))
 	add(pick(a.Query == nil, func() (string, http.Handler) {
 		return webapiconnect.NewQueryServiceHandler(webapiconnect.UnimplementedQueryServiceHandler{}, queried...)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewQueryServiceHandler(NewQuery(a.Query), queried...)
+		return webapiconnect.NewQueryServiceHandler(a.Query, queried...)
 	}))
 	add(pick(a.Review == nil, func() (string, http.Handler) {
 		return webapiconnect.NewReviewServiceHandler(webapiconnect.UnimplementedReviewServiceHandler{}, queried...)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewReviewServiceHandler(NewReview(a.Review), queried...)
+		return webapiconnect.NewReviewServiceHandler(a.Review, queried...)
 	}))
 	info := a.Info
 	if info == nil {
 		info = &service.ServerInfoService{Version: version.Version()}
 	}
-	add(webapiconnect.NewServerServiceHandler(NewServerInfo(info), timed))
+	add(webapiconnect.NewServerServiceHandler(info, timed))
 	return paths
 }
 

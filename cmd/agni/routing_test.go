@@ -13,7 +13,6 @@ import (
 	"sync"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -46,11 +45,11 @@ func gatewayMount(t *testing.T) (mounts.Mount, string) {
 func routingKeyOf(t *testing.T, base, uri string) string {
 	t.Helper()
 	c := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, base)
-	resp, err := c.Ingest(t.Context(), connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}}))
+	resp, err := c.Ingest(t.Context(), &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}})
 	if err != nil {
 		t.Fatalf("ingest %s on %s: %v", uri, base, err)
 	}
-	return resp.Msg.GetRoutingKey()
+	return resp.GetRoutingKey()
 }
 
 // TestReplicasGiveEveryNameOfADesignOneRoutingKey is agni issue 1827's routing acceptance. Two
@@ -178,16 +177,16 @@ func TestAStoredDesignKeepsItsRoutingKeyAcrossEdits(t *testing.T) {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	got, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gw"}))
+	got, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := got.Msg.GetRoutingKey()
+	want := got.GetRoutingKey()
 	if want == "" {
 		t.Fatal("GetDesign issued no routing key")
 	}
-	listed, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{}))
-	if err != nil || len(listed.Msg.GetDesigns()) != 1 || listed.Msg.GetDesigns()[0].GetRoutingKey() != want {
+	listed, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{})
+	if err != nil || len(listed.GetDesigns()) != 1 || listed.GetDesigns()[0].GetRoutingKey() != want {
 		t.Errorf("ListDesigns = %v, %v; want gw with routing key %q", listed, err, want)
 	}
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL)

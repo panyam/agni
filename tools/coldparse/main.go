@@ -120,14 +120,14 @@ func once(bin, mount, uri, wrap string, attached bool, wait time.Duration, secon
 // ingest reads uri with its board on the server at base, and returns build.board and the request's
 // total from its Agni-Timing breakdown.
 func ingest(base, uri string) (time.Duration, time.Duration, error) {
-	req := connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}, ReadBoard: true})
-	req.Header().Set("Agni-Timing", "1")
-	resp, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, base).Ingest(context.Background(), req)
+	ctx, call := connect.NewClientContext(context.Background())
+	call.RequestHeader().Set("Agni-Timing", "1")
+	_, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, base).Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}, ReadBoard: true})
 	if err != nil {
 		return 0, 0, err
 	}
 	var rt webapi.RequestTiming
-	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+	if err := protojson.Unmarshal([]byte(call.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 		return 0, 0, err
 	}
 	var board time.Duration

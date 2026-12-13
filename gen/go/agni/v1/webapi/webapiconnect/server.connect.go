@@ -41,7 +41,7 @@ const (
 // ServerServiceClient is a client for the agni.v1.webapi.ServerService service.
 type ServerServiceClient interface {
 	// GetServerInfo answers the release, the proto package and the optional features this host has on.
-	GetServerInfo(context.Context, *connect.Request[webapi.GetServerInfoRequest]) (*connect.Response[webapi.ServerInfo], error)
+	GetServerInfo(context.Context, *webapi.GetServerInfoRequest) (*webapi.ServerInfo, error)
 }
 
 // NewServerServiceClient constructs a client for the agni.v1.webapi.ServerService service. By
@@ -70,14 +70,18 @@ type serverServiceClient struct {
 }
 
 // GetServerInfo calls agni.v1.webapi.ServerService.GetServerInfo.
-func (c *serverServiceClient) GetServerInfo(ctx context.Context, req *connect.Request[webapi.GetServerInfoRequest]) (*connect.Response[webapi.ServerInfo], error) {
-	return c.getServerInfo.CallUnary(ctx, req)
+func (c *serverServiceClient) GetServerInfo(ctx context.Context, req *webapi.GetServerInfoRequest) (*webapi.ServerInfo, error) {
+	response, err := c.getServerInfo.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ServerServiceHandler is an implementation of the agni.v1.webapi.ServerService service.
 type ServerServiceHandler interface {
 	// GetServerInfo answers the release, the proto package and the optional features this host has on.
-	GetServerInfo(context.Context, *connect.Request[webapi.GetServerInfoRequest]) (*connect.Response[webapi.ServerInfo], error)
+	GetServerInfo(context.Context, *webapi.GetServerInfoRequest) (*webapi.ServerInfo, error)
 }
 
 // NewServerServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -87,7 +91,7 @@ type ServerServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewServerServiceHandler(svc ServerServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	serverServiceMethods := webapi.File_agni_v1_webapi_server_proto.Services().ByName("ServerService").Methods()
-	serverServiceGetServerInfoHandler := connect.NewUnaryHandler(
+	serverServiceGetServerInfoHandler := connect.NewUnaryHandlerSimple(
 		ServerServiceGetServerInfoProcedure,
 		svc.GetServerInfo,
 		connect.WithSchema(serverServiceMethods.ByName("GetServerInfo")),
@@ -106,6 +110,6 @@ func NewServerServiceHandler(svc ServerServiceHandler, opts ...connect.HandlerOp
 // UnimplementedServerServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedServerServiceHandler struct{}
 
-func (UnimplementedServerServiceHandler) GetServerInfo(context.Context, *connect.Request[webapi.GetServerInfoRequest]) (*connect.Response[webapi.ServerInfo], error) {
+func (UnimplementedServerServiceHandler) GetServerInfo(context.Context, *webapi.GetServerInfoRequest) (*webapi.ServerInfo, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ServerService.GetServerInfo is not implemented"))
 }

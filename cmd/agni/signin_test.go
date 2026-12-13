@@ -15,7 +15,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/mounts/github/githubtest"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -120,7 +119,7 @@ func TestSignInWithGitHubKeepsThePersonsConnection(t *testing.T) {
 
 	// The viewer's mount form links a person to sign in when they have no connection (agni issue 1727).
 	ws := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, server, bearer(session))
-	if listed, err := ws.ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{})); err != nil || listed.Msg.GetSignInUrl() != authgate.SignInPath {
+	if listed, err := ws.ListMounts(context.Background(), &webapi.ListMountsRequest{}); err != nil || listed.GetSignInUrl() != authgate.SignInPath {
 		t.Errorf("ListMounts on a server with GitHub sign-in = %v, %v; want sign_in_url %s", listed, err, authgate.SignInPath)
 	}
 

@@ -81,57 +81,57 @@ func TestAServerKeepsADesignAndAProjectAcrossARestart(t *testing.T) {
 		files = append(files, &webapi.SnapshotFile{Path: f.path, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(f.body))})
 		contents = append(contents, []byte(f.body))
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "memory_unit", Design: &webapi.Design{Title: "Memory unit"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "memory_unit", Design: &webapi.Design{Title: "Memory unit"}}); err != nil {
 		t.Fatal(err)
 	}
-	put := connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/memory_unit", Requests: []*webapi.UpdateArtifactRequest{
+	put := &webapi.BatchUpdateArtifactsRequest{Parent: "designs/memory_unit", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/memory_unit/artifacts/netlist", Files: files[:1]}, AllowMissing: true},
 		{Artifact: &webapi.Artifact{Name: "designs/memory_unit/artifacts/board", Files: files[1:]}, AllowMissing: true},
-	}})
+	}}
 	_, err := designs.BatchUpdateArtifacts(ctx, put)
 	var ce *connect.Error
 	if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition || len(ce.Details()) != 1 {
 		t.Fatalf("BatchUpdateArtifacts before the contents are sent = %v, want FAILED_PRECONDITION with a BlobsMissing detail", err)
 	}
-	if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+	if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: contents}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := designs.BatchUpdateArtifacts(ctx, put); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := projectsClient.CreateProject(ctx, connect.NewRequest(&webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Title: "B200", Designs: []string{"designs/memory_unit"}}})); err != nil {
+	if _, err := projectsClient.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Title: "B200", Designs: []string{"designs/memory_unit"}}}); err != nil {
 		t.Fatal(err)
 	}
 	// The mounted folder's design.yaml makes no design (agni issue 1736), so there is no gateway to
 	// write to.
-	if _, err := designs.UpdateArtifact(ctx, connect.NewRequest(&webapi.UpdateArtifactRequest{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/netlist", Files: files[:1]}, AllowMissing: true})); connect.CodeOf(err) != connect.CodeNotFound {
+	if _, err := designs.UpdateArtifact(ctx, &webapi.UpdateArtifactRequest{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/netlist", Files: files[:1]}, AllowMissing: true}); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Errorf("UpdateArtifact of the mounted folder's gateway = %v, want NOT_FOUND", err)
 	}
 
 	again := storeServer(t, dir)
 	designs = webapiconnect.NewDesignServiceClient(http.DefaultClient, again.URL)
 	projectsClient = webapiconnect.NewProjectServiceClient(http.DefaultClient, again.URL)
-	list, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{Filter: `project = "projects/b200"`}))
-	if err != nil || len(list.Msg.GetDesigns()) != 1 || list.Msg.GetDesigns()[0].GetTitle() != "Memory unit" || list.Msg.GetDesigns()[0].GetRevision() != 1 {
-		t.Fatalf("b200's designs after a restart = %v, %v; want memory_unit, revision 1 of its own series", list.Msg.GetDesigns(), err)
+	list, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/b200"`})
+	if err != nil || len(list.GetDesigns()) != 1 || list.GetDesigns()[0].GetTitle() != "Memory unit" || list.GetDesigns()[0].GetRevision() != 1 {
+		t.Fatalf("b200's designs after a restart = %v, %v; want memory_unit, revision 1 of its own series", list.GetDesigns(), err)
 	}
-	all, err := designs.ListDesigns(ctx, connect.NewRequest(&webapi.ListDesignsRequest{}))
-	if err != nil || len(all.Msg.GetDesigns()) != 1 || all.Msg.GetDesigns()[0].GetName() != "designs/memory_unit" {
-		t.Errorf("every design after a restart = %v, %v; want memory_unit alone, since a mounted folder makes no design", all.Msg.GetDesigns(), err)
+	all, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{})
+	if err != nil || len(all.GetDesigns()) != 1 || all.GetDesigns()[0].GetName() != "designs/memory_unit" {
+		t.Errorf("every design after a restart = %v, %v; want memory_unit alone, since a mounted folder makes no design", all.GetDesigns(), err)
 	}
-	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/memory_unit"}))
-	if err != nil || !regexp.MustCompile(`^mount://uploads/memory_unit/[0-9a-f]{12}/netlist/mem.edn$`).MatchString(d.Msg.GetEntryUri()) || len(d.Msg.GetCompanionUris()) != 1 || len(d.Msg.GetArtifacts()) != 2 {
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/memory_unit"})
+	if err != nil || !regexp.MustCompile(`^mount://uploads/memory_unit/[0-9a-f]{12}/netlist/mem.edn$`).MatchString(d.GetEntryUri()) || len(d.GetCompanionUris()) != 1 || len(d.GetArtifacts()) != 2 {
 		t.Errorf("memory_unit after a restart = %v, %v; want its netlist as entry, its board as companion, and both artifacts", d, err)
 	}
-	p, err := projectsClient.GetProject(ctx, connect.NewRequest(&webapi.GetProjectRequest{Name: "projects/b200"}))
-	if err != nil || p.Msg.GetTitle() != "B200" {
+	p, err := projectsClient.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/b200"})
+	if err != nil || p.GetTitle() != "B200" {
 		t.Errorf("project b200 after a restart = %v, %v; want B200", p, err)
 	}
-	gw, err := projectsClient.GetProject(ctx, connect.NewRequest(&webapi.GetProjectRequest{Name: "projects/gateway"}))
+	gw, err := projectsClient.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/gateway"})
 	// No design was added from the tutorial's folder, so the mounted project lists none, rather than
 	// the names its folders' design.yaml files extend it with (agni issue 1756).
-	if err != nil || len(gw.Msg.GetDesigns()) != 0 {
-		t.Errorf("the mounted gateway project = %v, %v; want it to list no designs, since none was added from its folder", gw.Msg.GetDesigns(), err)
+	if err != nil || len(gw.GetDesigns()) != 0 {
+		t.Errorf("the mounted gateway project = %v, %v; want it to list no designs, since none was added from its folder", gw.GetDesigns(), err)
 	}
 }
 
@@ -142,21 +142,21 @@ func TestAMountedProjectListsTheDesignsAddedFromItsFolder(t *testing.T) {
 	srv := storeServer(t, t.TempDir())
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	projectsClient := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
-	if _, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://tut/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gw"}}})); err != nil {
+	if _, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://tut/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gw"}}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "elsewhere"})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "elsewhere"}); err != nil {
 		t.Fatal(err)
 	}
-	gw, err := projectsClient.GetProject(ctx, connect.NewRequest(&webapi.GetProjectRequest{Name: "projects/gateway"}))
-	if err != nil || !slices.Equal(gw.Msg.GetDesigns(), []string{"designs/gw"}) {
-		t.Errorf("the mounted gateway project lists %v, %v; want the design added from its folder alone", gw.Msg.GetDesigns(), err)
+	gw, err := projectsClient.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/gateway"})
+	if err != nil || !slices.Equal(gw.GetDesigns(), []string{"designs/gw"}) {
+		t.Errorf("the mounted gateway project lists %v, %v; want the design added from its folder alone", gw.GetDesigns(), err)
 	}
-	list, err := projectsClient.ListProjects(ctx, connect.NewRequest(&webapi.ListProjectsRequest{}))
+	list, err := projectsClient.ListProjects(ctx, &webapi.ListProjectsRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range list.Msg.GetProjects() {
+	for _, p := range list.GetProjects() {
 		if p.GetName() == "projects/gateway" && !slices.Equal(p.GetDesigns(), []string{"designs/gw"}) {
 			t.Errorf("ListProjects shows the gateway project with %v; want designs/gw", p.GetDesigns())
 		}

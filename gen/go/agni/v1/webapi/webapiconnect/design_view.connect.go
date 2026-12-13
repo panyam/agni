@@ -91,12 +91,12 @@ type DesignViewServiceClient interface {
 	// GetSummary returns a snapshot's summary plus the list of drawable sheets. The sheet
 	// navigator reads that list. It resolves the render mode per file, faithful for geometry and
 	// an auto-layout otherwise.
-	GetSummary(context.Context, *connect.Request[webapi.GetSummaryRequest]) (*connect.Response[webapi.GetSummaryResponse], error)
+	GetSummary(context.Context, *webapi.GetSummaryRequest) (*webapi.GetSummaryResponse, error)
 	// GetSheet returns one rendered sheet. The `format` selects the renderer. PACKED is the
 	// tier-2 geometry for the WebGL viewer (C8). SVG is the render.SheetSVG verification
 	// backend. NATIVE is the format's own tool as a golden reference, and is not yet
 	// implemented. `sheet` selects by id, name, or 0-based index, as the CLI does.
-	GetSheet(context.Context, *connect.Request[webapi.GetSheetRequest]) (*connect.Response[webapi.GetSheetResponse], error)
+	GetSheet(context.Context, *webapi.GetSheetRequest) (*webapi.GetSheetResponse, error)
 	// HighlightSheet resolves highlight specs against one rendered sheet. A spec says "these
 	// components, nets, and pins, in this color/alpha". It returns a drawable overlay layer,
 	// separate from the base render. PACKED yields primitive-index groups. They join the GetSheet
@@ -105,12 +105,12 @@ type DesignViewServiceClient interface {
 	// or composites it above the sheet. NATIVE has no overlay and is rejected. The request's
 	// sheet/layout/symbols must match the GetSheet call that produced the base render. Then the
 	// two layers describe the same geometry.
-	HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error)
+	HighlightSheet(context.Context, *webapi.HighlightSheetRequest) (*webapi.HighlightSheetResponse, error)
 	// GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
 	// and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
 	// joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
 	// asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
-	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
+	GetBoardCatalog(context.Context, *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error)
 	// GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
 	// content they hold (agni issues 2044 and 2048). The request names the geometry_key from
 	// GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
@@ -121,7 +121,7 @@ type DesignViewServiceClient interface {
 	// the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
 	// FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
 	// stack as its file reads too, when asked (agni issue 2051).
-	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
+	GetBoardLayers(context.Context, *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error)
 	// GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
 	// primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
 	// issues 2048 and 2051). The keys join
@@ -129,13 +129,13 @@ type DesignViewServiceClient interface {
 	// a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
 	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
 	// are as GetBoardLayers'.
-	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
+	GetBoardKeys(context.Context, *webapi.GetBoardKeysRequest) (*webapi.GetBoardKeysResponse, error)
 	// GetBoardFeatures answers the copper features and part courtyards of a set of a board's layers,
 	// and the board's outline, by geometry_key, for the measuring tool (agni issue 2027). A feature
 	// comes from the board file alone, so it shares the geometry's key, and the viewer asks for it once,
 	// when Measure turns on or an area of parts asks how far apart they sit (agni issue 2177). Caching
 	// and refusals are as GetBoardLayers'.
-	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
+	GetBoardFeatures(context.Context, *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error)
 	// GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
 	// the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
 	// part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
@@ -144,12 +144,12 @@ type DesignViewServiceClient interface {
 	// parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
 	// server can send each from its store without holding the design. A new kind of part adds a case
 	// to the request's kind and the response's catalog.
-	GetParts(context.Context, *connect.Request[webapi.GetPartsRequest]) (*connect.Response[webapi.GetPartsResponse], error)
+	GetParts(context.Context, *webapi.GetPartsRequest) (*webapi.GetPartsResponse, error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
 	// the viewer shows. It points at --symbol-path when provided symbols do not resolve.
-	GetLayoutReport(context.Context, *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error)
+	GetLayoutReport(context.Context, *webapi.GetLayoutReportRequest) (*webapi.GetLayoutReportResponse, error)
 	// GetBoardGeometry returns the design's board as agni.v1.geom.BoardGeometry, a page at a time
 	// (agni issue 1634). A front end in another language draws the board from it, and
 	// docsite/content/build/board-geometry.md says what each message means. The first page carries
@@ -157,7 +157,7 @@ type DesignViewServiceClient interface {
 	// nets, zones, texts and graphics, in that order. A client repeats the call with
 	// next_page_token until it comes back empty, and merges the pages with its protobuf library's
 	// merge, which appends repeated fields. A design with no board answers not_found.
-	GetBoardGeometry(context.Context, *connect.Request[webapi.GetBoardGeometryRequest]) (*connect.Response[webapi.GetBoardGeometryResponse], error)
+	GetBoardGeometry(context.Context, *webapi.GetBoardGeometryRequest) (*webapi.GetBoardGeometryResponse, error)
 	// GetBoardMeshes returns the 3D model meshes for the board's parts, a page at a time (agni issue
 	// 1652). Each ComponentPlacement's model_instances names its meshes by key. A stack view asks for
 	// them only when it draws models, so a check, a review or the 2D board never reads a mesh.
@@ -166,12 +166,12 @@ type DesignViewServiceClient interface {
 	// it. The largest meshes lose detail first, and then the smallest parts draw as blocks. The first
 	// page says what the server simplified and what it left as blocks. A part's height never depends on
 	// the budget, since the board's heights come from the full models.
-	GetBoardMeshes(context.Context, *connect.Request[webapi.GetBoardMeshesRequest]) (*connect.Response[webapi.GetBoardMeshesResponse], error)
+	GetBoardMeshes(context.Context, *webapi.GetBoardMeshesRequest) (*webapi.GetBoardMeshesResponse, error)
 	// LocateSubjects says which sheets draw each named part, pin, net or bus (agni issue 1325). A
 	// viewer opens one of them for a selection that came from another pane, a finding or a link. It
 	// answers from the snapshot's schematic, and from its board only when the request asks, since
 	// reading a large board costs seconds (agni issue 943).
-	LocateSubjects(context.Context, *connect.Request[webapi.LocateSubjectsRequest]) (*connect.Response[webapi.LocateSubjectsResponse], error)
+	LocateSubjects(context.Context, *webapi.LocateSubjectsRequest) (*webapi.LocateSubjectsResponse, error)
 	// TraceDesign walks from one pin to another through the series parts between them, and returns
 	// the route. The route lists each part crossed with its own pin on both sides, each net passed
 	// through, and the other parts on those nets. `agni trace` prints the same answer. So a route read
@@ -182,14 +182,14 @@ type DesignViewServiceClient interface {
 	// endpoint that names nothing the design has. That is a failed QUESTION. A client that rendered
 	// it as "not connected" would send its reader to look at the board, when the mistake is in what
 	// they typed.
-	TraceDesign(context.Context, *connect.Request[webapi.TraceDesignRequest]) (*connect.Response[webapi.TraceDesignResponse], error)
+	TraceDesign(context.Context, *webapi.TraceDesignRequest) (*webapi.TraceDesignResponse, error)
 	// ReachablePins lists the pins a trace from one pin routes to within a radius, nearest first, so
 	// the Trace panel offers only targets a trace can reach (agni issue 1541). It walks as TraceDesign
 	// does. Every listed pin routes at that radius, and every pin that routes and sits on no rail is
 	// listed. A reached rail or ground is named with its pin count instead of pin by pin. `agni trace
 	// --from U1.3 --reachable` prints the same answer. A start that names nothing the design has is an
 	// answer with `reason` set, as on TraceDesign.
-	ReachablePins(context.Context, *connect.Request[webapi.ReachablePinsRequest]) (*connect.Response[webapi.ReachablePinsResponse], error)
+	ReachablePins(context.Context, *webapi.ReachablePinsRequest) (*webapi.ReachablePinsResponse, error)
 	// WalkDesign walks outwards from one part or pin, hop by hop, and answers the nets it reached, the
 	// part it crossed into each, and the parts it left at the boundary with the reason (agni issue
 	// 1339). Hop 1 is the start's own nets. A ground or a global net is reached and never walked
@@ -198,15 +198,15 @@ type DesignViewServiceClient interface {
 	//
 	// Like TraceDesign it is verb-shaped (C23), and a start that names nothing the design has is an
 	// answer with `reason` set rather than an empty walk.
-	WalkDesign(context.Context, *connect.Request[webapi.WalkDesignRequest]) (*connect.Response[webapi.WalkDesignResponse], error)
+	WalkDesign(context.Context, *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error)
 	// ListWalkKinds lists the walk kinds WalkDesign takes, in the order a viewer offers them. It reads
 	// no design, so it names no snapshot.
-	ListWalkKinds(context.Context, *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error)
+	ListWalkKinds(context.Context, *webapi.ListWalkKindsRequest) (*webapi.ListWalkKindsResponse, error)
 	// MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
 	// it through series parts, and states its skew against a reference net and a delay estimate from
 	// the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
 	// a check and this table agree. `agni lengths` prints the same answer.
-	MeasureNetLengths(context.Context, *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error)
+	MeasureNetLengths(context.Context, *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error)
 }
 
 // NewDesignViewServiceClient constructs a client for the agni.v1.webapi.DesignViewService service.
@@ -350,88 +350,156 @@ type designViewServiceClient struct {
 }
 
 // GetSummary calls agni.v1.webapi.DesignViewService.GetSummary.
-func (c *designViewServiceClient) GetSummary(ctx context.Context, req *connect.Request[webapi.GetSummaryRequest]) (*connect.Response[webapi.GetSummaryResponse], error) {
-	return c.getSummary.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetSummary(ctx context.Context, req *webapi.GetSummaryRequest) (*webapi.GetSummaryResponse, error) {
+	response, err := c.getSummary.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetSheet calls agni.v1.webapi.DesignViewService.GetSheet.
-func (c *designViewServiceClient) GetSheet(ctx context.Context, req *connect.Request[webapi.GetSheetRequest]) (*connect.Response[webapi.GetSheetResponse], error) {
-	return c.getSheet.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetSheet(ctx context.Context, req *webapi.GetSheetRequest) (*webapi.GetSheetResponse, error) {
+	response, err := c.getSheet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // HighlightSheet calls agni.v1.webapi.DesignViewService.HighlightSheet.
-func (c *designViewServiceClient) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
-	return c.highlightSheet.CallUnary(ctx, req)
+func (c *designViewServiceClient) HighlightSheet(ctx context.Context, req *webapi.HighlightSheetRequest) (*webapi.HighlightSheetResponse, error) {
+	response, err := c.highlightSheet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetBoardCatalog calls agni.v1.webapi.DesignViewService.GetBoardCatalog.
-func (c *designViewServiceClient) GetBoardCatalog(ctx context.Context, req *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error) {
-	return c.getBoardCatalog.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetBoardCatalog(ctx context.Context, req *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error) {
+	response, err := c.getBoardCatalog.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetBoardLayers calls agni.v1.webapi.DesignViewService.GetBoardLayers.
-func (c *designViewServiceClient) GetBoardLayers(ctx context.Context, req *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
-	return c.getBoardLayers.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetBoardLayers(ctx context.Context, req *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error) {
+	response, err := c.getBoardLayers.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetBoardKeys calls agni.v1.webapi.DesignViewService.GetBoardKeys.
-func (c *designViewServiceClient) GetBoardKeys(ctx context.Context, req *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
-	return c.getBoardKeys.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetBoardKeys(ctx context.Context, req *webapi.GetBoardKeysRequest) (*webapi.GetBoardKeysResponse, error) {
+	response, err := c.getBoardKeys.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetBoardFeatures calls agni.v1.webapi.DesignViewService.GetBoardFeatures.
-func (c *designViewServiceClient) GetBoardFeatures(ctx context.Context, req *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error) {
-	return c.getBoardFeatures.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetBoardFeatures(ctx context.Context, req *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error) {
+	response, err := c.getBoardFeatures.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetParts calls agni.v1.webapi.DesignViewService.GetParts.
-func (c *designViewServiceClient) GetParts(ctx context.Context, req *connect.Request[webapi.GetPartsRequest]) (*connect.Response[webapi.GetPartsResponse], error) {
-	return c.getParts.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetParts(ctx context.Context, req *webapi.GetPartsRequest) (*webapi.GetPartsResponse, error) {
+	response, err := c.getParts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetLayoutReport calls agni.v1.webapi.DesignViewService.GetLayoutReport.
-func (c *designViewServiceClient) GetLayoutReport(ctx context.Context, req *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error) {
-	return c.getLayoutReport.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetLayoutReport(ctx context.Context, req *webapi.GetLayoutReportRequest) (*webapi.GetLayoutReportResponse, error) {
+	response, err := c.getLayoutReport.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetBoardGeometry calls agni.v1.webapi.DesignViewService.GetBoardGeometry.
-func (c *designViewServiceClient) GetBoardGeometry(ctx context.Context, req *connect.Request[webapi.GetBoardGeometryRequest]) (*connect.Response[webapi.GetBoardGeometryResponse], error) {
-	return c.getBoardGeometry.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetBoardGeometry(ctx context.Context, req *webapi.GetBoardGeometryRequest) (*webapi.GetBoardGeometryResponse, error) {
+	response, err := c.getBoardGeometry.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetBoardMeshes calls agni.v1.webapi.DesignViewService.GetBoardMeshes.
-func (c *designViewServiceClient) GetBoardMeshes(ctx context.Context, req *connect.Request[webapi.GetBoardMeshesRequest]) (*connect.Response[webapi.GetBoardMeshesResponse], error) {
-	return c.getBoardMeshes.CallUnary(ctx, req)
+func (c *designViewServiceClient) GetBoardMeshes(ctx context.Context, req *webapi.GetBoardMeshesRequest) (*webapi.GetBoardMeshesResponse, error) {
+	response, err := c.getBoardMeshes.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // LocateSubjects calls agni.v1.webapi.DesignViewService.LocateSubjects.
-func (c *designViewServiceClient) LocateSubjects(ctx context.Context, req *connect.Request[webapi.LocateSubjectsRequest]) (*connect.Response[webapi.LocateSubjectsResponse], error) {
-	return c.locateSubjects.CallUnary(ctx, req)
+func (c *designViewServiceClient) LocateSubjects(ctx context.Context, req *webapi.LocateSubjectsRequest) (*webapi.LocateSubjectsResponse, error) {
+	response, err := c.locateSubjects.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // TraceDesign calls agni.v1.webapi.DesignViewService.TraceDesign.
-func (c *designViewServiceClient) TraceDesign(ctx context.Context, req *connect.Request[webapi.TraceDesignRequest]) (*connect.Response[webapi.TraceDesignResponse], error) {
-	return c.traceDesign.CallUnary(ctx, req)
+func (c *designViewServiceClient) TraceDesign(ctx context.Context, req *webapi.TraceDesignRequest) (*webapi.TraceDesignResponse, error) {
+	response, err := c.traceDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ReachablePins calls agni.v1.webapi.DesignViewService.ReachablePins.
-func (c *designViewServiceClient) ReachablePins(ctx context.Context, req *connect.Request[webapi.ReachablePinsRequest]) (*connect.Response[webapi.ReachablePinsResponse], error) {
-	return c.reachablePins.CallUnary(ctx, req)
+func (c *designViewServiceClient) ReachablePins(ctx context.Context, req *webapi.ReachablePinsRequest) (*webapi.ReachablePinsResponse, error) {
+	response, err := c.reachablePins.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // WalkDesign calls agni.v1.webapi.DesignViewService.WalkDesign.
-func (c *designViewServiceClient) WalkDesign(ctx context.Context, req *connect.Request[webapi.WalkDesignRequest]) (*connect.Response[webapi.WalkDesignResponse], error) {
-	return c.walkDesign.CallUnary(ctx, req)
+func (c *designViewServiceClient) WalkDesign(ctx context.Context, req *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error) {
+	response, err := c.walkDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListWalkKinds calls agni.v1.webapi.DesignViewService.ListWalkKinds.
-func (c *designViewServiceClient) ListWalkKinds(ctx context.Context, req *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error) {
-	return c.listWalkKinds.CallUnary(ctx, req)
+func (c *designViewServiceClient) ListWalkKinds(ctx context.Context, req *webapi.ListWalkKindsRequest) (*webapi.ListWalkKindsResponse, error) {
+	response, err := c.listWalkKinds.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // MeasureNetLengths calls agni.v1.webapi.DesignViewService.MeasureNetLengths.
-func (c *designViewServiceClient) MeasureNetLengths(ctx context.Context, req *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error) {
-	return c.measureNetLengths.CallUnary(ctx, req)
+func (c *designViewServiceClient) MeasureNetLengths(ctx context.Context, req *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error) {
+	response, err := c.measureNetLengths.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DesignViewServiceHandler is an implementation of the agni.v1.webapi.DesignViewService service.
@@ -439,12 +507,12 @@ type DesignViewServiceHandler interface {
 	// GetSummary returns a snapshot's summary plus the list of drawable sheets. The sheet
 	// navigator reads that list. It resolves the render mode per file, faithful for geometry and
 	// an auto-layout otherwise.
-	GetSummary(context.Context, *connect.Request[webapi.GetSummaryRequest]) (*connect.Response[webapi.GetSummaryResponse], error)
+	GetSummary(context.Context, *webapi.GetSummaryRequest) (*webapi.GetSummaryResponse, error)
 	// GetSheet returns one rendered sheet. The `format` selects the renderer. PACKED is the
 	// tier-2 geometry for the WebGL viewer (C8). SVG is the render.SheetSVG verification
 	// backend. NATIVE is the format's own tool as a golden reference, and is not yet
 	// implemented. `sheet` selects by id, name, or 0-based index, as the CLI does.
-	GetSheet(context.Context, *connect.Request[webapi.GetSheetRequest]) (*connect.Response[webapi.GetSheetResponse], error)
+	GetSheet(context.Context, *webapi.GetSheetRequest) (*webapi.GetSheetResponse, error)
 	// HighlightSheet resolves highlight specs against one rendered sheet. A spec says "these
 	// components, nets, and pins, in this color/alpha". It returns a drawable overlay layer,
 	// separate from the base render. PACKED yields primitive-index groups. They join the GetSheet
@@ -453,12 +521,12 @@ type DesignViewServiceHandler interface {
 	// or composites it above the sheet. NATIVE has no overlay and is rejected. The request's
 	// sheet/layout/symbols must match the GetSheet call that produced the base render. Then the
 	// two layers describe the same geometry.
-	HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error)
+	HighlightSheet(context.Context, *webapi.HighlightSheetRequest) (*webapi.HighlightSheetResponse, error)
 	// GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
 	// and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
 	// joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
 	// asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
-	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
+	GetBoardCatalog(context.Context, *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error)
 	// GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
 	// content they hold (agni issues 2044 and 2048). The request names the geometry_key from
 	// GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
@@ -469,7 +537,7 @@ type DesignViewServiceHandler interface {
 	// the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
 	// FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
 	// stack as its file reads too, when asked (agni issue 2051).
-	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
+	GetBoardLayers(context.Context, *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error)
 	// GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
 	// primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
 	// issues 2048 and 2051). The keys join
@@ -477,13 +545,13 @@ type DesignViewServiceHandler interface {
 	// a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
 	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
 	// are as GetBoardLayers'.
-	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
+	GetBoardKeys(context.Context, *webapi.GetBoardKeysRequest) (*webapi.GetBoardKeysResponse, error)
 	// GetBoardFeatures answers the copper features and part courtyards of a set of a board's layers,
 	// and the board's outline, by geometry_key, for the measuring tool (agni issue 2027). A feature
 	// comes from the board file alone, so it shares the geometry's key, and the viewer asks for it once,
 	// when Measure turns on or an area of parts asks how far apart they sit (agni issue 2177). Caching
 	// and refusals are as GetBoardLayers'.
-	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
+	GetBoardFeatures(context.Context, *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error)
 	// GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
 	// the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
 	// part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
@@ -492,12 +560,12 @@ type DesignViewServiceHandler interface {
 	// parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
 	// server can send each from its store without holding the design. A new kind of part adds a case
 	// to the request's kind and the response's catalog.
-	GetParts(context.Context, *connect.Request[webapi.GetPartsRequest]) (*connect.Response[webapi.GetPartsResponse], error)
+	GetParts(context.Context, *webapi.GetPartsRequest) (*webapi.GetPartsResponse, error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
 	// the viewer shows. It points at --symbol-path when provided symbols do not resolve.
-	GetLayoutReport(context.Context, *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error)
+	GetLayoutReport(context.Context, *webapi.GetLayoutReportRequest) (*webapi.GetLayoutReportResponse, error)
 	// GetBoardGeometry returns the design's board as agni.v1.geom.BoardGeometry, a page at a time
 	// (agni issue 1634). A front end in another language draws the board from it, and
 	// docsite/content/build/board-geometry.md says what each message means. The first page carries
@@ -505,7 +573,7 @@ type DesignViewServiceHandler interface {
 	// nets, zones, texts and graphics, in that order. A client repeats the call with
 	// next_page_token until it comes back empty, and merges the pages with its protobuf library's
 	// merge, which appends repeated fields. A design with no board answers not_found.
-	GetBoardGeometry(context.Context, *connect.Request[webapi.GetBoardGeometryRequest]) (*connect.Response[webapi.GetBoardGeometryResponse], error)
+	GetBoardGeometry(context.Context, *webapi.GetBoardGeometryRequest) (*webapi.GetBoardGeometryResponse, error)
 	// GetBoardMeshes returns the 3D model meshes for the board's parts, a page at a time (agni issue
 	// 1652). Each ComponentPlacement's model_instances names its meshes by key. A stack view asks for
 	// them only when it draws models, so a check, a review or the 2D board never reads a mesh.
@@ -514,12 +582,12 @@ type DesignViewServiceHandler interface {
 	// it. The largest meshes lose detail first, and then the smallest parts draw as blocks. The first
 	// page says what the server simplified and what it left as blocks. A part's height never depends on
 	// the budget, since the board's heights come from the full models.
-	GetBoardMeshes(context.Context, *connect.Request[webapi.GetBoardMeshesRequest]) (*connect.Response[webapi.GetBoardMeshesResponse], error)
+	GetBoardMeshes(context.Context, *webapi.GetBoardMeshesRequest) (*webapi.GetBoardMeshesResponse, error)
 	// LocateSubjects says which sheets draw each named part, pin, net or bus (agni issue 1325). A
 	// viewer opens one of them for a selection that came from another pane, a finding or a link. It
 	// answers from the snapshot's schematic, and from its board only when the request asks, since
 	// reading a large board costs seconds (agni issue 943).
-	LocateSubjects(context.Context, *connect.Request[webapi.LocateSubjectsRequest]) (*connect.Response[webapi.LocateSubjectsResponse], error)
+	LocateSubjects(context.Context, *webapi.LocateSubjectsRequest) (*webapi.LocateSubjectsResponse, error)
 	// TraceDesign walks from one pin to another through the series parts between them, and returns
 	// the route. The route lists each part crossed with its own pin on both sides, each net passed
 	// through, and the other parts on those nets. `agni trace` prints the same answer. So a route read
@@ -530,14 +598,14 @@ type DesignViewServiceHandler interface {
 	// endpoint that names nothing the design has. That is a failed QUESTION. A client that rendered
 	// it as "not connected" would send its reader to look at the board, when the mistake is in what
 	// they typed.
-	TraceDesign(context.Context, *connect.Request[webapi.TraceDesignRequest]) (*connect.Response[webapi.TraceDesignResponse], error)
+	TraceDesign(context.Context, *webapi.TraceDesignRequest) (*webapi.TraceDesignResponse, error)
 	// ReachablePins lists the pins a trace from one pin routes to within a radius, nearest first, so
 	// the Trace panel offers only targets a trace can reach (agni issue 1541). It walks as TraceDesign
 	// does. Every listed pin routes at that radius, and every pin that routes and sits on no rail is
 	// listed. A reached rail or ground is named with its pin count instead of pin by pin. `agni trace
 	// --from U1.3 --reachable` prints the same answer. A start that names nothing the design has is an
 	// answer with `reason` set, as on TraceDesign.
-	ReachablePins(context.Context, *connect.Request[webapi.ReachablePinsRequest]) (*connect.Response[webapi.ReachablePinsResponse], error)
+	ReachablePins(context.Context, *webapi.ReachablePinsRequest) (*webapi.ReachablePinsResponse, error)
 	// WalkDesign walks outwards from one part or pin, hop by hop, and answers the nets it reached, the
 	// part it crossed into each, and the parts it left at the boundary with the reason (agni issue
 	// 1339). Hop 1 is the start's own nets. A ground or a global net is reached and never walked
@@ -546,15 +614,15 @@ type DesignViewServiceHandler interface {
 	//
 	// Like TraceDesign it is verb-shaped (C23), and a start that names nothing the design has is an
 	// answer with `reason` set rather than an empty walk.
-	WalkDesign(context.Context, *connect.Request[webapi.WalkDesignRequest]) (*connect.Response[webapi.WalkDesignResponse], error)
+	WalkDesign(context.Context, *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error)
 	// ListWalkKinds lists the walk kinds WalkDesign takes, in the order a viewer offers them. It reads
 	// no design, so it names no snapshot.
-	ListWalkKinds(context.Context, *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error)
+	ListWalkKinds(context.Context, *webapi.ListWalkKindsRequest) (*webapi.ListWalkKindsResponse, error)
 	// MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
 	// it through series parts, and states its skew against a reference net and a delay estimate from
 	// the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
 	// a check and this table agree. `agni lengths` prints the same answer.
-	MeasureNetLengths(context.Context, *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error)
+	MeasureNetLengths(context.Context, *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error)
 }
 
 // NewDesignViewServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -564,106 +632,106 @@ type DesignViewServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	designViewServiceMethods := webapi.File_agni_v1_webapi_design_view_proto.Services().ByName("DesignViewService").Methods()
-	designViewServiceGetSummaryHandler := connect.NewUnaryHandler(
+	designViewServiceGetSummaryHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetSummaryProcedure,
 		svc.GetSummary,
 		connect.WithSchema(designViewServiceMethods.ByName("GetSummary")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetSheetHandler := connect.NewUnaryHandler(
+	designViewServiceGetSheetHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetSheetProcedure,
 		svc.GetSheet,
 		connect.WithSchema(designViewServiceMethods.ByName("GetSheet")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceHighlightSheetHandler := connect.NewUnaryHandler(
+	designViewServiceHighlightSheetHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceHighlightSheetProcedure,
 		svc.HighlightSheet,
 		connect.WithSchema(designViewServiceMethods.ByName("HighlightSheet")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetBoardCatalogHandler := connect.NewUnaryHandler(
+	designViewServiceGetBoardCatalogHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetBoardCatalogProcedure,
 		svc.GetBoardCatalog,
 		connect.WithSchema(designViewServiceMethods.ByName("GetBoardCatalog")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetBoardLayersHandler := connect.NewUnaryHandler(
+	designViewServiceGetBoardLayersHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetBoardLayersProcedure,
 		svc.GetBoardLayers,
 		connect.WithSchema(designViewServiceMethods.ByName("GetBoardLayers")),
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetBoardKeysHandler := connect.NewUnaryHandler(
+	designViewServiceGetBoardKeysHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetBoardKeysProcedure,
 		svc.GetBoardKeys,
 		connect.WithSchema(designViewServiceMethods.ByName("GetBoardKeys")),
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetBoardFeaturesHandler := connect.NewUnaryHandler(
+	designViewServiceGetBoardFeaturesHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetBoardFeaturesProcedure,
 		svc.GetBoardFeatures,
 		connect.WithSchema(designViewServiceMethods.ByName("GetBoardFeatures")),
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetPartsHandler := connect.NewUnaryHandler(
+	designViewServiceGetPartsHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetPartsProcedure,
 		svc.GetParts,
 		connect.WithSchema(designViewServiceMethods.ByName("GetParts")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetLayoutReportHandler := connect.NewUnaryHandler(
+	designViewServiceGetLayoutReportHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetLayoutReportProcedure,
 		svc.GetLayoutReport,
 		connect.WithSchema(designViewServiceMethods.ByName("GetLayoutReport")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetBoardGeometryHandler := connect.NewUnaryHandler(
+	designViewServiceGetBoardGeometryHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetBoardGeometryProcedure,
 		svc.GetBoardGeometry,
 		connect.WithSchema(designViewServiceMethods.ByName("GetBoardGeometry")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceGetBoardMeshesHandler := connect.NewUnaryHandler(
+	designViewServiceGetBoardMeshesHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceGetBoardMeshesProcedure,
 		svc.GetBoardMeshes,
 		connect.WithSchema(designViewServiceMethods.ByName("GetBoardMeshes")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceLocateSubjectsHandler := connect.NewUnaryHandler(
+	designViewServiceLocateSubjectsHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceLocateSubjectsProcedure,
 		svc.LocateSubjects,
 		connect.WithSchema(designViewServiceMethods.ByName("LocateSubjects")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceTraceDesignHandler := connect.NewUnaryHandler(
+	designViewServiceTraceDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceTraceDesignProcedure,
 		svc.TraceDesign,
 		connect.WithSchema(designViewServiceMethods.ByName("TraceDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceReachablePinsHandler := connect.NewUnaryHandler(
+	designViewServiceReachablePinsHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceReachablePinsProcedure,
 		svc.ReachablePins,
 		connect.WithSchema(designViewServiceMethods.ByName("ReachablePins")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceWalkDesignHandler := connect.NewUnaryHandler(
+	designViewServiceWalkDesignHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceWalkDesignProcedure,
 		svc.WalkDesign,
 		connect.WithSchema(designViewServiceMethods.ByName("WalkDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceListWalkKindsHandler := connect.NewUnaryHandler(
+	designViewServiceListWalkKindsHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceListWalkKindsProcedure,
 		svc.ListWalkKinds,
 		connect.WithSchema(designViewServiceMethods.ByName("ListWalkKinds")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designViewServiceMeasureNetLengthsHandler := connect.NewUnaryHandler(
+	designViewServiceMeasureNetLengthsHandler := connect.NewUnaryHandlerSimple(
 		DesignViewServiceMeasureNetLengthsProcedure,
 		svc.MeasureNetLengths,
 		connect.WithSchema(designViewServiceMethods.ByName("MeasureNetLengths")),
@@ -714,70 +782,70 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 // UnimplementedDesignViewServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDesignViewServiceHandler struct{}
 
-func (UnimplementedDesignViewServiceHandler) GetSummary(context.Context, *connect.Request[webapi.GetSummaryRequest]) (*connect.Response[webapi.GetSummaryResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetSummary(context.Context, *webapi.GetSummaryRequest) (*webapi.GetSummaryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetSummary is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetSheet(context.Context, *connect.Request[webapi.GetSheetRequest]) (*connect.Response[webapi.GetSheetResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetSheet(context.Context, *webapi.GetSheetRequest) (*webapi.GetSheetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetSheet is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
+func (UnimplementedDesignViewServiceHandler) HighlightSheet(context.Context, *webapi.HighlightSheetRequest) (*webapi.HighlightSheetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.HighlightSheet is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetBoardCatalog(context.Context, *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardCatalog is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetBoardLayers(context.Context, *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardLayers is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetBoardKeys(context.Context, *webapi.GetBoardKeysRequest) (*webapi.GetBoardKeysResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardKeys is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetBoardFeatures(context.Context, *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardFeatures is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetParts(context.Context, *connect.Request[webapi.GetPartsRequest]) (*connect.Response[webapi.GetPartsResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetParts(context.Context, *webapi.GetPartsRequest) (*webapi.GetPartsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetParts is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetLayoutReport(context.Context, *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetLayoutReport(context.Context, *webapi.GetLayoutReportRequest) (*webapi.GetLayoutReportResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetLayoutReport is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetBoardGeometry(context.Context, *connect.Request[webapi.GetBoardGeometryRequest]) (*connect.Response[webapi.GetBoardGeometryResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetBoardGeometry(context.Context, *webapi.GetBoardGeometryRequest) (*webapi.GetBoardGeometryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardGeometry is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) GetBoardMeshes(context.Context, *connect.Request[webapi.GetBoardMeshesRequest]) (*connect.Response[webapi.GetBoardMeshesResponse], error) {
+func (UnimplementedDesignViewServiceHandler) GetBoardMeshes(context.Context, *webapi.GetBoardMeshesRequest) (*webapi.GetBoardMeshesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardMeshes is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) LocateSubjects(context.Context, *connect.Request[webapi.LocateSubjectsRequest]) (*connect.Response[webapi.LocateSubjectsResponse], error) {
+func (UnimplementedDesignViewServiceHandler) LocateSubjects(context.Context, *webapi.LocateSubjectsRequest) (*webapi.LocateSubjectsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.LocateSubjects is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) TraceDesign(context.Context, *connect.Request[webapi.TraceDesignRequest]) (*connect.Response[webapi.TraceDesignResponse], error) {
+func (UnimplementedDesignViewServiceHandler) TraceDesign(context.Context, *webapi.TraceDesignRequest) (*webapi.TraceDesignResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.TraceDesign is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) ReachablePins(context.Context, *connect.Request[webapi.ReachablePinsRequest]) (*connect.Response[webapi.ReachablePinsResponse], error) {
+func (UnimplementedDesignViewServiceHandler) ReachablePins(context.Context, *webapi.ReachablePinsRequest) (*webapi.ReachablePinsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.ReachablePins is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) WalkDesign(context.Context, *connect.Request[webapi.WalkDesignRequest]) (*connect.Response[webapi.WalkDesignResponse], error) {
+func (UnimplementedDesignViewServiceHandler) WalkDesign(context.Context, *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.WalkDesign is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) ListWalkKinds(context.Context, *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error) {
+func (UnimplementedDesignViewServiceHandler) ListWalkKinds(context.Context, *webapi.ListWalkKindsRequest) (*webapi.ListWalkKindsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.ListWalkKinds is not implemented"))
 }
 
-func (UnimplementedDesignViewServiceHandler) MeasureNetLengths(context.Context, *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error) {
+func (UnimplementedDesignViewServiceHandler) MeasureNetLengths(context.Context, *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.MeasureNetLengths is not implemented"))
 }

@@ -60,19 +60,19 @@ type SnapshotServiceClient interface {
 	// netlist is parsed only for the first check or query. So a design that cannot be read fails at its
 	// first question. With read_board, Ingest builds the same model a check builds, board included, and
 	// a later check finds it parsed. Opening a design must not wait on its board (agni issue 943).
-	Ingest(context.Context, *connect.Request[webapi.IngestRequest]) (*connect.Response[webapi.Snapshot], error)
-	GetSnapshot(context.Context, *connect.Request[webapi.GetSnapshotRequest]) (*connect.Response[webapi.Snapshot], error)
-	ListSnapshots(context.Context, *connect.Request[webapi.ListSnapshotsRequest]) (*connect.Response[webapi.ListSnapshotsResponse], error)
+	Ingest(context.Context, *webapi.IngestRequest) (*webapi.Snapshot, error)
+	GetSnapshot(context.Context, *webapi.GetSnapshotRequest) (*webapi.Snapshot, error)
+	ListSnapshots(context.Context, *webapi.ListSnapshotsRequest) (*webapi.ListSnapshotsResponse, error)
 	// UpdateSnapshot replaces a snapshot's definition, whole or by update_mask, and reads it again.
 	// Its id does not change, and its revision_id moves on. An update that cannot be read leaves the
 	// snapshot as it was.
-	UpdateSnapshot(context.Context, *connect.Request[webapi.UpdateSnapshotRequest]) (*connect.Response[webapi.Snapshot], error)
-	DeleteSnapshot(context.Context, *connect.Request[webapi.DeleteSnapshotRequest]) (*connect.Response[emptypb.Empty], error)
+	UpdateSnapshot(context.Context, *webapi.UpdateSnapshotRequest) (*webapi.Snapshot, error)
+	DeleteSnapshot(context.Context, *webapi.DeleteSnapshotRequest) (*emptypb.Empty, error)
 	// UploadBlobs stores the file contents named in an Ingest's manifest (agni issue 1061), keyed by
 	// their SHA-256, and answers each one's hash. The server keeps what it can within its limit. It may
 	// drop a blob that no snapshot holds, so a client sends a blob only when an Ingest reports it
 	// missing.
-	UploadBlobs(context.Context, *connect.Request[webapi.UploadBlobsRequest]) (*connect.Response[webapi.UploadBlobsResponse], error)
+	UploadBlobs(context.Context, *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error)
 }
 
 // NewSnapshotServiceClient constructs a client for the agni.v1.webapi.SnapshotService service. By
@@ -136,33 +136,57 @@ type snapshotServiceClient struct {
 }
 
 // Ingest calls agni.v1.webapi.SnapshotService.Ingest.
-func (c *snapshotServiceClient) Ingest(ctx context.Context, req *connect.Request[webapi.IngestRequest]) (*connect.Response[webapi.Snapshot], error) {
-	return c.ingest.CallUnary(ctx, req)
+func (c *snapshotServiceClient) Ingest(ctx context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
+	response, err := c.ingest.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetSnapshot calls agni.v1.webapi.SnapshotService.GetSnapshot.
-func (c *snapshotServiceClient) GetSnapshot(ctx context.Context, req *connect.Request[webapi.GetSnapshotRequest]) (*connect.Response[webapi.Snapshot], error) {
-	return c.getSnapshot.CallUnary(ctx, req)
+func (c *snapshotServiceClient) GetSnapshot(ctx context.Context, req *webapi.GetSnapshotRequest) (*webapi.Snapshot, error) {
+	response, err := c.getSnapshot.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListSnapshots calls agni.v1.webapi.SnapshotService.ListSnapshots.
-func (c *snapshotServiceClient) ListSnapshots(ctx context.Context, req *connect.Request[webapi.ListSnapshotsRequest]) (*connect.Response[webapi.ListSnapshotsResponse], error) {
-	return c.listSnapshots.CallUnary(ctx, req)
+func (c *snapshotServiceClient) ListSnapshots(ctx context.Context, req *webapi.ListSnapshotsRequest) (*webapi.ListSnapshotsResponse, error) {
+	response, err := c.listSnapshots.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateSnapshot calls agni.v1.webapi.SnapshotService.UpdateSnapshot.
-func (c *snapshotServiceClient) UpdateSnapshot(ctx context.Context, req *connect.Request[webapi.UpdateSnapshotRequest]) (*connect.Response[webapi.Snapshot], error) {
-	return c.updateSnapshot.CallUnary(ctx, req)
+func (c *snapshotServiceClient) UpdateSnapshot(ctx context.Context, req *webapi.UpdateSnapshotRequest) (*webapi.Snapshot, error) {
+	response, err := c.updateSnapshot.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteSnapshot calls agni.v1.webapi.SnapshotService.DeleteSnapshot.
-func (c *snapshotServiceClient) DeleteSnapshot(ctx context.Context, req *connect.Request[webapi.DeleteSnapshotRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteSnapshot.CallUnary(ctx, req)
+func (c *snapshotServiceClient) DeleteSnapshot(ctx context.Context, req *webapi.DeleteSnapshotRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteSnapshot.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UploadBlobs calls agni.v1.webapi.SnapshotService.UploadBlobs.
-func (c *snapshotServiceClient) UploadBlobs(ctx context.Context, req *connect.Request[webapi.UploadBlobsRequest]) (*connect.Response[webapi.UploadBlobsResponse], error) {
-	return c.uploadBlobs.CallUnary(ctx, req)
+func (c *snapshotServiceClient) UploadBlobs(ctx context.Context, req *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error) {
+	response, err := c.uploadBlobs.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SnapshotServiceHandler is an implementation of the agni.v1.webapi.SnapshotService service.
@@ -172,19 +196,19 @@ type SnapshotServiceHandler interface {
 	// netlist is parsed only for the first check or query. So a design that cannot be read fails at its
 	// first question. With read_board, Ingest builds the same model a check builds, board included, and
 	// a later check finds it parsed. Opening a design must not wait on its board (agni issue 943).
-	Ingest(context.Context, *connect.Request[webapi.IngestRequest]) (*connect.Response[webapi.Snapshot], error)
-	GetSnapshot(context.Context, *connect.Request[webapi.GetSnapshotRequest]) (*connect.Response[webapi.Snapshot], error)
-	ListSnapshots(context.Context, *connect.Request[webapi.ListSnapshotsRequest]) (*connect.Response[webapi.ListSnapshotsResponse], error)
+	Ingest(context.Context, *webapi.IngestRequest) (*webapi.Snapshot, error)
+	GetSnapshot(context.Context, *webapi.GetSnapshotRequest) (*webapi.Snapshot, error)
+	ListSnapshots(context.Context, *webapi.ListSnapshotsRequest) (*webapi.ListSnapshotsResponse, error)
 	// UpdateSnapshot replaces a snapshot's definition, whole or by update_mask, and reads it again.
 	// Its id does not change, and its revision_id moves on. An update that cannot be read leaves the
 	// snapshot as it was.
-	UpdateSnapshot(context.Context, *connect.Request[webapi.UpdateSnapshotRequest]) (*connect.Response[webapi.Snapshot], error)
-	DeleteSnapshot(context.Context, *connect.Request[webapi.DeleteSnapshotRequest]) (*connect.Response[emptypb.Empty], error)
+	UpdateSnapshot(context.Context, *webapi.UpdateSnapshotRequest) (*webapi.Snapshot, error)
+	DeleteSnapshot(context.Context, *webapi.DeleteSnapshotRequest) (*emptypb.Empty, error)
 	// UploadBlobs stores the file contents named in an Ingest's manifest (agni issue 1061), keyed by
 	// their SHA-256, and answers each one's hash. The server keeps what it can within its limit. It may
 	// drop a blob that no snapshot holds, so a client sends a blob only when an Ingest reports it
 	// missing.
-	UploadBlobs(context.Context, *connect.Request[webapi.UploadBlobsRequest]) (*connect.Response[webapi.UploadBlobsResponse], error)
+	UploadBlobs(context.Context, *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error)
 }
 
 // NewSnapshotServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -194,37 +218,37 @@ type SnapshotServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewSnapshotServiceHandler(svc SnapshotServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	snapshotServiceMethods := webapi.File_agni_v1_webapi_snapshot_proto.Services().ByName("SnapshotService").Methods()
-	snapshotServiceIngestHandler := connect.NewUnaryHandler(
+	snapshotServiceIngestHandler := connect.NewUnaryHandlerSimple(
 		SnapshotServiceIngestProcedure,
 		svc.Ingest,
 		connect.WithSchema(snapshotServiceMethods.ByName("Ingest")),
 		connect.WithHandlerOptions(opts...),
 	)
-	snapshotServiceGetSnapshotHandler := connect.NewUnaryHandler(
+	snapshotServiceGetSnapshotHandler := connect.NewUnaryHandlerSimple(
 		SnapshotServiceGetSnapshotProcedure,
 		svc.GetSnapshot,
 		connect.WithSchema(snapshotServiceMethods.ByName("GetSnapshot")),
 		connect.WithHandlerOptions(opts...),
 	)
-	snapshotServiceListSnapshotsHandler := connect.NewUnaryHandler(
+	snapshotServiceListSnapshotsHandler := connect.NewUnaryHandlerSimple(
 		SnapshotServiceListSnapshotsProcedure,
 		svc.ListSnapshots,
 		connect.WithSchema(snapshotServiceMethods.ByName("ListSnapshots")),
 		connect.WithHandlerOptions(opts...),
 	)
-	snapshotServiceUpdateSnapshotHandler := connect.NewUnaryHandler(
+	snapshotServiceUpdateSnapshotHandler := connect.NewUnaryHandlerSimple(
 		SnapshotServiceUpdateSnapshotProcedure,
 		svc.UpdateSnapshot,
 		connect.WithSchema(snapshotServiceMethods.ByName("UpdateSnapshot")),
 		connect.WithHandlerOptions(opts...),
 	)
-	snapshotServiceDeleteSnapshotHandler := connect.NewUnaryHandler(
+	snapshotServiceDeleteSnapshotHandler := connect.NewUnaryHandlerSimple(
 		SnapshotServiceDeleteSnapshotProcedure,
 		svc.DeleteSnapshot,
 		connect.WithSchema(snapshotServiceMethods.ByName("DeleteSnapshot")),
 		connect.WithHandlerOptions(opts...),
 	)
-	snapshotServiceUploadBlobsHandler := connect.NewUnaryHandler(
+	snapshotServiceUploadBlobsHandler := connect.NewUnaryHandlerSimple(
 		SnapshotServiceUploadBlobsProcedure,
 		svc.UploadBlobs,
 		connect.WithSchema(snapshotServiceMethods.ByName("UploadBlobs")),
@@ -253,26 +277,26 @@ func NewSnapshotServiceHandler(svc SnapshotServiceHandler, opts ...connect.Handl
 // UnimplementedSnapshotServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedSnapshotServiceHandler struct{}
 
-func (UnimplementedSnapshotServiceHandler) Ingest(context.Context, *connect.Request[webapi.IngestRequest]) (*connect.Response[webapi.Snapshot], error) {
+func (UnimplementedSnapshotServiceHandler) Ingest(context.Context, *webapi.IngestRequest) (*webapi.Snapshot, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.Ingest is not implemented"))
 }
 
-func (UnimplementedSnapshotServiceHandler) GetSnapshot(context.Context, *connect.Request[webapi.GetSnapshotRequest]) (*connect.Response[webapi.Snapshot], error) {
+func (UnimplementedSnapshotServiceHandler) GetSnapshot(context.Context, *webapi.GetSnapshotRequest) (*webapi.Snapshot, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.GetSnapshot is not implemented"))
 }
 
-func (UnimplementedSnapshotServiceHandler) ListSnapshots(context.Context, *connect.Request[webapi.ListSnapshotsRequest]) (*connect.Response[webapi.ListSnapshotsResponse], error) {
+func (UnimplementedSnapshotServiceHandler) ListSnapshots(context.Context, *webapi.ListSnapshotsRequest) (*webapi.ListSnapshotsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.ListSnapshots is not implemented"))
 }
 
-func (UnimplementedSnapshotServiceHandler) UpdateSnapshot(context.Context, *connect.Request[webapi.UpdateSnapshotRequest]) (*connect.Response[webapi.Snapshot], error) {
+func (UnimplementedSnapshotServiceHandler) UpdateSnapshot(context.Context, *webapi.UpdateSnapshotRequest) (*webapi.Snapshot, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.UpdateSnapshot is not implemented"))
 }
 
-func (UnimplementedSnapshotServiceHandler) DeleteSnapshot(context.Context, *connect.Request[webapi.DeleteSnapshotRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedSnapshotServiceHandler) DeleteSnapshot(context.Context, *webapi.DeleteSnapshotRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.DeleteSnapshot is not implemented"))
 }
 
-func (UnimplementedSnapshotServiceHandler) UploadBlobs(context.Context, *connect.Request[webapi.UploadBlobsRequest]) (*connect.Response[webapi.UploadBlobsResponse], error) {
+func (UnimplementedSnapshotServiceHandler) UploadBlobs(context.Context, *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.UploadBlobs is not implemented"))
 }
