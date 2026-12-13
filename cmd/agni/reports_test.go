@@ -58,8 +58,13 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	if err != nil || !strings.Contains(out, "designs/gw/reports/under-gateway\tpacks/gateway\t") || !strings.HasSuffix(strings.TrimSpace(out), "current") {
 		t.Fatalf("reports create --pack gateway = %q, %v; want the report named, current", out, err)
 	}
-	if out, err := runReports(t, srv.URL, "create", "gw", "--pack", "strict", "--id", "under-strict"); err != nil {
-		t.Fatalf("reports create --pack strict: %v\n%s", err, out)
+	// The push attached packs/gateway to gw, so a report under strict alone has to leave it out
+	// (agni issue 2433).
+	if out, err := runReports(t, srv.URL, "create", "gw", "--pack", "strict", "--ignore-attached-packs", "--id", "under-strict"); err != nil {
+		t.Fatalf("reports create --pack strict --ignore-attached-packs: %v\n%s", err, out)
+	}
+	if out, err := runReports(t, srv.URL, "create", "gw", "--pack", "strict", "--id", "layered"); err != nil || !strings.Contains(out, "packs/gateway,packs/strict") {
+		t.Fatalf("reports create --pack strict = %q, %v; want it under the attached packs/gateway, then packs/strict", out, err)
 	}
 
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
@@ -76,10 +81,19 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		return out
 	}
 	got := list(designs)
-	gw, st := got["under-gateway"], got["under-strict"]
-	if len(got) != 2 || gw == nil || st == nil {
-		t.Fatalf("reports = %v; want under-gateway and under-strict", got)
+	gw, st, both := got["under-gateway"], got["under-strict"], got["layered"]
+	if len(got) != 3 || gw == nil || st == nil || both == nil {
+		t.Fatalf("reports = %v; want under-gateway, under-strict and layered", got)
 	}
+	// A later pack's convention replaces an earlier one's, and profiles accumulate, so the layered
+	// report holds strict's convention and gateway's profiles.
+	if !hasRulePrefix(reportKeys(both), "strict/no-pmic") || hasRulePrefix(reportKeys(both), "gateway/") || !hasRulePrefix(reportKeys(both), "gateway-profiles/") || len(both.GetPackHashes()) != 2 {
+		t.Errorf("the layered report = %d pack hashes, findings %v; want strict's convention, gateway's profiles and both hashes", len(both.GetPackHashes()), reportKeys(both))
+	}
+	if _, err := designs.DeleteReport(ctx, connect.NewRequest(&webapi.DeleteReportRequest{Name: both.GetName()})); err != nil {
+		t.Fatal(err)
+	}
+	delete(got, "layered")
 	if local := findingKeys(t, "check", design); !slices.Equal(reportKeys(gw), local) {
 		t.Errorf("the report under packs/gateway = %d findings, check on the folder = %d; want the same set\nonly in the report: %v\nonly on the folder: %v",
 			len(reportKeys(gw)), len(local), minus(reportKeys(gw), local), minus(local, reportKeys(gw)))

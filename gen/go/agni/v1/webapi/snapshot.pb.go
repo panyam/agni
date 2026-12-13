@@ -142,7 +142,14 @@ type Snapshot struct {
 	// a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
 	// that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
 	// changed since is read as it is now. Part of the definition.
+	//
+	// A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+	// its project's default packs, then the design's own, then these. ignore_attached_packs reads
+	// under these alone.
 	Packs []string `protobuf:"bytes,15,rep,name=packs,proto3" json:"packs,omitempty"`
+	// ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+	// own, such as to try one pack by itself. Part of the definition.
+	IgnoreAttachedPacks bool `protobuf:"varint,17,opt,name=ignore_attached_packs,json=ignoreAttachedPacks,proto3" json:"ignore_attached_packs,omitempty"`
 	// routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
 	// gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
 	// and companions share one key. A client sends it as X-Agni-Design with every later request about
@@ -285,6 +292,13 @@ func (x *Snapshot) GetPacks() []string {
 		return x.Packs
 	}
 	return nil
+}
+
+func (x *Snapshot) GetIgnoreAttachedPacks() bool {
+	if x != nil {
+		return x.IgnoreAttachedPacks
+	}
+	return false
 }
 
 func (x *Snapshot) GetRoutingKey() string {
@@ -1073,7 +1087,7 @@ var File_agni_v1_webapi_snapshot_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xc5\x04\n" +
+	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xf9\x04\n" +
 	"\bSnapshot\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vrevision_id\x18\x02 \x01(\tR\n" +
@@ -1091,7 +1105,8 @@ const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\x11flatten_hierarchy\x18\f \x01(\bR\x10flattenHierarchy\x12\x18\n" +
 	"\arefresh\x18\r \x01(\bR\arefresh\x12\x16\n" +
 	"\x06design\x18\x0e \x01(\tR\x06design\x12\x14\n" +
-	"\x05packs\x18\x0f \x03(\tR\x05packs\x12\x1f\n" +
+	"\x05packs\x18\x0f \x03(\tR\x05packs\x122\n" +
+	"\x15ignore_attached_packs\x18\x11 \x01(\bR\x13ignoreAttachedPacks\x12\x1f\n" +
 	"\vrouting_key\x18\x10 \x01(\tR\n" +
 	"routingKey\"N\n" +
 	"\fSnapshotFile\x12\x12\n" +

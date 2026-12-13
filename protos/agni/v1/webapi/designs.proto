@@ -305,11 +305,15 @@ message CreateReportRequest {
   // report_id is the new report's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
   // server assign one that sorts by creation time.
   string report_id = 2;
-  // report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+  // report carries the packs to apply, after the ones attached to the design. Its other fields are
+  // ignored.
   Report report = 3;
   // project names a project, "projects/{project}", whose default packs apply first. Empty applies
-  // none.
+  // the default packs of the project the design's series names (agni issue 2433).
   string project = 4;
+  // ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+  // design's own.
+  bool ignore_attached_packs = 5;
 }
 
 message GetReportRequest {
