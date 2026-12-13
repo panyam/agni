@@ -32,10 +32,17 @@ so those nets are feedback alone, and the beaten claims stay on them, marked (ag
 parts, so `PMIC_IO_1V8` gets `domain` PMIC, `type` IO and `volts` 1.8, each with `assign:rail-volts`
 as its producer (agni issue 2412).
 
+A second assignment, `elephant`, states a net's properties by hand. `MY_HAPPY_ELEPHANT` brings in an
+external 8.2 V supply on J2, and nothing in its name says so. The assignment selects that one net
+with `name_is` and sets `role` rail, `domain` power, `type` IO and `volts` 8.2, each with
+`assign:elephant` as its producer. `name_is` matches the exact name, so renaming the net drops the
+claims.
+
 Try it from the repo root after `make agni`.
 
 ```
 bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property("PMIC_IO_1V8", ?k, ?v, ?s, ?p) => ?k, ?v, ?p'
+bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property("MY_HAPPY_ELEPHANT", ?k, ?v, ?s, ?p) => ?k, ?v, ?p'
 bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.overridden_property(?n, ?k, ?v, ?p, ?by) => ?n, ?k, ?by'
 bin/agni lexicon examples/properties-project/boards/rev-1 --net PMIC_IO_1V8
 bin/agni check examples/properties-project/boards/rev-2

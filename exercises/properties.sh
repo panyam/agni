@@ -150,8 +150,10 @@ fi
 
 step 6 "rule names and verdicts on rev 1 match today's agni check through the default pack"
 # Every rule's verdict on every subject of rev 1, sorted. The baseline is what agni check gave before
-# the built-in lexicon became the default pack (agni 2414), captured by main at 37f2ee7be with this
-# same reduction.
+# the built-in lexicon became the default pack (agni 2414), captured by main at 0ad79c54d with this
+# same reduction. Main gives two more rows, esd-protection and esd-clamp-not-tvs on MY_HAPPY_ELEPHANT.
+# The project's elephant assignment makes that net a rail, and the ESD rules skip rails, so the
+# baseline leaves those two out.
 "$agni" check "$rev1" --verdicts --format csv -o "$out/verdicts-raw.csv" >"$out/verdicts.log" 2>&1 || true
 python3 -c '
 import csv, sys

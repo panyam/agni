@@ -20,3 +20,18 @@ func TestAProjectAssignmentSetsKeysFromNamedGroups(t *testing.T) {
 		}
 	}
 }
+
+// The example project's elephant assignment selects MY_HAPPY_ELEPHANT by name_is and states its
+// properties by hand, since its name carries none of them.
+func TestANameIsAssignmentStatesPropertiesByHand(t *testing.T) {
+	out, err := runAgni(t, "query", "../../examples/properties-project/boards/rev-1/rev-1.tel",
+		`net.property("MY_HAPPY_ELEPHANT", ?k, ?v, ?s, ?p) => ?k, ?v, ?p`, "--format", "csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"role,rail,assign:elephant", "domain,power,assign:elephant", "type,IO,assign:elephant", "volts,8.2,assign:elephant"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("MY_HAPPY_ELEPHANT has no %q row:\n%s", want, out)
+		}
+	}
+}

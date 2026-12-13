@@ -1,6 +1,6 @@
 $PACKAGES
 
-'CONN-2' ! 'SYN-HDR-2' ;  J1
+'CONN-2' ! 'SYN-HDR-2' ;  J1 J2
 
 'SOT23-6' ! 'SYN-BOOST-12V' ;  U1
 
@@ -22,7 +22,7 @@ $PACKAGES
 
 'CAP-22U' ! 'SYN-CAP-22U' ;  C1 C2 C3
 
-'CAP-100N' ! 'SYN-CAP-100N' ;  C4 C5 C6 C7
+'CAP-100N' ! 'SYN-CAP-100N' ;  C4 C5 C6 C7 C8
 
 $A_PROPERTIES
 
@@ -36,7 +36,7 @@ $A_PROPERTIES
 
 'Capacitance' '22uF' ;  C1 C2 C3
 
-'Capacitance' '100nF' ;  C4 C5 C6 C7
+'Capacitance' '100nF' ;  C4 C5 C6 C7 C8
 
 'Inductance' '4.7uH' ;  L1 L2
 
@@ -53,7 +53,7 @@ $NETS
 'VBAT' ; J1.1 U1.1 L1.1 C1.1
 
 'GND' ; J1.2 U1.2 U2.2 U3.2 U4.2 U4.17,
-C1.2 C2.2 C3.2 C4.2 C5.2 C6.2 C7.2 R2.2 R4.2
+C1.2 C2.2 C3.2 C4.2 C5.2 C6.2 C7.2 R2.2 R4.2 C8.2 J2.2
 
 '12V_SW' ; L1.2 U1.3
 
@@ -69,6 +69,8 @@ C1.2 C2.2 C3.2 C4.2 C5.2 C6.2 C7.2 R2.2 R4.2
 
 'BLAH_3V0' ; U3.5 U4.16 C6.1 C7.1
 
+'MY_HAPPY_ELEPHANT' ; J2.1 C8.1
+
 $PINS
 
 $A_PROPERTIES
@@ -78,7 +80,7 @@ $A_PROPERTIES
 'Pin Type' 'IN' ;  U1.4 U2.4
 
 'Pin Type' 'TERMINAL' ;  R1.1 R1.2 R2.1 R2.2 R3.1 R3.2 R4.1 R4.2 C1.1 C1.2 C2.1 C2.2,
-C3.1 C3.2 C4.1 C4.2 C5.1 C5.2 C6.1 C6.2 C7.1 C7.2 L1.1 L1.2 L2.1 L2.2
+C3.1 C3.2 C4.1 C4.2 C5.1 C5.2 C6.1 C6.2 C7.1 C7.2 C8.1 C8.2 L1.1 L1.2 L2.1 L2.2
 
 'PinLabel' 'VIN' ;  U1.1 U2.1 U3.1
 

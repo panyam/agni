@@ -36,9 +36,9 @@ examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_pro 350 ae54131c
 examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_sch 361 cb47fb1abcd4da1a731541dec8c97216f55c9380fca7cc9d53590d96c5b39032
 examples/cross-probe-project/boards/jetson-cut/power.kicad_sch 184 ac7e79b87810189874320a671da4fb8fd0521b7a73b2857281a77da481e98829
 examples/cross-probe-project/boards/jetson-cut/usb_debug_pd.kicad_sch 157 68c5049afd6b9440919896cb6110182fb66f17ca583e8bdcc406a44fa6f6e73c
-examples/properties-project/boards/rev-1/rev-1.tel 150 f7ed902883d5bcd38e4c26a25930cc7e4cd10eba1ea3e2920e7abaea4e19e3ee
-examples/properties-project/boards/rev-2/rev-2.tel 150 3aa6f040e4c78a3b52c27b000480029356c0a6edff08f09c94bf683d57c0dcc4
-examples/properties-project/boards/rev-2b/rev-2b.tel 150 f7ed902883d5bcd38e4c26a25930cc7e4cd10eba1ea3e2920e7abaea4e19e3ee
+examples/properties-project/boards/rev-1/rev-1.tel 165 63415f21cb2055d2a3ec67c8a4e8c5dcde91cbae3237f4c7d29e6d633b6b4b20
+examples/properties-project/boards/rev-2/rev-2.tel 165 9913f2812903f13bf5bcac31d0eabe5d5805d47378b18865c7b8b3676d6478a2
+examples/properties-project/boards/rev-2b/rev-2b.tel 165 63415f21cb2055d2a3ec67c8a4e8c5dcde91cbae3237f4c7d29e6d633b6b4b20
 examples/rule-authoring/boards/gateway/gateway.edn 218 d1fa73f7a7a0d735214c47495e66c7636d50c5942fe23b901e118ac2191c6c11
 examples/tutorial-project/boards/gateway-rev-b/gateway-rev-b.edn 224 11b217b2c9d2278f3fe50b7b3478e6a6267132b33fb28e606113061edad19c70
 examples/tutorial-project/boards/gateway-rev-b/gateway-rev-b.kicad_pcb 194 327db61300412033dc60bace456b3951733c8351fbce8a56d2b06c583be27c95

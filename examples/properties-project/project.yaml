@@ -16,6 +16,10 @@ params: [params]
 # rail-volts reads the house name's three parts. PMIC_IO_1V8 gets domain PMIC, type IO and 1.8 V,
 # each a claim with assign:rail-volts as its producer (agni 2412). The default pack's voltage
 # assignment reads 1.8 V off the same token, so the net has two volts claims that agree.
+#
+# MY_HAPPY_ELEPHANT brings in an external 8.2 V supply on J2, and its name says none of that. The
+# elephant assignment selects that one net with name_is and states its properties by hand, each a
+# claim with assign:elephant as its producer.
 conventions:
   name: properties
   lexicon:
@@ -26,3 +30,6 @@ conventions:
       - name: rail-volts
         match: ['^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$']
         sets: {role: rail}
+      - name: elephant
+        name_is: MY_HAPPY_ELEPHANT
+        sets: {role: rail, domain: power, type: IO, volts: 8.2V}
