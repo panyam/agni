@@ -453,11 +453,12 @@ class AppRoot extends BaseComponent {
       if (viewerDock) openDiffPanel(viewerDock.dock);
       void diffPresenter.open(openFile, target);
     };
-    const comparePick = comparePickerIsland(pickerEl, compareTreeEl, this._eventBus, compareWith, document.getElementById("compare-designs"));
-    const compare = compareButton(compareEl, () => comparePick.picker.open(openFile));
     // A stored design in a series names its project, series and revision in the crumb, with a button
-    // that compares it against its predecessor (agni issue 2436).
+    // that compares it against its predecessor, and the picker offers its related designs first (agni
+    // issue 2436).
     const storedHere = pageDesign(window.location.pathname, window.location.search);
+    const comparePick = comparePickerIsland(pickerEl, compareTreeEl, this._eventBus, compareWith, document.getElementById("compare-designs"), storedHere?.name);
+    const compare = compareButton(compareEl, () => comparePick.picker.open(openFile));
     const seriesNavEl = document.getElementById("series-nav");
     const seriesNav = storedHere && seriesNavEl ? seriesNavIsland(seriesNavEl, this._eventBus, storedHere.name, storedHere.packs, compareWith) : null;
     // WS9-049 added the visited-sheet tab strip, and it is the only SheetsView in sheetNavs.
