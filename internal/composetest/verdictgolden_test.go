@@ -92,6 +92,7 @@ func TestVerdictsMatchTheGoldenRecord(t *testing.T) {
 		got := verdictLines(t, e, check.NewModel(d))
 		lines += len(got)
 		rel, _ := filepath.Rel("../..", path)
+		rel = filepath.ToSlash(rel)
 		if full {
 			for _, l := range got {
 				fmt.Fprintf(&b, "%s %s\n", rel, l)
