@@ -4,6 +4,11 @@ GO ?= go
 
 all: proto build
 
+# CLIENT_PROTO_SKIP leaves the server's own records out of every client (agni issue 2451). The
+# store package holds what a server keeps on disk, which no RPC carries. Each client generator runs
+# from a folder two below the root, so the path is relative to it.
+CLIENT_PROTO_SKIP := --exclude-path ../../protos/agni/v1/store
+
 # Regenerate Go from the proto IR. Two buf modules share one workspace (the root buf.yaml): the
 # engine's protos/, generated from inside protos/ into gen/go, and the datasheet producer's
 # datasheet/protos (agni issue 744), generated into datasheet/gen/go from the repo ROOT so its
@@ -31,19 +36,19 @@ proto-web:
 # the generated subtree itself instead.
 proto-py:
 	rm -rf clients/python/src/agni/v1
-	cd clients/python && buf generate ../../protos --template buf.gen.py.yaml
+	cd clients/python && buf generate ../../protos --template buf.gen.py.yaml $(CLIENT_PROTO_SKIP)
 
 # Regenerate the Rust half (agni issue 1631) into clients/rust/src/gen. The template sets `clean`,
 # since src/gen holds generated code alone. proto-check-rust generates it again into a temp tree and
 # diffs, the way proto-check below does for the other languages.
 .PHONY: proto-rust proto-check-rust
 proto-rust:
-	cd clients/rust && buf generate ../../protos --template buf.gen.rust.yaml
+	cd clients/rust && buf generate ../../protos --template buf.gen.rust.yaml $(CLIENT_PROTO_SKIP)
 
 proto-check-rust:
 	@tmp=$$(mktemp -d); \
 	trap 'rm -rf "$$tmp"' EXIT; \
-	(cd clients/rust && buf generate ../../protos --template buf.gen.rust.yaml -o "$$tmp") || exit 1; \
+	(cd clients/rust && buf generate ../../protos --template buf.gen.rust.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp") || exit 1; \
 	if ! diff -r clients/rust/src/gen "$$tmp/src/gen" >/dev/null 2>&1; then \
 		echo "generated Rust is stale; run 'make proto-rust' and commit the result:"; \
 		diff -rq clients/rust/src/gen "$$tmp/src/gen" 2>&1 | sed 's/^/  /'; \
@@ -54,7 +59,7 @@ proto-check-rust:
 # clients/java/src/generated/java. That directory holds generated code alone, so its template cleans it.
 .PHONY: proto-java
 proto-java:
-	cd clients/java && buf generate ../../protos --template buf.gen.java.yaml
+	cd clients/java && buf generate ../../protos --template buf.gen.java.yaml $(CLIENT_PROTO_SKIP)
 
 # Freshness gate: fail when the committed generated code does not match the protos it came from.
 #
@@ -86,10 +91,10 @@ proto-check: proto-check-rust
 	mkdir -p "$$tmp/protos" "$$tmp/root" "$$tmp/dsweb" "$$tmp/py" "$$tmp/ts"; \
 	(cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate -o "$$tmp/protos") || exit 1; \
 	GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate datasheet/protos --template datasheet/buf.gen.yaml -o "$$tmp/root" || exit 1; \
-	(cd datasheet/web && buf generate ../.. --template buf.gen.web.yaml -o "$$tmp/dsweb") || exit 1; \
-	(cd clients/python && buf generate ../../protos --template buf.gen.py.yaml -o "$$tmp/py") || exit 1; \
-	(cd clients/ts && buf generate ../../protos --template buf.gen.ts.yaml -o "$$tmp/ts") || exit 1; \
-	(mkdir -p "$$tmp/java" && cd clients/java && buf generate ../../protos --template buf.gen.java.yaml -o "$$tmp/java") || exit 1; \
+	(cd datasheet/web && buf generate ../.. --template buf.gen.web.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/dsweb") || exit 1; \
+	(cd clients/python && buf generate ../../protos --template buf.gen.py.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/py") || exit 1; \
+	(cd clients/ts && buf generate ../../protos --template buf.gen.ts.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/ts") || exit 1; \
+	(mkdir -p "$$tmp/java" && cd clients/java && buf generate ../../protos --template buf.gen.java.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/java") || exit 1; \
 	fail=0; \
 	if ! diff -r gen/go "$$tmp/gen/go" >/dev/null 2>&1; then \
 		echo "generated Go is stale — run 'make proto' and commit the result:"; \
