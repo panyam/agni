@@ -12,19 +12,19 @@ import (
 func TestAStoredProjectIsCreatedUpdatedListedAndDeleted(t *testing.T) {
 	ctx := context.Background()
 	svc := NewProjectService(fixtureStore()).WithRecords(NewMemProjectRecords())
-	p, err := svc.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Designs: []string{"designs/mem", "designs/mul"}}})
+	p, err := svc.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{DefaultPacks: []string{"packs/house"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.GetName() != "projects/b200" || p.GetTitle() != "b200" || len(p.GetDesigns()) != 2 {
-		t.Errorf("created = %+v, want projects/b200 titled b200 with two designs", p)
+	if p.GetName() != "projects/b200" || p.GetTitle() != "b200" || len(p.GetDefaultPacks()) != 1 {
+		t.Errorf("created = %+v, want projects/b200 titled b200 with packs/house", p)
 	}
 	up, err := svc.UpdateProject(ctx, &webapi.UpdateProjectRequest{
-		Project:    &webapi.Project{Name: "projects/b200", Title: "B200", Designs: []string{"designs/other"}},
+		Project:    &webapi.Project{Name: "projects/b200", Title: "B200", DefaultPacks: []string{"packs/other"}},
 		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"title"}},
 	})
-	if err != nil || up.GetTitle() != "B200" || len(up.GetDesigns()) != 2 {
-		t.Errorf("UpdateProject(title) = %+v, %v; want the new title and both designs kept", up, err)
+	if err != nil || up.GetTitle() != "B200" || len(up.GetDefaultPacks()) != 1 || up.GetDefaultPacks()[0] != "packs/house" {
+		t.Errorf("UpdateProject(title) = %+v, %v; want the new title and packs/house kept", up, err)
 	}
 	list, err := svc.ListProjects(ctx, &webapi.ListProjectsRequest{})
 	if err != nil || len(list.GetProjects()) != 3 || list.GetProjects()[0].GetName() != "projects/b200" {
@@ -49,8 +49,8 @@ func TestAProjectServiceRefusesWhatItCannotWrite(t *testing.T) {
 		want error
 	}{
 		{&webapi.CreateProjectRequest{ProjectId: "Bad"}, ErrInvalidArgument},
-		{&webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Designs: []string{"projects/x/designs/y"}}}, ErrInvalidArgument},
-		{&webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Designs: []string{"designs/a", "designs/a"}}}, ErrInvalidArgument},
+		{&webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{DefaultPacks: []string{"projects/x/packs/y"}}}, ErrInvalidArgument},
+		{&webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{DefaultPacks: []string{"packs/a", "packs/a"}}}, ErrInvalidArgument},
 		{&webapi.CreateProjectRequest{ProjectId: "gateway"}, ErrAlreadyExists},
 	} {
 		if _, err := svc.CreateProject(ctx, tc.req); !errors.Is(err, tc.want) {

@@ -117,8 +117,8 @@ projects:
 		if out := must(runPacks(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
 			t.Errorf("packs get house =\n%s\nwant it linked from rules on main", out)
 		}
-		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "designs/bb") || !strings.Contains(out, "packs/house") {
-			t.Errorf("projects get team =\n%s\nwant designs/bb under packs/house", out)
+		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, `"Baseboard"`) || !strings.Contains(out, "packs/house") {
+			t.Errorf("projects get team =\n%s\nwant bb's series, Baseboard, under packs/house", out)
 		}
 	}
 	check(url)

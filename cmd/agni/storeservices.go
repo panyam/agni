@@ -36,7 +36,7 @@ const seriesMoveTTL = 10 * time.Minute
 // moveIntoSeries moves the designs a store kept before series into series (agni issue 2435). One
 // of the servers sharing the store does it, under a lease. The others serve meanwhile, and a design
 // not yet moved still reads, under its old series label.
-func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.DesignStore, series service.SeriesRecords, projectRecs service.ProjectRecords, log *serveLog) error {
+func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.DesignStore, series service.SeriesRecords, projectRecs *projects.DirProjects, log *serveLog) error {
 	leases, err := storeRecords(st, storeLeasesDir)
 	if err != nil {
 		return err
@@ -47,7 +47,11 @@ func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.Desig
 		return err
 	}
 	defer func() { _ = lease.Release(context.WithoutCancel(ctx)) }()
-	m, err := service.MoveIntoSeries(ctx, store, series, projectRecs)
+	listed, err := projectRecs.ListedDesigns(ctx)
+	if err != nil {
+		return err
+	}
+	m, err := service.MoveIntoSeries(ctx, store, series, projectRecs, listed)
 	if err != nil {
 		return fmt.Errorf("moving designs into series: %w", err)
 	}
@@ -189,8 +193,6 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	if seriesRecs != nil {
 		designSvc.WithSeries(seriesRecs)
 	}
-	// A mounted project lists the stored designs read from its folder (agni issue 1756).
-	projectSvc.WithSourcedDesigns(designSvc.SourcedFrom)
 	if reportStore != nil && checks != nil {
 		// A report runs a check under packs and keeps it under its design (agni issue 1704).
 		designSvc.WithReports(reportStore, checks, packSvc)

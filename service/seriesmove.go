@@ -32,10 +32,12 @@ type SeriesMove struct {
 // free id. A design with no label gets a series of its own, titled after it. Revision numbers
 // follow each design's update time, then its name, and each design's predecessor is the one before.
 //
-// A series belongs to the stored project listing its designs, when exactly one does, and otherwise
-// to the global project. A design another run already moved is left alone, so running it again, or
-// after a crash part way, moves only what is left and numbers nothing twice.
-func MoveIntoSeries(ctx context.Context, store DesignStore, series SeriesRecords, projects ProjectRecords) (SeriesMove, error) {
+// listedBy maps a design's name to the stored projects whose records listed it, before a project's
+// designs came from its series (agni issue 2441). A series belongs to the one project listing its
+// designs, when exactly one does, and otherwise to the global project, which it makes in projects.
+// A design another run already moved is left alone, so running it again, or after a crash part
+// way, moves only what is left and numbers nothing twice.
+func MoveIntoSeries(ctx context.Context, store DesignStore, series SeriesRecords, projects ProjectRecords, listedBy map[string][]string) (SeriesMove, error) {
 	var out SeriesMove
 	all, err := store.Designs(ctx)
 	if err != nil {
@@ -60,10 +62,6 @@ func MoveIntoSeries(ctx context.Context, store DesignStore, series SeriesRecords
 		return out, nil
 	}
 	sort.Strings(labels)
-	listedBy, err := projectsListing(ctx, projects)
-	if err != nil {
-		return out, err
-	}
 	for _, label := range labels {
 		designs := groups[label]
 		sort.SliceStable(designs, func(i, j int) bool {
@@ -100,24 +98,6 @@ func MoveIntoSeries(ctx context.Context, store DesignStore, series SeriesRecords
 		}
 	}
 	return out, nil
-}
-
-// projectsListing maps each design name to the stored projects listing it.
-func projectsListing(ctx context.Context, projects ProjectRecords) (map[string][]string, error) {
-	listed := map[string][]string{}
-	if projects == nil {
-		return listed, nil
-	}
-	all, err := projects.List(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, p := range all {
-		for _, d := range p.GetDesigns() {
-			listed[d] = append(listed[d], p.GetName())
-		}
-	}
-	return listed, nil
 }
 
 // projectOf is the one project listing any of designs, or the global project when none does or

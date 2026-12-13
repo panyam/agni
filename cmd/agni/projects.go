@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -11,21 +10,24 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
 
-// projectsCmd groups the commands that keep projects on a server (agni issue 1696). A project there
-// is a list of design names, and a design can be in several. Deleting a project deletes no design.
+// projectsCmd groups the commands that keep projects on a server (agni issue 1696). A project holds
+// series, and each series names its project (agni issue 2441).
 // Every command takes a project by its name, its id or its title (agni issue 2432).
 func projectsCmd() *cobra.Command {
 	var remoteURL string
 	cmd := &cobra.Command{
 		Use:   "projects",
-		Short: "Create projects on an agni server, and list designs in them",
+		Short: "Create projects on an agni server, and move series into them",
 	}
 	cmd.PersistentFlags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps the projects, such as http://localhost:8080 (required)")
-	client := func(cmd *cobra.Command) (webapiconnect.ProjectServiceClient, error) {
+	dial := func(cmd *cobra.Command) (*remoteServer, error) {
 		if remoteURL == "" {
 			return nil, fmt.Errorf("agni projects needs --remote, the URL of an agni serve started with --store")
 		}
-		r, err := dialRemote(cmd.Context(), remoteURL)
+		return dialRemote(cmd.Context(), remoteURL)
+	}
+	client := func(cmd *cobra.Command) (webapiconnect.ProjectServiceClient, error) {
+		r, err := dial(cmd)
 		if err != nil {
 			return nil, err
 		}
@@ -58,36 +60,39 @@ func projectsCmd() *cobra.Command {
 
 	add := &cobra.Command{
 		Use:   "add <project> <design>...",
-		Short: "List designs in a project, each as <id> or designs/<id>",
-		Args:  cobra.MinimumNArgs(2),
+		Short: "Move the series of each design into a project, each design as <id>, designs/<id> or series/<id>@<n>",
+		Long: `Move the series holding each design into a project. A series names its project, so every
+revision in it moves along (agni issue 2441). It prints each series and the project it is in.`,
+		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			c, err := client(cmd)
+			r, err := dial(cmd)
 			if err != nil {
 				return err
 			}
+			c := webapiconnect.NewProjectServiceClient(r.http, r.url)
+			dc := webapiconnect.NewDesignServiceClient(r.http, r.url)
 			name, err := resolveProject(cmd.Context(), c, args[0])
 			if err != nil {
 				return err
 			}
-			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: name})
-			if err != nil {
-				return err
-			}
-			designs := p.GetDesigns()
-			for _, d := range args[1:] {
-				if n := designName(d); !slices.Contains(designs, n) {
-					designs = append(designs, n)
+			for _, arg := range args[1:] {
+				d, err := dc.GetDesign(cmd.Context(), &webapi.GetDesignRequest{Name: designName(arg)})
+				if err != nil {
+					return err
 				}
-			}
-			p, err = c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
-				Project:    &webapi.Project{Name: name, Designs: designs},
-				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"designs"}},
-			})
-			if err != nil {
-				return err
-			}
-			for _, d := range p.GetDesigns() {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", p.GetName(), d)
+				s, err := c.GetSeries(cmd.Context(), &webapi.GetSeriesRequest{Name: d.GetSeries()})
+				if err != nil {
+					return err
+				}
+				if s.GetProject() != name {
+					if s, err = c.UpdateSeries(cmd.Context(), &webapi.UpdateSeriesRequest{
+						Series:     &webapi.Series{Name: s.GetName(), Project: name},
+						UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}},
+					}); err != nil {
+						return err
+					}
+				}
+				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", s.GetProject(), s.GetName())
 			}
 			return nil
 		},
@@ -139,8 +144,12 @@ design's own intent, before the packs the report names. Naming none clears the l
 				return err
 			}
 			fmt.Fprintf(cmd.OutOrStdout(), "%s\t%q\n", p.GetName(), p.GetTitle())
-			for _, d := range p.GetDesigns() {
-				fmt.Fprintf(cmd.OutOrStdout(), "  design\t%s\n", d)
+			series, err := c.ListSeries(cmd.Context(), &webapi.ListSeriesRequest{Filter: fmt.Sprintf("project = %q", p.GetName())})
+			if err != nil {
+				return err
+			}
+			for _, s := range series.GetSeries() {
+				fmt.Fprintf(cmd.OutOrStdout(), "  series\t%s\t%q\n", s.GetName(), s.GetTitle())
 			}
 			for _, k := range p.GetDefaultPacks() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  pack\t%s\n", k)

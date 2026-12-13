@@ -34,13 +34,18 @@ func TestDesignsStoredBeforeSeriesMoveIntoSeries(t *testing.T) {
 		}
 	}
 	projectRecs := service.NewMemProjectRecords()
-	for id, designs := range map[string][]string{"bench": {"designs/bb-1.1.2", "designs/bb-1.1.3"}, "a": {"designs/shared"}, "b": {"designs/shared"}} {
-		if err := projectRecs.Create(ctx, id, &webapi.Project{Name: service.ProjectName(id), Designs: designs}); err != nil {
+	for _, id := range []string{"bench", "a", "b"} {
+		if err := projectRecs.Create(ctx, id, &webapi.Project{Name: service.ProjectName(id)}); err != nil {
 			t.Fatal(err)
 		}
 	}
+	listed := map[string][]string{
+		"designs/bb-1.1.2": {"projects/bench"},
+		"designs/bb-1.1.3": {"projects/bench"},
+		"designs/shared":   {"projects/a", "projects/b"},
+	}
 	series := service.NewMemSeriesRecords()
-	m, err := service.MoveIntoSeries(ctx, store, series, projectRecs)
+	m, err := service.MoveIntoSeries(ctx, store, series, projectRecs, listed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +85,7 @@ func TestDesignsStoredBeforeSeriesMoveIntoSeries(t *testing.T) {
 	if _, err := projectRecs.Get(ctx, "global"); err != nil {
 		t.Errorf("projects/global = %v; want the move to have made it", err)
 	}
-	again, err := service.MoveIntoSeries(ctx, store, series, projectRecs)
+	again, err := service.MoveIntoSeries(ctx, store, series, projectRecs, listed)
 	if err != nil || again.Moved != 0 || len(again.Made) != 0 {
 		t.Errorf("a second move = %+v, %v; want nothing moved or made", again, err)
 	}
@@ -103,7 +108,7 @@ func TestAMoveRunAgainNumbersADesignOnce(t *testing.T) {
 		Revisions: []service.SeriesRevision{{N: 1, Design: "designs/bb"}}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.MoveIntoSeries(ctx, store, series, service.NewMemProjectRecords()); err != nil {
+	if _, err := service.MoveIntoSeries(ctx, store, series, service.NewMemProjectRecords(), nil); err != nil {
 		t.Fatal(err)
 	}
 	s, err := series.Get(ctx, "jetson")
