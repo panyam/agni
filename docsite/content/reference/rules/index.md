@@ -97,6 +97,7 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 
 | Rule | Source | Severity | What it checks |
 |---|---|---|---|
+| [assignment-overlap](assignment-overlap/) | built-in | error | Two name assignments set one key on a net to different values, and neither overrides the other. |
 | [bus-not-modeled](bus-not-modeled/) | built-in | info | A bus's member signals are not resolved into distinct nets. |
 | [intent/exposure-declared](intent-exposure-declared/) | intent | warning | A component the design intent gives an exposure is absent from the design or is not a connector. |
 | [intent/io-map-coverage](intent-io-map-coverage/) | intent | warning | How much of the netlist the design intent's IO map declares at all. |
