@@ -363,7 +363,8 @@ func TestLibrarySpaceServesTheLibraryPage(t *testing.T) {
 		// The projects and packs pages share the shell (agni issue 1697).
 		{"/projects/", []string{`id="library"`, "/static/library.js", "<title>Agni projects"}, []string{"/static/browse.js", "/static/app.js"}},
 		{"/projects/bench", []string{`id="library"`, "/static/library.js"}, []string{"/static/browse.js", "/static/app.js"}},
-		{"/packs/jetson", []string{`id="library"`, "/static/library.js", "<title>Agni packs"}, []string{"/static/browse.js", "/static/app.js"}},
+		{"/rulesets/jetson", []string{`id="library"`, "/static/library.js", "<title>Agni rule sets"}, []string{"/static/browse.js", "/static/app.js"}},
+		{"/libraries/jetson", []string{`id="library"`, "/static/library.js", "<title>Agni libraries"}, []string{"/static/browse.js", "/static/app.js"}},
 		{"/series/s4qd2m7x", []string{`id="library"`, "/static/library.js", "<title>Agni series"}, []string{"/static/browse.js", "/static/app.js"}},
 	} {
 		rec := httptest.NewRecorder()
@@ -410,7 +411,7 @@ func TestADesignsViewLinkOpensItsCurrentEntry(t *testing.T) {
 		code int
 		to   string
 	}{
-		{"/designs/bb-1.1.3/view?pack=jetson&pack=house", http.StatusFound, "/mounts/uploads/bb-1.1.3/1da1d231f2dc/schematic/jetson%20agx.kicad_sch/view?design=designs%2Fbb-1.1.3&pack=jetson&pack=house"},
+		{"/designs/bb-1.1.3/view?ruleset=jetson&ruleset=house", http.StatusFound, "/mounts/uploads/bb-1.1.3/1da1d231f2dc/schematic/jetson%20agx.kicad_sch/view?design=designs%2Fbb-1.1.3&ruleset=jetson&ruleset=house"},
 		{"/designs/none/view", http.StatusNotFound, ""},
 		{"/designs/empty/view", http.StatusNotFound, ""},
 		{"/designs/tut/gateway/gateway.edn/view", http.StatusMovedPermanently, "/mounts/tut/gateway/gateway.edn/view"},

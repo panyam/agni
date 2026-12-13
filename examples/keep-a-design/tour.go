@@ -25,16 +25,18 @@ import (
 	_ "github.com/panyam/agni/stdlib/rules/builtin" // the built-in rule catalog a report runs
 )
 
-// tour holds the services a server answers designs, projects and packs with, over a store in a
+// tour holds the services a server answers designs, projects, libraries and rule sets with, over a store in a
 // temporary folder and the bundled demo project mounted read-only. uploaded is the server's upload
 // store, the contents a client sent with UploadBlobs, by hash.
 type tour struct {
 	designs  *service.DesignService
 	projects *service.ProjectService
-	packs    *service.PackService
-	checks   *service.CheckService
-	uploaded map[string][]byte
-	root     string
+	// libraries and ruleSets keep each kind of record a project folder makes (agni issue 2451).
+	libraries *service.PackService
+	ruleSets  *service.PackService
+	checks    *service.CheckService
+	uploaded  map[string][]byte
+	root      string
 	// kept is the store's own blob folder, which a mount's reader fills when a link reads a file.
 	kept *projects.BlobDir
 }
@@ -64,10 +66,12 @@ func newTourOver(recs records.Store, root, mounted string) (*tour, error) {
 	t.projects = service.NewProjectService(projects.NewFSStore(tree)).WithRecords(kept).WithSeries(series)
 	catalog := service.NewDesignCatalog(store, projects.NewMountedDesigns(tree))
 	t.designs = service.NewDesignService(catalog, t.blob).WithProjects(t.projects).WithSeries(series)
-	packs := projects.NewPacks(records.Sub(recs, "packs"), store.Blobs(), projects.ViewsRoot(filepath.Join(root, "uploads")), "uploads")
-	t.packs = service.NewPackService(packs, t.blob)
+	views := projects.ViewsRoot(filepath.Join(root, "uploads"))
+	t.libraries = service.NewLibraryKeeper(projects.NewKindPacks(records.Sub(recs, "libraries"), store.Blobs(), views, "uploads", "libraries/", "@libraries"), t.blob)
+	t.ruleSets = service.NewRuleSetKeeper(projects.NewKindPacks(records.Sub(recs, "rulesets"), store.Blobs(), views, "uploads", "rulesets/", "@rulesets"), t.blob)
 	// A report runs a check, so the tour serves the uploads mount through fshost, the way the lexicon
-	// example serves a folder, and checks a stored design by name under its packs (agni issue 1704).
+	// example serves a folder, and checks a stored design by name under its libraries (agni issues
+	// 1704, 2451).
 	reports := projects.NewReports(records.Sub(recs, "reports"))
 	eng, err := agni.New()
 	if err != nil {
@@ -79,10 +83,10 @@ func newTourOver(recs records.Store, root, mounted string) (*tour, error) {
 		Store:   projects.NewFSStore(projects.Tree{Mount: up.Name, FS: up.FS}),
 		Config:  &fshost.ConfigResolver{Mounts: []fshost.Mount{up}},
 		Designs: catalog,
-		Packs:   t.packs,
+		Packs:   service.Keepers{t.libraries, t.ruleSets},
 	}
 	t.checks = service.NewCheckService(host, eng.Catalog(), nil, "", host, resolver)
-	t.designs.WithReports(reports, t.checks, t.packs)
+	t.designs.WithReports(reports, t.checks, service.Keepers{t.libraries, t.ruleSets})
 	return t, nil
 }
 
@@ -90,7 +94,7 @@ func (t *tour) blob(_ context.Context, h string) ([]byte, bool) {
 	if b, ok := t.uploaded[h]; ok {
 		return b, true
 	}
-	// A linked pack's files were read into the store's blobs by the mount's reader, as agni serve's
+	// A linked rule set's files were read into the store's blobs by the mount's reader, as agni serve's
 	// uploads folder holds them.
 	return t.kept.Get(h)
 }
@@ -149,26 +153,32 @@ func (t *tour) keep(ctx context.Context, id, title, netlist string) (*webapi.Des
 	return d, asked, err
 }
 
-// houseRules is a pack's convention: the house names a rail by its voltage after an underscore.
-func houseRules(pattern string) *webapi.AnalysisConfig {
-	return &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "house", Lexicon: &configpb.NamingLexicon{
-		Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{pattern}}}}}}
+// houseNames is a library's lexicon: the house names a rail by its voltage after an underscore.
+func houseNames(pattern string) *webapi.LibraryConfig {
+	return &webapi.LibraryConfig{Lexicon: &configpb.NamingLexicon{
+		Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{pattern}}}}}
 }
 
-// keepPack keeps the house rules as packs/house, then changes its rail pattern, and returns the pack
-// before and after (agni issue 1704).
-func (t *tour) keepPack(ctx context.Context) (before, after *webapi.Pack, err error) {
-	if before, err = t.packs.CreatePack(ctx, &webapi.CreatePackRequest{PackId: "house", Pack: &webapi.Pack{Title: "House rules", Config: houseRules("_[0-9]+V[0-9]$")}}); err != nil {
+// keepLibrary keeps the house's names as libraries/house, then changes its rail pattern, and returns
+// the library before and after (agni issues 1704, 2451).
+func (t *tour) keepLibrary(ctx context.Context) (before, after *webapi.Library, err error) {
+	libs := service.NewLibraryService(t.libraries)
+	if before, err = libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "house", Library: &webapi.Library{Title: "House names", Config: houseNames("_[0-9]+V[0-9]$")}}); err != nil {
 		return nil, nil, err
 	}
-	after, err = t.packs.UpdatePack(ctx, &webapi.UpdatePackRequest{Pack: &webapi.Pack{Name: "packs/house", Config: houseRules("^(VCC|VDD)_")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
+	after, err = libs.UpdateLibrary(ctx, &webapi.UpdateLibraryRequest{Library: &webapi.Library{Name: "libraries/house", Config: houseNames("^(VCC|VDD)_")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
 	return before, after, err
 }
 
-// report checks mixer-rev-b under packs/house and keeps the run, then replaces its netlist with rev
-// A's and reads the report again (agni issue 1704). It returns the report as kept and as read after.
+// report reads mixer-rev-b under libraries/house, checks it and keeps the run, then replaces its
+// netlist with rev A's and reads the report again (agni issues 1704, 2451). It returns the report as
+// kept and as read after.
 func (t *tour) report(ctx context.Context) (kept, after *webapi.Report, err error) {
-	kept, err = t.designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/mixer-rev-b", Report: &webapi.Report{Packs: []string{"packs/house"}}})
+	in := &webapi.Design{Name: "designs/mixer-rev-b", Libraries: []string{"libraries/house"}}
+	if _, err := t.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}); err != nil {
+		return nil, nil, err
+	}
+	kept, err = t.designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/mixer-rev-b"})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -262,9 +272,10 @@ func (t *tour) follow(ctx context.Context) (linked, synced, marked *webapi.Artif
 	return linked, synced, marked, err
 }
 
-// followPack links a pack to a project folder the server mounts, and lets a poll find a rule added
-// to its project.yaml (agni issue 1801). It returns the pack as linked and after the poll.
-func (t *tour) followPack(ctx context.Context) (linked, moved *webapi.Pack, err error) {
+// followRuleSet links a rule set to a project folder the server mounts, and lets a poll find a rule
+// added to its project.yaml (agni issues 1801, 2451). It returns the rule set as linked and after the
+// poll.
+func (t *tour) followRuleSet(ctx context.Context) (linked, moved *webapi.RuleSet, err error) {
 	rules := filepath.Join(t.root, "rules")
 	if err := os.MkdirAll(rules, 0o750); err != nil {
 		return nil, nil, err
@@ -292,17 +303,18 @@ func (t *tour) followPack(ctx context.Context) (linked, moved *webapi.Pack, err 
 	if err != nil {
 		return nil, nil, err
 	}
-	t.packs.WithImporter(projects.PackFromFolder).WithLinks(table.Readers, "uploads", table, table.MountsOf)
-	if linked, err = t.packs.LinkPack(ctx, &webapi.LinkPackRequest{PackId: "house-live", Source: &webapi.ArtifactSource{Mount: "rules"}}); err != nil {
+	t.ruleSets.WithImporter(projects.PackFromFolder).WithLinks(table.Readers, "uploads", table, table.MountsOf)
+	sets := service.NewRuleSetService(t.ruleSets)
+	if linked, err = sets.LinkRuleSet(ctx, &webapi.LinkRuleSetRequest{RuleSetId: "house-live", Source: &webapi.ArtifactSource{Mount: "rules"}}); err != nil {
 		return nil, nil, err
 	}
 	if err := put("power-net-naming", "strict-net-naming"); err != nil {
 		return nil, nil, err
 	}
-	if _, err := t.packs.PollSources(ctx); err != nil {
+	if _, err := t.ruleSets.PollSources(ctx); err != nil {
 		return nil, nil, err
 	}
-	moved, err = t.packs.GetPack(ctx, &webapi.GetPackRequest{Name: "packs/house-live"})
+	moved, err = sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "rulesets/house-live"})
 	return linked, moved, err
 }
 

@@ -310,10 +310,10 @@ export class ViewerPresenter {
   // attachedBoard is the board the page attaches to its design, kept so every address it writes keeps
   // it (agni issue 1367). The page's snapshots read it from the address at boot.
   private attachedBoard = "";
-  // readDesign and readPacks are the stored design the page reads by name and its packs, kept so
+  // readDesign and readRuleSets are the stored design the page reads by name and its rule sets, kept so
   // every address it writes keeps them (agni issue 1697).
   private readDesign = "";
-  private readPacks: string[] = [];
+  private readRuleSets: string[] = [];
   // servedDrawingNote is the open design's GetSummaryResponse.drawing_note, shown on each sheet but
   // the board.
   private servedDrawingNote = "";
@@ -1312,7 +1312,7 @@ export class ViewerPresenter {
     this.flattened = loc.flatten;
     this.attachedBoard = loc.board ?? "";
     this.readDesign = loc.design ?? "";
-    this.readPacks = loc.packs ?? [];
+    this.readRuleSets = loc.ruleSets ?? [];
     const sameFile = loc.mount === this.doc.mount && loc.path === this.doc.path && !loc.isDir;
     if (!sameFile) {
       await this.openFile(loc.mount, loc.path, loc.sheet, true);
@@ -1471,7 +1471,7 @@ export class ViewerPresenter {
       flatten: this.flattened,
       board: this.attachedBoard,
       design: this.readDesign,
-      packs: this.readPacks,
+      ruleSets: this.readRuleSets,
       verdict: this.focusedVerdict,
       hash: this.linkHash,
       // Named from the focused verdict rather than remembered from the URL, so a verdict reached by
@@ -2040,10 +2040,10 @@ export class ViewerPresenter {
   // other schema has never heard of. Profiles appear in NEITHER, since a profile is composed into
   // the catalog rather than selected.
   //
-  // A page reading a stored design, or reading under packs, offers the packs' checklists, which
+  // A page reading a stored design, or checking under rule sets, offers their checklists, which
   // ListChecklists lists ahead of any project's (agni issue 1851).
   //
-  // A design with no project and no pack falls back to listing the siblings for both. Nothing
+  // A design with no project and no rule set falls back to listing the siblings for both. Nothing
   // declared anything, and offering a file that turns out not to be a checklist costs one clear error
   // where hiding a real one costs a user their own file.
   private async pickerChoices(): Promise<{ conventions: ChecklistOption[]; checklists: ChecklistOption[] }> {
@@ -2052,7 +2052,7 @@ export class ViewerPresenter {
     // The descriptor's own config misses what the project inherits through extends, so the checklists
     // come from ListChecklists, which answers from the composed config the CLI's review reads (agni
     // issues 829, 859). A failure keeps the descriptor's own list rather than offering nothing.
-    const packed = this.readDesign !== "" || this.readPacks.length > 0;
+    const packed = this.readDesign !== "" || this.readRuleSets.length > 0;
     if ((this.projectResolved?.project || packed) && this.reviews) {
       try {
         declared = (await this.reviews.listChecklists({ snapshot: await this.drawn() })).checklists;

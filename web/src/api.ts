@@ -14,7 +14,8 @@ import { DesignViewService } from "@panyam/agni-client/gen/agni/v1/webapi/design
 import { CheckService } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { DiffService } from "@panyam/agni-client/gen/agni/v1/webapi/diff_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { PackService } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
+import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { QueryService } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import { ReviewService } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
@@ -185,10 +186,16 @@ export function designClient(baseUrl?: string): Client<typeof DesignService> {
   return createClient(DesignService, newTransport(baseUrl));
 }
 
-// packClient returns a typed client for PackService, the packs of rules a server keeps, "packs/{pack}"
-// (agni issues 1704, 1697).
-export function packClient(baseUrl?: string): Client<typeof PackService> {
-  return createClient(PackService, newTransport(baseUrl));
+// libraryClient returns a typed client for LibraryService, the libraries a server keeps, how to read
+// a design, "libraries/{library}" (agni issue 2451).
+export function libraryClient(baseUrl?: string): Client<typeof LibraryService> {
+  return createClient(LibraryService, newTransport(baseUrl));
+}
+
+// ruleSetClient returns a typed client for RuleSetService, the rule sets a server keeps, what to
+// check a design for, "rulesets/{rule_set}" (agni issue 2451).
+export function ruleSetClient(baseUrl?: string): Client<typeof RuleSetService> {
+  return createClient(RuleSetService, newTransport(baseUrl));
 }
 
 // operationsClient returns a typed client for OperationService, the work a server does on its

@@ -6,8 +6,8 @@
 # of DV0 @3 and archives it, force-deletes DV0 @2, freezes DV0 @4 with a ship report, changes the rules it shipped against, and
 # reads everything back after a restart. Step 9 opens a store written before series existed.
 #
-# Steps 1 to 6 and 9, and step 7's packs, use the calls agni issues 2429, 2430, 2431, 2433 and 2435
-# built. The rest are proposals
+# Steps 1 to 6 and 9, and step 7's libraries and rule sets, use the calls agni issues 2429, 2430,
+# 2431, 2433, 2435 and 2451 built. The rest are proposals
 # from docsite/content/architecture/series-and-revisions.md, and each ticket settles its own calls
 # and changes its step here in the same PR.
 #
@@ -265,30 +265,34 @@ rpc DesignService/DeleteDesign "{\"name\":\"$d2\",\"force\":true}" || true
 check 2431 "a forced delete of DV0 @2 deletes it, and @3 records the removed id" \
   eval '! rpc DesignService/GetDesign "{\"name\":\"$d2\"}" && rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && [ -z "$(get predecessor)" ] && is "$(get removedPredecessor.design)" "$d2"'
 
-step "7. read DV0 @4 under a pack, check it against another, freeze it, then change the rules"
-# A design reads under the packs it holds, such as one with the board's symbols, and its next
-# revision holds them too. Rules are chosen per check: a report names them (agni issues 2433, 2451).
+step "7. read DV0 @4 under a library, check it against a rule set, freeze it, then change the rules"
+# A design reads under the libraries it holds, such as one with the board's symbols, and its next
+# revision holds them too. Rules are chosen per check: a report names rule sets (agni issues 2433,
+# 2451).
 pack=; lib=; ship=
 mkdir -p "$out/lib" "$out/pack"
 printf 'name: mb\ntitle: MotherBoard libraries\n' >"$out/lib/project.yaml"
 printf 'name: team\ntitle: Team rules\n' >"$out/pack/project.yaml"
 llist=$(files "$out/lib" || true)
 plist=$(files "$out/pack" || true)
-check - "ImportPackFiles keeps a pack" eval 'rpc PackService/ImportPackFiles "{\"packId\":\"mb\",\"files\":$llist}" && rpc PackService/ImportPackFiles "{\"packId\":\"team\",\"files\":$plist}"'
-lib=packs/mb; pack=packs/team
-rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"packs\":[\"$lib\"]},\"updateMask\":\"packs\"}" || true
+check - "ImportLibraryFiles keeps a library, and ImportRuleSetFiles a rule set" \
+  eval 'rpc LibraryService/ImportLibraryFiles "{\"libraryId\":\"mb\",\"files\":$llist}" && rpc RuleSetService/ImportRuleSetFiles "{\"ruleSetId\":\"team\",\"files\":$plist}"'
+lib=libraries/mb; pack=rulesets/team
+rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"libraries\":[\"$lib\"]},\"updateMask\":\"libraries\"}" || true
 d5=$(save "$dv0" 5 || true)
-check 2433 "DV0 @5 reads under @4's pack" eval 'rpc DesignService/GetDesign "{\"name\":\"$d5\"}" && grep -q -F "$lib" <<<"$(get packs)"'
-check 2433 "a report on DV0 @4 names the team's rules, and applies them after the pack @4 reads under" \
-  eval 'rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"packs\":[\"$pack\"]}}" && is "$(get packs.0)" "$lib" && is "$(get packs.1)" "$pack"'
-rpc DesignService/FreezeDesign "{\"name\":\"$d4\",\"packs\":[\"$pack\"]}" && ship=$(get shipReport)
+check 2433 "DV0 @5 reads under @4's library" eval 'rpc DesignService/GetDesign "{\"name\":\"$d5\"}" && grep -q -F "$lib" <<<"$(get libraries)"'
+check 2451 "a report on DV0 @4 names the team's rule set, and reads @4 under its library" \
+  eval 'rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"ruleSets\":[\"$pack\"]}}" && is "$(get libraries.0)" "$lib" && is "$(get ruleSets.0)" "$pack"'
+check 2451 "a library named as a rule set is refused" \
+  eval '! rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"ruleSets\":[\"$lib\"]}}"'
+rpc DesignService/FreezeDesign "{\"name\":\"$d4\",\"ruleSets\":[\"$pack\"]}" && ship=$(get shipReport)
 echo "ship report: ${ship:-none}"
 check 2434 "freezing DV0 @4 keeps a ship report" eval 'set_ "$ship" && rpc DesignService/GetReport "{\"name\":\"$ship\"}"'
 printf 'name: team\ntitle: Team rules\nparams:\n  max_pins_per_net: 2\n' >"$out/pack/project.yaml"
 plist=$(files "$out/pack" || true)
-rpc PackService/ImportPackFiles "{\"packId\":\"team\",\"files\":$plist}" || true
-check 2434 "after the pack changed, DV0 @4 reports what changed since its ship report, naming the pack" \
-  eval 'rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && grep -q -F "$pack" <<<"$(get packChanges)"'
+rpc RuleSetService/ImportRuleSetFiles "{\"ruleSetId\":\"team\",\"files\":$plist}" || true
+check 2434 "after the rule set changed, DV0 @4 reports what changed since its ship report, naming the rule set" \
+  eval 'rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && grep -q -F "$pack" <<<"$(get ruleSetChanges)"'
 
 step "8. restart the server and read everything back"
 stop

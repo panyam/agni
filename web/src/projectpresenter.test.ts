@@ -224,15 +224,15 @@ describe("the config pickers offer one kind each", () => {
     expect(refs(h.onReview, "checklists")).toEqual(["shared", "review"]);
   });
 
-  // A stored design opened under a pack, as /designs/jetson/view?pack=house does, belongs to no
-  // project. ListChecklists answers the pack's checklists for the snapshot the page read under it,
+  // A stored design opened under a rule set, as /designs/jetson/view?ruleset=house does, belongs to no
+  // project. ListChecklists answers the rule set's checklists for the snapshot the page read under it,
   // so the Review panel offers them rather than "no checklist beside this design" (agni issue 1851).
-  it("offers the checklists of the packs the page reads under", async () => {
+  it("offers the checklists of the rule sets the page checks under", async () => {
     const h = harness({}, [], {
       project: "",
       checklists: [{ name: "release", manifest: { name: "House release checklist" } }],
     });
-    await h.presenter.restore({ ...emptyLocation(), mount: "m", path: "d/gateway.edn", design: "designs/gateway", packs: ["packs/house"] });
+    await h.presenter.restore({ ...emptyLocation(), mount: "m", path: "d/gateway.edn", design: "designs/gateway", ruleSets: ["rulesets/house"] });
     expect(h.listChecklists).toHaveBeenCalled();
     expect(refs(h.onReview, "checklists")).toEqual(["release"]);
   });

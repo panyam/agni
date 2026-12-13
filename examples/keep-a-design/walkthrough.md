@@ -41,25 +41,26 @@ You ->> Agni: ListDesigns(series = "series/mixer")
 Agni -->> You: mixer-rev-a @1, mixer-rev-b @2 after mixer-rev-a
 ```
 
-## Keep a pack of rules {#pack}
+## Keep a library of house names {#library}
 
-> A pack holds the rules a design is judged by, in the shape a `project.yaml` holds them: a naming convention, checklists, profiles, params and intent (agni issue 1704). It is named `packs/{pack}` and ties to no design. A snapshot names the packs it is read under, and `agni check designs/<d> --pack house` checks a stored design against one. The server hashes each pack, so a report can later say the pack changed since it ran.
+> A library says how to read a design: its symbols, part libraries, BOM mapping and naming lexicon (agni issue 2451). It is named `libraries/{library}`, and a design names the libraries it reads under. Here the library teaches the house's rail names. What to check a design for sits in a rule set instead, `rulesets/{rule_set}`, which a check or a project names. The server hashes each, so a report can later say one changed since it ran.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: CreatePack(house, convention)
-Agni -->> You: packs/house, hash A
-You ->> Agni: UpdatePack(house, new rail pattern)
-Agni -->> You: packs/house, hash B
+You ->> Agni: CreateLibrary(house, rail pattern)
+Agni -->> You: libraries/house, hash A
+You ->> Agni: UpdateLibrary(house, new rail pattern)
+Agni -->> You: libraries/house, hash B
 ```
 
-## Check a design against the pack, and keep the run {#report}
+## Check a design under the library, and keep the run {#report}
 
-> A report checks a stored design against packs and keeps the run under the design, `designs/{design}/reports/{report}`. It records the design's content hash and each pack's hash. Replace the design's netlist and the report stays, marked as run on earlier files, so last week's result is still there to compare.
+> A report checks a stored design and keeps the run under the design, `designs/{design}/reports/{report}`. It reads the design under its libraries, and applies the rule sets its project and the request name. It records the design's content hash and the hash of each library and rule set. Replace the design's netlist and the report stays, marked as run on earlier files, so last week's result is still there to compare.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: CreateReport(designs/mixer-rev-b, packs/house)
+You ->> Agni: UpdateDesign(designs/mixer-rev-b, libraries/house)
+You ->> Agni: CreateReport(designs/mixer-rev-b)
 Agni -->> You: designs/mixer-rev-b/reports/<id>
 You ->> Agni: UpdateArtifact(netlist, new files)
 You ->> Agni: GetReport(<id>)
@@ -108,16 +109,16 @@ You ->> Agni: PollSources
 Agni -->> You: netlist newer_version set
 ```
 
-## Follow a pack's folder {#followpack}
+## Follow a rule set's folder {#followruleset}
 
-> A team keeps its house rules in a project folder, and a pack can read them from there instead of from an upload. `LinkPack` points `packs/house-live` at the folder the server mounts as `rules`. Someone adds a second naming rule to the folder's project.yaml, and the server's next poll reads it into the pack, so the next check runs it. On GitHub a push webhook starts the same pass, and each report names the commit its packs were read at.
+> A team keeps its house rules in a project folder, and a rule set can read them from there instead of from an upload. `LinkRuleSet` points `rulesets/house-live` at the folder the server mounts as `rules`. Someone adds a second naming rule to the folder's project.yaml, and the server's next poll reads it into the rule set, so the next check runs it. On GitHub a push webhook starts the same pass, and each report names the commit its rule sets were read at.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: LinkPack(house-live, rules)
+You ->> Agni: LinkRuleSet(house-live, rules)
 Note over You: a rule is added to project.yaml
 You ->> Agni: PollSources
-Agni -->> You: packs/house-live moved, two rules
+Agni -->> You: rulesets/house-live moved, two rules
 ```
 
 ## Keep the same records in sqlite {#sqlite}

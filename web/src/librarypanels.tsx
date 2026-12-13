@@ -11,11 +11,11 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { create } from "@bufbuild/protobuf";
 import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource, DesignRevisionSource, type DesignRevision, type Report } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
-import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
-import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
+import { designClient, projectClient, uploadsClient } from "./api.js";
+import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
+import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
@@ -158,9 +158,9 @@ function SeriesPicker(props: { value: string; onChange: (series: string) => void
   );
 }
 
-// StoreNav links the store's three lists, marking the one shown.
-export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
-  const link = (k: "designs" | "projects" | "packs", label: string) => (
+// StoreNav links the store's lists, marking the one shown.
+export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "rulesets" }) {
+  const link = (k: "designs" | "projects" | "libraries" | "rulesets", label: string) => (
     <a class="lb-nav-link" classList={{ "lb-nav-here": props.here === k }} href={`/${k}/`}>
       {label}
     </a>
@@ -169,7 +169,8 @@ export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
     <nav class="lb-nav" data-testid="store-nav">
       {link("designs", "Designs")}
       {link("projects", "Projects")}
-      {link("packs", "Packs")}
+      {link("libraries", "Libraries")}
+      {link("rulesets", "Rule sets")}
     </nav>
   );
 }
@@ -683,19 +684,7 @@ async function listReports(parent: string): Promise<Report[]> {
   return out;
 }
 
-// listPacks and listProjects page through what the server keeps, for the Validate form.
-async function listPacks(): Promise<Pack[]> {
-  const out: Pack[] = [];
-  let pageToken = "";
-  for (let pages = 0; pages < 1000; pages++) {
-    const r = await packClient().listPacks({ pageToken });
-    out.push(...r.packs);
-    pageToken = r.nextPageToken;
-    if (!pageToken) break;
-  }
-  return out;
-}
-
+// listProjects pages through the projects the server keeps, for the Validate form.
 export async function listProjects(): Promise<Project[]> {
   const out: Project[] = [];
   let pageToken = "";
@@ -708,7 +697,6 @@ export async function listProjects(): Promise<Project[]> {
   return out;
 }
 
-export { listPacks };
 
 // ReportView shows one kept report: what it ran against, whether that changed since, and its findings
 // grouped by rule, each rule folded open on its subjects.
@@ -716,15 +704,17 @@ function ReportView(props: { report: Report; onDelete: () => void }) {
   const findings = () => props.report.results?.findings ?? [];
   const groups = createMemo(() => findingsByRule(findings()));
   const design = () => props.report.name.replace(/\/reports\/.*$/, "");
+  // read is what the run read under: the design's libraries, then the rule sets it applied.
+  const read = () => [...props.report.libraries, ...props.report.ruleSets];
   return (
     <div class="lb-report" data-testid="report" data-report={props.report.name} data-total={props.report.findingCount}>
       <p class="lb-meta">
-        {props.report.packs.length ? "Packs " : "No pack"}
-        <For each={props.report.packs}>
+        {read().length ? "Read under " : "No library or rule set"}
+        <For each={read()}>
           {(k, i) => (
             <>
               {i() > 0 ? ", " : ""}
-              <a href={packUrl(lastSegment(k))}>{k}</a>
+              <a href={keptPageOf(k)}>{k}</a>
             </>
           )}
         </For>
@@ -739,8 +729,8 @@ function ReportView(props: { report: Report; onDelete: () => void }) {
         {reportState(props.report)}
       </p>
       <p class="lb-note">
-        <a class="lb-open" data-testid="report-view" href={designViewUrl(design(), props.report.packs)}>
-          Open in the viewer under {props.report.packs.length ? "these packs" : "no pack"}
+        <a class="lb-open" data-testid="report-view" href={designViewUrl(design(), props.report.ruleSets)}>
+          Open in the viewer under {props.report.ruleSets.length ? "these rule sets" : "no rule set"}
         </a>
         {" · "}
         {props.report.findingCount} findings from {groups().length} rules{" "}
@@ -758,7 +748,7 @@ function ReportView(props: { report: Report; onDelete: () => void }) {
               <ul>
                 <For each={g.findings}>
                   {(f) => {
-                    const href = findingUrl(design(), props.report.packs, f);
+                    const href = findingUrl(design(), props.report.ruleSets, f);
                     const subject = f.subject ? `${f.subject.kind} ${f.subject.ref}` : "design";
                     return (
                       <li>
@@ -795,18 +785,19 @@ export function findingsByRule(findings: Finding[]): { rule: string; severity: s
     .sort((a, b) => (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3) || b.findings.length - a.findings.length || a.rule.localeCompare(b.rule));
 }
 
-// Validate picks packs, and a project whose default packs apply first, and keeps a new report.
+// Validate picks rule sets, and a project whose default rule sets apply first, and keeps a new report.
+// The design reads under its own libraries either way.
 function Validate(props: { design: string; onMade: (r: Report) => void }) {
-  const [packs, setPacks] = createSignal<Pack[]>([]);
+  const [packs, setPacks] = createSignal<Kept[]>([]);
   const [projects, setProjects] = createSignal<Project[]>([]);
   const [chosen, setChosen] = createSignal<string[]>([]);
   const [project, setProject] = createSignal("");
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);
   const load = () => {
-    void listPacks().then(setPacks).catch((err) => setStatus(explain(err)));
+    void listKept(RULE_SETS).then(setPacks).catch((err) => setStatus(explain(err)));
     void listProjects()
-      .then((ps) => setProjects(ps.filter((p) => p.designs.includes(props.design) || p.defaultPacks.length > 0)))
+      .then((ps) => setProjects(ps.filter((p) => p.designs.includes(props.design) || p.defaultRuleSets.length > 0)))
       .catch(() => setProjects([]));
   };
   const toggle = (name: string, on: boolean) => setChosen(on ? [...chosen(), name] : chosen().filter((n) => n !== name));
@@ -814,7 +805,7 @@ function Validate(props: { design: string; onMade: (r: Report) => void }) {
     setBusy(true);
     setStatus("Running the check…");
     try {
-      const r = await designClient().createReport({ parent: props.design, project: project(), report: { packs: chosen() } });
+      const r = await designClient().createReport({ parent: props.design, project: project(), report: { ruleSets: chosen() } });
       setStatus("");
       props.onMade(r);
     } catch (err) {
@@ -826,13 +817,13 @@ function Validate(props: { design: string; onMade: (r: Report) => void }) {
   return (
     <details class="lb-validate" data-testid="validate" onToggle={(e) => e.currentTarget.open && load()}>
       <summary>Validate against…</summary>
-      <Show when={packs().length > 0} fallback={<p class="lb-note">No packs on this server yet. <a href="/packs/">Add one</a>.</p>}>
+      <Show when={packs().length > 0} fallback={<p class="lb-note">No rule sets on this server yet. <a href="/rulesets/">Add one</a>.</p>}>
         <fieldset>
-          <legend>Packs, in the order they layer</legend>
+          <legend>Rule sets, in the order they layer</legend>
           <For each={packs()}>
             {(k) => (
               <label>
-                <input type="checkbox" name="pack" value={k.name} checked={chosen().includes(k.name)} onChange={(e) => toggle(k.name, e.currentTarget.checked)} /> {k.title || lastSegment(k.name)}{" "}
+                <input type="checkbox" name="ruleset" value={k.name} checked={chosen().includes(k.name)} onChange={(e) => toggle(k.name, e.currentTarget.checked)} /> {k.title || lastSegment(k.name)}{" "}
                 <span class="lb-id">{k.name}</span>
               </label>
             )}
@@ -847,7 +838,7 @@ function Validate(props: { design: string; onMade: (r: Report) => void }) {
             {(p) => (
               <option value={p.name}>
                 {p.title || lastSegment(p.name)}
-                {p.defaultPacks.length ? ` (applies ${p.defaultPacks.join(", ")} first)` : ""}
+                {p.defaultRuleSets.length ? ` (applies ${p.defaultRuleSets.join(", ")} first)` : ""}
               </option>
             )}
           </For>

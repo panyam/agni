@@ -12,9 +12,9 @@ project with a design from a mounted folder, and see what a mounted folder will 
 - Revisions of one board are designs of one series, numbered @1, @2 as the server keeps them, each after the one before.
 - A project is a list of design names, from any store, and deleting it deletes no design.
 - A design in a mounted folder is read-only.
-- A pack, `packs/{pack}`, keeps a project.yaml's rules on the server, and its hash moves when they change.
-- A report checks a stored design against packs, and says later when the design's files changed since.
-- A pack linked to a project folder moves when the folder changes, as a design linked to one does.
+- A library, `libraries/{library}`, keeps how to read a design, such as the house's rail names, and its hash moves when they change. A rule set, `rulesets/{rule_set}`, keeps what to check it for.
+- A report checks a stored design under its libraries and rule sets, and says later when the design's files changed since.
+- A rule set linked to a project folder moves when the folder changes, as a design linked to one does.
 - The same records can sit in one sqlite file, `--store sqlite://`, in place of a folder, and in postgres or Datastore the same way (agni issue 1733).
 
 ## Run it
