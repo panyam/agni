@@ -5,14 +5,14 @@
 // tree would give.
 //
 // A page reading a stored design by name lists its related designs first (agni issue 2436): its
-// predecessor, then the rest of its series, then the predecessor's series when that is another one.
-// Archived revisions come only when the reader asks for them.
+// predecessor, then the designs it links as related, then the rest of its series, then the
+// predecessor's series when that is another one. Archived revisions come only when the reader asks.
 
 import { createSignal, For, Show } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import { uriMount, uriPath } from "@agni/web-shared/uri.js";
-import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import { RelatedKind, type Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { DesignRevision } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { designClient, projectClient } from "./api.js";
 import type { CompareTarget } from "./comparepicker.js";
@@ -27,10 +27,10 @@ export function revisionLabel(r: DesignRevision): string {
   return (r.refs.length ? r.refs.join(", ") : r.revisionId) + (r.current ? " (current)" : "");
 }
 
-// relatedOrder lists the designs related to current: its predecessor, then the rest of its series
-// newest first, then the rest of the predecessor's series newest first. current is left out, and no
-// design comes twice.
-export function relatedOrder(current: Design, predecessor: Design | null, series: Design[], predecessorSeries: Design[]): Design[] {
+// relatedOrder lists the designs related to current: its predecessor, then the designs it links as
+// related in the order it lists them, then the rest of its series newest first, then the rest of the
+// predecessor's series newest first. current is left out, and no design comes twice.
+export function relatedOrder(current: Design, predecessor: Design | null, linked: Design[], series: Design[], predecessorSeries: Design[]): Design[] {
   const out: Design[] = [];
   const seen = new Set([current.name]);
   const add = (d: Design) => {
@@ -39,17 +39,25 @@ export function relatedOrder(current: Design, predecessor: Design | null, series
     out.push(d);
   };
   if (predecessor) add(predecessor);
+  linked.forEach(add);
   const newest = (ds: Design[]) => [...ds].sort((a, b) => b.revision - a.revision);
   newest(series).forEach(add);
   newest(predecessorSeries).forEach(add);
   return out;
 }
 
-// Related is a design related to the open one, with the title of its series.
+// Related is a design related to the open one, with the title of its series. how says why it is
+// listed when that is more than sharing a series: "predecessor", "incorporated" or "variant of".
 export interface Related {
   design: Design;
   seriesTitle: string;
-  predecessor: boolean;
+  how: string;
+}
+
+// relatedHow names a related link's kind as the picker shows it. The open design incorporates the
+// other, so the other is "incorporated".
+export function relatedHow(kind: RelatedKind): string {
+  return kind === RelatedKind.INCORPORATES ? "incorporated" : kind === RelatedKind.VARIANT_OF ? "variant of" : "related";
 }
 
 // listSeries pages through one series' designs, archived ones only when showArchived asks.
@@ -72,15 +80,21 @@ export async function loadRelated(current: string, showArchived: boolean): Promi
   const d = await c.getDesign({ name: current });
   if (!d.series) return [];
   const pred = d.predecessor ? await c.getDesign({ name: d.predecessor }).catch(() => null) : null;
+  // A linked design that is gone or archived is left out, unless the reader asked for archived ones.
+  const linked = (await Promise.all(d.related.map((r) => c.getDesign({ name: r.design }).catch(() => null)))).filter(
+    (x): x is Design => x !== null && (showArchived || !x.archived),
+  );
+  const how = new Map<string, string>(d.related.map((r) => [r.design, relatedHow(r.kind)]));
+  if (pred) how.set(pred.name, "predecessor");
   const other = pred?.series && pred.series !== d.series ? pred.series : "";
   const [mine, theirs] = await Promise.all([listSeries(d.series, showArchived), other ? listSeries(other, showArchived) : Promise.resolve([])]);
   const titles = new Map<string, string>();
-  for (const s of [d.series, other].filter((s) => s !== "")) {
+  for (const s of new Set([d.series, other, ...linked.map((x) => x.series)].filter((s) => s !== ""))) {
     titles.set(s, await projectClient().getSeries({ name: s }).then((x) => x.title, () => ""));
   }
-  return relatedOrder(d, pred, mine, theirs)
+  return relatedOrder(d, pred, linked, mine, theirs)
     .filter((r) => r.entryUri && !r.readOnly)
-    .map((r) => ({ design: r, seriesTitle: titles.get(r.series) || r.series.replace(/^series\//, ""), predecessor: r.name === pred?.name }));
+    .map((r) => ({ design: r, seriesTitle: titles.get(r.series) || r.series.replace(/^series\//, ""), how: how.get(r.name) ?? "" }));
 }
 
 // RelatedList shows the designs related to the open one, each picking its entry.
@@ -101,8 +115,8 @@ function RelatedList(props: { current: string; onPick: (t: CompareTarget) => voi
             <li data-design={r.design.name} data-revision={r.design.revision}>
               <button type="button" class="node file" onClick={() => entryTarget(r.design) && props.onPick(entryTarget(r.design) as CompareTarget)}>
                 {r.seriesTitle} @{r.design.revision}
-                <Show when={r.predecessor}>
-                  <span class="note"> · predecessor</span>
+                <Show when={r.how}>
+                  <span class="note"> · {r.how}</span>
                 </Show>
                 <Show when={r.design.archived}>
                   <span class="note compare-archived"> · archived</span>

@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { artifactUri, uriPath } from "@agni/web-shared/uri.js";
 import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
+import { RelatedKind } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { comparePickerIsland } from "./comparepicker.js";
 
 // The picker's tree builds its own client via workspaceClient(); swap in an in-memory workspace,
@@ -25,7 +26,7 @@ vi.mock("./api.js", () => ({
       (fake.designs as { name: string }[]).find((d) => d.name === name) ?? { name, entryUri: fake.entries[name] ?? "" },
   }),
   projectClient: () => ({
-    getSeries: async ({ name }: { name: string }) => ({ name, title: name === "series/sdv0" ? "DV0" : "DV1" }),
+    getSeries: async ({ name }: { name: string }) => ({ name, title: ({ "series/sdv0": "DV0", "series/sdv1": "DV1", "series/spwr": "PWR" } as Record<string, string>)[name] ?? "" }),
   }),
 }));
 
@@ -205,28 +206,30 @@ describe("comparePickerIsland", () => {
     expect(picker.isOpen()).toBe(true);
   });
 
-  // DV1 @1 came after DV0 @2, and DV0 @3 is archived. The page reads DV1 @1 by name, so the picker
-  // offers its predecessor first, then its own series, then the predecessor's (agni issue 2436).
-  it("offers the open design's predecessor first, then its series, then the predecessor's, archived ones on request", async () => {
+  // DV1 @1 came after DV0 @2 and incorporates PWR @5, and DV0 @3 is archived. The page reads DV1 @1
+  // by name, so the picker offers its predecessor first, then PWR @5, then its own series, then the
+  // predecessor's (agni issue 2436).
+  it("offers the open design's predecessor first, then its related designs, its series and the predecessor's, archived ones on request", async () => {
     const at = (id: string) => `mount://uploads/${id}/mb.tel`;
     fake.designs = [
       { name: "designs/a1", series: "series/sdv0", revision: 1, entryUri: at("a1") },
       { name: "designs/a2", series: "series/sdv0", revision: 2, predecessor: "designs/a1", entryUri: at("a2") },
       { name: "designs/a3", series: "series/sdv0", revision: 3, predecessor: "designs/a2", archived: true, entryUri: at("a3") },
-      { name: "designs/b1", series: "series/sdv1", revision: 1, predecessor: "designs/a2", entryUri: at("b1") },
+      { name: "designs/b1", series: "series/sdv1", revision: 1, predecessor: "designs/a2", entryUri: at("b1"), related: [{ design: "designs/p5", kind: RelatedKind.INCORPORATES }] },
+      { name: "designs/p5", series: "series/spwr", revision: 5, entryUri: at("p5") },
       { name: "designs/b2", series: "series/sdv1", revision: 2, predecessor: "designs/b1", entryUri: at("b2") },
     ];
     const { designsEl, onPick, picker } = mountPicker("designs/b1");
     picker.open({ mount: "uploads", path: "b1/mb.tel" });
     await settle();
     const related = () => [...designsEl.querySelectorAll('[data-testid="compare-related"] li')].map((li) => li.textContent);
-    expect(related()).toEqual(["DV0 @2 · predecessor", "DV1 @2", "DV0 @1"]);
+    expect(related()).toEqual(["DV0 @2 · predecessor", "PWR @5 · incorporated", "DV1 @2", "DV0 @1"]);
 
     const archived = designsEl.querySelector('[data-testid="compare-show-archived"]') as HTMLInputElement;
     archived.checked = true;
     archived.dispatchEvent(new Event("change"));
     await settle();
-    expect(related()).toEqual(["DV0 @2 · predecessor", "DV1 @2", "DV0 @3 · archived", "DV0 @1"]);
+    expect(related()).toEqual(["DV0 @2 · predecessor", "PWR @5 · incorporated", "DV1 @2", "DV0 @3 · archived", "DV0 @1"]);
 
     buttonFor(designsEl.querySelector('[data-testid="compare-related"]') as HTMLElement, "predecessor")?.click();
     expect(onPick).toHaveBeenCalledWith({ mount: "uploads", path: "a2/mb.tel" });
