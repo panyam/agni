@@ -10,8 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -67,11 +65,11 @@ func componentCount(t *testing.T, design string, extra ...string) int {
 // storedFlatten is a stored design's flatten_hierarchy.
 func storedFlatten(t *testing.T, url, id string) bool {
 	t.Helper()
-	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).GetDesign(context.Background(), connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/" + id}))
+	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/" + id})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return d.Msg.GetFlattenHierarchy()
+	return d.GetFlattenHierarchy()
 }
 
 // A design pushed, added or linked from a folder whose design.yaml sets flatten_hierarchy reads its

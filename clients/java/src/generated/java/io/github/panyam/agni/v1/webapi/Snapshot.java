@@ -697,6 +697,10 @@ private static final long serialVersionUID = 0L;
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -714,6 +718,10 @@ private static final long serialVersionUID = 0L;
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -730,6 +738,10 @@ private static final long serialVersionUID = 0L;
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -747,6 +759,10 @@ private static final long serialVersionUID = 0L;
    * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
    * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
    * changed since is read as it is now. Part of the definition.
+   *
+   * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+   * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+   * under these alone.
    * </pre>
    *
    * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -756,6 +772,22 @@ private static final long serialVersionUID = 0L;
   public com.google.protobuf.ByteString
       getPacksBytes(int index) {
     return packs_.getByteString(index);
+  }
+
+  public static final int IGNORE_ATTACHED_PACKS_FIELD_NUMBER = 17;
+  private boolean ignoreAttachedPacks_ = false;
+  /**
+   * <pre>
+   * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+   * own, such as to try one pack by itself. Part of the definition.
+   * </pre>
+   *
+   * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
+   * @return The ignoreAttachedPacks.
+   */
+  @java.lang.Override
+  public boolean getIgnoreAttachedPacks() {
+    return ignoreAttachedPacks_;
   }
 
   public static final int ROUTING_KEY_FIELD_NUMBER = 16;
@@ -873,6 +905,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 16, routingKey_);
     }
+    if (ignoreAttachedPacks_ != false) {
+      output.writeBool(17, ignoreAttachedPacks_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -942,6 +977,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(16, routingKey_);
     }
+    if (ignoreAttachedPacks_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(17, ignoreAttachedPacks_);
+    }
     return size;
   }
   @java.lang.Override
@@ -1005,6 +1044,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDesign())) return false;
     if (!getPacksList()
         .equals(other.getPacksList())) return false;
+    if (getIgnoreAttachedPacks()
+        != other.getIgnoreAttachedPacks()) return false;
     if (!getRoutingKey()
         .equals(other.getRoutingKey())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -1061,6 +1102,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + PACKS_FIELD_NUMBER;
       hash = (53 * hash) + getPacksList().hashCode();
     }
+    hash = (37 * hash) + IGNORE_ATTACHED_PACKS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getIgnoreAttachedPacks());
     hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getRoutingKey().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
@@ -1242,6 +1286,7 @@ private static final long serialVersionUID = 0L;
       design_ = "";
       packs_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      ignoreAttachedPacks_ = false;
       routingKey_ = "";
       return this;
     }
@@ -1343,6 +1388,9 @@ private static final long serialVersionUID = 0L;
         result.packs_ = packs_;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.ignoreAttachedPacks_ = ignoreAttachedPacks_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
         result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -1449,9 +1497,12 @@ private static final long serialVersionUID = 0L;
         }
         onChanged();
       }
+      if (other.getIgnoreAttachedPacks() != false) {
+        setIgnoreAttachedPacks(other.getIgnoreAttachedPacks());
+      }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x00008000;
+        bitField0_ |= 0x00010000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1569,9 +1620,14 @@ private static final long serialVersionUID = 0L;
             } // case 122
             case 130: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00008000;
+              bitField0_ |= 0x00010000;
               break;
             } // case 130
+            case 136: {
+              ignoreAttachedPacks_ = input.readBool();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 136
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3367,6 +3423,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3385,6 +3445,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3401,6 +3465,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3418,6 +3486,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3436,6 +3508,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3460,6 +3536,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3483,6 +3563,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3506,6 +3590,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3526,6 +3614,10 @@ private static final long serialVersionUID = 0L;
      * a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
      * that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
      * changed since is read as it is now. Part of the definition.
+     *
+     * A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+     * its project's default packs, then the design's own, then these. ignore_attached_packs reads
+     * under these alone.
      * </pre>
      *
      * <code>repeated string packs = 15 [json_name = "packs"];</code>
@@ -3539,6 +3631,53 @@ private static final long serialVersionUID = 0L;
       ensurePacksIsMutable();
       packs_.add(value);
       bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private boolean ignoreAttachedPacks_ ;
+    /**
+     * <pre>
+     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+     * own, such as to try one pack by itself. Part of the definition.
+     * </pre>
+     *
+     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
+     * @return The ignoreAttachedPacks.
+     */
+    @java.lang.Override
+    public boolean getIgnoreAttachedPacks() {
+      return ignoreAttachedPacks_;
+    }
+    /**
+     * <pre>
+     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+     * own, such as to try one pack by itself. Part of the definition.
+     * </pre>
+     *
+     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
+     * @param value The ignoreAttachedPacks to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIgnoreAttachedPacks(boolean value) {
+
+      ignoreAttachedPacks_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+     * own, such as to try one pack by itself. Part of the definition.
+     * </pre>
+     *
+     * <code>bool ignore_attached_packs = 17 [json_name = "ignoreAttachedPacks"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearIgnoreAttachedPacks() {
+      bitField0_ = (bitField0_ & ~0x00008000);
+      ignoreAttachedPacks_ = false;
       onChanged();
       return this;
     }
@@ -3607,7 +3746,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -3624,7 +3763,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x00008000);
+      bitField0_ = (bitField0_ & ~0x00010000);
       onChanged();
       return this;
     }
@@ -3645,7 +3784,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }

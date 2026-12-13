@@ -7,10 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"slices"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -88,15 +88,15 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	if base, rev := SplitRevision(parent); rev != "" {
 		parent = RevisionName(base, revision)
 	}
-	named := req.GetReport().GetPacks()
-	if len(named) == 0 && req.GetProject() == "" {
-		// A report naming neither packs nor a project reads under the design's own packs (agni issue
-		// 1756), as a snapshot naming the design does.
-		if d, err := s.catalog.Design(ctx, parent); err == nil {
-			named = d.GetPacks()
+	// A report reads under the packs attached to the design, then its own, as a snapshot naming the
+	// design does (agni issues 1756, 2433). A project the request names stands in for the design's.
+	var attached []string
+	if !req.GetIgnoreAttachedPacks() {
+		if attached, err = s.attachedPacks(ctx, parent, req.GetProject()); err != nil {
+			return nil, err
 		}
 	}
-	packs, err := s.reportPacks(ctx, req.GetProject(), named)
+	packs, err := s.reportPacks(attached, req.GetReport().GetPacks())
 	if err != nil {
 		return nil, err
 	}
@@ -183,25 +183,10 @@ func (s *DesignService) reportable(ctx context.Context, name string) (string, st
 	return id, "", nil
 }
 
-// reportPacks lists the packs a report applies: the project's default packs, then the request's. A
-// pack named in both applies once, where the project put it.
-func (s *DesignService) reportPacks(ctx context.Context, project string, named []string) ([]string, error) {
-	var out []string
-	if project != "" {
-		if s.projects == nil {
-			return nil, fmt.Errorf("%w: this server resolves no projects, so it cannot read %s", ErrFailedPrecondition, project)
-		}
-		p, err := s.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project})
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, p.GetDefaultPacks()...)
-	}
-	for _, n := range named {
-		if !slices.Contains(out, n) {
-			out = append(out, n)
-		}
-	}
+// reportPacks lists the packs a report applies: the attached ones, then the request's. A pack named
+// twice applies once, at its first place.
+func (s *DesignService) reportPacks(attached, named []string) ([]string, error) {
+	out := appendNew(attached, named...)
 	for _, n := range out {
 		if _, ok := PackID(n); !ok {
 			return nil, fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, n)
@@ -321,7 +306,12 @@ func (s *DesignService) ListReports(ctx context.Context, req *webapi.ListReports
 }
 
 // DeleteReport removes one report.
-func (s *DesignService) DeleteReport(ctx context.Context, req *webapi.DeleteReportRequest) error {
+func (s *DesignService) DeleteReport(ctx context.Context, req *webapi.DeleteReportRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteReport(ctx, req))
+}
+
+// deleteReport is DeleteReport for the service's own callers, which want only the error.
+func (s *DesignService) deleteReport(ctx context.Context, req *webapi.DeleteReportRequest) error {
 	if s.reports == nil {
 		return errNoReports
 	}

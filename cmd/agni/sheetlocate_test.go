@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -114,28 +113,28 @@ func locateAnswers(t *testing.T, ms []mounts.Mount, designs []locateDesign, part
 	}
 	snapOf := map[string]string{}
 	for _, d := range designs {
-		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: d.uri}}))
+		snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: d.uri}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		sn := snap.Msg.GetName()
+		sn := snap.GetName()
 		snapOf[d.uri] = sn
 		subjects, from, to := locateSubjects(t, d.path)
 		if len(subjects) < 10 {
 			t.Fatalf("%s names %d subjects, too few to compare", d.uri, len(subjects))
 		}
-		loc, err := view.LocateSubjects(ctx, connect.NewRequest(&webapi.LocateSubjectsRequest{Snapshot: sn, Subjects: subjects}))
-		keep(d.uri+" locate", loc.Msg, err)
-		run, err := check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: sn}))
-		keep(d.uri+" check", run.Msg, err)
-		rep, err := check.GetCheckReport(ctx, connect.NewRequest(&webapi.GetCheckReportRequest{Snapshot: sn}))
-		keep(d.uri+" report", rep.Msg, err)
-		q, err := query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: sn, Query: `component.class(?c, "capacitor") => ?c`}))
-		keep(d.uri+" query", q.Msg, err)
-		tr, err := view.TraceDesign(ctx, connect.NewRequest(&webapi.TraceDesignRequest{Snapshot: sn, From: from, To: to, Hops: 4}))
-		keep(d.uri+" trace", tr.Msg, err)
-		w, err := view.WalkDesign(ctx, connect.NewRequest(&webapi.WalkDesignRequest{Snapshot: sn, From: from, Hops: 3}))
-		keep(d.uri+" walk", w.Msg, err)
+		loc, err := view.LocateSubjects(ctx, &webapi.LocateSubjectsRequest{Snapshot: sn, Subjects: subjects})
+		keep(d.uri+" locate", loc, err)
+		run, err := check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: sn})
+		keep(d.uri+" check", run, err)
+		rep, err := check.GetCheckReport(ctx, &webapi.GetCheckReportRequest{Snapshot: sn})
+		keep(d.uri+" report", rep, err)
+		q, err := query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: sn, Query: `component.class(?c, "capacitor") => ?c`})
+		keep(d.uri+" query", q, err)
+		tr, err := view.TraceDesign(ctx, &webapi.TraceDesignRequest{Snapshot: sn, From: from, To: to, Hops: 4})
+		keep(d.uri+" trace", tr, err)
+		w, err := view.WalkDesign(ctx, &webapi.WalkDesignRequest{Snapshot: sn, From: from, Hops: 3})
+		keep(d.uri+" walk", w, err)
 		// A packed highlight of every sheet, over every net by name and by id, and every part, reads
 		// the sheet's part (agni issue 2334).
 		spec := &geom.HighlightSpec{}
@@ -151,29 +150,29 @@ func locateAnswers(t *testing.T, ms []mounts.Mount, designs []locateDesign, part
 			}
 		}
 		byID := &geom.HighlightSpec{NetIds: spec.GetNetIds()}
-		sum, err := view.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: sn}))
+		sum, err := view.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: sn})
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, sh := range sum.Msg.GetSheets() {
+		for _, sh := range sum.GetSheets() {
 			if sh.GetId() == "board" {
 				continue
 			}
-			hl, err := view.HighlightSheet(ctx, connect.NewRequest(&webapi.HighlightSheetRequest{Snapshot: sn, Sheet: sh.GetId(), Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Specs: []*geom.HighlightSpec{spec, byID}}))
-			keep(d.uri+" highlight "+sh.GetId(), hl.Msg, err)
+			hl, err := view.HighlightSheet(ctx, &webapi.HighlightSheetRequest{Snapshot: sn, Sheet: sh.GetId(), Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Specs: []*geom.HighlightSpec{spec, byID}})
+			keep(d.uri+" highlight "+sh.GetId(), hl, err)
 		}
-		lists, err := review.ListChecklists(ctx, connect.NewRequest(&webapi.ListChecklistsRequest{Snapshot: sn}))
+		lists, err := review.ListChecklists(ctx, &webapi.ListChecklistsRequest{Snapshot: sn})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(lists.Msg.GetChecklists()) == 0 {
+		if len(lists.GetChecklists()) == 0 {
 			continue
 		}
-		rv, err := review.CreateReview(ctx, connect.NewRequest(&webapi.CreateReviewRequest{Snapshot: sn, Manifest: lists.Msg.GetChecklists()[0].GetManifest(), ValidateOnly: true}))
-		keep(d.uri+" review", rv.Msg, err)
+		rv, err := review.CreateReview(ctx, &webapi.CreateReviewRequest{Snapshot: sn, Manifest: lists.GetChecklists()[0].GetManifest(), ValidateOnly: true})
+		keep(d.uri+" review", rv, err)
 	}
-	df, err := diff.DiffDesigns(ctx, connect.NewRequest(&webapi.DiffDesignsRequest{ASnapshot: snapOf[designs[1].uri], BSnapshot: snapOf[designs[2].uri]}))
-	keep("diff rev-a rev-b", df.Msg, err)
+	df, err := diff.DiffDesigns(ctx, &webapi.DiffDesignsRequest{ASnapshot: snapOf[designs[1].uri], BSnapshot: snapOf[designs[2].uri]})
+	keep("diff rev-a rev-b", df, err)
 	return out
 }
 
@@ -269,40 +268,40 @@ func TestACheckOnPartsLocatesFromTheIndexPartAlone(t *testing.T) {
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
 		check := webapiconnect.NewCheckServiceClient(http.DefaultClient, s.url)
-		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}}))
+		snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		sn := snap.Msg.GetName()
-		sum, err := view.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: sn}))
+		sn := snap.GetName()
+		sum, err := view.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: sn})
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, sh := range sum.Msg.GetSheets() {
+		for _, sh := range sum.GetSheets() {
 			if sh.GetId() == "board" {
 				continue
 			}
-			if _, err := view.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: sn, Sheet: sh.GetId()})); err != nil {
+			if _, err := view.GetSheet(ctx, &webapi.GetSheetRequest{Snapshot: sn, Sheet: sh.GetId()}); err != nil {
 				t.Fatal(err)
 			}
 		}
 		built, restored := s.cache.Tally("geometry")
-		run, err := check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: sn}))
+		run, err := check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: sn})
 		if err != nil {
 			t.Fatal(err)
 		}
 		subjects, _, _ := locateSubjects(t, "../../tools/samples/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch")
-		if _, err := view.LocateSubjects(ctx, connect.NewRequest(&webapi.LocateSubjectsRequest{Snapshot: sn, Subjects: subjects})); err != nil {
+		if _, err := view.LocateSubjects(ctx, &webapi.LocateSubjectsRequest{Snapshot: sn, Subjects: subjects}); err != nil {
 			t.Fatal(err)
 		}
 		placed := 0
-		for _, f := range run.Msg.GetFindings() {
+		for _, f := range run.GetFindings() {
 			if len(f.GetSheets()) > 0 {
 				placed++
 			}
 		}
 		if placed == 0 {
-			t.Fatalf("parts %v: the check placed none of its %d findings on a sheet", on, len(run.Msg.GetFindings()))
+			t.Fatalf("parts %v: the check placed none of its %d findings on a sheet", on, len(run.GetFindings()))
 		}
 		b2, r2 := s.cache.Tally("geometry")
 		held := 0
@@ -335,30 +334,30 @@ func TestOneSheetsQuestionDecodesThatSheetAlone(t *testing.T) {
 	s := serveAnswers(t, viewerOpts{extraMounts: ms, parts: true})
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
-	snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://s/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch"}}))
+	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://s/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	sn := snap.Msg.GetName()
-	sum, err := view.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: sn}))
+	sn := snap.GetName()
+	sum, err := view.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: sn})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(sum.Msg.GetSheets()) < 10 {
-		t.Fatalf("Jetson lists %d sheets, want fifteen", len(sum.Msg.GetSheets()))
+	if len(sum.GetSheets()) < 10 {
+		t.Fatalf("Jetson lists %d sheets, want fifteen", len(sum.GetSheets()))
 	}
-	one := sum.Msg.GetSheets()[3].GetId()
+	one := sum.GetSheets()[3].GetId()
 	decoded := func() int64 {
 		built, _ := s.cache.Tally("sheetpart")
 		return built
 	}
-	if _, err := view.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: sn, Sheet: one, Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})); err != nil {
+	if _, err := view.GetSheet(ctx, &webapi.GetSheetRequest{Snapshot: sn, Sheet: one, Format: webapi.SheetFormat_SHEET_FORMAT_PACKED}); err != nil {
 		t.Fatal(err)
 	}
 	if n := decoded(); n != 1 {
 		t.Errorf("a packed sheet decoded %d sheet parts; want its own alone", n)
 	}
-	if _, err := view.HighlightSheet(ctx, connect.NewRequest(&webapi.HighlightSheetRequest{Snapshot: sn, Sheet: one, Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Specs: []*geom.HighlightSpec{{Nets: []string{"GND"}}}})); err != nil {
+	if _, err := view.HighlightSheet(ctx, &webapi.HighlightSheetRequest{Snapshot: sn, Sheet: one, Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Specs: []*geom.HighlightSpec{{Nets: []string{"GND"}}}}); err != nil {
 		t.Fatal(err)
 	}
 	if n := decoded(); n != 2 {

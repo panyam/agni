@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -80,20 +79,20 @@ func TestASchematicEditKeepsTheBoardsRowsAndStack(t *testing.T) {
 	for _, r := range after.GetBoardLayers() {
 		layers = append(layers, r.GetName())
 	}
-	geometry, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: after.GetGeometryKey(), Layers: layers, StackData: true}))
+	geometry, err := c.GetBoardLayers(context.Background(), &webapi.GetBoardLayersRequest{GeometryKey: after.GetGeometryKey(), Layers: layers, StackData: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys, err := c.GetBoardKeys(context.Background(), connect.NewRequest(&webapi.GetBoardKeysRequest{KeysKey: after.GetKeysKey(), Layers: layers, Stack: true}))
+	keys, err := c.GetBoardKeys(context.Background(), &webapi.GetBoardKeysRequest{KeysKey: after.GetKeysKey(), Layers: layers, Stack: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, stackKeys := geometry.Msg.GetStackData(), keys.Msg.GetStackKeys()
+	data, stackKeys := geometry.GetStackData(), keys.GetStackKeys()
 	if data == nil || stackKeys == nil {
 		t.Fatalf("the layers answered stack data %v and the keys stack keys %v, want both", data != nil, stackKeys != nil)
 	}
-	if keys.Msg.GetBoardStack() != nil {
-		t.Errorf("the keys answer carries the stack's board data, %d bytes", proto.Size(keys.Msg.GetBoardStack()))
+	if keys.GetBoardStack() != nil {
+		t.Errorf("the keys answer carries the stack's board data, %d bytes", proto.Size(keys.GetBoardStack()))
 	}
 	if len(stackKeys.GetBodies()) != len(data.GetBodies()) || len(stackKeys.GetDrills()) != len(data.GetDrills()) {
 		t.Errorf("the stack keys hold %d bodies and %d spans, want the stack's %d and %d", len(stackKeys.GetBodies()), len(stackKeys.GetDrills()), len(data.GetBodies()), len(data.GetDrills()))
@@ -128,43 +127,43 @@ func TestASchematicEditKeepsTheBoardsRowsAndStack(t *testing.T) {
 	}
 
 	joined := render.JoinStack(data, stackKeys)
-	whole, err := c.GetSheet(context.Background(), connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED}))
+	whole, err := c.GetSheet(context.Background(), &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})
 	if err != nil {
 		t.Fatal(err)
 	}
-	firstLayers, err := c.GetSheet(context.Background(), connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: &webapi.FirstLayers{Chosen: true}}))
+	firstLayers, err := c.GetSheet(context.Background(), &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: &webapi.FirstLayers{Chosen: true}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	rowsOnly, err := c.GetSheet(context.Background(), connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", LayersOnly: true}))
+	rowsOnly, err := c.GetSheet(context.Background(), &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", LayersOnly: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !proto.Equal(joined, whole.Msg.GetBoardStack()) {
+	if !proto.Equal(joined, whole.GetBoardStack()) {
 		t.Errorf("the stack put together from its halves differs from the whole packed board's")
 	}
-	for name, resp := range map[string]*webapi.GetSheetResponse{"first_layers": firstLayers.Msg, "layers_only": rowsOnly.Msg} {
-		if !proto.Equal(resp.GetBoardStack(), whole.Msg.GetBoardStack()) {
+	for name, resp := range map[string]*webapi.GetSheetResponse{"first_layers": firstLayers, "layers_only": rowsOnly} {
+		if !proto.Equal(resp.GetBoardStack(), whole.GetBoardStack()) {
 			t.Errorf("%s answered a stack that differs from the whole packed board's", name)
 		}
-		if !rowsEqual(resp.GetBoardLayers(), whole.Msg.GetBoardLayers()) || !rowsEqual(after.GetBoardLayers(), whole.Msg.GetBoardLayers()) {
+		if !rowsEqual(resp.GetBoardLayers(), whole.GetBoardLayers()) || !rowsEqual(after.GetBoardLayers(), whole.GetBoardLayers()) {
 			t.Errorf("%s or the catalog answered rows that differ from the whole packed board's", name)
 		}
 	}
 	keyed := map[string]*geom.PackedKeys{}
-	for _, lk := range keys.Msg.GetLayerKeys() {
+	for _, lk := range keys.GetLayerKeys() {
 		keyed[lk.GetLayer()] = lk.GetKeys()
 	}
 	byLayer := map[string]*geom.PackedSheet{}
-	for _, ch := range geometry.Msg.GetLayerSheets() {
+	for _, ch := range geometry.GetLayerSheets() {
 		merged := proto.Clone(ch).(*geom.PackedSheet)
 		merged.KeyColumns = keyed[ch.GetLayer()]
 		byLayer[ch.GetLayer()] = merged
 	}
-	if len(firstLayers.Msg.GetLayerSheets()) == 0 {
+	if len(firstLayers.GetLayerSheets()) == 0 {
 		t.Fatal("first_layers answered no chunks")
 	}
-	for _, ch := range firstLayers.Msg.GetLayerSheets() {
+	for _, ch := range firstLayers.GetLayerSheets() {
 		if !proto.Equal(ch, byLayer[ch.GetLayer()]) {
 			t.Errorf("first_layers' chunk %s differs from its two halves put together", ch.GetLayer())
 		}

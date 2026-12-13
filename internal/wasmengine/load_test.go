@@ -5,7 +5,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/goapplib/wasmhost"
@@ -20,11 +19,11 @@ func ingestEngine(t *testing.T, eng *Engine, req *webapi.IngestRequest) *webapi.
 	t.Helper()
 	srv := httptest.NewServer(eng.Handler)
 	defer srv.Close()
-	resp, err := webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest(context.Background(), connect.NewRequest(req))
+	resp, err := webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest(context.Background(), req)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return resp.Msg
+	return resp
 }
 
 // snapAt is the gateway's snapshot on the engine srv serves.

@@ -128,7 +128,7 @@ func TestADesignIsCreatedReadListedChangedAndDeleted(t *testing.T) {
 	if _, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/memory_unit"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"entry_uri"}}}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("UpdateDesign of entry_uri = %v, want ErrInvalidArgument", err)
 	}
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/memory_unit"}); err != nil {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/memory_unit"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/memory_unit"}); !errors.Is(err, service.ErrNotFound) {
@@ -157,7 +157,7 @@ func TestArtifactsAreReadListedReplacedAndDeleted(t *testing.T) {
 	if a, err := svc.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: "designs/mul/artifacts/netlist"}); err != nil || len(a.GetFiles()) != 1 || a.GetFiles()[0].GetPath() != "b.edn" {
 		t.Errorf("GetArtifact(netlist) = %v, %v; want only b.edn", a, err)
 	}
-	if err := svc.DeleteArtifact(ctx, &webapi.DeleteArtifactRequest{Name: "designs/mul/artifacts/board"}); err != nil {
+	if _, err := svc.DeleteArtifact(ctx, &webapi.DeleteArtifactRequest{Name: "designs/mul/artifacts/board"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: "designs/mul/artifacts/board"}); !errors.Is(err, service.ErrNotFound) {
@@ -212,7 +212,7 @@ func TestADesignServiceRefusesWhatItCannotWrite(t *testing.T) {
 	if _, err := svc.UpdateArtifact(ctx, &webapi.UpdateArtifactRequest{Artifact: &webapi.Artifact{Name: "designs/g/artifacts/netlist", Files: b.files(map[string]string{"a.edn": "(edif a)"})}, AllowMissing: true}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("UpdateArtifact of a mounted design = %v, want ErrFailedPrecondition", err)
 	}
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/g"}); !errors.Is(err, service.ErrFailedPrecondition) {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/g"}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("DeleteDesign of a mounted design = %v, want ErrFailedPrecondition", err)
 	}
 	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: "projects/p/designs/g"}); !errors.Is(err, service.ErrInvalidArgument) {

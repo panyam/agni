@@ -467,6 +467,36 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
+   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
+   * its predecessor, or an update (agni issue 2433). Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+   * @return Whether the packsUpdateTime field is set.
+   */
+  boolean hasPacksUpdateTime();
+  /**
+   * <pre>
+   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
+   * its predecessor, or an update (agni issue 2433). Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+   * @return The packsUpdateTime.
+   */
+  com.google.protobuf.Timestamp getPacksUpdateTime();
+  /**
+   * <pre>
+   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
+   * its predecessor, or an update (agni issue 2433). Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getPacksUpdateTimeOrBuilder();
+
+  /**
+   * <pre>
    * flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
    * that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
    * 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -570,8 +600,9 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
-   * packs are the packs a read of this stored design layers its config over when the request names
-   * none, each "packs/{pack}", in order (agni issue 1756). AddDesigns sets them to the pack it keeps
+   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
+   * 1756). A read layers them after its project's default packs and before the request's (agni issue
+   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
    * from the project the design's folder extends, so every design added from one project reads one
    * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
    * update_mask "packs". A design in a mounted folder has none.
@@ -584,8 +615,9 @@ public interface DesignOrBuilder extends
       getPacksList();
   /**
    * <pre>
-   * packs are the packs a read of this stored design layers its config over when the request names
-   * none, each "packs/{pack}", in order (agni issue 1756). AddDesigns sets them to the pack it keeps
+   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
+   * 1756). A read layers them after its project's default packs and before the request's (agni issue
+   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
    * from the project the design's folder extends, so every design added from one project reads one
    * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
    * update_mask "packs". A design in a mounted folder has none.
@@ -597,8 +629,9 @@ public interface DesignOrBuilder extends
   int getPacksCount();
   /**
    * <pre>
-   * packs are the packs a read of this stored design layers its config over when the request names
-   * none, each "packs/{pack}", in order (agni issue 1756). AddDesigns sets them to the pack it keeps
+   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
+   * 1756). A read layers them after its project's default packs and before the request's (agni issue
+   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
    * from the project the design's folder extends, so every design added from one project reads one
    * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
    * update_mask "packs". A design in a mounted folder has none.
@@ -611,8 +644,9 @@ public interface DesignOrBuilder extends
   java.lang.String getPacks(int index);
   /**
    * <pre>
-   * packs are the packs a read of this stored design layers its config over when the request names
-   * none, each "packs/{pack}", in order (agni issue 1756). AddDesigns sets them to the pack it keeps
+   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
+   * 1756). A read layers them after its project's default packs and before the request's (agni issue
+   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
    * from the project the design's folder extends, so every design added from one project reads one
    * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
    * update_mask "packs". A design in a mounted folder has none.

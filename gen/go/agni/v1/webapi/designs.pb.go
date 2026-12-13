@@ -821,13 +821,17 @@ type CreateReportRequest struct {
 	// report_id is the new report's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
 	// server assign one that sorts by creation time.
 	ReportId string `protobuf:"bytes,2,opt,name=report_id,json=reportId,proto3" json:"report_id,omitempty"`
-	// report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+	// report carries the packs to apply, after the ones attached to the design. Its other fields are
+	// ignored.
 	Report *Report `protobuf:"bytes,3,opt,name=report,proto3" json:"report,omitempty"`
 	// project names a project, "projects/{project}", whose default packs apply first. Empty applies
-	// none.
-	Project       string `protobuf:"bytes,4,opt,name=project,proto3" json:"project,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// the default packs of the project the design's series names (agni issue 2433).
+	Project string `protobuf:"bytes,4,opt,name=project,proto3" json:"project,omitempty"`
+	// ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+	// design's own.
+	IgnoreAttachedPacks bool `protobuf:"varint,5,opt,name=ignore_attached_packs,json=ignoreAttachedPacks,proto3" json:"ignore_attached_packs,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CreateReportRequest) Reset() {
@@ -886,6 +890,13 @@ func (x *CreateReportRequest) GetProject() string {
 		return x.Project
 	}
 	return ""
+}
+
+func (x *CreateReportRequest) GetIgnoreAttachedPacks() bool {
+	if x != nil {
+		return x.IgnoreAttachedPacks
+	}
+	return false
 }
 
 type GetReportRequest struct {
@@ -3994,12 +4005,13 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x06branch\x18\x05 \x01(\tR\x06branch\"\x83\x01\n" +
 	"\x1bListDesignRevisionsResponse\x12<\n" +
 	"\trevisions\x18\x01 \x03(\v2\x1e.agni.v1.webapi.DesignRevisionR\trevisions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x94\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc8\x01\n" +
 	"\x13CreateReportRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\treport_id\x18\x02 \x01(\tR\breportId\x12.\n" +
 	"\x06report\x18\x03 \x01(\v2\x16.agni.v1.webapi.ReportR\x06report\x12\x18\n" +
-	"\aproject\x18\x04 \x01(\tR\aproject\"V\n" +
+	"\aproject\x18\x04 \x01(\tR\aproject\x122\n" +
+	"\x15ignore_attached_packs\x18\x05 \x01(\bR\x13ignoreAttachedPacks\"V\n" +
 	"\x10GetReportRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12.\n" +
 	"\x04view\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ReportViewR\x04view\"\xb0\x01\n" +

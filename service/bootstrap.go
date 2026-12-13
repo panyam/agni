@@ -612,13 +612,13 @@ func (b *Bootstrap) unnamed(ctx context.Context, plan *BootstrapPlan) ([]string,
 func (b *Bootstrap) remove(ctx context.Context, name string) error {
 	switch {
 	case strings.HasPrefix(name, projectNamePrefix):
-		return b.Projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: name})
+		return b.Projects.deleteProject(ctx, &webapi.DeleteProjectRequest{Name: name})
 	case strings.HasPrefix(name, packsNamePrefix):
-		return b.Packs.DeletePack(ctx, &webapi.DeletePackRequest{Name: name})
+		return b.Packs.deletePack(ctx, &webapi.DeletePackRequest{Name: name})
 	case strings.Contains(name, "/artifacts/"):
-		return b.Designs.DeleteArtifact(ctx, &webapi.DeleteArtifactRequest{Name: name})
+		return b.Designs.deleteArtifact(ctx, &webapi.DeleteArtifactRequest{Name: name})
 	default:
-		return b.Designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: name})
+		return b.Designs.deleteDesign(ctx, &webapi.DeleteDesignRequest{Name: name})
 	}
 }
 

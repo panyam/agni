@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/mounts/github/githubtest"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -141,8 +140,8 @@ func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 	}
 
 	t.Setenv(envToken, tokens["bob"])
-	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetDesign(context.Background(), connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/bb"}))
-	if err != nil || !slices.Equal(d.Msg.GetPacks(), []string{"packs/acme"}) || len(d.Msg.GetAccessSources()) != 0 {
+	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/bb"})
+	if err != nil || !slices.Equal(d.GetPacks(), []string{"packs/acme"}) || len(d.GetAccessSources()) != 0 {
 		t.Errorf("bob's GetDesign bb = %v, %v; want the design under packs/acme, guarded by nothing", d, err)
 	}
 	if out, err := runCobra(t, packsCmd(), "get", "acme", "--remote", url); err != nil || strings.Contains(out, "opens for who can read") {
@@ -157,8 +156,8 @@ func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 	if out := must(runDesigns(t, url, "import", "bb", "acme/boards", "--folder", "designs/bb")); !strings.HasPrefix(out, "designs/bb\tunchanged\n") {
 		t.Errorf("alice's re-import after a project-only commit = %q; want designs/bb unchanged", out)
 	}
-	pack, err := webapiconnect.NewPackServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetPack(context.Background(), connect.NewRequest(&webapi.GetPackRequest{Name: "packs/acme"}))
-	if err != nil || pack.Msg.GetTitle() != "Acme boards, rev 2" || pack.Msg.GetConfig().GetConventions().GetName() != "acme-rev2" {
+	pack, err := webapiconnect.NewPackServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetPack(context.Background(), &webapi.GetPackRequest{Name: "packs/acme"})
+	if err != nil || pack.GetTitle() != "Acme boards, rev 2" || pack.GetConfig().GetConventions().GetName() != "acme-rev2" {
 		t.Errorf("bob's GetPack acme after the re-import = %v, %v; want the title and conventions the new commit gives", pack, err)
 	}
 }

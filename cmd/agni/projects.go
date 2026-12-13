@@ -46,7 +46,7 @@ func projectsCmd() *cobra.Command {
 			if len(args) == 1 {
 				id = args[0]
 			}
-			p, err := unary(cmd.Context(), c.CreateProject, &webapi.CreateProjectRequest{ProjectId: id, Project: &webapi.Project{Title: title}})
+			p, err := c.CreateProject(cmd.Context(), &webapi.CreateProjectRequest{ProjectId: id, Project: &webapi.Project{Title: title}})
 			if err != nil {
 				return err
 			}
@@ -69,7 +69,7 @@ func projectsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			p, err := unary(cmd.Context(), c.GetProject, &webapi.GetProjectRequest{Name: name})
+			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: name})
 			if err != nil {
 				return err
 			}
@@ -79,7 +79,7 @@ func projectsCmd() *cobra.Command {
 					designs = append(designs, n)
 				}
 			}
-			p, err = unary(cmd.Context(), c.UpdateProject, &webapi.UpdateProjectRequest{
+			p, err = c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
 				Project:    &webapi.Project{Name: name, Designs: designs},
 				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"designs"}},
 			})
@@ -108,7 +108,7 @@ design's own intent, before the packs the report names. Naming none clears the l
 			if err != nil {
 				return err
 			}
-			p, err := unary(cmd.Context(), c.UpdateProject, &webapi.UpdateProjectRequest{
+			p, err := c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
 				Project:    &webapi.Project{Name: name, DefaultPacks: packNames(args[1:])},
 				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_packs"}},
 			})
@@ -134,7 +134,7 @@ design's own intent, before the packs the report names. Naming none clears the l
 			if err != nil {
 				return err
 			}
-			p, err := unary(cmd.Context(), c.GetProject, &webapi.GetProjectRequest{Name: name})
+			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: name})
 			if err != nil {
 				return err
 			}

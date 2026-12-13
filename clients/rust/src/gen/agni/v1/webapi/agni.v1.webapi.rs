@@ -2939,6 +2939,10 @@ pub struct Design {
     /// removed_related are the related designs forced deletes removed. Output only.
     #[prost(message, repeated, tag="26")]
     pub removed_related: ::prost::alloc::vec::Vec<RemovedDesign>,
+    /// packs_update_time is when this design's packs last changed, by a create, a copy forward from
+    /// its predecessor, or an update (agni issue 2433). Output only.
+    #[prost(message, optional, tag="27")]
+    pub packs_update_time: ::core::option::Option<::pbjson_types::Timestamp>,
     /// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
     /// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
     /// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -2958,8 +2962,9 @@ pub struct Design {
     /// on one the server stores (agni issue 1697). Output only.
     #[prost(bool, tag="14")]
     pub read_only: bool,
-    /// packs are the packs a read of this stored design layers its config over when the request names
-    /// none, each "packs/{pack}", in order (agni issue 1756). AddDesigns sets them to the pack it keeps
+    /// packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
+    /// 1756). A read layers them after its project's default packs and before the request's (agni issue
+    /// 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
     /// from the project the design's folder extends, so every design added from one project reads one
     /// copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
     /// update_mask "packs". A design in a mounted folder has none.
@@ -3345,8 +3350,16 @@ pub struct Snapshot {
     /// a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
     /// that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
     /// changed since is read as it is now. Part of the definition.
+    ///
+    /// A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
+    /// its project's default packs, then the design's own, then these. ignore_attached_packs reads
+    /// under these alone.
     #[prost(string, repeated, tag="15")]
     pub packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
+    /// own, such as to try one pack by itself. Part of the definition.
+    #[prost(bool, tag="17")]
+    pub ignore_attached_packs: bool,
     /// routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
     /// gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
     /// and companions share one key. A client sends it as X-Agni-Design with every later request about
@@ -3672,13 +3685,18 @@ pub struct CreateReportRequest {
     /// server assign one that sorts by creation time.
     #[prost(string, tag="2")]
     pub report_id: ::prost::alloc::string::String,
-    /// report carries the packs to apply, after the project's defaults. Its other fields are ignored.
+    /// report carries the packs to apply, after the ones attached to the design. Its other fields are
+    /// ignored.
     #[prost(message, optional, tag="3")]
     pub report: ::core::option::Option<Report>,
     /// project names a project, "projects/{project}", whose default packs apply first. Empty applies
-    /// none.
+    /// the default packs of the project the design's series names (agni issue 2433).
     #[prost(string, tag="4")]
     pub project: ::prost::alloc::string::String,
+    /// ignore_attached_packs applies the report's packs alone, leaving out the project's and the
+    /// design's own.
+    #[prost(bool, tag="5")]
+    pub ignore_attached_packs: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetReportRequest {

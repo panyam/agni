@@ -65,7 +65,7 @@ type DatasheetServiceClient interface {
 	// document (the PDF the browser renders). The doc-IR lives in the corpus store, keyed by the
 	// PDF's content hash. When none has been derived yet, extracted is false and document is unset.
 	// That is a normal state, not an error.
-	GetDocument(context.Context, *connect.Request[dsapi.GetDocumentRequest]) (*connect.Response[dsapi.GetDocumentResponse], error)
+	GetDocument(context.Context, *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error)
 	// DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
 	// and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
 	// work is never lost. No check ever reads a draft. Readers see only PUBLISHED specs, through the
@@ -74,20 +74,20 @@ type DatasheetServiceClient interface {
 	//
 	// GetDraft returns the draft for an MPN, matched case-insensitively. found is false when there
 	// is none, which is a normal state rather than an error.
-	GetDraft(context.Context, *connect.Request[dsapi.GetDraftRequest]) (*connect.Response[dsapi.GetDraftResponse], error)
+	GetDraft(context.Context, *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error)
 	// ListDrafts returns the drafts that cite a datasheet, so opening a document finds the parts
 	// transcribed from it. A family datasheet can be cited by several.
-	ListDrafts(context.Context, *connect.Request[dsapi.ListDraftsRequest]) (*connect.Response[dsapi.ListDraftsResponse], error)
+	ListDrafts(context.Context, *dsapi.ListDraftsRequest) (*dsapi.ListDraftsResponse, error)
 	// SaveDraft writes a draft with optimistic concurrency. base_version must equal the stored
 	// version, and an empty one asserts the draft does not exist yet (a first save). Otherwise the
 	// save is rejected as a conflict (Connect Aborted), and the client refetches. It never refuses a
 	// draft for being incomplete. What is wrong with the draft comes back as problems.
-	SaveDraft(context.Context, *connect.Request[dsapi.SaveDraftRequest]) (*connect.Response[dsapi.SaveDraftResponse], error)
+	SaveDraft(context.Context, *dsapi.SaveDraftRequest) (*dsapi.SaveDraftResponse, error)
 	// PublishDraft validates a draft and, when it passes, makes it the current published spec for its
 	// MPN, recording it in the corpus index under a new generation. A draft that does not validate is
 	// not published, and the response lists every problem. The draft is kept as the start of the
 	// next edit.
-	PublishDraft(context.Context, *connect.Request[dsapi.PublishDraftRequest]) (*connect.Response[dsapi.PublishDraftResponse], error)
+	PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error)
 	// ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
 	// the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
 	// the auto-detected regions immediately, as the "first pass" for the human to review. It is
@@ -95,7 +95,7 @@ type DatasheetServiceClient interface {
 	// GetDocumentResponse.extract_available reports whether it is offered. Docling is external and
 	// CI-excluded. The engine invokes a configured command and never bundles it, and the command runs
 	// in-boundary (C16).
-	ExtractDocIR(context.Context, *connect.Request[dsapi.ExtractDocIRRequest]) (*connect.Response[dsapi.ExtractDocIRResponse], error)
+	ExtractDocIR(context.Context, *dsapi.ExtractDocIRRequest) (*dsapi.ExtractDocIRResponse, error)
 	// GetAnnotations returns the region-annotation overlay for a datasheet as the UNION of every
 	// author's overlay (WS13-011). Each author's overlay is a working layer. It holds the boxes the
 	// human drew, routing-type tags, and draft parameter assertions against the doc-IR regions. There
@@ -103,12 +103,12 @@ type DatasheetServiceClient interface {
 	// NOT a security boundary, since mounts are the boundary. So two people annotating one datasheet
 	// compose instead of clobbering. WS13-012 canonicalizes annotations into the shared PartSpec, and
 	// query/check never read them. Empty when nobody has annotated yet.
-	GetAnnotations(context.Context, *connect.Request[dsapi.GetAnnotationsRequest]) (*connect.Response[dsapi.GetAnnotationsResponse], error)
+	GetAnnotations(context.Context, *dsapi.GetAnnotationsRequest) (*dsapi.GetAnnotationsResponse, error)
 	// SaveAnnotations writes ONE author's complete overlay for a datasheet, replacing that author's
 	// prior overlay. There is no compare-and-swap. Each author owns their own file, so writes never
 	// contend, and a delete only ever removes the caller's own annotations. The client supplies
 	// author, self-asserted. It namespaces the overlay and does not authenticate.
-	SaveAnnotations(context.Context, *connect.Request[dsapi.SaveAnnotationsRequest]) (*connect.Response[dsapi.SaveAnnotationsResponse], error)
+	SaveAnnotations(context.Context, *dsapi.SaveAnnotationsRequest) (*dsapi.SaveAnnotationsResponse, error)
 }
 
 // NewDatasheetServiceClient constructs a client for the agni.v1.dsapi.DatasheetService service. By
@@ -186,43 +186,75 @@ type datasheetServiceClient struct {
 }
 
 // GetDocument calls agni.v1.dsapi.DatasheetService.GetDocument.
-func (c *datasheetServiceClient) GetDocument(ctx context.Context, req *connect.Request[dsapi.GetDocumentRequest]) (*connect.Response[dsapi.GetDocumentResponse], error) {
-	return c.getDocument.CallUnary(ctx, req)
+func (c *datasheetServiceClient) GetDocument(ctx context.Context, req *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error) {
+	response, err := c.getDocument.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetDraft calls agni.v1.dsapi.DatasheetService.GetDraft.
-func (c *datasheetServiceClient) GetDraft(ctx context.Context, req *connect.Request[dsapi.GetDraftRequest]) (*connect.Response[dsapi.GetDraftResponse], error) {
-	return c.getDraft.CallUnary(ctx, req)
+func (c *datasheetServiceClient) GetDraft(ctx context.Context, req *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error) {
+	response, err := c.getDraft.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListDrafts calls agni.v1.dsapi.DatasheetService.ListDrafts.
-func (c *datasheetServiceClient) ListDrafts(ctx context.Context, req *connect.Request[dsapi.ListDraftsRequest]) (*connect.Response[dsapi.ListDraftsResponse], error) {
-	return c.listDrafts.CallUnary(ctx, req)
+func (c *datasheetServiceClient) ListDrafts(ctx context.Context, req *dsapi.ListDraftsRequest) (*dsapi.ListDraftsResponse, error) {
+	response, err := c.listDrafts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SaveDraft calls agni.v1.dsapi.DatasheetService.SaveDraft.
-func (c *datasheetServiceClient) SaveDraft(ctx context.Context, req *connect.Request[dsapi.SaveDraftRequest]) (*connect.Response[dsapi.SaveDraftResponse], error) {
-	return c.saveDraft.CallUnary(ctx, req)
+func (c *datasheetServiceClient) SaveDraft(ctx context.Context, req *dsapi.SaveDraftRequest) (*dsapi.SaveDraftResponse, error) {
+	response, err := c.saveDraft.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // PublishDraft calls agni.v1.dsapi.DatasheetService.PublishDraft.
-func (c *datasheetServiceClient) PublishDraft(ctx context.Context, req *connect.Request[dsapi.PublishDraftRequest]) (*connect.Response[dsapi.PublishDraftResponse], error) {
-	return c.publishDraft.CallUnary(ctx, req)
+func (c *datasheetServiceClient) PublishDraft(ctx context.Context, req *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error) {
+	response, err := c.publishDraft.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ExtractDocIR calls agni.v1.dsapi.DatasheetService.ExtractDocIR.
-func (c *datasheetServiceClient) ExtractDocIR(ctx context.Context, req *connect.Request[dsapi.ExtractDocIRRequest]) (*connect.Response[dsapi.ExtractDocIRResponse], error) {
-	return c.extractDocIR.CallUnary(ctx, req)
+func (c *datasheetServiceClient) ExtractDocIR(ctx context.Context, req *dsapi.ExtractDocIRRequest) (*dsapi.ExtractDocIRResponse, error) {
+	response, err := c.extractDocIR.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetAnnotations calls agni.v1.dsapi.DatasheetService.GetAnnotations.
-func (c *datasheetServiceClient) GetAnnotations(ctx context.Context, req *connect.Request[dsapi.GetAnnotationsRequest]) (*connect.Response[dsapi.GetAnnotationsResponse], error) {
-	return c.getAnnotations.CallUnary(ctx, req)
+func (c *datasheetServiceClient) GetAnnotations(ctx context.Context, req *dsapi.GetAnnotationsRequest) (*dsapi.GetAnnotationsResponse, error) {
+	response, err := c.getAnnotations.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // SaveAnnotations calls agni.v1.dsapi.DatasheetService.SaveAnnotations.
-func (c *datasheetServiceClient) SaveAnnotations(ctx context.Context, req *connect.Request[dsapi.SaveAnnotationsRequest]) (*connect.Response[dsapi.SaveAnnotationsResponse], error) {
-	return c.saveAnnotations.CallUnary(ctx, req)
+func (c *datasheetServiceClient) SaveAnnotations(ctx context.Context, req *dsapi.SaveAnnotationsRequest) (*dsapi.SaveAnnotationsResponse, error) {
+	response, err := c.saveAnnotations.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DatasheetServiceHandler is an implementation of the agni.v1.dsapi.DatasheetService service.
@@ -231,7 +263,7 @@ type DatasheetServiceHandler interface {
 	// document (the PDF the browser renders). The doc-IR lives in the corpus store, keyed by the
 	// PDF's content hash. When none has been derived yet, extracted is false and document is unset.
 	// That is a normal state, not an error.
-	GetDocument(context.Context, *connect.Request[dsapi.GetDocumentRequest]) (*connect.Response[dsapi.GetDocumentResponse], error)
+	GetDocument(context.Context, *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error)
 	// DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
 	// and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
 	// work is never lost. No check ever reads a draft. Readers see only PUBLISHED specs, through the
@@ -240,20 +272,20 @@ type DatasheetServiceHandler interface {
 	//
 	// GetDraft returns the draft for an MPN, matched case-insensitively. found is false when there
 	// is none, which is a normal state rather than an error.
-	GetDraft(context.Context, *connect.Request[dsapi.GetDraftRequest]) (*connect.Response[dsapi.GetDraftResponse], error)
+	GetDraft(context.Context, *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error)
 	// ListDrafts returns the drafts that cite a datasheet, so opening a document finds the parts
 	// transcribed from it. A family datasheet can be cited by several.
-	ListDrafts(context.Context, *connect.Request[dsapi.ListDraftsRequest]) (*connect.Response[dsapi.ListDraftsResponse], error)
+	ListDrafts(context.Context, *dsapi.ListDraftsRequest) (*dsapi.ListDraftsResponse, error)
 	// SaveDraft writes a draft with optimistic concurrency. base_version must equal the stored
 	// version, and an empty one asserts the draft does not exist yet (a first save). Otherwise the
 	// save is rejected as a conflict (Connect Aborted), and the client refetches. It never refuses a
 	// draft for being incomplete. What is wrong with the draft comes back as problems.
-	SaveDraft(context.Context, *connect.Request[dsapi.SaveDraftRequest]) (*connect.Response[dsapi.SaveDraftResponse], error)
+	SaveDraft(context.Context, *dsapi.SaveDraftRequest) (*dsapi.SaveDraftResponse, error)
 	// PublishDraft validates a draft and, when it passes, makes it the current published spec for its
 	// MPN, recording it in the corpus index under a new generation. A draft that does not validate is
 	// not published, and the response lists every problem. The draft is kept as the start of the
 	// next edit.
-	PublishDraft(context.Context, *connect.Request[dsapi.PublishDraftRequest]) (*connect.Response[dsapi.PublishDraftResponse], error)
+	PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error)
 	// ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
 	// the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
 	// the auto-detected regions immediately, as the "first pass" for the human to review. It is
@@ -261,7 +293,7 @@ type DatasheetServiceHandler interface {
 	// GetDocumentResponse.extract_available reports whether it is offered. Docling is external and
 	// CI-excluded. The engine invokes a configured command and never bundles it, and the command runs
 	// in-boundary (C16).
-	ExtractDocIR(context.Context, *connect.Request[dsapi.ExtractDocIRRequest]) (*connect.Response[dsapi.ExtractDocIRResponse], error)
+	ExtractDocIR(context.Context, *dsapi.ExtractDocIRRequest) (*dsapi.ExtractDocIRResponse, error)
 	// GetAnnotations returns the region-annotation overlay for a datasheet as the UNION of every
 	// author's overlay (WS13-011). Each author's overlay is a working layer. It holds the boxes the
 	// human drew, routing-type tags, and draft parameter assertions against the doc-IR regions. There
@@ -269,12 +301,12 @@ type DatasheetServiceHandler interface {
 	// NOT a security boundary, since mounts are the boundary. So two people annotating one datasheet
 	// compose instead of clobbering. WS13-012 canonicalizes annotations into the shared PartSpec, and
 	// query/check never read them. Empty when nobody has annotated yet.
-	GetAnnotations(context.Context, *connect.Request[dsapi.GetAnnotationsRequest]) (*connect.Response[dsapi.GetAnnotationsResponse], error)
+	GetAnnotations(context.Context, *dsapi.GetAnnotationsRequest) (*dsapi.GetAnnotationsResponse, error)
 	// SaveAnnotations writes ONE author's complete overlay for a datasheet, replacing that author's
 	// prior overlay. There is no compare-and-swap. Each author owns their own file, so writes never
 	// contend, and a delete only ever removes the caller's own annotations. The client supplies
 	// author, self-asserted. It namespaces the overlay and does not authenticate.
-	SaveAnnotations(context.Context, *connect.Request[dsapi.SaveAnnotationsRequest]) (*connect.Response[dsapi.SaveAnnotationsResponse], error)
+	SaveAnnotations(context.Context, *dsapi.SaveAnnotationsRequest) (*dsapi.SaveAnnotationsResponse, error)
 }
 
 // NewDatasheetServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -284,49 +316,49 @@ type DatasheetServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	datasheetServiceMethods := dsapi.File_agni_v1_dsapi_datasheet_proto.Services().ByName("DatasheetService").Methods()
-	datasheetServiceGetDocumentHandler := connect.NewUnaryHandler(
+	datasheetServiceGetDocumentHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceGetDocumentProcedure,
 		svc.GetDocument,
 		connect.WithSchema(datasheetServiceMethods.ByName("GetDocument")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServiceGetDraftHandler := connect.NewUnaryHandler(
+	datasheetServiceGetDraftHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceGetDraftProcedure,
 		svc.GetDraft,
 		connect.WithSchema(datasheetServiceMethods.ByName("GetDraft")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServiceListDraftsHandler := connect.NewUnaryHandler(
+	datasheetServiceListDraftsHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceListDraftsProcedure,
 		svc.ListDrafts,
 		connect.WithSchema(datasheetServiceMethods.ByName("ListDrafts")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServiceSaveDraftHandler := connect.NewUnaryHandler(
+	datasheetServiceSaveDraftHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceSaveDraftProcedure,
 		svc.SaveDraft,
 		connect.WithSchema(datasheetServiceMethods.ByName("SaveDraft")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServicePublishDraftHandler := connect.NewUnaryHandler(
+	datasheetServicePublishDraftHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServicePublishDraftProcedure,
 		svc.PublishDraft,
 		connect.WithSchema(datasheetServiceMethods.ByName("PublishDraft")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServiceExtractDocIRHandler := connect.NewUnaryHandler(
+	datasheetServiceExtractDocIRHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceExtractDocIRProcedure,
 		svc.ExtractDocIR,
 		connect.WithSchema(datasheetServiceMethods.ByName("ExtractDocIR")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServiceGetAnnotationsHandler := connect.NewUnaryHandler(
+	datasheetServiceGetAnnotationsHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceGetAnnotationsProcedure,
 		svc.GetAnnotations,
 		connect.WithSchema(datasheetServiceMethods.ByName("GetAnnotations")),
 		connect.WithHandlerOptions(opts...),
 	)
-	datasheetServiceSaveAnnotationsHandler := connect.NewUnaryHandler(
+	datasheetServiceSaveAnnotationsHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceSaveAnnotationsProcedure,
 		svc.SaveAnnotations,
 		connect.WithSchema(datasheetServiceMethods.ByName("SaveAnnotations")),
@@ -359,34 +391,34 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 // UnimplementedDatasheetServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDatasheetServiceHandler struct{}
 
-func (UnimplementedDatasheetServiceHandler) GetDocument(context.Context, *connect.Request[dsapi.GetDocumentRequest]) (*connect.Response[dsapi.GetDocumentResponse], error) {
+func (UnimplementedDatasheetServiceHandler) GetDocument(context.Context, *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.GetDocument is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) GetDraft(context.Context, *connect.Request[dsapi.GetDraftRequest]) (*connect.Response[dsapi.GetDraftResponse], error) {
+func (UnimplementedDatasheetServiceHandler) GetDraft(context.Context, *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.GetDraft is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) ListDrafts(context.Context, *connect.Request[dsapi.ListDraftsRequest]) (*connect.Response[dsapi.ListDraftsResponse], error) {
+func (UnimplementedDatasheetServiceHandler) ListDrafts(context.Context, *dsapi.ListDraftsRequest) (*dsapi.ListDraftsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.ListDrafts is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) SaveDraft(context.Context, *connect.Request[dsapi.SaveDraftRequest]) (*connect.Response[dsapi.SaveDraftResponse], error) {
+func (UnimplementedDatasheetServiceHandler) SaveDraft(context.Context, *dsapi.SaveDraftRequest) (*dsapi.SaveDraftResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.SaveDraft is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) PublishDraft(context.Context, *connect.Request[dsapi.PublishDraftRequest]) (*connect.Response[dsapi.PublishDraftResponse], error) {
+func (UnimplementedDatasheetServiceHandler) PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.PublishDraft is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) ExtractDocIR(context.Context, *connect.Request[dsapi.ExtractDocIRRequest]) (*connect.Response[dsapi.ExtractDocIRResponse], error) {
+func (UnimplementedDatasheetServiceHandler) ExtractDocIR(context.Context, *dsapi.ExtractDocIRRequest) (*dsapi.ExtractDocIRResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.ExtractDocIR is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) GetAnnotations(context.Context, *connect.Request[dsapi.GetAnnotationsRequest]) (*connect.Response[dsapi.GetAnnotationsResponse], error) {
+func (UnimplementedDatasheetServiceHandler) GetAnnotations(context.Context, *dsapi.GetAnnotationsRequest) (*dsapi.GetAnnotationsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.GetAnnotations is not implemented"))
 }
 
-func (UnimplementedDatasheetServiceHandler) SaveAnnotations(context.Context, *connect.Request[dsapi.SaveAnnotationsRequest]) (*connect.Response[dsapi.SaveAnnotationsResponse], error) {
+func (UnimplementedDatasheetServiceHandler) SaveAnnotations(context.Context, *dsapi.SaveAnnotationsRequest) (*dsapi.SaveAnnotationsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.SaveAnnotations is not implemented"))
 }

@@ -6152,6 +6152,9 @@ impl serde::Serialize for CreateReportRequest {
         if !self.project.is_empty() {
             len += 1;
         }
+        if self.ignore_attached_packs {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.CreateReportRequest", len)?;
         if !self.parent.is_empty() {
             struct_ser.serialize_field("parent", &self.parent)?;
@@ -6164,6 +6167,9 @@ impl serde::Serialize for CreateReportRequest {
         }
         if !self.project.is_empty() {
             struct_ser.serialize_field("project", &self.project)?;
+        }
+        if self.ignore_attached_packs {
+            struct_ser.serialize_field("ignoreAttachedPacks", &self.ignore_attached_packs)?;
         }
         struct_ser.end()
     }
@@ -6180,6 +6186,8 @@ impl<'de> serde::Deserialize<'de> for CreateReportRequest {
             "reportId",
             "report",
             "project",
+            "ignore_attached_packs",
+            "ignoreAttachedPacks",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6188,6 +6196,7 @@ impl<'de> serde::Deserialize<'de> for CreateReportRequest {
             ReportId,
             Report,
             Project,
+            IgnoreAttachedPacks,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -6213,6 +6222,7 @@ impl<'de> serde::Deserialize<'de> for CreateReportRequest {
                             "reportId" | "report_id" => Ok(GeneratedField::ReportId),
                             "report" => Ok(GeneratedField::Report),
                             "project" => Ok(GeneratedField::Project),
+                            "ignoreAttachedPacks" | "ignore_attached_packs" => Ok(GeneratedField::IgnoreAttachedPacks),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -6236,6 +6246,7 @@ impl<'de> serde::Deserialize<'de> for CreateReportRequest {
                 let mut report_id__ = None;
                 let mut report__ = None;
                 let mut project__ = None;
+                let mut ignore_attached_packs__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Parent => {
@@ -6262,6 +6273,12 @@ impl<'de> serde::Deserialize<'de> for CreateReportRequest {
                             }
                             project__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IgnoreAttachedPacks => {
+                            if ignore_attached_packs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ignoreAttachedPacks"));
+                            }
+                            ignore_attached_packs__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(CreateReportRequest {
@@ -6269,6 +6286,7 @@ impl<'de> serde::Deserialize<'de> for CreateReportRequest {
                     report_id: report_id__.unwrap_or_default(),
                     report: report__,
                     project: project__.unwrap_or_default(),
+                    ignore_attached_packs: ignore_attached_packs__.unwrap_or_default(),
                 })
             }
         }
@@ -7925,6 +7943,9 @@ impl serde::Serialize for Design {
         if !self.removed_related.is_empty() {
             len += 1;
         }
+        if self.packs_update_time.is_some() {
+            len += 1;
+        }
         if self.flatten_hierarchy {
             len += 1;
         }
@@ -7995,6 +8016,9 @@ impl serde::Serialize for Design {
         if !self.removed_related.is_empty() {
             struct_ser.serialize_field("removedRelated", &self.removed_related)?;
         }
+        if let Some(v) = self.packs_update_time.as_ref() {
+            struct_ser.serialize_field("packsUpdateTime", v)?;
+        }
         if self.flatten_hierarchy {
             struct_ser.serialize_field("flattenHierarchy", &self.flatten_hierarchy)?;
         }
@@ -8052,6 +8076,8 @@ impl<'de> serde::Deserialize<'de> for Design {
             "removedPredecessor",
             "removed_related",
             "removedRelated",
+            "packs_update_time",
+            "packsUpdateTime",
             "flatten_hierarchy",
             "flattenHierarchy",
             "update_time",
@@ -8085,6 +8111,7 @@ impl<'de> serde::Deserialize<'de> for Design {
             ArchiveTime,
             RemovedPredecessor,
             RemovedRelated,
+            PacksUpdateTime,
             FlattenHierarchy,
             UpdateTime,
             Artifacts,
@@ -8129,6 +8156,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "archiveTime" | "archive_time" => Ok(GeneratedField::ArchiveTime),
                             "removedPredecessor" | "removed_predecessor" => Ok(GeneratedField::RemovedPredecessor),
                             "removedRelated" | "removed_related" => Ok(GeneratedField::RemovedRelated),
+                            "packsUpdateTime" | "packs_update_time" => Ok(GeneratedField::PacksUpdateTime),
                             "flattenHierarchy" | "flatten_hierarchy" => Ok(GeneratedField::FlattenHierarchy),
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
                             "artifacts" => Ok(GeneratedField::Artifacts),
@@ -8171,6 +8199,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut archive_time__ = None;
                 let mut removed_predecessor__ = None;
                 let mut removed_related__ = None;
+                let mut packs_update_time__ = None;
                 let mut flatten_hierarchy__ = None;
                 let mut update_time__ = None;
                 let mut artifacts__ = None;
@@ -8273,6 +8302,12 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             removed_related__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::PacksUpdateTime => {
+                            if packs_update_time__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("packsUpdateTime"));
+                            }
+                            packs_update_time__ = map_.next_value()?;
+                        }
                         GeneratedField::FlattenHierarchy => {
                             if flatten_hierarchy__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("flattenHierarchy"));
@@ -8339,6 +8374,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                     archive_time: archive_time__,
                     removed_predecessor: removed_predecessor__,
                     removed_related: removed_related__.unwrap_or_default(),
+                    packs_update_time: packs_update_time__,
                     flatten_hierarchy: flatten_hierarchy__.unwrap_or_default(),
                     update_time: update_time__,
                     artifacts: artifacts__.unwrap_or_default(),
@@ -37640,6 +37676,9 @@ impl serde::Serialize for Snapshot {
         if !self.packs.is_empty() {
             len += 1;
         }
+        if self.ignore_attached_packs {
+            len += 1;
+        }
         if !self.routing_key.is_empty() {
             len += 1;
         }
@@ -37689,6 +37728,9 @@ impl serde::Serialize for Snapshot {
         if !self.packs.is_empty() {
             struct_ser.serialize_field("packs", &self.packs)?;
         }
+        if self.ignore_attached_packs {
+            struct_ser.serialize_field("ignoreAttachedPacks", &self.ignore_attached_packs)?;
+        }
         if !self.routing_key.is_empty() {
             struct_ser.serialize_field("routingKey", &self.routing_key)?;
         }
@@ -37722,6 +37764,8 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
             "refresh",
             "design",
             "packs",
+            "ignore_attached_packs",
+            "ignoreAttachedPacks",
             "routing_key",
             "routingKey",
         ];
@@ -37743,6 +37787,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
             Refresh,
             Design,
             Packs,
+            IgnoreAttachedPacks,
             RoutingKey,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -37780,6 +37825,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                             "refresh" => Ok(GeneratedField::Refresh),
                             "design" => Ok(GeneratedField::Design),
                             "packs" => Ok(GeneratedField::Packs),
+                            "ignoreAttachedPacks" | "ignore_attached_packs" => Ok(GeneratedField::IgnoreAttachedPacks),
                             "routingKey" | "routing_key" => Ok(GeneratedField::RoutingKey),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -37815,6 +37861,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                 let mut refresh__ = None;
                 let mut design__ = None;
                 let mut packs__ = None;
+                let mut ignore_attached_packs__ = None;
                 let mut routing_key__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -37908,6 +37955,12 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                             }
                             packs__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::IgnoreAttachedPacks => {
+                            if ignore_attached_packs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ignoreAttachedPacks"));
+                            }
+                            ignore_attached_packs__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::RoutingKey => {
                             if routing_key__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("routingKey"));
@@ -37932,6 +37985,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                     refresh: refresh__.unwrap_or_default(),
                     design: design__.unwrap_or_default(),
                     packs: packs__.unwrap_or_default(),
+                    ignore_attached_packs: ignore_attached_packs__.unwrap_or_default(),
                     routing_key: routing_key__.unwrap_or_default(),
                 })
             }

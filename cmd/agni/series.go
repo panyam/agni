@@ -22,20 +22,20 @@ import (
 // resolveProject returns the name of the project arg names: "projects/{id}", a bare id, or a title.
 func resolveProject(ctx context.Context, c webapiconnect.ProjectServiceClient, arg string) (string, error) {
 	if strings.HasPrefix(arg, "projects/") {
-		p, err := unary(ctx, c.GetProject, &webapi.GetProjectRequest{Name: arg})
+		p, err := c.GetProject(ctx, &webapi.GetProjectRequest{Name: arg})
 		if err != nil {
 			return "", err
 		}
 		return p.GetName(), nil
 	}
-	if p, err := unary(ctx, c.GetProject, &webapi.GetProjectRequest{Name: "projects/" + arg}); err == nil {
+	if p, err := c.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/" + arg}); err == nil {
 		return p.GetName(), nil
 	} else if code := connect.CodeOf(err); code != connect.CodeNotFound && code != connect.CodeInvalidArgument {
 		return "", err
 	}
 	var matches []string
 	err := byTitle(arg, func(filter, token string) (string, error) {
-		resp, err := unary(ctx, c.ListProjects, &webapi.ListProjectsRequest{Filter: filter, PageToken: token})
+		resp, err := c.ListProjects(ctx, &webapi.ListProjectsRequest{Filter: filter, PageToken: token})
 		for _, p := range resp.GetProjects() {
 			matches = append(matches, p.GetName())
 		}
@@ -51,9 +51,9 @@ func resolveProject(ctx context.Context, c webapiconnect.ProjectServiceClient, a
 // an archived series too, so it can be unarchived by its title.
 func resolveSeries(ctx context.Context, c webapiconnect.ProjectServiceClient, arg string) (*webapi.Series, error) {
 	if strings.HasPrefix(arg, "series/") {
-		return unary(ctx, c.GetSeries, &webapi.GetSeriesRequest{Name: arg})
+		return c.GetSeries(ctx, &webapi.GetSeriesRequest{Name: arg})
 	}
-	if s, err := unary(ctx, c.GetSeries, &webapi.GetSeriesRequest{Name: "series/" + arg}); err == nil {
+	if s, err := c.GetSeries(ctx, &webapi.GetSeriesRequest{Name: "series/" + arg}); err == nil {
 		return s, nil
 	} else if code := connect.CodeOf(err); code != connect.CodeNotFound && code != connect.CodeInvalidArgument {
 		return nil, err
@@ -61,7 +61,7 @@ func resolveSeries(ctx context.Context, c webapiconnect.ProjectServiceClient, ar
 	found := map[string]*webapi.Series{}
 	var matches []string
 	err := byTitle(arg, func(filter, token string) (string, error) {
-		resp, err := unary(ctx, c.ListSeries, &webapi.ListSeriesRequest{Filter: filter, PageToken: token, ShowArchived: true})
+		resp, err := c.ListSeries(ctx, &webapi.ListSeriesRequest{Filter: filter, PageToken: token, ShowArchived: true})
 		for _, s := range resp.GetSeries() {
 			found[s.GetName()] = s
 			matches = append(matches, s.GetName())
@@ -167,7 +167,7 @@ two records hold is refused, naming both.
 					return err
 				}
 			}
-			s, err := unary(cmd.Context(), c.CreateSeries, &webapi.CreateSeriesRequest{SeriesId: createID, Series: &webapi.Series{Title: createTitle, Project: project}})
+			s, err := c.CreateSeries(cmd.Context(), &webapi.CreateSeriesRequest{SeriesId: createID, Series: &webapi.Series{Title: createTitle, Project: project}})
 			if err != nil {
 				return err
 			}
@@ -199,7 +199,7 @@ two records hold is refused, naming both.
 				filter = fmt.Sprintf("project = %q", p)
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := unary(cmd.Context(), c.ListSeries, &webapi.ListSeriesRequest{Filter: filter, PageToken: token, ShowArchived: listArchived})
+				resp, err := c.ListSeries(cmd.Context(), &webapi.ListSeriesRequest{Filter: filter, PageToken: token, ShowArchived: listArchived})
 				if err != nil {
 					return err
 				}
@@ -233,7 +233,7 @@ two records hold is refused, naming both.
 			}
 			printSeries(cmd.OutOrStdout(), s)
 			for token := ""; ; {
-				resp, err := unary(cmd.Context(), d.ListDesigns, &webapi.ListDesignsRequest{Filter: fmt.Sprintf("series = %q", s.GetName()), PageToken: token, ShowArchived: true})
+				resp, err := d.ListDesigns(cmd.Context(), &webapi.ListDesignsRequest{Filter: fmt.Sprintf("series = %q", s.GetName()), PageToken: token, ShowArchived: true})
 				if err != nil {
 					return err
 				}
@@ -286,7 +286,7 @@ two records hold is refused, naming both.
 			if err != nil {
 				return err
 			}
-			_, err = unary(cmd.Context(), c.DeleteSeries, &webapi.DeleteSeriesRequest{Name: s.GetName(), Force: rmForce})
+			_, err = c.DeleteSeries(cmd.Context(), &webapi.DeleteSeriesRequest{Name: s.GetName(), Force: rmForce})
 			return err
 		},
 	}
@@ -307,7 +307,7 @@ func updateSeries(cmd *cobra.Command, clients func(*cobra.Command) (webapiconnec
 		return err
 	}
 	in.Name = s.GetName()
-	s, err = unary(cmd.Context(), c.UpdateSeries, &webapi.UpdateSeriesRequest{Series: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{path}}})
+	s, err = c.UpdateSeries(cmd.Context(), &webapi.UpdateSeriesRequest{Series: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{path}}})
 	if err != nil {
 		return err
 	}

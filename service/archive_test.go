@@ -20,18 +20,18 @@ func TestAPlainDeleteOfADesignWithSuccessorsIsRefusedNamingThem(t *testing.T) {
 	e1 := save(t, svc, &webapi.Design{Series: dv1, Predecessor: d1.GetName()})
 	board := save(t, svc, &webapi.Design{Series: dv1, Related: []*webapi.RelatedDesign{{Design: d2.GetName(), Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}}})
 
-	err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d1.GetName()})
+	_, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d1.GetName()})
 	if !errors.Is(err, service.ErrFailedPrecondition) || !strings.Contains(err.Error(), d2.GetName()) || !strings.Contains(err.Error(), e1.GetName()) {
 		t.Errorf("deleting @1, which @2 and DV1's first name as predecessor = %v; want it refused naming both", err)
 	}
-	err = svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d2.GetName()})
+	_, err = svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d2.GetName()})
 	if !errors.Is(err, service.ErrFailedPrecondition) || !strings.Contains(err.Error(), board.GetName()) {
 		t.Errorf("deleting @2, which another design lists as related = %v; want it refused naming %s", err, board.GetName())
 	}
 	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: d1.GetName()}); err != nil {
 		t.Errorf("@1 after the refused delete = %v; want it kept", err)
 	}
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: board.GetName()}); err != nil {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: board.GetName()}); err != nil {
 		t.Errorf("deleting a design nothing names = %v; want it deleted", err)
 	}
 }
@@ -107,13 +107,13 @@ func TestAForcedDeleteUnlinksItsSuccessorsAndRecordsWhatItRemoved(t *testing.T) 
 	e1 := save(t, svc, &webapi.Design{Series: dv1, Predecessor: d3.GetName()})
 	board := save(t, svc, &webapi.Design{Series: dv1, Related: []*webapi.RelatedDesign{{Design: d3.GetName(), Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}}})
 
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d3.GetName()}); !errors.Is(err, service.ErrFailedPrecondition) {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d3.GetName()}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Fatalf("a plain delete of @3 = %v; want it refused", err)
 	}
 	if d4 := save(t, svc, &webapi.Design{Series: dv0}); d4.GetPredecessor() != d3.GetName() {
 		t.Errorf("the save after a refused delete of @3 = after %s; want after @3, which the refusal left as it was", d4.GetPredecessor())
 	}
-	if err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d3.GetName(), Force: true}); err != nil {
+	if _, err := svc.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: d3.GetName(), Force: true}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: d3.GetName()}); !errors.Is(err, service.ErrNotFound) {
@@ -141,10 +141,10 @@ func TestAForcedDeleteOfASeriesOrAProjectArchivesWhatItHolds(t *testing.T) {
 	ctx := context.Background()
 	d1 := save(t, svc, &webapi.Design{Series: dv0})
 	e1 := save(t, svc, &webapi.Design{Series: dv1})
-	if err := projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0}); !errors.Is(err, service.ErrFailedPrecondition) {
+	if _, err := projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("a plain delete of DV0 = %v; want it refused", err)
 	}
-	if err := projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0, Force: true}); err != nil {
+	if _, err := projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: dv0, Force: true}); err != nil {
 		t.Fatal(err)
 	}
 	s, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0})
@@ -166,7 +166,7 @@ func TestAForcedDeleteOfASeriesOrAProjectArchivesWhatItHolds(t *testing.T) {
 	}
 
 	project := s.GetProject()
-	if err := projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: project, Force: true}); err != nil {
+	if _, err := projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: project, Force: true}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project}); err != nil {

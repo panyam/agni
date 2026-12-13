@@ -184,6 +184,11 @@ describe("groupBySeries", () => {
       ["", ["designs/x"]],
     ]);
   });
+
+  it("lists a series' designs by revision number", () => {
+    const d = (name: string, revision: number) => create(DesignSchema, { name, series: "series/s", revision });
+    expect(groupBySeries([d("designs/c", 3), d("designs/a", 1), d("designs/b", 2)])[0].designs.map((x) => x.name)).toEqual(["designs/a", "designs/b", "designs/c"]);
+  });
 });
 
 describe("libraryRoute", () => {

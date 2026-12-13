@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/internal/version"
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/service"
 	goal "github.com/panyam/goapplib"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // serveApp is the goapplib application context for `agni serve`. It holds the configured mounts. It
@@ -234,6 +234,8 @@ func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 		p.Title = p.BrandName + " projects"
 	case strings.HasPrefix(r.URL.Path, packsPrefix):
 		p.Title = p.BrandName + " packs"
+	case strings.HasPrefix(r.URL.Path, seriesPrefix):
+		p.Title = p.BrandName + " series"
 	default:
 		p.Title = p.BrandName + " designs"
 	}
@@ -252,6 +254,9 @@ const designsPrefix = "/designs/"
 const (
 	projectsPrefix = "/projects/"
 	packsPrefix    = "/packs/"
+	// seriesPrefix shows one series and its revisions, /series/<id> (agni issue 2442). The mirror is
+	// SERIES_PREFIX in web/src/storepages.ts.
+	seriesPrefix = "/series/"
 )
 
 // mountsPrefix is the mount browser's URL space (agni issue 1734), the mirror of the prefix
@@ -412,6 +417,7 @@ func registerPages(app *goal.App[*serveApp], mux *http.ServeMux) {
 	mux.Handle(designsPrefix, designsSpace(pageHandler[*LibraryPage](app), app.Context.designs))
 	mux.Handle(projectsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(packsPrefix, pageHandler[*LibraryPage](app))
+	mux.Handle(seriesPrefix, pageHandler[*LibraryPage](app))
 }
 
 // basePath is the path the pages are served under, "/" unless set, always ending in "/".

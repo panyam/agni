@@ -40,25 +40,29 @@ changed since it ran.
 
 	var packs []string
 	var project, id string
+	var ignoreAttached bool
 	create := &cobra.Command{
 		Use:   "create <design>",
 		Short: "Check a stored design against packs, and keep the run",
 		Long: `create checks the design, as <id> or designs/<id>, against the packs named, and keeps the run.
 <id>@<ref> checks the design at a tag, a commit or a revision id instead, and the server keeps that
 revision while the report exists.
-With --project, the project's default packs apply first, then the --pack ones. The run checks the
-whole catalog the packs compose, as agni check with no --rule does.`,
+The packs attached to the design apply first: its project's default packs, the project its series
+names, then the design's own (agni issue 2433). The --pack ones layer over them. --project names
+another project whose default packs stand in for the design's project's, and
+--ignore-attached-packs applies the --pack ones alone. The run checks the whole catalog the packs
+compose, as agni check with no --rule does.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
-			req := &webapi.CreateReportRequest{Parent: designName(args[0]), ReportId: id, Report: &webapi.Report{Packs: packNames(packs)}}
+			req := &webapi.CreateReportRequest{Parent: designName(args[0]), ReportId: id, Report: &webapi.Report{Packs: packNames(packs)}, IgnoreAttachedPacks: ignoreAttached}
 			if project != "" {
 				req.Project = projectName(project)
 			}
-			r, err := unary(cmd.Context(), c.CreateReport, req)
+			r, err := c.CreateReport(cmd.Context(), req)
 			if err != nil {
 				return err
 			}
@@ -67,7 +71,8 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 		},
 	}
 	create.Flags().StringArrayVar(&packs, "pack", nil, "a pack to apply, as <k> or packs/<k>; repeatable, each layering over the one before")
-	create.Flags().StringVar(&project, "project", "", "a project, as <id> or projects/<id>, whose default packs apply first")
+	create.Flags().StringVar(&project, "project", "", "a project, as <id> or projects/<id>, whose default packs apply first in place of the design's project's")
+	create.Flags().BoolVar(&ignoreAttached, "ignore-attached-packs", false, "apply the --pack ones alone, leaving out the packs attached to the design and its project")
 	create.Flags().StringVar(&id, "id", "", "the report's id; the server assigns one that sorts by time when empty")
 
 	list := &cobra.Command{
@@ -80,7 +85,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 				return err
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := unary(cmd.Context(), c.ListReports, &webapi.ListReportsRequest{Parent: designName(args[0]), PageToken: token})
+				resp, err := c.ListReports(cmd.Context(), &webapi.ListReportsRequest{Parent: designName(args[0]), PageToken: token})
 				if err != nil {
 					return err
 				}
@@ -106,7 +111,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 			if err != nil {
 				return err
 			}
-			r, err := unary(cmd.Context(), c.GetReport, &webapi.GetReportRequest{Name: args[0]})
+			r, err := c.GetReport(cmd.Context(), &webapi.GetReportRequest{Name: args[0]})
 			if err != nil {
 				return err
 			}
@@ -127,7 +132,7 @@ whole catalog the packs compose, as agni check with no --rule does.`,
 			if err != nil {
 				return err
 			}
-			_, err = unary(cmd.Context(), c.DeleteReport, &webapi.DeleteReportRequest{Name: args[0]})
+			_, err = c.DeleteReport(cmd.Context(), &webapi.DeleteReportRequest{Name: args[0]})
 			return err
 		},
 	}

@@ -364,6 +364,7 @@ func TestLibrarySpaceServesTheLibraryPage(t *testing.T) {
 		{"/projects/", []string{`id="library"`, "/static/library.js", "<title>Agni projects"}, []string{"/static/browse.js", "/static/app.js"}},
 		{"/projects/bench", []string{`id="library"`, "/static/library.js"}, []string{"/static/browse.js", "/static/app.js"}},
 		{"/packs/jetson", []string{`id="library"`, "/static/library.js", "<title>Agni packs"}, []string{"/static/browse.js", "/static/app.js"}},
+		{"/series/s4qd2m7x", []string{`id="library"`, "/static/library.js", "<title>Agni series"}, []string{"/static/browse.js", "/static/app.js"}},
 	} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tc.path, nil))

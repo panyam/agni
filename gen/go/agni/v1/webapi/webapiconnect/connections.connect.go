@@ -59,22 +59,22 @@ type ConnectionServiceClient interface {
 	// reference, or a kind's field left empty, is INVALID_ARGUMENT. A server started without --store
 	// answers FAILED_PRECONDITION. A person's connection needs a signed-in caller, and a server
 	// started with --connections-key.
-	CreateConnection(context.Context, *connect.Request[webapi.CreateConnectionRequest]) (*connect.Response[webapi.Connection], error)
+	CreateConnection(context.Context, *webapi.CreateConnectionRequest) (*webapi.Connection, error)
 	// GetConnection returns one connection by resource name: the caller's own when they keep one by
 	// that id, else the server's. Another person's connection never answers, so its id is NOT_FOUND.
-	GetConnection(context.Context, *connect.Request[webapi.GetConnectionRequest]) (*connect.Response[webapi.Connection], error)
+	GetConnection(context.Context, *webapi.GetConnectionRequest) (*webapi.Connection, error)
 	// ListConnections returns the server's connections and the caller's own, ordered by name.
-	ListConnections(context.Context, *connect.Request[webapi.ListConnectionsRequest]) (*connect.Response[webapi.ListConnectionsResponse], error)
+	ListConnections(context.Context, *webapi.ListConnectionsRequest) (*webapi.ListConnectionsResponse, error)
 	// DeleteConnection forgets a connection. One a mount still reads through is FAILED_PRECONDITION,
 	// naming the mounts, until they are deleted. Deleting a person's connection deletes their sealed
 	// token too. Another person's connection is NOT_FOUND.
-	DeleteConnection(context.Context, *connect.Request[webapi.DeleteConnectionRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteConnection(context.Context, *webapi.DeleteConnectionRequest) (*emptypb.Empty, error)
 	// RotateConnection replaces the sealed secret of a server connection created with
 	// server_secret, so a token is rotated while mounts read through the connection (agni issue
 	// 1802). Each server process sharing the store uses the new secret on its next read. A
 	// connection that names its secret by reference is FAILED_PRECONDITION, since its secret is the
 	// file or variable it names. A person's connection, or an empty secret, is INVALID_ARGUMENT.
-	RotateConnection(context.Context, *connect.Request[webapi.RotateConnectionRequest]) (*connect.Response[webapi.Connection], error)
+	RotateConnection(context.Context, *webapi.RotateConnectionRequest) (*webapi.Connection, error)
 }
 
 // NewConnectionServiceClient constructs a client for the agni.v1.webapi.ConnectionService service.
@@ -131,28 +131,48 @@ type connectionServiceClient struct {
 }
 
 // CreateConnection calls agni.v1.webapi.ConnectionService.CreateConnection.
-func (c *connectionServiceClient) CreateConnection(ctx context.Context, req *connect.Request[webapi.CreateConnectionRequest]) (*connect.Response[webapi.Connection], error) {
-	return c.createConnection.CallUnary(ctx, req)
+func (c *connectionServiceClient) CreateConnection(ctx context.Context, req *webapi.CreateConnectionRequest) (*webapi.Connection, error) {
+	response, err := c.createConnection.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetConnection calls agni.v1.webapi.ConnectionService.GetConnection.
-func (c *connectionServiceClient) GetConnection(ctx context.Context, req *connect.Request[webapi.GetConnectionRequest]) (*connect.Response[webapi.Connection], error) {
-	return c.getConnection.CallUnary(ctx, req)
+func (c *connectionServiceClient) GetConnection(ctx context.Context, req *webapi.GetConnectionRequest) (*webapi.Connection, error) {
+	response, err := c.getConnection.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListConnections calls agni.v1.webapi.ConnectionService.ListConnections.
-func (c *connectionServiceClient) ListConnections(ctx context.Context, req *connect.Request[webapi.ListConnectionsRequest]) (*connect.Response[webapi.ListConnectionsResponse], error) {
-	return c.listConnections.CallUnary(ctx, req)
+func (c *connectionServiceClient) ListConnections(ctx context.Context, req *webapi.ListConnectionsRequest) (*webapi.ListConnectionsResponse, error) {
+	response, err := c.listConnections.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteConnection calls agni.v1.webapi.ConnectionService.DeleteConnection.
-func (c *connectionServiceClient) DeleteConnection(ctx context.Context, req *connect.Request[webapi.DeleteConnectionRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteConnection.CallUnary(ctx, req)
+func (c *connectionServiceClient) DeleteConnection(ctx context.Context, req *webapi.DeleteConnectionRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteConnection.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // RotateConnection calls agni.v1.webapi.ConnectionService.RotateConnection.
-func (c *connectionServiceClient) RotateConnection(ctx context.Context, req *connect.Request[webapi.RotateConnectionRequest]) (*connect.Response[webapi.Connection], error) {
-	return c.rotateConnection.CallUnary(ctx, req)
+func (c *connectionServiceClient) RotateConnection(ctx context.Context, req *webapi.RotateConnectionRequest) (*webapi.Connection, error) {
+	response, err := c.rotateConnection.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ConnectionServiceHandler is an implementation of the agni.v1.webapi.ConnectionService service.
@@ -163,22 +183,22 @@ type ConnectionServiceHandler interface {
 	// reference, or a kind's field left empty, is INVALID_ARGUMENT. A server started without --store
 	// answers FAILED_PRECONDITION. A person's connection needs a signed-in caller, and a server
 	// started with --connections-key.
-	CreateConnection(context.Context, *connect.Request[webapi.CreateConnectionRequest]) (*connect.Response[webapi.Connection], error)
+	CreateConnection(context.Context, *webapi.CreateConnectionRequest) (*webapi.Connection, error)
 	// GetConnection returns one connection by resource name: the caller's own when they keep one by
 	// that id, else the server's. Another person's connection never answers, so its id is NOT_FOUND.
-	GetConnection(context.Context, *connect.Request[webapi.GetConnectionRequest]) (*connect.Response[webapi.Connection], error)
+	GetConnection(context.Context, *webapi.GetConnectionRequest) (*webapi.Connection, error)
 	// ListConnections returns the server's connections and the caller's own, ordered by name.
-	ListConnections(context.Context, *connect.Request[webapi.ListConnectionsRequest]) (*connect.Response[webapi.ListConnectionsResponse], error)
+	ListConnections(context.Context, *webapi.ListConnectionsRequest) (*webapi.ListConnectionsResponse, error)
 	// DeleteConnection forgets a connection. One a mount still reads through is FAILED_PRECONDITION,
 	// naming the mounts, until they are deleted. Deleting a person's connection deletes their sealed
 	// token too. Another person's connection is NOT_FOUND.
-	DeleteConnection(context.Context, *connect.Request[webapi.DeleteConnectionRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteConnection(context.Context, *webapi.DeleteConnectionRequest) (*emptypb.Empty, error)
 	// RotateConnection replaces the sealed secret of a server connection created with
 	// server_secret, so a token is rotated while mounts read through the connection (agni issue
 	// 1802). Each server process sharing the store uses the new secret on its next read. A
 	// connection that names its secret by reference is FAILED_PRECONDITION, since its secret is the
 	// file or variable it names. A person's connection, or an empty secret, is INVALID_ARGUMENT.
-	RotateConnection(context.Context, *connect.Request[webapi.RotateConnectionRequest]) (*connect.Response[webapi.Connection], error)
+	RotateConnection(context.Context, *webapi.RotateConnectionRequest) (*webapi.Connection, error)
 }
 
 // NewConnectionServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -188,31 +208,31 @@ type ConnectionServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewConnectionServiceHandler(svc ConnectionServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	connectionServiceMethods := webapi.File_agni_v1_webapi_connections_proto.Services().ByName("ConnectionService").Methods()
-	connectionServiceCreateConnectionHandler := connect.NewUnaryHandler(
+	connectionServiceCreateConnectionHandler := connect.NewUnaryHandlerSimple(
 		ConnectionServiceCreateConnectionProcedure,
 		svc.CreateConnection,
 		connect.WithSchema(connectionServiceMethods.ByName("CreateConnection")),
 		connect.WithHandlerOptions(opts...),
 	)
-	connectionServiceGetConnectionHandler := connect.NewUnaryHandler(
+	connectionServiceGetConnectionHandler := connect.NewUnaryHandlerSimple(
 		ConnectionServiceGetConnectionProcedure,
 		svc.GetConnection,
 		connect.WithSchema(connectionServiceMethods.ByName("GetConnection")),
 		connect.WithHandlerOptions(opts...),
 	)
-	connectionServiceListConnectionsHandler := connect.NewUnaryHandler(
+	connectionServiceListConnectionsHandler := connect.NewUnaryHandlerSimple(
 		ConnectionServiceListConnectionsProcedure,
 		svc.ListConnections,
 		connect.WithSchema(connectionServiceMethods.ByName("ListConnections")),
 		connect.WithHandlerOptions(opts...),
 	)
-	connectionServiceDeleteConnectionHandler := connect.NewUnaryHandler(
+	connectionServiceDeleteConnectionHandler := connect.NewUnaryHandlerSimple(
 		ConnectionServiceDeleteConnectionProcedure,
 		svc.DeleteConnection,
 		connect.WithSchema(connectionServiceMethods.ByName("DeleteConnection")),
 		connect.WithHandlerOptions(opts...),
 	)
-	connectionServiceRotateConnectionHandler := connect.NewUnaryHandler(
+	connectionServiceRotateConnectionHandler := connect.NewUnaryHandlerSimple(
 		ConnectionServiceRotateConnectionProcedure,
 		svc.RotateConnection,
 		connect.WithSchema(connectionServiceMethods.ByName("RotateConnection")),
@@ -239,22 +259,22 @@ func NewConnectionServiceHandler(svc ConnectionServiceHandler, opts ...connect.H
 // UnimplementedConnectionServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedConnectionServiceHandler struct{}
 
-func (UnimplementedConnectionServiceHandler) CreateConnection(context.Context, *connect.Request[webapi.CreateConnectionRequest]) (*connect.Response[webapi.Connection], error) {
+func (UnimplementedConnectionServiceHandler) CreateConnection(context.Context, *webapi.CreateConnectionRequest) (*webapi.Connection, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ConnectionService.CreateConnection is not implemented"))
 }
 
-func (UnimplementedConnectionServiceHandler) GetConnection(context.Context, *connect.Request[webapi.GetConnectionRequest]) (*connect.Response[webapi.Connection], error) {
+func (UnimplementedConnectionServiceHandler) GetConnection(context.Context, *webapi.GetConnectionRequest) (*webapi.Connection, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ConnectionService.GetConnection is not implemented"))
 }
 
-func (UnimplementedConnectionServiceHandler) ListConnections(context.Context, *connect.Request[webapi.ListConnectionsRequest]) (*connect.Response[webapi.ListConnectionsResponse], error) {
+func (UnimplementedConnectionServiceHandler) ListConnections(context.Context, *webapi.ListConnectionsRequest) (*webapi.ListConnectionsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ConnectionService.ListConnections is not implemented"))
 }
 
-func (UnimplementedConnectionServiceHandler) DeleteConnection(context.Context, *connect.Request[webapi.DeleteConnectionRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedConnectionServiceHandler) DeleteConnection(context.Context, *webapi.DeleteConnectionRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ConnectionService.DeleteConnection is not implemented"))
 }
 
-func (UnimplementedConnectionServiceHandler) RotateConnection(context.Context, *connect.Request[webapi.RotateConnectionRequest]) (*connect.Response[webapi.Connection], error) {
+func (UnimplementedConnectionServiceHandler) RotateConnection(context.Context, *webapi.RotateConnectionRequest) (*webapi.Connection, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ConnectionService.RotateConnection is not implemented"))
 }

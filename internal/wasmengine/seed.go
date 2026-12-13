@@ -14,7 +14,6 @@ import (
 	"sort"
 	"sync"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -109,11 +108,11 @@ func seedEngine(mount string, files []SeedFile, version string, boards BoardLend
 // engine persists all three.
 func seedReads(ctx context.Context, eng *Engine, uri string) error {
 	c := handlerClient{eng.Handler}
-	snap, err := webapiconnect.NewSnapshotServiceClient(c, "http://seed").Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}}))
+	snap, err := webapiconnect.NewSnapshotServiceClient(c, "http://seed").Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}})
 	if err != nil {
 		return fmt.Errorf("reading %s for its seed: %w", uri, err)
 	}
-	if snap.Msg.GetTiers().GetBoardUri() == "" {
+	if snap.GetTiers().GetBoardUri() == "" {
 		return nil
 	}
 	// The canvas, the sheet views and the visual diff each draw a packed board from its chunks, asked
@@ -121,8 +120,8 @@ func seedReads(ctx context.Context, eng *Engine, uri string) error {
 	// placeholder, so the seed keeps the rows and every layer, which one first_layers answer naming no
 	// hidden row builds. It keeps no whole packed board, which nothing asks for.
 	views := webapiconnect.NewDesignViewServiceClient(c, "http://seed")
-	if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED,
-		FirstLayers: &webapi.FirstLayers{Chosen: true}})); err != nil {
+	if _, err := views.GetSheet(ctx, &webapi.GetSheetRequest{Snapshot: snap.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED,
+		FirstLayers: &webapi.FirstLayers{Chosen: true}}); err != nil {
 		return fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
 	}
 	return nil

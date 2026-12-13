@@ -85,7 +85,7 @@ func packChecklists(cmd *cobra.Command, remote, name, format string) error {
 	if err != nil {
 		return err
 	}
-	p, err := unary(cmd.Context(), webapiconnect.NewPackServiceClient(r.http, r.url).GetPack, &webapi.GetPackRequest{Name: packName(name)})
+	p, err := webapiconnect.NewPackServiceClient(r.http, r.url).GetPack(cmd.Context(), &webapi.GetPackRequest{Name: packName(name)})
 	if err != nil {
 		return err
 	}

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -355,13 +356,13 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 	return resp, nil
 }
 
-// UpdateDesign changes a stored design's title, series, flatten_hierarchy, intent, packs or
-// on_source_change, as update_mask names. The intent's path is `config.intent`, and an empty mask leaves the intent alone.
-func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
+// checkUpdate resolves an UpdateDesign request's design and checks its update_mask, the values the
+// mask names, and that an archived design is only being unarchived. It writes nothing.
+func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, []string, error) {
 	in := proto.CloneOf(req.GetDesign())
 	name, err := s.catalog.Resolve(ctx, in.GetName())
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	in.Name = name
 	paths := req.GetUpdateMask().GetPaths()
@@ -370,27 +371,37 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 	}
 	for _, p := range paths {
 		if p == "series" {
-			return nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
+			return nil, nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
 		}
 		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" {
-			return nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
+			return nil, nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
 		}
 		if p == "packs" {
 			if _, err := packNames(in.GetPacks()); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 	}
 	if slices.Contains(paths, "config.intent") {
 		if err := checkDesignConfig(&webapi.AnalysisConfig{Intent: in.GetConfig().GetIntent()}); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 	// An archived design changes nothing but being archived (agni issue 2431).
 	if !slices.Equal(paths, []string{"archived"}) {
 		if err := s.catalog.notArchived(ctx, in.GetName()); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
+	}
+	return in, paths, nil
+}
+
+// UpdateDesign changes a stored design's title, series, flatten_hierarchy, intent, packs or
+// on_source_change, as update_mask names. The intent's path is `config.intent`, and an empty mask leaves the intent alone.
+func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, error) {
+	in, paths, err := s.checkUpdate(ctx, req)
+	if err != nil {
+		return nil, err
 	}
 	var related []RelatedDesign
 	if slices.Contains(paths, "predecessor") || slices.Contains(paths, "related") {
@@ -416,6 +427,9 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 			case "config.intent":
 				r.Intent = in.GetConfig().GetIntent()
 			case "packs":
+				if !slices.Equal(r.Packs, in.GetPacks()) {
+					r.PacksUpdateTime = time.Now().UTC().Truncate(time.Second)
+				}
 				r.Packs = in.GetPacks()
 			case "on_source_change":
 				r.OnSourceChange = in.GetOnSourceChange()
@@ -465,7 +479,12 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 // DeleteDesign removes a stored design and its reports, and takes it out of its series. A design
 // another names as its predecessor or a related design is refused, naming them, unless the request
 // forces it, which unlinks them first (agni issue 2431).
-func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
+func (s *DesignService) DeleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteDesign(ctx, req))
+}
+
+// deleteDesign is DeleteDesign for the service's own callers, which want only the error.
+func (s *DesignService) deleteDesign(ctx context.Context, req *webapi.DeleteDesignRequest) error {
 	d, err := s.catalog.Design(ctx, req.GetName())
 	if err != nil {
 		return err
@@ -789,7 +808,12 @@ func (s *DesignService) dropBom(ctx context.Context, design string, arts []*weba
 }
 
 // DeleteArtifact removes one artifact of a stored design.
-func (s *DesignService) DeleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) error {
+func (s *DesignService) DeleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteArtifact(ctx, req))
+}
+
+// deleteArtifact is DeleteArtifact for the service's own callers, which want only the error.
+func (s *DesignService) deleteArtifact(ctx context.Context, req *webapi.DeleteArtifactRequest) error {
 	return s.catalog.DeleteArtifact(ctx, req.GetName())
 }
 

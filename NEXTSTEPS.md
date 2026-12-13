@@ -34,12 +34,12 @@ Last pruned 2026-12-11, at `860f7bd42`.
   authoring) waits on #2411 to #2414, #2417 and #2419.
 - **#2427, series** (0 of 9, active, worked in another session). Design:
   `architecture/series-and-revisions.md`. #2428, its exercise, comes first.
-- This run: PR 2437 merged (#2410). Filed mission #2427 (series) with #2428 to #2436. Mission
-  #2409 is active. Four design proposals are on `docsite/content/architecture/`, each with no open
-  questions.
+- This run: PR 2449 merged (#2448, no mission): connect-go runs with `simple=true`, and each
+  service is its own Connect handler.
 
 ## Across threads
 
+- **PR 2449 changed every Go Connect call** (agni 2448). A branch cut before ed219d1 drops `connect.NewRequest(...)` and `.Msg` at its new call sites when it merges main, and a Delete RPC now returns `*emptypb.Empty`. `series/cli-2432` and `series/packs-2433` were open then.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.34, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and

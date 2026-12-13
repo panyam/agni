@@ -166,11 +166,11 @@ func TestDesignsPushKeepsTheIntent(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	get := func() *webapi.Design {
 		t.Helper()
-		resp, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gw"}))
+		resp, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return resp.Msg
+		return resp
 	}
 	nets := get().GetConfig().GetIntent().GetNets()
 	if len(nets) != 3 || nets["PMIC_IO_1V8"].GetDomain() != "core" {
@@ -187,10 +187,10 @@ func TestDesignsPushKeepsTheIntent(t *testing.T) {
 	if n := len(get().GetConfig().GetIntent().GetNets()); n != 3 {
 		t.Errorf("after a push with no intent, the stored intent has %d nets; want the 3 kept", n)
 	}
-	if _, err := designs.UpdateDesign(ctx, connect.NewRequest(&webapi.UpdateDesignRequest{
+	if _, err := designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{
 		Design:     &webapi.Design{Name: "designs/gw", Config: &webapi.AnalysisConfig{ProfileUris: []string{"mount://x/p"}}},
 		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}},
-	})); connect.CodeOf(err) != connect.CodeInvalidArgument {
+	}); connect.CodeOf(err) != connect.CodeInvalidArgument {
 		t.Errorf("UpdateDesign with mask config = %v; want INVALID_ARGUMENT, as a stored design keeps its intent alone", err)
 	}
 }
@@ -206,7 +206,7 @@ func TestASnapshotRereadsWhenItsPackChanges(t *testing.T) {
 	}
 	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.URL)
 	house := &webapi.Pack{Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{{Name: "a"}}}}
-	if _, err := packs.CreatePack(ctx, connect.NewRequest(&webapi.CreatePackRequest{PackId: "house", Pack: house})); err != nil {
+	if _, err := packs.CreatePack(ctx, &webapi.CreatePackRequest{PackId: "house", Pack: house}); err != nil {
 		t.Fatal(err)
 	}
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL)
@@ -215,11 +215,11 @@ func TestASnapshotRereadsWhenItsPackChanges(t *testing.T) {
 		t.Fatal("a design read under a pack has the design's own snapshot id")
 	}
 	ingest := func() (*webapi.Snapshot, error) {
-		resp, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{SnapshotId: id, Snapshot: &webapi.Snapshot{Design: "designs/gw", Packs: []string{"packs/house"}}}))
+		resp, err := snaps.Ingest(ctx, &webapi.IngestRequest{SnapshotId: id, Snapshot: &webapi.Snapshot{Design: "designs/gw", Packs: []string{"packs/house"}}})
 		if err != nil {
 			return nil, err
 		}
-		return resp.Msg, nil
+		return resp, nil
 	}
 	first, err := ingest()
 	if err != nil {
@@ -231,7 +231,7 @@ func TestASnapshotRereadsWhenItsPackChanges(t *testing.T) {
 	if again, err := ingest(); err != nil || again.GetName() != first.GetName() {
 		t.Fatalf("a repeat ingest = %v, %v; want the same snapshot", again, err)
 	}
-	if _, err := packs.DeletePack(ctx, connect.NewRequest(&webapi.DeletePackRequest{Name: "packs/house"})); err != nil {
+	if _, err := packs.DeletePack(ctx, &webapi.DeletePackRequest{Name: "packs/house"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ingest(); connect.CodeOf(err) != connect.CodeNotFound {
@@ -398,7 +398,7 @@ func TestImportPackFilesAsksForEveryItemFileAtOnce(t *testing.T) {
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL)
 	var rounds [][]string
 	for range 5 {
-		_, err := packs.ImportPackFiles(ctx, connect.NewRequest(&webapi.ImportPackFilesRequest{Files: files.files}))
+		_, err := packs.ImportPackFiles(ctx, &webapi.ImportPackFilesRequest{Files: files.files})
 		if err == nil {
 			break
 		}
@@ -422,7 +422,7 @@ func TestImportPackFilesAsksForEveryItemFileAtOnce(t *testing.T) {
 		for _, h := range missing {
 			contents = append(contents, files.byHash[h])
 		}
-		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+		if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: contents}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -474,16 +474,16 @@ func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.URL)
 	hash := func() string {
 		t.Helper()
-		p, err := packs.GetPack(ctx, connect.NewRequest(&webapi.GetPackRequest{Name: "packs/gateway"}))
+		p, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: "packs/gateway"})
 		if err != nil {
 			t.Fatalf("GetPack(packs/gateway): %v", err)
 		}
-		return p.Msg.GetHash()
+		return p.GetHash()
 	}
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "plain", "--no-pack", "--yes"); err != nil {
 		t.Fatalf("designs push --no-pack: %v\n%s", err, out)
 	}
-	if _, err := packs.GetPack(ctx, connect.NewRequest(&webapi.GetPackRequest{Name: "packs/gateway"})); connect.CodeOf(err) != connect.CodeNotFound {
+	if _, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: "packs/gateway"}); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("after push --no-pack, GetPack(packs/gateway) = %v; want NOT_FOUND", err)
 	}
 	// A new series after plain gives designs/gw a revision of its own to read under the pack.
@@ -542,9 +542,9 @@ func TestImportPackFilesAsksOnlyForWhatThePackHolds(t *testing.T) {
 	var rounds [][]string
 	var made *webapi.Pack
 	for range 4 {
-		resp, err := packs.ImportPackFiles(ctx, connect.NewRequest(&webapi.ImportPackFilesRequest{Files: all.files}))
+		resp, err := packs.ImportPackFiles(ctx, &webapi.ImportPackFilesRequest{Files: all.files})
 		if err == nil {
-			made = resp.Msg
+			made = resp
 			break
 		}
 		var ce *connect.Error
@@ -567,7 +567,7 @@ func TestImportPackFilesAsksOnlyForWhatThePackHolds(t *testing.T) {
 		for _, h := range missing {
 			contents = append(contents, all.byHash[h])
 		}
-		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+		if _, err := snaps.UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: contents}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -612,21 +612,21 @@ func TestImportDesignFilesKeepsTheDeclaredIntent(t *testing.T) {
 	for _, f := range folder.files {
 		contents = append(contents, folder.byHash[f.GetSha256()])
 	}
-	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: contents}); err != nil {
 		t.Fatal(err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gw"})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gw"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.ImportDesignFiles(ctx, connect.NewRequest(&webapi.ImportDesignFilesRequest{Parent: "designs/gw", Files: folder.files})); err != nil {
+	if _, err := designs.ImportDesignFiles(ctx, &webapi.ImportDesignFilesRequest{Parent: "designs/gw", Files: folder.files}); err != nil {
 		t.Fatal(err)
 	}
-	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gw"}))
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := d.Msg.GetConfig().GetIntent(); got == nil || gproto.Size(got) == 0 {
+	if got := d.GetConfig().GetIntent(); got == nil || gproto.Size(got) == 0 {
 		t.Fatalf("after ImportDesignFiles, intent = %v; want design.yaml's", got)
 	}
 }

@@ -12,7 +12,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -50,7 +49,7 @@ func TestABoardDroppedIntoAnIngestMountIsPreparedBeforeItsFirstOpen(t *testing.T
 	base := viewerOpts{store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26}
 
 	pushed := serveAnswers(t, base)
-	if _, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, pushed.url).CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "taken", Design: &webapi.Design{Title: "Someone's own"}})); err != nil {
+	if _, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, pushed.url).CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "taken", Design: &webapi.Design{Title: "Someone's own"}}); err != nil {
 		t.Fatal(err)
 	}
 	pushed.stop()
@@ -70,10 +69,10 @@ func TestABoardDroppedIntoAnIngestMountIsPreparedBeforeItsFirstOpen(t *testing.T
 		t.Helper()
 		deadline := time.Now().Add(60 * time.Second)
 		for {
-			m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}))
+			m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"})
 			done := map[string]bool{}
 			if err == nil {
-				for _, e := range m.Msg.GetEntries() {
+				for _, e := range m.GetEntries() {
 					done[e.GetProducer()] = e.GetState() == webapi.PartsState_PARTS_STATE_DONE && e.GetCatalog() != nil
 				}
 			}
@@ -87,14 +86,14 @@ func TestABoardDroppedIntoAnIngestMountIsPreparedBeforeItsFirstOpen(t *testing.T
 		}
 	}
 	prepared("designs/gateway")
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(arts.Msg.GetArtifacts()) == 0 {
+	if len(arts.GetArtifacts()) == 0 {
 		t.Fatal("the ingested design holds no artifacts")
 	}
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if a.GetSource().GetMount() != "drop" {
 			t.Errorf("artifact %s came from mount %q, want the drop", a.GetName(), a.GetSource().GetMount())
 		}
@@ -103,11 +102,11 @@ func TestABoardDroppedIntoAnIngestMountIsPreparedBeforeItsFirstOpen(t *testing.T
 	dropBoard(t, drop, "later")
 	prepared("designs/later")
 
-	taken, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/taken"}))
+	taken, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/taken"})
 	if err != nil {
 		t.Fatalf("listing the pushed design's artifacts: %v", err)
 	}
-	if n := len(taken.Msg.GetArtifacts()); n != 0 {
+	if n := len(taken.GetArtifacts()); n != 0 {
 		t.Errorf("the drop wrote %d artifacts into designs/taken, which someone made by hand; want it left alone", n)
 	}
 }
@@ -131,11 +130,11 @@ func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 	})
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
 	boardEntry := func() *webapi.PartsEntry {
-		m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+		m, err := designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
 		if err != nil {
 			return nil
 		}
-		for _, e := range m.Msg.GetEntries() {
+		for _, e := range m.GetEntries() {
 			if e.GetProducer() == "board" && e.GetState() == webapi.PartsState_PARTS_STATE_DONE && e.GetCatalog() != nil {
 				return e
 			}
@@ -165,19 +164,19 @@ func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 	// it makes then gains the board on a later pass.
 	putBlob(t, c, name, "gateway/gateway.kicad_sch", read("gateway.kicad_sch"))
 	waitFor("the schematic dropped after the mount was made did not become a design", func() bool {
-		_, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"}))
+		_, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway"})
 		return err == nil
 	})
 	putBlob(t, c, name, "gateway/gateway.kicad_pcb", board)
 	waitFor("the board dropped after its schematic was not made into parts", func() bool { return boardEntry() != nil })
 	first := boardEntry().GetInputs()
 
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	follows := map[string]string{}
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		follows[path.Base(a.GetName())] = a.GetSource().GetPath()
 		if !a.GetSource().GetFollow() {
 			t.Errorf("artifact %s does not follow its source, so a change in the container would never reach it", a.GetName())
@@ -192,11 +191,11 @@ func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 		e := boardEntry()
 		return e != nil && e.GetInputs() != first
 	})
-	arts, err = designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	arts, err = designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if v := a.GetSource().GetNewerVersion(); v != "" {
 			t.Errorf("after the change, artifact %s is marked newer at the source (%s) rather than synced", a.GetName(), v)
 		}
@@ -265,16 +264,16 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 			t.Fatalf("the dropped design did not become a design under its project's pack within 60s; last %v", design)
 		}
 		time.Sleep(50 * time.Millisecond)
-		if got, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"})); err == nil {
-			design = got.Msg
+		if got, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway"}); err == nil {
+			design = got
 		}
 	}
-	pack, err := packs.GetPack(ctx, connect.NewRequest(&webapi.GetPackRequest{Name: design.GetPacks()[0]}))
+	pack, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: design.GetPacks()[0]})
 	if err != nil {
 		t.Fatalf("the design names the pack %s, which the server doesn't hold: %v", design.GetPacks()[0], err)
 	}
 	var packFiles []string
-	for _, f := range pack.Msg.GetFiles() {
+	for _, f := range pack.GetFiles() {
 		packFiles = append(packFiles, f.GetPath())
 	}
 	for _, want := range []string{"profiles/", "params/"} {
@@ -282,12 +281,12 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 			t.Errorf("the project's pack holds %v; want its %s folder, read from the container as it is now", packFiles, want)
 		}
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	symbols := 0
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if path.Base(a.GetName()) == "symbols" {
 			symbols = len(a.GetFiles())
 		}

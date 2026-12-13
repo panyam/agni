@@ -42,7 +42,7 @@ const (
 type ViewerRoomServiceClient interface {
 	// JoinViewerRoom names the room for a design and mints a relay token scoped to it. It stores
 	// nothing; each call mints a fresh token.
-	JoinViewerRoom(context.Context, *connect.Request[webapi.JoinViewerRoomRequest]) (*connect.Response[webapi.JoinViewerRoomResponse], error)
+	JoinViewerRoom(context.Context, *webapi.JoinViewerRoomRequest) (*webapi.JoinViewerRoomResponse, error)
 }
 
 // NewViewerRoomServiceClient constructs a client for the agni.v1.webapi.ViewerRoomService service.
@@ -71,15 +71,19 @@ type viewerRoomServiceClient struct {
 }
 
 // JoinViewerRoom calls agni.v1.webapi.ViewerRoomService.JoinViewerRoom.
-func (c *viewerRoomServiceClient) JoinViewerRoom(ctx context.Context, req *connect.Request[webapi.JoinViewerRoomRequest]) (*connect.Response[webapi.JoinViewerRoomResponse], error) {
-	return c.joinViewerRoom.CallUnary(ctx, req)
+func (c *viewerRoomServiceClient) JoinViewerRoom(ctx context.Context, req *webapi.JoinViewerRoomRequest) (*webapi.JoinViewerRoomResponse, error) {
+	response, err := c.joinViewerRoom.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ViewerRoomServiceHandler is an implementation of the agni.v1.webapi.ViewerRoomService service.
 type ViewerRoomServiceHandler interface {
 	// JoinViewerRoom names the room for a design and mints a relay token scoped to it. It stores
 	// nothing; each call mints a fresh token.
-	JoinViewerRoom(context.Context, *connect.Request[webapi.JoinViewerRoomRequest]) (*connect.Response[webapi.JoinViewerRoomResponse], error)
+	JoinViewerRoom(context.Context, *webapi.JoinViewerRoomRequest) (*webapi.JoinViewerRoomResponse, error)
 }
 
 // NewViewerRoomServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -89,7 +93,7 @@ type ViewerRoomServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewViewerRoomServiceHandler(svc ViewerRoomServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	viewerRoomServiceMethods := webapi.File_agni_v1_webapi_viewerroom_proto.Services().ByName("ViewerRoomService").Methods()
-	viewerRoomServiceJoinViewerRoomHandler := connect.NewUnaryHandler(
+	viewerRoomServiceJoinViewerRoomHandler := connect.NewUnaryHandlerSimple(
 		ViewerRoomServiceJoinViewerRoomProcedure,
 		svc.JoinViewerRoom,
 		connect.WithSchema(viewerRoomServiceMethods.ByName("JoinViewerRoom")),
@@ -108,6 +112,6 @@ func NewViewerRoomServiceHandler(svc ViewerRoomServiceHandler, opts ...connect.H
 // UnimplementedViewerRoomServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedViewerRoomServiceHandler struct{}
 
-func (UnimplementedViewerRoomServiceHandler) JoinViewerRoom(context.Context, *connect.Request[webapi.JoinViewerRoomRequest]) (*connect.Response[webapi.JoinViewerRoomResponse], error) {
+func (UnimplementedViewerRoomServiceHandler) JoinViewerRoom(context.Context, *webapi.JoinViewerRoomRequest) (*webapi.JoinViewerRoomResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ViewerRoomService.JoinViewerRoom is not implemented"))
 }

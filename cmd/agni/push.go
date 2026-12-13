@@ -191,7 +191,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 				return err
 			}
 		}
-		if s, err = unary(ctx, c.projects.CreateSeries, &webapi.CreateSeriesRequest{SeriesId: newID, Series: &webapi.Series{Title: newTitle, Project: project}}); err != nil {
+		if s, err = c.projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{SeriesId: newID, Series: &webapi.Series{Title: newTitle, Project: project}}); err != nil {
 			return err
 		}
 		made = s.GetName()
@@ -201,12 +201,12 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	}
 	unmake := func() {
 		if made != "" {
-			_, _ = unary(context.WithoutCancel(ctx), c.projects.DeleteSeries, &webapi.DeleteSeriesRequest{Name: made})
+			_, _ = c.projects.DeleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made})
 		}
 	}
 
 	if predecessor != "" {
-		d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: designName(predecessor)})
+		d, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: designName(predecessor)})
 		if err != nil {
 			unmake()
 			return fmt.Errorf("predecessor %s: %w", predecessor, err)
@@ -216,12 +216,12 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	id := o.id
 	if id == "" && declared.Name != "" {
 		// design.yaml's name is the id of the first revision that can take it.
-		if _, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: designName(declared.Name)}); err != nil {
+		if _, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: designName(declared.Name)}); err != nil {
 			id = declared.Name
 		}
 	}
 	project := s.GetProject()
-	if p, err := unary(ctx, c.projects.GetProject, &webapi.GetProjectRequest{Name: project}); err == nil && p.GetTitle() != "" {
+	if p, err := c.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project}); err == nil && p.GetTitle() != "" {
 		project = p.GetTitle()
 	}
 	fmt.Fprintf(w, "append revision %d to %s (%s) in %s\n", s.GetLatestRevision()+1, seriesLabel(s), s.GetName(), project)
@@ -230,7 +230,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	if declaredIntent != nil {
 		cfg = &webapi.AnalysisConfig{Intent: declaredIntent}
 	}
-	created, err := unary(ctx, c.designs.CreateDesign, &webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: title, Series: s.GetName(), Predecessor: predecessor, Config: cfg}})
+	created, err := c.designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: title, Series: s.GetName(), Predecessor: predecessor, Config: cfg}})
 	if err != nil {
 		unmake()
 		return err
@@ -243,11 +243,11 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	// --prepare-wait, so the first open after a push finds them.
 	req := &webapi.ImportDesignFilesRequest{Parent: name, Files: all.files, WaitPrepared: true}
 	resp, err := retryUpload(ctx, c, all, func() (*webapi.ImportDesignFilesResponse, error) {
-		return unary(ctx, c.designs.ImportDesignFiles, req)
+		return c.designs.ImportDesignFiles(ctx, req)
 	})
 	if err != nil {
 		// A revision this push made and could not fill would be left half made, so it goes too.
-		_, _ = unary(context.WithoutCancel(ctx), c.designs.DeleteDesign, &webapi.DeleteDesignRequest{Name: name})
+		_, _ = c.designs.DeleteDesign(context.WithoutCancel(ctx), &webapi.DeleteDesignRequest{Name: name})
 		unmake()
 		return fmt.Errorf("%s: %w", dir, err)
 	}
@@ -257,7 +257,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 		}
 		fmt.Fprintf(w, "wrote \"series: %s\" into %s\n", s.GetName(), yamlPath)
 	}
-	d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: name})
+	d, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
 	if err != nil {
 		return err
 	}
@@ -265,7 +265,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	// 2114). A pack the design already names, or one a person added, stays where it is.
 	if o.pack != "" && !slices.Contains(d.GetPacks(), o.pack) {
 		in := &webapi.Design{Name: name, Packs: append(slices.Clone(d.GetPacks()), o.pack)}
-		if d, err = unary(ctx, c.designs.UpdateDesign, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
+		if d, err = c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
 			return err
 		}
 	}
@@ -285,7 +285,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 		} else if done.GetState() == webapi.OperationState_OPERATION_STATE_FAILED {
 			fmt.Fprintf(w, "%s failed: %s\n", op, done.GetError())
 		}
-		if got, err := unary(ctx, c.designs.GetPartsManifest, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
+		if got, err := c.designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
 			m = got
 		}
 	}
@@ -305,7 +305,7 @@ func seriesLabel(s *webapi.Series) string {
 func (c *designsClient) latestRevision(ctx context.Context, series string) (*webapi.Design, error) {
 	var latest *webapi.Design
 	for token := ""; ; {
-		resp, err := unary(ctx, c.designs.ListDesigns, &webapi.ListDesignsRequest{Filter: fmt.Sprintf("series = %q", series), PageToken: token})
+		resp, err := c.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: fmt.Sprintf("series = %q", series), PageToken: token})
 		if err != nil {
 			return nil, err
 		}
@@ -322,7 +322,7 @@ func (c *designsClient) latestRevision(ctx context.Context, series string) (*web
 
 // artifactsOf lists a design's artifacts.
 func (c *designsClient) artifactsOf(ctx context.Context, design string) ([]*webapi.Artifact, error) {
-	resp, err := unary(ctx, c.designs.ListArtifacts, &webapi.ListArtifactsRequest{Parent: design})
+	resp, err := c.designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: design})
 	if err != nil {
 		return nil, err
 	}

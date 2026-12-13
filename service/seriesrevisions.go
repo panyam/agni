@@ -81,7 +81,7 @@ func (s *DesignService) createStored(ctx context.Context, given string, rec Desi
 		}
 		var err error
 		if out, err = s.appendDesign(ctx, id, r); err != nil && made != "" {
-			err = errors.Join(err, s.projects.DeleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made}))
+			err = errors.Join(err, s.projects.deleteSeries(context.WithoutCancel(ctx), &webapi.DeleteSeriesRequest{Name: made}))
 			made = ""
 		}
 		return err
@@ -95,7 +95,7 @@ func (s *DesignService) unmake(ctx context.Context, d *webapi.Design, made strin
 	ctx = context.WithoutCancel(ctx)
 	err := errors.Join(s.catalog.DeleteDesign(ctx, d.GetName()), s.dropRevision(ctx, d.GetSeries(), d.GetName()))
 	if made != "" {
-		err = errors.Join(err, s.projects.DeleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: made}))
+		err = errors.Join(err, s.projects.deleteSeries(ctx, &webapi.DeleteSeriesRequest{Name: made}))
 	}
 	return err
 }
@@ -132,6 +132,12 @@ func (s *DesignService) appendDesign(ctx context.Context, id string, rec DesignR
 		return nil
 	})
 	if err != nil {
+		return nil, err
+	}
+	if err := s.inherit(ctx, &rec); err != nil {
+		if derr := s.dropRevision(context.WithoutCancel(ctx), rec.Series, name); derr != nil {
+			return nil, errors.Join(err, derr)
+		}
 		return nil, err
 	}
 	out, err := s.catalog.CreateDesign(ctx, id, rec)
@@ -171,6 +177,27 @@ func (s *DesignService) copyForward(ctx context.Context, design, from string) (*
 		}
 	}
 	return s.catalog.Design(ctx, design)
+}
+
+// inherit gives a new revision its predecessor's packs and intent when the request names none, as
+// it gets the predecessor's artifacts (agni issue 2433), and stamps when its packs were set.
+func (s *DesignService) inherit(ctx context.Context, rec *DesignRecord) error {
+	if rec.Predecessor != "" && (len(rec.Packs) == 0 || rec.Intent == nil) {
+		pred, err := s.catalog.Design(ctx, rec.Predecessor)
+		if err != nil {
+			return fmt.Errorf("reading the predecessor %s: %w", rec.Predecessor, err)
+		}
+		if len(rec.Packs) == 0 {
+			rec.Packs = slices.Clone(pred.GetPacks())
+		}
+		if rec.Intent == nil {
+			rec.Intent = pred.GetConfig().GetIntent()
+		}
+	}
+	if len(rec.Packs) > 0 {
+		rec.PacksUpdateTime = time.Now().UTC().Truncate(time.Second)
+	}
+	return nil
 }
 
 // dropRevision takes design out of series' list. Its number stays given out.

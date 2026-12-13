@@ -46,12 +46,12 @@ type TableServiceClient interface {
 	// per change. A review gives its items and its summary. A query answer gives one table, and a query
 	// set gives one per answered query. A set with a failed query is an invalid argument naming that
 	// query, since a missing table would read as a question that matched nothing.
-	Tabulate(context.Context, *connect.Request[webapi.TabulateRequest]) (*connect.Response[webapi.TabulateResponse], error)
+	Tabulate(context.Context, *webapi.TabulateRequest) (*webapi.TabulateResponse, error)
 	// Encode writes tables as files. It serves a caller that has no encoder of its own and wants the
 	// bytes `--format csv` writes, such as the viewer saving a table (agni issue 956). The CLI uses the
 	// same encoder, so a cell that a spreadsheet would read as a formula is guarded the same way
 	// everywhere. Encode writes the tables as sent, in their order, and reads no design.
-	Encode(context.Context, *connect.Request[webapi.EncodeTablesRequest]) (*connect.Response[webapi.EncodeTablesResponse], error)
+	Encode(context.Context, *webapi.EncodeTablesRequest) (*webapi.EncodeTablesResponse, error)
 }
 
 // NewTableServiceClient constructs a client for the agni.v1.webapi.TableService service. By
@@ -87,13 +87,21 @@ type tableServiceClient struct {
 }
 
 // Tabulate calls agni.v1.webapi.TableService.Tabulate.
-func (c *tableServiceClient) Tabulate(ctx context.Context, req *connect.Request[webapi.TabulateRequest]) (*connect.Response[webapi.TabulateResponse], error) {
-	return c.tabulate.CallUnary(ctx, req)
+func (c *tableServiceClient) Tabulate(ctx context.Context, req *webapi.TabulateRequest) (*webapi.TabulateResponse, error) {
+	response, err := c.tabulate.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // Encode calls agni.v1.webapi.TableService.Encode.
-func (c *tableServiceClient) Encode(ctx context.Context, req *connect.Request[webapi.EncodeTablesRequest]) (*connect.Response[webapi.EncodeTablesResponse], error) {
-	return c.encode.CallUnary(ctx, req)
+func (c *tableServiceClient) Encode(ctx context.Context, req *webapi.EncodeTablesRequest) (*webapi.EncodeTablesResponse, error) {
+	response, err := c.encode.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // TableServiceHandler is an implementation of the agni.v1.webapi.TableService service.
@@ -103,12 +111,12 @@ type TableServiceHandler interface {
 	// per change. A review gives its items and its summary. A query answer gives one table, and a query
 	// set gives one per answered query. A set with a failed query is an invalid argument naming that
 	// query, since a missing table would read as a question that matched nothing.
-	Tabulate(context.Context, *connect.Request[webapi.TabulateRequest]) (*connect.Response[webapi.TabulateResponse], error)
+	Tabulate(context.Context, *webapi.TabulateRequest) (*webapi.TabulateResponse, error)
 	// Encode writes tables as files. It serves a caller that has no encoder of its own and wants the
 	// bytes `--format csv` writes, such as the viewer saving a table (agni issue 956). The CLI uses the
 	// same encoder, so a cell that a spreadsheet would read as a formula is guarded the same way
 	// everywhere. Encode writes the tables as sent, in their order, and reads no design.
-	Encode(context.Context, *connect.Request[webapi.EncodeTablesRequest]) (*connect.Response[webapi.EncodeTablesResponse], error)
+	Encode(context.Context, *webapi.EncodeTablesRequest) (*webapi.EncodeTablesResponse, error)
 }
 
 // NewTableServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -118,13 +126,13 @@ type TableServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewTableServiceHandler(svc TableServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	tableServiceMethods := webapi.File_agni_v1_webapi_tables_proto.Services().ByName("TableService").Methods()
-	tableServiceTabulateHandler := connect.NewUnaryHandler(
+	tableServiceTabulateHandler := connect.NewUnaryHandlerSimple(
 		TableServiceTabulateProcedure,
 		svc.Tabulate,
 		connect.WithSchema(tableServiceMethods.ByName("Tabulate")),
 		connect.WithHandlerOptions(opts...),
 	)
-	tableServiceEncodeHandler := connect.NewUnaryHandler(
+	tableServiceEncodeHandler := connect.NewUnaryHandlerSimple(
 		TableServiceEncodeProcedure,
 		svc.Encode,
 		connect.WithSchema(tableServiceMethods.ByName("Encode")),
@@ -145,10 +153,10 @@ func NewTableServiceHandler(svc TableServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedTableServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTableServiceHandler struct{}
 
-func (UnimplementedTableServiceHandler) Tabulate(context.Context, *connect.Request[webapi.TabulateRequest]) (*connect.Response[webapi.TabulateResponse], error) {
+func (UnimplementedTableServiceHandler) Tabulate(context.Context, *webapi.TabulateRequest) (*webapi.TabulateResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.TableService.Tabulate is not implemented"))
 }
 
-func (UnimplementedTableServiceHandler) Encode(context.Context, *connect.Request[webapi.EncodeTablesRequest]) (*connect.Response[webapi.EncodeTablesResponse], error) {
+func (UnimplementedTableServiceHandler) Encode(context.Context, *webapi.EncodeTablesRequest) (*webapi.EncodeTablesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.TableService.Encode is not implemented"))
 }

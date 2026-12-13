@@ -12,7 +12,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awss3 "github.com/aws/aws-sdk-go-v2/service/s3"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/storeurl"
@@ -120,8 +119,8 @@ func TestAReplicaOpensADesignPushedToAnother(t *testing.T) {
 		t.Fatalf("ingest designs/gw on the second replica: %v", err)
 	}
 	views := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, second)
-	sum, err := views.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snap.GetName()}))
-	if err != nil || len(sum.Msg.GetSheets()) == 0 {
+	sum, err := views.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: snap.GetName()})
+	if err != nil || len(sum.GetSheets()) == 0 {
 		t.Errorf("GetSummary of designs/gw on the second replica = %v, %v; want its sheets", sum, err)
 	}
 }

@@ -2,7 +2,7 @@
 
 This file covers the datasheet tooling, the workbench's drafts, the corpus index, and how the engine reaches a corpus.
 
-- **`datasheet/` is a Go module of its own**, `github.com/panyam/agni/datasheet` (agni 744). It holds `doc`, `derive`, `docindex`, `candidate`, the transport-neutral `dsservice`, its Connect adapter `dsserver`, and the `agnids` binary in `datasheet/cmd/agnids`. It depends on the root and never the reverse (C34, C18). Its tests run in `make datasheet-test`, since `go test ./...` from the root never reaches a nested module.
+- **`datasheet/` is a Go module of its own**, `github.com/panyam/agni/datasheet` (agni 744). It holds `doc`, `derive`, `docindex`, `candidate`, the transport-neutral `dsservice`, `dsserver`, which codes its errors for Connect, and the `agnids` binary in `datasheet/cmd/agnids`. It depends on the root and never the reverse (C34, C18). Its tests run in `make datasheet-test`, since `go test ./...` from the root never reaches a nested module.
 
 ## Tooling
 

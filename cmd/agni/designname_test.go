@@ -98,14 +98,14 @@ const (
 )
 
 func ingestByName(ctx context.Context, c webapiconnect.SnapshotServiceClient, design string) (*webapi.Snapshot, error) {
-	resp, err := c.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{
+	resp, err := c.Ingest(ctx, &webapi.IngestRequest{
 		Snapshot:   &webapi.Snapshot{Design: design},
 		SnapshotId: service.DesignSnapshotID(design),
-	}))
+	})
 	if err != nil {
 		return nil, err
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // A stored design is ingested by its name, and ingesting it again under the id its name derives
@@ -133,7 +133,7 @@ func TestASnapshotNamesItsDesign(t *testing.T) {
 		"an unknown design": {Design: "designs/none"},
 		"design and uri":    {Design: "designs/gw", Uri: first.GetTiers().GetNetlistUri()},
 	} {
-		_, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: def}))
+		_, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: def})
 		want := connect.CodeNotFound
 		if name == "design and uri" {
 			want = connect.CodeInvalidArgument
@@ -164,8 +164,8 @@ func TestASnapshotNamesItsDesign(t *testing.T) {
 	// After a restart the snapshot is rebuilt from its kept definition, by looking the name up again.
 	again2 := designServer(t, store, uploads)
 	checks := webapiconnect.NewCheckServiceClient(http.DefaultClient, again2.URL)
-	resp, err := checks.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: first.GetName()}))
-	if err != nil || len(resp.Msg.GetFindings()) == 0 {
+	resp, err := checks.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: first.GetName()})
+	if err != nil || len(resp.GetFindings()) == 0 {
 		t.Errorf("a check on the snapshot after a restart = %v, %v; want findings from the rebuilt snapshot", resp, err)
 	}
 }

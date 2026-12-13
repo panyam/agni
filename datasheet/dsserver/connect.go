@@ -1,20 +1,18 @@
-// Package dsserver adapts the datasheet service to Connect, the transport agnids serves it over. It
-// is the datasheet module's counterpart of the engine's internal/server, which this module cannot
-// import (agni issue 744).
+// Package dsserver serves the datasheet services over Connect, the transport agnids serves them
+// over. connect-go generates the handler interfaces with simple=true, so each service is its own
+// handler, and CodedErrors gives its errors their Connect codes (agni issue 2448). It is the datasheet
+// module's counterpart of the engine's internal/server, whose error table it does not share (agni
+// issue 744).
 package dsserver
 
 import (
-	"context"
 	"errors"
 	"fmt"
 
 	"connectrpc.com/connect"
 
+	"github.com/panyam/agni/connectcode"
 	"github.com/panyam/agni/datasheet/dsservice"
-	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
-	"github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi/dsapiconnect"
-	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
-	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/service"
 )
 
@@ -43,72 +41,9 @@ func toConnectErr(err error) error {
 	}
 }
 
-// unary runs one rpc: it hands the message to the service, maps a failure to a Connect code with this
-// package's own mapping, and wraps the answer.
-func unary[Req, Resp any](ctx context.Context, req *connect.Request[Req], call func(context.Context, *Req) (*Resp, error)) (*connect.Response[Resp], error) {
-	resp, err := call(ctx, req.Msg)
-	if err != nil {
-		return nil, toConnectErr(err)
-	}
-	return connect.NewResponse(resp), nil
-}
-
-// Datasheet adapts dsservice.DatasheetService to the generated Connect handler interface (the
-// extraction workbench's read side, WS13-006).
-type Datasheet struct {
-	dsapiconnect.UnimplementedDatasheetServiceHandler
-	svc *dsservice.DatasheetService
-}
-
-// NewDatasheet wraps svc for Connect.
-func NewDatasheet(svc *dsservice.DatasheetService) *Datasheet { return &Datasheet{svc: svc} }
-
-func (a *Datasheet) GetDocument(ctx context.Context, req *connect.Request[dsapi.GetDocumentRequest]) (*connect.Response[dsapi.GetDocumentResponse], error) {
-	return unary(ctx, req, a.svc.GetDocument)
-}
-
-func (a *Datasheet) GetDraft(ctx context.Context, req *connect.Request[dsapi.GetDraftRequest]) (*connect.Response[dsapi.GetDraftResponse], error) {
-	return unary(ctx, req, a.svc.GetDraft)
-}
-
-func (a *Datasheet) ListDrafts(ctx context.Context, req *connect.Request[dsapi.ListDraftsRequest]) (*connect.Response[dsapi.ListDraftsResponse], error) {
-	return unary(ctx, req, a.svc.ListDrafts)
-}
-
-func (a *Datasheet) SaveDraft(ctx context.Context, req *connect.Request[dsapi.SaveDraftRequest]) (*connect.Response[dsapi.SaveDraftResponse], error) {
-	return unary(ctx, req, a.svc.SaveDraft)
-}
-
-func (a *Datasheet) PublishDraft(ctx context.Context, req *connect.Request[dsapi.PublishDraftRequest]) (*connect.Response[dsapi.PublishDraftResponse], error) {
-	return unary(ctx, req, a.svc.PublishDraft)
-}
-
-func (a *Datasheet) ExtractDocIR(ctx context.Context, req *connect.Request[dsapi.ExtractDocIRRequest]) (*connect.Response[dsapi.ExtractDocIRResponse], error) {
-	return unary(ctx, req, a.svc.ExtractDocIR)
-}
-
-func (a *Datasheet) GetAnnotations(ctx context.Context, req *connect.Request[dsapi.GetAnnotationsRequest]) (*connect.Response[dsapi.GetAnnotationsResponse], error) {
-	return unary(ctx, req, a.svc.GetAnnotations)
-}
-
-func (a *Datasheet) SaveAnnotations(ctx context.Context, req *connect.Request[dsapi.SaveAnnotationsRequest]) (*connect.Response[dsapi.SaveAnnotationsResponse], error) {
-	return unary(ctx, req, a.svc.SaveAnnotations)
-}
-
-// PartSpec adapts dsservice.PartSpecService to the contract's generated PartSpecService handler.
-// `agni serve --params-url` calls this read side (agni issue 749).
-type PartSpec struct {
-	paramconnect.UnimplementedPartSpecServiceHandler
-	svc *dsservice.PartSpecService
-}
-
-// NewPartSpec wraps svc for Connect.
-func NewPartSpec(svc *dsservice.PartSpecService) *PartSpec { return &PartSpec{svc: svc} }
-
-func (a *PartSpec) BatchGetPartSpecs(ctx context.Context, req *connect.Request[parampb.BatchGetPartSpecsRequest]) (*connect.Response[parampb.BatchGetPartSpecsResponse], error) {
-	return unary(ctx, req, a.svc.BatchGetPartSpecs)
-}
-
-func (a *PartSpec) GetGeneration(ctx context.Context, req *connect.Request[parampb.GetGenerationRequest]) (*connect.Response[parampb.GetGenerationResponse], error) {
-	return unary(ctx, req, a.svc.GetGeneration)
+// CodedErrors maps a datasheet service's errors to Connect codes, with toConnectErr. Pass it last
+// among a handler's options, so it runs inside every other interceptor. An error that is already a
+// Connect error, such as an Unimplemented handler's, passes through as it is.
+func CodedErrors() connect.HandlerOption {
+	return connectcode.Interceptor(toConnectErr)
 }

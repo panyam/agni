@@ -328,6 +328,13 @@ agni reports list designs/memory_unit --remote http://localhost:8080
 before it. Under `--pack` the server's catalog decides the rules, so `--rule` names go as written and
 `--tag` is refused.
 
+A design reads under the packs attached to it first: the default packs of the project its series
+names, then its own, which a push sets to the pack it kept (agni issue 2433). The `--pack` ones
+layer over those, a pack named twice applies once, and `--ignore-attached-packs` applies the
+`--pack` ones alone. A new revision starts with its predecessor's packs. A design holds the packs
+it reads under, such as the one with its project's symbols, and a check names the rules it runs
+with `--pack`. Agni issue 2451 splits the two into libraries and rule sets.
+
 A snapshot can name its design the same way, `Snapshot.design`. The id `DesignSnapshotID` derives
 from the name lets every client that opens the design share one snapshot, and a server started with
 `--store` rebuilds it after a restart by looking the name up again.

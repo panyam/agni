@@ -46,36 +46,36 @@ func TestTheServeRoleReadsWhatTheIngestRolePrepared(t *testing.T) {
 		t.Fatal(err)
 	}
 	served := webapiconnect.NewDesignServiceClient(http.DefaultClient, serve.url)
-	_, err = served.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}))
+	_, err = served.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})
 	if connect.CodeOf(err) != connect.CodeFailedPrecondition || !strings.Contains(err.Error(), "--role serve") {
 		t.Errorf("CreateDesign on the serve role = %v; want FAILED_PRECONDITION naming the role", err)
 	}
-	_, err = webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}}))
+	_, err = webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}})
 	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Errorf("UploadBlobs on the serve role = %v; want FAILED_PRECONDITION", err)
 	}
 
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
-	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	sum := sha256.Sum256(b)
-	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
-	}}))
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000}))
-	if err != nil || op.Msg.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
-		t.Fatalf("the serve role's WaitOperation(%q) = %v, %v; want the ingest role's operation, done", resp.Msg.GetOperation(), op, err)
+	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000})
+	if err != nil || op.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+		t.Fatalf("the serve role's WaitOperation(%q) = %v, %v; want the ingest role's operation, done", resp.GetOperation(), op, err)
 	}
-	m, err := served.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
-	if err != nil || m.Msg.GetOperation() != op.Msg.GetName() {
-		t.Fatalf("the serve role's manifest = %v, %v; want the one naming %s", m, err, op.Msg.GetName())
+	m, err := served.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"})
+	if err != nil || m.GetOperation() != op.GetName() {
+		t.Fatalf("the serve role's manifest = %v, %v; want the one naming %s", m, err, op.GetName())
 	}
 	gateway := &webapi.Snapshot{Design: "designs/gateway"}
 	serve.openBoard(t, gateway)
@@ -87,9 +87,9 @@ func TestTheServeRoleReadsWhatTheIngestRolePrepared(t *testing.T) {
 		t.Fatal(err)
 	}
 	fresh := start(roleServe)
-	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, fresh.url).Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, fresh.url).Ingest(ctx, &webapi.IngestRequest{Snapshot: gateway, ReadBoard: true})
 	if err == nil {
-		_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, fresh.url).GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+		_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, fresh.url).GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
 	}
 	var ce *connect.Error
 	if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition || !strings.Contains(err.Error(), "aren't prepared") {
@@ -164,22 +164,22 @@ func TestANewBuildsServeRoleReadsTheCatalogAnOlderIngestPrepared(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 		t.Fatal(err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	sum := sha256.Sum256(b)
-	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
-	}}))
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000}))
-	if err != nil || op.Msg.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000})
+	if err != nil || op.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
 		t.Fatalf("build-1's preparation = %v, %v; want it done", op, err)
 	}
 	ingest.stop()
@@ -187,8 +187,8 @@ func TestANewBuildsServeRoleReadsTheCatalogAnOlderIngestPrepared(t *testing.T) {
 	gateway := &webapi.Snapshot{Design: "designs/gateway"}
 	next := start(roleServe, "build-2", nil)
 	key := next.openBoard(t, gateway)
-	layers, err := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, next.url).GetBoardLayers(ctx, connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: key, Layers: []string{"F.Cu"}}))
-	if err != nil || len(layers.Msg.GetLayerSheets()) == 0 {
+	layers, err := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, next.url).GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: key, Layers: []string{"F.Cu"}})
+	if err != nil || len(layers.GetLayerSheets()) == 0 {
 		t.Errorf("build-2's serve role GetBoardLayers = %v; want the layers from build-1's parts", err)
 	}
 	if built, _ := next.tallies(); built["parse"] != 0 {
@@ -196,9 +196,9 @@ func TestANewBuildsServeRoleReadsTheCatalogAnOlderIngestPrepared(t *testing.T) {
 	}
 
 	stale := start(roleServe, "build-3", func(m service.ManifestStore) service.ManifestStore { return staleInputs{m} })
-	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, stale.url).Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, stale.url).Ingest(ctx, &webapi.IngestRequest{Snapshot: gateway, ReadBoard: true})
 	if err == nil {
-		_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, stale.url).GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+		_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, stale.url).GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
 	}
 	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Errorf("a serve role whose manifest was made from an older design = %v; want FAILED_PRECONDITION, not that manifest's catalog", err)
@@ -226,22 +226,22 @@ func TestTheServeRoleProxiesWritesToTheIngestURL(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 		t.Fatalf("UploadBlobs through the serve role = %v; want it passed on to ingest", err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, serve.url)
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatalf("CreateDesign through the serve role = %v; want it passed on to ingest", err)
 	}
 	sum := sha256.Sum256(b)
-	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
-	}}))
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000}))
-	if err != nil || op.Msg.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000})
+	if err != nil || op.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
 		t.Fatalf("the preparation of a write sent through the serve role = %v, %v; want ingest's, done", op, err)
 	}
 	serve.openBoard(t, &webapi.Snapshot{Design: "designs/gateway"})
@@ -256,7 +256,7 @@ func TestTheServeRoleProxiesWritesToTheIngestURL(t *testing.T) {
 	}
 
 	plain := start(roleServe, "", nil)
-	_, err = webapiconnect.NewDesignServiceClient(http.DefaultClient, plain.url).CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "other", Design: &webapi.Design{Title: "Other"}}))
+	_, err = webapiconnect.NewDesignServiceClient(http.DefaultClient, plain.url).CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "other", Design: &webapi.Design{Title: "Other"}})
 	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Errorf("CreateDesign on a serve role with no --ingest-url = %v; want FAILED_PRECONDITION", err)
 	}
@@ -295,23 +295,23 @@ func TestTheServeRoleIsReadyOnceItsBuildsPartsExist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 		t.Fatal(err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
 	for _, id := range []string{"gateway", "empty"} {
-		if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: id}})); err != nil {
+		if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: id, Design: &webapi.Design{Title: id}}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	sum := sha256.Sum256(b)
-	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
-	}}))
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000})); err != nil {
+	if _, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -364,39 +364,39 @@ func TestAnyServeReplicaAnswersABoardKeyAnotherHandedOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
 		t.Fatal(err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
-	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
 		t.Fatal(err)
 	}
 	sum := sha256.Sum256(b)
-	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
 		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
-	}}))
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000})); err != nil {
+	if _, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000}); err != nil {
 		t.Fatal(err)
 	}
 
 	a, b2 := start(roleServe), start(roleServe)
-	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, a.url).Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: "designs/gateway"}, ReadBoard: true}))
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, a.url).Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: "designs/gateway"}, ReadBoard: true})
 	if err != nil {
 		t.Fatal(err)
 	}
-	cat, err := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, a.url).GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+	cat, err := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, a.url).GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
 	if err != nil {
 		t.Fatal(err)
 	}
 	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, b2.url)
-	layers, err := view.GetBoardLayers(ctx, connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.Msg.GetGeometryKey(), Layers: []string{"F.Cu"}}))
-	if err != nil || len(layers.Msg.GetLayerSheets()) == 0 {
+	layers, err := view.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu"}})
+	if err != nil || len(layers.GetLayerSheets()) == 0 {
 		t.Errorf("the second replica's GetBoardLayers for the first's geometry key = %v; want the layers", err)
 	}
-	if _, err := view.GetBoardKeys(ctx, connect.NewRequest(&webapi.GetBoardKeysRequest{KeysKey: cat.Msg.GetKeysKey(), Layers: []string{"F.Cu"}})); err != nil {
+	if _, err := view.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Layers: []string{"F.Cu"}}); err != nil {
 		t.Errorf("the second replica's GetBoardKeys for the first's keys key = %v; want the keys", err)
 	}
 }

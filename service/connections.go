@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/panyam/goapplib/storage/connections"
@@ -308,7 +309,12 @@ func (s *ConnectionService) ListConnections(ctx context.Context, _ *webapi.ListC
 }
 
 // DeleteConnection forgets a connection no mount reads through.
-func (s *ConnectionService) DeleteConnection(ctx context.Context, req *webapi.DeleteConnectionRequest) error {
+func (s *ConnectionService) DeleteConnection(ctx context.Context, req *webapi.DeleteConnectionRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteConnection(ctx, req))
+}
+
+// deleteConnection is DeleteConnection for the service's own callers, which want only the error.
+func (s *ConnectionService) deleteConnection(ctx context.Context, req *webapi.DeleteConnectionRequest) error {
 	if s.store == nil {
 		return fmt.Errorf("%w: %s", ErrFailedPrecondition, noConnections)
 	}

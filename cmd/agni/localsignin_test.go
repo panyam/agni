@@ -12,8 +12,6 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
-
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/authgate"
@@ -88,7 +86,7 @@ func TestUsersRoundTripThroughASignIn(t *testing.T) {
 	if ls, err := runCobra(t, tokenCmd(), "ls", "--store", store); err != nil || !strings.Contains(ls, "\tlocal:alice\t") {
 		t.Fatalf("token ls after the sign-in = %q, %v; want a token for local:alice", ls, err)
 	}
-	if _, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, server, bearer(session)).ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{})); err != nil {
+	if _, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, server, bearer(session)).ListMounts(context.Background(), &webapi.ListMountsRequest{}); err != nil {
 		t.Fatalf("ListMounts with alice's session: %v", err)
 	}
 
@@ -148,7 +146,7 @@ func TestAgniLoginWithLocalKeepsTheToken(t *testing.T) {
 	if kept == "" {
 		t.Fatal("agni login --with local kept no token")
 	}
-	if _, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, server, bearer(kept)).ListMounts(context.Background(), connect.NewRequest(&webapi.ListMountsRequest{})); err != nil {
+	if _, err := webapiconnect.NewWorkspaceServiceClient(http.DefaultClient, server, bearer(kept)).ListMounts(context.Background(), &webapi.ListMountsRequest{}); err != nil {
 		t.Fatalf("ListMounts with the kept token: %v", err)
 	}
 	if ls, err := runCobra(t, tokenCmd(), "ls", "--store", store); err != nil || !strings.Contains(ls, "\tlocal:alice\t") {

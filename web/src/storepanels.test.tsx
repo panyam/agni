@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
-import { DesignSchema, ProjectSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import { DesignSchema, ProjectSchema, SeriesSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import { MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
-import { packIsland, packsIsland, projectIsland } from "./storepanels.jsx";
+import { packIsland, packsIsland, projectIsland, projectsIsland } from "./storepanels.jsx";
 
 const fake = vi.hoisted(() => ({
   project: undefined as unknown,
@@ -16,6 +16,10 @@ const fake = vi.hoisted(() => ({
   links: [] as unknown[],
   syncs: [] as string[],
   mounts: [] as unknown[],
+  series: [] as unknown[],
+  seriesFilters: [] as string[],
+  madeSeries: [] as unknown[],
+  madeProjects: [] as unknown[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -25,7 +29,21 @@ vi.mock("./api.js", () => ({
     },
   }),
   projectClient: () => ({
+    listSeries: async (req: { filter?: string }) => {
+      fake.seriesFilters.push(req.filter ?? "");
+      return { series: fake.series, nextPageToken: "" };
+    },
+    createSeries: async (req: { series: unknown }) => {
+      fake.madeSeries.push(req);
+      fake.series = [...fake.series, create(SeriesSchema, req.series as object)];
+      return fake.series[fake.series.length - 1];
+    },
     getProject: async () => fake.project,
+    listProjects: async () => ({ projects: [], nextPageToken: "" }),
+    createProject: async (req: unknown) => {
+      fake.madeProjects.push(req);
+      return create(ProjectSchema, { name: "projects/pk7m2qd9" });
+    },
     updateProject: async (req: { project: { defaultPacks?: string[]; designs?: string[] } }) => {
       fake.updates.push(req);
       const p = fake.project as { defaultPacks: string[]; designs: string[] };
@@ -64,9 +82,30 @@ beforeEach(() => {
   fake.updates = [];
   fake.links = [];
   fake.syncs = [];
+  fake.series = [];
+  fake.seriesFilters = [];
+  fake.madeSeries = [];
 });
 
 describe("a project's page", () => {
+  it("lists the project's series and makes one in the project", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/pmb", title: "MotherBoard" });
+    fake.designs = [];
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb", latestRevision: 3 })];
+    const el = mount((e) => projectIsland(e, null, "pmb"));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=project-series] li").length).toBe(1));
+    expect(fake.seriesFilters).toContain('project = "projects/pmb"');
+    const row = el.querySelector("[data-testid=project-series] li") as HTMLElement;
+    expect(row.querySelector("a")?.getAttribute("href")).toBe("/series/sdv0");
+    expect(row.querySelector(".lb-revision")?.textContent).toBe("@3");
+    const input = el.querySelector("[data-testid=new-series] input[name=title]") as HTMLInputElement;
+    input.value = "DV1";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    (el.querySelector("[data-testid=new-series] button") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=project-series] li").length).toBe(2));
+    expect(fake.madeSeries).toEqual([{ series: { title: "DV1", project: "projects/pmb" } }]);
+  });
+
   it("lists the project's designs through the design list's filter, and orders its default packs", async () => {
     fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", designs: ["designs/bb-1.1.3"], defaultPacks: ["packs/a", "packs/b"] });
     fake.designs = [create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3" }), create(DesignSchema, { name: "designs/other" })];
@@ -148,5 +187,20 @@ describe("a linked pack", () => {
     expect(fake.links[0]).toEqual({ packId: "house", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/packs/house"));
     vi.unstubAllGlobals();
+  });
+});
+
+describe("the projects page", () => {
+  it("makes a project from a title alone, and the server picks its id", async () => {
+    const el = mount((e) => projectsIsland(e, null));
+    const form = el.querySelector("[data-testid=new-project]") as HTMLElement;
+    const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+    const title = form.querySelector('input[name="title"]') as HTMLInputElement;
+    title.value = "MotherBoard";
+    title.dispatchEvent(new Event("input", { bubbles: true }));
+    await vi.waitFor(() => expect(submit.disabled).toBe(false));
+    submit.click();
+    await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard" } }]));
   });
 });

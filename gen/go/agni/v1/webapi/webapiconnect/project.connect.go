@@ -72,36 +72,36 @@ const (
 // ProjectServiceClient is a client for the agni.v1.webapi.ProjectService service.
 type ProjectServiceClient interface {
 	// GetProject returns one project by resource name.
-	GetProject(context.Context, *connect.Request[webapi.GetProjectRequest]) (*connect.Response[webapi.Project], error)
+	GetProject(context.Context, *webapi.GetProjectRequest) (*webapi.Project, error)
 	// ListProjects returns the projects visible across the server's mounts and its store.
-	ListProjects(context.Context, *connect.Request[webapi.ListProjectsRequest]) (*connect.Response[webapi.ListProjectsResponse], error)
+	ListProjects(context.Context, *webapi.ListProjectsRequest) (*webapi.ListProjectsResponse, error)
 	// CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
 	// when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
 	// ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
-	CreateProject(context.Context, *connect.Request[webapi.CreateProjectRequest]) (*connect.Response[webapi.Project], error)
+	CreateProject(context.Context, *webapi.CreateProjectRequest) (*webapi.Project, error)
 	// UpdateProject changes a stored project's title or its designs, the fields update_mask names. A
 	// project declared in a mounted folder is read-only, and a write to it is FAILED_PRECONDITION.
-	UpdateProject(context.Context, *connect.Request[webapi.UpdateProjectRequest]) (*connect.Response[webapi.Project], error)
+	UpdateProject(context.Context, *webapi.UpdateProjectRequest) (*webapi.Project, error)
 	// DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
 	// project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
 	// request forces it, which archives every series naming the project and keeps the project
 	// (agni issue 2431).
-	DeleteProject(context.Context, *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteProject(context.Context, *webapi.DeleteProjectRequest) (*emptypb.Empty, error)
 	// CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
 	// series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
 	// NOT_FOUND.
-	CreateSeries(context.Context, *connect.Request[webapi.CreateSeriesRequest]) (*connect.Response[webapi.Series], error)
+	CreateSeries(context.Context, *webapi.CreateSeriesRequest) (*webapi.Series, error)
 	// GetSeries returns one series by resource name.
-	GetSeries(context.Context, *connect.Request[webapi.GetSeriesRequest]) (*connect.Response[webapi.Series], error)
+	GetSeries(context.Context, *webapi.GetSeriesRequest) (*webapi.Series, error)
 	// ListSeries returns the stored series, ordered by resource name.
-	ListSeries(context.Context, *connect.Request[webapi.ListSeriesRequest]) (*connect.Response[webapi.ListSeriesResponse], error)
+	ListSeries(context.Context, *webapi.ListSeriesRequest) (*webapi.ListSeriesResponse, error)
 	// UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
 	// revisions and every link to them stay.
-	UpdateSeries(context.Context, *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error)
+	UpdateSeries(context.Context, *webapi.UpdateSeriesRequest) (*webapi.Series, error)
 	// DeleteSeries removes a series that holds no designs. One that holds designs is
 	// FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
 	// every design in it and keeps them, so every link to them still resolves (agni issue 2431).
-	DeleteSeries(context.Context, *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteSeries(context.Context, *webapi.DeleteSeriesRequest) (*emptypb.Empty, error)
 	// ResolveDesign answers a viewer's question when it opens a file. Is this file part of a declared
 	// design, and if so which one? This rpc keeps resolution an INTERFACE rather than a path
 	// convention. A file-backed store walks the tree for descriptors, and another store may consult an
@@ -111,7 +111,7 @@ type ProjectServiceClient interface {
 	// the ordinary case. A file that resolves to no design gets the plain viewer and the built-in
 	// catalog, so it cannot be checked against some other project's rules. So the project surfaces
 	// cannot be misapplied, by structure rather than by convention.
-	ResolveDesign(context.Context, *connect.Request[webapi.ResolveDesignRequest]) (*connect.Response[webapi.ResolveDesignResponse], error)
+	ResolveDesign(context.Context, *webapi.ResolveDesignRequest) (*webapi.ResolveDesignResponse, error)
 }
 
 // NewProjectServiceClient constructs a client for the agni.v1.webapi.ProjectService service. By
@@ -210,93 +210,137 @@ type projectServiceClient struct {
 }
 
 // GetProject calls agni.v1.webapi.ProjectService.GetProject.
-func (c *projectServiceClient) GetProject(ctx context.Context, req *connect.Request[webapi.GetProjectRequest]) (*connect.Response[webapi.Project], error) {
-	return c.getProject.CallUnary(ctx, req)
+func (c *projectServiceClient) GetProject(ctx context.Context, req *webapi.GetProjectRequest) (*webapi.Project, error) {
+	response, err := c.getProject.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListProjects calls agni.v1.webapi.ProjectService.ListProjects.
-func (c *projectServiceClient) ListProjects(ctx context.Context, req *connect.Request[webapi.ListProjectsRequest]) (*connect.Response[webapi.ListProjectsResponse], error) {
-	return c.listProjects.CallUnary(ctx, req)
+func (c *projectServiceClient) ListProjects(ctx context.Context, req *webapi.ListProjectsRequest) (*webapi.ListProjectsResponse, error) {
+	response, err := c.listProjects.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CreateProject calls agni.v1.webapi.ProjectService.CreateProject.
-func (c *projectServiceClient) CreateProject(ctx context.Context, req *connect.Request[webapi.CreateProjectRequest]) (*connect.Response[webapi.Project], error) {
-	return c.createProject.CallUnary(ctx, req)
+func (c *projectServiceClient) CreateProject(ctx context.Context, req *webapi.CreateProjectRequest) (*webapi.Project, error) {
+	response, err := c.createProject.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateProject calls agni.v1.webapi.ProjectService.UpdateProject.
-func (c *projectServiceClient) UpdateProject(ctx context.Context, req *connect.Request[webapi.UpdateProjectRequest]) (*connect.Response[webapi.Project], error) {
-	return c.updateProject.CallUnary(ctx, req)
+func (c *projectServiceClient) UpdateProject(ctx context.Context, req *webapi.UpdateProjectRequest) (*webapi.Project, error) {
+	response, err := c.updateProject.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteProject calls agni.v1.webapi.ProjectService.DeleteProject.
-func (c *projectServiceClient) DeleteProject(ctx context.Context, req *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteProject.CallUnary(ctx, req)
+func (c *projectServiceClient) DeleteProject(ctx context.Context, req *webapi.DeleteProjectRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteProject.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // CreateSeries calls agni.v1.webapi.ProjectService.CreateSeries.
-func (c *projectServiceClient) CreateSeries(ctx context.Context, req *connect.Request[webapi.CreateSeriesRequest]) (*connect.Response[webapi.Series], error) {
-	return c.createSeries.CallUnary(ctx, req)
+func (c *projectServiceClient) CreateSeries(ctx context.Context, req *webapi.CreateSeriesRequest) (*webapi.Series, error) {
+	response, err := c.createSeries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetSeries calls agni.v1.webapi.ProjectService.GetSeries.
-func (c *projectServiceClient) GetSeries(ctx context.Context, req *connect.Request[webapi.GetSeriesRequest]) (*connect.Response[webapi.Series], error) {
-	return c.getSeries.CallUnary(ctx, req)
+func (c *projectServiceClient) GetSeries(ctx context.Context, req *webapi.GetSeriesRequest) (*webapi.Series, error) {
+	response, err := c.getSeries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ListSeries calls agni.v1.webapi.ProjectService.ListSeries.
-func (c *projectServiceClient) ListSeries(ctx context.Context, req *connect.Request[webapi.ListSeriesRequest]) (*connect.Response[webapi.ListSeriesResponse], error) {
-	return c.listSeries.CallUnary(ctx, req)
+func (c *projectServiceClient) ListSeries(ctx context.Context, req *webapi.ListSeriesRequest) (*webapi.ListSeriesResponse, error) {
+	response, err := c.listSeries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // UpdateSeries calls agni.v1.webapi.ProjectService.UpdateSeries.
-func (c *projectServiceClient) UpdateSeries(ctx context.Context, req *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error) {
-	return c.updateSeries.CallUnary(ctx, req)
+func (c *projectServiceClient) UpdateSeries(ctx context.Context, req *webapi.UpdateSeriesRequest) (*webapi.Series, error) {
+	response, err := c.updateSeries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // DeleteSeries calls agni.v1.webapi.ProjectService.DeleteSeries.
-func (c *projectServiceClient) DeleteSeries(ctx context.Context, req *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error) {
-	return c.deleteSeries.CallUnary(ctx, req)
+func (c *projectServiceClient) DeleteSeries(ctx context.Context, req *webapi.DeleteSeriesRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteSeries.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ResolveDesign calls agni.v1.webapi.ProjectService.ResolveDesign.
-func (c *projectServiceClient) ResolveDesign(ctx context.Context, req *connect.Request[webapi.ResolveDesignRequest]) (*connect.Response[webapi.ResolveDesignResponse], error) {
-	return c.resolveDesign.CallUnary(ctx, req)
+func (c *projectServiceClient) ResolveDesign(ctx context.Context, req *webapi.ResolveDesignRequest) (*webapi.ResolveDesignResponse, error) {
+	response, err := c.resolveDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // ProjectServiceHandler is an implementation of the agni.v1.webapi.ProjectService service.
 type ProjectServiceHandler interface {
 	// GetProject returns one project by resource name.
-	GetProject(context.Context, *connect.Request[webapi.GetProjectRequest]) (*connect.Response[webapi.Project], error)
+	GetProject(context.Context, *webapi.GetProjectRequest) (*webapi.Project, error)
 	// ListProjects returns the projects visible across the server's mounts and its store.
-	ListProjects(context.Context, *connect.Request[webapi.ListProjectsRequest]) (*connect.Response[webapi.ListProjectsResponse], error)
+	ListProjects(context.Context, *webapi.ListProjectsRequest) (*webapi.ListProjectsResponse, error)
 	// CreateProject stores a new project, a list of designs (agni issue 1694). The server assigns its id
 	// when project_id is empty (agni issue 2429). An id taken by a stored or mounted project is
 	// ALREADY_EXISTS, and a server started without --store answers FAILED_PRECONDITION.
-	CreateProject(context.Context, *connect.Request[webapi.CreateProjectRequest]) (*connect.Response[webapi.Project], error)
+	CreateProject(context.Context, *webapi.CreateProjectRequest) (*webapi.Project, error)
 	// UpdateProject changes a stored project's title or its designs, the fields update_mask names. A
 	// project declared in a mounted folder is read-only, and a write to it is FAILED_PRECONDITION.
-	UpdateProject(context.Context, *connect.Request[webapi.UpdateProjectRequest]) (*connect.Response[webapi.Project], error)
+	UpdateProject(context.Context, *webapi.UpdateProjectRequest) (*webapi.Project, error)
 	// DeleteProject removes a stored project. Its designs stay, since a project only lists them. A
 	// project a series names is FAILED_PRECONDITION, naming the series (agni issue 2429), unless the
 	// request forces it, which archives every series naming the project and keeps the project
 	// (agni issue 2431).
-	DeleteProject(context.Context, *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteProject(context.Context, *webapi.DeleteProjectRequest) (*emptypb.Empty, error)
 	// CreateSeries stores a new series in a project (agni issue 2429). The server assigns its id when
 	// series_id is empty. A taken id is ALREADY_EXISTS, and a project the server does not store is
 	// NOT_FOUND.
-	CreateSeries(context.Context, *connect.Request[webapi.CreateSeriesRequest]) (*connect.Response[webapi.Series], error)
+	CreateSeries(context.Context, *webapi.CreateSeriesRequest) (*webapi.Series, error)
 	// GetSeries returns one series by resource name.
-	GetSeries(context.Context, *connect.Request[webapi.GetSeriesRequest]) (*connect.Response[webapi.Series], error)
+	GetSeries(context.Context, *webapi.GetSeriesRequest) (*webapi.Series, error)
 	// ListSeries returns the stored series, ordered by resource name.
-	ListSeries(context.Context, *connect.Request[webapi.ListSeriesRequest]) (*connect.Response[webapi.ListSeriesResponse], error)
+	ListSeries(context.Context, *webapi.ListSeriesRequest) (*webapi.ListSeriesResponse, error)
 	// UpdateSeries changes a series' title or project, the fields update_mask names. Its name, its
 	// revisions and every link to them stay.
-	UpdateSeries(context.Context, *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error)
+	UpdateSeries(context.Context, *webapi.UpdateSeriesRequest) (*webapi.Series, error)
 	// DeleteSeries removes a series that holds no designs. One that holds designs is
 	// FAILED_PRECONDITION, naming them, unless the request forces it, which archives the series and
 	// every design in it and keeps them, so every link to them still resolves (agni issue 2431).
-	DeleteSeries(context.Context, *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error)
+	DeleteSeries(context.Context, *webapi.DeleteSeriesRequest) (*emptypb.Empty, error)
 	// ResolveDesign answers a viewer's question when it opens a file. Is this file part of a declared
 	// design, and if so which one? This rpc keeps resolution an INTERFACE rather than a path
 	// convention. A file-backed store walks the tree for descriptors, and another store may consult an
@@ -306,7 +350,7 @@ type ProjectServiceHandler interface {
 	// the ordinary case. A file that resolves to no design gets the plain viewer and the built-in
 	// catalog, so it cannot be checked against some other project's rules. So the project surfaces
 	// cannot be misapplied, by structure rather than by convention.
-	ResolveDesign(context.Context, *connect.Request[webapi.ResolveDesignRequest]) (*connect.Response[webapi.ResolveDesignResponse], error)
+	ResolveDesign(context.Context, *webapi.ResolveDesignRequest) (*webapi.ResolveDesignResponse, error)
 }
 
 // NewProjectServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -316,67 +360,67 @@ type ProjectServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewProjectServiceHandler(svc ProjectServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	projectServiceMethods := webapi.File_agni_v1_webapi_project_proto.Services().ByName("ProjectService").Methods()
-	projectServiceGetProjectHandler := connect.NewUnaryHandler(
+	projectServiceGetProjectHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceGetProjectProcedure,
 		svc.GetProject,
 		connect.WithSchema(projectServiceMethods.ByName("GetProject")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceListProjectsHandler := connect.NewUnaryHandler(
+	projectServiceListProjectsHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceListProjectsProcedure,
 		svc.ListProjects,
 		connect.WithSchema(projectServiceMethods.ByName("ListProjects")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceCreateProjectHandler := connect.NewUnaryHandler(
+	projectServiceCreateProjectHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceCreateProjectProcedure,
 		svc.CreateProject,
 		connect.WithSchema(projectServiceMethods.ByName("CreateProject")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceUpdateProjectHandler := connect.NewUnaryHandler(
+	projectServiceUpdateProjectHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceUpdateProjectProcedure,
 		svc.UpdateProject,
 		connect.WithSchema(projectServiceMethods.ByName("UpdateProject")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceDeleteProjectHandler := connect.NewUnaryHandler(
+	projectServiceDeleteProjectHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceDeleteProjectProcedure,
 		svc.DeleteProject,
 		connect.WithSchema(projectServiceMethods.ByName("DeleteProject")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceCreateSeriesHandler := connect.NewUnaryHandler(
+	projectServiceCreateSeriesHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceCreateSeriesProcedure,
 		svc.CreateSeries,
 		connect.WithSchema(projectServiceMethods.ByName("CreateSeries")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceGetSeriesHandler := connect.NewUnaryHandler(
+	projectServiceGetSeriesHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceGetSeriesProcedure,
 		svc.GetSeries,
 		connect.WithSchema(projectServiceMethods.ByName("GetSeries")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceListSeriesHandler := connect.NewUnaryHandler(
+	projectServiceListSeriesHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceListSeriesProcedure,
 		svc.ListSeries,
 		connect.WithSchema(projectServiceMethods.ByName("ListSeries")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceUpdateSeriesHandler := connect.NewUnaryHandler(
+	projectServiceUpdateSeriesHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceUpdateSeriesProcedure,
 		svc.UpdateSeries,
 		connect.WithSchema(projectServiceMethods.ByName("UpdateSeries")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceDeleteSeriesHandler := connect.NewUnaryHandler(
+	projectServiceDeleteSeriesHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceDeleteSeriesProcedure,
 		svc.DeleteSeries,
 		connect.WithSchema(projectServiceMethods.ByName("DeleteSeries")),
 		connect.WithHandlerOptions(opts...),
 	)
-	projectServiceResolveDesignHandler := connect.NewUnaryHandler(
+	projectServiceResolveDesignHandler := connect.NewUnaryHandlerSimple(
 		ProjectServiceResolveDesignProcedure,
 		svc.ResolveDesign,
 		connect.WithSchema(projectServiceMethods.ByName("ResolveDesign")),
@@ -415,46 +459,46 @@ func NewProjectServiceHandler(svc ProjectServiceHandler, opts ...connect.Handler
 // UnimplementedProjectServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedProjectServiceHandler struct{}
 
-func (UnimplementedProjectServiceHandler) GetProject(context.Context, *connect.Request[webapi.GetProjectRequest]) (*connect.Response[webapi.Project], error) {
+func (UnimplementedProjectServiceHandler) GetProject(context.Context, *webapi.GetProjectRequest) (*webapi.Project, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.GetProject is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) ListProjects(context.Context, *connect.Request[webapi.ListProjectsRequest]) (*connect.Response[webapi.ListProjectsResponse], error) {
+func (UnimplementedProjectServiceHandler) ListProjects(context.Context, *webapi.ListProjectsRequest) (*webapi.ListProjectsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.ListProjects is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) CreateProject(context.Context, *connect.Request[webapi.CreateProjectRequest]) (*connect.Response[webapi.Project], error) {
+func (UnimplementedProjectServiceHandler) CreateProject(context.Context, *webapi.CreateProjectRequest) (*webapi.Project, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.CreateProject is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) UpdateProject(context.Context, *connect.Request[webapi.UpdateProjectRequest]) (*connect.Response[webapi.Project], error) {
+func (UnimplementedProjectServiceHandler) UpdateProject(context.Context, *webapi.UpdateProjectRequest) (*webapi.Project, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.UpdateProject is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) DeleteProject(context.Context, *connect.Request[webapi.DeleteProjectRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedProjectServiceHandler) DeleteProject(context.Context, *webapi.DeleteProjectRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.DeleteProject is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) CreateSeries(context.Context, *connect.Request[webapi.CreateSeriesRequest]) (*connect.Response[webapi.Series], error) {
+func (UnimplementedProjectServiceHandler) CreateSeries(context.Context, *webapi.CreateSeriesRequest) (*webapi.Series, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.CreateSeries is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) GetSeries(context.Context, *connect.Request[webapi.GetSeriesRequest]) (*connect.Response[webapi.Series], error) {
+func (UnimplementedProjectServiceHandler) GetSeries(context.Context, *webapi.GetSeriesRequest) (*webapi.Series, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.GetSeries is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) ListSeries(context.Context, *connect.Request[webapi.ListSeriesRequest]) (*connect.Response[webapi.ListSeriesResponse], error) {
+func (UnimplementedProjectServiceHandler) ListSeries(context.Context, *webapi.ListSeriesRequest) (*webapi.ListSeriesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.ListSeries is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) UpdateSeries(context.Context, *connect.Request[webapi.UpdateSeriesRequest]) (*connect.Response[webapi.Series], error) {
+func (UnimplementedProjectServiceHandler) UpdateSeries(context.Context, *webapi.UpdateSeriesRequest) (*webapi.Series, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.UpdateSeries is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) DeleteSeries(context.Context, *connect.Request[webapi.DeleteSeriesRequest]) (*connect.Response[emptypb.Empty], error) {
+func (UnimplementedProjectServiceHandler) DeleteSeries(context.Context, *webapi.DeleteSeriesRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.DeleteSeries is not implemented"))
 }
 
-func (UnimplementedProjectServiceHandler) ResolveDesign(context.Context, *connect.Request[webapi.ResolveDesignRequest]) (*connect.Response[webapi.ResolveDesignResponse], error) {
+func (UnimplementedProjectServiceHandler) ResolveDesign(context.Context, *webapi.ResolveDesignRequest) (*webapi.ResolveDesignResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ProjectService.ResolveDesign is not implemented"))
 }

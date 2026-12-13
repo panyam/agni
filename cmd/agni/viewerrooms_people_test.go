@@ -87,13 +87,13 @@ func signInPerson(t *testing.T, srv, who, design string) person {
 	t.Cleanup(browser.Close)
 
 	rc := webapiconnect.NewViewerRoomServiceClient(http.DefaultClient, srv)
-	req := connect.NewRequest(&webapi.JoinViewerRoomRequest{Design: design})
-	req.Header().Set("Authorization", "Bearer "+tok.Token)
-	joined, err := rc.JoinViewerRoom(t.Context(), req)
+	ctx, call := connect.NewClientContext(t.Context())
+	call.RequestHeader().Set("Authorization", "Bearer "+tok.Token)
+	joined, err := rc.JoinViewerRoom(ctx, &webapi.JoinViewerRoomRequest{Design: design})
 	if err != nil {
 		t.Fatalf("%s joins the viewer room: %v", who, err)
 	}
-	tab, err := rooms.JoinPage(t.Context(), massrelay.Dial(browser.URL+strings.TrimSuffix(joined.Msg.GetRelayUrl(), "/"), joined.Msg.GetToken()), joined.Msg.GetRoom())
+	tab, err := rooms.JoinPage(t.Context(), massrelay.Dial(browser.URL+strings.TrimSuffix(joined.GetRelayUrl(), "/"), joined.GetToken()), joined.GetRoom())
 	if err != nil {
 		t.Fatalf("%s's tab joins its room on the relay: %v", who, err)
 	}
@@ -106,7 +106,7 @@ func signInPerson(t *testing.T, srv, who, design string) person {
 		t.Fatalf("%s's agent connects: %v", who, err)
 	}
 	t.Cleanup(func() { _ = agent.Close() })
-	return person{room: joined.Msg.GetRoom(), tab: tab, agent: agent}
+	return person{room: joined.GetRoom(), tab: tab, agent: agent}
 }
 
 // offer has tab offer the declared page tool name, answering with answer, so a call on it reaches the

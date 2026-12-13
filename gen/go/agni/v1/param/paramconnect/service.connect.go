@@ -47,10 +47,10 @@ type PartSpecServiceClient interface {
 	// with no published spec is simply absent from the answer. That is not an error, because most
 	// parts on a board are never seeded. Matching is case-insensitive and never fuzzy, as
 	// param.ParamSet.Lookup matches.
-	BatchGetPartSpecs(context.Context, *connect.Request[param.BatchGetPartSpecsRequest]) (*connect.Response[param.BatchGetPartSpecsResponse], error)
+	BatchGetPartSpecs(context.Context, *param.BatchGetPartSpecsRequest) (*param.BatchGetPartSpecsResponse, error)
 	// GetGeneration returns the corpus generation alone, so a cache can check it is current without
 	// fetching any spec.
-	GetGeneration(context.Context, *connect.Request[param.GetGenerationRequest]) (*connect.Response[param.GetGenerationResponse], error)
+	GetGeneration(context.Context, *param.GetGenerationRequest) (*param.GetGenerationResponse, error)
 }
 
 // NewPartSpecServiceClient constructs a client for the agni.v1.param.PartSpecService service. By
@@ -86,13 +86,21 @@ type partSpecServiceClient struct {
 }
 
 // BatchGetPartSpecs calls agni.v1.param.PartSpecService.BatchGetPartSpecs.
-func (c *partSpecServiceClient) BatchGetPartSpecs(ctx context.Context, req *connect.Request[param.BatchGetPartSpecsRequest]) (*connect.Response[param.BatchGetPartSpecsResponse], error) {
-	return c.batchGetPartSpecs.CallUnary(ctx, req)
+func (c *partSpecServiceClient) BatchGetPartSpecs(ctx context.Context, req *param.BatchGetPartSpecsRequest) (*param.BatchGetPartSpecsResponse, error) {
+	response, err := c.batchGetPartSpecs.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetGeneration calls agni.v1.param.PartSpecService.GetGeneration.
-func (c *partSpecServiceClient) GetGeneration(ctx context.Context, req *connect.Request[param.GetGenerationRequest]) (*connect.Response[param.GetGenerationResponse], error) {
-	return c.getGeneration.CallUnary(ctx, req)
+func (c *partSpecServiceClient) GetGeneration(ctx context.Context, req *param.GetGenerationRequest) (*param.GetGenerationResponse, error) {
+	response, err := c.getGeneration.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // PartSpecServiceHandler is an implementation of the agni.v1.param.PartSpecService service.
@@ -101,10 +109,10 @@ type PartSpecServiceHandler interface {
 	// with no published spec is simply absent from the answer. That is not an error, because most
 	// parts on a board are never seeded. Matching is case-insensitive and never fuzzy, as
 	// param.ParamSet.Lookup matches.
-	BatchGetPartSpecs(context.Context, *connect.Request[param.BatchGetPartSpecsRequest]) (*connect.Response[param.BatchGetPartSpecsResponse], error)
+	BatchGetPartSpecs(context.Context, *param.BatchGetPartSpecsRequest) (*param.BatchGetPartSpecsResponse, error)
 	// GetGeneration returns the corpus generation alone, so a cache can check it is current without
 	// fetching any spec.
-	GetGeneration(context.Context, *connect.Request[param.GetGenerationRequest]) (*connect.Response[param.GetGenerationResponse], error)
+	GetGeneration(context.Context, *param.GetGenerationRequest) (*param.GetGenerationResponse, error)
 }
 
 // NewPartSpecServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -114,13 +122,13 @@ type PartSpecServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewPartSpecServiceHandler(svc PartSpecServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	partSpecServiceMethods := param.File_agni_v1_param_service_proto.Services().ByName("PartSpecService").Methods()
-	partSpecServiceBatchGetPartSpecsHandler := connect.NewUnaryHandler(
+	partSpecServiceBatchGetPartSpecsHandler := connect.NewUnaryHandlerSimple(
 		PartSpecServiceBatchGetPartSpecsProcedure,
 		svc.BatchGetPartSpecs,
 		connect.WithSchema(partSpecServiceMethods.ByName("BatchGetPartSpecs")),
 		connect.WithHandlerOptions(opts...),
 	)
-	partSpecServiceGetGenerationHandler := connect.NewUnaryHandler(
+	partSpecServiceGetGenerationHandler := connect.NewUnaryHandlerSimple(
 		PartSpecServiceGetGenerationProcedure,
 		svc.GetGeneration,
 		connect.WithSchema(partSpecServiceMethods.ByName("GetGeneration")),
@@ -141,10 +149,10 @@ func NewPartSpecServiceHandler(svc PartSpecServiceHandler, opts ...connect.Handl
 // UnimplementedPartSpecServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedPartSpecServiceHandler struct{}
 
-func (UnimplementedPartSpecServiceHandler) BatchGetPartSpecs(context.Context, *connect.Request[param.BatchGetPartSpecsRequest]) (*connect.Response[param.BatchGetPartSpecsResponse], error) {
+func (UnimplementedPartSpecServiceHandler) BatchGetPartSpecs(context.Context, *param.BatchGetPartSpecsRequest) (*param.BatchGetPartSpecsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.param.PartSpecService.BatchGetPartSpecs is not implemented"))
 }
 
-func (UnimplementedPartSpecServiceHandler) GetGeneration(context.Context, *connect.Request[param.GetGenerationRequest]) (*connect.Response[param.GetGenerationResponse], error) {
+func (UnimplementedPartSpecServiceHandler) GetGeneration(context.Context, *param.GetGenerationRequest) (*param.GetGenerationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.param.PartSpecService.GetGeneration is not implemented"))
 }

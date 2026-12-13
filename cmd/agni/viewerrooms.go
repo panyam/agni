@@ -36,7 +36,7 @@ func serveViewerRooms(mux *http.ServeMux, mcpSrv *mcpkit.Server, projects *servi
 		return nil, err
 	}
 	rooms = service.NewViewerRoomService(projects, vr, relayPath)
-	mux.Handle(webapiconnect.NewViewerRoomServiceHandler(server.NewViewerRoom(rooms), opts...))
+	mux.Handle(webapiconnect.NewViewerRoomServiceHandler(rooms, append(opts, server.CodedErrors())...))
 	mux.Handle(relayPath, http.StripPrefix(relayPath[:len(relayPath)-1], vr.Relay()))
 	vr.Register(mcpSrv)
 	return vr, nil

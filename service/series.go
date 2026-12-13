@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -261,7 +262,12 @@ func (s *ProjectService) UpdateSeries(ctx context.Context, req *webapi.UpdateSer
 // DeleteSeries removes a series that holds no designs, and refuses one that does, naming them. A
 // forced delete of one that does archives it and every design in it, and keeps them, so every link
 // to them still resolves (agni issue 2431).
-func (s *ProjectService) DeleteSeries(ctx context.Context, req *webapi.DeleteSeriesRequest) error {
+func (s *ProjectService) DeleteSeries(ctx context.Context, req *webapi.DeleteSeriesRequest) (*emptypb.Empty, error) {
+	return emptied(s.deleteSeries(ctx, req))
+}
+
+// deleteSeries is DeleteSeries for the service's own callers, which want only the error.
+func (s *ProjectService) deleteSeries(ctx context.Context, req *webapi.DeleteSeriesRequest) error {
 	id, err := s.seriesID(req.GetName())
 	if err != nil {
 		return err

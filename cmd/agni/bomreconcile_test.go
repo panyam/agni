@@ -9,7 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -128,21 +127,21 @@ func TestAnAddedDesignKeepsItsBom(t *testing.T) {
 	dir := t.TempDir()
 	srv := designServerCapped(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), 1<<28, mountset.Folder("ex", ex))
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	added, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://ex/boards/gateway", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gateway"}}}))
+	added, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://ex/boards/gateway", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gateway"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u := added.Msg.GetDesigns()[0].GetBomUri(); !strings.HasSuffix(u, "/bom/bom.csv") {
+	if u := added.GetDesigns()[0].GetBomUri(); !strings.HasSuffix(u, "/bom/bom.csv") {
 		t.Errorf("gateway's bom_uri = %q; want the view's bom artifact", u)
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.ContainsFunc(arts.Msg.GetArtifacts(), func(a *webapi.Artifact) bool {
+	if !slices.ContainsFunc(arts.GetArtifacts(), func(a *webapi.Artifact) bool {
 		return a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM && a.GetName() == "designs/gateway/artifacts/bom" && len(a.GetFiles()) == 1 && a.GetFiles()[0].GetPath() == "bom.csv"
 	}) {
-		t.Errorf("gateway's artifacts = %v; want a bom artifact holding bom.csv", arts.Msg.GetArtifacts())
+		t.Errorf("gateway's artifacts = %v; want a bom artifact holding bom.csv", arts.GetArtifacts())
 	}
 	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
 	if err != nil {
@@ -170,11 +169,11 @@ func TestAPushedDesignReadsItsBomUnderItsProject(t *testing.T) {
 		}
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"}))
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := d.Msg.GetPacks(); !slices.Equal(got, []string{"packs/bom-reconcile"}) {
+	if got := d.GetPacks(); !slices.Equal(got, []string{"packs/bom-reconcile"}) {
 		t.Errorf("the pushed design's packs = %v; want [packs/bom-reconcile]", got)
 	}
 	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
@@ -213,20 +212,20 @@ func TestPushingADesignWithNoBomRemovesTheKeptOne(t *testing.T) {
 		t.Fatalf("second push: %v\n%s", err, out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway-2"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway-2"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM {
 			t.Errorf("the design keeps %s after its design.yaml dropped bom:", a.GetName())
 		}
 	}
-	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway-2"}))
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway-2"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u := d.Msg.GetBomUri(); u != "" {
+	if u := d.GetBomUri(); u != "" {
 		t.Errorf("the design's bom_uri = %q after its design.yaml dropped bom:; want none", u)
 	}
 }
@@ -244,11 +243,11 @@ func TestUpdatingAnAddedDesignWithNoBomRemovesTheKeptOne(t *testing.T) {
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	add := func(on webapi.OnExists) *webapi.AddDesignsResponse {
 		t.Helper()
-		resp, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://ex/boards/gateway", OnExists: on, Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gateway"}}}))
+		resp, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://ex/boards/gateway", OnExists: on, Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gateway"}}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return resp.Msg
+		return resp
 	}
 	add(webapi.OnExists_ON_EXISTS_FAIL)
 	desc := filepath.Join(root, "boards", "gateway", "design.yaml")
@@ -262,11 +261,11 @@ func TestUpdatingAnAddedDesignWithNoBomRemovesTheKeptOne(t *testing.T) {
 	if got := add(webapi.OnExists_ON_EXISTS_UPDATE).GetResults()[0].GetOutcome(); got != webapi.AddOutcome_ADD_OUTCOME_UPDATED {
 		t.Errorf("the update's outcome = %v; want UPDATED, since the design.yaml dropped its BOM", got)
 	}
-	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, a := range arts.Msg.GetArtifacts() {
+	for _, a := range arts.GetArtifacts() {
 		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM {
 			t.Errorf("the design keeps %s after its design.yaml dropped bom:", a.GetName())
 		}

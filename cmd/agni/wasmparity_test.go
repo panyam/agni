@@ -17,7 +17,6 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/goapplib/storage/mounts"
 
-	"connectrpc.com/connect"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
@@ -200,11 +199,11 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	// names the snapshot of the host it is asked of.
 	snaps := map[webapiconnect.SnapshotServiceClient]string{}
 	for _, c := range []parityClients{served, wasm} {
-		s, err := c.snap.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}}))
+		s, err := c.snap.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}})
 		if err != nil {
 			t.Fatalf("Ingest %s: %v", design, err)
 		}
-		snaps[c.snap] = s.Msg.GetName()
+		snaps[c.snap] = s.GetName()
 	}
 	snapOn := func(c parityClients) string { return snaps[c.snap] }
 	ask := func(name string, call func(parityClients) (proto.Message, error)) proto.Message {
@@ -222,7 +221,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	}
 
 	got := ask("GetSummary", func(c parityClients) (proto.Message, error) {
-		r, err := c.design.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snapOn(c)}))
+		r, err := c.design.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: snapOn(c)})
 		return msgOf(r, err)
 	})
 	sheets := got.(*webapi.GetSummaryResponse).GetSheets()
@@ -236,37 +235,37 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	}
 	for _, s := range sheets {
 		ask("GetSheet "+s.GetId(), func(c parityClients) (proto.Message, error) {
-			r, err := c.design.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snapOn(c), Sheet: s.GetId()}))
+			r, err := c.design.GetSheet(ctx, &webapi.GetSheetRequest{Snapshot: snapOn(c), Sheet: s.GetId()})
 			return msgOf(r, err)
 		})
 	}
 	// The page ingests with read_board after the first sheet draws (agni issue 1061), on either host.
 	// Only the name belongs to the host, since each host picks it at random.
 	ask("Ingest read_board", func(c parityClients) (proto.Message, error) {
-		r, err := c.snap.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}, ReadBoard: true}))
+		r, err := c.snap.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}, ReadBoard: true})
 		if err != nil {
 			return nil, err
 		}
-		if r.Msg.GetName() == "" {
+		if r.GetName() == "" {
 			return nil, fmt.Errorf("the snapshot has no name")
 		}
-		r.Msg.Name = ""
-		return r.Msg, nil
+		r.Name = ""
+		return r, nil
 	})
 	report := ask("GetCheckReport", func(c parityClients) (proto.Message, error) {
-		r, err := c.check.GetCheckReport(ctx, connect.NewRequest(&webapi.GetCheckReportRequest{Snapshot: snapOn(c)}))
+		r, err := c.check.GetCheckReport(ctx, &webapi.GetCheckReportRequest{Snapshot: snapOn(c)})
 		return msgOf(r, err)
 	})
 	sections := report.(*webapi.GetCheckReportResponse).GetReport().GetSections()
 	// A check asked about one subject answers on both hosts alike (agni issue 897), so the viewer's
 	// question about a selected net does not depend on which engine the page runs.
-	whole, err := served.check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snapOn(served)}))
-	if err != nil || len(whole.Msg.GetVerdicts()) == 0 {
-		t.Fatalf("CheckDesign: err %v with %d verdicts, so there is no subject to ask about", err, len(whole.Msg.GetVerdicts()))
+	whole, err := served.check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snapOn(served)})
+	if err != nil || len(whole.GetVerdicts()) == 0 {
+		t.Fatalf("CheckDesign: err %v with %d verdicts, so there is no subject to ask about", err, len(whole.GetVerdicts()))
 	}
-	subject := whole.Msg.GetVerdicts()[0].GetSubjects()[0]
+	subject := whole.GetVerdicts()[0].GetSubjects()[0]
 	scoped := ask("CheckDesign scoped", func(c parityClients) (proto.Message, error) {
-		r, err := c.check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snapOn(c), Subjects: []*checkspb.Subject{subject}}))
+		r, err := c.check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snapOn(c), Subjects: []*checkspb.Subject{subject}})
 		return msgOf(r, err)
 	})
 	if len(scoped.(*webapi.CheckDesignResponse).GetVerdicts()) == 0 {
@@ -275,14 +274,14 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	// Where a selection is drawn, the board included, is the same answer on either host (agni issue
 	// 1325), so a click on one pane opens the same sheet of the other whichever engine runs the page.
 	var locateSubjects []*checkspb.Subject
-	for _, v := range whole.Msg.GetVerdicts() {
+	for _, v := range whole.GetVerdicts() {
 		if len(locateSubjects) == 8 {
 			break
 		}
 		locateSubjects = append(locateSubjects, v.GetSubjects()...)
 	}
 	located := ask("LocateSubjects", func(c parityClients) (proto.Message, error) {
-		r, err := c.design.LocateSubjects(ctx, connect.NewRequest(&webapi.LocateSubjectsRequest{Snapshot: snapOn(c), Subjects: locateSubjects, Board: true}))
+		r, err := c.design.LocateSubjects(ctx, &webapi.LocateSubjectsRequest{Snapshot: snapOn(c), Subjects: locateSubjects, Board: true})
 		return msgOf(r, err)
 	})
 	drawn := 0
@@ -297,7 +296,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	// A walk outwards from a part is the same answer on either host (agni issue 1339). It starts
 	// from the first part a verdict names, so it runs on every design this test reads.
 	var start string
-	for _, v := range whole.Msg.GetVerdicts() {
+	for _, v := range whole.GetVerdicts() {
 		for _, sub := range v.GetSubjects() {
 			if start == "" && (sub.GetKind() == "component" || sub.GetKind() == "pin") {
 				start = sub.GetRef()
@@ -308,8 +307,8 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		t.Fatal("no verdict names a part, so there is nothing to walk from")
 	}
 	walked := ask("WalkDesign from "+start, func(c parityClients) (proto.Message, error) {
-		r, err := c.design.WalkDesign(ctx, connect.NewRequest(&webapi.WalkDesignRequest{Snapshot: snapOn(c),
-			From: &webapi.TraceEndpoint{RefDes: start}, Kind: "small-parts", Hops: 3}))
+		r, err := c.design.WalkDesign(ctx, &webapi.WalkDesignRequest{Snapshot: snapOn(c),
+			From: &webapi.TraceEndpoint{RefDes: start}, Kind: "small-parts", Hops: 3})
 		return msgOf(r, err)
 	})
 	if w := walked.(*webapi.WalkDesignResponse).GetWalk(); len(w.GetNets()) == 0 {
@@ -317,34 +316,34 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	}
 	// How the design's names were read is the same question on either host (agni issue 1266).
 	lx := ask("GetLexicon", func(c parityClients) (proto.Message, error) {
-		r, err := c.lex.GetLexicon(ctx, connect.NewRequest(&webapi.GetLexiconRequest{Snapshot: snapOn(c)}))
+		r, err := c.lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snapOn(c)})
 		return msgOf(r, err)
 	})
 	if len(lx.(*webapi.GetLexiconResponse).GetEntries()) == 0 {
 		t.Fatal("GetLexicon: no entries, so two empty lexicons would compare equal")
 	}
-	for _, v := range whole.Msg.GetVerdicts() {
+	for _, v := range whole.GetVerdicts() {
 		if s := v.GetSubjects()[0]; s.GetKind() == "net" {
 			ask("ExplainNet "+s.GetRef(), func(c parityClients) (proto.Message, error) {
-				r, err := c.lex.ExplainNet(ctx, connect.NewRequest(&webapi.ExplainNetRequest{Snapshot: snapOn(c), Net: s.GetRef()}))
+				r, err := c.lex.ExplainNet(ctx, &webapi.ExplainNetRequest{Snapshot: snapOn(c), Net: s.GetRef()})
 				return msgOf(r, err)
 			})
 			break
 		}
 	}
 	ask("CompareLexicons", func(c parityClients) (proto.Message, error) {
-		r, err := c.lex.CompareLexicons(ctx, connect.NewRequest(&webapi.CompareLexiconsRequest{Snapshot: snapOn(c),
-			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Control: &configpb.VocabPatterns{Replace: true}}}}}))
+		r, err := c.lex.CompareLexicons(ctx, &webapi.CompareLexiconsRequest{Snapshot: snapOn(c),
+			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Control: &configpb.VocabPatterns{Replace: true}}}}})
 		return msgOf(r, err)
 	})
 	ask("GetLexicon candidate", func(c parityClients) (proto.Message, error) {
-		r, err := c.lex.GetLexicon(ctx, connect.NewRequest(&webapi.GetLexiconRequest{Snapshot: snapOn(c),
-			Candidate: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}}))
+		r, err := c.lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snapOn(c),
+			Candidate: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}})
 		return msgOf(r, err)
 	})
 	ask("RenderConvention", func(c parityClients) (proto.Message, error) {
-		r, err := c.lex.RenderConvention(ctx, connect.NewRequest(&webapi.RenderConventionRequest{
-			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}}))
+		r, err := c.lex.RenderConvention(ctx, &webapi.RenderConventionRequest{
+			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}})
 		return msgOf(r, err)
 	})
 	if ruleFrom != "" {
@@ -365,15 +364,15 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	// own run, and the files must be the same bytes apart from when they were written.
 	for _, format := range []webapi.CheckReportFormat{webapi.CheckReportFormat_CHECK_REPORT_FORMAT_RESULTS_JSON, webapi.CheckReportFormat_CHECK_REPORT_FORMAT_HTML} {
 		render := func(c parityClients) (string, error) {
-			run, err := c.check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snapOn(c)}))
+			run, err := c.check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snapOn(c)})
 			if err != nil {
 				return "", err
 			}
-			r, err := c.check.RenderCheckReport(ctx, connect.NewRequest(&webapi.RenderCheckReportRequest{Snapshot: snapOn(c), Run: run.Msg, Format: format}))
+			r, err := c.check.RenderCheckReport(ctx, &webapi.RenderCheckReportRequest{Snapshot: snapOn(c), Run: run, Format: format})
 			if err != nil {
 				return "", err
 			}
-			return writtenAt.ReplaceAllString(string(r.Msg.GetContent()), "<time>"), nil
+			return writtenAt.ReplaceAllString(string(r.GetContent()), "<time>"), nil
 		}
 		a, errA := render(served)
 		b, errB := render(wasm)
@@ -399,11 +398,11 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		}}}},
 	}}
 	renderReview := func(c parityClients) (string, error) {
-		r, err := c.review.RenderReviewReport(ctx, connect.NewRequest(&webapi.RenderReviewReportRequest{Review: rv, Links: &webapi.ReportLinks{UrlBase: "http://h", DesignUri: design}}))
+		r, err := c.review.RenderReviewReport(ctx, &webapi.RenderReviewReportRequest{Review: rv, Links: &webapi.ReportLinks{UrlBase: "http://h", DesignUri: design}})
 		if err != nil {
 			return "", err
 		}
-		return writtenAt.ReplaceAllString(string(r.Msg.GetContent()), "<time>"), nil
+		return writtenAt.ReplaceAllString(string(r.GetContent()), "<time>"), nil
 	}
 	pa, errA := renderReview(served)
 	pb, errB := renderReview(wasm)
@@ -418,24 +417,24 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	}
 	// A checklist is scored on the browser engine with validate_only, since it keeps no review store
 	// (agni issue 931), so both hosts score one checklist alike and neither stores it.
-	lists, err := served.review.ListChecklists(ctx, connect.NewRequest(&webapi.ListChecklistsRequest{Snapshot: snapOn(served)}))
+	lists, err := served.review.ListChecklists(ctx, &webapi.ListChecklistsRequest{Snapshot: snapOn(served)})
 	if err != nil {
 		t.Fatalf("ListChecklists: %v", err)
 	}
 	// Only a design in a project has a checklist to score; the project case must have one, or the
 	// comparison below is skipped for the case it exists for.
-	if len(lists.Msg.GetChecklists()) == 0 && ruleFrom != "" {
+	if len(lists.GetChecklists()) == 0 && ruleFrom != "" {
 		t.Fatal("ListChecklists: the project design offers no checklist")
 	}
-	if len(lists.Msg.GetChecklists()) > 0 {
+	if len(lists.GetChecklists()) > 0 {
 		score := func(c parityClients) (*webapi.Review, error) {
-			r, err := c.review.CreateReview(ctx, connect.NewRequest(&webapi.CreateReviewRequest{
-				Snapshot: snapOn(c), Manifest: lists.Msg.GetChecklists()[0].GetManifest(), ValidateOnly: true,
-			}))
+			r, err := c.review.CreateReview(ctx, &webapi.CreateReviewRequest{
+				Snapshot: snapOn(c), Manifest: lists.GetChecklists()[0].GetManifest(), ValidateOnly: true,
+			})
 			if err != nil {
 				return nil, err
 			}
-			rv := r.Msg
+			rv := r
 			rv.GetResults().GetMeta().CreatedAt = ""
 			return rv, nil
 		}
@@ -453,29 +452,29 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	}
 	// A run saved as csv is tabulated and encoded by whichever host the page runs on (agni issue 956),
 	// so both lay out and write one run identically. The run is the server's, sent to each.
-	run, err := served.check.CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: snapOn(served)}))
+	run, err := served.check.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snapOn(served)})
 	if err != nil {
 		t.Fatalf("CheckDesign: %v", err)
 	}
 	tabulated := ask("Tabulate", func(c parityClients) (proto.Message, error) {
-		r, err := c.table.Tabulate(ctx, connect.NewRequest(&webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Check{Check: run.Msg}}))
+		r, err := c.table.Tabulate(ctx, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Check{Check: run}})
 		return msgOf(r, err)
 	}).(*webapi.TabulateResponse)
 	if len(tabulated.GetTables()) == 0 || (ruleFrom != "" && len(tabulated.GetTables()[0].GetRows()) == 0) {
 		t.Fatal("Tabulate: no rows, so two empty tables would compare equal")
 	}
 	ask("Encode", func(c parityClients) (proto.Message, error) {
-		r, err := c.table.Encode(ctx, connect.NewRequest(&webapi.EncodeTablesRequest{Tables: tabulated.GetTables(), Encoding: webapi.TableEncoding_TABLE_ENCODING_CSV}))
+		r, err := c.table.Encode(ctx, &webapi.EncodeTablesRequest{Tables: tabulated.GetTables(), Encoding: webapi.TableEncoding_TABLE_ENCODING_CSV})
 		return msgOf(r, err)
 	})
 	ask("RunQuery", func(c parityClients) (proto.Message, error) {
-		r, err := c.query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snapOn(c), Query: query}))
+		r, err := c.query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snapOn(c), Query: query})
 		return msgOf(r, err)
 	})
 	// The viewer asks for witnesses when a row is expanded (agni issue 794), so both hosts derive and
 	// locate them alike.
 	witnessed := ask("RunQuery witnesses", func(c parityClients) (proto.Message, error) {
-		r, err := c.query.RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: snapOn(c), Query: query, Witnesses: true}))
+		r, err := c.query.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snapOn(c), Query: query, Witnesses: true})
 		return msgOf(r, err)
 	}).(*webapi.RunQueryResponse)
 	if rows := witnessed.GetRows(); len(rows) == 0 || len(rows[0].GetWitnesses()) == 0 {
@@ -484,19 +483,19 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	// A project's query sets are read off its queries/ directory by whichever host serves the page
 	// (agni issue 745). A fixture carrying project config keeps sets, so both listing none is a failure.
 	sets := ask("ListQuerySets", func(c parityClients) (proto.Message, error) {
-		r, err := c.query.ListQuerySets(ctx, connect.NewRequest(&webapi.ListQuerySetsRequest{Snapshot: snapOn(c)}))
+		r, err := c.query.ListQuerySets(ctx, &webapi.ListQuerySetsRequest{Snapshot: snapOn(c)})
 		return msgOf(r, err)
 	}).(*webapi.ListQuerySetsResponse)
 	if ruleFrom != "" && len(sets.GetQuerySets()) == 0 {
 		t.Fatal("ListQuerySets: no sets, so two empty lists would compare equal")
 	}
 	ask("ListDesignFiles", func(c parityClients) (proto.Message, error) {
-		r, err := c.ws.ListDesignFiles(ctx, connect.NewRequest(&webapi.ListDesignFilesRequest{Uri: design}))
+		r, err := c.ws.ListDesignFiles(ctx, &webapi.ListDesignFilesRequest{Uri: design})
 		return msgOf(r, err)
 	})
 	dir := design[:strings.LastIndex(design, "/")]
 	ask("ListDir", func(c parityClients) (proto.Message, error) {
-		r, err := c.ws.ListDir(ctx, connect.NewRequest(&webapi.ListDirRequest{Uri: dir}))
+		r, err := c.ws.ListDir(ctx, &webapi.ListDirRequest{Uri: dir})
 		return msgOf(r, err)
 	})
 }
@@ -506,11 +505,11 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 // generated line.
 var writtenAt = regexp.MustCompile(`"createdAt":\s*"[^"]*"|\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(Z| UTC)`)
 
-func msgOf[T any](r *connect.Response[T], err error) (proto.Message, error) {
+func msgOf[T proto.Message](r T, err error) (proto.Message, error) {
 	if err != nil {
 		return nil, err
 	}
-	return any(r.Msg).(proto.Message), nil
+	return r, nil
 }
 
 // firstDifference shows where two messages' text forms first part, with a little context either side.
@@ -545,11 +544,11 @@ func TestWasmEngineAnswersAsTheServerDoesForAnAttachedBoard(t *testing.T) {
 	def := &webapi.Snapshot{Uri: "mount://odb/gateway.edn", BoardUri: "mount://odb/gateway-layout/matrix/matrix"}
 	snapOn := map[webapiconnect.SnapshotServiceClient]string{}
 	for _, c := range []parityClients{served, wasm} {
-		s, err := c.snap.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: def}))
+		s, err := c.snap.Ingest(ctx, &webapi.IngestRequest{Snapshot: def})
 		if err != nil {
 			t.Fatalf("Ingest: %v", err)
 		}
-		snapOn[c.snap] = s.Msg.GetName()
+		snapOn[c.snap] = s.GetName()
 	}
 	ask := func(name string, call func(parityClients) (proto.Message, error)) proto.Message {
 		t.Helper()
@@ -564,7 +563,7 @@ func TestWasmEngineAnswersAsTheServerDoesForAnAttachedBoard(t *testing.T) {
 		return a
 	}
 	got := ask("GetSummary", func(c parityClients) (proto.Message, error) {
-		r, err := c.design.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snapOn[c.snap]}))
+		r, err := c.design.GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: snapOn[c.snap]})
 		return msgOf(r, err)
 	}).(*webapi.GetSummaryResponse)
 	board := false
@@ -575,22 +574,22 @@ func TestWasmEngineAnswersAsTheServerDoesForAnAttachedBoard(t *testing.T) {
 		t.Fatalf("GetSummary lists %v, with no board sheet for the attached job", got.GetSheets())
 	}
 	svg := ask("GetSheet board", func(c parityClients) (proto.Message, error) {
-		r, err := c.design.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snapOn[c.snap], Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_SVG}))
+		r, err := c.design.GetSheet(ctx, &webapi.GetSheetRequest{Snapshot: snapOn[c.snap], Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_SVG})
 		return msgOf(r, err)
 	}).(*webapi.GetSheetResponse).GetSvg()
 	if !strings.Contains(svg, `data-kind="pin"`) {
 		t.Fatalf("the attached board draws %d bytes with no pads, so two empty boards would compare equal", len(svg))
 	}
 	located := ask("LocateSubjects", func(c parityClients) (proto.Message, error) {
-		r, err := c.design.LocateSubjects(ctx, connect.NewRequest(&webapi.LocateSubjectsRequest{Snapshot: snapOn[c.snap],
-			Subjects: []*checkspb.Subject{{Kind: "component", Ref: "U1"}}, Board: true}))
+		r, err := c.design.LocateSubjects(ctx, &webapi.LocateSubjectsRequest{Snapshot: snapOn[c.snap],
+			Subjects: []*checkspb.Subject{{Kind: "component", Ref: "U1"}}, Board: true})
 		return msgOf(r, err)
 	}).(*webapi.LocateSubjectsResponse)
 	if ids := located.GetSubjects()[0].GetSheetIds(); len(ids) == 0 || ids[len(ids)-1] != "board" {
 		t.Errorf("U1 locates on %v, want the board among its sheets", ids)
 	}
 	declared := ask("DeclareCompanion", func(c parityClients) (proto.Message, error) {
-		r, err := c.ws.DeclareCompanion(ctx, connect.NewRequest(&webapi.DeclareCompanionRequest{DesignUri: def.GetUri(), CompanionUri: def.GetBoardUri()}))
+		r, err := c.ws.DeclareCompanion(ctx, &webapi.DeclareCompanionRequest{DesignUri: def.GetUri(), CompanionUri: def.GetBoardUri()})
 		return msgOf(r, err)
 	}).(*webapi.DeclareCompanionResponse)
 	if !strings.Contains(declared.GetDesignYaml(), "- gateway-layout/matrix/matrix") {

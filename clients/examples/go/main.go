@@ -18,7 +18,6 @@ import (
 	"os"
 	"slices"
 
-	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -79,31 +78,31 @@ func run(ctx context.Context, server, design string) (*Summary, error) {
 		transport = bearerTransport{token: token, next: transport}
 	}
 	hc := &http.Client{Transport: transport}
-	info, err := webapiconnect.NewServerServiceClient(hc, server).GetServerInfo(ctx, connect.NewRequest(&webapi.GetServerInfoRequest{}))
+	info, err := webapiconnect.NewServerServiceClient(hc, server).GetServerInfo(ctx, &webapi.GetServerInfoRequest{})
 	if err != nil {
 		return nil, fmt.Errorf("calling GetServerInfo: %w", err)
 	}
 	// The contract's first rule: refuse a server that speaks another package.
-	if info.Msg.GetApi() != "agni.v1" {
-		return nil, fmt.Errorf("the server speaks %q, and this client was built for agni.v1", info.Msg.GetApi())
+	if info.GetApi() != "agni.v1" {
+		return nil, fmt.Errorf("the server speaks %q, and this client was built for agni.v1", info.GetApi())
 	}
 	snaps := webapiconnect.NewSnapshotServiceClient(hc, server)
-	snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}}))
+	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: design}})
 	if err != nil {
 		return nil, fmt.Errorf("calling Ingest: %w", err)
 	}
-	name := snap.Msg.GetName()
-	defer snaps.DeleteSnapshot(ctx, connect.NewRequest(&webapi.DeleteSnapshotRequest{Name: name})) //nolint:errcheck
+	name := snap.GetName()
+	defer snaps.DeleteSnapshot(ctx, &webapi.DeleteSnapshotRequest{Name: name}) //nolint:errcheck
 
-	d, err := webapiconnect.NewDesignViewServiceClient(hc, server).GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: name}))
+	d, err := webapiconnect.NewDesignViewServiceClient(hc, server).GetSummary(ctx, &webapi.GetSummaryRequest{Snapshot: name})
 	if err != nil {
 		return nil, fmt.Errorf("calling GetSummary: %w", err)
 	}
-	c, err := webapiconnect.NewCheckServiceClient(hc, server).CheckDesign(ctx, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: name}))
+	c, err := webapiconnect.NewCheckServiceClient(hc, server).CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: name})
 	if err != nil {
 		return nil, fmt.Errorf("calling CheckDesign: %w", err)
 	}
-	q, err := webapiconnect.NewQueryServiceClient(hc, server).RunQuery(ctx, connect.NewRequest(&webapi.RunQueryRequest{Snapshot: name, Query: resistorsOf}))
+	q, err := webapiconnect.NewQueryServiceClient(hc, server).RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: name, Query: resistorsOf})
 	if err != nil {
 		return nil, fmt.Errorf("calling RunQuery: %w", err)
 	}
@@ -116,14 +115,14 @@ func run(ctx context.Context, server, design string) (*Summary, error) {
 		tracks += len(n.GetSegments())
 	}
 	return &Summary{
-		Version:     info.Msg.GetVersion(),
-		API:         info.Msg.GetApi(),
-		Features:    slices.Sorted(slices.Values(info.Msg.GetFeatures())),
-		Components:  d.Msg.GetComponentCount(),
-		Nets:        d.Msg.GetNetCount(),
-		Sheets:      len(d.Msg.GetSheets()),
-		Findings:    len(c.Msg.GetFindings()),
-		QueryRows:   len(q.Msg.GetRows()),
+		Version:     info.GetVersion(),
+		API:         info.GetApi(),
+		Features:    slices.Sorted(slices.Values(info.GetFeatures())),
+		Components:  d.GetComponentCount(),
+		Nets:        d.GetNetCount(),
+		Sheets:      len(d.GetSheets()),
+		Findings:    len(c.GetFindings()),
+		QueryRows:   len(q.GetRows()),
 		BoardLayers: len(board.GetLayers()),
 		BoardParts:  len(board.GetPlacements()),
 		BoardTracks: tracks,
@@ -135,12 +134,12 @@ func run(ctx context.Context, server, design string) (*Summary, error) {
 func boardGeometry(ctx context.Context, designs webapiconnect.DesignViewServiceClient, snapshot string) (*geom.BoardGeometry, error) {
 	board, token := &geom.BoardGeometry{}, ""
 	for {
-		page, err := designs.GetBoardGeometry(ctx, connect.NewRequest(&webapi.GetBoardGeometryRequest{Snapshot: snapshot, MaxBytes: boardPageBytes, PageToken: token}))
+		page, err := designs.GetBoardGeometry(ctx, &webapi.GetBoardGeometryRequest{Snapshot: snapshot, MaxBytes: boardPageBytes, PageToken: token})
 		if err != nil {
 			return nil, fmt.Errorf("calling GetBoardGeometry: %w", err)
 		}
-		proto.Merge(board, page.Msg.GetBoard())
-		if token = page.Msg.GetNextPageToken(); token == "" {
+		proto.Merge(board, page.GetBoard())
+		if token = page.GetNextPageToken(); token == "" {
 			return board, nil
 		}
 	}

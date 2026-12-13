@@ -17,19 +17,19 @@ import (
 // The tests here cover a board asked for one layer at a time (agni issue 2010), and a packed board
 // highlight resolved against the kept pack.
 
-func timed[Q, R any](t *testing.T, call func(context.Context, *connect.Request[Q]) (*connect.Response[R], error), msg *Q) (*R, *webapi.RequestTiming) {
+func timed[Q, R any](t *testing.T, call func(context.Context, *Q) (*R, error), msg *Q) (*R, *webapi.RequestTiming) {
 	t.Helper()
-	req := connect.NewRequest(msg)
-	req.Header().Set("Agni-Timing", "1")
-	resp, err := call(context.Background(), req)
+	ctx, ci := connect.NewClientContext(context.Background())
+	ci.RequestHeader().Set("Agni-Timing", "1")
+	resp, err := call(ctx, msg)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var rt webapi.RequestTiming
-	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+	if err := protojson.Unmarshal([]byte(ci.ResponseHeader().Get("Agni-Timing")), &rt); err != nil {
 		t.Fatalf("the Agni-Timing header is not a RequestTiming: %v", err)
 	}
-	return resp.Msg, &rt
+	return resp, &rt
 }
 
 // sources counts which tier served each lookup of layer.
