@@ -68,7 +68,8 @@ So one design has two addresses, and both are ids.
 - `designs/{design}` names it directly.
 - `series/{series}@{n}` names the nth revision of a series, and resolves to the same design.
   `GetDesign`, `UpdateDesign`, `DeleteDesign` and a snapshot's design take it, and every answer
-  carries the design's own name.
+  carries the design's own name. It is an artifact's parent too, as in
+  `series/{series}@{n}/artifacts/{artifact}` (agni issue 2441).
 
 The series id `s` is never a design id. A series is the list, and `@n` picks one design from it.
 
@@ -77,8 +78,10 @@ resolve it to an id at once and refuse a label that matches more than one record
 matches. Everything the server stores names ids. Labels need not be unique, but the server warns
 when a new label repeats one already in use in the same project or series.
 
-Each series belongs to one project, and each design belongs to one series. Today a stored design
-belongs to no project, and many projects can list it (agni issue 1694). This model gives that up.
+Each series belongs to one project, and each design belongs to one series. A project keeps no list
+of designs. `ListDesigns` with `project = "projects/p"` returns the designs in p's series (agni issue
+2441). Before series, a stored design belonged to no project, and many projects could list it (agni
+issue 1694). This model gives that up.
 
 ## A design's predecessor
 
@@ -149,7 +152,7 @@ and `revision`, the number within its series. A snapshot, a report, an artifact 
 minted today keep resolving unchanged (C32).
 
 `series/{series}@{n}` is to take over from `designs/{d}@{rev}` (agni issue 1725), which names a git
-ref on a linked design, and both resolve today. A git-linked series creates one design per tag. The tag name
+ref on a linked design, and both resolve today (agni issue 2455). A git-linked series creates one design per tag. The tag name
 becomes the design's label, so a person can still type the tag, and the CLI resolves it.
 
 | Resource | Methods |
@@ -273,7 +276,7 @@ it, whose first revision names DV0's latest as its predecessor. Without a termin
 `--new-series` answers. That test is a heuristic, and a DV1 that keeps DV0's file names passes it.
 The printed line is the last guard.
 
-This last part is still a proposal, with agni issue 2441: a series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
+This last part is still a proposal, with agni issue 2455: a series linked to a git repo needs no id in the folder. Its artifacts record their `source`, the
 mount, path and ref, and that source names the series.
 
 ## Moving existing designs
@@ -286,8 +289,8 @@ servers sharing the store does it while the rest serve (agni issue 2435).
 - Designs sharing one series label join one series titled with the label. Its id is the label when
   that is a free id, such as `series/jetson`. A design with no label gets a series of its own,
   titled after the design.
-- A series belongs to the one stored project listing its designs. A series whose designs no project
-  lists, or several do, goes into `projects/global`, and the server logs a design several projects
+- A series belongs to the one stored project whose record listed its designs, as records did before
+  agni issue 2441. A series whose designs no project lists, or several do, goes into `projects/global`, and the server logs a design several projects
   list, for an operator to move with `UpdateSeries`.
 - Revision numbers follow each design's update time, then its name. Each design's predecessor is the
   one before, written onto its record. The move stamps each record's update time.
