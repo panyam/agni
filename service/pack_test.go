@@ -3,11 +3,13 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	gproto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
+	"github.com/panyam/agni/core/check"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -186,5 +188,28 @@ func TestAStoredDesignKeepsItsIntentAlone(t *testing.T) {
 	}
 	if err := checkDesignConfig(&webapi.AnalysisConfig{Intent: &configpb.DesignIntent{}}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("an intent declaring nothing = %v; want ErrInvalidArgument", err)
+	}
+}
+
+// A pack holding only a lexicon and a later one holding only naming rules both apply: the later
+// pack's rules join the earlier one's lexicon rather than replacing the whole convention.
+func TestALaterPacksNamingRulesKeepTheEarlierPacksLexicon(t *testing.T) {
+	ctx := context.Background()
+	lex := &webapi.Pack{Name: "packs/lib", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Lexicon: &configpb.NamingLexicon{
+		Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^VRAIL_"}}}}}}}
+	rules := &webapi.Pack{Name: "packs/team", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "team",
+		Rules: []*configpb.NamingRule{{Name: "signal-net-naming", Allow: []string{"^[A-Z0-9_]+$"}}}}}}
+	ov, err := overlayFor(ctx, nil, nil, nil, &webapi.Design{Name: "designs/gw"}, []*webapi.Pack{lex, rules}, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := ov.Convention.GetLexicon().GetNet().GetRail().GetPatterns(); !slices.Equal(got, []string{"^VRAIL_"}) {
+		t.Errorf("rail patterns = %v; want the first pack's [^VRAIL_]", got)
+	}
+	if ov.Convention.GetName() != "team" || len(ov.Convention.GetRules()) != 1 {
+		t.Errorf("convention = %s with %d rules; want team with 1", ov.Convention.GetName(), len(ov.Convention.GetRules()))
+	}
+	if !slices.ContainsFunc(ov.Sources, func(s check.RuleSource) bool { return s.Name() == "team" }) {
+		t.Errorf("sources lack the team's naming rules")
 	}
 }

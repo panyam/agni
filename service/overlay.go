@@ -498,17 +498,42 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 }
 
 // layerPacks layers each pack over base in order, each under its own name.
+//
+// A pack's naming convention layers field by field over the one before it: its lexicon replaces the
+// lexicon, and its name and rules replace the rules. So a pack that teaches the design's names and a
+// later one that checks them both apply.
 func layerPacks(ctx context.Context, resolver ConfigResolver, packs []*webapi.Pack, base Overlay, baseConvention string, id *overlayID) (Overlay, error) {
+	conv := base.Convention
 	for _, pk := range packs {
 		cfg, err := packConfigURIs(pk)
 		if err != nil {
 			return Overlay{}, err
+		}
+		if c := cfg.GetConventions(); c != nil {
+			conv = layerConvention(conv, c)
+			cfg.Conventions = conv
 		}
 		if base, err = overlayWithRequest(ctx, resolver, &webapi.OverlayConfig{Config: cfg}, base, baseConvention, id, pk.GetName(), true); err != nil {
 			return Overlay{}, fmt.Errorf("%s: %w", pk.GetName(), err)
 		}
 	}
 	return base, nil
+}
+
+// layerConvention layers next over prev: next's lexicon replaces prev's when next has one, and next's
+// name and rules replace prev's when next has either. A nil prev takes next as it is.
+func layerConvention(prev, next *configpb.NamingConvention) *configpb.NamingConvention {
+	if prev == nil {
+		return next
+	}
+	out := &configpb.NamingConvention{Name: prev.GetName(), Lexicon: prev.GetLexicon(), Rules: prev.GetRules()}
+	if next.GetLexicon() != nil {
+		out.Lexicon = next.GetLexicon()
+	}
+	if next.GetName() != "" || len(next.GetRules()) > 0 {
+		out.Name, out.Rules = next.GetName(), next.GetRules()
+	}
+	return out
 }
 
 // projectNamespace is the catalog source name a project's profiles are registered under.
