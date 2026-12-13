@@ -557,11 +557,11 @@ them to read, so a design names no rule set. A project names its defaults on
 Neither holds intent. Intent describes one board, so it stays in the design's own `design.yaml`, and
 a `project.yaml` that declares `intent:` is refused.
 
-Both kinds are kept by one store and one service kernel in `service/pack.go`, which a kind names: a
-record is an `AnalysisConfig` holding only that kind's sections, plus the files those sections name.
+Both kinds are kept by one store and one service kernel in `service/keptservice.go`, which a kind names: a
+record, `KeptRecord` in `protos/agni/v1/store/kept.proto`, is an `AnalysisConfig` holding only that kind's sections, plus the files those sections name.
 `agni libraries push` and `agni rulesets push` read a `project.yaml` and send its files. The server
 keeps each kind's part, and only the files that part names, so a changed profile moves the rule
-set's hash and leaves the library's alone. The folder adapter, `DirPacks`, keeps each record as
+set's hash and leaves the library's alone. The folder adapter, `DirKept`, keeps each record as
 `<id>.json` and links the files into a view, `@libraries/<id>/<rev>/` or `@rulesets/<id>/<rev>/` in
 the uploads mount, which never changes once built. The startup sweep removes each view no record
 reads now, once it is an hour old (agni issue 1746). Each replica keeps views of its own. A replica
@@ -569,10 +569,10 @@ that started before another one pushed a record builds its view the first time i
 bucket, as it does for a design (agni issues 1827 and 2390).
 
 `ImportLibraryFiles` and `ImportRuleSetFiles` read a project folder's `project.yaml` with
-`projects.PackFromFiles` (agni issue 1697). The server asks for `project.yaml`'s contents first,
+`projects.KeptFromFiles` (agni issue 1697). The server asks for `project.yaml`'s contents first,
 then for the files its sections name, so a folder's designs are never uploaded. The CLI and the page
 read a folder one way, and so give one hash. A linked library or rule set reads through
-`projects.PackFromFolder`, which lists `project.yaml` and then each path its sections name, one at a
+`projects.KeptFromFolder`, which lists `project.yaml` and then each path its sections name, one at a
 time, so the server never lists or fetches the boards beside it (agni issue 1871). Its read hash
 covers only the files the read touched, and a sync whose files hash the same keeps it.
 
