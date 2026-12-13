@@ -25,18 +25,24 @@ breaking:
   # request. Remove its entries at the first release tag after v0.8.0.
   # agni 2430 removed webapi.Design.series_latest, which a series' highest revision replaced, under
   # the FIELD_NO_DELETE entry for project.proto. Remove that entry at the first release tag after it.
+  # agni 2451 removed packs.proto, Snapshot's, Report's and CreateReportRequest's pack fields, and
+  # renamed LEXICON_SOURCE_PACK to LEXICON_SOURCE_LIBRARY, since libraries and rule sets replace
+  # packs. Remove its entries at the first release tag after v0.18.4.
   # agni 1734 removed DatasheetService's ListMounts and ListDir, since agnids now serves the
   # engine's WorkspaceService. Remove its entry at the first release tag after v0.8.0.
   ignore_only:
     FILE_NO_DELETE:
       - protos/agni/v1/webapi/design.proto
+      - protos/agni/v1/webapi/packs.proto
     FIELD_NO_DELETE:
       - protos/agni/v1/ir/ir.proto
       - protos/agni/v1/webapi/project.proto
       - protos/agni/v1/webapi/designs.proto
+      - protos/agni/v1/webapi/snapshot.proto
     MESSAGE_NO_DELETE:
       - protos/agni/v1/ir/ir.proto
       - protos/agni/v1/webapi/project.proto
+      - protos/agni/v1/webapi/designs.proto
     RPC_NO_DELETE:
       - protos/agni/v1/webapi/project.proto
       - protos/agni/v1/webapi/designs.proto
@@ -49,3 +55,5 @@ breaking:
       - protos/agni/v1/webapi/designs.proto
     RESERVED_MESSAGE_NO_DELETE:
       - protos/agni/v1/webapi/designs.proto
+    ENUM_VALUE_SAME_NAME:
+      - protos/agni/v1/webapi/lexicon.proto
