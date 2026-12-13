@@ -1,6 +1,7 @@
 package check
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -373,5 +374,79 @@ func TestAMaxOnlyOutputRowGivesNoClaim(t *testing.T) {
 	m := NewModel(ldoDesign("ACME-REG"), WithParamProvider(param.ParamSet{"ACME-REG": ldoSpec("ACME-REG", &parampb.RangeValue{Max: f(3.6)})}))
 	if got := datasheetVolts(m, "IO_1V8"); len(got) != 0 {
 		t.Errorf("a max-only row gave %v, want no claim", got)
+	}
+}
+
+// canDualDesign places U1, a dual CAN transceiver, with one pin per channel's logic and cable side.
+func canDualDesign(mpn string) *ir.Design {
+	names := []string{"TXD1", "RXD1", "CANH1", "CANL1", "TXD2", "RXD2", "CANH2", "CANL2", "VCC"}
+	var pins []*ir.Pin
+	var nets []*ir.Net
+	for i, n := range names {
+		des := strconv.Itoa(i + 1)
+		pins = append(pins, &ir.Pin{Name: n, Designator: des})
+		nets = append(nets, &ir.Net{Name: "N_" + n, Connections: []*ir.Connection{{ComponentRef: "U1", PinRef: des}}, Prov: &ir.Provenance{SourceFile: "t"}})
+	}
+	return &ir.Design{
+		Libraries:  []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{{Name: "CAN2", Pins: pins}}}},
+		Components: []*ir.Component{{RefDes: "U1", Mpn: mpn, Sections: []*ir.ComponentSection{{PartRef: "CAN2", LibraryRef: "lib"}}, Prov: &ir.Provenance{SourceFile: "t"}}},
+		Nets:       nets,
+	}
+}
+
+// canDualSpec is the pin table of a synthetic dual CAN transceiver: each channel's TXD and RXD are
+// logic pins and its CANH and CANL the cable pins, all of interface CAN.
+func canDualSpec(mpn string) *parampb.PartSpec {
+	prov := &parampb.ParamProvenance{DocRef: "ds", Page: 3, TableOrFigure: "Pin Functions", Method: "hand", Confidence: 1}
+	pin := func(name string, fn parampb.PinFunction, signal string, ch int32) *parampb.Pin {
+		iface := ""
+		if signal != "" {
+			iface = "CAN"
+		}
+		return &parampb.Pin{Id: strings.ToLower(name), Name: name, Function: fn, Interface: iface, Signal: signal, Channel: ch, Prov: prov}
+	}
+	in, out, bi := parampb.PinFunction_PIN_FUNCTION_INPUT, parampb.PinFunction_PIN_FUNCTION_OUTPUT, parampb.PinFunction_PIN_FUNCTION_BIDIRECTIONAL
+	return &parampb.PartSpec{Mpn: mpn, Docs: []*parampb.SourceDoc{{Id: "ds", Title: mpn + " Rev A"}}, Pins: []*parampb.Pin{
+		pin("TXD1", in, "TXD", 1), pin("RXD1", out, "RXD", 1), pin("CANH1", bi, "CANH", 1), pin("CANL1", bi, "CANL", 1),
+		pin("TXD2", in, "TXD", 2), pin("RXD2", out, "RXD", 2), pin("CANH2", bi, "CANH", 2), pin("CANL2", bi, "CANL", 2),
+		pin("VCC", parampb.PinFunction_PIN_FUNCTION_POWER_INPUT, "", 0),
+	}}
+}
+
+// pinClaims lists one pin's datasheet claims as "key=value".
+func pinClaims(d *ir.Design, ref, designator string) []string {
+	var out []string
+	for _, c := range d.GetComponents() {
+		if c.GetRefDes() != ref {
+			continue
+		}
+		for _, pp := range c.GetPinProperties() {
+			if pp.GetDesignator() != designator {
+				continue
+			}
+			for _, p := range pp.GetProperties() {
+				if p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET {
+					out = append(out, p.GetKey()+"="+p.GetValue())
+				}
+			}
+		}
+	}
+	return out
+}
+
+// A dual CAN transceiver's pin table lands on its placed pins as datasheet claims (agni 2417). CANH1
+// carries {interface: CAN, signal: CANH, channel: 1}, TXD2 channel 2, so each channel's logic pins
+// pair with its cable pins. VCC is power_in and on no bus.
+func TestAPinTableBecomesDatasheetPinClaims(t *testing.T) {
+	d := canDualDesign("SYN-CAN-DUAL")
+	NewModel(d, WithParamProvider(param.ParamSet{"SYN-CAN-DUAL": canDualSpec("SYN-CAN-DUAL")}))
+	for _, c := range []struct{ des, want string }{
+		{"3", "role=bidirectional interface=CAN signal=CANH channel=1"},
+		{"5", "role=input interface=CAN signal=TXD channel=2"},
+		{"9", "role=power_in"},
+	} {
+		if got := strings.Join(pinClaims(d, "U1", c.des), " "); got != c.want {
+			t.Errorf("U1 pin %s datasheet claims = %q, want %q", c.des, got, c.want)
+		}
 	}
 }

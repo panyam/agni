@@ -24,6 +24,11 @@ const (
 	PropClass = "class"
 	// PropDomain is the voltage domain a rail belongs to, such as "io".
 	PropDomain = "domain"
+	// PropInterface, PropSignal and PropChannel are a pin's bus, its role on it and the copy of the
+	// function it belongs to, from a part's pin table (agni 2417), such as CAN, CANH and 1.
+	PropInterface = "interface"
+	PropSignal    = "signal"
+	PropChannel   = "channel"
 )
 
 // The origins a PropertySource names for the claims this pass stamps.

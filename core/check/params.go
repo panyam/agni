@@ -67,6 +67,77 @@ func (m *irModel) attachParams() {
 	// Both passes above change the evidence the properties project, so stamp them again (agni 2411).
 	m.lexicon().StampProperties(m.d)
 	m.stampOutputVolts()
+	m.stampPinClaims()
+}
+
+// pinFunctionTokens is the role a datasheet pin claim states for each pin function.
+var pinFunctionTokens = map[parampb.PinFunction]string{
+	parampb.PinFunction_PIN_FUNCTION_POWER_INPUT:   "power_in",
+	parampb.PinFunction_PIN_FUNCTION_POWER_OUTPUT:  "power_out",
+	parampb.PinFunction_PIN_FUNCTION_GROUND:        "ground",
+	parampb.PinFunction_PIN_FUNCTION_INPUT:         "input",
+	parampb.PinFunction_PIN_FUNCTION_OUTPUT:        "output",
+	parampb.PinFunction_PIN_FUNCTION_BIDIRECTIONAL: "bidirectional",
+	parampb.PinFunction_PIN_FUNCTION_PASSIVE:       "passive",
+	parampb.PinFunction_PIN_FUNCTION_NO_CONNECT:    "no_connect",
+}
+
+// stampPinClaims puts a seeded part's pin table on each placed pin as datasheet claims: role from
+// the pin's function, and interface, signal and channel where the table states them (agni 2417).
+// A pin's facts belong to the part type, so every instance gets the same claims, each citing the
+// table's page. A dual CAN transceiver's TXD1 and CANH1 both carry channel 1, so a reader pairs each
+// channel's logic pins with its cable pins.
+func (m *irModel) stampPinClaims() {
+	pins := m.datasheetPins()
+	if len(pins) == 0 {
+		return
+	}
+	for _, c := range m.d.GetComponents() {
+		spec := m.PartSpec(c.RefDes)
+		if spec == nil {
+			continue
+		}
+		producer := classify.ProducerDatasheet + m.ComponentMPN(c.RefDes)
+		for _, pin := range m.Pins() {
+			if pin.Component.RefDes != c.RefDes {
+				continue
+			}
+			sp := pins[c.RefDes+"\x00"+pin.Designator]
+			if sp == nil {
+				continue
+			}
+			src := &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Origin: classify.OriginDatasheet,
+				Producer: producer, Rule: fmt.Sprintf("%s's pin table lists %s, per %s", m.ComponentMPN(c.RefDes), sp.GetName(), PinCitation(spec, sp))}
+			var props []*ir.Property
+			add := func(key, value string) {
+				if value != "" {
+					props = append(props, &ir.Property{Key: key, Value: value, Source: src})
+				}
+			}
+			add(classify.PropRole, pinFunctionTokens[sp.GetFunction()])
+			add(classify.PropInterface, sp.GetInterface())
+			add(classify.PropSignal, sp.GetSignal())
+			if ch := sp.GetChannel(); ch > 0 {
+				v := float64(ch)
+				props = append(props, &ir.Property{Key: classify.PropChannel, Value: strconv.Itoa(int(ch)), Num: &v, Source: src})
+			}
+			if len(props) > 0 {
+				appendPinProperties(c, pin.Designator, props)
+			}
+		}
+	}
+}
+
+// appendPinProperties adds claims to one pin of a component, keeping the pins in designator order.
+func appendPinProperties(c *ir.Component, designator string, props []*ir.Property) {
+	for _, pp := range c.PinProperties {
+		if pp.GetDesignator() == designator {
+			pp.Properties = append(pp.Properties, props...)
+			return
+		}
+	}
+	c.PinProperties = append(c.PinProperties, &ir.PinProperties{Designator: designator, Properties: props})
+	sort.Slice(c.PinProperties, func(i, j int) bool { return c.PinProperties[i].GetDesignator() < c.PinProperties[j].GetDesignator() })
 }
 
 // stampOutputVolts adds a datasheet volts claim to each net a seeded part drives from a pin its pin
