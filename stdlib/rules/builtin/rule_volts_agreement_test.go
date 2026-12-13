@@ -69,7 +69,7 @@ func TestVoltsAgreementComparesTheDeclaredVoltage(t *testing.T) {
 	for _, vd := range voltsAgreementVerdicts(context.Background(), check.NewModel(d, check.WithIntent(di))) {
 		got[vd.Subjects[0].Ref] = vd
 	}
-	if f := got["5V0"].Finding; f == nil || !strings.Contains(f.Message, "the name says 5 V (assign:voltage), and the design declares 3.3 V (intent:5V0)") {
+	if f := got["5V0"].Finding; f == nil || !strings.Contains(f.Message, "the design declares 3.3 V (intent:5V0), and the name says 5 V (assign:voltage)") {
 		t.Errorf("5V0 = %+v, want a finding naming both claims", got["5V0"])
 	}
 	if got["PMIC_CORE_3V3"].Outcome != check.Pass {
@@ -77,5 +77,22 @@ func TestVoltsAgreementComparesTheDeclaredVoltage(t *testing.T) {
 	}
 	if _, ok := got["VBUS"]; ok {
 		t.Error("VBUS has one kind of claim and got a verdict")
+	}
+}
+
+// Rev 2's BLAH_3V0: the name says 3.0 V, the LDO 2.94 to 3.06 V, and the intent row 1.8 V. The
+// finding leads with the declaration against the datasheet, which says the IO rail moved, rather than
+// the name against the declaration (agni 2416).
+func TestVoltsAgreementLeadsWithTheDeclarationAgainstTheCircuit(t *testing.T) {
+	n := claimNet("BLAH_3V0", 3.0, 2.94, 3.0, 3.06)
+	declared := 1.8
+	n.Properties = append(n.Properties, &ir.Property{Key: classify.PropVolts, Value: "1.8", Num: &declared, Unit: "V",
+		Source: &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Producer: "format:edif"}})
+	vs := voltsAgreementVerdicts(context.Background(), check.NewModel(&ir.Design{Nets: []*ir.Net{n}}))
+	if len(vs) != 1 || vs[0].Finding == nil {
+		t.Fatalf("BLAH_3V0 = %+v, want one failure", vs)
+	}
+	if want := "the design declares 1.8 V (format:edif), and the datasheet says 2.94 to 3.06 V"; !strings.HasPrefix(vs[0].Finding.Message, want) {
+		t.Errorf("finding %q, want it to start %q", vs[0].Finding.Message, want)
 	}
 }
