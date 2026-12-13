@@ -89,6 +89,17 @@ async function makeSeries(): Promise<void> {
   expect(r.status).toBe(200);
 }
 
+// moveSeries puts a series in a project over Connect's JSON codec. A series names its project, and
+// its designs move with it (agni issue 2441).
+async function moveSeries(name: string, project: string): Promise<void> {
+  const r = await fetch(`${server.base}/agni.v1.webapi.ProjectService/UpdateSeries`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ series: { name, project }, updateMask: "project" }),
+  });
+  expect(r.status).toBe(200);
+}
+
 // artifactFiles asks the server for an artifact's files by hash, over Connect's JSON codec.
 async function artifactFiles(name: string): Promise<Record<string, string>> {
   const r = await fetch(`${server.base}/agni.v1.webapi.DesignService/GetArtifact`, {
@@ -186,14 +197,14 @@ describe("the designs page", () => {
       await hideDrawers(page);
       await shot(page, "viewer-under-pack.png");
 
-      // A project holds both designs, with the pack as its default.
+      // A project holds both designs once their series moves into it, with the pack as its default.
       await page.goto(`${server.base}/projects/`);
       await page.getByTestId("new-project").locator('input[name="id"]').fill("bench");
       await page.getByTestId("new-project").locator("button.lb-submit").click();
       await page.waitForURL(`${server.base}/projects/bench`);
+      await moveSeries("series/jetson", "projects/bench");
+      await page.reload();
       for (const d of ["designs/bb-1.1.2", "designs/bb-1.1.3"]) {
-        await page.getByTestId("add-design").locator("select").selectOption(d);
-        await page.getByTestId("add-design").locator("button").click();
         await page.locator(`.lb-row[data-design="${d}"]`).waitFor();
       }
       await page.getByTestId("add-pack").locator("select").selectOption("packs/jetson");
@@ -226,11 +237,11 @@ describe("the designs page", () => {
       server = await serve();
       await page.goto(`${server.base}/designs/`);
       await page.locator('[data-design="designs/bb-1.1.3"]').waitFor({ timeout: 30_000 });
-      expect(await page.locator(".lb-row").count()).toBe(2);
+      expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
       await page.goto(`${server.base}/projects/bench`);
       await page.locator('.lb-row[data-design="designs/bb-1.1.2"]').waitFor({ timeout: 30_000 });
-      expect(await page.locator(".lb-row").count()).toBe(2);
+      expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator("[data-testid=project-packs] li").count()).toBe(1);
       await page.goto(`${server.base}/designs/bb-1.1.3`);
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
