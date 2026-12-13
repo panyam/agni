@@ -50,6 +50,7 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 | [power-tap-conflict](power-tap-conflict/) | built-in | warning | One net is tapped by two different design-wide names (power symbols or global labels). |
 | [reverse-blocking-absent](reverse-blocking-absent/) | built-in | warning | A connector feeds a power input with no directional element blocking reverse flow. |
 | [test-point-coverage](test-point-coverage/) | built-in | info | A power rail or ground net has no test point, on a board that uses them. |
+| [volts-agreement](volts-agreement/) | built-in | warning | Two kinds of claim about a net's voltage disagree: its name, a declaration or a datasheet. |
 
 ## naming
 
