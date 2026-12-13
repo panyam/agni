@@ -124,7 +124,7 @@ func TestACheckUnderAPackMatchesTheFolder(t *testing.T) {
 	}
 	design := filepath.Join(project, "boards", "gw")
 	// --no-pack leaves the design reading under no pack, so the bare check below is the control.
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--no-pack"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--no-pack", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 
@@ -160,7 +160,7 @@ func TestDesignsPushKeepsTheIntent(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	design := filepath.Join(tutorialProject(t), "boards", "gw")
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
@@ -179,7 +179,9 @@ func TestDesignsPushKeepsTheIntent(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(design, "design.yaml"), []byte("name: gw\nentry: gateway.edn\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	// The rewritten design.yaml names no series, so the second push starts a series of its own,
+	// and designs/gw keeps the intent it was saved with.
+	if out, err := runDesigns(t, srv.URL, "push", design, "--yes"); err != nil {
 		t.Fatalf("second push: %v\n%s", err, out)
 	}
 	if n := len(get().GetConfig().GetIntent().GetNets()); n != 3 {
@@ -199,7 +201,7 @@ func TestDesignsPushKeepsTheIntent(t *testing.T) {
 func TestASnapshotRereadsWhenItsPackChanges(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
-	if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, gatewayRevA), "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, gatewayRevA), "--new-series", "--id", "gw"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.URL)
@@ -247,7 +249,7 @@ func TestVerdictsUnderAPackMatchTheFolder(t *testing.T) {
 		t.Fatalf("packs push: %v\n%s", err, out)
 	}
 	design := filepath.Join(project, "boards", "gw")
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	for _, format := range []string{"text", "csv"} {
@@ -277,7 +279,7 @@ func TestAReviewUnderAPackMatchesTheFolder(t *testing.T) {
 		t.Fatalf("packs push: %v\n%s", err, out)
 	}
 	design := filepath.Join(project, "boards", "gw")
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	for _, named := range [][]string{nil, {"--checklist", "house"}} {
@@ -333,7 +335,7 @@ func TestAFolderChecklistReviewsTheSameUnderAPack(t *testing.T) {
 		t.Fatalf("packs push: %v\n%s", err, out)
 	}
 	design := filepath.Join(project, "boards", "gw")
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	folder := reviewOutcomes(t, "review", design, "--checklist", "split")
@@ -478,17 +480,18 @@ func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 		}
 		return p.GetHash()
 	}
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "plain", "--no-pack"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "plain", "--no-pack", "--yes"); err != nil {
 		t.Fatalf("designs push --no-pack: %v\n%s", err, out)
 	}
 	if _, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: "packs/gateway"}); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("after push --no-pack, GetPack(packs/gateway) = %v; want NOT_FOUND", err)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil || !strings.Contains(out, "packs/gateway\t") || !strings.Contains(out, "reads under packs/gateway") {
+	// A new series after plain gives designs/gw a revision of its own to read under the pack.
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--new-series", "--yes"); err != nil || !strings.Contains(out, "packs/gateway\t") || !strings.Contains(out, "reads under packs/gateway") {
 		t.Fatalf("designs push = %q, %v; want packs/gateway kept and named as the pack the design reads under", out, err)
 	}
 	first := hash()
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil || !strings.Contains(out, "packs/gateway\tunchanged") {
+	if out, err := runDesigns(t, srv.URL, "push", design); err != nil || !strings.Contains(out, "packs/gateway\tunchanged") {
 		t.Errorf("a second push = %q, %v; want packs/gateway unchanged", out, err)
 	}
 	profiles, err := filepath.Glob(filepath.Join(project, "profiles", "*.yaml"))
@@ -505,7 +508,7 @@ func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	if err := f.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil || strings.Contains(out, "unchanged") {
+	if out, err := runDesigns(t, srv.URL, "push", design); err != nil || strings.Contains(out, "unchanged") {
 		t.Fatalf("a push after a profile changed = %q, %v; want the pack written again", out, err)
 	}
 	if hash() == first {

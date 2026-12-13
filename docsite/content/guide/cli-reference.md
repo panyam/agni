@@ -293,16 +293,17 @@ schematic, else its board.
 
 | subcommand | what it does |
 |---|---|
-| `create <id> [--title] [--series series/<id>]` | make a design with no artifacts, as the next revision of the series; with no `--series` it gets a series of its own (agni issue 2429) |
-| `list [--series series/<id>] [--project <p>]` | list the designs the server holds, stored and mounted, each as `series/<id>@<n>` after its predecessor |
-| `get <id>` | print a design and its artifacts |
+| `create <id> [--title] [--series <series>]` | make a design with no artifacts, as the next revision of the series; with no `--series` it gets a series of its own (agni issue 2429) |
+| `list [--series <series>] [--project <project>] [--archived]` | list the designs the server holds, stored and mounted, each as `series/<id>@<n>` after its predecessor; `--archived` lists archived ones too |
+| `get <design>` | print a design and its artifacts; a design is `designs/<id>`, its id, or `series/<id>@<n>` |
 | `artifacts <id>` | list a design's artifacts, each with its type, entry, file count and a short content digest, and a linked one's source and version |
-| `put <id> <artifact> <file-or-folder>` | create an artifact, or replace all its files; a folder sends every file under it by its relative path |
-| `rm <id> [<artifact>]` | delete a design, or one artifact |
-| `push <folder> [--id] [--title] [--series series/<id>]` | send the folder's files, and the server finds its design as `propose` does and puts each source as an artifact named for its type, all in one write (`ImportDesignFiles`, the call the viewer's library page sends); a `design.yaml` there gives the default id, title and series, and its intent is not sent. It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318) |
-| `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series series/<id>] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, and reads under its project's pack |
+| `replace <id> <artifact> <file-or-folder>` | create an artifact, or replace all its files in place; a folder sends every file under it by its relative path |
+| `rm <design> [<artifact>] [--force]` | delete a design, or one artifact; a design another names as predecessor or related is refused, and `--force` unlinks them first (agni issue 2431) |
+| `archive <design>`, `unarchive <design>` | hide a design from listings, keeping it and every link to it, or bring it back |
+| `push <folder> [--series <series>] [--project <project>] [--id] [--title] [--predecessor <design>] [--yes] [--append \| --new-series]` | save the folder as the next revision of its series (agni issue 2432): `--series`, else the one its `design.yaml` names, else a new one titled after the design, which push writes into `design.yaml` as `series: series/<id>` after asking or with `--yes`. A folder with no `design.yaml` needs `--series` or `--new-series`. It prints the revision it appends, appends nothing for a folder the latest revision matches, and asks before appending a folder that looks like another board. The server finds the design as `propose` does and puts each source as an artifact named for its type (`ImportDesignFiles`). It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318) |
+| `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series <series>] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, and reads under its project's pack |
 | `link <id> <artifact> <mount>[/<path>][@<ref>]` | point an artifact at a file or folder in a mount and read its files (`LinkArtifact`, agni issue 1723); a design's entry takes the files a reader opens from it, a folder takes every file under it, a branch or no ref is followed, and a tag or commit is pinned |
-| `unlink <id> <artifact>` | keep a linked artifact's files as uploaded ones, so `put` and `push` can replace them |
+| `unlink <id> <artifact>` | keep a linked artifact's files as uploaded ones, so `replace` can replace them |
 | `sync <id> [<artifact>...] [--dry-run]` | move the followed artifacts to their sources' newest versions in one write, downloading only the files the server lacks; `--dry-run` writes nothing |
 
 ### `operations`
@@ -347,13 +348,30 @@ A command with `--remote` sends the token in `AGNI_TOKEN`.
 
 ### `projects`
 
-Create projects on an `agni serve --store` and list designs in them. Both subcommands need
-`--remote <url>`. A project there is a list of design names, so a design can sit in several.
+Create projects on an `agni serve --store` and list designs in them. Every subcommand needs
+`--remote <url>`, and takes a project by its name, its id or its title (agni issue 2432). A project
+there is a list of design names, so a design can sit in several.
 
 | subcommand | what it does |
 |---|---|
-| `create <id> [--title]` | make a project listing no designs |
+| `create [<id>] [--title]` | make a project listing no designs; the server assigns its id when none is given |
 | `add <project> <design>...` | list designs in a project, each as `<id>` or `designs/<id>` |
+
+### `series`
+
+Keep series on an `agni serve` started with `--store` (agni issue 2432). A series, `series/<id>`, is
+one board's revisions in order and belongs to one project. Every subcommand needs `--remote <url>`.
+A series or a project is named by its name, its id or its title, and a title two of them hold is
+refused, naming both.
+
+| subcommand | what it does |
+|---|---|
+| `create [--title] [--project <project>] [--id]` | make a series in the project, or in the project global |
+| `list [--project <project>] [--archived]` | list the series: name, title, project and latest revision |
+| `get <series>` | print a series and its revisions, archived ones included |
+| `rename <series> <title>` | change its title; its name and every link to it stay |
+| `archive <series>`, `unarchive <series>` | hide a series, which then takes no new revision, or bring it back |
+| `rm <series> [--force]` | delete a series that holds no designs; `--force` archives one that does, and its designs |
 
 ### `site <outdir>`
 
@@ -785,7 +803,7 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 | `--role ingest\|serve\|both` | which half of the server this process runs, over a `--store` and `--answers-store` another process shares (default `both`). `ingest` takes the writes, follows sources and prepares designs. `serve` answers reads from the parts ingest made, refuses writes and blob uploads with `failed_precondition`, and answers a design not yet prepared the same way rather than build it. `ingest` and `serve` need `--store`, and `--answers-store` with `--parts`; `serve` refuses `--ingest-mount`, `--poll`, `--bootstrap` and the webhook secrets as flags, and skips them with a note in `--config`, so one `serve.yaml` starts every role (agni issue 2374; see [Ingest and serve roles](../../architecture/parts/#ingest-and-serve-roles), agni issue 2331) |
 | `--ingest-url <url>` | with `--role serve`, pass each write and webhook on to the ingest role at this address, such as `http://agni-ingest:80`, instead of refusing it. The body streams through. Other roles ignore it (agni issue 2372) |
 | `--ready-wait <duration>` | with `--role serve`, how long `/readyz` answers 503 while stored designs aren't yet prepared for this build (default `10m`). After it, `/readyz` passes with a note giving the count left. `0` is ready at once (agni issue 2373) |
-| `--prepare-wait <duration>` | how long a write that sets `wait_prepared`, as `agni designs push` and `put` do, waits for the design's parts before it answers anyway (default 1m; 0 waits as long as the preparing takes) |
+| `--prepare-wait <duration>` | how long a write that sets `wait_prepared`, as `agni designs push` and `replace` do, waits for the design's parts before it answers anyway (default 1m; 0 waits as long as the preparing takes) |
 | `--compress-workers <n>` | how many brotli copies the server writes at once, of parts and of cached answers (default 1). Each worker reuses one encoder, about 14 MB for a 4 MB part, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders (see [A design as parts](../../architecture/parts/#the-compression-stage), agni issue 2258) |
 | `--part-copy-level <n>` | the brotli quality, 0 to 11, of each part's copy (default 5). Level 9 writes the same bytes as 5; level 11 writes about 40% less on the pour board and 16% less on Jetson, at 60 to 75 times the time and four to five times the encoder memory, so it suits a server that prepares designs in the background. The answer cache keeps its own copies at 5 on the same stage (see [A design as parts](../../architecture/parts/#the-compression-stage), agni issue 2279) |
 | `--cache-parts-dir <dir>` | the local folder in front of a bucket `--answers-store`'s parts, as a path or `file://` URL. It keeps a copy of each part past a restart, so a restarted server sends them from disk; a temp folder a stop removes when empty, and refused with a `file://` `--answers-store` (agni issue 2277) |

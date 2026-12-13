@@ -216,7 +216,10 @@ cluster() {
   local b id ip
   for b in "${board_names[@]}"; do
     id=$(tr '[:upper:]' '[:lower:]' <<<"$b")
-    if AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --remote "$url" >"$out/push-$id.log" 2>&1; then
+    # Each board is the first revision of a series of its own, named so a second push finds it, and
+    # push writes nothing into the fetched samples (agni issue 2432).
+    AGNI_TOKEN=$token "$agni" series create --id "$id" --title "$b" --remote "$url" >/dev/null 2>&1 || true
+    if AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --series "series/$id" --remote "$url" >"$out/push-$id.log" 2>&1; then
       pass "$b: pushed through $url, which sends every path to the serve pods"
     else
       waits 2372 "$b: the push through $url failed, since the route sends writes to the serve pods: $(grep -m1 -io 'failed_precondition[^"]*' "$out/push-$id.log" || tail -1 "$out/push-$id.log")"
@@ -224,7 +227,7 @@ cluster() {
       # this one run. SeaweedFS in kind resets about one large upload in three, so it tries three times.
       ip=${ip:-$(forward svc/agni-ingest 80)} || { no "no port-forward to agni-ingest"; return 1; }
       local tries=0
-      until AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --remote "http://127.0.0.1:$ip" >"$out/push-$id.direct.log" 2>&1; do
+      until AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --series "series/$id" --remote "http://127.0.0.1:$ip" >"$out/push-$id.direct.log" 2>&1; do
         tries=$((tries + 1))
         [ "$tries" -lt 3 ] || { no "$b: the push to agni-ingest failed three times; see $out/push-$id.direct.log"; continue 2; }
       done
@@ -242,7 +245,8 @@ cluster() {
   # serve pod looks for its parts under a key ingest never wrote (agni issue 2385). A serve pod that
   # started before the pack was pushed also needs the pack's view (agni issue 2390).
   ip=${ip:-$(forward svc/agni-ingest 80)} || { no "no port-forward to agni-ingest"; return 1; }
-  if ! AGNI_TOKEN=$token "$agni" designs push "$root/examples/tutorial-project/boards/gateway" --id gateway --remote "http://127.0.0.1:$ip" >"$out/push-gateway.log" 2>&1; then
+  AGNI_TOKEN=$token "$agni" series create --id gateway --title gateway --remote "http://127.0.0.1:$ip" >/dev/null 2>&1 || true
+  if ! AGNI_TOKEN=$token "$agni" designs push "$root/examples/tutorial-project/boards/gateway" --id gateway --series series/gateway --remote "http://127.0.0.1:$ip" >"$out/push-gateway.log" 2>&1; then
     no "gateway: the push to agni-ingest failed; see $out/push-gateway.log"
   elif ! AGNI_TOKEN=$token "$agni" operations list --design gateway --state "done" --remote "$url" >"$out/ops-gateway.log" 2>&1 || ! [ -s "$out/ops-gateway.log" ]; then
     no "gateway: no done operation after the push; see $out/ops-gateway.log"

@@ -198,8 +198,31 @@ check 2430 "three saves make three designs" eval '[ -n "$d1" ] && [ -n "$d2" ] &
 check 2430 "DV0 @1, @2 and @3 resolve to the three designs" \
   eval 'is "$(at "$dv0@1")" "$d1" && is "$(at "$dv0@2")" "$d2" && is "$(at "$dv0@3")" "$d3"'
 check 2430 "@3 names @2 as its predecessor" eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get predecessor)" "$d2" && is "$(get revision)" 3'
-check 2432 "push prints the revision it appends, such as 'append revision 1 to DV0', and writes the series id into design.yaml once" false
-check 2432 "push stops on a copied folder whose entry file changed, and asks" false
+# The same board as a folder on a laptop: agni designs push saves it as revisions of a series it
+# records in design.yaml (agni issue 2432). It runs on a copy under $out, so nothing in the repo is
+# written.
+cli=$out/cli/mb-dv0
+board 1 "$cli"
+printf 'name: mb-cli\ntitle: MotherBoard CLI\nentry: mb.tel\n' >"$cli/design.yaml"
+cli_push() { "$agni" designs push "$@" --remote "$url" >>"$out/push.log" 2>&1; }
+cli_push "$cli" --yes || true
+cli_series=$(sed -n 's/^series: //p' "$cli/design.yaml")
+board 2 "$cli"
+cli_push "$cli" || true
+cli_push "$cli" || true
+check 2432 "push prints the revision it appends, such as 'append revision 1 to DV0', and writes the series id into design.yaml once" \
+  eval '[[ $cli_series == series/s?* ]] && [ "$(grep -c "^series:" "$cli/design.yaml")" = 1 ] &&
+        grep -q -F "append revision 1 to MotherBoard CLI ($cli_series)" "$out/push.log" &&
+        grep -q -F "append revision 2 to MotherBoard CLI ($cli_series)" "$out/push.log" &&
+        grep -q -F "nothing changed since $cli_series@2" "$out/push.log"'
+copy=$out/cli/mb-dv1
+mkdir -p "$copy"
+sed 's/^entry: mb.tel$/entry: mb-dv1.tel/' "$cli/design.yaml" >"$copy/design.yaml"
+cp "$cli/mb.tel" "$copy/mb-dv1.tel"
+copy_refused=no
+cli_push "$copy" || copy_refused=yes
+check 2432 "push stops on a copied folder whose entry file changed, and asks" \
+  eval '[ "$copy_refused" = yes ] && grep -q "looks like another board" "$out/push.log" && grep -q -F "series: $cli_series" "$copy/design.yaml"'
 
 step "3. rename DV0, then save @4 into the same series"
 rpc ProjectService/UpdateSeries "{\"series\":{\"name\":\"$dv0\",\"title\":\"DV0 EVT\"},\"updateMask\":\"title\"}" || true

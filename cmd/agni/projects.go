@@ -13,6 +13,7 @@ import (
 
 // projectsCmd groups the commands that keep projects on a server (agni issue 1696). A project there
 // is a list of design names, and a design can be in several. Deleting a project deletes no design.
+// Every command takes a project by its name, its id or its title (agni issue 2432).
 func projectsCmd() *cobra.Command {
 	var remoteURL string
 	cmd := &cobra.Command{
@@ -33,15 +34,19 @@ func projectsCmd() *cobra.Command {
 
 	var title string
 	create := &cobra.Command{
-		Use:   "create <id>",
-		Short: "Make a project listing no designs",
-		Args:  cobra.ExactArgs(1),
+		Use:   "create [<id>]",
+		Short: "Make a project listing no designs; the server assigns its id when none is given",
+		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
-			p, err := c.CreateProject(cmd.Context(), &webapi.CreateProjectRequest{ProjectId: args[0], Project: &webapi.Project{Title: title}})
+			id := ""
+			if len(args) == 1 {
+				id = args[0]
+			}
+			p, err := c.CreateProject(cmd.Context(), &webapi.CreateProjectRequest{ProjectId: id, Project: &webapi.Project{Title: title}})
 			if err != nil {
 				return err
 			}
@@ -60,7 +65,10 @@ func projectsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			name := projectName(args[0])
+			name, err := resolveProject(cmd.Context(), c, args[0])
+			if err != nil {
+				return err
+			}
 			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: name})
 			if err != nil {
 				return err
@@ -96,8 +104,12 @@ design's own intent, before the packs the report names. Naming none clears the l
 			if err != nil {
 				return err
 			}
+			name, err := resolveProject(cmd.Context(), c, args[0])
+			if err != nil {
+				return err
+			}
 			p, err := c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
-				Project:    &webapi.Project{Name: projectName(args[0]), DefaultPacks: packNames(args[1:])},
+				Project:    &webapi.Project{Name: name, DefaultPacks: packNames(args[1:])},
 				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_packs"}},
 			})
 			if err != nil {
@@ -118,7 +130,11 @@ design's own intent, before the packs the report names. Naming none clears the l
 			if err != nil {
 				return err
 			}
-			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: projectName(args[0])})
+			name, err := resolveProject(cmd.Context(), c, args[0])
+			if err != nil {
+				return err
+			}
+			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: name})
 			if err != nil {
 				return err
 			}

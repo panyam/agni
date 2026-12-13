@@ -21,6 +21,8 @@ func runDesigns(t *testing.T, url string, args ...string) (string, error) {
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&out)
+	// No person answers a test's push, as on a server with no terminal.
+	cmd.SetIn(strings.NewReader(""))
 	cmd.SetArgs(append(args, "--remote", url))
 	err := cmd.ExecuteContext(context.Background())
 	return out.String(), err
@@ -40,8 +42,8 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 }
 
 // A KiCad folder pushes as a schematic artifact holding the root and its sheets, and a board
-// artifact. A design.yaml there sets the title, and is not sent (agni issue 1696). Its series is a
-// label for a local read, so the server gives the design a series of its own (agni issue 2429).
+// artifact. A design.yaml there sets the title (agni issue 1696). Its series is a label from before
+// series, which titles the series push makes and records there (agni issue 2432).
 func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 	ctx := context.Background()
 	srv := storeServer(t, t.TempDir())
@@ -55,7 +57,7 @@ func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 		"README.md":       "notes",
 		".git/config":     "hidden",
 	})
-	out, err := runDesigns(t, srv.URL, "push", dir)
+	out, err := runDesigns(t, srv.URL, "push", dir, "--yes")
 	if err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
@@ -72,8 +74,9 @@ func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 		len(d.GetCompanionUris()) != 1 || d.GetCompanionUris()[0] != d.GetUri()+"/board/bb.kicad_pcb" {
 		t.Errorf("pushed design = %v; want the descriptor's title, @1 of a series of its own, the root sheet as entry and the board as companion", d)
 	}
-	if !strings.Contains(out, `design.yaml's series "bb" is not a series name`) {
-		t.Errorf("push output does not say design.yaml's series stays local:\n%s", out)
+	// The label bb, from before series, titles the series push made, and design.yaml now names it.
+	if got := readFile(t, filepath.Join(dir, "design.yaml")); !strings.Contains(got, "series: "+d.GetSeries()+"\n") || strings.Contains(got, "series: bb") {
+		t.Errorf("design.yaml after the push = %q; want its series label replaced by %s", got, d.GetSeries())
 	}
 	list, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/bb-1.1.3"})
 	if err != nil || len(list.GetArtifacts()) != 2 {
@@ -87,15 +90,22 @@ func TestPushKeepsAKiCadFolderAsASchematicAndABoard(t *testing.T) {
 		t.Errorf("schematic artifact holds %v; want the project file, the root and its sheet", sch)
 	}
 
-	// A second push replaces both artifacts in one write.
+	// A second push saves revision 2 with the new board, and revision 1 keeps the old one.
 	writeFiles(t, dir, map[string]string{"bb.kicad_pcb": "(kicad_pcb rev2)"})
 	before := list.GetArtifacts()[0].GetFiles()[0].GetSha256()
-	if out, err := runDesigns(t, srv.URL, "push", dir); err != nil {
-		t.Fatalf("second push: %v\n%s", err, out)
+	if out, err := runDesigns(t, srv.URL, "push", dir); err != nil || !strings.Contains(out, "append revision 2 to bb ("+d.GetSeries()+")") {
+		t.Fatalf("second push = %q, %v; want revision 2 of %s", out, err, d.GetSeries())
 	}
-	b, err := designs.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: "designs/bb-1.1.3/artifacts/board"})
+	two, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: d.GetSeries() + "@2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := designs.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: two.GetName() + "/artifacts/board"})
 	if err != nil || b.GetFiles()[0].GetSha256() == before {
-		t.Errorf("board after the second push = %v, %v; want its new contents", b, err)
+		t.Errorf("revision 2's board = %v, %v; want its new contents", b, err)
+	}
+	if a, err := designs.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: "designs/bb-1.1.3/artifacts/board"}); err != nil || a.GetFiles()[0].GetSha256() != before {
+		t.Errorf("revision 1's board after the second push = %v, %v; want it unchanged", a, err)
 	}
 }
 
@@ -103,7 +113,7 @@ func TestPushRefusesAFolderHoldingTwoDesigns(t *testing.T) {
 	srv := storeServer(t, t.TempDir())
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{"alpha.edn": "(edif alpha)", "beta.edn": "(edif beta)"})
-	out, err := runDesigns(t, srv.URL, "push", dir, "--id", "two")
+	out, err := runDesigns(t, srv.URL, "push", dir, "--new-series", "--id", "two")
 	if err == nil || !strings.Contains(err.Error(), "hold 2 designs") {
 		t.Errorf("push of two designs = %v\n%s; want a refusal naming both", err, out)
 	}
@@ -124,7 +134,7 @@ func TestPutReplacesAnArtifactWhole(t *testing.T) {
 	writeFiles(t, first, map[string]string{"mul.kicad_sch": `(kicad_sch (sheet (property "Sheetfile" "sub/a.kicad_sch")))`, "sub/a.kicad_sch": "(kicad_sch)"})
 	writeFiles(t, second, map[string]string{"mul.kicad_sch": "(kicad_sch)"})
 	for _, dir := range []string{first, second} {
-		if out, err := runDesigns(t, srv.URL, "put", "mul", "schematic", dir); err != nil {
+		if out, err := runDesigns(t, srv.URL, "replace", "mul", "schematic", dir); err != nil {
 			t.Fatalf("put %s: %v\n%s", dir, err, out)
 		}
 	}
@@ -153,17 +163,17 @@ func TestPutTypeRefusesFilesOfAnotherType(t *testing.T) {
 	}
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{"ty.kicad_sch": "(kicad_sch)"})
-	out, err := runDesigns(t, srv.URL, "put", "ty", "board", dir, "--type", "board")
+	out, err := runDesigns(t, srv.URL, "replace", "ty", "board", dir, "--type", "board")
 	if err == nil || !strings.Contains(err.Error(), "read as a schematic, from ty.kicad_sch, not a board") {
 		t.Errorf("put --type board of a schematic = %v\n%s; want the server's refusal naming what it read as", err, out)
 	}
 	if out, err := runDesigns(t, srv.URL, "artifacts", "ty"); err != nil || strings.TrimSpace(out) != "" {
 		t.Errorf("artifacts after the refused put = %q, %v; want none", out, err)
 	}
-	if out, err := runDesigns(t, srv.URL, "put", "ty", "schematic", dir, "--type", "schematic"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "replace", "ty", "schematic", dir, "--type", "schematic"); err != nil {
 		t.Errorf("put --type schematic of a schematic: %v\n%s", err, out)
 	}
-	out, err = runDesigns(t, srv.URL, "put", "ty", "x", dir, "--type", "bom")
+	out, err = runDesigns(t, srv.URL, "replace", "ty", "x", dir, "--type", "bom")
 	if err == nil || !strings.Contains(err.Error(), "--type takes schematic, board, netlist, symbols, params or other") {
 		t.Errorf("put --type bom = %v\n%s; want a refusal listing the types put takes", err, out)
 	}

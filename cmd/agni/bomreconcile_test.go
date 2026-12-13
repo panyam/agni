@@ -89,7 +89,7 @@ func TestAPushedDesignKeepsItsBom(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
-	out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway")
+	out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway", "--series", newSeries(t, srv.URL, "gateway"))
 	if err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
@@ -162,8 +162,9 @@ func TestAPushedDesignReadsItsBomUnderItsProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
+	series := newSeries(t, srv.URL, "gateway")
 	for range 2 {
-		if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway"); err != nil {
+		if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway", "--series", series); err != nil {
 			t.Fatalf("push: %v\n%s", err, out)
 		}
 	}
@@ -195,7 +196,7 @@ func TestPushingADesignWithNoBomRemovesTheKeptOne(t *testing.T) {
 	}
 	dir := filepath.Join(root, "boards", "gateway")
 	srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
-	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway", "--yes"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	desc := filepath.Join(dir, "design.yaml")
@@ -206,11 +207,12 @@ func TestPushingADesignWithNoBomRemovesTheKeptOne(t *testing.T) {
 	if err := os.WriteFile(desc, []byte(strings.Replace(string(b), "bom: bom.csv\n", "", 1)), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway"); err != nil {
+	// The second push saves the next revision, which starts with the first one's artifacts.
+	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway-2"); err != nil {
 		t.Fatalf("second push: %v\n%s", err, out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway-2"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +221,7 @@ func TestPushingADesignWithNoBomRemovesTheKeptOne(t *testing.T) {
 			t.Errorf("the design keeps %s after its design.yaml dropped bom:", a.GetName())
 		}
 	}
-	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway"})
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway-2"})
 	if err != nil {
 		t.Fatal(err)
 	}

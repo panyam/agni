@@ -308,7 +308,7 @@ func TestPushAndAddKeepTheCompanionsADescriptorDeclares(t *testing.T) {
 	}
 
 	pushed := designServer(t, t.TempDir(), t.TempDir())
-	out, err := runDesigns(t, pushed.URL, "push", folder)
+	out, err := runDesigns(t, pushed.URL, "push", folder, "--yes")
 	if err != nil || strings.Contains(out, "not kept") {
 		t.Errorf("push = %v\n%s; want the schematic kept, not reported", err, out)
 	}
@@ -327,7 +327,7 @@ func TestPushAndAddKeepTheCompanionsADescriptorDeclares(t *testing.T) {
 	}
 	checksAsTheFolder(added.URL)
 
-	if out, err := runDesigns(t, pushed.URL, "push", boardAndSchematic(t, false), "--id", "guess"); err == nil || !strings.Contains(err.Error(), "hold 2 designs") {
+	if out, err := runDesigns(t, pushed.URL, "push", boardAndSchematic(t, false), "--new-series", "--id", "guess"); err == nil || !strings.Contains(err.Error(), "hold 2 designs") {
 		t.Errorf("push with no design.yaml = %v\n%s; want two designs refused, as nothing pairs them", err, out)
 	}
 }

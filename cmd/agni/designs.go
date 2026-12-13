@@ -43,7 +43,7 @@ sheets, a netlist, a board, or files no reader opens, such as a BOM. The server 
 to find its type, and reads the design from its netlist, else its schematic, else its board.
 
   agni designs create bb-1.1.3 --series series/jetson --remote http://localhost:8080
-  agni designs put bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
+  agni designs replace bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
   agni designs push ./jetson-1.1.3 --id bb-1.1.3 --series series/jetson --remote http://localhost:8080`,
 	}
 	cmd.PersistentFlags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps the designs, such as http://localhost:8080 (required)")
@@ -56,11 +56,12 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			return nil, err
 		}
 		return &designsClient{
-			designs: webapiconnect.NewDesignServiceClient(r.http, r.url),
-			snaps:   webapiconnect.NewSnapshotServiceClient(r.http, r.url),
-			packs:   webapiconnect.NewPackServiceClient(r.http, r.url),
-			ws:      webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
-			ops:     webapiconnect.NewOperationServiceClient(r.http, r.url),
+			designs:  webapiconnect.NewDesignServiceClient(r.http, r.url),
+			snaps:    webapiconnect.NewSnapshotServiceClient(r.http, r.url),
+			packs:    webapiconnect.NewPackServiceClient(r.http, r.url),
+			ws:       webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
+			ops:      webapiconnect.NewOperationServiceClient(r.http, r.url),
+			projects: webapiconnect.NewProjectServiceClient(r.http, r.url),
 		}, nil
 	}
 
@@ -74,7 +75,11 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			if err != nil {
 				return err
 			}
-			d, err := c.designs.CreateDesign(cmd.Context(), &webapi.CreateDesignRequest{DesignId: args[0], Design: &webapi.Design{Title: title, Series: series}})
+			sn, err := c.seriesName(cmd.Context(), series)
+			if err != nil {
+				return err
+			}
+			d, err := c.designs.CreateDesign(cmd.Context(), &webapi.CreateDesignRequest{DesignId: args[0], Design: &webapi.Design{Title: title, Series: sn}})
 			if err != nil {
 				return err
 			}
@@ -83,9 +88,10 @@ to find its type, and reads the design from its netlist, else its schematic, els
 		},
 	}
 	create.Flags().StringVar(&title, "title", "", "the design's title; the id when empty")
-	create.Flags().StringVar(&series, "series", "", "the series the design is the next revision of, series/<id>; none gives it a series of its own")
+	create.Flags().StringVar(&series, "series", "", "the series the design is the next revision of, by name, id or title; none gives it a series of its own")
 
 	var listSeries, listProject string
+	var listArchived bool
 	list := &cobra.Command{
 		Use:   "list",
 		Short: "List the designs the server holds, stored and mounted",
@@ -100,12 +106,20 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			case listSeries != "" && listProject != "":
 				return fmt.Errorf("--series and --project cannot be given together")
 			case listSeries != "":
-				filter = fmt.Sprintf("series = %q", listSeries)
+				sn, err := c.seriesName(cmd.Context(), listSeries)
+				if err != nil {
+					return err
+				}
+				filter = fmt.Sprintf("series = %q", sn)
 			case listProject != "":
-				filter = fmt.Sprintf("project = %q", projectName(listProject))
+				p, err := resolveProject(cmd.Context(), c.projects, listProject)
+				if err != nil {
+					return err
+				}
+				filter = fmt.Sprintf("project = %q", p)
 			}
 			for token, pages := "", 0; ; pages++ {
-				resp, err := c.designs.ListDesigns(cmd.Context(), &webapi.ListDesignsRequest{Filter: filter, PageToken: token})
+				resp, err := c.designs.ListDesigns(cmd.Context(), &webapi.ListDesignsRequest{Filter: filter, PageToken: token, ShowArchived: listArchived})
 				if err != nil {
 					return err
 				}
@@ -124,8 +138,9 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			}
 		},
 	}
-	list.Flags().StringVar(&listSeries, "series", "", "list only the designs in this series, series/<id>")
-	list.Flags().StringVar(&listProject, "project", "", "list only the designs this project lists, as <id> or projects/<id>")
+	list.Flags().StringVar(&listSeries, "series", "", "list only the designs in this series, by name, id or title")
+	list.Flags().StringVar(&listProject, "project", "", "list only the designs this project lists, by name, id or title")
+	list.Flags().BoolVar(&listArchived, "archived", false, "list archived designs too")
 
 	get := &cobra.Command{
 		Use:   "get <id>",
@@ -209,11 +224,12 @@ whether the server has read them or not. A tag it hasn't read says "not read yet
 
 	var putTypeFlag string
 	put := &cobra.Command{
-		Use:   "put <id> <artifact> <file-or-folder>",
-		Short: "Create an artifact, or replace all its files",
-		Long: `put sends a file, or every file under a folder with its path relative to that folder, as one
+		Use:   "replace <id> <artifact> <file-or-folder>",
+		Short: "Create an artifact of a design, or replace all its files in place",
+		Long: `replace sends a file, or every file under a folder with its path relative to that folder, as one
 artifact of the design. An artifact of that name is replaced whole, so a schematic never holds sheets
-from two releases. Only the contents the server lacks are uploaded.
+from two releases. Only the contents the server lacks are uploaded. It changes the design in place,
+where agni designs push saves a new revision of it (agni issue 2432).
 
 --type says what the files hold, as the designs page does when a person adds a board. The server
 refuses files that read as another type, and writes nothing.`,
@@ -231,7 +247,11 @@ refuses files that read as another type, and writes nothing.`,
 			if err != nil {
 				return err
 			}
-			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true, ExpectType: expect, WaitPrepared: true}
+			an, err := c.artifactName(cmd.Context(), args[0], args[1])
+			if err != nil {
+				return err
+			}
+			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(an), AllowMissing: true, ExpectType: expect, WaitPrepared: true}
 			a, err := retryUpload(cmd.Context(), c, files, func() (*webapi.Artifact, error) { return c.designs.UpdateArtifact(cmd.Context(), req) })
 			if err != nil {
 				return err
@@ -242,38 +262,90 @@ refuses files that read as another type, and writes nothing.`,
 	}
 	put.Flags().StringVar(&putTypeFlag, "type", "", "what the files hold: schematic, board, netlist, symbols, params or other; the server refuses files of another type")
 
+	var rmForce bool
 	rm := &cobra.Command{
-		Use:   "rm <id> [<artifact>]",
+		Use:   "rm <design> [<artifact>]",
 		Short: "Delete a design, or one of its artifacts",
-		Args:  cobra.RangeArgs(1, 2),
+		Long: `rm deletes a design, or one of its artifacts. A design another design names as its predecessor or
+a related design is refused, naming them (agni issue 2431). --force unlinks them first, and each
+records the design it lost. To keep the design and every link to it, archive it instead.`,
+		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
 			if len(args) == 2 {
-				_, err = c.designs.DeleteArtifact(cmd.Context(), &webapi.DeleteArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
-			} else {
-				_, err = c.designs.DeleteDesign(cmd.Context(), &webapi.DeleteDesignRequest{Name: designName(args[0])})
+				an, err := c.artifactName(cmd.Context(), args[0], args[1])
+				if err != nil {
+					return err
+				}
+				_, err = c.designs.DeleteArtifact(cmd.Context(), &webapi.DeleteArtifactRequest{Name: an})
+				return err
 			}
+			_, err = c.designs.DeleteDesign(cmd.Context(), &webapi.DeleteDesignRequest{Name: designName(args[0]), Force: rmForce})
 			return err
 		},
 	}
+	rm.Flags().BoolVar(&rmForce, "force", false, "unlink the designs that name this one, then delete it")
 
-	var pushID, pushTitle, pushSeries string
+	archiveDesign := func(archived bool) func(cmd *cobra.Command, args []string) error {
+		return func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			d, err := c.designs.UpdateDesign(cmd.Context(), &webapi.UpdateDesignRequest{
+				Design:     &webapi.Design{Name: designName(args[0]), Archived: archived},
+				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"archived"}},
+			})
+			if err != nil {
+				return err
+			}
+			printDesign(cmd.OutOrStdout(), d)
+			return nil
+		}
+	}
+	archive := &cobra.Command{
+		Use:   "archive <design>",
+		Short: "Hide a design from listings, keeping it and every link to it; it changes nothing until unarchived",
+		Args:  cobra.ExactArgs(1),
+		RunE:  archiveDesign(true),
+	}
+	unarchive := &cobra.Command{
+		Use:   "unarchive <design>",
+		Short: "Bring an archived design back",
+		Args:  cobra.ExactArgs(1),
+		RunE:  archiveDesign(false),
+	}
+
+	var po pushOptions
 	var noPack bool
 	push := &cobra.Command{
 		Use:   "push <folder>",
-		Short: "Keep a design folder on the server, one artifact per source",
-		Long: `push sends a folder's files, and the server finds the design in them the way agni propose does
-and puts each of its sources as an artifact: the file analysis reads, with every file it reads, then each view of it, such as the board.
-Each artifact is named for its type, so a KiCad folder becomes a schematic and a board. A folder
-holding two designs is refused, naming both.
+		Short: "Save a design folder as the next revision of its series",
+		Long: `push saves a folder as the next revision of its series (agni issue 2432). The server finds the
+design in its files the way agni propose does, and the new revision starts with its predecessor's
+artifacts and replaces each one the folder holds: the file analysis reads, with every file it reads,
+then each view of it, such as the board. A folder holding two designs is refused, naming both.
+agni designs replace changes a design in place instead.
 
-The design is created when the server lacks it, and its artifacts are replaced in one write when it
-has it. An artifact the folder no longer holds is left in place; agni designs rm removes it. A
-design.yaml in the folder sets the default title and series, and its intent is kept as the design's
-own. A design.yaml with no intent leaves the stored intent as it was.
+The series is --series, by name, id or title, else the one design.yaml names. With neither, push
+makes a series titled after the design, in --project or the project global, and writes
+"series: series/<id>" into design.yaml, changing nothing else in it, so every later push and every
+clone appends to the same series. It shows that line and asks first, and without a terminal it
+needs --yes. A design.yaml whose series is a plain label, from before series, gets a series with that
+title. A folder with no design.yaml has nowhere to record a series, so its push needs --series or
+--new-series.
+
+push prints the revision it appends, such as "append revision 4 to DV0 (series/s4qd2m7x) in
+MotherBoard". A folder whose files match the latest revision appends nothing. A folder that looks
+like another board, because the file the latest revision reads is gone or more than half its files
+are new, stops and asks whether to append or start a new series after it, and without a terminal
+it needs --append or --new-series.
+
+The revision's id is --id, else design.yaml's name while no design holds it, else one the server
+assigns. Its predecessor is --predecessor or design.yaml's predecessor, else the series' latest.
 
 When the design.yaml extends a project.yaml, push first keeps that project as a pack, the way agni
 packs push does, under the project's name. A pack the server already holds with the same hash is
@@ -281,29 +353,39 @@ left alone. The design then reads under that pack, as a design agni designs add 
 check of it by name applies the project's rules and bom_mapping. --no-pack skips it.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if po.append && po.newSeries {
+				return fmt.Errorf("--append and --new-series answer the same question two ways; pass one")
+			}
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
-			pack := ""
 			if !noPack {
-				if pack, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
+				if po.pack, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
 					return err
 				}
 			}
-			if err := c.push(cmd.Context(), cmd.OutOrStdout(), args[0], pushID, pushTitle, pushSeries, pack); err != nil {
+			o := po
+			o.in = cmd.InOrStdin()
+			o.tty = isTerminal(o.in)
+			if err := c.push(cmd.Context(), cmd.OutOrStdout(), args[0], o); err != nil {
 				return err
 			}
-			if pack != "" {
-				fmt.Fprintf(cmd.ErrOrStderr(), "note: the design reads under %s, so a check of it applies its project's rules with no --pack\n", pack)
+			if o.pack != "" {
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: the design reads under %s, so a check of it applies its project's rules with no --pack\n", o.pack)
 			}
 			return nil
 		},
 	}
 	push.Flags().BoolVar(&noPack, "no-pack", false, "do not keep the project.yaml the design.yaml extends as a pack")
-	push.Flags().StringVar(&pushID, "id", "", "the design's id on the server; the folder's design.yaml name, else the folder's name")
-	push.Flags().StringVar(&pushTitle, "title", "", "the design's title, when the server makes the design")
-	push.Flags().StringVar(&pushSeries, "series", "", "the series the server appends the design to when it makes it, series/<id>")
+	push.Flags().StringVar(&po.id, "id", "", "the new revision's id; design.yaml's name while no design holds it, else one the server assigns")
+	push.Flags().StringVar(&po.title, "title", "", "the new revision's title; design.yaml's when empty")
+	push.Flags().StringVar(&po.series, "series", "", "the series to append to, by name, id or title; design.yaml's when empty")
+	push.Flags().StringVar(&po.project, "project", "", "the project a series push makes belongs to, by name, id or title; the project global when empty")
+	push.Flags().StringVar(&po.predecessor, "predecessor", "", "the design this revision was made from, by name or series/<id>@<n>; the series' latest when empty")
+	push.Flags().BoolVar(&po.yes, "yes", false, "write the series into design.yaml without asking")
+	push.Flags().BoolVar(&po.append, "append", false, "append a folder that looks like another board without asking")
+	push.Flags().BoolVar(&po.newSeries, "new-series", false, "start a new series after the latest revision rather than append")
 
 	var addAll bool
 	var addOnly []string
@@ -347,6 +429,10 @@ shared by every design added from it rather than copied.`,
 			if err != nil {
 				return err
 			}
+			addSeriesName, err := c.seriesName(cmd.Context(), addSeries)
+			if err != nil {
+				return err
+			}
 			r, err := dialRemote(cmd.Context(), remoteURL)
 			if err != nil {
 				return err
@@ -383,7 +469,7 @@ shared by every design added from it rather than copied.`,
 				if named != "" {
 					id = named
 				}
-				picks = append(picks, &webapi.DesignToAdd{Folder: p.GetFolder(), Entry: p.GetDesign().GetEntryUri(), DesignId: id, Series: addSeries})
+				picks = append(picks, &webapi.DesignToAdd{Folder: p.GetFolder(), Entry: p.GetDesign().GetEntryUri(), DesignId: id, Series: addSeriesName})
 			}
 			if len(picks) == 0 {
 				if len(proposed.GetDesigns()) == 0 {
@@ -422,7 +508,7 @@ shared by every design added from it rather than copied.`,
 	}
 	add.Flags().BoolVar(&addAll, "yes", false, "keep every proposal as a design")
 	add.Flags().StringArrayVar(&addOnly, "only", nil, "keep the proposal at this folder, with this id, or with this entry, as <folder|id|entry>[=<new id>] to name its id (repeatable)")
-	add.Flags().StringVar(&addSeries, "series", "", "the series every kept design is appended to, series/<id>; none gives each a series of its own")
+	add.Flags().StringVar(&addSeries, "series", "", "the series every kept design is appended to, by name, id or title; none gives each a series of its own")
 	add.Flags().BoolVar(&noSymbolCopy, "no-symbol-copy", false, "leave out the symbol folders each design.yaml names, for a library a pack already holds")
 	add.Flags().BoolVar(&addSkipExisting, "skip-existing", false, "leave a design the server already keeps as it is, so the command can run again")
 	add.Flags().BoolVar(&addUpdate, "update", false, "rewrite a design the server already keeps when its files changed, and leave it alone when they didn't")
@@ -447,7 +533,11 @@ agni designs sync moves it. A tag or commit is pinned. Linking again replaces th
 			if err != nil {
 				return err
 			}
-			a, err := c.designs.LinkArtifact(cmd.Context(), &webapi.LinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1]), Source: src, AllowMissing: true})
+			an, err := c.artifactName(cmd.Context(), args[0], args[1])
+			if err != nil {
+				return err
+			}
+			a, err := c.designs.LinkArtifact(cmd.Context(), &webapi.LinkArtifactRequest{Name: an, Source: src, AllowMissing: true})
 			if err != nil {
 				return err
 			}
@@ -499,14 +589,18 @@ connect GitHub in a browser; connect there and run it again.
 
 	unlink := &cobra.Command{
 		Use:   "unlink <id> <artifact>",
-		Short: "Keep a linked artifact's files as uploaded ones, so put can replace them",
+		Short: "Keep a linked artifact's files as uploaded ones, so replace can replace them",
 		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
 				return err
 			}
-			a, err := c.designs.UnlinkArtifact(cmd.Context(), &webapi.UnlinkArtifactRequest{Name: service.ArtifactName(designID(args[0]), args[1])})
+			an, err := c.artifactName(cmd.Context(), args[0], args[1])
+			if err != nil {
+				return err
+			}
+			a, err := c.designs.UnlinkArtifact(cmd.Context(), &webapi.UnlinkArtifactRequest{Name: an})
 			if err != nil {
 				return err
 			}
@@ -619,7 +713,7 @@ records who published what (agni mounts writes).
 	publish.Flags().StringVar(&publishTo, "to", "", "the mount and folder to publish into, as <mount>/<path> (required)")
 	publish.Flags().StringVar(&publishMessage, "message", "", "what the publish is, kept in the server's write record and in a commit where the source commits")
 
-	cmd.AddCommand(create, list, get, update, artifacts, put, rm, push, add, link, importCmd, unlink, sync, revisions, publish)
+	cmd.AddCommand(create, list, get, update, artifacts, put, rm, archive, unarchive, push, add, link, importCmd, unlink, sync, revisions, publish)
 	return cmd
 }
 
@@ -630,6 +724,34 @@ type designsClient struct {
 	packs   webapiconnect.PackServiceClient
 	ws      webapiconnect.WorkspaceServiceClient
 	ops     webapiconnect.OperationServiceClient
+	// projects resolves a series or a project named by its title (agni issue 2432).
+	projects webapiconnect.ProjectServiceClient
+}
+
+// seriesName returns the name of the series arg names by name, id or title, or "" for "".
+func (c *designsClient) seriesName(ctx context.Context, arg string) (string, error) {
+	if arg == "" {
+		return "", nil
+	}
+	s, err := resolveSeries(ctx, c.projects, arg)
+	if err != nil {
+		return "", err
+	}
+	return s.GetName(), nil
+}
+
+// artifactName names artifact of the design arg names. A revision's name, series/{s}@{n}, is
+// resolved to its design first, since an artifact is named under the design's own id.
+func (c *designsClient) artifactName(ctx context.Context, arg, artifact string) (string, error) {
+	name := designName(arg)
+	if strings.HasPrefix(name, "series/") {
+		d, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
+		if err != nil {
+			return "", err
+		}
+		name = d.GetName()
+	}
+	return service.ArtifactName(designID(name), artifact), nil
 }
 
 // pushExtends keeps the project.yaml that dir's design.yaml extends as a pack, under the project's
@@ -665,7 +787,12 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 	return out.GetName(), nil
 }
 
+// designName is the design arg names: designs/{id}, a bare id, or a series' revision,
+// series/{s}@{n}, which the server resolves.
 func designName(arg string) string {
+	if strings.HasPrefix(arg, "series/") {
+		return arg
+	}
 	return service.StandaloneDesignName(designID(arg))
 }
 
@@ -690,6 +817,12 @@ func printDesign(w io.Writer, d *webapi.Design) {
 	}
 	if p := d.GetPredecessor(); p != "" {
 		notes = append(notes, "after "+p)
+	}
+	if r := d.GetRemovedPredecessor(); r.GetDesign() != "" {
+		notes = append(notes, "after "+r.GetDesign()+", deleted")
+	}
+	if d.GetArchived() {
+		notes = append(notes, "archived")
 	}
 	if t := d.GetUpdateTime(); t != nil {
 		notes = append(notes, "updated "+t.AsTime().UTC().Format("2006-01-02 15:04:05"))
@@ -996,127 +1129,6 @@ func retryUpload[T any](ctx context.Context, c *designsClient, have fileSet, wri
 	}
 }
 
-// push keeps a folder's design on the server. pack, when not empty, is the "packs/{pack}" pushExtends
-// kept, and the design is set to read under it.
-func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, series, pack string) error {
-	rels, err := walkLocal(dir)
-	if err != nil {
-		return err
-	}
-	var all fileSet
-	// A design.yaml goes too. The server stores none of it, and reads its entry to pick the design
-	// when the folder holds sheets its root never places.
-	for _, r := range rels {
-		if err := all.add(filepath.Join(dir, filepath.FromSlash(r)), r); err != nil {
-			return err
-		}
-	}
-	if len(all.files) == 0 {
-		return fmt.Errorf("%s holds no files", dir)
-	}
-	declared := readLocalDescriptor(filepath.Join(dir, service.DesignDescriptorName))
-	declaredIntent, err := declared.intent()
-	if err != nil {
-		return fmt.Errorf("%s: %w", filepath.Join(dir, service.DesignDescriptorName), err)
-	}
-	if id == "" {
-		id = declared.Name
-	}
-	if title == "" {
-		title = declared.Title
-	}
-	// A design.yaml's series groups a folder's revisions for a local read. The server takes only a
-	// series' name, so a plain label stays local, and the design gets a series of its own (agni issue
-	// 2429). Push writing the name back is agni issue 2432.
-	if series == "" {
-		if strings.HasPrefix(declared.Series, "series/") {
-			series = declared.Series
-		} else if declared.Series != "" {
-			fmt.Fprintf(w, "note: design.yaml's series %q is not a series name, series/{series}; the server gives the design a series of its own\n", declared.Series)
-		}
-	}
-	if id == "" {
-		id = strings.ToLower(filepath.Base(filepath.Clean(dir)))
-	}
-	name := designName(id)
-	created := false
-	if _, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name}); connect.CodeOf(err) == connect.CodeNotFound {
-		var cfg *webapi.AnalysisConfig
-		if declaredIntent != nil {
-			cfg = &webapi.AnalysisConfig{Intent: declaredIntent}
-		}
-		if _, err := c.designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: designID(id), Design: &webapi.Design{Title: title, Series: series, Config: cfg}}); err != nil {
-			return err
-		}
-		created = true
-	} else if err != nil {
-		return err
-	} else if title != "" || declaredIntent != nil {
-		// A design's series never changes, so a push to a design the server holds sends no series.
-		var paths []string
-		if title != "" {
-			paths = append(paths, "title")
-		}
-		in := &webapi.Design{Name: name, Title: title}
-		if declaredIntent != nil {
-			paths = append(paths, "config.intent")
-			in.Config = &webapi.AnalysisConfig{Intent: declaredIntent}
-		}
-		if _, err := c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: paths}}); err != nil {
-			return err
-		}
-	}
-	// The server groups the files into artifacts (ImportDesignFiles, agni issue 1719), as the viewer's
-	// upload does, so the two cannot group one folder two ways.
-	// It waits for the server to make the design's parts (agni issue 2240), up to the server's
-	// --prepare-wait, so the first open after a push finds them.
-	req := &webapi.ImportDesignFilesRequest{Parent: name, Files: all.files, WaitPrepared: true}
-	resp, err := retryUpload(ctx, c, all, func() (*webapi.ImportDesignFilesResponse, error) {
-		return c.designs.ImportDesignFiles(ctx, req)
-	})
-	if err != nil {
-		if created {
-			// A design this push made and could not fill would be left empty, so it goes too.
-			_, _ = c.designs.DeleteDesign(context.WithoutCancel(ctx), &webapi.DeleteDesignRequest{Name: name})
-		}
-		return fmt.Errorf("%s: %w", dir, err)
-	}
-	d, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
-	if err != nil {
-		return err
-	}
-	// The design reads under the project pack pushExtends kept, as AddDesigns attaches one (agni issue
-	// 2114). A pack the design already names, or one a person added, stays where it is.
-	if pack != "" && !slices.Contains(d.GetPacks(), pack) {
-		in := &webapi.Design{Name: name, Packs: append(slices.Clone(d.GetPacks()), pack)}
-		if d, err = c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
-			return err
-		}
-	}
-	printDesign(w, d)
-	for _, a := range resp.GetArtifacts() {
-		printArtifact(w, a)
-	}
-	if u := resp.GetUnread(); len(u) > 0 {
-		fmt.Fprintf(w, "not kept, as no reader opens them: %s\n", strings.Join(u, ", "))
-	}
-	m := resp.GetManifest()
-	// The write waited up to the server's --prepare-wait. A larger design is still being prepared
-	// then, so push waits on the write's operation and reads the manifest it left (agni issue 2318).
-	if op := resp.GetOperation(); op != "" && c.ops != nil {
-		if done, err := waitOperation(ctx, c.ops, op, w); err != nil {
-			return err
-		} else if done.GetState() == webapi.OperationState_OPERATION_STATE_FAILED {
-			fmt.Fprintf(w, "%s failed: %s\n", op, done.GetError())
-		}
-		if got, err := c.designs.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
-			m = got
-		}
-	}
-	printManifest(w, m)
-	return nil
-}
-
 // printManifest says how each kind of the design's parts stands, a line each, and nothing for a
 // server that keeps no parts.
 func printManifest(w io.Writer, m *webapi.PartsManifest) {
@@ -1140,11 +1152,17 @@ func printManifest(w io.Writer, m *webapi.PartsManifest) {
 // ProposeDesigns does, since push sends no descriptor and internal/projects checks one strictly where
 // one is read as a design.
 type localDescriptor struct {
-	Name    string    `yaml:"name"`
-	Title   string    `yaml:"title"`
-	Series  string    `yaml:"series"`
-	Extends string    `yaml:"extends"`
-	Intent  yaml.Node `yaml:"intent"`
+	Name    string `yaml:"name"`
+	Title   string `yaml:"title"`
+	Series  string `yaml:"series"`
+	Extends string `yaml:"extends"`
+	// Predecessor names the design this folder was made from, by name or series/{s}@{n}.
+	Predecessor string    `yaml:"predecessor"`
+	Intent      yaml.Node `yaml:"intent"`
+	// Bom and FlattenHierarchy are read so push can tell a folder whose design.yaml changed them from
+	// one that is as the latest revision has it.
+	Bom              string `yaml:"bom"`
+	FlattenHierarchy bool   `yaml:"flatten_hierarchy"`
 }
 
 // intent binds the descriptor's intent section, nil when it has none. A section that does not bind

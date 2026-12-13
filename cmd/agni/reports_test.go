@@ -50,7 +50,7 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	design := filepath.Join(project, "boards", "gw")
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 
@@ -90,7 +90,7 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	if !hasRulePrefix(reportKeys(both), "strict/no-pmic") || hasRulePrefix(reportKeys(both), "gateway/") || !hasRulePrefix(reportKeys(both), "gateway-profiles/") || len(both.GetPackHashes()) != 2 {
 		t.Errorf("the layered report = %d pack hashes, findings %v; want strict's convention, gateway's profiles and both hashes", len(both.GetPackHashes()), reportKeys(both))
 	}
-	if _, err := designs.DeleteReport(ctx, connect.NewRequest(&webapi.DeleteReportRequest{Name: both.GetName()})); err != nil {
+	if _, err := designs.DeleteReport(ctx, &webapi.DeleteReportRequest{Name: both.GetName()}); err != nil {
 		t.Fatal(err)
 	}
 	delete(got, "layered")
@@ -116,8 +116,8 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 			got["under-strict"].GetPacksChanged(), got["under-gateway"].GetPacksChanged())
 	}
 
-	if out, err := runDesigns(t, srv.URL, "put", "gw", "netlist", gatewayRevB); err != nil {
-		t.Fatalf("designs put: %v\n%s", err, out)
+	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {
+		t.Fatalf("designs replace: %v\n%s", err, out)
 	}
 	restarted := designServer(t, store, uploads)
 	again := list(webapiconnect.NewDesignServiceClient(http.DefaultClient, restarted.URL))
@@ -146,7 +146,7 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 	if out, err := runPacks(t, srv.URL, "push", project); err != nil {
 		t.Fatalf("packs push: %v\n%s", err, out)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
@@ -192,7 +192,7 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 func TestAReportListingLeavesTheRunOut(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
-	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(tutorialProject(t), "boards", "gw"), "--id", "gw", "--no-pack"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(tutorialProject(t), "boards", "gw"), "--id", "gw", "--no-pack", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	if out, err := runReports(t, srv.URL, "create", "designs/gw", "--id", "r"); err != nil {
