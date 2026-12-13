@@ -1,6 +1,7 @@
 package check
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -448,5 +449,18 @@ func TestAPinTableBecomesDatasheetPinClaims(t *testing.T) {
 		if got := strings.Join(pinClaims(d, "U1", c.des), " "); got != c.want {
 			t.Errorf("U1 pin %s datasheet claims = %q, want %q", c.des, got, c.want)
 		}
+	}
+}
+
+// Every role a pin table gives is one a pin assignment may set, so an override and a datasheet claim
+// compare in one vocabulary.
+func TestPinFunctionTokensArePinRoles(t *testing.T) {
+	for f, tok := range pinFunctionTokens {
+		if !slices.Contains(classify.PinRoles, tok) {
+			t.Errorf("%s reads as %q, which classify.PinRoles lacks", f, tok)
+		}
+	}
+	if len(pinFunctionTokens) != len(classify.PinRoles) {
+		t.Errorf("%d pin functions and %d pin roles", len(pinFunctionTokens), len(classify.PinRoles))
 	}
 }

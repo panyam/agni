@@ -228,13 +228,16 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 	class := MostSpecific(ClassNames(c))
 	var out []*ir.PinProperties
 	for des, pinName := range names {
-		role, why := v.PinRole(pinName, class)
-		if role == model.RoleUnknown {
+		var props []*ir.Property
+		if role, why := v.PinRole(pinName, class); role != model.RoleUnknown {
+			props = append(props, &ir.Property{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why, ProducerVocab+pinRoleVocab[role])})
+		}
+		// A pin assignment's override, keyed by the part number and the pin's name (agni 2417).
+		props = append(props, v.pinClaims(c.GetMpn(), pinName)...)
+		if len(props) == 0 {
 			continue
 		}
-		out = append(out, &ir.PinProperties{Designator: des, Properties: []*ir.Property{
-			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why, ProducerVocab+pinRoleVocab[role])},
-		}})
+		out = append(out, &ir.PinProperties{Designator: des, Properties: props})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })
 	return out
