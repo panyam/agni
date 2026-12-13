@@ -104,7 +104,7 @@ check 2467 "two serve pods and one ingest pod run beside Postgres and the bucket
 
 step "2. the data lives in host folders"
 check 2468 "the kind node mounts TEAM_DATA's node folder" \
-  eval 'grep -qx "$TEAM_DATA/node" <<<"$(docker inspect "$TEAM_CLUSTER-control-plane" --format "{{range .Mounts}}{{println .Source}}{{end}}")'
+  eval 'm=$(docker inspect "$TEAM_CLUSTER-control-plane" --format "{{range .Mounts}}{{if eq .Destination \"/team\"}}{{.Source}}{{end}}{{end}}") && [ "${m#/host_mnt}" = "$(cd "$TEAM_DATA/node" && pwd -P)" ]'
 check 2468 "Postgres keeps its files in TEAM_DATA" test -f "$TEAM_DATA/node/postgres/pgdata/PG_VERSION"
 
 step "3. seed it from agni-samples"
