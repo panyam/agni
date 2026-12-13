@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-11, at `860f7bd42`.
+Last pruned 2026-12-12, at `5ced77aa8`.
 
 ## At a glance
 
@@ -27,19 +27,22 @@ Last pruned 2026-12-11, at `860f7bd42`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (1 of 18, active). PR 2437 closed #2410: `make -C exercises properties`
-  passes its fixture sanity row at `745b07c8f`, and steps 1 to 7 wait on their tickets. No P1 is
-  left on the mission. Next by the queue: #2411 (property facts), then #2412, #2414 and #2420. The
-  built-in `^[0-9]+V` rail pattern overlaps `_FB$` and `_SW$` (noted on #2414). #1709 (rule
-  authoring) waits on #2411 to #2414, #2417 and #2419.
-- **#2427, series** (0 of 9, active, worked in another session). Design:
-  `architecture/series-and-revisions.md`. #2428, its exercise, comes first.
-- This run: PR 2449 merged (#2448, no mission): connect-go runs with `simple=true`, and each
-  service is its own Connect handler.
+- **#2409, properties** (4 of 18, active). PR 2437 closed #2410, and PR 2450 closed #2412 and
+  #2414; #2411 is closed too. Next by the queue: #2420 (PropertyService). Intent goes away as #2416
+  lands: its nets and components become the design's assignments. Its modules, sequences, strap
+  groups and IO map move to templates, and no ticket covers that move yet. #1709 (rule authoring)
+  waits on #2413, #2417 and #2419.
+- **#2427, series** (8 of 10, active). PRs 2438, 2440, 2443, 2445, 2446 and 2447 merged.
+  `make -C exercises series` gives 25 pass, 3 wait, 0 fail at `5ced77aa8`, on file and sqlite;
+  the waits are #2434's. Next: #2434 (ship reports), then #2436 (viewer revisions). #2441 and
+  #2444 are waiting follow-ups. #2451 (P2, on #1709) splits packs into libraries a design reads
+  under and rule sets a check names.
+- This run: PRs 2445 and 2447 merged; dropped series/cli-2432, series/packs-2433 and
+  series/library-2442 (merged).
 
 ## Across threads
 
-- **PR 2449 changed every Go Connect call** (agni 2448). A branch cut before ed219d1 drops `connect.NewRequest(...)` and `.Msg` at its new call sites when it merges main, and a Delete RPC now returns `*emptypb.Empty`. `series/cli-2432` and `series/packs-2433` were open then.
+- **PR 2449 changed every Go Connect call** (agni 2448). A branch cut before ed219d1 drops `connect.NewRequest(...)` and `.Msg` at its new call sites when it merges main, and a Delete RPC now returns `*emptypb.Empty`. Two PRs can each pass CI and still break main together: #2445 merged after it with one old-style call, and #2447's merge fixed it.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.34, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
