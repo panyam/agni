@@ -462,7 +462,8 @@ type NetNameVocab struct {
 	Feedback *VocabPatterns         `protobuf:"bytes,3,opt,name=feedback,proto3" json:"feedback,omitempty"`
 	// feedback, switching, control and gate_drive are four ways a net can be NAMED after a rail
 	// without being one. A regulator's pins are conventionally named for the supply they serve.
-	// Model.IsRailNet subtracts all four. They are four vocabularies, not one, because the nets differ.
+	// The default pack's assignments for all four override rail and voltage (agni 2414), so such a
+	// net is not a rail. They are four vocabularies, not one, because the nets differ.
 	// Feedback and switching nets are the regulator's power plumbing, and must never be probed. A
 	// control input is an ordinary signal, and a test point on it is welcome. A gate drive is a real
 	// supply, at a voltage its name does not state.
