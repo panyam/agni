@@ -1,9 +1,10 @@
 ---
 title: "Properties in the viewer and the API"
-description: "A proposed PropertyService, packs read part by part and edited through drafts, a Groups panel in place of Coverage, a colour-by lens, and a stack bar."
+description: "PropertyService, and a proposal for packs read part by part and edited through drafts, a Groups panel in place of Coverage, a colour-by lens, and a stack bar."
 ---
 
-This page is a proposal. Nothing on it is built yet. It shows what
+This page is a proposal. PropertyService and `agni explain` are built (agni issue 2420), and the rest
+is not. It shows what
 [Names, intent and properties](../names-intent-and-properties/) and
 [Paths, interfaces and profiles](../paths-and-profiles/) look like to a person in the viewer and to a
 client on the wire.
@@ -53,13 +54,22 @@ against the new code. `GetLexicon` becomes part of the stack bar's effective-con
 The CLI gains `agni explain <design>`, which explains a net, a pin or a component. `agni lexicon`
 stays as an alias for the role slice.
 
+As built, a claim's layer comes from its origin. An assignment's claim has the layer of the pattern
+that matched it, and a vocabulary's claim has the layer of the lexicon it was read under. Only volts
+are compared for agreement until the key schema says how a text key compares (agni issue 2413), since
+the name's `PMIC` and a declaration's `core` are two vocabularies and not a disagreement.
+`CompareAssignments` applies its operations to the assignments of the convention each design reads
+with. A base pack version comes with drafts (agni issue 2422). `CompareLexicons` answers through the
+same comparison, and it waits for `CompareAssignments` to take vocabulary and rule changes before it
+can go.
+
 ### Deprecation
 
 This is the repo's first deprecated service, so it sets the policy. A deprecated rpc says so in its
 proto comment, with a removal trigger. `LexiconService`'s trigger is the viewer, the CLI and the
 `verify-lexicon` skill reading `PropertyService`. It is removed after the trigger and not before,
 since generated clients in other languages call it from outside the repo.
-`architecture/web-services.md` gets the policy in a few lines when the first deprecation lands.
+[Web services](../web-services/) has the policy, and `lexicon.proto` names each rpc's successor.
 
 ## Packs: one document, read part by part
 

@@ -314,7 +314,7 @@ reports the pair once, at error severity, naming every net it covers:
 
 `yields_to: [feedback, switching]` on `rail-prefix` resolves it.
 [`net.conflicting_property`](../../reference/relations/net.conflicting_property/) lists the claims
-in an overlap, and `agni lexicon --net 3V3_FB` marks each with the other side. Two assignments that
+in an overlap, and `agni explain --net 3V3_FB` marks each with the other side. Two assignments that
 set a key to the same value agree, and both claims count.
 
 An assignment can select a pin of a part instead of a net (agni issue 2417). A part's pin table, in

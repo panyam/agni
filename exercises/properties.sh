@@ -86,11 +86,13 @@ for net in PMIC_CORE_3V3 VBAT PMIC_IO_1V8; do
   "$agni" explain "$rev1" --net "$net" >"$out/explain-$net.txt" 2>&1 || explained=0
 done
 if [ "$explained" = 0 ]; then
-  waits "2420 2417" "agni explain does not run yet: $(head -1 "$out/explain-VBAT.txt")"
-elif ! grep -qi 'SYN-BUCK-3V3' "$out/explain-PMIC_CORE_3V3.txt"; then
-  waits 2417 "agni explain lists no datasheet claim from U2, SYN-BUCK-3V3, on PMIC_CORE_3V3"
-elif ! grep -qi 'intent\|declared' "$out/explain-VBAT.txt"; then
+  no "agni explain failed: $(head -1 "$out/explain-VBAT.txt")"
+elif ! grep -q 'declared *intent:VBAT' "$out/explain-VBAT.txt"; then
   no "agni explain lists no declared claim on VBAT. See $out/explain-VBAT.txt"
+elif ! grep -q 'datasheet:SYN-LDO-1V8' "$out/explain-PMIC_IO_1V8.txt"; then
+  no "agni explain lists no datasheet claim from U3, SYN-LDO-1V8, on PMIC_IO_1V8. See $out/explain-PMIC_IO_1V8.txt"
+elif ! grep -qi 'SYN-BUCK-3V3' "$out/explain-PMIC_CORE_3V3.txt"; then
+  waits 2462 "agni explain lists no datasheet claim from U2, SYN-BUCK-3V3, on PMIC_CORE_3V3"
 else
   pass "agni explain lists the name, intent and datasheet claims, in $out/explain-*.txt"
 fi

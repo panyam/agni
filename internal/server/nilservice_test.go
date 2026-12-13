@@ -33,6 +33,10 @@ func TestANilServiceAnswersUnimplemented(t *testing.T) {
 			_, err := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL).GetLexicon(ctx, &webapi.GetLexiconRequest{})
 			return err
 		},
+		"property": func() error {
+			_, err := webapiconnect.NewPropertyServiceClient(http.DefaultClient, srv.URL).ExplainEntity(ctx, &webapi.ExplainEntityRequest{})
+			return err
+		},
 		"query": func() error {
 			_, err := webapiconnect.NewQueryServiceClient(http.DefaultClient, srv.URL).RunQuery(ctx, &webapi.RunQueryRequest{})
 			return err

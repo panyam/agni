@@ -1,0 +1,177 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/checks/checks.proto";
+import "agni/v1/config/naming.proto";
+import "agni/v1/ir/ir.proto";
+import "agni/v1/webapi/tables.proto";
+
+// This file defines PropertyService, which says what a design's entities are claimed to be and why
+// (agni issue 2420, architecture/viewer-and-apis-for-properties.md).
+//
+// A claim is one key and value on a net, a pin or a component, with its source. A net's name may say
+// 1.8 V through a pack's assignment, the design's intent may declare 1.8 V, and the regulator's
+// datasheet may say 2.94 to 3.06 V. Each is a claim, and all are kept. These rpcs list the claims,
+// say which agree, and say what a change to a pack's assignments would change.
+
+// PropertyService answers questions about the claims a snapshot was read with.
+service PropertyService {
+  // ExplainEntity returns every claim on one net, pin or component, with its source and layer, and
+  // the agreement between its claims of different kinds. An entity missing from the design is
+  // NOT_FOUND.
+  rpc ExplainEntity(ExplainEntityRequest) returns (ExplainEntityResponse);
+  // ListClaims returns the claims of every entity in the snapshot, one row each, filtered and paged.
+  // A filter that does not parse, or names a field it does not know, is INVALID_ARGUMENT.
+  rpc ListClaims(ListClaimsRequest) returns (ListClaimsResponse);
+  // CompareAssignments reads each snapshot again with a change to its assignments, runs the rule
+  // catalog over both reads, and returns the claims, roles and findings that change. The change is a
+  // value, so nothing is stored, and it runs in the browser engine as on a server.
+  rpc CompareAssignments(CompareAssignmentsRequest) returns (CompareAssignmentsResponse);
+}
+
+// ClaimLayer says which layer of configuration or evidence made a claim.
+enum ClaimLayer {
+  CLAIM_LAYER_UNSPECIFIED = 0;
+  // The engine's own pack and vocabularies.
+  CLAIM_LAYER_BUILTIN = 1;
+  // The server's startup convention, `agni serve --conventions`.
+  CLAIM_LAYER_SERVER = 2;
+  // A library the design reads under.
+  CLAIM_LAYER_LIBRARY = 3;
+  // The design's project, or a project it extends.
+  CLAIM_LAYER_PROJECT = 4;
+  // The design's own design.yaml.
+  CLAIM_LAYER_DESIGN = 5;
+  // The request's convention. The CLI sends its --conventions file this way.
+  CLAIM_LAYER_REQUEST = 6;
+  // The design's intent, such as a rail row with a pin selector.
+  CLAIM_LAYER_INTENT = 7;
+  // A seeded datasheet.
+  CLAIM_LAYER_DATASHEET = 8;
+  // The design file itself, such as a pin type or a declared net class.
+  CLAIM_LAYER_FORMAT = 9;
+  // Inferred from the circuit, such as a rail read off a supply pin it feeds.
+  CLAIM_LAYER_INFERRED = 10;
+}
+
+// Claim is one property of an entity, with the layer that made it.
+message Claim {
+  // property is the claim as the read stamped it. A claim another assignment beat carries
+  // overridden_by, and a claim in an unresolved overlap carries conflicts_with.
+  agni.v1.ir.Property property = 1;
+  // layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+  // matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+  // read under, which is the convention's whenever one is in effect.
+  ClaimLayer layer = 2;
+  // layer_name names the layer's document where it has one: the convention's name for a convention
+  // layer, the part number for a datasheet. It is "" for the built-ins.
+  string layer_name = 3;
+  // counts is true when no assignment beat the claim and it is in no unresolved overlap. Rules and
+  // views read only the claims that count.
+  bool counts = 4;
+}
+
+// ClaimAgreement compares the counting claims of different kinds about one key. volts-agreement
+// reports the same comparison as a verdict. Only volts compare until the key schema says how a text
+// key's values compare (agni issue 2413).
+message ClaimAgreement {
+  string key = 1;
+  bool agrees = 2;
+  // kinds counts the claim kinds compared: name, declared, datasheet.
+  int32 kinds = 3;
+  // producers names each claim compared.
+  repeated string producers = 4;
+  // first and second are the producers of the first pair that disagrees, the first stated first.
+  // Both are "" when the claims agree.
+  string first = 5;
+  string second = 6;
+  // statement says the disagreement in words, as volts-agreement's finding does, such as "the design
+  // declares 1.8 V (intent:io_rail), and the datasheet says 2.94 to 3.06 V (...)". It is "" when the
+  // claims agree.
+  string statement = 7;
+}
+
+message ExplainEntityRequest {
+  // snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+  string snapshot = 1;
+  // subject names the entity. kind is "net", "pin" or "component". ref is the net's name or the
+  // component's ref_des, and pin is the pin's designator or its name in the part's datasheet. A net
+  // name may match no net exactly. Then it matches on its hierarchy leaf, if exactly one net has that
+  // leaf, as ExplainNet does.
+  agni.v1.checks.Subject subject = 2;
+}
+
+message ExplainEntityResponse {
+  // subject is the entity as the design names it.
+  agni.v1.checks.Subject subject = 1;
+  // claims are the entity's claims in the order the read stamped them.
+  repeated Claim claims = 2;
+  // agreements has one entry per compared key that two or more kinds of claim state.
+  repeated ClaimAgreement agreements = 3;
+  // roles are a net's roles with their reasons. It is empty for a pin or a component.
+  repeated agni.v1.ir.NetRole roles = 4;
+}
+
+message ListClaimsRequest {
+  string snapshot = 1;
+  // filter is an AIP-160 expression over a claim's fields: subject_kind, subject, pin, key, value,
+  // num, source, producer, layer, counts, overridden, conflicting and disagrees. The last four are
+  // true or false, and a bare name tests it, so `key = "volts" AND disagrees` lists the volts claims
+  // of every entity whose volts claims disagree. num compares as a number, and the rest as text,
+  // without regard to case. "" lists every claim.
+  string filter = 2;
+  // page_size caps the rows of one page. 0 means 500, and the server caps it at 5000.
+  int32 page_size = 3;
+  // page_token is "" for the first page, and otherwise the next_page_token of the page before. A
+  // token belongs to one snapshot and one filter, and from another is INVALID_ARGUMENT.
+  string page_token = 4;
+}
+
+message ListClaimsResponse {
+  // claims is one row per claim, nets in design order, then each component and its pins, with the
+  // columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+  // layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+  // entity.
+  Table claims = 1;
+  // next_page_token is "" on the last page.
+  string next_page_token = 2;
+  // total_size counts the rows the filter matches across every page.
+  int32 total_size = 3;
+}
+
+// AssignmentOperation is one change to the assignments a design reads with.
+message AssignmentOperation {
+  oneof op {
+    // put adds the assignment, or replaces the convention's one of the same name. The default
+    // pack's assignments are not the convention's, so a put or a remove naming one is
+    // INVALID_ARGUMENT. A convention changes those through their vocabulary, or beats them with
+    // overrides and yields_to.
+    agni.v1.config.Assignment put = 1;
+    // remove takes out the assignment of this name. A name no assignment has is INVALID_ARGUMENT.
+    string remove = 2;
+  }
+}
+
+message CompareAssignmentsRequest {
+  // snapshots names the designs to compare, each "snapshots/{snapshot}". Each reads with its own
+  // effective assignments, and the operations apply to those.
+  repeated string snapshots = 1;
+  // operations apply in order.
+  repeated AssignmentOperation operations = 2;
+}
+
+message CompareAssignmentsResponse {
+  // tables holds three tables, each with a snapshot column first.
+  // "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
+  // per claim present in one read and not the other, or whose standing changed. change is
+  // "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+  // an unresolved overlap.
+  // "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
+  // evidence differ.
+  // "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
+  // present under one read and not the other. change is "appeared" or "gone".
+  repeated Table tables = 1;
+}

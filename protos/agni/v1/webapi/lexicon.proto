@@ -17,6 +17,12 @@ import "agni/v1/webapi/tables.proto";
 // change.
 
 // LexiconService answers questions about the naming lexicon a snapshot was read with.
+//
+// Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+// here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+// skill read PropertyService and every rpc's successor exists, and not before, since generated
+// clients in other languages call it from outside the repo. architecture/web-services.md has the
+// policy.
 service LexiconService {
   // GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
   // Given a candidate convention, it lays that over the built-ins instead. So a client editing a
@@ -26,10 +32,16 @@ service LexiconService {
   // ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
   // effective lexicon that the net's name matches, exclusions included. So a name that missed a
   // vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+  //
+  // Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+  // explains pins and components too. ExplainNet answers through it.
   rpc ExplainNet(ExplainNetRequest) returns (ExplainNetResponse);
   // CompareLexicons reads the snapshot again, with a candidate convention replacing the original
   // one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
   // findings that appear or disappear.
+  //
+  // Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+  // patterns and to naming rules. Both answer through one comparison.
   rpc CompareLexicons(CompareLexiconsRequest) returns (CompareLexiconsResponse);
   // RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
   // to the same message. It asks nothing about a design, so it names no snapshot.

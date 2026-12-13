@@ -146,6 +146,12 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	}, func() (string, http.Handler) {
 		return webapiconnect.NewLexiconServiceHandler(service.NewLexiconService(a.Check), queried...)
 	}))
+	// The property questions also run the check service's catalog over its loader (agni issue 2420).
+	add(pick(a.Check == nil, func() (string, http.Handler) {
+		return webapiconnect.NewPropertyServiceHandler(webapiconnect.UnimplementedPropertyServiceHandler{}, queried...)
+	}, func() (string, http.Handler) {
+		return webapiconnect.NewPropertyServiceHandler(service.NewPropertyService(a.Check), queried...)
+	}))
 	add(pick(a.Diff == nil, func() (string, http.Handler) {
 		return webapiconnect.NewDiffServiceHandler(webapiconnect.UnimplementedDiffServiceHandler{}, timed)
 	}, func() (string, http.Handler) { return webapiconnect.NewDiffServiceHandler(a.Diff, timed) }))
