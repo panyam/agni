@@ -817,6 +817,11 @@ func (m *irModel) NominalVoltage(name string) (volts float64, ok bool) {
 	return m.lexicon().RoleVocab().NominalVoltage(name)
 }
 
+// NetClaims implements Model.NetClaims through classify.RoleVocab.NetClaims.
+func (m *irModel) NetClaims(n *ir.Net) []*ir.Property {
+	return m.lexicon().RoleVocab().NetClaims(n)
+}
+
 // NameVoltage implements Model.NameVoltage through classify.RoleVocab.NameVolts.
 func (m *irModel) NameVoltage(n *ir.Net) (volts float64, ok bool) {
 	return m.lexicon().RoleVocab().NameVolts(n)
