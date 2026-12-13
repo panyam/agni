@@ -4,7 +4,7 @@
 # cmd/fakegithub, agni issue 1841), so it needs no network and no GitHub account.
 #
 # The fake holds two private repos. hw/baseboard has the tutorial's gateway board at tags rev-b and
-# rev-c, with the schematic and board kept in Git LFS (#1809), and hw/agni-packs has the tutorial project's checks as a pack. alice is in org acme and can
+# rev-c, with the schematic and board kept in Git LFS (#1809), and hw/agni-packs has the tutorial project's checks as a rule set. alice is in org acme and can
 # read both. mallory is in org acme and can read neither, as a contractor might.
 #
 # The GitHub App is installed on hw with Contents at Read and no Members permission, as an operator
@@ -135,7 +135,7 @@ YAML
 cp "$out/repos/rev-b/"* "$out/repos/rev-c/"
 sed -i.bak 's/(property "Value" "120"/(property "Value" "60"/' "$out/repos/rev-c/gateway.kicad_sch" && rm "$out/repos/rev-c/gateway.kicad_sch.bak"
 cmp -s "$out/repos/rev-b/gateway.kicad_sch" "$out/repos/rev-c/gateway.kicad_sch" && { echo "rev-c changed nothing" >&2; exit 1; }
-# The pack starts without the datasheet parameters. A push below adds them, as a team adds the
+# The rule set starts without the datasheet parameters. A push below adds them, as a team adds the
 # parameters for a new regulator, and the next check runs the rules that read them.
 cp -R "$tutorial/project.yaml" "$tutorial/profiles" "$tutorial/lib" "$tutorial/queries" "$out/repos/pack/"
 grep -q '^params: \[params\]$' "$out/repos/pack/project.yaml" || { echo "the tutorial's project.yaml names no params folder" >&2; exit 1; }
@@ -443,27 +443,27 @@ else
   no "alice's check on designs/bb; see $out/check-bb.err"
 fi
 
-step "alice links the team's pack from hw/agni-packs on main"
+step "alice links the team's rule set from hw/agni-packs on main"
 if admin mounts add packs github://hw/agni-packs --ref main --connection hw >/dev/null 2>"$out/packs-mount.err" &&
-  as alice packs link house packs@main >"$out/packs-link.txt" 2>&1 && grep -q "from packs@main at .*, followed" "$out/packs-link.txt"; then
-  pass "the pack is linked from hw/agni-packs on main, and follows it"
+  as alice rulesets link house packs@main >"$out/packs-link.txt" 2>&1 && grep -q "from packs@main at .*, followed" "$out/packs-link.txt"; then
+  pass "the rule set is linked from hw/agni-packs on main, and follows it"
   pack_linked=1
 else
-  no "linking a pack from a repo; see $out/packs-link.txt and $out/packs-mount.err"
+  no "linking a rule set from a repo; see $out/packs-link.txt and $out/packs-mount.err"
   pack_linked=
 fi
-# fromParams counts the findings of rules that read a part's datasheet parameters, which the pack
-# holds none of until the push below.
+# fromParams counts the findings of rules that read a part's datasheet parameters, which the rule
+# set holds none of until the push below.
 fromParams() { python3 -c 'import json,sys; print(sum(1 for f in json.load(sys.stdin)["findings"] if f["rule"] in ("supply-exceeds-abs-max", "pin-exceeds-abs-max", "regulator-output-exceeds-abs-max", "cap-voltage")))'; }
 before=
-if [ -n "$pack_linked" ] && as alice check designs/bb --pack house --format json >"$out/check-pack.json" 2>"$out/check-pack.err"; then
+if [ -n "$pack_linked" ] && as alice check designs/bb --rule-set house --format json >"$out/check-pack.json" 2>"$out/check-pack.err"; then
   before=$(fromParams <"$out/check-pack.json")
-  pass "alice checks designs/bb under the linked pack, with $(findings <"$out/check-pack.json") findings"
+  pass "alice checks designs/bb under the linked rule set, with $(findings <"$out/check-pack.json") findings"
 else
-  no "checking designs/bb under the linked pack; see $out/check-pack.err"
+  no "checking designs/bb under the linked rule set; see $out/check-pack.err"
 fi
 
-step "a push of the regulators' datasheet parameters to hw/agni-packs moves the pack, and the next check reads them"
+step "a push of the regulators' datasheet parameters to hw/agni-packs moves the rule set, and the next check reads them"
 rm -rf "$out/repos/pack-2" && cp -R "$out/repos/pack" "$out/repos/pack-2" && cp -R "$tutorial/params" "$out/repos/pack-2/"
 sed -i.bak 's/^profiles: \[profiles\]$/profiles: [profiles]\
 params: [params]/' "$out/repos/pack-2/project.yaml" && rm "$out/repos/pack-2/project.yaml.bak"
@@ -472,17 +472,17 @@ pushed=$(curl -s -X POST "$ctl/push" --data-urlencode "repo=hw/agni-packs" --dat
 psha=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("sha",""))' "$pushed" 2>/dev/null || true)
 moved=
 for _ in $(seq 1 50); do
-  as alice packs get house >"$out/pack-house.txt" 2>&1 || true
+  as alice rulesets get house >"$out/pack-house.txt" 2>&1 || true
   [ -n "$psha" ] && grep -q "at $psha, followed" "$out/pack-house.txt" && moved=1 && break
   sleep 0.2
 done
-after=$(as alice check designs/bb --pack house --format json 2>"$out/check-pack-2.err" | fromParams || true)
-as alice reports create bb --pack house >"$out/report-pack.txt" 2>&1 || true
-echo "packs/house: ${psha:-no push}; datasheet findings before ${before:-none}, after ${after:-none}"
-if [ -n "$moved" ] && [ "${before:-x}" = 0 ] && [ "${after:-0}" -gt 0 ] && grep -q "packs/house at ${psha:0:12}" "$out/report-pack.txt"; then
-  pass "the push moved packs/house to ${psha:0:12}, the next check read the parameters ($after findings), and the report names the commit"
+after=$(as alice check designs/bb --rule-set house --format json 2>"$out/check-pack-2.err" | fromParams || true)
+as alice reports create bb --rule-set house >"$out/report-pack.txt" 2>&1 || true
+echo "rulesets/house: ${psha:-no push}; datasheet findings before ${before:-none}, after ${after:-none}"
+if [ -n "$moved" ] && [ "${before:-x}" = 0 ] && [ "${after:-0}" -gt 0 ] && grep -q "rulesets/house at ${psha:0:12}" "$out/report-pack.txt"; then
+  pass "the push moved rulesets/house to ${psha:0:12}, the next check read the parameters ($after findings), and the report names the commit"
 else
-  no "the pack didn't move to ${psha:-a new commit}, read the parameters, or name it in a report; see $out/pack-house.txt and $out/report-pack.txt"
+  no "the rule set didn't move to ${psha:-a new commit}, read the parameters, or name it in a report; see $out/pack-house.txt and $out/report-pack.txt"
 fi
 
 step "a signed push to hw/baseboard's main moves a design that follows main"
@@ -512,8 +512,8 @@ refused() {
 step "mallory, who can't read hw/baseboard, can't open designs/bb"
 as mallory designs get bb >"$out/mallory-get.txt" 2>&1 || true
 refused "designs/bb by name" "$out/mallory-get.txt"
-as mallory packs get house >"$out/mallory-pack.txt" 2>&1 || true
-refused "packs/house, read from hw/agni-packs, by name" "$out/mallory-pack.txt"
+as mallory rulesets get house >"$out/mallory-pack.txt" 2>&1 || true
+refused "rulesets/house, read from hw/agni-packs, by name" "$out/mallory-pack.txt"
 as mallory check designs/bb >"$out/mallory-check.txt" 2>&1 || true
 refused "a check on designs/bb" "$out/mallory-check.txt"
 as mallory designs list >"$out/mallory-list.txt" 2>&1 || true
@@ -522,22 +522,22 @@ if grep -qw bb "$out/mallory-list.txt"; then
 else
   pass "mallory's listing leaves designs/bb out"
 fi
-as alice packs list >"$out/alice-packs.txt" 2>&1 || true
-if as mallory packs list >"$out/mallory-packs.txt" 2>&1 && ! grep -q "packs/house" "$out/mallory-packs.txt" && grep -q "packs/house" "$out/alice-packs.txt"; then
-  pass "mallory's pack listing leaves packs/house out, and alice's names it"
+as alice rulesets list >"$out/alice-packs.txt" 2>&1 || true
+if as mallory rulesets list >"$out/mallory-packs.txt" 2>&1 && ! grep -q "rulesets/house" "$out/mallory-packs.txt" && grep -q "rulesets/house" "$out/alice-packs.txt"; then
+  pass "mallory's rule set listing leaves rulesets/house out, and alice's names it"
 else
-  no "mallory's pack listing names packs/house, or alice's doesn't; see $out/mallory-packs.txt and $out/alice-packs.txt"
+  no "mallory's rule set listing names rulesets/house, or alice's doesn't; see $out/mallory-packs.txt and $out/alice-packs.txt"
 fi
 
 step "restart the server over the same folders with a bootstrap file, and read everything back"
-# The file names the mount and the pack the steps above made, which it leaves alone, and a design
+# The file names the mount and the rule set the steps above made, which it leaves alone, and a design
 # none of them made (agni issue 1808). It names no connection, since hw is sealed in two of the
 # three modes.
 mkdir -p "$out/bootstrap"
 cat >"$out/bootstrap/bootstrap.yaml" <<BOOT
 mounts:
   - {id: board, source: github://hw/baseboard, ref: rev-b, connection: hw}
-packs:
+rule_sets:
   - {id: house, link: packs@main}
 designs:
   - id: boot
