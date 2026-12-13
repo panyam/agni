@@ -460,7 +460,13 @@ class AppRoot extends BaseComponent {
     const comparePick = comparePickerIsland(pickerEl, compareTreeEl, this._eventBus, compareWith, document.getElementById("compare-designs"), storedHere?.name);
     const compare = compareButton(compareEl, () => comparePick.picker.open(openFile));
     const seriesNavEl = document.getElementById("series-nav");
-    const seriesNav = storedHere && seriesNavEl ? seriesNavIsland(seriesNavEl, this._eventBus, storedHere.name, storedHere.packs, compareWith) : null;
+    // The predecessor is the older design, so it goes on side A, and the open design on side B.
+    const compareFromPredecessor = (pred: CompareTarget): void => {
+      if (!openFile) return;
+      if (viewerDock) openDiffPanel(viewerDock.dock);
+      void diffPresenter.open(pred, openFile);
+    };
+    const seriesNav = storedHere && seriesNavEl ? seriesNavIsland(seriesNavEl, this._eventBus, storedHere.name, storedHere.packs, compareFromPredecessor) : null;
     // WS9-049 added the visited-sheet tab strip, and it is the only SheetsView in sheetNavs.
     // Selecting a tab emits the same showSheet intent as the sheet overview.
     const sheetTabs = sheetTabsIsland(sheetTabsEl, this._eventBus, {

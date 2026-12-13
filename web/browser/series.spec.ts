@@ -3,6 +3,9 @@
 // from its page. A series DV1 starts from DV0 @2, named as its predecessor. Archiving DV0 @1 takes it
 // out of DV0's list until the page asks for archived revisions, and deleting DV0 @2 is refused,
 // naming DV1 @1, which came after it. The boards are small netlists the walk writes.
+//
+// The viewer then reads DV1 @1 by name (agni issue 2436). Its crumb names MotherBoard, DV1 and @1,
+// one click compares it against DV0 @2, and its compare picker lists DV0 @3 as archived once asked.
 import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -83,7 +86,7 @@ afterAll(async () => {
 });
 
 describe("a board's revisions on the library pages", () => {
-  it("makes a project and DV0, uploads two revisions, starts DV1 from DV0 @2, archives @1, and refuses a delete", async () => {
+  it("makes a project and DV0, uploads two revisions, starts DV1 from DV0 @2, archives @1, refuses a delete, and diffs DV1 @1 against its predecessor", async () => {
     await withPage(browser, async (page) => {
       const base = server.base;
       await page.goto(`${base}/projects/`);
@@ -108,7 +111,7 @@ describe("a board's revisions on the library pages", () => {
       const dv0Id = dv0.slice(dv0.lastIndexOf("/") + 1);
       const dv1 = base + (await makeSeries(page, project, "DV1"));
       await page.goto(dv1);
-      await upload(page, board("dv1", 2), 1, `series/${dv0Id}@2`);
+      await upload(page, board("dv1", 3), 1, `series/${dv0Id}@2`);
       const e1Row = page.locator("[data-testid=revisions] li").first();
       const e1 = (await e1Row.getAttribute("data-design")) ?? "";
       expect(await e1Row.locator(".lb-after a").getAttribute("href")).toBe(`/designs/${d2.slice("designs/".length)}`);
@@ -128,6 +131,36 @@ describe("a board's revisions on the library pages", () => {
       await refused.waitFor({ timeout: 30_000 });
       expect(await refused.locator("li").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.design))).toEqual([e1]);
       await shot(page, "delete-refused.png");
+
+      await page.goto(dv0);
+      await upload(page, board("r3", 3), 2);
+      const d3 = (await page.locator('[data-testid=revisions] li[data-revision="3"]').getAttribute("data-design")) ?? "";
+      await page.goto(`${base}/designs/${d3.slice("designs/".length)}`);
+      await page.getByTestId("archive").click();
+      await expect.poll(() => page.getByTestId("archive").textContent(), { timeout: 30_000 }).toBe("Unarchive");
+
+      await page.goto(`${base}/designs/${e1.slice("designs/".length)}/view`);
+      const nav = page.getByTestId("series-nav");
+      await nav.waitFor({ timeout: 60_000 });
+      expect(await nav.locator("a").allTextContents()).toEqual(["MotherBoard", "DV1"]);
+      expect(await nav.locator(".series-rev").textContent()).toBe("@1");
+      expect(await nav.getByTestId("compare-predecessor").textContent()).toBe("Compare with DV0 @2");
+      await nav.getByTestId("compare-predecessor").click();
+      await page.waitForSelector(".diff-legend .diff-chip", { timeout: 60_000 });
+      expect(await page.locator(".diff-error").count()).toBe(0);
+      expect(await page.locator(".diff-file").first().getAttribute("title")).toContain(d2.slice("designs/".length));
+      expect(await page.locator(".diff-file").last().getAttribute("title")).toContain(e1.slice("designs/".length));
+      expect(await page.locator(".diff-legend .diff-chip", { hasText: /added/ }).count()).toBeGreaterThan(0);
+      await shot(page, "viewer-predecessor.png");
+
+      await page.locator(".compare-btn").click();
+      const related = page.getByTestId("compare-related");
+      await related.locator("li").first().waitFor({ timeout: 30_000 });
+      expect(await related.locator("li").first().textContent()).toBe("DV0 @2 · predecessor");
+      expect(await related.locator(`li[data-design="${d3}"]`).count()).toBe(0);
+      await related.getByTestId("compare-show-archived").check();
+      await expect.poll(() => related.locator(`li[data-design="${d3}"]`).textContent(), { timeout: 30_000 }).toBe("DV0 @3 · archived");
+      await shot(page, "viewer-related.png");
     });
   }, 300_000);
 });
