@@ -6,6 +6,8 @@ require github.com/panyam/agni v0.0.0
 
 require (
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
+	connectrpc.com/connect v1.21.1 // indirect
+	github.com/alecthomas/participle/v2 v2.1.4 // indirect
 	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/bodgit/plumbing v1.3.0 // indirect
 	github.com/bodgit/sevenzip v1.6.5 // indirect
@@ -14,6 +16,7 @@ require (
 	github.com/fernet/fernet-go v0.0.0-20240119011108-303da6aec611 // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
+	github.com/jaqx0r/filterexpression v0.0.3 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/panyam/goapplib v0.8.34 // indirect
 	github.com/panyam/goapplib/storage v0.8.34 // indirect

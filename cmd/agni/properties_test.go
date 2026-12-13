@@ -119,3 +119,64 @@ func hasClaim(r *webapi.ExplainEntityResponse, key, value, producer string) bool
 	}
 	return false
 }
+
+// On rev 2b the only net whose voltage claims disagree is PMIC_IO_1V8, so the mission's filter lists
+// its four volts claims and nothing else. Pages of one row walk the same four, and a token is refused
+// under another filter (agni issue 2420).
+func TestListClaimsFiltersAndPages(t *testing.T) {
+	svc, snap := propertyService(t, "rev-2b")
+	ctx := context.Background()
+	const filter = `key = "volts" AND disagrees`
+	r, err := svc.ListClaims(ctx, &webapi.ListClaimsRequest{Snapshot: snap, Filter: filter})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var producers []string
+	for _, row := range r.GetClaims().GetRows() {
+		c := row.GetCells()
+		if c[0] != "net" || c[1] != "PMIC_IO_1V8" || c[3] != "volts" || c[15] != "disagrees" {
+			t.Errorf("row %v; want a PMIC_IO_1V8 volts claim that disagrees", c)
+		}
+		if row.GetCellKinds()[1] != "net" {
+			t.Errorf("row %v names its subject's kind as %q", c, row.GetCellKinds()[1])
+		}
+		producers = append(producers, c[9])
+	}
+	if got := strings.Join(producers, ","); got != "assign:voltage,assign:rail-volts,datasheet:SYN-LDO-3V0,intent:io_rail" || r.GetTotalSize() != 4 || r.GetNextPageToken() != "" {
+		t.Errorf("producers %s, total %d, next %q; want the four volts claims on one page", got, r.GetTotalSize(), r.GetNextPageToken())
+	}
+
+	var paged []string
+	token := ""
+	for page := 0; page < 10; page++ {
+		r, err := svc.ListClaims(ctx, &webapi.ListClaimsRequest{Snapshot: snap, Filter: filter, PageSize: 1, PageToken: token})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range r.GetClaims().GetRows() {
+			paged = append(paged, row.GetCells()[9])
+		}
+		if token = r.GetNextPageToken(); token == "" {
+			break
+		}
+		if page == 0 {
+			if _, err := svc.ListClaims(ctx, &webapi.ListClaimsRequest{Snapshot: snap, Filter: "disagrees", PageToken: token}); !errors.Is(err, service.ErrInvalidArgument) {
+				t.Errorf("a token under another filter: err = %v; want INVALID_ARGUMENT", err)
+			}
+		}
+	}
+	if strings.Join(paged, ",") != strings.Join(producers, ",") {
+		t.Errorf("pages of one row gave %v; want %v", paged, producers)
+	}
+
+	r, err = svc.ListClaims(ctx, &webapi.ListClaimsRequest{Snapshot: snap, Filter: `subject_kind = pin AND source = datasheet AND subject = U3`})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.GetTotalSize() != 3 || r.GetClaims().GetRows()[2].GetCells()[4] != "power_out" {
+		t.Errorf("U3's datasheet pin claims: %d rows %v; want three, ending at pin 5's power_out", r.GetTotalSize(), r.GetClaims().GetRows())
+	}
+	if _, err := svc.ListClaims(ctx, &webapi.ListClaimsRequest{Snapshot: snap, Filter: `volt = 3`}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a field claims lack: err = %v; want INVALID_ARGUMENT", err)
+	}
+}

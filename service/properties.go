@@ -2,7 +2,11 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
@@ -215,4 +219,144 @@ func (l layerReader) claims(props []*ir.Property) []*webapi.Claim {
 		out = append(out, &webapi.Claim{Property: proto.Clone(p).(*ir.Property), Layer: layer, LayerName: name, Counts: classify.Counts(p)})
 	}
 	return out
+}
+
+// ListClaims pages through every claim of the snapshot, nets first in design order, then each
+// component and its pins, filtered by an AIP-160 expression (compileClaimFilter has the grammar).
+func (s *PropertyService) ListClaims(ctx context.Context, req *webapi.ListClaimsRequest) (*webapi.ListClaimsResponse, error) {
+	pred, err := compileClaimFilter(req.GetFilter())
+	if err != nil {
+		return nil, err
+	}
+	start, err := claimPageStart(req)
+	if err != nil {
+		return nil, err
+	}
+	snap, m, err := s.claimModel(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	size := int(req.GetPageSize())
+	switch {
+	case size <= 0:
+		size = 500
+	case size > 5000:
+		size = 5000
+	}
+	layers := newLayerReader(snap)
+	table := &webapi.Table{Name: "claims"}
+	for _, c := range claimColumns {
+		table.Columns = append(table.Columns, &webapi.TableColumn{Name: c.name, Type: c.typ})
+	}
+	matched := 0
+	emit := func(kind, ref, pin string, props []*ir.Property) {
+		verdict := map[string]string{}
+		for _, a := range agreements(props) {
+			verdict[a.GetKey()] = map[bool]string{true: "agrees", false: "disagrees"}[a.GetAgrees()]
+		}
+		for _, c := range layers.claims(props) {
+			row := claimRowFor(kind, ref, pin, c, verdict[c.GetProperty().GetKey()])
+			if !pred(row) {
+				continue
+			}
+			if matched >= start && matched < start+size {
+				table.Rows = append(table.Rows, claimTableRow(kind, row, c))
+			}
+			matched++
+		}
+	}
+	for _, n := range m.Nets() {
+		emit("net", n.GetName(), "", m.NetClaims(n))
+	}
+	for _, c := range m.Components() {
+		emit("component", c.GetRefDes(), "", c.GetProperties())
+		for _, pp := range c.GetPinProperties() {
+			emit("pin", c.GetRefDes(), pp.GetDesignator(), pp.GetProperties())
+		}
+	}
+	resp := &webapi.ListClaimsResponse{Claims: table, TotalSize: int32(matched)}
+	if start+size < matched {
+		resp.NextPageToken = claimPageToken(req, start+size)
+	}
+	return resp, nil
+}
+
+var claimColumns = []struct {
+	name string
+	typ  webapi.ColumnType
+}{
+	{"subject_kind", webapi.ColumnType_COLUMN_TYPE_TEXT}, {"subject", webapi.ColumnType_COLUMN_TYPE_NAME},
+	{"pin", webapi.ColumnType_COLUMN_TYPE_NAME}, {"key", webapi.ColumnType_COLUMN_TYPE_TEXT},
+	{"value", webapi.ColumnType_COLUMN_TYPE_TEXT}, {"num", webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{"min", webapi.ColumnType_COLUMN_TYPE_NUMBER}, {"max", webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{"source", webapi.ColumnType_COLUMN_TYPE_TEXT}, {"producer", webapi.ColumnType_COLUMN_TYPE_TEXT},
+	{"layer", webapi.ColumnType_COLUMN_TYPE_TEXT}, {"layer_name", webapi.ColumnType_COLUMN_TYPE_TEXT},
+	{"counts", webapi.ColumnType_COLUMN_TYPE_TEXT}, {"overridden_by", webapi.ColumnType_COLUMN_TYPE_TEXT},
+	{"conflicts_with", webapi.ColumnType_COLUMN_TYPE_TEXT}, {"agreement", webapi.ColumnType_COLUMN_TYPE_TEXT},
+}
+
+// LayerWord is a claim layer as a filter and a table spell it, such as "project".
+func LayerWord(l webapi.ClaimLayer) string {
+	if l == webapi.ClaimLayer_CLAIM_LAYER_UNSPECIFIED {
+		return ""
+	}
+	return strings.ToLower(strings.TrimPrefix(l.String(), "CLAIM_LAYER_"))
+}
+
+func claimRowFor(kind, ref, pin string, c *webapi.Claim, agreement string) claimRow {
+	p := c.GetProperty()
+	r := claimRow{
+		text: map[string]string{"subject_kind": kind, "subject": ref, "pin": pin, "key": p.GetKey(), "value": p.GetValue(),
+			"source": classify.SourceKindToken(classify.ClaimKind(p)), "producer": p.GetSource().GetProducer(),
+			"layer": LayerWord(c.GetLayer()), "agreement": agreement},
+		flags: map[string]bool{"counts": c.GetCounts(), "overridden": p.GetOverriddenBy() != "",
+			"conflicting": p.GetConflictsWith() != "", "disagrees": agreement == "disagrees"},
+	}
+	if p.Num != nil {
+		v := p.GetNum()
+		r.num = &v
+	}
+	return r
+}
+
+func claimTableRow(kind string, r claimRow, c *webapi.Claim) *webapi.TableRow {
+	p := c.GetProperty()
+	optNum := func(f *float64) string {
+		if f == nil {
+			return ""
+		}
+		return strconv.FormatFloat(*f, 'g', -1, 64)
+	}
+	cells := []string{kind, r.text["subject"], r.text["pin"], r.text["key"], r.text["value"], optNum(p.Num), optNum(p.Min), optNum(p.Max),
+		r.text["source"], r.text["producer"], r.text["layer"], c.GetLayerName(), strconv.FormatBool(c.GetCounts()),
+		p.GetOverriddenBy(), p.GetConflictsWith(), r.text["agreement"]}
+	row := &webapi.TableRow{Cells: cells}
+	// The subject column names a net on one row and a part on the next, so each cell says which.
+	row.CellKinds = make([]string, len(cells))
+	row.CellKinds[1] = kind
+	return row
+}
+
+// claimPageToken and claimPageStart carry the next row's offset, bound to the snapshot and the
+// filter, so a token sent with another is refused rather than read as a different list's offset.
+func claimPageToken(req *webapi.ListClaimsRequest, offset int) string {
+	return base64.RawURLEncoding.EncodeToString([]byte(fmt.Sprintf("%d|%s", offset, claimListKey(req))))
+}
+
+func claimPageStart(req *webapi.ListClaimsRequest) (int, error) {
+	if req.GetPageToken() == "" {
+		return 0, nil
+	}
+	b, err := base64.RawURLEncoding.DecodeString(req.GetPageToken())
+	off, key, ok := strings.Cut(string(b), "|")
+	n, nerr := strconv.Atoi(off)
+	if err != nil || !ok || nerr != nil || n < 0 || key != claimListKey(req) {
+		return 0, fmt.Errorf("%w: page_token belongs to another snapshot or filter", ErrInvalidArgument)
+	}
+	return n, nil
+}
+
+func claimListKey(req *webapi.ListClaimsRequest) string {
+	sum := sha256.Sum256([]byte(req.GetSnapshot() + "\x00" + req.GetFilter()))
+	return hex.EncodeToString(sum[:8])
 }
