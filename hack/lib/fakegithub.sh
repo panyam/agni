@@ -17,15 +17,16 @@ exercise_host() {
   esac
 }
 
-# exercise_ca makes a throwaway CA in $1 (ca.pem and ca.key) and a server certificate it signed for
-# 127.0.0.1 and localhost (server.pem and server.key).
+# exercise_ca makes a CA in $1 (ca.pem and ca.key) and a server certificate it signed for 127.0.0.1
+# and localhost (server.pem and server.key). Both last $2 days, 1 by default. An exercise throws its
+# CA away, and the team install keeps its own for a year.
 exercise_ca() {
-  local dir=$1
-  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=exercise CA" \
+  local dir=$1 days=${2:-1}
+  openssl req -x509 -newkey rsa:2048 -nodes -days "$days" -subj "/CN=exercise CA" \
     -keyout "$dir/ca.key" -out "$dir/ca.pem" 2>/dev/null
   openssl req -newkey rsa:2048 -nodes -subj "/CN=127.0.0.1" -keyout "$dir/server.key" -out "$dir/server.csr" 2>/dev/null
   printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\n' >"$dir/san.ext"
-  openssl x509 -req -in "$dir/server.csr" -CA "$dir/ca.pem" -CAkey "$dir/ca.key" -CAcreateserial -days 1 \
+  openssl x509 -req -in "$dir/server.csr" -CA "$dir/ca.pem" -CAkey "$dir/ca.key" -CAcreateserial -days "$days" \
     -extfile "$dir/san.ext" -out "$dir/server.pem" 2>/dev/null
 }
 

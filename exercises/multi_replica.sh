@@ -133,35 +133,20 @@ image:
   repository: $image
   tag: "$version"
 replicas: 2
-ingest:
-  enabled: true
-store: "$store_url"
-uploads: s3://agni/uploads
 publicURL: $url
 trustedProxies: [${EXERCISE_POD_CIDR:-10.244.0.0/16}]
 github:
   api: $ghes/api/v3
   clientID: Iv1.exercise
   allow: ["user:alice"]
-caConfigMap: agni-ca
-ingress:
-  host: localhost
 diagnostics:
   enabled: true
   interval: 5s
   key: true
 telemetryHub:
   enabled: true
-serve:
-  s3_endpoint: http://s3:8333
-  answers_store: s3://agni/answers
-env:
-  - {name: PGPASSWORD, value: agni}
-  - {name: AWS_ACCESS_KEY_ID, value: exercise}
-  - {name: AWS_SECRET_ACCESS_KEY, value: exercise}
-  - {name: AWS_REGION, value: us-east-1}
 VALUES
-  if ! helm install agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/values.yaml" --wait --timeout 5m >>"$out/helm.log" 2>&1; then
+  if ! helm install agni "$root/deploy/helm/agni" -n "$namespace" -f "$root/deploy/team/values.yaml" -f "$out/values.yaml" --wait --timeout 5m >>"$out/helm.log" 2>&1; then
     no "the chart didn't install; see $out/helm.log"
     return 1
   fi

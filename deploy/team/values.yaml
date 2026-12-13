@@ -1,0 +1,19 @@
+# The chart values every install over kindstack shares (agni issue 2470): the team install, and the
+# multi-replica and platform-chart exercises. Each layers its own file over this one with a second
+# -f, for the image, the public URL, sign-in and what else it needs. kindstack (hack/lib/kindstack.sh)
+# runs the Postgres, the SeaweedFS bucket and the secret agni and configmap agni-ca these name.
+ingest:
+  enabled: true
+store: "postgres://agni@postgres:5432/agni?sslmode=disable"
+uploads: s3://agni/uploads
+caConfigMap: agni-ca
+ingress:
+  host: localhost
+serve:
+  s3_endpoint: http://s3:8333
+  answers_store: s3://agni/answers
+env:
+  - {name: PGPASSWORD, value: agni}
+  - {name: AWS_ACCESS_KEY_ID, value: exercise}
+  - {name: AWS_SECRET_ACCESS_KEY, value: exercise}
+  - {name: AWS_REGION, value: us-east-1}
