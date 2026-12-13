@@ -70,14 +70,16 @@ class ExplainNetRequest(_message.Message):
     def __init__(self, snapshot: _Optional[str] = ..., net: _Optional[str] = ...) -> None: ...
 
 class ExplainNetResponse(_message.Message):
-    __slots__ = ("net", "roles", "matches")
+    __slots__ = ("net", "roles", "matches", "claims")
     NET_FIELD_NUMBER: _ClassVar[int]
     ROLES_FIELD_NUMBER: _ClassVar[int]
     MATCHES_FIELD_NUMBER: _ClassVar[int]
+    CLAIMS_FIELD_NUMBER: _ClassVar[int]
     net: str
     roles: _containers.RepeatedCompositeFieldContainer[_ir_pb2.NetRole]
     matches: _containers.RepeatedCompositeFieldContainer[LexiconEntry]
-    def __init__(self, net: _Optional[str] = ..., roles: _Optional[_Iterable[_Union[_ir_pb2.NetRole, _Mapping]]] = ..., matches: _Optional[_Iterable[_Union[LexiconEntry, _Mapping]]] = ...) -> None: ...
+    claims: _containers.RepeatedCompositeFieldContainer[_ir_pb2.Property]
+    def __init__(self, net: _Optional[str] = ..., roles: _Optional[_Iterable[_Union[_ir_pb2.NetRole, _Mapping]]] = ..., matches: _Optional[_Iterable[_Union[LexiconEntry, _Mapping]]] = ..., claims: _Optional[_Iterable[_Union[_ir_pb2.Property, _Mapping]]] = ...) -> None: ...
 
 class CompareLexiconsRequest(_message.Message):
     __slots__ = ("snapshot", "conventions")

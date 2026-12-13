@@ -4243,6 +4243,15 @@ impl serde::Serialize for Property {
         if !self.overridden_by.is_empty() {
             len += 1;
         }
+        if !self.conflicts_with.is_empty() {
+            len += 1;
+        }
+        if self.min.is_some() {
+            len += 1;
+        }
+        if self.max.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.Property", len)?;
         if !self.key.is_empty() {
             struct_ser.serialize_field("key", &self.key)?;
@@ -4262,6 +4271,15 @@ impl serde::Serialize for Property {
         if !self.overridden_by.is_empty() {
             struct_ser.serialize_field("overriddenBy", &self.overridden_by)?;
         }
+        if !self.conflicts_with.is_empty() {
+            struct_ser.serialize_field("conflictsWith", &self.conflicts_with)?;
+        }
+        if let Some(v) = self.min.as_ref() {
+            struct_ser.serialize_field("min", v)?;
+        }
+        if let Some(v) = self.max.as_ref() {
+            struct_ser.serialize_field("max", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -4279,6 +4297,10 @@ impl<'de> serde::Deserialize<'de> for Property {
             "source",
             "overridden_by",
             "overriddenBy",
+            "conflicts_with",
+            "conflictsWith",
+            "min",
+            "max",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4289,6 +4311,9 @@ impl<'de> serde::Deserialize<'de> for Property {
             Unit,
             Source,
             OverriddenBy,
+            ConflictsWith,
+            Min,
+            Max,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -4316,6 +4341,9 @@ impl<'de> serde::Deserialize<'de> for Property {
                             "unit" => Ok(GeneratedField::Unit),
                             "source" => Ok(GeneratedField::Source),
                             "overriddenBy" | "overridden_by" => Ok(GeneratedField::OverriddenBy),
+                            "conflictsWith" | "conflicts_with" => Ok(GeneratedField::ConflictsWith),
+                            "min" => Ok(GeneratedField::Min),
+                            "max" => Ok(GeneratedField::Max),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -4341,6 +4369,9 @@ impl<'de> serde::Deserialize<'de> for Property {
                 let mut unit__ = None;
                 let mut source__ = None;
                 let mut overridden_by__ = None;
+                let mut conflicts_with__ = None;
+                let mut min__ = None;
+                let mut max__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Key => {
@@ -4381,6 +4412,28 @@ impl<'de> serde::Deserialize<'de> for Property {
                             }
                             overridden_by__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ConflictsWith => {
+                            if conflicts_with__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("conflictsWith"));
+                            }
+                            conflicts_with__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Min => {
+                            if min__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("min"));
+                            }
+                            min__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Max => {
+                            if max__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("max"));
+                            }
+                            max__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(Property {
@@ -4390,6 +4443,9 @@ impl<'de> serde::Deserialize<'de> for Property {
                     unit: unit__.unwrap_or_default(),
                     source: source__,
                     overridden_by: overridden_by__.unwrap_or_default(),
+                    conflicts_with: conflicts_with__.unwrap_or_default(),
+                    min: min__,
+                    max: max__,
                 })
             }
         }

@@ -31,6 +31,7 @@ private static final long serialVersionUID = 0L;
     net_ = "";
     roles_ = java.util.Collections.emptyList();
     matches_ = java.util.Collections.emptyList();
+    claims_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -225,6 +226,77 @@ private static final long serialVersionUID = 0L;
     return matches_.get(index);
   }
 
+  public static final int CLAIMS_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.ir.Property> claims_;
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.ir.Property> getClaimsList() {
+    return claims_;
+  }
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+      getClaimsOrBuilderList() {
+    return claims_;
+  }
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  @java.lang.Override
+  public int getClaimsCount() {
+    return claims_.size();
+  }
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.Property getClaims(int index) {
+    return claims_.get(index);
+  }
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.PropertyOrBuilder getClaimsOrBuilder(
+      int index) {
+    return claims_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -248,6 +320,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < matches_.size(); i++) {
       output.writeMessage(3, matches_.get(i));
     }
+    for (int i = 0; i < claims_.size(); i++) {
+      output.writeMessage(4, claims_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -270,6 +345,15 @@ private static final long serialVersionUID = 0L;
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(matches_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = claims_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(claims_.get(i));
           }
           size += 1 * count;
         }
@@ -303,6 +387,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getRolesList())) return false;
     if (!getMatchesList()
         .equals(other.getMatchesList())) return false;
+    if (!getClaimsList()
+        .equals(other.getClaimsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -323,6 +409,10 @@ private static final long serialVersionUID = 0L;
     if (getMatchesCount() > 0) {
       hash = (37 * hash) + MATCHES_FIELD_NUMBER;
       hash = (53 * hash) + getMatchesList().hashCode();
+    }
+    if (getClaimsCount() > 0) {
+      hash = (37 * hash) + CLAIMS_FIELD_NUMBER;
+      hash = (53 * hash) + getClaimsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -470,6 +560,13 @@ private static final long serialVersionUID = 0L;
         matchesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000004);
+      if (claimsBuilder_ == null) {
+        claims_ = java.util.Collections.emptyList();
+      } else {
+        claims_ = null;
+        claimsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000008);
       return this;
     }
 
@@ -520,6 +617,15 @@ private static final long serialVersionUID = 0L;
         result.matches_ = matches_;
       } else {
         result.matches_ = matchesBuilder_.build();
+      }
+      if (claimsBuilder_ == null) {
+        if (((bitField0_ & 0x00000008) != 0)) {
+          claims_ = java.util.Collections.unmodifiableList(claims_);
+          bitField0_ = (bitField0_ & ~0x00000008);
+        }
+        result.claims_ = claims_;
+      } else {
+        result.claims_ = claimsBuilder_.build();
       }
     }
 
@@ -599,6 +705,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (claimsBuilder_ == null) {
+        if (!other.claims_.isEmpty()) {
+          if (claims_.isEmpty()) {
+            claims_ = other.claims_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+          } else {
+            ensureClaimsIsMutable();
+            claims_.addAll(other.claims_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.claims_.isEmpty()) {
+          if (claimsBuilder_.isEmpty()) {
+            claimsBuilder_.dispose();
+            claimsBuilder_ = null;
+            claims_ = other.claims_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+            claimsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetClaimsFieldBuilder() : null;
+          } else {
+            claimsBuilder_.addAllMessages(other.claims_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -654,6 +786,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 26
+            case 34: {
+              io.github.panyam.agni.v1.ir.Property m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.ir.Property.parser(),
+                      extensionRegistry);
+              if (claimsBuilder_ == null) {
+                ensureClaimsIsMutable();
+                claims_.add(m);
+              } else {
+                claimsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1391,6 +1536,348 @@ private static final long serialVersionUID = 0L;
         matches_ = null;
       }
       return matchesBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.ir.Property> claims_ =
+      java.util.Collections.emptyList();
+    private void ensureClaimsIsMutable() {
+      if (!((bitField0_ & 0x00000008) != 0)) {
+        claims_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.Property>(claims_);
+        bitField0_ |= 0x00000008;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder> claimsBuilder_;
+
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.Property> getClaimsList() {
+      if (claimsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(claims_);
+      } else {
+        return claimsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public int getClaimsCount() {
+      if (claimsBuilder_ == null) {
+        return claims_.size();
+      } else {
+        return claimsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property getClaims(int index) {
+      if (claimsBuilder_ == null) {
+        return claims_.get(index);
+      } else {
+        return claimsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder setClaims(
+        int index, io.github.panyam.agni.v1.ir.Property value) {
+      if (claimsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureClaimsIsMutable();
+        claims_.set(index, value);
+        onChanged();
+      } else {
+        claimsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder setClaims(
+        int index, io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (claimsBuilder_ == null) {
+        ensureClaimsIsMutable();
+        claims_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        claimsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder addClaims(io.github.panyam.agni.v1.ir.Property value) {
+      if (claimsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureClaimsIsMutable();
+        claims_.add(value);
+        onChanged();
+      } else {
+        claimsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder addClaims(
+        int index, io.github.panyam.agni.v1.ir.Property value) {
+      if (claimsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureClaimsIsMutable();
+        claims_.add(index, value);
+        onChanged();
+      } else {
+        claimsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder addClaims(
+        io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (claimsBuilder_ == null) {
+        ensureClaimsIsMutable();
+        claims_.add(builderForValue.build());
+        onChanged();
+      } else {
+        claimsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder addClaims(
+        int index, io.github.panyam.agni.v1.ir.Property.Builder builderForValue) {
+      if (claimsBuilder_ == null) {
+        ensureClaimsIsMutable();
+        claims_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        claimsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder addAllClaims(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.ir.Property> values) {
+      if (claimsBuilder_ == null) {
+        ensureClaimsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, claims_);
+        onChanged();
+      } else {
+        claimsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder clearClaims() {
+      if (claimsBuilder_ == null) {
+        claims_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000008);
+        onChanged();
+      } else {
+        claimsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public Builder removeClaims(int index) {
+      if (claimsBuilder_ == null) {
+        ensureClaimsIsMutable();
+        claims_.remove(index);
+        onChanged();
+      } else {
+        claimsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder getClaimsBuilder(
+        int index) {
+      return internalGetClaimsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.PropertyOrBuilder getClaimsOrBuilder(
+        int index) {
+      if (claimsBuilder_ == null) {
+        return claims_.get(index);  } else {
+        return claimsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+         getClaimsOrBuilderList() {
+      if (claimsBuilder_ != null) {
+        return claimsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(claims_);
+      }
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder addClaimsBuilder() {
+      return internalGetClaimsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.ir.Property.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.Property.Builder addClaimsBuilder(
+        int index) {
+      return internalGetClaimsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.ir.Property.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * claims are the net's stamped properties, each with its source and producer. A claim another
+     * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+     * conflicts_with (agni 2415).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.Property.Builder> 
+         getClaimsBuilderList() {
+      return internalGetClaimsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+        internalGetClaimsFieldBuilder() {
+      if (claimsBuilder_ == null) {
+        claimsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.ir.Property, io.github.panyam.agni.v1.ir.Property.Builder, io.github.panyam.agni.v1.ir.PropertyOrBuilder>(
+                claims_,
+                ((bitField0_ & 0x00000008) != 0),
+                getParentForChildren(),
+                isClean());
+        claims_ = null;
+      }
+      return claimsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.ExplainNetResponse)

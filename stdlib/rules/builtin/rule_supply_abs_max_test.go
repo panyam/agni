@@ -246,3 +246,48 @@ func TestSupplyInputPinViaIngestionStamp(t *testing.T) {
 		t.Errorf("INPUT-typed non-supply pin (IO1): not promoted, want silent, got %v", fs)
 	}
 }
+
+// regOutSpec is a regulator whose pin table names VOUT, pin 2, the power output, with one output row.
+func regOutSpec(mpn string, lo, typ, hi float64) *parampb.PartSpec {
+	prov := &parampb.ParamProvenance{DocRef: "ds", Page: 5, TableOrFigure: "Electrical Characteristics", Method: "hand", Confidence: 1}
+	twentyFive := 25.0
+	return &parampb.PartSpec{
+		Mpn: mpn, Docs: []*parampb.SourceDoc{{Id: "ds", Title: mpn + " Rev A"}},
+		Parameters: []*parampb.Parameter{{
+			Name: "Output voltage", Symbol: "VOUT", LimitKind: parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING,
+			Value: &parampb.RangeValue{Min: &lo, Typ: &typ, Max: &hi}, Unit: "V",
+			Conditions:        []*parampb.Condition{{Symbol: "TA", Eq: &twentyFive, Unit: "C", Raw: "TA = 25C"}},
+			ConditionCoverage: parampb.ConditionCoverage_CONDITION_COVERAGE_COMPLETE, Prov: prov,
+		}},
+		Pins: []*parampb.Pin{
+			{Id: "vin", Name: "VIN", Function: parampb.PinFunction_PIN_FUNCTION_POWER_INPUT, Numbers: []*parampb.PinNumber{{PackageRef: "pkg", Number: "1"}}, Prov: prov},
+			{Id: "vout", Name: "VOUT", Function: parampb.PinFunction_PIN_FUNCTION_POWER_OUTPUT, Numbers: []*parampb.PinNumber{{PackageRef: "pkg", Number: "2"}}, Prov: prov},
+		},
+		Packages: []*parampb.Package{{Id: "pkg", Name: "SOT23"}},
+	}
+}
+
+// supply-exceeds-abs-max reads volts.max (agni 2418). +3V3's name says 3.3 V, under the load's 3.6 V
+// absolute maximum, and the regulator feeding it states 3.2 to 3.7 V. The top of that range breaches
+// the rating, and the finding names the datasheet claim it read.
+func TestSupplyAbsMaxReadsTheHighestClaim(t *testing.T) {
+	d := supplyDesign("+3V3", false, "ACME-33")
+	d.Libraries[0].Parts = append(d.Libraries[0].Parts, &ir.PartType{Name: "REG", Pins: []*ir.Pin{{Name: "VIN", Designator: "1"}, {Name: "VOUT", Designator: "2"}}})
+	d.Components = append(d.Components, &ir.Component{RefDes: "U2", Mpn: "ACME-REG", Sections: []*ir.ComponentSection{{PartRef: "REG", LibraryRef: "lib"}}, Prov: &ir.Provenance{SourceFile: "t"}})
+	d.Nets[0].Connections = append(d.Nets[0].Connections, &ir.Connection{ComponentRef: "U2", PinRef: "2"})
+	set := param.ParamSet{"ACME-33": ldoSpec("ACME-33", 3.6), "ACME-REG": regOutSpec("ACME-REG", 3.2, 3.4, 3.7)}
+	var fires []check.Finding
+	for _, f := range runSupplyRule(t, d, set) {
+		if check.EntityRef(f.Subject) == "U1" {
+			fires = append(fires, f)
+		}
+	}
+	if len(fires) != 1 {
+		t.Fatalf("+3V3 at up to 3.7 V into a 3.6 V abs-max part: want 1 finding on U1, got %v", fires)
+	}
+	for _, want := range []string{"3.7V is the rail's highest volts claim, where the datasheet says 3.2 to 3.7 V (datasheet:ACME-REG"} {
+		if !strings.Contains(fires[0].Message, want) {
+			t.Errorf("finding %q does not say %q", fires[0].Message, want)
+		}
+	}
+}

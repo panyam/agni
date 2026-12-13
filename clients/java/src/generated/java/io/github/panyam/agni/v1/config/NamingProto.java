@@ -137,81 +137,81 @@ public final class NamingProto extends com.google.protobuf.GeneratedFile {
       "gn\032T\n\nClassEntry\022\020\n\003key\030\001 \001(\tR\003key\0220\n\005va" +
       "lue\030\002 \001(\0132\032.agni.v1.config.ClassVocabR\005v" +
       "alue:\0028\001\032<\n\016ValueUnitEntry\022\020\n\003key\030\001 \001(\tR" +
-      "\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\275\002\n\nAssig" +
+      "\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\332\002\n\nAssig" +
       "nment\022\022\n\004name\030\001 \001(\tR\004name\022\035\n\napplies_to\030" +
       "\002 \001(\tR\tappliesTo\022\024\n\005match\030\003 \003(\tR\005match\022\030" +
       "\n\007exclude\030\004 \003(\tR\007exclude\022\027\n\007name_is\030\005 \001(" +
       "\tR\006nameIs\0228\n\004sets\030\006 \003(\0132$.agni.v1.config" +
       ".Assignment.SetsEntryR\004sets\022\034\n\toverrides" +
       "\030\007 \003(\tR\toverrides\022\026\n\006tokens\030\010 \001(\010R\006token" +
-      "s\0327\n\tSetsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005valu" +
-      "e\030\002 \001(\tR\005value:\0028\001J\004\010\t\020\nJ\004\010\n\020\013\"\345\001\n\016Attri" +
-      "buteVocab\022/\n\003mpn\030\001 \001(\0132\035.agni.v1.config." +
-      "AttributeKeysR\003mpn\0223\n\005value\030\002 \001(\0132\035.agni" +
-      ".v1.config.AttributeKeysR\005value\022/\n\003dnp\030\003" +
-      " \001(\0132\035.agni.v1.config.AttributeKeysR\003dnp" +
-      "\022<\n\ndnp_values\030\004 \001(\0132\035.agni.v1.config.At" +
-      "tributeKeysR\tdnpValues\"=\n\rAttributeKeys\022" +
-      "\022\n\004keys\030\001 \003(\tR\004keys\022\030\n\007replace\030\002 \001(\010R\007re" +
-      "place\"\362\005\n\014NetNameVocab\0221\n\004rail\030\001 \001(\0132\035.a" +
-      "gni.v1.config.VocabPatternsR\004rail\0225\n\006gro" +
-      "und\030\002 \001(\0132\035.agni.v1.config.VocabPatterns" +
-      "R\006ground\0229\n\010feedback\030\003 \001(\0132\035.agni.v1.con" +
-      "fig.VocabPatternsR\010feedback\022;\n\tswitching" +
-      "\030\004 \001(\0132\035.agni.v1.config.VocabPatternsR\ts" +
-      "witching\0227\n\007control\030\005 \001(\0132\035.agni.v1.conf" +
-      "ig.VocabPatternsR\007control\022<\n\ngate_drive\030" +
-      "\006 \001(\0132\035.agni.v1.config.VocabPatternsR\tga" +
-      "teDrive\022/\n\003i2c\030\007 \001(\0132\035.agni.v1.config.Vo" +
-      "cabPatternsR\003i2c\022A\n\033infer_rail_from_supp" +
-      "ly_pins\030\010 \001(\010H\000R\027inferRailFromSupplyPins" +
-      "\210\001\001\022<\n\nno_connect\030\t \001(\0132\035.agni.v1.config" +
-      ".VocabPatternsR\tnoConnect\022:\n\tdiff_pair\030\n" +
-      " \001(\0132\035.agni.v1.config.DiffPairVocabR\010dif" +
-      "fPair\0227\n\007voltage\030\013 \001(\0132\035.agni.v1.config." +
-      "VocabPatternsR\007voltage\022B\n\rnegative_rail\030" +
-      "\014 \001(\0132\035.agni.v1.config.VocabPatternsR\014ne" +
-      "gativeRailB\036\n\034_infer_rail_from_supply_pi" +
-      "ns\"[\n\rDiffPairVocab\0220\n\005pairs\030\001 \003(\0132\032.agn" +
-      "i.v1.config.DiffSuffixR\005pairs\022\030\n\007replace" +
-      "\030\002 \001(\010R\007replace\"D\n\nDiffSuffix\022\032\n\010positiv" +
-      "e\030\001 \001(\tR\010positive\022\032\n\010negative\030\002 \001(\tR\010neg" +
-      "ative\"\215\005\n\014PinNameVocab\0225\n\006supply\030\001 \001(\0132\035" +
-      ".agni.v1.config.VocabPatternsR\006supply\0221\n" +
-      "\004gate\030\002 \001(\0132\035.agni.v1.config.VocabPatter" +
-      "nsR\004gate\0225\n\006source\030\003 \001(\0132\035.agni.v1.confi" +
-      "g.VocabPatternsR\006source\0223\n\005drain\030\004 \001(\0132\035" +
-      ".agni.v1.config.VocabPatternsR\005drain\022>\n\013" +
-      "exposed_pad\030\005 \001(\0132\035.agni.v1.config.Vocab" +
-      "PatternsR\nexposedPad\0223\n\005anode\030\006 \001(\0132\035.ag" +
-      "ni.v1.config.VocabPatternsR\005anode\0227\n\007cat" +
-      "hode\030\007 \001(\0132\035.agni.v1.config.VocabPattern" +
-      "sR\007cathode\0229\n\010feedback\030\010 \001(\0132\035.agni.v1.c" +
-      "onfig.VocabPatternsR\010feedback\022;\n\tswitchi" +
-      "ng\030\t \001(\0132\035.agni.v1.config.VocabPatternsR" +
-      "\tswitching\022?\n\014through_pair\030\n \001(\0132\034.agni." +
-      "v1.config.PinPairVocabR\013throughPair\022@\n\014c" +
-      "able_supply\030\013 \001(\0132\035.agni.v1.config.Vocab" +
-      "PatternsR\013cableSupply\"W\n\014PinPairVocab\022-\n" +
-      "\005pairs\030\001 \003(\0132\027.agni.v1.config.PinPairR\005p" +
-      "airs\022\030\n\007replace\030\002 \001(\010R\007replace\"%\n\007PinPai" +
-      "r\022\014\n\001a\030\001 \001(\tR\001a\022\014\n\001b\030\002 \001(\tR\001b\"_\n\rVocabPa" +
-      "tterns\022\032\n\010patterns\030\001 \003(\tR\010patterns\022\030\n\007re" +
-      "place\030\002 \001(\010R\007replace\022\030\n\007exclude\030\004 \003(\tR\007e" +
-      "xclude\"\245\001\n\nClassVocab\022\032\n\010patterns\030\001 \003(\tR" +
-      "\010patterns\022\030\n\007replace\030\002 \001(\010R\007replace\022\032\n\010p" +
-      "refixes\030\003 \003(\tR\010prefixes\022\032\n\010families\030\005 \003(" +
-      "\tR\010families\022)\n\020exclude_prefixes\030\006 \003(\tR\017e" +
-      "xcludePrefixes\"\233\001\n\nNamingRule\022\022\n\004name\030\001 " +
-      "\001(\tR\004name\022\032\n\010severity\030\002 \001(\tR\010severity\022\020\n" +
-      "\003why\030\003 \001(\tR\003why\022\024\n\005allow\030\004 \003(\tR\005allow\022\026\n" +
-      "\006exempt\030\005 \003(\tR\006exempt\022\035\n\nmatch_full\030\006 \001(" +
-      "\010R\tmatchFullB\266\001\n\037io.github.panyam.agni.v" +
-      "1.configB\013NamingProtoP\001Z,github.com/pany" +
-      "am/agni/gen/go/agni/v1/config\242\002\003AVC\252\002\016Ag" +
-      "ni.V1.Config\312\002\016Agni\\V1\\Config\342\002\032Agni\\V1\\" +
-      "Config\\GPBMetadata\352\002\020Agni::V1::Configb\006p" +
-      "roto3"
+      "s\022\033\n\tyields_to\030\013 \003(\tR\010yieldsTo\0327\n\tSetsEn" +
+      "try\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005va" +
+      "lue:\0028\001J\004\010\t\020\nJ\004\010\n\020\013\"\345\001\n\016AttributeVocab\022/" +
+      "\n\003mpn\030\001 \001(\0132\035.agni.v1.config.AttributeKe" +
+      "ysR\003mpn\0223\n\005value\030\002 \001(\0132\035.agni.v1.config." +
+      "AttributeKeysR\005value\022/\n\003dnp\030\003 \001(\0132\035.agni" +
+      ".v1.config.AttributeKeysR\003dnp\022<\n\ndnp_val" +
+      "ues\030\004 \001(\0132\035.agni.v1.config.AttributeKeys" +
+      "R\tdnpValues\"=\n\rAttributeKeys\022\022\n\004keys\030\001 \003" +
+      "(\tR\004keys\022\030\n\007replace\030\002 \001(\010R\007replace\"\362\005\n\014N" +
+      "etNameVocab\0221\n\004rail\030\001 \001(\0132\035.agni.v1.conf" +
+      "ig.VocabPatternsR\004rail\0225\n\006ground\030\002 \001(\0132\035" +
+      ".agni.v1.config.VocabPatternsR\006ground\0229\n" +
+      "\010feedback\030\003 \001(\0132\035.agni.v1.config.VocabPa" +
+      "tternsR\010feedback\022;\n\tswitching\030\004 \001(\0132\035.ag" +
+      "ni.v1.config.VocabPatternsR\tswitching\0227\n" +
+      "\007control\030\005 \001(\0132\035.agni.v1.config.VocabPat" +
+      "ternsR\007control\022<\n\ngate_drive\030\006 \001(\0132\035.agn" +
+      "i.v1.config.VocabPatternsR\tgateDrive\022/\n\003" +
+      "i2c\030\007 \001(\0132\035.agni.v1.config.VocabPatterns" +
+      "R\003i2c\022A\n\033infer_rail_from_supply_pins\030\010 \001" +
+      "(\010H\000R\027inferRailFromSupplyPins\210\001\001\022<\n\nno_c" +
+      "onnect\030\t \001(\0132\035.agni.v1.config.VocabPatte" +
+      "rnsR\tnoConnect\022:\n\tdiff_pair\030\n \001(\0132\035.agni" +
+      ".v1.config.DiffPairVocabR\010diffPair\0227\n\007vo" +
+      "ltage\030\013 \001(\0132\035.agni.v1.config.VocabPatter" +
+      "nsR\007voltage\022B\n\rnegative_rail\030\014 \001(\0132\035.agn" +
+      "i.v1.config.VocabPatternsR\014negativeRailB" +
+      "\036\n\034_infer_rail_from_supply_pins\"[\n\rDiffP" +
+      "airVocab\0220\n\005pairs\030\001 \003(\0132\032.agni.v1.config" +
+      ".DiffSuffixR\005pairs\022\030\n\007replace\030\002 \001(\010R\007rep" +
+      "lace\"D\n\nDiffSuffix\022\032\n\010positive\030\001 \001(\tR\010po" +
+      "sitive\022\032\n\010negative\030\002 \001(\tR\010negative\"\215\005\n\014P" +
+      "inNameVocab\0225\n\006supply\030\001 \001(\0132\035.agni.v1.co" +
+      "nfig.VocabPatternsR\006supply\0221\n\004gate\030\002 \001(\013" +
+      "2\035.agni.v1.config.VocabPatternsR\004gate\0225\n" +
+      "\006source\030\003 \001(\0132\035.agni.v1.config.VocabPatt" +
+      "ernsR\006source\0223\n\005drain\030\004 \001(\0132\035.agni.v1.co" +
+      "nfig.VocabPatternsR\005drain\022>\n\013exposed_pad" +
+      "\030\005 \001(\0132\035.agni.v1.config.VocabPatternsR\ne" +
+      "xposedPad\0223\n\005anode\030\006 \001(\0132\035.agni.v1.confi" +
+      "g.VocabPatternsR\005anode\0227\n\007cathode\030\007 \001(\0132" +
+      "\035.agni.v1.config.VocabPatternsR\007cathode\022" +
+      "9\n\010feedback\030\010 \001(\0132\035.agni.v1.config.Vocab" +
+      "PatternsR\010feedback\022;\n\tswitching\030\t \001(\0132\035." +
+      "agni.v1.config.VocabPatternsR\tswitching\022" +
+      "?\n\014through_pair\030\n \001(\0132\034.agni.v1.config.P" +
+      "inPairVocabR\013throughPair\022@\n\014cable_supply" +
+      "\030\013 \001(\0132\035.agni.v1.config.VocabPatternsR\013c" +
+      "ableSupply\"W\n\014PinPairVocab\022-\n\005pairs\030\001 \003(" +
+      "\0132\027.agni.v1.config.PinPairR\005pairs\022\030\n\007rep" +
+      "lace\030\002 \001(\010R\007replace\"%\n\007PinPair\022\014\n\001a\030\001 \001(" +
+      "\tR\001a\022\014\n\001b\030\002 \001(\tR\001b\"_\n\rVocabPatterns\022\032\n\010p" +
+      "atterns\030\001 \003(\tR\010patterns\022\030\n\007replace\030\002 \001(\010" +
+      "R\007replace\022\030\n\007exclude\030\004 \003(\tR\007exclude\"\245\001\n\n" +
+      "ClassVocab\022\032\n\010patterns\030\001 \003(\tR\010patterns\022\030" +
+      "\n\007replace\030\002 \001(\010R\007replace\022\032\n\010prefixes\030\003 \003" +
+      "(\tR\010prefixes\022\032\n\010families\030\005 \003(\tR\010families" +
+      "\022)\n\020exclude_prefixes\030\006 \003(\tR\017excludePrefi" +
+      "xes\"\233\001\n\nNamingRule\022\022\n\004name\030\001 \001(\tR\004name\022\032" +
+      "\n\010severity\030\002 \001(\tR\010severity\022\020\n\003why\030\003 \001(\tR" +
+      "\003why\022\024\n\005allow\030\004 \003(\tR\005allow\022\026\n\006exempt\030\005 \003" +
+      "(\tR\006exempt\022\035\n\nmatch_full\030\006 \001(\010R\tmatchFul" +
+      "lB\266\001\n\037io.github.panyam.agni.v1.configB\013N" +
+      "amingProtoP\001Z,github.com/panyam/agni/gen" +
+      "/go/agni/v1/config\242\002\003AVC\252\002\016Agni.V1.Confi" +
+      "g\312\002\016Agni\\V1\\Config\342\002\032Agni\\V1\\Config\\GPBM" +
+      "etadata\352\002\020Agni::V1::Configb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -246,7 +246,7 @@ public final class NamingProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_config_Assignment_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_config_Assignment_descriptor,
-        new java.lang.String[] { "Name", "AppliesTo", "Match", "Exclude", "NameIs", "Sets", "Overrides", "Tokens", });
+        new java.lang.String[] { "Name", "AppliesTo", "Match", "Exclude", "NameIs", "Sets", "Overrides", "Tokens", "YieldsTo", });
     internal_static_agni_v1_config_Assignment_SetsEntry_descriptor =
       internal_static_agni_v1_config_Assignment_descriptor.getNestedType(0);
     internal_static_agni_v1_config_Assignment_SetsEntry_fieldAccessorTable = new

@@ -66,7 +66,8 @@
               "rule": "the name matches the control pattern _EN$",
               "producer": "assign:control"
             },
-            "overriddenBy": ""
+            "overriddenBy": "",
+            "conflictsWith": ""
           }
         ],
         "attributes": {},

@@ -19,9 +19,12 @@ overlaps the feedback and switching patterns.
 The three netlists differ only in U3's part number, its description, and, in rev 2, the IO rail's
 name. Each `design.yaml` carries the same `intent:` section, copied forward from rev 1.
 
-`params/` seeds the regulators U2 and U3 from synthetic datasheets. U2's output is 3.25 to 3.31 V,
-so `PMIC_CORE_3V3` carries a name claim, an intent claim and a datasheet claim. VBAT has no voltage
-in its name, so its intent row is its only voltage claim.
+`params/` seeds the regulators U2 and U3 from synthetic datasheets. U3's pin table names VOUT, pin
+5, as its power output, so its output row lands on the IO rail as a datasheet volts claim with a
+range (agni issue 2418). On rev 1 that is SYN-LDO-1V8's 1.76 to 1.84 V, which agrees with the 1.8 V
+in the name. On rev 2b it is SYN-LDO-3V0's 2.94 to 3.06 V under the same name, and the
+`volts-agreement` rule reports it. U2 is a buck, whose output leaves through L2 rather than a pin,
+so `PMIC_CORE_3V3` has name claims only. Intent rows become claims with agni issue 2416.
 
 `project.yaml` adds one rail pattern, `_[0-9]+V[0-9]$`, so the function-first rail names read as
 rails. The built-in rail pattern `^[0-9]+V` also matches `12V_FB` and `3V3_FB`, and so does the
@@ -46,4 +49,9 @@ bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property(
 bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.overridden_property(?n, ?k, ?v, ?p, ?by) => ?n, ?k, ?by'
 bin/agni lexicon examples/properties-project/boards/rev-1 --net PMIC_IO_1V8
 bin/agni check examples/properties-project/boards/rev-2
+bin/agni check examples/properties-project/boards/rev-2b
+bin/agni query examples/properties-project/boards/rev-2b 'net.reading("PMIC_IO_1V8", "volts", ?r, ?t, ?v, ?p) => ?r, ?v, ?p'
 ```
+
+The query reads the board folder, so the project's `params/` load. `effective` reads 3 V from the
+datasheet, `max` reads 3.06 V from it, and `min` reads 1.8 V from the name.

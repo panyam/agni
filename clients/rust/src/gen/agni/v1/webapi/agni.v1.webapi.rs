@@ -5388,6 +5388,11 @@ pub struct ExplainNetResponse {
     /// GetLexicon's order. A matching `exclude` kept the name out of its vocabulary.
     #[prost(message, repeated, tag="3")]
     pub matches: ::prost::alloc::vec::Vec<LexiconEntry>,
+    /// claims are the net's stamped properties, each with its source and producer. A claim another
+    /// assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+    /// conflicts_with (agni 2415).
+    #[prost(message, repeated, tag="4")]
+    pub claims: ::prost::alloc::vec::Vec<super::ir::Property>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CompareLexiconsRequest {

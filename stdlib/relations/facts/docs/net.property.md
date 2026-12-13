@@ -5,7 +5,9 @@
 `net.property(net, key, value, source, producer)` yields one row per claim on a net that counts. The
 default pack claims two keys. `role` has one row per role the net carries, and `volts` has the
 voltage its name states. A project's assignments add their own keys, such as `domain`. A claim that
-another assignment beat is listed in `net.overridden_property` instead. `source` says what kind of claim set the row: `name`, `declared` or `datasheet`.
+another assignment beat is listed in `net.overridden_property` instead. A claim that another
+assignment contradicts, where neither beats the other, is listed in `net.conflicting_property`, and
+the key has no value from the name. `source` says what kind of claim set the row: `name`, `declared` or `datasheet`.
 `producer` names what made the claim, such as `assign:voltage`, `datasheet:SYN-LDO-1V8` or
 `format:ipc2581`. Two producers that agree on a value give two rows.
 

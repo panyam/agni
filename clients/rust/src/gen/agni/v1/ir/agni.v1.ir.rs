@@ -769,6 +769,19 @@ pub struct Property {
     /// rules and views skip it. It is empty for a claim that counts.
     #[prost(string, tag="6")]
     pub overridden_by: ::prost::alloc::string::String,
+    /// conflicts_with names the producer of another name claim that sets this key on this entity to a
+    /// different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+    /// so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+    /// empty for a claim with no such conflict.
+    #[prost(string, tag="7")]
+    pub conflicts_with: ::prost::alloc::string::String,
+    /// min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+    /// states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+    /// when their ranges overlap.
+    #[prost(double, optional, tag="8")]
+    pub min: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="9")]
+    pub max: ::core::option::Option<f64>,
 }
 /// PinProperties holds the properties of one pin of a placed component, keyed by its designator.
 #[derive(Clone, PartialEq, ::prost::Message)]

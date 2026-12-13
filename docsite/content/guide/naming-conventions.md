@@ -299,10 +299,27 @@ bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property(
 
 `overrides:` names assignments this one beats. On a net both select, every claim of the beaten
 assignment is marked overridden and does not count. An override beats the whole assignment, not one
-key, so a narrower override is a narrower assignment. A loading error names the assignment for a
-missing name, a group or key that is not lowercase letters, digits and `_`, a `role` that is not a
-net role, a `volts` that does not read, and an override that names no assignment. Only nets are
-selected today.
+key, so a narrower override is a narrower assignment. `yields_to:` says the same thing from the
+losing side. A project cannot edit the default pack, so its assignment yields to the pack's.
+
+Two assignments that set one key on a net to different values, where neither beats the other, are an
+overlap (agni issue 2415). Take a project that adds `rail-prefix`, a rail for every net that starts
+with a voltage. On `3V3_FB` the pack's feedback assignment says `feedback`. Neither claim counts, so
+the net has no role from its name, and every rail rule skips it. The `assignment-overlap` rule
+reports the pair once, at error severity, naming every net it covers:
+
+```
+[error] assignment-overlap: 12V_FB (role on 12V_FB, 3V3_FB: "feedback" (assign:feedback) and "rail" (assign:rail-prefix) both set it, and neither assignment overrides the other)
+```
+
+`yields_to: [feedback, switching]` on `rail-prefix` resolves it.
+[`net.conflicting_property`](../../reference/relations/net.conflicting_property/) lists the claims
+in an overlap, and `agni lexicon --net 3V3_FB` marks each with the other side. Two assignments that
+set a key to the same value agree, and both claims count.
+
+A loading error names the assignment for a missing name, a group or key that is not lowercase
+letters, digits and `_`, a `role` that is not a net role, a `volts` that does not read, and an
+override or a yield that names no assignment. Only nets are selected today.
 
 ### Component classes
 

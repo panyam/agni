@@ -32,11 +32,13 @@ assign:
     match: ['GND', 'EARTH', '^VSS']
     sets: {role: ground}
 
-  # feedback matches a regulator sense node named with an _FB / feedback / sense suffix.
+  # feedback matches a regulator sense node named with an _FB / feedback / sense suffix. It beats
+  # ground too, so GND_SENSE, a remote ground sense line, is feedback alone rather than an overlap
+  # (agni 2415).
   - name: feedback
     match: ['_FB$', '_VFB$', '_FEEDBACK$', '_VSENSE$', '_SENSE$', '_SNS$', '^V?FB$']
     sets: {role: feedback}
-    overrides: [rail, voltage]
+    overrides: [rail, voltage, ground]
 
   # switching matches a regulator's power-stage node (_SW, _PHASE, _LX) and bootstrap node (_BOOT).
   # "3V3_SW" is also a load-switch output in some houses. Reading it as a regulator internal is the
