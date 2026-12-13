@@ -23,6 +23,7 @@ import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designs
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { operationWords } from "./preparing.js";
 import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
+import { ShippedTag, ShipPanel } from "./shippanel.jsx";
 
 // The designs page and the viewer share these (agni issue 2219), and other store pages import them
 // from here.
@@ -1106,6 +1107,7 @@ function DesignPage(props: { id: string }) {
                 {" · "}
                 <span class="lb-archived">archived</span>
               </Show>
+              <ShippedTag design={d()} />
               {" · updated "}
               {when(d())}
             </p>
@@ -1115,6 +1117,7 @@ function DesignPage(props: { id: string }) {
               <DesignLife design={d()} onChanged={setDesign} onDeleted={() => window.location.assign(DESIGNS_PREFIX)} />
             </Show>
             <DiffWith design={d()} />
+            <ShipPanel design={d()} />
           </>
         )}
       </Show>

@@ -10,6 +10,7 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { createAndUpload, designNameOf, explain, FilePicker, listAll, StoreNav, when } from "./librarypanels.jsx";
 import { designId, libraryUrl, pickWords, summarize, type Picked } from "./libraryupload.js";
 import { lastSegment, projectUrl } from "./storepages.js";
+import { ShippedTag, ShipPanel } from "./shippanel.jsx";
 
 // byRevision orders a series' designs by their number, oldest first.
 export function byRevision(designs: Design[]): Design[] {
@@ -165,7 +166,9 @@ function SeriesPage(props: { id: string }) {
                         {" "}
                         <span class="lb-archived">archived</span>
                       </Show>
+                      <ShippedTag design={d} />
                       <span class="lb-when">{when(d)}</span>
+                      <ShipPanel design={d} />
                     </li>
                   )}
                 </For>
