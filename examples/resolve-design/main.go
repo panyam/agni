@@ -63,10 +63,6 @@ func main() {
 		}
 		for _, p := range ps.GetProjects() {
 			fmt.Printf("%-34s %s\n", p.GetName(), p.GetTitle())
-			// A project lists its designs by name (agni issue 1694).
-			for _, d := range p.GetDesigns() {
-				fmt.Printf("  %s\n", d)
-			}
 		}
 		return nil
 	})
