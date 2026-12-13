@@ -192,6 +192,7 @@ func writeExplainNet(w io.Writer, r *webapi.ExplainNetResponse) {
 		fmt.Fprintln(w, line)
 	}
 	fmt.Fprintln(w)
+	writeClaims(w, r.GetClaims())
 	if len(r.GetMatches()) == 0 {
 		if len(r.GetRoles()) > 0 {
 			fmt.Fprintln(w, "no net-name pattern matches it, so these roles come from the evidence above")
@@ -252,4 +253,26 @@ func lexiconYAML(name string, lx *configpb.NamingLexicon) ([]byte, error) {
 	header := "# The effective naming lexicon, every list stated whole with replace: true, so a design read\n" +
 		"# with this file as its conventions is read exactly as this one was. Written by agni lexicon.\n"
 	return append([]byte(header), body...), nil
+}
+
+// writeClaims lists a net's claims, one per line, with the mark of a claim that does not count: an
+// override that beat it, or the claim it is in an unresolved overlap with (agni 2415).
+func writeClaims(w io.Writer, claims []*ir.Property) {
+	if len(claims) == 0 {
+		return
+	}
+	fmt.Fprintln(w, "its claims")
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	for _, p := range claims {
+		mark := "counts"
+		switch {
+		case p.GetConflictsWith() != "":
+			mark = "conflicts with " + p.GetConflictsWith()
+		case p.GetOverriddenBy() != "":
+			mark = "beaten by " + p.GetOverriddenBy()
+		}
+		fmt.Fprintf(tw, "  %s\t%s\t%s\t%s\n", p.GetKey(), p.GetValue(), p.GetSource().GetProducer(), mark)
+	}
+	tw.Flush()
+	fmt.Fprintln(w)
 }
