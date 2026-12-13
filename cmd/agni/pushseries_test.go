@@ -119,3 +119,30 @@ func TestPushAsksOnATerminalAndTakesALabelAsATitle(t *testing.T) {
 		t.Errorf("design.yaml = %q; want the label replaced by %s", got, legacy)
 	}
 }
+
+// A folder with no design.yaml has nowhere to record a series, so a push of it names one or asks
+// for a new one, rather than starting another series on every push (agni issue 2432).
+func TestPushOfAFolderWithNoDesignYAMLNeedsASeries(t *testing.T) {
+	url := storeServer(t, t.TempDir()).URL
+	dir := filepath.Join(t.TempDir(), "bare")
+	writeFiles(t, dir, map[string]string{"mb.tel": "$PACKAGES\n'RES' ! 'R0603' ; R1 R2\n$NETS\n'A' ;  R1.1 R2.1\n$END\n"})
+
+	if out, err := runDesigns(t, url, "push", dir); err == nil || !strings.Contains(err.Error(), "--new-series") {
+		t.Fatalf("a push with no design.yaml = %q, %v; want it refused, naming --series and --new-series", out, err)
+	}
+	if out, _ := runSeries(t, url, "list"); strings.TrimSpace(out) != "" {
+		t.Errorf("series after the refused push = %q; want none made", out)
+	}
+	out, err := runDesigns(t, url, "push", dir, "--new-series")
+	series := seriesNameRE.FindString(out)
+	if err != nil || series == "" || !strings.Contains(out, "pass --series "+series) {
+		t.Fatalf("a push --new-series = %q, %v; want revision 1 of a new series, and a note naming it", out, err)
+	}
+	writeFiles(t, dir, map[string]string{"mb.tel": "$PACKAGES\n'RES' ! 'R0603' ; R1 R2 R3\n$NETS\n'A' ;  R1.1 R3.1\n$END\n"})
+	if out, err := runDesigns(t, url, "push", dir, "--series", series); err != nil || !strings.Contains(out, "append revision 2") {
+		t.Errorf("a push --series %s = %q, %v; want revision 2 of the same series", series, out, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "design.yaml")); !os.IsNotExist(err) {
+		t.Errorf("design.yaml after the pushes: %v; want none written", err)
+	}
+}
