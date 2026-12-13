@@ -28,6 +28,7 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 {{- define "agni.ingestPaths" -}}
 - /agni.v1.webapi.DesignService/CreateDesign
 - /agni.v1.webapi.DesignService/UpdateDesign
+- /agni.v1.webapi.DesignService/FreezeDesign
 - /agni.v1.webapi.DesignService/DeleteDesign
 - /agni.v1.webapi.DesignService/UpdateArtifact
 - /agni.v1.webapi.DesignService/BatchUpdateArtifacts

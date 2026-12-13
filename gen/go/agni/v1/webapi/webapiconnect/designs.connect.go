@@ -102,6 +102,12 @@ const (
 	// DesignServiceDeleteReportProcedure is the fully-qualified name of the DesignService's
 	// DeleteReport RPC.
 	DesignServiceDeleteReportProcedure = "/agni.v1.webapi.DesignService/DeleteReport"
+	// DesignServiceFreezeDesignProcedure is the fully-qualified name of the DesignService's
+	// FreezeDesign RPC.
+	DesignServiceFreezeDesignProcedure = "/agni.v1.webapi.DesignService/FreezeDesign"
+	// DesignServiceGetShipDeltaProcedure is the fully-qualified name of the DesignService's
+	// GetShipDelta RPC.
+	DesignServiceGetShipDeltaProcedure = "/agni.v1.webapi.DesignService/GetShipDelta"
 )
 
 // DesignServiceClient is a client for the agni.v1.webapi.DesignService service.
@@ -247,6 +253,19 @@ type DesignServiceClient interface {
 	ListReports(context.Context, *webapi.ListReportsRequest) (*webapi.ListReportsResponse, error)
 	// DeleteReport removes one report. DeleteDesign removes a design's reports with it.
 	DeleteReport(context.Context, *webapi.DeleteReportRequest) (*emptypb.Empty, error)
+	// FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+	// (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+	// runs it. Freezing pins each library the ship report read the design under at the version it
+	// read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+	// says what a later rule change finds. A frozen design takes no artifact write, and no change but
+	// its title, its related designs and being archived. Its next revision follows each library's
+	// latest version again. A design already frozen or archived, a report on another design, and a
+	// library that changed after the report read it are FAILED_PRECONDITION.
+	FreezeDesign(context.Context, *webapi.FreezeDesignRequest) (*webapi.Design, error)
+	// GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+	// its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+	// changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+	GetShipDelta(context.Context, *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error)
 }
 
 // NewDesignServiceClient constructs a client for the agni.v1.webapi.DesignService service. By
@@ -404,6 +423,18 @@ func NewDesignServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(designServiceMethods.ByName("DeleteReport")),
 			connect.WithClientOptions(opts...),
 		),
+		freezeDesign: connect.NewClient[webapi.FreezeDesignRequest, webapi.Design](
+			httpClient,
+			baseURL+DesignServiceFreezeDesignProcedure,
+			connect.WithSchema(designServiceMethods.ByName("FreezeDesign")),
+			connect.WithClientOptions(opts...),
+		),
+		getShipDelta: connect.NewClient[webapi.GetShipDeltaRequest, webapi.ShipDelta](
+			httpClient,
+			baseURL+DesignServiceGetShipDeltaProcedure,
+			connect.WithSchema(designServiceMethods.ByName("GetShipDelta")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -433,6 +464,8 @@ type designServiceClient struct {
 	getReport            *connect.Client[webapi.GetReportRequest, webapi.Report]
 	listReports          *connect.Client[webapi.ListReportsRequest, webapi.ListReportsResponse]
 	deleteReport         *connect.Client[webapi.DeleteReportRequest, emptypb.Empty]
+	freezeDesign         *connect.Client[webapi.FreezeDesignRequest, webapi.Design]
+	getShipDelta         *connect.Client[webapi.GetShipDeltaRequest, webapi.ShipDelta]
 }
 
 // CreateDesign calls agni.v1.webapi.DesignService.CreateDesign.
@@ -651,6 +684,24 @@ func (c *designServiceClient) DeleteReport(ctx context.Context, req *webapi.Dele
 	return nil, err
 }
 
+// FreezeDesign calls agni.v1.webapi.DesignService.FreezeDesign.
+func (c *designServiceClient) FreezeDesign(ctx context.Context, req *webapi.FreezeDesignRequest) (*webapi.Design, error) {
+	response, err := c.freezeDesign.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetShipDelta calls agni.v1.webapi.DesignService.GetShipDelta.
+func (c *designServiceClient) GetShipDelta(ctx context.Context, req *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error) {
+	response, err := c.getShipDelta.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // DesignServiceHandler is an implementation of the agni.v1.webapi.DesignService service.
 type DesignServiceHandler interface {
 	// CreateDesign makes a new design with no artifacts. Its title, series, flatten_hierarchy and
@@ -794,6 +845,19 @@ type DesignServiceHandler interface {
 	ListReports(context.Context, *webapi.ListReportsRequest) (*webapi.ListReportsResponse, error)
 	// DeleteReport removes one report. DeleteDesign removes a design's reports with it.
 	DeleteReport(context.Context, *webapi.DeleteReportRequest) (*emptypb.Empty, error)
+	// FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+	// (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+	// runs it. Freezing pins each library the ship report read the design under at the version it
+	// read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+	// says what a later rule change finds. A frozen design takes no artifact write, and no change but
+	// its title, its related designs and being archived. Its next revision follows each library's
+	// latest version again. A design already frozen or archived, a report on another design, and a
+	// library that changed after the report read it are FAILED_PRECONDITION.
+	FreezeDesign(context.Context, *webapi.FreezeDesignRequest) (*webapi.Design, error)
+	// GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+	// its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+	// changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+	GetShipDelta(context.Context, *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error)
 }
 
 // NewDesignServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -947,6 +1011,18 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(designServiceMethods.ByName("DeleteReport")),
 		connect.WithHandlerOptions(opts...),
 	)
+	designServiceFreezeDesignHandler := connect.NewUnaryHandlerSimple(
+		DesignServiceFreezeDesignProcedure,
+		svc.FreezeDesign,
+		connect.WithSchema(designServiceMethods.ByName("FreezeDesign")),
+		connect.WithHandlerOptions(opts...),
+	)
+	designServiceGetShipDeltaHandler := connect.NewUnaryHandlerSimple(
+		DesignServiceGetShipDeltaProcedure,
+		svc.GetShipDelta,
+		connect.WithSchema(designServiceMethods.ByName("GetShipDelta")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.DesignService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DesignServiceCreateDesignProcedure:
@@ -997,6 +1073,10 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 			designServiceListReportsHandler.ServeHTTP(w, r)
 		case DesignServiceDeleteReportProcedure:
 			designServiceDeleteReportHandler.ServeHTTP(w, r)
+		case DesignServiceFreezeDesignProcedure:
+			designServiceFreezeDesignHandler.ServeHTTP(w, r)
+		case DesignServiceGetShipDeltaProcedure:
+			designServiceGetShipDeltaHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1100,4 +1180,12 @@ func (UnimplementedDesignServiceHandler) ListReports(context.Context, *webapi.Li
 
 func (UnimplementedDesignServiceHandler) DeleteReport(context.Context, *webapi.DeleteReportRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.DeleteReport is not implemented"))
+}
+
+func (UnimplementedDesignServiceHandler) FreezeDesign(context.Context, *webapi.FreezeDesignRequest) (*webapi.Design, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.FreezeDesign is not implemented"))
+}
+
+func (UnimplementedDesignServiceHandler) GetShipDelta(context.Context, *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetShipDelta is not implemented"))
 }

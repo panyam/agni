@@ -116,6 +116,19 @@ type DesignRecord struct {
 	// `bom_mapping:` (agni issue 2106). Nil reads the BOM under its packs' mapping, as a folder's
 	// design reads under its project's.
 	BomMapping *configpb.BomMapping
+	// Ship is how the design was frozen, and nil on a design that is not (agni issue 2434).
+	Ship *ShipRecord
+}
+
+// ShipRecord is how FreezeDesign froze a design (agni issue 2434).
+type ShipRecord struct {
+	// Report is the ship report, "designs/{design}/reports/{report}".
+	Report string
+	// Time is when the design was frozen.
+	Time time.Time
+	// PinnedRuleSets are the rule set versions kept when the freeze asked for them, each
+	// "rulesets/{rule_set}@{version}".
+	PinnedRuleSets []string
 }
 
 // RelatedDesign is a link to a design that is not the predecessor, and how this design draws on it
@@ -480,6 +493,9 @@ func (c *DesignCatalog) WriteArtifacts(ctx context.Context, name string, writes 
 	if err := c.notArchived(ctx, name); err != nil {
 		return nil, err
 	}
+	if err := c.notFrozen(ctx, name); err != nil {
+		return nil, err
+	}
 	stampSources(c.sources, writes)
 	arts, err := c.store.WriteArtifacts(ctx, id, writes, blobs)
 	if err == nil {
@@ -500,6 +516,19 @@ func (c *DesignCatalog) notArchived(ctx context.Context, name string) error {
 	return nil
 }
 
+// notFrozen refuses a write to a frozen design's artifacts (agni issue 2434). A frozen design reads
+// as it shipped, so a change goes in its next revision.
+func (c *DesignCatalog) notFrozen(ctx context.Context, name string) error {
+	d, err := c.Design(ctx, name)
+	if err != nil {
+		return err
+	}
+	if d.GetShipReport() != "" {
+		return fmt.Errorf("%w: %s is frozen with its ship report %s; save the change as its next revision", ErrFailedPrecondition, d.GetName(), d.GetShipReport())
+	}
+	return nil
+}
+
 // DeleteArtifact removes the artifact named "designs/{design}/artifacts/{artifact}".
 func (c *DesignCatalog) DeleteArtifact(ctx context.Context, name string) error {
 	d, a, ok := ArtifactID(name)
@@ -511,6 +540,9 @@ func (c *DesignCatalog) DeleteArtifact(ctx context.Context, name string) error {
 		return err
 	}
 	if err := c.notArchived(ctx, StandaloneDesignName(d)); err != nil {
+		return err
+	}
+	if err := c.notFrozen(ctx, StandaloneDesignName(d)); err != nil {
 		return err
 	}
 	if err := c.store.DeleteArtifact(ctx, id, a); err != nil {

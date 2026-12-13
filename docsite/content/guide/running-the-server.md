@@ -343,6 +343,21 @@ once, and `--ignore-default-rule-sets` leaves the project's out. The design's li
 apply, since without them it reads wrong. A new revision starts with its predecessor's libraries.
 `agni projects rulesets <project> <id>...` sets a project's default rule sets.
 
+A revision that ships keeps the report it shipped with. `agni designs freeze` runs one, or keeps
+`--report`, and pins the library versions it read the design under (agni issue 2434):
+
+```bash
+agni designs freeze memory_unit --rule-set b200 --remote http://localhost:8080
+agni designs since-shipped memory_unit --remote http://localhost:8080
+```
+
+The frozen revision reads as it shipped and takes no artifact write, so a fix goes in its next
+revision. It keeps following its rule sets. After the team changes `b200`, `since-shipped` checks
+it again and prints "ship report under rulesets/b200@2d1dc4965d8f, 4 new findings since, from
+rulesets/b200 changes", then each new finding. The design page and the series page show the same.
+`--pin-rule-sets` keeps the rule set versions too, as `rulesets/b200@<version>`, so a check can run
+the rules the board shipped with.
+
 A snapshot can name its design the same way, `Snapshot.design`. The id `DesignSnapshotID` derives
 from the name lets every client that opens the design share one snapshot, and a server started with
 `--store` rebuilds it after a restart by looking the name up again.

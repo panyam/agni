@@ -760,4 +760,102 @@ public interface DesignOrBuilder extends
    */
   com.google.protobuf.ByteString
       getRoutingKeyBytes();
+
+  /**
+   * <pre>
+   * ship_report is the report FreezeDesign kept as this revision's ship report,
+   * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+   * Output only.
+   * </pre>
+   *
+   * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+   * @return The shipReport.
+   */
+  java.lang.String getShipReport();
+  /**
+   * <pre>
+   * ship_report is the report FreezeDesign kept as this revision's ship report,
+   * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+   * Output only.
+   * </pre>
+   *
+   * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+   * @return The bytes for shipReport.
+   */
+  com.google.protobuf.ByteString
+      getShipReportBytes();
+
+  /**
+   * <pre>
+   * freeze_time is when the design was frozen. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+   * @return Whether the freezeTime field is set.
+   */
+  boolean hasFreezeTime();
+  /**
+   * <pre>
+   * freeze_time is when the design was frozen. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+   * @return The freezeTime.
+   */
+  com.google.protobuf.Timestamp getFreezeTime();
+  /**
+   * <pre>
+   * freeze_time is when the design was frozen. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+   */
+  com.google.protobuf.TimestampOrBuilder getFreezeTimeOrBuilder();
+
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @return A list containing the pinnedRuleSets.
+   */
+  java.util.List<java.lang.String>
+      getPinnedRuleSetsList();
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @return The count of pinnedRuleSets.
+   */
+  int getPinnedRuleSetsCount();
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The pinnedRuleSets at the given index.
+   */
+  java.lang.String getPinnedRuleSets(int index);
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the pinnedRuleSets at the given index.
+   */
+  com.google.protobuf.ByteString
+      getPinnedRuleSetsBytes(int index);
 }

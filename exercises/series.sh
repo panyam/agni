@@ -50,7 +50,7 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2429 2430 2431 2432 2433 2434 2435; do
+    for n in 2429 2430 2431 2432 2433 2434 2435 2451; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
@@ -272,7 +272,9 @@ step "7. read DV0 @4 under a library, check it against a rule set, freeze it, th
 pack=; lib=; ship=
 mkdir -p "$out/lib" "$out/pack"
 printf 'name: mb\ntitle: MotherBoard libraries\n' >"$out/lib/project.yaml"
-printf 'name: team\ntitle: Team rules\n' >"$out/pack/project.yaml"
+# The team's one rule allows every net name, until step 7 narrows it.
+team_rules() { printf 'name: team\ntitle: Team rules\nconventions:\n  name: team\n  rules:\n    - name: net-prefix\n      allow: ["%s"]\n' "$1" >"$out/pack/project.yaml"; }
+team_rules '.*'
 llist=$(files "$out/lib" || true)
 plist=$(files "$out/pack" || true)
 check - "ImportLibraryFiles keeps a library, and ImportRuleSetFiles a rule set" \
@@ -288,11 +290,20 @@ check 2451 "a library named as a rule set is refused" \
 rpc DesignService/FreezeDesign "{\"name\":\"$d4\",\"ruleSets\":[\"$pack\"]}" && ship=$(get shipReport)
 echo "ship report: ${ship:-none}"
 check 2434 "freezing DV0 @4 keeps a ship report" eval 'set_ "$ship" && rpc DesignService/GetReport "{\"name\":\"$ship\"}"'
-printf 'name: team\ntitle: Team rules\nparams:\n  max_pins_per_net: 2\n' >"$out/pack/project.yaml"
+check 2434 "frozen DV0 @4 reads under the version of its library it shipped with" \
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$d4\"}" && [[ $(get libraries.0) == "$lib@"* ]]'
+check 2434 "frozen DV0 @4 takes no change to its libraries" \
+  eval '! rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"libraries\":[\"$lib\"]},\"updateMask\":\"libraries\"}"'
+# The team narrows its rule after DV0 @4 shipped, so every net @4 has is a new finding.
+team_rules '^MB_'
 plist=$(files "$out/pack" || true)
 rpc RuleSetService/ImportRuleSetFiles "{\"ruleSetId\":\"team\",\"files\":$plist}" || true
 check 2434 "after the rule set changed, DV0 @4 reports what changed since its ship report, naming the rule set" \
-  eval 'rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && grep -q -F "$pack" <<<"$(get ruleSetChanges)"'
+  eval 'rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && grep -q -F "$pack" <<<"$(get ruleSetChanges)" && grep -q -F "from $pack changes" <<<"$(get summary)" && is "$(get newFindings.0.ruleSets.0)" "$pack"'
+rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && echo "since shipped: $(get summary)"
+d6=$(save "$dv0" 6 "$d4" || true)
+check 2434 "DV0 @6, saved after frozen @4, follows the library's latest version" \
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$d6\"}" && is "$(get libraries.0)" "$lib" && [ -z "$(get shipReport)" ]'
 
 step "8. restart the server and read everything back"
 stop
@@ -307,6 +318,8 @@ check "2430 2431" "every revision resolves as before: DV0 @1, @3 and @4, and DV1
 check 2431 "DV0 @3 is still archived, and DV1 @1 still names it" \
   eval 'rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && is "$(get archived)" True && rpc DesignService/GetDesign "{\"name\":\"$e1\"}" && is "$(get predecessor)" "$d3"'
 check 2434 "DV0 @4's ship report survives the restart" eval 'set_ "$ship" && rpc DesignService/GetReport "{\"name\":\"$ship\"}"'
+check 2434 "after the restart, DV0 @4 is still frozen, and still reports the rule set's change" \
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$d4\"}" && is "$(get shipReport)" "$ship" && rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && grep -q -F "$pack" <<<"$(get ruleSetChanges)"'
 stop
 
 step "9. open a store written before series"

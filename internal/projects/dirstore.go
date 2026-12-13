@@ -165,6 +165,28 @@ type recordYAML struct {
 	// BomMapping is the design's own bom_mapping, as service.DesignRecord's BomMapping (agni issue
 	// 2106). The view's design.yaml carries it beside `bom:`.
 	BomMapping yaml.Node `yaml:"bom_mapping,omitempty"`
+	// Ship is service.DesignRecord's (agni issue 2434).
+	Ship *shipYAML `yaml:"ship,omitempty"`
+}
+
+type shipYAML struct {
+	Report         string    `yaml:"report"`
+	Time           time.Time `yaml:"time"`
+	PinnedRuleSets []string  `yaml:"pinned_rule_sets,omitempty"`
+}
+
+func shipFromYAML(s *shipYAML) *service.ShipRecord {
+	if s == nil {
+		return nil
+	}
+	return &service.ShipRecord{Report: s.Report, Time: s.Time, PinnedRuleSets: s.PinnedRuleSets}
+}
+
+func shipToYAML(s *service.ShipRecord) *shipYAML {
+	if s == nil {
+		return nil
+	}
+	return &shipYAML{Report: s.Report, Time: s.Time, PinnedRuleSets: s.PinnedRuleSets}
 }
 
 type artifactRecord struct {
@@ -472,6 +494,9 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 	if !rec.ArchiveTime.IsZero() {
 		d.Archived, d.ArchiveTime = true, timestamppb.New(rec.ArchiveTime)
 	}
+	if rec.Ship != nil {
+		d.ShipReport, d.FreezeTime, d.PinnedRuleSets = rec.Ship.Report, timestamppb.New(rec.Ship.Time), rec.Ship.PinnedRuleSets
+	}
 	if rec.RemovedPredecessor != nil {
 		d.RemovedPredecessor = rec.RemovedPredecessor.proto()
 	}
@@ -604,7 +629,9 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 		x := removedFromYAML(*r.RemovedPredecessor)
 		rec.RemovedPredecessor = &x
 	}
+	rec.Ship = shipFromYAML(r.Ship)
 	update(&rec)
+	r.Ship = shipToYAML(rec.Ship)
 	r.Title, r.Series, r.FlattenHierarchy, r.Libraries, r.Entry = rec.Title, rec.Series, rec.FlattenHierarchy, rec.Libraries, rec.Entry
 	r.Revision, r.Predecessor, r.Related = rec.Revision, rec.Predecessor, relatedToYAML(rec.Related)
 	r.ArchiveTime = rec.ArchiveTime

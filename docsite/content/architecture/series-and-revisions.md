@@ -180,7 +180,8 @@ today.
 ## Libraries, rule sets, conventions and labels
 
 Libraries, rule sets, their layering and copying libraries forward are built (agni issues 2433,
-2451). Revision label templates, ship reports and pinning are still proposals (agni issue 2434).
+2451). Ship reports and pinned versions are built (agni issue 2434). Revision label templates are
+still a proposal.
 
 Three different things get called "naming", and they live in different places.
 
@@ -225,17 +226,25 @@ report with `libraries_changed` or `rule_sets_changed` and never rewrites it.
 
 A shipped revision keeps following its rule sets. Picture a team that adds an ESD rule in June after
 a field failure. They need to know which boards shipped in March have the same gap, so the new rule
-has to reach them. The record of what a board shipped with is its **ship report**. Freezing a
-revision takes a report and marks it as the ship report. Freezing pins the design's library hashes,
-so the shipped board still reads as it did, and keeps following its rule sets. The viewer shows the
-revision under the latest rule sets, with the gap marked: "ship report under `rulesets/team@h1`, 3
-new findings since, from `rulesets/team` changes". Each new finding links to the rule set change
-that brought it, so "new findings since" always means new rules, never a re-read design.
+has to reach them. The record of what a board shipped with is its **ship report**. `FreezeDesign`
+takes a report on the revision, or runs one, and keeps it as the ship report. It pins each library
+the report read the design under, so the frozen revision reads as it shipped, and its libraries name
+versions such as `libraries/mb@3f2a9c1b7d0e`. A version is the start of the library's hash. A frozen
+revision takes no artifact write, and no change but its title, its related designs and being
+archived. Its next revision copies the libraries without their versions, so it follows the latest
+again.
 
-A team that wants a frozen rule set can pin a check to one rule set hash. Pinning is opt-in, and a
-pinned version is kept and counts toward the project's storage. Today the startup sweep removes a
-view an hour after no record reads it (agni issue 1746), so a report records `h1` but nothing can
-run `h1` again. Pinning changes that for the pinned version only.
+`GetShipDelta` checks the frozen revision again under its ship report's rule sets as they are now.
+The design page and the series page show its line: "ship report under `rulesets/team@2d1dc4965d8f`,
+4 new findings since, from `rulesets/team` changes". Each new finding names the changed rule sets
+that can have brought it. With one change that is exact. With several it names them all, and with
+none the server's own rules changed.
+
+A team that wants its rules frozen with the board freezes with `pin_rule_sets`. That keeps each rule
+set the ship report read as `rulesets/team@<version>`, which a check or a report can name. The
+startup sweep keeps a pinned version's view and files (agni issue 1746), and deleting the rule set
+leaves its pinned versions. Pinning is opt-in. The server counts no storage per project yet, so a
+pinned version is not counted against one.
 
 Each design sits in one project, so a report no longer needs to name a project to find its default
 rule sets. A revision never needs its own copy of a library or a rule set.

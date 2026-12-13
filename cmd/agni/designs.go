@@ -718,6 +718,7 @@ records who published what (agni mounts writes).
 	publish.Flags().StringVar(&publishMessage, "message", "", "what the publish is, kept in the server's write record and in a commit where the source commits")
 
 	cmd.AddCommand(create, list, get, update, artifacts, put, rm, archive, unarchive, push, add, link, importCmd, unlink, sync, revisions, publish)
+	cmd.AddCommand(shipCommands(client)...)
 	return cmd
 }
 
@@ -881,6 +882,9 @@ func printDesign(w io.Writer, d *webapi.Design) {
 	}
 	if d.GetArchived() {
 		notes = append(notes, "archived")
+	}
+	if r := d.GetShipReport(); r != "" {
+		notes = append(notes, "frozen with "+r)
 	}
 	if t := d.GetUpdateTime(); t != nil {
 		notes = append(notes, "updated "+t.AsTime().UTC().Format("2006-01-02 15:04:05"))

@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { DesignSchema, SeriesSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { ImportDesignFilesResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import { ImportDesignFilesResponseSchema, ShipDeltaSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { byRevision, seriesIsland } from "./seriespanels.jsx";
 
 const fake = vi.hoisted(() => ({
@@ -12,6 +12,7 @@ const fake = vi.hoisted(() => ({
   seriesUpdates: [] as unknown[],
   created: [] as unknown[],
   resolved: {} as Record<string, string>,
+  deltas: [] as string[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -28,6 +29,14 @@ vi.mock("./api.js", () => ({
     importDesignFiles: async () => create(ImportDesignFilesResponseSchema, {}),
     deleteDesign: async () => undefined,
     updateArtifact: async () => ({}),
+    getShipDelta: async (req: { name: string }) => {
+      fake.deltas.push(req.name);
+      return create(ShipDeltaSchema, {
+        shipReport: "designs/d2/reports/r1",
+        summary: "ship report under rulesets/team@3f2a9c1b7d0e, 1 new finding since, from rulesets/team changes",
+        newFindings: [{ finding: { rule: "team/esd", subject: { kind: "net", ref: "USB_DP" }, message: "no clamp" }, ruleSets: ["rulesets/team"] }],
+      });
+    },
   }),
   projectClient: () => ({
     getSeries: async () => fake.series,
@@ -52,9 +61,19 @@ beforeEach(() => {
   fake.lists = [];
   fake.seriesUpdates = [];
   fake.created = [];
+  fake.deltas = [];
   fake.series = create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb", latestRevision: 3 });
   fake.designs = [
-    create(DesignSchema, { name: "designs/d2", title: "r2", series: "series/sdv0", revision: 2, predecessor: "designs/d1" }),
+    create(DesignSchema, {
+      name: "designs/d2",
+      title: "r2",
+      series: "series/sdv0",
+      revision: 2,
+      predecessor: "designs/d1",
+      shipReport: "designs/d2/reports/r1",
+      freezeTime: { seconds: 1797000000n },
+      libraries: ["libraries/mb@0a1b2c3d4e5f"],
+    }),
     create(DesignSchema, { name: "designs/d1", title: "r1", series: "series/sdv0", revision: 1 }),
     create(DesignSchema, { name: "designs/d3", series: "series/sdv0", revision: 3, predecessor: "designs/d2", archived: true }),
   ];
@@ -109,5 +128,24 @@ describe("a series' page", () => {
     (el.querySelector("[data-testid=next-revision] button[type=submit]") as HTMLButtonElement).click();
     await vi.waitFor(() => expect(fake.created.length).toBe(1));
     expect(fake.created[0]).toEqual({ designId: "", design: { title: "", series: "series/sdv0", predecessor: "designs/e1" } });
+  });
+
+  it("marks a shipped revision, and shows what changed since it shipped when asked (agni issue 2434)", async () => {
+    const el = mount((e) => seriesIsland(e, null, "sdv0"));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] li").length).toBe(2));
+    expect(el.querySelector('[data-design="designs/d1"] .lb-shipped')).toBeNull();
+    expect(el.querySelector('[data-design="designs/d1"] [data-testid=ship-panel]')).toBeNull();
+    const shipped = el.querySelector('li[data-design="designs/d2"]') as HTMLElement;
+    expect(shipped.querySelector(".lb-shipped")?.textContent).toBe("shipped");
+    const panel = shipped.querySelector("[data-testid=ship-panel]") as HTMLElement;
+    expect(panel.textContent).toContain("ship report r1");
+    expect(panel.textContent).toContain("libraries/mb@0a1b2c3d4e5f");
+    expect(fake.deltas).toEqual([]);
+    (panel.querySelector("[data-testid=ship-delta]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(panel.querySelector("[data-testid=ship-summary]")).not.toBeNull());
+    expect(fake.deltas).toEqual(["designs/d2"]);
+    expect(panel.querySelector("[data-testid=ship-summary]")?.textContent).toContain("1 new finding since, from rulesets/team changes");
+    const cells = [...panel.querySelectorAll("[data-testid=ship-new] tbody td")].map((c) => c.textContent);
+    expect(cells).toEqual(["team/esd", "USB_DP", "no clamp", "rulesets/team"]);
   });
 });

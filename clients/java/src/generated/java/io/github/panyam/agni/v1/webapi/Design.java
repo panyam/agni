@@ -55,6 +55,9 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     onSourceChange_ = 0;
     routingKey_ = "";
+    shipReport_ = "";
+    pinnedRuleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -1207,6 +1210,154 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int SHIP_REPORT_FIELD_NUMBER = 40;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object shipReport_ = "";
+  /**
+   * <pre>
+   * ship_report is the report FreezeDesign kept as this revision's ship report,
+   * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+   * Output only.
+   * </pre>
+   *
+   * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+   * @return The shipReport.
+   */
+  @java.lang.Override
+  public java.lang.String getShipReport() {
+    java.lang.Object ref = shipReport_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      shipReport_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * ship_report is the report FreezeDesign kept as this revision's ship report,
+   * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+   * Output only.
+   * </pre>
+   *
+   * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+   * @return The bytes for shipReport.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getShipReportBytes() {
+    java.lang.Object ref = shipReport_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      shipReport_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int FREEZE_TIME_FIELD_NUMBER = 41;
+  private com.google.protobuf.Timestamp freezeTime_;
+  /**
+   * <pre>
+   * freeze_time is when the design was frozen. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+   * @return Whether the freezeTime field is set.
+   */
+  @java.lang.Override
+  public boolean hasFreezeTime() {
+    return ((bitField0_ & 0x00000020) != 0);
+  }
+  /**
+   * <pre>
+   * freeze_time is when the design was frozen. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+   * @return The freezeTime.
+   */
+  @java.lang.Override
+  public com.google.protobuf.Timestamp getFreezeTime() {
+    return freezeTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : freezeTime_;
+  }
+  /**
+   * <pre>
+   * freeze_time is when the design was frozen. Output only.
+   * </pre>
+   *
+   * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+   */
+  @java.lang.Override
+  public com.google.protobuf.TimestampOrBuilder getFreezeTimeOrBuilder() {
+    return freezeTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : freezeTime_;
+  }
+
+  public static final int PINNED_RULE_SETS_FIELD_NUMBER = 42;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList pinnedRuleSets_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @return A list containing the pinnedRuleSets.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getPinnedRuleSetsList() {
+    return pinnedRuleSets_;
+  }
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @return The count of pinnedRuleSets.
+   */
+  public int getPinnedRuleSetsCount() {
+    return pinnedRuleSets_.size();
+  }
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The pinnedRuleSets at the given index.
+   */
+  public java.lang.String getPinnedRuleSets(int index) {
+    return pinnedRuleSets_.get(index);
+  }
+  /**
+   * <pre>
+   * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+   * "rulesets/{rule_set}&#64;{version}". Output only.
+   * </pre>
+   *
+   * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the pinnedRuleSets at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getPinnedRuleSetsBytes(int index) {
+    return pinnedRuleSets_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1292,6 +1443,15 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000008) != 0)) {
       output.writeMessage(29, getLibrariesUpdateTime());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(shipReport_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 40, shipReport_);
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      output.writeMessage(41, getFreezeTime());
+    }
+    for (int i = 0; i < pinnedRuleSets_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 42, pinnedRuleSets_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -1411,6 +1571,21 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(29, getLibrariesUpdateTime());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(shipReport_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(40, shipReport_);
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(41, getFreezeTime());
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < pinnedRuleSets_.size(); i++) {
+        dataSize += computeStringSizeNoTag(pinnedRuleSets_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getPinnedRuleSetsList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -1497,6 +1672,15 @@ private static final long serialVersionUID = 0L;
     if (onSourceChange_ != other.onSourceChange_) return false;
     if (!getRoutingKey()
         .equals(other.getRoutingKey())) return false;
+    if (!getShipReport()
+        .equals(other.getShipReport())) return false;
+    if (hasFreezeTime() != other.hasFreezeTime()) return false;
+    if (hasFreezeTime()) {
+      if (!getFreezeTime()
+          .equals(other.getFreezeTime())) return false;
+    }
+    if (!getPinnedRuleSetsList()
+        .equals(other.getPinnedRuleSetsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1581,6 +1765,16 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + onSourceChange_;
     hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getRoutingKey().hashCode();
+    hash = (37 * hash) + SHIP_REPORT_FIELD_NUMBER;
+    hash = (53 * hash) + getShipReport().hashCode();
+    if (hasFreezeTime()) {
+      hash = (37 * hash) + FREEZE_TIME_FIELD_NUMBER;
+      hash = (53 * hash) + getFreezeTime().hashCode();
+    }
+    if (getPinnedRuleSetsCount() > 0) {
+      hash = (37 * hash) + PINNED_RULE_SETS_FIELD_NUMBER;
+      hash = (53 * hash) + getPinnedRuleSetsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1726,6 +1920,7 @@ private static final long serialVersionUID = 0L;
         internalGetRemovedRelatedFieldBuilder();
         internalGetLibrariesUpdateTimeFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
+        internalGetFreezeTimeFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1792,6 +1987,14 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       onSourceChange_ = 0;
       routingKey_ = "";
+      shipReport_ = "";
+      freezeTime_ = null;
+      if (freezeTimeBuilder_ != null) {
+        freezeTimeBuilder_.dispose();
+        freezeTimeBuilder_ = null;
+      }
+      pinnedRuleSets_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -1932,6 +2135,19 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00800000) != 0)) {
         result.routingKey_ = routingKey_;
+      }
+      if (((from_bitField0_ & 0x01000000) != 0)) {
+        result.shipReport_ = shipReport_;
+      }
+      if (((from_bitField0_ & 0x02000000) != 0)) {
+        result.freezeTime_ = freezeTimeBuilder_ == null
+            ? freezeTime_
+            : freezeTimeBuilder_.build();
+        to_bitField0_ |= 0x00000020;
+      }
+      if (((from_bitField0_ & 0x04000000) != 0)) {
+        pinnedRuleSets_.makeImmutable();
+        result.pinnedRuleSets_ = pinnedRuleSets_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -2110,6 +2326,24 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00800000;
         onChanged();
       }
+      if (!other.getShipReport().isEmpty()) {
+        shipReport_ = other.shipReport_;
+        bitField0_ |= 0x01000000;
+        onChanged();
+      }
+      if (other.hasFreezeTime()) {
+        mergeFreezeTime(other.getFreezeTime());
+      }
+      if (!other.pinnedRuleSets_.isEmpty()) {
+        if (pinnedRuleSets_.isEmpty()) {
+          pinnedRuleSets_ = other.pinnedRuleSets_;
+          bitField0_ |= 0x04000000;
+        } else {
+          ensurePinnedRuleSetsIsMutable();
+          pinnedRuleSets_.addAll(other.pinnedRuleSets_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -2280,6 +2514,23 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00008000;
               break;
             } // case 234
+            case 322: {
+              shipReport_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x01000000;
+              break;
+            } // case 322
+            case 330: {
+              input.readMessage(
+                  internalGetFreezeTimeFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x02000000;
+              break;
+            } // case 330
+            case 338: {
+              ensurePinnedRuleSetsIsMutable();
+              pinnedRuleSets_.add(input.readStringRequireUtf8());
+              break;
+            } // case 338
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -5619,6 +5870,424 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       routingKey_ = value;
       bitField0_ |= 0x00800000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object shipReport_ = "";
+    /**
+     * <pre>
+     * ship_report is the report FreezeDesign kept as this revision's ship report,
+     * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+     * Output only.
+     * </pre>
+     *
+     * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+     * @return The shipReport.
+     */
+    public java.lang.String getShipReport() {
+      java.lang.Object ref = shipReport_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        shipReport_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * ship_report is the report FreezeDesign kept as this revision's ship report,
+     * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+     * Output only.
+     * </pre>
+     *
+     * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+     * @return The bytes for shipReport.
+     */
+    public com.google.protobuf.ByteString
+        getShipReportBytes() {
+      java.lang.Object ref = shipReport_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        shipReport_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * ship_report is the report FreezeDesign kept as this revision's ship report,
+     * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+     * Output only.
+     * </pre>
+     *
+     * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+     * @param value The shipReport to set.
+     * @return This builder for chaining.
+     */
+    public Builder setShipReport(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      shipReport_ = value;
+      bitField0_ |= 0x01000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ship_report is the report FreezeDesign kept as this revision's ship report,
+     * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+     * Output only.
+     * </pre>
+     *
+     * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearShipReport() {
+      shipReport_ = getDefaultInstance().getShipReport();
+      bitField0_ = (bitField0_ & ~0x01000000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ship_report is the report FreezeDesign kept as this revision's ship report,
+     * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
+     * Output only.
+     * </pre>
+     *
+     * <code>string ship_report = 40 [json_name = "shipReport"];</code>
+     * @param value The bytes for shipReport to set.
+     * @return This builder for chaining.
+     */
+    public Builder setShipReportBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      shipReport_ = value;
+      bitField0_ |= 0x01000000;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Timestamp freezeTime_;
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> freezeTimeBuilder_;
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     * @return Whether the freezeTime field is set.
+     */
+    public boolean hasFreezeTime() {
+      return ((bitField0_ & 0x02000000) != 0);
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     * @return The freezeTime.
+     */
+    public com.google.protobuf.Timestamp getFreezeTime() {
+      if (freezeTimeBuilder_ == null) {
+        return freezeTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : freezeTime_;
+      } else {
+        return freezeTimeBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    public Builder setFreezeTime(com.google.protobuf.Timestamp value) {
+      if (freezeTimeBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        freezeTime_ = value;
+      } else {
+        freezeTimeBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x02000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    public Builder setFreezeTime(
+        com.google.protobuf.Timestamp.Builder builderForValue) {
+      if (freezeTimeBuilder_ == null) {
+        freezeTime_ = builderForValue.build();
+      } else {
+        freezeTimeBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x02000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    public Builder mergeFreezeTime(com.google.protobuf.Timestamp value) {
+      if (freezeTimeBuilder_ == null) {
+        if (((bitField0_ & 0x02000000) != 0) &&
+          freezeTime_ != null &&
+          freezeTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
+          getFreezeTimeBuilder().mergeFrom(value);
+        } else {
+          freezeTime_ = value;
+        }
+      } else {
+        freezeTimeBuilder_.mergeFrom(value);
+      }
+      if (freezeTime_ != null) {
+        bitField0_ |= 0x02000000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    public Builder clearFreezeTime() {
+      bitField0_ = (bitField0_ & ~0x02000000);
+      freezeTime_ = null;
+      if (freezeTimeBuilder_ != null) {
+        freezeTimeBuilder_.dispose();
+        freezeTimeBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    public com.google.protobuf.Timestamp.Builder getFreezeTimeBuilder() {
+      bitField0_ |= 0x02000000;
+      onChanged();
+      return internalGetFreezeTimeFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    public com.google.protobuf.TimestampOrBuilder getFreezeTimeOrBuilder() {
+      if (freezeTimeBuilder_ != null) {
+        return freezeTimeBuilder_.getMessageOrBuilder();
+      } else {
+        return freezeTime_ == null ?
+            com.google.protobuf.Timestamp.getDefaultInstance() : freezeTime_;
+      }
+    }
+    /**
+     * <pre>
+     * freeze_time is when the design was frozen. Output only.
+     * </pre>
+     *
+     * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> 
+        internalGetFreezeTimeFieldBuilder() {
+      if (freezeTimeBuilder_ == null) {
+        freezeTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
+                getFreezeTime(),
+                getParentForChildren(),
+                isClean());
+        freezeTime_ = null;
+      }
+      return freezeTimeBuilder_;
+    }
+
+    private com.google.protobuf.LazyStringArrayList pinnedRuleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensurePinnedRuleSetsIsMutable() {
+      if (!pinnedRuleSets_.isModifiable()) {
+        pinnedRuleSets_ = new com.google.protobuf.LazyStringArrayList(pinnedRuleSets_);
+      }
+      bitField0_ |= 0x04000000;
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @return A list containing the pinnedRuleSets.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getPinnedRuleSetsList() {
+      pinnedRuleSets_.makeImmutable();
+      return pinnedRuleSets_;
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @return The count of pinnedRuleSets.
+     */
+    public int getPinnedRuleSetsCount() {
+      return pinnedRuleSets_.size();
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @param index The index of the element to return.
+     * @return The pinnedRuleSets at the given index.
+     */
+    public java.lang.String getPinnedRuleSets(int index) {
+      return pinnedRuleSets_.get(index);
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the pinnedRuleSets at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getPinnedRuleSetsBytes(int index) {
+      return pinnedRuleSets_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @param index The index to set the value at.
+     * @param value The pinnedRuleSets to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPinnedRuleSets(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensurePinnedRuleSetsIsMutable();
+      pinnedRuleSets_.set(index, value);
+      bitField0_ |= 0x04000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @param value The pinnedRuleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addPinnedRuleSets(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensurePinnedRuleSetsIsMutable();
+      pinnedRuleSets_.add(value);
+      bitField0_ |= 0x04000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @param values The pinnedRuleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllPinnedRuleSets(
+        java.lang.Iterable<java.lang.String> values) {
+      ensurePinnedRuleSetsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, pinnedRuleSets_);
+      bitField0_ |= 0x04000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPinnedRuleSets() {
+      pinnedRuleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x04000000);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+     * "rulesets/{rule_set}&#64;{version}". Output only.
+     * </pre>
+     *
+     * <code>repeated string pinned_rule_sets = 42 [json_name = "pinnedRuleSets"];</code>
+     * @param value The bytes of the pinnedRuleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addPinnedRuleSetsBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensurePinnedRuleSetsIsMutable();
+      pinnedRuleSets_.add(value);
+      bitField0_ |= 0x04000000;
       onChanged();
       return this;
     }

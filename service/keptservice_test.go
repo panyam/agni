@@ -172,6 +172,9 @@ type nopPacks struct{}
 func (nopPacks) Record(context.Context, string) (*storepb.KeptRecord, error) { return nil, ErrNotFound }
 func (nopPacks) Records(context.Context) ([]*storepb.KeptRecord, error)      { return nil, nil }
 func (nopPacks) DeleteRecord(context.Context, string) error                  { return ErrNotFound }
+func (nopPacks) Pin(context.Context, string, string) (*storepb.KeptRecord, error) {
+	return nil, ErrNotFound
+}
 func (nopPacks) CreateRecord(context.Context, string, *storepb.KeptRecord, BlobSource) (*storepb.KeptRecord, error) {
 	return nil, errors.New("unreached")
 }

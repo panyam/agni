@@ -42,8 +42,13 @@ type KeptStore interface {
 	// title, config and files. A store shared by several servers runs update again on the newer pack
 	// when another one wrote it in between (agni issue 1823), so update must keep no side effects.
 	UpdateRecord(ctx context.Context, id string, update func(*storepb.KeptRecord) error, blobs BlobSource) (*storepb.KeptRecord, error)
-	// DeletePack removes a pack.
+	// DeleteRecord removes a record. Its pinned versions stay.
 	DeleteRecord(ctx context.Context, id string) error
+	// Pin keeps the version of record id named version, the start of its hash, as "{id}@{version}",
+	// past the startup sweep (agni issue 2434). The record must hold that version now, or it is
+	// ErrFailedPrecondition; a version already pinned is returned as kept. Record reads a version by
+	// "{id}@{version}", and Records lists none.
+	Pin(ctx context.Context, id, version string) (*storepb.KeptRecord, error)
 }
 
 // keptKind is what a KeptService keeps: libraries, rule sets, or the packs they replace (agni issue

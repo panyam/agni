@@ -237,7 +237,8 @@ func (s *DesignService) move(ctx context.Context, moved movedSet) ([]SourceMove,
 		if err != nil {
 			return out, err
 		}
-		if d.GetOnSourceChange() != webapi.SourceChange_SOURCE_CHANGE_MARK {
+		// A frozen design takes no write, so its moved sources are marked (agni issue 2434).
+		if d.GetOnSourceChange() != webapi.SourceChange_SOURCE_CHANGE_MARK && d.GetShipReport() == "" {
 			if _, m.Err = s.SyncDesign(ctx, &webapi.SyncDesignRequest{Name: design, Artifacts: ids}); m.Err == nil {
 				m.Synced = true
 				out = append(out, m)

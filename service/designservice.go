@@ -28,8 +28,11 @@ type DesignService struct {
 	projects *ProjectService
 	// reports, checks and packs serve a design's reports (agni issue 1704). WithReports sets them.
 	reports ReportStore
-	checks  *CheckService
-	packs   KeptLookup
+	// libraryPins and ruleSetPins keep the versions a freeze pins (agni issue 2434). WithShipping
+	// sets them.
+	libraryPins, ruleSetPins Pinner
+	checks                   *CheckService
+	packs                    KeptLookup
 	// proposer and mountRead read mounted folders into designs (agni issue 1736).
 	proposer  DesignProposer
 	mountRead FileReader
@@ -392,6 +395,17 @@ func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesig
 		if err := s.catalog.notArchived(ctx, in.GetName()); err != nil {
 			return nil, nil, err
 		}
+	}
+	// A frozen design keeps what it shipped with: only its title, its related designs and being
+	// archived change (agni issue 2434).
+	for _, p := range paths {
+		if p == "title" || p == "related" || p == "archived" {
+			continue
+		}
+		if err := s.catalog.notFrozen(ctx, in.GetName()); err != nil {
+			return nil, nil, fmt.Errorf("%w; only title, related and archived change on it", err)
+		}
+		break
 	}
 	return in, paths, nil
 }

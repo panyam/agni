@@ -1,6 +1,7 @@
 import datetime
 
-from agni.v1.webapi import checks_pb2 as _checks_pb2
+from agni.v1.checks import checks_pb2 as _checks_pb2
+from agni.v1.webapi import checks_pb2 as _checks_pb2_1
 from agni.v1.webapi import design_view_pb2 as _design_view_pb2
 from agni.v1.webapi import project_pb2 as _project_pb2
 from agni.v1.webapi import snapshot_pb2 as _snapshot_pb2
@@ -133,7 +134,7 @@ class Report(_message.Message):
     name: str
     project: str
     design_hash: str
-    results: _checks_pb2.CheckDesignResponse
+    results: _checks_pb2_1.CheckDesignResponse
     create_time: _timestamp_pb2.Timestamp
     design_changed: bool
     finding_count: int
@@ -147,7 +148,7 @@ class Report(_message.Message):
     rule_set_hashes: _containers.RepeatedScalarFieldContainer[str]
     rule_sets_changed: _containers.RepeatedScalarFieldContainer[str]
     rule_set_versions: _containers.ScalarMap[str, str]
-    def __init__(self, name: _Optional[str] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., results: _Optional[_Union[_checks_pb2.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., libraries: _Optional[_Iterable[str]] = ..., library_hashes: _Optional[_Iterable[str]] = ..., libraries_changed: _Optional[_Iterable[str]] = ..., library_versions: _Optional[_Mapping[str, str]] = ..., rule_sets: _Optional[_Iterable[str]] = ..., rule_set_hashes: _Optional[_Iterable[str]] = ..., rule_sets_changed: _Optional[_Iterable[str]] = ..., rule_set_versions: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., results: _Optional[_Union[_checks_pb2_1.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., libraries: _Optional[_Iterable[str]] = ..., library_hashes: _Optional[_Iterable[str]] = ..., libraries_changed: _Optional[_Iterable[str]] = ..., library_versions: _Optional[_Mapping[str, str]] = ..., rule_sets: _Optional[_Iterable[str]] = ..., rule_set_hashes: _Optional[_Iterable[str]] = ..., rule_sets_changed: _Optional[_Iterable[str]] = ..., rule_set_versions: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class DesignRevision(_message.Message):
     __slots__ = ("name", "revision_id", "refs", "source_versions", "create_time", "current", "commit_time", "message", "imports")
@@ -705,3 +706,53 @@ class PartsBuild(_message.Message):
     started: _timestamp_pb2.Timestamp
     error: str
     def __init__(self, inputs: _Optional[str] = ..., version: _Optional[str] = ..., state: _Optional[_Union[PartsState, str]] = ..., started: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[str] = ...) -> None: ...
+
+class FreezeDesignRequest(_message.Message):
+    __slots__ = ("name", "report", "rule_sets", "pin_rule_sets")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    REPORT_FIELD_NUMBER: _ClassVar[int]
+    RULE_SETS_FIELD_NUMBER: _ClassVar[int]
+    PIN_RULE_SETS_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    report: str
+    rule_sets: _containers.RepeatedScalarFieldContainer[str]
+    pin_rule_sets: bool
+    def __init__(self, name: _Optional[str] = ..., report: _Optional[str] = ..., rule_sets: _Optional[_Iterable[str]] = ..., pin_rule_sets: _Optional[bool] = ...) -> None: ...
+
+class GetShipDeltaRequest(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class ShipDelta(_message.Message):
+    __slots__ = ("ship_report", "rule_set_changes", "new_findings", "resolved_findings", "summary")
+    SHIP_REPORT_FIELD_NUMBER: _ClassVar[int]
+    RULE_SET_CHANGES_FIELD_NUMBER: _ClassVar[int]
+    NEW_FINDINGS_FIELD_NUMBER: _ClassVar[int]
+    RESOLVED_FINDINGS_FIELD_NUMBER: _ClassVar[int]
+    SUMMARY_FIELD_NUMBER: _ClassVar[int]
+    ship_report: str
+    rule_set_changes: _containers.RepeatedCompositeFieldContainer[RuleSetChange]
+    new_findings: _containers.RepeatedCompositeFieldContainer[ShipFinding]
+    resolved_findings: _containers.RepeatedCompositeFieldContainer[_checks_pb2.Finding]
+    summary: str
+    def __init__(self, ship_report: _Optional[str] = ..., rule_set_changes: _Optional[_Iterable[_Union[RuleSetChange, _Mapping]]] = ..., new_findings: _Optional[_Iterable[_Union[ShipFinding, _Mapping]]] = ..., resolved_findings: _Optional[_Iterable[_Union[_checks_pb2.Finding, _Mapping]]] = ..., summary: _Optional[str] = ...) -> None: ...
+
+class RuleSetChange(_message.Message):
+    __slots__ = ("rule_set", "shipped_version", "current_version")
+    RULE_SET_FIELD_NUMBER: _ClassVar[int]
+    SHIPPED_VERSION_FIELD_NUMBER: _ClassVar[int]
+    CURRENT_VERSION_FIELD_NUMBER: _ClassVar[int]
+    rule_set: str
+    shipped_version: str
+    current_version: str
+    def __init__(self, rule_set: _Optional[str] = ..., shipped_version: _Optional[str] = ..., current_version: _Optional[str] = ...) -> None: ...
+
+class ShipFinding(_message.Message):
+    __slots__ = ("finding", "rule_sets")
+    FINDING_FIELD_NUMBER: _ClassVar[int]
+    RULE_SETS_FIELD_NUMBER: _ClassVar[int]
+    finding: _checks_pb2.Finding
+    rule_sets: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, finding: _Optional[_Union[_checks_pb2.Finding, _Mapping]] = ..., rule_sets: _Optional[_Iterable[str]] = ...) -> None: ...

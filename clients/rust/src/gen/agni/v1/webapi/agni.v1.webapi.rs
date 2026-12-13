@@ -2983,6 +2983,19 @@ pub struct Design {
     /// the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
     #[prost(string, tag="19")]
     pub routing_key: ::prost::alloc::string::String,
+    /// ship_report is the report FreezeDesign kept as this revision's ship report,
+    /// "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+    /// design's libraries name the versions it was frozen with, each "libraries/{library}@{version}".
+    /// Output only.
+    #[prost(string, tag="40")]
+    pub ship_report: ::prost::alloc::string::String,
+    /// freeze_time is when the design was frozen. Output only.
+    #[prost(message, optional, tag="41")]
+    pub freeze_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+    /// "rulesets/{rule_set}@{version}". Output only.
+    #[prost(string, repeated, tag="42")]
+    pub pinned_rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -4392,6 +4405,75 @@ pub struct PartsBuild {
     /// error says why a FAILED build failed.
     #[prost(string, tag="5")]
     pub error: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FreezeDesignRequest {
+    /// "designs/{design}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// report names a report on the design to keep as its ship report,
+    /// "designs/{design}/reports/{report}". Empty runs a new one.
+    #[prost(string, tag="2")]
+    pub report: ::prost::alloc::string::String,
+    /// rule_sets are the rule sets a new report applies after the project's default rule sets, each
+    /// "rulesets/{rule_set}", as CreateReport's report.rule_sets. Ignored when report is set.
+    #[prost(string, repeated, tag="3")]
+    pub rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// pin_rule_sets also keeps each rule set the ship report read at the version it read, so a check
+    /// can name it again as "rulesets/{rule_set}@{version}". A pinned version stays past the startup
+    /// sweep. Off by default: a frozen design follows its rule sets.
+    #[prost(bool, tag="4")]
+    pub pin_rule_sets: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetShipDeltaRequest {
+    /// "designs/{design}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// ShipDelta is what changed for a frozen design since its ship report (agni issue 2434).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ShipDelta {
+    /// ship_report is the report the design was frozen with, "designs/{design}/reports/{report}".
+    #[prost(string, tag="1")]
+    pub ship_report: ::prost::alloc::string::String,
+    /// rule_set_changes names each rule set the ship report read whose version is different now, or
+    /// which is gone.
+    #[prost(message, repeated, tag="2")]
+    pub rule_set_changes: ::prost::alloc::vec::Vec<RuleSetChange>,
+    /// new_findings are the findings the check finds now and the ship report did not.
+    #[prost(message, repeated, tag="3")]
+    pub new_findings: ::prost::alloc::vec::Vec<ShipFinding>,
+    /// resolved_findings are the ship report's findings the check no longer finds.
+    #[prost(message, repeated, tag="4")]
+    pub resolved_findings: ::prost::alloc::vec::Vec<super::checks::Finding>,
+    /// summary says it in one line, such as "ship report under rulesets/team@3f2a9c1b7d0e, 3 new
+    /// findings since, from rulesets/team changes".
+    #[prost(string, tag="5")]
+    pub summary: ::prost::alloc::string::String,
+}
+/// RuleSetChange is one rule set whose version moved after a ship report read it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleSetChange {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub rule_set: ::prost::alloc::string::String,
+    /// shipped_version is the version the ship report read, and current_version the one the rule set
+    /// holds now, empty when the rule set is gone. Each is the start of the rule set's hash.
+    #[prost(string, tag="2")]
+    pub shipped_version: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub current_version: ::prost::alloc::string::String,
+}
+/// ShipFinding is one finding a frozen design has now and did not have when it shipped.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ShipFinding {
+    #[prost(message, optional, tag="1")]
+    pub finding: ::core::option::Option<super::checks::Finding>,
+    /// rule_sets name the changed rule sets that can have brought the finding. With one change it is
+    /// that one. Empty means no rule set changed, so the server's own rules did.
+    #[prost(string, repeated, tag="2")]
+    pub rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// DesignRevisionSource says what ListDesignRevisions lists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
