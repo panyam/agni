@@ -188,8 +188,10 @@ func (s *DesignService) inherit(ctx context.Context, rec *DesignRecord) error {
 		if err != nil {
 			return fmt.Errorf("reading the predecessor %s: %w", rec.Predecessor, err)
 		}
+		// A frozen predecessor reads pinned versions, and its next revision follows the latest ones
+		// again (agni issue 2434).
 		if len(rec.Libraries) == 0 {
-			rec.Libraries = slices.Clone(pred.GetLibraries())
+			rec.Libraries = unpinned(pred.GetLibraries())
 		}
 		if rec.Intent == nil {
 			rec.Intent = pred.GetConfig().GetIntent()

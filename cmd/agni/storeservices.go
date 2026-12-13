@@ -200,6 +200,9 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	if reportStore != nil && checks != nil {
 		// A report runs a check under rule sets and keeps it under its design (agni issue 1704).
 		designSvc.WithReports(reportStore, checks, kept.lookup())
+		// A frozen revision pins the libraries its ship report read, and its rule sets when asked
+		// (agni issue 2434).
+		designSvc.WithShipping(kept.libraries, kept.ruleSets)
 	}
 	// AddDesigns proposes a mounted folder's designs and reads their files (agni issue 1736).
 	designSvc.WithMountFiles(service.NewWorkspaceService(osWorkspace(ms)).WithDesignFiles(resolver, osFiles(ms)), osFiles(ms))
