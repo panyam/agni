@@ -106,6 +106,9 @@ const (
 	// RelNetOverridden lists a claim another assignment's overrides beat (agni 2414). net.property
 	// lists the claims that count. doc: facts/docs/net.overridden_property.md
 	RelNetOverridden = "net.overridden_property"
+	// RelNetConflicting lists a name claim that another assignment's claim contradicts, where neither
+	// beats the other (agni 2415). Neither counts. doc: facts/docs/net.conflicting_property.md
+	RelNetConflicting = "net.conflicting_property"
 
 	// Device-class and net-attribute relations (WS3-074). component.class has one row per tag in the
 	// device_classes SET (WS3-071), so a family tag answers too. net.ground isolates the ground half
@@ -1061,6 +1064,11 @@ func propertyFacts(m check.Model) []facts.Row {
 			if by := p.GetOverriddenBy(); by != "" {
 				out = append(out, facts.Row{Relation: RelNetOverridden, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
 					Tag: p.GetSource().GetProducer(), Qualifier: by, Cites: cite(irCite(n.Prov))})
+				continue
+			}
+			if with := p.GetConflictsWith(); with != "" {
+				out = append(out, facts.Row{Relation: RelNetConflicting, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
+					Tag: p.GetSource().GetProducer(), Qualifier: with, Cites: cite(irCite(n.Prov))})
 				continue
 			}
 			out = append(out, facts.Row{Relation: RelNetProperty, Subject: n.GetName(), Object: p.GetKey(), Value: p.GetValue(),
