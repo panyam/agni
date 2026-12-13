@@ -120,20 +120,6 @@ message Snapshot {
   // opens yet is FAILED_PRECONDITION. The snapshot id `DesignSnapshotID` derives from the name lets
   // every client that opens one design share one snapshot. Part of the definition.
   string design = 14;
-  // packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-  // layer over the design's own config in the order named, and the overlay's config layers over them.
-  // A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-  // a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-  // that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-  // changed since is read as it is now. Part of the definition.
-  //
-  // A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-  // its project's default packs, then the design's own, then these. ignore_attached_packs reads
-  // under these alone.
-  repeated string packs = 15;
-  // ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-  // own, such as to try one pack by itself. Part of the definition.
-  bool ignore_attached_packs = 17;
   // rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
   // issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
   // project's default rule sets, then these, and the overlay's config layers over them all. A name the
@@ -148,6 +134,8 @@ message Snapshot {
   // and companions share one key. A client sends it as X-Agni-Design with every later request about
   // the snapshot. Output only.
   string routing_key = 16;
+  reserved 15, 17;
+  reserved "packs", "ignore_attached_packs";
 }
 
 // SnapshotFile is one file of a design that a client sends, named within its mount.
@@ -225,7 +213,7 @@ message ListSnapshotsResponse {
 message UpdateSnapshotRequest {
   // snapshot holds the new definition and names the snapshot to update.
   Snapshot snapshot = 1;
-  // update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+  // update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
   // as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
   // Sending the same definition again reads the files again, and that refreshes a stale snapshot.
   google.protobuf.FieldMask update_mask = 2;

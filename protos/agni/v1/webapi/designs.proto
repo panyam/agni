@@ -35,7 +35,7 @@ service DesignService {
   // ListDesigns returns the designs this server holds, ordered by resource name.
   rpc ListDesigns(ListDesignsRequest) returns (ListDesignsResponse);
 
-  // UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+  // UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
   // related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
   // FAILED_PRECONDITION.
   rpc UpdateDesign(UpdateDesignRequest) returns (Design);
@@ -116,9 +116,10 @@ service DesignService {
   // A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
   // ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
   // named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
-  // extends a project, the server keeps that project as a pack, as `agni designs push` does, and
-  // sets the design's packs to it, so the project's own symbol folders are shared rather than copied
-  // into each design. With validate_only the server answers
+  // extends a project, the server keeps that project as a library and a rule set, as `agni designs
+  // push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
+  // symbol folders are shared rather than copied into each design, and a new series goes in the
+  // project that applies the rule set by default. With validate_only the server answers
   // the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
   // design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
   // FAILED_PRECONDITION.
@@ -167,15 +168,17 @@ service DesignService {
   // INVALID_ARGUMENT naming what it makes.
   rpc ImportDesign(ImportDesignRequest) returns (ImportDesignResponse);
 
-  // CreateReport checks a stored design against packs and keeps the run as
-  // "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
-  // own intent: the default packs of the project the request names, then the packs the report names.
-  // The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
+  // CreateReport checks a stored design against rule sets and keeps the run as
+  // "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
+  // libraries. The default rule sets of the project the request names apply first, else those of the
+  // project its series names, then the rule sets the report names. The run is a full check of the
+  // catalog they compose, as `agni check` with no --rule runs. A
   // report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
   // hash a report records. A server without --store answers FAILED_PRECONDITION.
   rpc CreateReport(CreateReportRequest) returns (Report);
 
-  // GetReport returns one report, and says whether the design or a pack changed since it ran.
+  // GetReport returns one report, and says whether the design, a library or a rule set changed since
+  // it ran.
   rpc GetReport(GetReportRequest) returns (Report);
 
   // ListReports returns a design's reports, newest first, each saying what changed since it ran.
@@ -185,22 +188,17 @@ service DesignService {
   rpc DeleteReport(DeleteReportRequest) returns (google.protobuf.Empty);
 }
 
-// Report is one check of a stored design against packs, kept under the design (agni issue 1704). It
-// records the design's content hash and each pack's hash as they were when it ran, so a later read
-// can say the run is on earlier files or earlier rules.
+// Report is one check of a stored design against rule sets, kept under the design (agni issues 1704,
+// 2451). It records the design's content hash and the hash of each library and rule set as they were
+// when it ran, so a later read can say the run is on earlier files or earlier rules.
 message Report {
   string name = 1; // "designs/{design}/reports/{report}"
-  // packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-  // project's default packs, then the ones the request named. CreateReport reads the request's from
-  // here.
-  repeated string packs = 2;
-  // project is the project whose default packs applied first, "projects/{project}", empty for none.
+  // project is the project whose default rule sets applied first, "projects/{project}", empty for
+  // none.
   string project = 3;
   // design_hash names the design's artifacts and intent as the run read them, "sha256:<hex>". Output
   // only.
   string design_hash = 4;
-  // pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-  repeated string pack_hashes = 5;
   // results is the run: its findings, the rules it skipped, and the rest of a CheckDesign answer.
   // Output only.
   CheckDesignResponse results = 6;
@@ -209,9 +207,6 @@ message Report {
   // design_changed is true when the design's artifacts or intent differ now from what the run read,
   // or the design is gone. Computed on every read. Output only.
   bool design_changed = 8;
-  // packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-  // Computed on every read. Output only.
-  repeated string packs_changed = 9;
   // finding_count is how many findings results holds, set on every read, so a BASIC view that leaves
   // results out still says it (agni issue 1753). Output only.
   int32 finding_count = 10;
@@ -224,10 +219,6 @@ message Report {
   // one. The server keeps a revision while a report names it. Empty for a design with no revisions,
   // such as one only uploaded to. Output only.
   string revision = 12;
-  // pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-  // then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-  // with no history, has none. Output only.
-  map<string, string> pack_versions = 13;
   // libraries are the libraries the run read the design under, each "libraries/{library}", in order
   // (agni issue 2451). Output only.
   repeated string libraries = 14;
@@ -252,6 +243,8 @@ message Report {
   // rule_set_versions maps each linked rule set the run read to the source version it held then.
   // Output only.
   map<string, string> rule_set_versions = 21;
+  reserved 2, 5, 9, 13;
+  reserved "packs", "pack_hashes", "packs_changed", "pack_versions";
 }
 
 // DesignRevision is a design's files as of one version of each linked source (agni issue 1725). Its
@@ -329,18 +322,16 @@ message CreateReportRequest {
   // report_id is the new report's id, lowercase letters, digits, '.', '_' or '-'. Empty lets the
   // server assign one that sorts by creation time.
   string report_id = 2;
-  // report carries the packs to apply, after the ones attached to the design. Its other fields are
-  // ignored.
+  // report carries the rule sets to apply, after the project's. Its other fields are ignored.
   Report report = 3;
-  // project names a project, "projects/{project}", whose default packs apply first. Empty applies
-  // the default packs of the project the design's series names (agni issue 2433).
+  // project names a project, "projects/{project}", whose default rule sets apply first. Empty applies
+  // the default rule sets of the project the design's series names (agni issues 2433, 2451).
   string project = 4;
-  // ignore_attached_packs applies the report's packs alone, leaving out the project's and the
-  // design's own.
-  bool ignore_attached_packs = 5;
   // ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
   // ones. The design's libraries still apply.
   bool ignore_default_rule_sets = 6;
+  reserved 5;
+  reserved "ignore_attached_packs";
 }
 
 message GetReportRequest {
@@ -421,10 +412,10 @@ message UpdateDesignRequest {
   // design names the design to change, "designs/{design}", and carries the new values.
   Design design = 3;
   // update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
-  // (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+  // (agni issue 1704), `libraries`, `on_source_change` (agni issue 1726), `predecessor` and `related`
   // (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
   // change. Any other path is INVALID_ARGUMENT, since the rest of a stored
-  // design's config comes from the packs it is read under.
+  // design's config comes from the libraries it reads under and the rule sets it is checked under.
   google.protobuf.FieldMask update_mask = 4;
 }
 
@@ -513,7 +504,7 @@ message AddDesignsRequest {
   // validate_only answers the designs the request would make, and writes nothing (AIP-163).
   bool validate_only = 3;
   // no_symbol_copy leaves out the symbol folders each design's design.yaml names, for a person who
-  // serves them from a pack. Each one left out is listed in uncopied_symbols (agni issue 1756).
+  // serves them from a library. Each one left out is listed in uncopied_symbols (agni issue 1756).
   bool no_symbol_copy = 4;
   // on_exists says what a proposal whose design id the server already holds does (agni issue 1860).
   // Unspecified fails, as ON_EXISTS_FAIL does.
@@ -531,7 +522,7 @@ enum OnExists {
   // ON_EXISTS_SKIP leaves the existing design as it is.
   ON_EXISTS_SKIP = 2;
   // ON_EXISTS_UPDATE writes the proposal's artifacts over the existing design's when their files
-  // differ, and leaves a design whose files match alone. The design's title, series, packs and
+  // differ, and leaves a design whose files match alone. The design's title, series, libraries and
   // intent stay as they are.
   ON_EXISTS_UPDATE = 3;
 }
@@ -583,7 +574,7 @@ message AddDesignsResponse {
   repeated Design designs = 1;
   // uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
   // "designs/{design}: mount://<mount>/<dir>". A read of that design finds those parts only through
-  // a pack holding the folder.
+  // a library holding the folder.
   repeated string uncopied_symbols = 2;
   // results holds one outcome per proposal the request named, in its order (agni issue 1860).
   repeated AddResult results = 3;
