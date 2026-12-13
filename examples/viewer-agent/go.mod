@@ -3,7 +3,6 @@ module github.com/panyam/agni/examples/viewer-agent
 go 1.27.5
 
 require (
-	connectrpc.com/connect v1.21.1
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/mcpkit v0.8.28
 	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.27
@@ -11,6 +10,7 @@ require (
 )
 
 require (
+	connectrpc.com/connect v1.21.1 // indirect
 	github.com/alexedwards/scs/v2 v2.9.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
