@@ -91,6 +91,10 @@ message Assignment {
   // Field 9 is kept for a query selector (agni 2416) and field 10 for a part type and pin name (agni
   // 2417).
   reserved 9, 10;
+  // yields_to names assignments that beat this one, as if each named it in its overrides. A project
+  // adds an assignment and lets one of the default pack's win on the nets both select, since it
+  // cannot edit the pack's overrides (agni 2415).
+  repeated string yields_to = 11;
 }
 
 // AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
