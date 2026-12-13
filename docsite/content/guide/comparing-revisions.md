@@ -152,6 +152,14 @@ and `--server self` serves both from the same process. An MCP `diff` answer carr
 link (agni issue 1126). A diff that paired near-renames (`--rename-approx`) adds `rename_approx=1`, and
 the comparison's tables open with near-renames ticked, so they show what the command showed.
 
+A revision stored on a server and opened by name sits in its series (agni issue 2436). The
+viewer's crumb then names the project, the series and the revision, such as "MotherBoard / DV1 @1",
+and steps to the series' previous and next revision. **Compare with DV0 @2** compares the open
+revision against its predecessor in one click, with the predecessor as the old side. The Compare
+picker lists the predecessor first under "This board's revisions". The designs the revision links as
+related come next, then the rest of its series, then the rest of the predecessor's series. Archived
+revisions show only once you tick **Show archived revisions**.
+
 The browser-only demo opens a comparison too, from its Compare picker (agni issue 978) or from an
 `?against=` link, with the engine in the page holding both revisions' files.
 

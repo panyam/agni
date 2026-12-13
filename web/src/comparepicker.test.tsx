@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { artifactUri, uriPath } from "@agni/web-shared/uri.js";
 import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
+import { RelatedKind } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { comparePickerIsland } from "./comparepicker.js";
 
 // The picker's tree builds its own client via workspaceClient(); swap in an in-memory workspace,
@@ -12,10 +13,20 @@ vi.mock("./api.js", () => ({
     listMounts: async () => ({ mounts: [{ name: "m", root: "/m" }] }),
     listDir: async ({ uri }: { uri: string }) => ({ entries: fake.dirs[uriPath(uri)] ?? [] }),
   }),
+  // A series filter and showArchived behave as the server's do. The unfiltered listing is the fixture.
   designClient: () => ({
-    listDesigns: async () => ({ designs: fake.designs, nextPageToken: "" }),
+    listDesigns: async ({ filter, showArchived }: { filter?: string; showArchived?: boolean }) => {
+      const series = /^series = "(.*)"$/.exec(filter ?? "")?.[1];
+      const all = fake.designs as { series?: string; archived?: boolean }[];
+      const designs = series === undefined ? all : all.filter((d) => d.series === series && (showArchived || !d.archived));
+      return { designs, nextPageToken: "" };
+    },
     listDesignRevisions: async ({ parent }: { parent: string }) => ({ revisions: fake.revisions[parent] ?? [], nextPageToken: "" }),
-    getDesign: async ({ name }: { name: string }) => ({ name, entryUri: fake.entries[name] ?? "" }),
+    getDesign: async ({ name }: { name: string }) =>
+      (fake.designs as { name: string }[]).find((d) => d.name === name) ?? { name, entryUri: fake.entries[name] ?? "" },
+  }),
+  projectClient: () => ({
+    getSeries: async ({ name }: { name: string }) => ({ name, title: ({ "series/sdv0": "DV0", "series/sdv1": "DV1", "series/spwr": "PWR" } as Record<string, string>)[name] ?? "" }),
   }),
 }));
 
@@ -28,14 +39,14 @@ const file = (name: string, path: string, format = "kicad") => ({
   kind: format ? FileKind.DESIGN : FileKind.UNSPECIFIED,
 });
 
-function mountPicker() {
+function mountPicker(current?: string) {
   const host = document.createElement("div");
   const designsEl = document.createElement("div");
   const treeEl = document.createElement("div");
   host.append(designsEl, treeEl);
   document.body.appendChild(host);
   const onPick = vi.fn();
-  const built = comparePickerIsland(host, treeEl, null, onPick, designsEl);
+  const built = comparePickerIsland(host, treeEl, null, onPick, designsEl, current);
   built.island.activate();
   built.designs?.activate();
   return { host, designsEl, treeEl, onPick, picker: built.picker };
@@ -193,6 +204,43 @@ describe("comparePickerIsland", () => {
     buttonFor(designsEl, "Baseboard")?.click();
     expect(onPick).not.toHaveBeenCalled();
     expect(picker.isOpen()).toBe(true);
+  });
+
+  // DV1 @1 came after DV0 @2 and incorporates PWR @5, and DV0 @3 is archived. The page reads DV1 @1
+  // by name, so the picker offers its predecessor first, then PWR @5, then its own series, then the
+  // predecessor's (agni issue 2436).
+  it("offers the open design's predecessor first, then its related designs, its series and the predecessor's, archived ones on request", async () => {
+    const at = (id: string) => `mount://uploads/${id}/mb.tel`;
+    fake.designs = [
+      { name: "designs/a1", series: "series/sdv0", revision: 1, entryUri: at("a1") },
+      { name: "designs/a2", series: "series/sdv0", revision: 2, predecessor: "designs/a1", entryUri: at("a2") },
+      { name: "designs/a3", series: "series/sdv0", revision: 3, predecessor: "designs/a2", archived: true, entryUri: at("a3") },
+      { name: "designs/b1", series: "series/sdv1", revision: 1, predecessor: "designs/a2", entryUri: at("b1"), related: [{ design: "designs/p5", kind: RelatedKind.INCORPORATES }] },
+      { name: "designs/p5", series: "series/spwr", revision: 5, entryUri: at("p5") },
+      { name: "designs/b2", series: "series/sdv1", revision: 2, predecessor: "designs/b1", entryUri: at("b2") },
+    ];
+    const { designsEl, onPick, picker } = mountPicker("designs/b1");
+    picker.open({ mount: "uploads", path: "b1/mb.tel" });
+    await settle();
+    const related = () => [...designsEl.querySelectorAll('[data-testid="compare-related"] li')].map((li) => li.textContent);
+    expect(related()).toEqual(["DV0 @2 · predecessor", "PWR @5 · incorporated", "DV1 @2", "DV0 @1"]);
+
+    const archived = designsEl.querySelector('[data-testid="compare-show-archived"]') as HTMLInputElement;
+    archived.checked = true;
+    archived.dispatchEvent(new Event("change"));
+    await settle();
+    expect(related()).toEqual(["DV0 @2 · predecessor", "PWR @5 · incorporated", "DV1 @2", "DV0 @3 · archived", "DV0 @1"]);
+
+    buttonFor(designsEl.querySelector('[data-testid="compare-related"]') as HTMLElement, "predecessor")?.click();
+    expect(onPick).toHaveBeenCalledWith({ mount: "uploads", path: "a2/mb.tel" });
+  });
+
+  it("offers nothing related for a page that reads no stored design", async () => {
+    fake.designs = [{ name: "designs/a1", series: "series/sdv0", revision: 1, entryUri: "mount://uploads/a1/mb.tel" }];
+    const { designsEl, picker } = mountPicker();
+    picker.open(null);
+    await settle();
+    expect(designsEl.querySelector('[data-testid="compare-related"]')).toBeNull();
   });
 
   it("hides the list on a server that keeps no designs", async () => {
