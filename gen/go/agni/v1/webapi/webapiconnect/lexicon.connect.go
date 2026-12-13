@@ -57,10 +57,16 @@ type LexiconServiceClient interface {
 	// ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
 	// effective lexicon that the net's name matches, exclusions included. So a name that missed a
 	// vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+	//
+	// Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+	// explains pins and components too. ExplainNet answers through it.
 	ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error)
 	// CompareLexicons reads the snapshot again, with a candidate convention replacing the original
 	// one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
 	// findings that appear or disappear.
+	//
+	// Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+	// patterns and to naming rules. Both answer through one comparison.
 	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
@@ -159,10 +165,16 @@ type LexiconServiceHandler interface {
 	// ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
 	// effective lexicon that the net's name matches, exclusions included. So a name that missed a
 	// vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+	//
+	// Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+	// explains pins and components too. ExplainNet answers through it.
 	ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error)
 	// CompareLexicons reads the snapshot again, with a candidate convention replacing the original
 	// one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
 	// findings that appear or disappear.
+	//
+	// Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+	// patterns and to naming rules. Both answer through one comparison.
 	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.

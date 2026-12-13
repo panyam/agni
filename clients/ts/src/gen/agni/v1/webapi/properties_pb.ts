@@ -35,6 +35,10 @@ export type Claim = Message<"agni.v1.webapi.Claim"> & {
   property?: Property | undefined;
 
   /**
+   * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+   * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+   * read under, which is the convention's whenever one is in effect.
+   *
    * @generated from field: agni.v1.webapi.ClaimLayer layer = 2;
    */
   layer: ClaimLayer;
@@ -242,9 +246,9 @@ export const ListClaimsRequestSchema: GenMessage<ListClaimsRequest> = /*@__PURE_
  */
 export type ListClaimsResponse = Message<"agni.v1.webapi.ListClaimsResponse"> & {
   /**
-   * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-   * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-   * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+   * claims is one row per claim, nets in design order, then each component and its pins, with the
+   * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+   * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
    * entity.
    *
    * @generated from field: agni.v1.webapi.Table claims = 1;
@@ -284,8 +288,10 @@ export type AssignmentOperation = Message<"agni.v1.webapi.AssignmentOperation"> 
    */
   op: {
     /**
-     * put adds the assignment, or replaces the one of the same name. A put that names a built-in
-     * assignment replaces it.
+     * put adds the assignment, or replaces the convention's one of the same name. The default
+     * pack's assignments are not the convention's, so a put or a remove naming one is
+     * INVALID_ARGUMENT. A convention changes those through their vocabulary, or beats them with
+     * overrides and yields_to.
      *
      * @generated from field: agni.v1.config.Assignment put = 1;
      */
@@ -343,8 +349,9 @@ export type CompareAssignmentsResponse = Message<"agni.v1.webapi.CompareAssignme
   /**
    * tables holds three tables, each with a snapshot column first.
    * "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-   * per claim present in one read and not the other, or whose counts changed. change is "appeared",
-   * "gone", "counts" or "beaten".
+   * per claim present in one read and not the other, or whose standing changed. change is
+   * "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+   * an unresolved overlap.
    * "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
    * evidence differ.
    * "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding

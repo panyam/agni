@@ -41,11 +41,23 @@ public interface ClaimOrBuilder extends
   io.github.panyam.agni.v1.ir.PropertyOrBuilder getPropertyOrBuilder();
 
   /**
+   * <pre>
+   * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+   * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+   * read under, which is the convention's whenever one is in effect.
+   * </pre>
+   *
    * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
    * @return The enum numeric value on the wire for layer.
    */
   int getLayerValue();
   /**
+   * <pre>
+   * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+   * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+   * read under, which is the convention's whenever one is in effect.
+   * </pre>
+   *
    * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
    * @return The layer.
    */

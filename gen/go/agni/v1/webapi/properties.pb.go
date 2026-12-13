@@ -114,7 +114,10 @@ type Claim struct {
 	// property is the claim as the read stamped it. A claim another assignment beat carries
 	// overridden_by, and a claim in an unresolved overlap carries conflicts_with.
 	Property *ir.Property `protobuf:"bytes,1,opt,name=property,proto3" json:"property,omitempty"`
-	Layer    ClaimLayer   `protobuf:"varint,2,opt,name=layer,proto3,enum=agni.v1.webapi.ClaimLayer" json:"layer,omitempty"`
+	// layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+	// matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+	// read under, which is the convention's whenever one is in effect.
+	Layer ClaimLayer `protobuf:"varint,2,opt,name=layer,proto3,enum=agni.v1.webapi.ClaimLayer" json:"layer,omitempty"`
 	// layer_name names the layer's document where it has one: the convention's name for a convention
 	// layer, the part number for a datasheet. It is "" for the built-ins.
 	LayerName string `protobuf:"bytes,3,opt,name=layer_name,json=layerName,proto3" json:"layer_name,omitempty"`
@@ -492,9 +495,9 @@ func (x *ListClaimsRequest) GetPageToken() string {
 
 type ListClaimsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-	// pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-	// and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+	// claims is one row per claim, nets in design order, then each component and its pins, with the
+	// columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+	// layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
 	// entity.
 	Claims *Table `protobuf:"bytes,1,opt,name=claims,proto3" json:"claims,omitempty"`
 	// next_page_token is "" on the last page.
@@ -628,8 +631,10 @@ type isAssignmentOperation_Op interface {
 }
 
 type AssignmentOperation_Put struct {
-	// put adds the assignment, or replaces the one of the same name. A put that names a built-in
-	// assignment replaces it.
+	// put adds the assignment, or replaces the convention's one of the same name. The default
+	// pack's assignments are not the convention's, so a put or a remove naming one is
+	// INVALID_ARGUMENT. A convention changes those through their vocabulary, or beats them with
+	// overrides and yields_to.
 	Put *config.Assignment `protobuf:"bytes,1,opt,name=put,proto3,oneof"`
 }
 
@@ -701,8 +706,9 @@ type CompareAssignmentsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// tables holds three tables, each with a snapshot column first.
 	// "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-	// per claim present in one read and not the other, or whose counts changed. change is "appeared",
-	// "gone", "counts" or "beaten".
+	// per claim present in one read and not the other, or whose standing changed. change is
+	// "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+	// an unresolved overlap.
 	// "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
 	// evidence differ.
 	// "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding

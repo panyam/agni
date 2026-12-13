@@ -369,6 +369,12 @@ export const LexiconSourceSchema: GenEnum<LexiconSource> = /*@__PURE__*/
 /**
  * LexiconService answers questions about the naming lexicon a snapshot was read with.
  *
+ * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+ * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+ * skill read PropertyService and every rpc's successor exists, and not before, since generated
+ * clients in other languages call it from outside the repo. architecture/web-services.md has the
+ * policy.
+ *
  * @generated from service agni.v1.webapi.LexiconService
  */
 export const LexiconService: GenService<{
@@ -390,6 +396,9 @@ export const LexiconService: GenService<{
    * effective lexicon that the net's name matches, exclusions included. So a name that missed a
    * vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
    *
+   * Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+   * explains pins and components too. ExplainNet answers through it.
+   *
    * @generated from rpc agni.v1.webapi.LexiconService.ExplainNet
    */
   explainNet: {
@@ -401,6 +410,9 @@ export const LexiconService: GenService<{
    * CompareLexicons reads the snapshot again, with a candidate convention replacing the original
    * one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
    * findings that appear or disappear.
+   *
+   * Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+   * patterns and to naming rules. Both answer through one comparison.
    *
    * @generated from rpc agni.v1.webapi.LexiconService.CompareLexicons
    */

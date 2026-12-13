@@ -14,8 +14,9 @@ public interface CompareAssignmentsResponseOrBuilder extends
    * <pre>
    * tables holds three tables, each with a snapshot column first.
    * "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-   * per claim present in one read and not the other, or whose counts changed. change is "appeared",
-   * "gone", "counts" or "beaten".
+   * per claim present in one read and not the other, or whose standing changed. change is
+   * "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+   * an unresolved overlap.
    * "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
    * evidence differ.
    * "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
@@ -30,8 +31,9 @@ public interface CompareAssignmentsResponseOrBuilder extends
    * <pre>
    * tables holds three tables, each with a snapshot column first.
    * "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-   * per claim present in one read and not the other, or whose counts changed. change is "appeared",
-   * "gone", "counts" or "beaten".
+   * per claim present in one read and not the other, or whose standing changed. change is
+   * "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+   * an unresolved overlap.
    * "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
    * evidence differ.
    * "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
@@ -45,8 +47,9 @@ public interface CompareAssignmentsResponseOrBuilder extends
    * <pre>
    * tables holds three tables, each with a snapshot column first.
    * "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-   * per claim present in one read and not the other, or whose counts changed. change is "appeared",
-   * "gone", "counts" or "beaten".
+   * per claim present in one read and not the other, or whose standing changed. change is
+   * "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+   * an unresolved overlap.
    * "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
    * evidence differ.
    * "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
@@ -60,8 +63,9 @@ public interface CompareAssignmentsResponseOrBuilder extends
    * <pre>
    * tables holds three tables, each with a snapshot column first.
    * "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-   * per claim present in one read and not the other, or whose counts changed. change is "appeared",
-   * "gone", "counts" or "beaten".
+   * per claim present in one read and not the other, or whose standing changed. change is
+   * "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+   * an unresolved overlap.
    * "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
    * evidence differ.
    * "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
@@ -76,8 +80,9 @@ public interface CompareAssignmentsResponseOrBuilder extends
    * <pre>
    * tables holds three tables, each with a snapshot column first.
    * "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
-   * per claim present in one read and not the other, or whose counts changed. change is "appeared",
-   * "gone", "counts" or "beaten".
+   * per claim present in one read and not the other, or whose standing changed. change is
+   * "appeared" or "gone", or the new standing: "counts", "beaten" by an override, or "conflicting" in
+   * an unresolved overlap.
    * "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
    * evidence differ.
    * "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding

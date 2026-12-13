@@ -54,9 +54,9 @@ private static final long serialVersionUID = 0L;
   private io.github.panyam.agni.v1.webapi.Table claims_;
   /**
    * <pre>
-   * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-   * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-   * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+   * claims is one row per claim, nets in design order, then each component and its pins, with the
+   * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+   * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
    * entity.
    * </pre>
    *
@@ -69,9 +69,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-   * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-   * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+   * claims is one row per claim, nets in design order, then each component and its pins, with the
+   * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+   * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
    * entity.
    * </pre>
    *
@@ -84,9 +84,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-   * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-   * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+   * claims is one row per claim, nets in design order, then each component and its pins, with the
+   * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+   * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
    * entity.
    * </pre>
    *
@@ -528,9 +528,9 @@ private static final long serialVersionUID = 0L;
         io.github.panyam.agni.v1.webapi.Table, io.github.panyam.agni.v1.webapi.Table.Builder, io.github.panyam.agni.v1.webapi.TableOrBuilder> claimsBuilder_;
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -542,9 +542,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -560,9 +560,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -581,9 +581,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -602,9 +602,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -630,9 +630,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -650,9 +650,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -665,9 +665,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *
@@ -683,9 +683,9 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * claims is one row per claim, entities in design order, with the columns subject_kind, subject,
-     * pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
-     * and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+     * claims is one row per claim, nets in design order, then each component and its pins, with the
+     * columns subject_kind, subject, pin, key, value, num, min, max, source, producer, layer,
+     * layer_name, counts, overridden_by, conflicts_with and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
      * entity.
      * </pre>
      *

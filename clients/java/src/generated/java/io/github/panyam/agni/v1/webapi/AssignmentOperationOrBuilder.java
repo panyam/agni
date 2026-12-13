@@ -12,8 +12,10 @@ public interface AssignmentOperationOrBuilder extends
 
   /**
    * <pre>
-   * put adds the assignment, or replaces the one of the same name. A put that names a built-in
-   * assignment replaces it.
+   * put adds the assignment, or replaces the convention's one of the same name. The default
+   * pack's assignments are not the convention's, so a put or a remove naming one is
+   * INVALID_ARGUMENT. A convention changes those through their vocabulary, or beats them with
+   * overrides and yields_to.
    * </pre>
    *
    * <code>.agni.v1.config.Assignment put = 1 [json_name = "put"];</code>
@@ -22,8 +24,10 @@ public interface AssignmentOperationOrBuilder extends
   boolean hasPut();
   /**
    * <pre>
-   * put adds the assignment, or replaces the one of the same name. A put that names a built-in
-   * assignment replaces it.
+   * put adds the assignment, or replaces the convention's one of the same name. The default
+   * pack's assignments are not the convention's, so a put or a remove naming one is
+   * INVALID_ARGUMENT. A convention changes those through their vocabulary, or beats them with
+   * overrides and yields_to.
    * </pre>
    *
    * <code>.agni.v1.config.Assignment put = 1 [json_name = "put"];</code>
@@ -32,8 +36,10 @@ public interface AssignmentOperationOrBuilder extends
   io.github.panyam.agni.v1.config.Assignment getPut();
   /**
    * <pre>
-   * put adds the assignment, or replaces the one of the same name. A put that names a built-in
-   * assignment replaces it.
+   * put adds the assignment, or replaces the convention's one of the same name. The default
+   * pack's assignments are not the convention's, so a put or a remove naming one is
+   * INVALID_ARGUMENT. A convention changes those through their vocabulary, or beats them with
+   * overrides and yields_to.
    * </pre>
    *
    * <code>.agni.v1.config.Assignment put = 1 [json_name = "put"];</code>

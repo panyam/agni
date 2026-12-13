@@ -99,6 +99,12 @@ private static final long serialVersionUID = 0L;
   public static final int LAYER_FIELD_NUMBER = 2;
   private int layer_ = 0;
   /**
+   * <pre>
+   * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+   * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+   * read under, which is the convention's whenever one is in effect.
+   * </pre>
+   *
    * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
    * @return The enum numeric value on the wire for layer.
    */
@@ -106,6 +112,12 @@ private static final long serialVersionUID = 0L;
     return layer_;
   }
   /**
+   * <pre>
+   * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+   * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+   * read under, which is the convention's whenever one is in effect.
+   * </pre>
+   *
    * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
    * @return The layer.
    */
@@ -736,6 +748,12 @@ private static final long serialVersionUID = 0L;
 
     private int layer_ = 0;
     /**
+     * <pre>
+     * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+     * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+     * read under, which is the convention's whenever one is in effect.
+     * </pre>
+     *
      * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
      * @return The enum numeric value on the wire for layer.
      */
@@ -743,6 +761,12 @@ private static final long serialVersionUID = 0L;
       return layer_;
     }
     /**
+     * <pre>
+     * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+     * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+     * read under, which is the convention's whenever one is in effect.
+     * </pre>
+     *
      * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
      * @param value The enum numeric value on the wire for layer to set.
      * @return This builder for chaining.
@@ -754,6 +778,12 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+     * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+     * read under, which is the convention's whenever one is in effect.
+     * </pre>
+     *
      * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
      * @return The layer.
      */
@@ -763,6 +793,12 @@ private static final long serialVersionUID = 0L;
       return result == null ? io.github.panyam.agni.v1.webapi.ClaimLayer.UNRECOGNIZED : result;
     }
     /**
+     * <pre>
+     * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+     * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+     * read under, which is the convention's whenever one is in effect.
+     * </pre>
+     *
      * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
      * @param value The layer to set.
      * @throws IllegalArgumentException if UNRECOGNIZED is provided.
@@ -776,6 +812,12 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * layer comes from the claim's origin. An assignment's claim has the layer of the pattern that
+     * matched. A vocabulary's claim, such as a pin's power role, has the layer of the lexicon it was
+     * read under, which is the convention's whenever one is in effect.
+     * </pre>
+     *
      * <code>.agni.v1.webapi.ClaimLayer layer = 2 [json_name = "layer"];</code>
      * @return This builder for chaining.
      */

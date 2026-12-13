@@ -5,6 +5,11 @@ import static io.grpc.MethodDescriptor.generateFullMethodName;
 /**
  * <pre>
  * LexiconService answers questions about the naming lexicon a snapshot was read with.
+ * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+ * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+ * skill read PropertyService and every rpc's successor exists, and not before, since generated
+ * clients in other languages call it from outside the repo. architecture/web-services.md has the
+ * policy.
  * </pre>
  */
 @io.grpc.stub.annotations.GrpcGenerated
@@ -201,6 +206,11 @@ public final class LexiconServiceGrpc {
   /**
    * <pre>
    * LexiconService answers questions about the naming lexicon a snapshot was read with.
+   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+   * skill read PropertyService and every rpc's successor exists, and not before, since generated
+   * clients in other languages call it from outside the repo. architecture/web-services.md has the
+   * policy.
    * </pre>
    */
   public interface AsyncService {
@@ -223,6 +233,8 @@ public final class LexiconServiceGrpc {
      * ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
      * effective lexicon that the net's name matches, exclusions included. So a name that missed a
      * vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+     * Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+     * explains pins and components too. ExplainNet answers through it.
      * </pre>
      */
     default void explainNet(io.github.panyam.agni.v1.webapi.ExplainNetRequest request,
@@ -235,6 +247,8 @@ public final class LexiconServiceGrpc {
      * CompareLexicons reads the snapshot again, with a candidate convention replacing the original
      * one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
      * findings that appear or disappear.
+     * Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+     * patterns and to naming rules. Both answer through one comparison.
      * </pre>
      */
     default void compareLexicons(io.github.panyam.agni.v1.webapi.CompareLexiconsRequest request,
@@ -258,6 +272,11 @@ public final class LexiconServiceGrpc {
    * Base class for the server implementation of the service LexiconService.
    * <pre>
    * LexiconService answers questions about the naming lexicon a snapshot was read with.
+   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+   * skill read PropertyService and every rpc's successor exists, and not before, since generated
+   * clients in other languages call it from outside the repo. architecture/web-services.md has the
+   * policy.
    * </pre>
    */
   public static abstract class LexiconServiceImplBase
@@ -272,6 +291,11 @@ public final class LexiconServiceGrpc {
    * A stub to allow clients to do asynchronous rpc calls to service LexiconService.
    * <pre>
    * LexiconService answers questions about the naming lexicon a snapshot was read with.
+   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+   * skill read PropertyService and every rpc's successor exists, and not before, since generated
+   * clients in other languages call it from outside the repo. architecture/web-services.md has the
+   * policy.
    * </pre>
    */
   public static final class LexiconServiceStub
@@ -306,6 +330,8 @@ public final class LexiconServiceGrpc {
      * ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
      * effective lexicon that the net's name matches, exclusions included. So a name that missed a
      * vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+     * Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+     * explains pins and components too. ExplainNet answers through it.
      * </pre>
      */
     public void explainNet(io.github.panyam.agni.v1.webapi.ExplainNetRequest request,
@@ -319,6 +345,8 @@ public final class LexiconServiceGrpc {
      * CompareLexicons reads the snapshot again, with a candidate convention replacing the original
      * one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
      * findings that appear or disappear.
+     * Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+     * patterns and to naming rules. Both answer through one comparison.
      * </pre>
      */
     public void compareLexicons(io.github.panyam.agni.v1.webapi.CompareLexiconsRequest request,
@@ -344,6 +372,11 @@ public final class LexiconServiceGrpc {
    * A stub to allow clients to do synchronous rpc calls to service LexiconService.
    * <pre>
    * LexiconService answers questions about the naming lexicon a snapshot was read with.
+   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+   * skill read PropertyService and every rpc's successor exists, and not before, since generated
+   * clients in other languages call it from outside the repo. architecture/web-services.md has the
+   * policy.
    * </pre>
    */
   public static final class LexiconServiceBlockingV2Stub
@@ -377,6 +410,8 @@ public final class LexiconServiceGrpc {
      * ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
      * effective lexicon that the net's name matches, exclusions included. So a name that missed a
      * vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+     * Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+     * explains pins and components too. ExplainNet answers through it.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.ExplainNetResponse explainNet(io.github.panyam.agni.v1.webapi.ExplainNetRequest request) throws io.grpc.StatusException {
@@ -389,6 +424,8 @@ public final class LexiconServiceGrpc {
      * CompareLexicons reads the snapshot again, with a candidate convention replacing the original
      * one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
      * findings that appear or disappear.
+     * Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+     * patterns and to naming rules. Both answer through one comparison.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.CompareLexiconsResponse compareLexicons(io.github.panyam.agni.v1.webapi.CompareLexiconsRequest request) throws io.grpc.StatusException {
@@ -412,6 +449,11 @@ public final class LexiconServiceGrpc {
    * A stub to allow clients to do limited synchronous rpc calls to service LexiconService.
    * <pre>
    * LexiconService answers questions about the naming lexicon a snapshot was read with.
+   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+   * skill read PropertyService and every rpc's successor exists, and not before, since generated
+   * clients in other languages call it from outside the repo. architecture/web-services.md has the
+   * policy.
    * </pre>
    */
   public static final class LexiconServiceBlockingStub
@@ -445,6 +487,8 @@ public final class LexiconServiceGrpc {
      * ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
      * effective lexicon that the net's name matches, exclusions included. So a name that missed a
      * vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+     * Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+     * explains pins and components too. ExplainNet answers through it.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.ExplainNetResponse explainNet(io.github.panyam.agni.v1.webapi.ExplainNetRequest request) {
@@ -457,6 +501,8 @@ public final class LexiconServiceGrpc {
      * CompareLexicons reads the snapshot again, with a candidate convention replacing the original
      * one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
      * findings that appear or disappear.
+     * Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+     * patterns and to naming rules. Both answer through one comparison.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.CompareLexiconsResponse compareLexicons(io.github.panyam.agni.v1.webapi.CompareLexiconsRequest request) {
@@ -480,6 +526,11 @@ public final class LexiconServiceGrpc {
    * A stub to allow clients to do ListenableFuture-style rpc calls to service LexiconService.
    * <pre>
    * LexiconService answers questions about the naming lexicon a snapshot was read with.
+   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
+   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
+   * skill read PropertyService and every rpc's successor exists, and not before, since generated
+   * clients in other languages call it from outside the repo. architecture/web-services.md has the
+   * policy.
    * </pre>
    */
   public static final class LexiconServiceFutureStub
@@ -514,6 +565,8 @@ public final class LexiconServiceGrpc {
      * ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
      * effective lexicon that the net's name matches, exclusions included. So a name that missed a
      * vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
+     * Deprecated: use PropertyService.ExplainEntity, which answers ExplainNet's roles and claims, and
+     * explains pins and components too. ExplainNet answers through it.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ExplainNetResponse> explainNet(
@@ -527,6 +580,8 @@ public final class LexiconServiceGrpc {
      * CompareLexicons reads the snapshot again, with a candidate convention replacing the original
      * one. It runs the rule catalog over both reads. It returns the nets whose roles change, and the
      * findings that appear or disappear.
+     * Its successor is PropertyService.CompareAssignments, once that takes changes to a vocabulary's
+     * patterns and to naming rules. Both answer through one comparison.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.CompareLexiconsResponse> compareLexicons(
