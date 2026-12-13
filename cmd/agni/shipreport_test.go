@@ -179,3 +179,50 @@ func TestAFreezeKeepsANamedReportOnlyWhileItIsCurrent(t *testing.T) {
 		t.Errorf("designs replace on a frozen design = %q; want it refused", out)
 	}
 }
+
+// agni designs freeze marks a revision as shipped, and since-shipped prints the summary and a line
+// per new finding with the rule set that brought it (agni issue 2434).
+func TestDesignsFreezeAndSinceShipped(t *testing.T) {
+	ctx := context.Background()
+	srv := designServer(t, t.TempDir(), t.TempDir())
+	project := tutorialProject(t)
+	pushProject(t, srv.URL, project)
+	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, srv.URL)
+	strict := func(pattern string) *webapi.RuleSet {
+		return &webapi.RuleSet{Name: "rulesets/strict", Config: &webapi.RuleSetConfig{NamingNamespace: "strict",
+			NamingRules: []*configpb.NamingRule{{Name: "no-pmic", Severity: "warning", Why: "a test convention", Allow: []string{pattern}}}}}
+	}
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "strict", RuleSet: strict("^(CAN|PMIC|VDD|GND|SPI|I2C|USB|LED|DSUB)")}); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"); err != nil {
+		t.Fatalf("designs push: %v\n%s", err, out)
+	}
+	if out, err := runDesigns(t, srv.URL, "since-shipped", "gw"); err == nil {
+		t.Errorf("since-shipped before a freeze = %q; want an error", out)
+	}
+	out, err := runDesigns(t, srv.URL, "freeze", "gw", "--rule-set", "strict")
+	if err != nil || !strings.Contains(out, "frozen with designs/gw/reports/") || !strings.Contains(out, "reads under libraries/gateway@") {
+		t.Fatalf("designs freeze = %q, %v; want gw frozen with its ship report, reading a pinned library", out, err)
+	}
+	if out, err := runDesigns(t, srv.URL, "get", "gw"); err != nil || !strings.Contains(out, "frozen with") {
+		t.Errorf("designs get on a frozen design = %q, %v; want it marked frozen", out, err)
+	}
+	if _, err := sets.UpdateRuleSet(ctx, &webapi.UpdateRuleSetRequest{RuleSet: strict("^CAN"), UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}}); err != nil {
+		t.Fatal(err)
+	}
+	out, err = runDesigns(t, srv.URL, "since-shipped", "gw")
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if err != nil || !strings.HasSuffix(lines[0], "from rulesets/strict changes") || !strings.HasPrefix(lines[1], "changed\trulesets/strict\t") {
+		t.Fatalf("designs since-shipped = %q, %v; want the summary, then rulesets/strict as changed", out, err)
+	}
+	news := 0
+	for _, l := range lines[2:] {
+		if strings.HasPrefix(l, "new\tstrict/") && strings.HasSuffix(l, "\tfrom rulesets/strict") {
+			news++
+		}
+	}
+	if news == 0 {
+		t.Errorf("designs since-shipped = %q; want a line per new finding, from rulesets/strict", out)
+	}
+}
