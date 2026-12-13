@@ -46,7 +46,7 @@ func libraryConfigOf(cfg *webapi.AnalysisConfig) *webapi.LibraryConfig {
 
 // libraryRecord is the record a server keeps l as: its config in the project.yaml shape, which the
 // overlay layers. The lexicon becomes a convention holding a lexicon alone.
-func libraryRecord(l *webapi.LibraryConfig) *webapi.Pack {
+func libraryRecord(l *webapi.LibraryConfig) *webapi.PackRecord {
 	cfg := &webapi.AnalysisConfig{
 		SymbolPathUris: l.GetSymbolPathUris(),
 		LibraryUris:    l.GetLibraryUris(),
@@ -57,16 +57,16 @@ func libraryRecord(l *webapi.LibraryConfig) *webapi.Pack {
 	if l.GetLexicon() != nil {
 		cfg.Conventions = &configpb.NamingConvention{Lexicon: l.GetLexicon()}
 	}
-	return &webapi.Pack{Config: cfg}
+	return &webapi.PackRecord{Config: cfg}
 }
 
-func toLibraryRecord(l *webapi.Library) *webapi.Pack {
+func toLibraryRecord(l *webapi.Library) *webapi.PackRecord {
 	p := libraryRecord(l.GetConfig())
 	p.Name, p.Title, p.Files = l.GetName(), l.GetTitle(), l.GetFiles()
 	return p
 }
 
-func libraryOf(p *webapi.Pack) *webapi.Library {
+func libraryOf(p *webapi.PackRecord) *webapi.Library {
 	if p == nil {
 		return nil
 	}
@@ -76,7 +76,7 @@ func libraryOf(p *webapi.Pack) *webapi.Library {
 	}
 }
 
-func librariesOf(ps []*webapi.Pack) []*webapi.Library {
+func librariesOf(ps []*webapi.PackRecord) []*webapi.Library {
 	out := make([]*webapi.Library, 0, len(ps))
 	for _, p := range ps {
 		out = append(out, libraryOf(p))

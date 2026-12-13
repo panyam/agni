@@ -53,8 +53,6 @@ func NewAccessGuard(src SourceAccess, uploads string) *AccessGuard {
 	return &AccessGuard{src: src, uploads: uploads}
 }
 
-// packViews is the folder under the uploads mount that holds packs' files rather than a design's.
-const packViews = "@packs"
 
 // Sources returns the private sources arts were read from, sorted, with none repeated. An artifact
 // names its own when it was read, and one written before agni issue 1728 is guarded by its mount. An

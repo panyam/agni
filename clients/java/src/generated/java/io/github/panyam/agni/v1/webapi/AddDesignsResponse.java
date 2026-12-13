@@ -123,7 +123,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
    * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-   * a pack holding the folder.
+   * a library holding the folder.
    * </pre>
    *
    * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -137,7 +137,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
    * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-   * a pack holding the folder.
+   * a library holding the folder.
    * </pre>
    *
    * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -150,7 +150,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
    * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-   * a pack holding the folder.
+   * a library holding the folder.
    * </pre>
    *
    * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -164,7 +164,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
    * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-   * a pack holding the folder.
+   * a library holding the folder.
    * </pre>
    *
    * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1110,7 +1110,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1125,7 +1125,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1138,7 +1138,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1152,7 +1152,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1167,7 +1167,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1188,7 +1188,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1208,7 +1208,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1228,7 +1228,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>
@@ -1245,7 +1245,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
      * "designs/{design}: mount://&lt;mount&gt;/&lt;dir&gt;". A read of that design finds those parts only through
-     * a pack holding the folder.
+     * a library holding the folder.
      * </pre>
      *
      * <code>repeated string uncopied_symbols = 2 [json_name = "uncopiedSymbols"];</code>

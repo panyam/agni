@@ -3,7 +3,8 @@ title: "Names, intent and properties"
 description: "A proposed model in which a net's name, a design's intent and a datasheet each make claims about an entity, and checks compare the claims."
 ---
 
-This page is a proposal. Nothing on it is built yet. It covers names and intent. Paths, interface
+This page is a proposal, and parts of it are built. "What changes today" says which. It covers names
+and intent. Paths, interface
 profiles, and how the viewer and the API show all of this come in later pages.
 
 ## Two failures on one rail
@@ -45,8 +46,8 @@ property(entity, key, value, source)
 
 | entity | key | value | source |
 |---|---|---|---|
-| net `PMC_IO_3V3` | `volts` | 3.3 | name, pattern `rail-volts` group `volts`, `packs/team` |
-| net `PMC_IO_3V3` | `domain` | `pmc` | name, pattern `rail-volts` group `domain`, `packs/team` |
+| net `PMC_IO_3V3` | `volts` | 3.3 | name, pattern `rail-volts` group `volts`, `libraries/team` |
+| net `PMC_IO_3V3` | `domain` | `pmc` | name, pattern `rail-volts` group `domain`, `libraries/team` |
 | net `PMC_IO_3V3` | `volts` | 1.8 | declared, `designs/d81c` intent |
 | net `PMC_IO_3V3` | `volts` | 3.0 | derived, U7's output voltage from its datasheet |
 
@@ -224,7 +225,10 @@ one convention can overlap on a hundred nets.
 role on 12V_FB, 5V_SW, VDD_3V3_EN and 97 more nets: "rail" and "feedback" both set it.
 ```
 
-A pack resolves it once, with `overrides:` on the assignment that wins.
+Two assignments that set a key to the same value do not overlap. `PMIC_IO_1V8` gets `role: rail`
+from the default pack's rail assignment and from a project's `rail-volts`, and both claims count.
+
+A pack resolves an overlap once, with `overrides:` on the assignment that wins.
 
 ```yaml
 - name: feedback
@@ -233,15 +237,30 @@ A pack resolves it once, with `overrides:` on the assignment that wins.
   overrides: [rail]
 ```
 
+A project cannot edit the pack, so it resolves an overlap with a pack assignment from the losing
+side, with `yields_to:`. That has the same effect as the winner naming it in `overrides:`.
+
+```yaml
+- name: rail-prefix
+  match: ['^[0-9]+V[0-9]*_']
+  sets: {role: rail}
+  yields_to: [feedback, switching]
+```
+
 A one-off entity is resolved by a row for that entity. The default pack ships the resolutions that
-`Model.IsRailNet` hard-codes today. Until an overlap is resolved, the board still opens. The key on
-those entities has no effective value, and a rule that reads it reports "not applicable: role is
-ambiguous", naming the assignments. A pass would hide the rail from every rail rule.
+`Model.IsRailNet` used to hard-code. Its feedback assignment beats ground too, so `GND_SENSE` is a
+feedback line rather than an overlap. Until an overlap is resolved, the board still opens. Both
+claims stay on the net with `conflicts_with` set, neither counts, and the key has no value from the
+name. The net drops out of every rule that reads the key, and the `assignment-overlap` rule reports
+the pair at error severity and says the key is ambiguous on each net. A guess would hide the rail
+from every rail rule, or call a feedback tap a rail.
 
 **The same kind from two layers.** The project's pack and DV1's own pack both read `domain` from
-names. The nearer layer replaces the further one for that key, in the order default pack, project,
-design. The board follows one convention, and the nearer pack says which. The "why" view
-shows which layer supplied each value.
+names. Layers do not replace each other by key. Two assignments from any layers that disagree are an
+overlap, resolved as above, since a silent replacement is the kind of rule nobody can debug. A
+vocabulary block in a project, such as `net: rail: patterns:`, adds patterns to the pack's
+assignment of that name rather than making a second assignment, so it never overlaps the pack. The
+"why" view shows which layer supplied each claim.
 
 **Different kinds.** A name, an intent row, a datasheet and a derivation are four kinds of claim.
 Claims of different kinds are never merged. All are kept with their sources, and the agreement rule
@@ -297,11 +316,21 @@ An override beats the whole assignment on the nets both select. The beaten claim
 with `overridden_by` set, and `net.overridden_property` lists them, so `net.property` holds the
 claims that count. Pins, classes and the supply-pin inference are still vocabularies. Pins move with
 agni 2417.
+
+Overlaps and the agreement rule exist too (agni 2415, 2418). Two assignments that disagree mark
+both claims with `conflicts_with`, `net.conflicting_property` lists them, and `assignment-overlap`
+reports each pair once. A project's assignment loses to a pack's with `yields_to:`. A seeded part
+whose pin table names a power-output pin puts its datasheet output row on that pin's net as a volts
+claim with a range. `volts-agreement` compares volts claims of different kinds by range.
+`classify.ReadProperty` and `net.reading` give the effective, max and min readings, and
+`supply-exceeds-abs-max` reads `volts.max`. A name still gives a point, since the key schema with its
+tolerances is agni 2413, and declared claims wait on agni 2416.
 - `DesignIntent.nets` becomes a design table. A name key keeps working, and a selector key becomes
   possible.
 - `DesignIntent`'s modules, sequences, strap groups and IO map are structural. They move to templates
   with the profiles page.
-- `voltageDomainRule` becomes the generic agreement rule on `volts` and `domain`.
+- `voltageDomainRule` becomes the generic agreement rule on `volts` and `domain`. It needs intent
+  rows as declared claims first (agni 2416).
 
 ## Constraints this touches
 

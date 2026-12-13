@@ -937,7 +937,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -1085,9 +1085,10 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
      * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
-     * extends a project, the server keeps that project as a pack, as `agni designs push` does, and
-     * sets the design's packs to it, so the project's own symbol folders are shared rather than copied
-     * into each design. With validate_only the server answers
+     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
+     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
+     * symbol folders are shared rather than copied into each design, and a new series goes in the
+     * project that applies the rule set by default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -1185,10 +1186,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * CreateReport checks a stored design against packs and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
-     * own intent: the default packs of the project the request names, then the packs the report names.
-     * The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
+     * CreateReport checks a stored design against rule sets and keeps the run as
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
+     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * project its series names, then the rule sets the report names. The run is a full check of the
+     * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
      * hash a report records. A server without --store answers FAILED_PRECONDITION.
      * </pre>
@@ -1200,7 +1202,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design or a pack changed since it ran.
+     * GetReport returns one report, and says whether the design, a library or a rule set changed since
+     * it ran.
      * </pre>
      */
     default void getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request,
@@ -1344,7 +1347,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -1502,9 +1505,10 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
      * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
-     * extends a project, the server keeps that project as a pack, as `agni designs push` does, and
-     * sets the design's packs to it, so the project's own symbol folders are shared rather than copied
-     * into each design. With validate_only the server answers
+     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
+     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
+     * symbol folders are shared rather than copied into each design, and a new series goes in the
+     * project that applies the rule set by default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -1609,10 +1613,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * CreateReport checks a stored design against packs and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
-     * own intent: the default packs of the project the request names, then the packs the report names.
-     * The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
+     * CreateReport checks a stored design against rule sets and keeps the run as
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
+     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * project its series names, then the rule sets the report names. The run is a full check of the
+     * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
      * hash a report records. A server without --store answers FAILED_PRECONDITION.
      * </pre>
@@ -1625,7 +1630,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design or a pack changed since it ran.
+     * GetReport returns one report, and says whether the design, a library or a rule set changed since
+     * it ran.
      * </pre>
      */
     public void getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request,
@@ -1750,7 +1756,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -1898,9 +1904,10 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
      * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
-     * extends a project, the server keeps that project as a pack, as `agni designs push` does, and
-     * sets the design's packs to it, so the project's own symbol folders are shared rather than copied
-     * into each design. With validate_only the server answers
+     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
+     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
+     * symbol folders are shared rather than copied into each design, and a new series goes in the
+     * project that applies the rule set by default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -1998,10 +2005,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * CreateReport checks a stored design against packs and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
-     * own intent: the default packs of the project the request names, then the packs the report names.
-     * The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
+     * CreateReport checks a stored design against rule sets and keeps the run as
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
+     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * project its series names, then the rule sets the report names. The run is a full check of the
+     * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
      * hash a report records. A server without --store answers FAILED_PRECONDITION.
      * </pre>
@@ -2013,7 +2021,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design or a pack changed since it ran.
+     * GetReport returns one report, and says whether the design, a library or a rule set changed since
+     * it ran.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Report getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request) throws io.grpc.StatusException {
@@ -2133,7 +2142,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -2281,9 +2290,10 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
      * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
-     * extends a project, the server keeps that project as a pack, as `agni designs push` does, and
-     * sets the design's packs to it, so the project's own symbol folders are shared rather than copied
-     * into each design. With validate_only the server answers
+     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
+     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
+     * symbol folders are shared rather than copied into each design, and a new series goes in the
+     * project that applies the rule set by default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -2381,10 +2391,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * CreateReport checks a stored design against packs and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
-     * own intent: the default packs of the project the request names, then the packs the report names.
-     * The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
+     * CreateReport checks a stored design against rule sets and keeps the run as
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
+     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * project its series names, then the rule sets the report names. The run is a full check of the
+     * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
      * hash a report records. A server without --store answers FAILED_PRECONDITION.
      * </pre>
@@ -2396,7 +2407,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design or a pack changed since it ran.
+     * GetReport returns one report, and says whether the design, a library or a rule set changed since
+     * it ran.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Report getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request) {
@@ -2519,7 +2531,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, packs, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -2677,9 +2689,10 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
      * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
-     * extends a project, the server keeps that project as a pack, as `agni designs push` does, and
-     * sets the design's packs to it, so the project's own symbol folders are shared rather than copied
-     * into each design. With validate_only the server answers
+     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
+     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
+     * symbol folders are shared rather than copied into each design, and a new series goes in the
+     * project that applies the rule set by default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -2784,10 +2797,11 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * CreateReport checks a stored design against packs and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
-     * own intent: the default packs of the project the request names, then the packs the report names.
-     * The run is a full check of the catalog the packs compose, as `agni check` with no --rule runs. A
+     * CreateReport checks a stored design against rule sets and keeps the run as
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
+     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * project its series names, then the rule sets the report names. The run is a full check of the
+     * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
      * hash a report records. A server without --store answers FAILED_PRECONDITION.
      * </pre>
@@ -2800,7 +2814,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design or a pack changed since it ran.
+     * GetReport returns one report, and says whether the design, a library or a rule set changed since
+     * it ran.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Report> getReport(

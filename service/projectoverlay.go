@@ -98,7 +98,7 @@ func (r *ProjectResolver) Overlay(ctx context.Context, uri mounts.URI, req *weba
 
 // OverlayUnder is Overlay with packs layered between the design's config and the request's, each in
 // the order given (agni issue 1704). OverlayFor says how a pack layers.
-func (r *ProjectResolver) OverlayUnder(ctx context.Context, uri mounts.URI, packs []*webapi.Pack, req *webapi.OverlayConfig, baseConvention string) (Overlay, error) {
+func (r *ProjectResolver) OverlayUnder(ctx context.Context, uri mounts.URI, packs []*webapi.PackRecord, req *webapi.OverlayConfig, baseConvention string) (Overlay, error) {
 	defer timing.Begin(ctx, "resolve.overlay")()
 	var p *webapi.Project
 	var d *webapi.Design
@@ -205,7 +205,7 @@ func (r *ProjectResolver) designConfig(ctx context.Context, uri mounts.URI) (*we
 // layer in order, so a later pack's checklist replaces an earlier one's of the same name and keeps
 // its place (agni issue 1746). `agni review --pack` and the viewer's Review panel both list them
 // this way, so the first is the default in both.
-func PackChecklists(packs []*webapi.Pack) ([]*webapi.NamedChecklist, map[string]string) {
+func PackChecklists(packs []*webapi.PackRecord) ([]*webapi.NamedChecklist, map[string]string) {
 	var lists []*webapi.NamedChecklist
 	from := map[string]string{}
 	for _, p := range packs {

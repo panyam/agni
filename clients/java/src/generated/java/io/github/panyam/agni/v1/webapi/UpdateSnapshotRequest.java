@@ -91,7 +91,7 @@ private static final long serialVersionUID = 0L;
   private com.google.protobuf.FieldMask updateMask_;
   /**
    * <pre>
-   * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+   * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
    * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
    * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
    * </pre>
@@ -105,7 +105,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+   * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
    * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
    * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
    * </pre>
@@ -119,7 +119,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+   * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
    * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
    * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
    * </pre>
@@ -685,7 +685,7 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.FieldMask, com.google.protobuf.FieldMask.Builder, com.google.protobuf.FieldMaskOrBuilder> updateMaskBuilder_;
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -698,7 +698,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -715,7 +715,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -735,7 +735,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -755,7 +755,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -782,7 +782,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -801,7 +801,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -815,7 +815,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>
@@ -832,7 +832,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+     * update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
      * as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
      * Sending the same definition again reads the files again, and that refreshes a stale snapshot.
      * </pre>

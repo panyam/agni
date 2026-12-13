@@ -41,7 +41,7 @@ func ruleSetConfigOf(cfg *webapi.AnalysisConfig) *webapi.RuleSetConfig {
 // ruleSetRecord is the record a server keeps r as: its config in the project.yaml shape, which the
 // overlay layers. The naming rules become a convention with no lexicon, so they check names under
 // whatever lexicon the design's libraries teach.
-func ruleSetRecord(r *webapi.RuleSetConfig) *webapi.Pack {
+func ruleSetRecord(r *webapi.RuleSetConfig) *webapi.PackRecord {
 	cfg := &webapi.AnalysisConfig{
 		RuleUris:     r.GetRuleUris(),
 		QuerySetUris: r.GetQuerySetUris(),
@@ -52,16 +52,16 @@ func ruleSetRecord(r *webapi.RuleSetConfig) *webapi.Pack {
 	if r.GetNamingNamespace() != "" || len(r.GetNamingRules()) > 0 {
 		cfg.Conventions = &configpb.NamingConvention{Name: r.GetNamingNamespace(), Rules: r.GetNamingRules()}
 	}
-	return &webapi.Pack{Config: cfg}
+	return &webapi.PackRecord{Config: cfg}
 }
 
-func toRuleSetRecord(r *webapi.RuleSet) *webapi.Pack {
+func toRuleSetRecord(r *webapi.RuleSet) *webapi.PackRecord {
 	p := ruleSetRecord(r.GetConfig())
 	p.Name, p.Title, p.Files = r.GetName(), r.GetTitle(), r.GetFiles()
 	return p
 }
 
-func ruleSetOf(p *webapi.Pack) *webapi.RuleSet {
+func ruleSetOf(p *webapi.PackRecord) *webapi.RuleSet {
 	if p == nil {
 		return nil
 	}
@@ -71,7 +71,7 @@ func ruleSetOf(p *webapi.Pack) *webapi.RuleSet {
 	}
 }
 
-func ruleSetsOf(ps []*webapi.Pack) []*webapi.RuleSet {
+func ruleSetsOf(ps []*webapi.PackRecord) []*webapi.RuleSet {
 	out := make([]*webapi.RuleSet, 0, len(ps))
 	for _, p := range ps {
 		out = append(out, ruleSetOf(p))

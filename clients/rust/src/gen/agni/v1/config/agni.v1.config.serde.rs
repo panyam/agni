@@ -31,6 +31,9 @@ impl serde::Serialize for Assignment {
         if self.tokens {
             len += 1;
         }
+        if !self.yields_to.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.Assignment", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -56,6 +59,9 @@ impl serde::Serialize for Assignment {
         if self.tokens {
             struct_ser.serialize_field("tokens", &self.tokens)?;
         }
+        if !self.yields_to.is_empty() {
+            struct_ser.serialize_field("yieldsTo", &self.yields_to)?;
+        }
         struct_ser.end()
     }
 }
@@ -76,6 +82,8 @@ impl<'de> serde::Deserialize<'de> for Assignment {
             "sets",
             "overrides",
             "tokens",
+            "yields_to",
+            "yieldsTo",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -88,6 +96,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
             Sets,
             Overrides,
             Tokens,
+            YieldsTo,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -117,6 +126,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                             "sets" => Ok(GeneratedField::Sets),
                             "overrides" => Ok(GeneratedField::Overrides),
                             "tokens" => Ok(GeneratedField::Tokens),
+                            "yieldsTo" | "yields_to" => Ok(GeneratedField::YieldsTo),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -144,6 +154,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                 let mut sets__ = None;
                 let mut overrides__ = None;
                 let mut tokens__ = None;
+                let mut yields_to__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -196,6 +207,12 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                             }
                             tokens__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::YieldsTo => {
+                            if yields_to__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("yieldsTo"));
+                            }
+                            yields_to__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Assignment {
@@ -207,6 +224,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                     sets: sets__.unwrap_or_default(),
                     overrides: overrides__.unwrap_or_default(),
                     tokens: tokens__.unwrap_or_default(),
+                    yields_to: yields_to__.unwrap_or_default(),
                 })
             }
         }

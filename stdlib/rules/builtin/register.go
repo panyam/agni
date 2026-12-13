@@ -29,6 +29,8 @@ func init() {
 // part marked do-not-populate. check.Run evaluates these, and the catalog groups them for display.
 var rules = []*check.Rule{
 	singlePinNet,
+	assignmentOverlap,
+	voltsAgreement,
 	unconnectedComponent,
 	unconnectedPin,
 	danglingEndpoint,

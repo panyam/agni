@@ -85,7 +85,7 @@ type Snap struct {
 	Config *webapi.OverlayConfig
 	// Packs are the packs the design was read under, in order, as they were read. ListChecklists
 	// offers their checklists (agni issue 1851).
-	Packs    []*webapi.Pack
+	Packs    []*webapi.PackRecord
 	Revision string
 	// Imagine a client sends a design's files. A snapshot of those files reads through Loader and
 	// Projects. A snapshot of files the host serves has both nil, and it reads through the service's
@@ -768,7 +768,7 @@ func (s *SnapshotService) designURI(ctx context.Context, def *webapi.Snapshot) (
 
 // definitionPacks looks up the packs a definition names and returns them with each one's hash, in
 // order (agni issue 1704). A definition naming none returns nil.
-func (s *SnapshotService) definitionPacks(ctx context.Context, def *webapi.Snapshot) ([]*webapi.Pack, []string, error) {
+func (s *SnapshotService) definitionPacks(ctx context.Context, def *webapi.Snapshot) ([]*webapi.PackRecord, []string, error) {
 	names, err := s.packNamesOf(ctx, def)
 	if err != nil || len(names) == 0 {
 		return nil, nil, err

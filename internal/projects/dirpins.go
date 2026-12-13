@@ -28,7 +28,7 @@ func versionKey(id string) (base, key string, ok bool) {
 }
 
 // Pin keeps the version of pack id named version as `<id>@<version>`.
-func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.Pack, error) {
+func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.PackRecord, error) {
 	vid := id + "@" + version
 	_, key, ok := versionKey(vid)
 	if !ok {
@@ -48,7 +48,7 @@ func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.Pack, e
 	if v := service.PackVersion(cur.GetHash()); v != version {
 		return nil, fmt.Errorf("%w: %s holds version %s now, not %s, and only its current version can be pinned", service.ErrFailedPrecondition, r.name(id), v, version)
 	}
-	pinned := proto.Clone(cur).(*webapi.Pack)
+	pinned := proto.Clone(cur).(*webapi.PackRecord)
 	pinned.Name = r.name(vid)
 	b, err := protojson.Marshal(pinned)
 	if err != nil {
@@ -62,12 +62,12 @@ func (r *DirPacks) Pin(ctx context.Context, id, version string) (*webapi.Pack, e
 }
 
 // pinnedVersions reads every pinned version, of every pack.
-func (r *DirPacks) pinnedVersions(ctx context.Context) ([]*webapi.Pack, error) {
+func (r *DirPacks) pinnedVersions(ctx context.Context) ([]*webapi.PackRecord, error) {
 	entries, err := r.recs.List(ctx, "")
 	if err != nil {
 		return nil, err
 	}
-	var out []*webapi.Pack
+	var out []*webapi.PackRecord
 	for _, e := range entries {
 		id, ok := strings.CutSuffix(e.Name, ".json")
 		if !ok || e.Dir {
@@ -86,7 +86,7 @@ func (r *DirPacks) pinnedVersions(ctx context.Context) ([]*webapi.Pack, error) {
 }
 
 // keptAndPinned is every pack as kept now, then every pinned version.
-func (r *DirPacks) keptAndPinned(ctx context.Context) ([]*webapi.Pack, error) {
+func (r *DirPacks) keptAndPinned(ctx context.Context) ([]*webapi.PackRecord, error) {
 	all, err := r.Packs(ctx)
 	if err != nil {
 		return nil, err

@@ -20,20 +20,20 @@ func TestAPinnedVersionOutlivesThePacksNextVersion(t *testing.T) {
 	ps, _, l := dirPacks(t)
 	cfg := &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	first, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: cfg, Files: v1.files}, v1.source)
+	first, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: cfg, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
 	version := service.PackVersion(first.GetHash())
 	pinned, err := ps.Pin(ctx, "house", version)
-	if err != nil || pinned.GetName() != "packs/house@"+version || pinned.GetHash() != first.GetHash() || pinned.GetUri() != first.GetUri() {
-		t.Fatalf("Pin = %v, %v; want packs/house@%s with the pack's hash and view", pinned, err, version)
+	if err != nil || pinned.GetName() != first.GetName()+"@"+version || pinned.GetHash() != first.GetHash() || pinned.GetUri() != first.GetUri() {
+		t.Fatalf("Pin = %v, %v; want %s@%s with the record's hash and view", pinned, err, first.GetName(), version)
 	}
 	if again, err := ps.Pin(ctx, "house", version); err != nil || again.GetName() != pinned.GetName() {
 		t.Errorf("pinning the same version again = %v, %v; want it as kept", again, err)
 	}
 	v2 := uploadOf(map[string]string{"profiles/can.yaml": "name: can2\n"})
-	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.Pack) error { p.Files = v2.files; return nil }, v2.source)
+	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.PackRecord) error { p.Files = v2.files; return nil }, v2.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestAReadBuildsAPinnedViewThisPodLacks(t *testing.T) {
 	ctx := context.Background()
 	ps, _, l := dirPacks(t)
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	first, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: v1.files}, v1.source)
+	first, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestAReadBuildsAPinnedViewThisPodLacks(t *testing.T) {
 	if _, err := ps.Pin(ctx, "house", version); err != nil {
 		t.Fatal(err)
 	}
-	view := filepath.Join(ViewsRoot(l.uploads), "@packs", "house", version)
+	view := filepath.Join(ViewsRoot(l.uploads), filepath.FromSlash(strings.TrimPrefix(first.GetUri(), "mount://uploads/")))
 	if err := os.RemoveAll(view); err != nil {
 		t.Fatal(err)
 	}

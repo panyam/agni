@@ -27,7 +27,7 @@ Much of this extends work mission #1264 built.
 | Rules panel, `ListRules` | the catalog, selection, availability | the same, with each rule's template, params, pack and implementation |
 | Project bar and convention bar | the project in effect, and a built-in catalog toggle | the stack bar |
 | `LexiconService` | `GetLexicon`, `ExplainNet`, `CompareLexicons`, `RenderConvention` | a view over `PropertyService`, deprecated |
-| `PackService` | a pack as one `AnalysisConfig` with files | the same document, read part by part, edited through drafts |
+| `LibraryService`, `RuleSetService` | a library or a rule set as one `AnalysisConfig` with files (agni issue 2451) | the same document, read part by part, edited through drafts |
 
 ## PropertyService
 
@@ -48,7 +48,7 @@ for every key, every entity and every kind of claim.
 to a net's `role` claims and the name patterns it matched, and `CompareLexicons` is
 `CompareAssignments` over one design. The existing CLI and browser-engine tests keep passing
 against the new code. `GetLexicon` becomes part of the stack bar's effective-config call.
-`RenderConvention` becomes `PackService.RenderPack`.
+`RenderConvention` becomes `LibraryService.RenderLibrary`.
 
 The CLI gains `agni explain <design>`, which explains a net, a pin or a component. `agni lexicon`
 stays as an alias for the role slice.
@@ -63,17 +63,22 @@ since generated clients in other languages call it from outside the repo.
 
 ## Packs: one document, read part by part
 
+Since agni issue 2451 a pack is one of two kinds. Assignments and keys say how to read a design, so
+they live in a library, `libraries/{library}`. Edge classes, group kinds and asserts say what to
+check, so they live in a rule set, `rulesets/{rule_set}`. On this page "pack" means either kind, and
+each kind's parts sit under its own name.
+
 A pack stays one versioned document. Most packs are written in git and pushed or linked, and a
 linked pack is a mirror of its repo, so editing parts of it on the server would fight the next sync.
 One document also keeps one hash per version.
 
 Each part has a stable id within the pack, and read-only child resources address it.
 
-- `packs/{pack}/assignments/{assignment}`
-- `packs/{pack}/keys/{key}`
-- `packs/{pack}/edge-classes/{class}`
-- `packs/{pack}/group-kinds/{kind}`
-- `packs/{pack}/asserts/{assert}`
+- `libraries/{library}/assignments/{assignment}`
+- `libraries/{library}/keys/{key}`
+- `rulesets/{rule_set}/edge-classes/{class}`
+- `rulesets/{rule_set}/group-kinds/{kind}`
+- `rulesets/{rule_set}/asserts/{assert}`
 
 Each has `Get` and `List`, ten rpcs in all. `ExplainEntity` links a claim to the assignment that made
 it. There are no child mutators, since five kinds with five methods each would be 25 rpcs in four
@@ -86,7 +91,7 @@ Trying a change and keeping it are different jobs.
 **Trying is a value.** `CompareAssignments` takes the change as operations on named parts, against a
 base pack version. It stores nothing.
 
-**Keeping is a resource.** `packs/{pack}/drafts/{draft}` holds the base version, the operations, the
+**Keeping is a resource.** `libraries/{library}/drafts/{draft}`, or a rule set's, holds the base version, the operations, the
 owner and an update time. A draft has a URL, so Bob can open Alice's draft, see its results and
 comment before it reaches 40 designs.
 
@@ -164,7 +169,7 @@ convention bar exist (`web/src/project.ts`). The stack bar replaces both.
 - A checkbox on each layer views the design without it. Every layer off but the default is today's
   "built-in catalog". Another set of packs is another snapshot, so a toggle reads the design again
   and the bar says it is reading.
-- A layer that is off is stated in the bar, such as "viewing without `packs/team`", in the place
+- A layer that is off is stated in the bar, such as "viewing without `rulesets/team`", in the place
   where "built-in catalog" shows today. A screenshot of a view with fewer findings then carries the
   reason.
 

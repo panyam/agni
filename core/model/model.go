@@ -212,6 +212,11 @@ type Model interface {
 	// regulator internal such as 12V_FB states none, since the default pack's feedback assignment
 	// beats its voltage claim. net.nominal_voltage and net.signal_level read it.
 	NameVoltage(n *ir.Net) (volts float64, ok bool)
+	// NetClaims is every claim about a net with its source and producer: its stamped properties, or
+	// its name's claims for a net built without the ingestion pass. A rule reads one key through a
+	// stated reading, classify.ReadProperty with effective, max or min, and names the claim it used
+	// (agni 2418).
+	NetClaims(n *ir.Net) []*ir.Property
 	// RailMaxVoltage is the net.max_voltage fact. It is the net's max_voltage attribute when the net
 	// carries one, otherwise NominalVoltage of its name.
 	RailMaxVoltage(n *ir.Net) (volts float64, ok bool)

@@ -44,7 +44,7 @@ func TestAPackRefusesConfigItCannotRead(t *testing.T) {
 		"a path naming no file":   {&webapi.AnalysisConfig{ParamUris: []string{"params"}}, false},
 		"a prefix of a file name": {&webapi.AnalysisConfig{ProfileUris: []string{"prof"}}, false},
 	} {
-		err := checkPackOf(packsKind, &webapi.Pack{Config: c.cfg, Files: files})
+		err := checkPackOf(ruleSetsKind, &webapi.PackRecord{Config: c.cfg, Files: files})
 		if c.ok != (err == nil) || (!c.ok && !errors.Is(err, ErrInvalidArgument)) {
 			t.Errorf("%s: checkPack = %v; want ok=%v", name, err, c.ok)
 		}
@@ -53,7 +53,7 @@ func TestAPackRefusesConfigItCannotRead(t *testing.T) {
 
 // A pack's relative paths become URIs under its own folder, and a mount:// URI stays as written.
 func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
-	cfg, err := packConfigURIs(&webapi.Pack{
+	cfg, err := packConfigURIs(&webapi.PackRecord{
 		Name:   "packs/house",
 		Uri:    "mount://uploads/@packs/house/abc123def456",
 		Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}, ParamUris: []string{"mount://team/params"}},
@@ -67,14 +67,14 @@ func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
 	if got := cfg.GetParamUris(); len(got) != 1 || got[0] != "mount://team/params" {
 		t.Errorf("param uris = %v; want the mount uri as written", got)
 	}
-	if _, err := packConfigURIs(&webapi.Pack{Name: "packs/x", Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}}); !errors.Is(err, ErrFailedPrecondition) {
+	if _, err := packConfigURIs(&webapi.PackRecord{Name: "packs/x", Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("a relative path on a pack with no files = %v; want ErrFailedPrecondition", err)
 	}
 }
 
-type packMap map[string]*webapi.Pack
+type packMap map[string]*webapi.PackRecord
 
-func (m packMap) Kept(_ context.Context, name string) (*webapi.Pack, error) {
+func (m packMap) Kept(_ context.Context, name string) (*webapi.PackRecord, error) {
 	if p, ok := m[name]; ok {
 		return p, nil
 	}
@@ -107,20 +107,20 @@ func TestPacksLayerBetweenTheDesignAndTheRequest(t *testing.T) {
 		return &configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{"VCC": {Domain: domain, Nominal: gproto.Float64(3.3)}}}
 	}
 	design := &webapi.Design{Name: "designs/gw", Config: &webapi.AnalysisConfig{Conventions: conv("board", "^D$"), Intent: intentFor("design")}}
-	a := &webapi.Pack{Name: "packs/a", Config: &webapi.AnalysisConfig{Conventions: conv("a", "^A$"), Intent: intentFor("a")}}
-	b := &webapi.Pack{Name: "packs/b", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{{Name: "b"}}}}
+	a := &webapi.PackRecord{Name: "packs/a", Config: &webapi.AnalysisConfig{Conventions: conv("a", "^A$"), Intent: intentFor("a")}}
+	b := &webapi.PackRecord{Name: "packs/b", Config: &webapi.AnalysisConfig{Checklists: []*webapi.NamedChecklist{{Name: "b"}}}}
 	for _, c := range []struct {
 		name   string
-		packs  []*webapi.Pack
+		packs  []*webapi.PackRecord
 		req    *webapi.OverlayConfig
 		conv   string
 		src    webapi.LexiconSource
 		domain string
 	}{
 		{"no packs", nil, nil, "board", webapi.LexiconSource_LEXICON_SOURCE_DESIGN, "design"},
-		{"one pack", []*webapi.Pack{a}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_PACK, "a"},
-		{"a later pack with no convention keeps the earlier one's", []*webapi.Pack{a, b}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_PACK, "a"},
-		{"the request over the packs", []*webapi.Pack{a}, &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{Conventions: conv("try", "^R$"), Intent: intentFor("request")}},
+		{"one pack", []*webapi.PackRecord{a}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
+		{"a later pack with no convention keeps the earlier one's", []*webapi.PackRecord{a, b}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
+		{"the request over the packs", []*webapi.PackRecord{a}, &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{Conventions: conv("try", "^R$"), Intent: intentFor("request")}},
 			"try", webapi.LexiconSource_LEXICON_SOURCE_REQUEST, "request"},
 	} {
 		ov, err := overlayFor(ctx, nil, nil, nil, design, c.packs, c.req, "")
@@ -136,31 +136,31 @@ func TestPacksLayerBetweenTheDesignAndTheRequest(t *testing.T) {
 	}
 }
 
-// PackService checks ids, masks and names before it reaches the store, and a server with no store
-// says which flag it needs.
-func TestPackServiceRefusesBadRequests(t *testing.T) {
+// RuleSetService checks ids, masks and names before it reaches the store, and a server with no store
+// says which flag it needs. LibraryService runs the same kernel.
+func TestRuleSetServiceRefusesBadRequests(t *testing.T) {
 	ctx := context.Background()
-	none := NewPackService(nil, nil)
-	if _, err := none.CreatePack(ctx, &webapi.CreatePackRequest{PackId: "a"}); !errors.Is(err, ErrFailedPrecondition) {
+	none := NewRuleSetService(nil)
+	if _, err := none.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "a"}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("create with no store = %v; want ErrFailedPrecondition", err)
 	}
-	if _, err := none.GetPack(ctx, &webapi.GetPackRequest{Name: "packs/a"}); !errors.Is(err, ErrNotFound) {
+	if _, err := none.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "rulesets/a"}); !errors.Is(err, ErrNotFound) {
 		t.Errorf("get with no store = %v; want ErrNotFound", err)
 	}
-	if resp, err := none.ListPacks(ctx, &webapi.ListPacksRequest{}); err != nil || len(resp.GetPacks()) != 0 {
+	if resp, err := none.ListRuleSets(ctx, &webapi.ListRuleSetsRequest{}); err != nil || len(resp.GetRuleSets()) != 0 {
 		t.Errorf("list with no store = %v, %v; want empty", resp, err)
 	}
-	if _, err := none.ListPacks(ctx, &webapi.ListPacksRequest{Filter: `title = "a"`}); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := none.ListRuleSets(ctx, &webapi.ListRuleSetsRequest{Filter: `title = "a"`}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("list with a filter = %v; want ErrInvalidArgument, as none is implemented", err)
 	}
-	if _, err := none.GetPack(ctx, &webapi.GetPackRequest{Name: "projects/a"}); !errors.Is(err, ErrInvalidArgument) {
-		t.Errorf("get projects/a = %v; want ErrInvalidArgument", err)
+	if _, err := none.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "libraries/a"}); !errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("get libraries/a as a rule set = %v; want ErrInvalidArgument", err)
 	}
-	svc := NewPackService(&nopPacks{}, nil)
-	if _, err := svc.CreatePack(ctx, &webapi.CreatePackRequest{PackId: "Bad Id"}); !errors.Is(err, ErrInvalidArgument) {
+	svc := NewRuleSetService(NewRuleSetKeeper(&nopPacks{}, nil))
+	if _, err := svc.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "Bad Id"}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("create with a bad id = %v; want ErrInvalidArgument", err)
 	}
-	if _, err := svc.UpdatePack(ctx, &webapi.UpdatePackRequest{Pack: &webapi.Pack{Name: "packs/a"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"hash"}}}); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := svc.UpdateRuleSet(ctx, &webapi.UpdateRuleSetRequest{RuleSet: &webapi.RuleSet{Name: "rulesets/a"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"hash"}}}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("update of hash = %v; want ErrInvalidArgument", err)
 	}
 }
@@ -168,16 +168,16 @@ func TestPackServiceRefusesBadRequests(t *testing.T) {
 // nopPacks is a PackStore that holds nothing, for checks that never reach it.
 type nopPacks struct{}
 
-func (nopPacks) Pack(context.Context, string) (*webapi.Pack, error) { return nil, ErrNotFound }
-func (nopPacks) Packs(context.Context) ([]*webapi.Pack, error)      { return nil, nil }
+func (nopPacks) Pack(context.Context, string) (*webapi.PackRecord, error) { return nil, ErrNotFound }
+func (nopPacks) Packs(context.Context) ([]*webapi.PackRecord, error)      { return nil, nil }
 func (nopPacks) DeletePack(context.Context, string) error           { return ErrNotFound }
-func (nopPacks) Pin(context.Context, string, string) (*webapi.Pack, error) {
+func (nopPacks) Pin(context.Context, string, string) (*webapi.PackRecord, error) {
 	return nil, ErrNotFound
 }
-func (nopPacks) CreatePack(context.Context, string, *webapi.Pack, BlobSource) (*webapi.Pack, error) {
+func (nopPacks) CreatePack(context.Context, string, *webapi.PackRecord, BlobSource) (*webapi.PackRecord, error) {
 	return nil, errors.New("unreached")
 }
-func (nopPacks) UpdatePack(context.Context, string, func(*webapi.Pack) error, BlobSource) (*webapi.Pack, error) {
+func (nopPacks) UpdatePack(context.Context, string, func(*webapi.PackRecord) error, BlobSource) (*webapi.PackRecord, error) {
 	return nil, errors.New("unreached")
 }
 
@@ -198,11 +198,11 @@ func TestAStoredDesignKeepsItsIntentAlone(t *testing.T) {
 // pack's rules join the earlier one's lexicon rather than replacing the whole convention.
 func TestALaterPacksNamingRulesKeepTheEarlierPacksLexicon(t *testing.T) {
 	ctx := context.Background()
-	lex := &webapi.Pack{Name: "packs/lib", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Lexicon: &configpb.NamingLexicon{
+	lex := &webapi.PackRecord{Name: "packs/lib", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Lexicon: &configpb.NamingLexicon{
 		Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^VRAIL_"}}}}}}}
-	rules := &webapi.Pack{Name: "packs/team", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "team",
+	rules := &webapi.PackRecord{Name: "packs/team", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "team",
 		Rules: []*configpb.NamingRule{{Name: "signal-net-naming", Allow: []string{"^[A-Z0-9_]+$"}}}}}}
-	ov, err := overlayFor(ctx, nil, nil, nil, &webapi.Design{Name: "designs/gw"}, []*webapi.Pack{lex, rules}, nil, "")
+	ov, err := overlayFor(ctx, nil, nil, nil, &webapi.Design{Name: "designs/gw"}, []*webapi.PackRecord{lex, rules}, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}

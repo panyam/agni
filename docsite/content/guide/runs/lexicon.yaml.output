@@ -2,6 +2,10 @@
 SENSOR_3V3
   rail (convention): the name matches the rail pattern _[0-9]+V[0-9]$
 
+its claims
+  role   rail  assign:rail     counts
+  volts  3.3   assign:voltage  counts
+
 its name matches
   net.rail  pattern  _[0-9]+V[0-9]$  design (sensor-house)
 #agni-step

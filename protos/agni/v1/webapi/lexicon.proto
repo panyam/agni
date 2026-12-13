@@ -49,9 +49,9 @@ enum LexiconSource {
   LEXICON_SOURCE_DESIGN = 4;
   // The request. The CLI sends its --conventions file this way.
   LEXICON_SOURCE_REQUEST = 5;
-  // A pack the snapshot was read under, packs/{pack} (agni issue 1704). A later pack's convention
-  // replaces an earlier one's, and the request's replaces a pack's.
-  LEXICON_SOURCE_PACK = 6;
+  // A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
+  // library's lexicon replaces an earlier one's, and the request's replaces a library's.
+  LEXICON_SOURCE_LIBRARY = 6;
 }
 
 // LexiconEntry is one pattern, exclusion, prefix, family or switch of the effective lexicon.
@@ -110,6 +110,10 @@ message ExplainNetResponse {
   // matches are the effective lexicon's net-name entries that match the name's hierarchy leaf, in
   // GetLexicon's order. A matching `exclude` kept the name out of its vocabulary.
   repeated LexiconEntry matches = 3;
+  // claims are the net's stamped properties, each with its source and producer. A claim another
+  // assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+  // conflicts_with (agni 2415).
+  repeated agni.v1.ir.Property claims = 4;
 }
 
 message CompareLexiconsRequest {

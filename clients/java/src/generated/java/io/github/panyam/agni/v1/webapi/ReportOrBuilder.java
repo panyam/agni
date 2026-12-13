@@ -32,56 +32,8 @@ public interface ReportOrBuilder extends
 
   /**
    * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @return A list containing the packs.
-   */
-  java.util.List<java.lang.String>
-      getPacksList();
-  /**
-   * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @return The count of packs.
-   */
-  int getPacksCount();
-  /**
-   * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @param index The index of the element to return.
-   * @return The packs at the given index.
-   */
-  java.lang.String getPacks(int index);
-  /**
-   * <pre>
-   * packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-   * project's default packs, then the ones the request named. CreateReport reads the request's from
-   * here.
-   * </pre>
-   *
-   * <code>repeated string packs = 2 [json_name = "packs"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPacksBytes(int index);
-
-  /**
-   * <pre>
-   * project is the project whose default packs applied first, "projects/{project}", empty for none.
+   * project is the project whose default rule sets applied first, "projects/{project}", empty for
+   * none.
    * </pre>
    *
    * <code>string project = 3 [json_name = "project"];</code>
@@ -90,7 +42,8 @@ public interface ReportOrBuilder extends
   java.lang.String getProject();
   /**
    * <pre>
-   * project is the project whose default packs applied first, "projects/{project}", empty for none.
+   * project is the project whose default rule sets applied first, "projects/{project}", empty for
+   * none.
    * </pre>
    *
    * <code>string project = 3 [json_name = "project"];</code>
@@ -120,47 +73,6 @@ public interface ReportOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDesignHashBytes();
-
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @return A list containing the packHashes.
-   */
-  java.util.List<java.lang.String>
-      getPackHashesList();
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @return The count of packHashes.
-   */
-  int getPackHashesCount();
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @param index The index of the element to return.
-   * @return The packHashes at the given index.
-   */
-  java.lang.String getPackHashes(int index);
-  /**
-   * <pre>
-   * pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-   * </pre>
-   *
-   * <code>repeated string pack_hashes = 5 [json_name = "packHashes"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packHashes at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPackHashesBytes(int index);
 
   /**
    * <pre>
@@ -229,51 +141,6 @@ public interface ReportOrBuilder extends
    * @return The designChanged.
    */
   boolean getDesignChanged();
-
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @return A list containing the packsChanged.
-   */
-  java.util.List<java.lang.String>
-      getPacksChangedList();
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @return The count of packsChanged.
-   */
-  int getPacksChangedCount();
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @param index The index of the element to return.
-   * @return The packsChanged at the given index.
-   */
-  java.lang.String getPacksChanged(int index);
-  /**
-   * <pre>
-   * packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-   * Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string packs_changed = 9 [json_name = "packsChanged"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packsChanged at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPacksChangedBytes(int index);
 
   /**
    * <pre>
@@ -375,70 +242,6 @@ java.lang.String defaultValue);
    */
   com.google.protobuf.ByteString
       getRevisionBytes();
-
-  /**
-   * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
-   */
-  int getPackVersionsCount();
-  /**
-   * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
-   */
-  boolean containsPackVersions(
-      java.lang.String key);
-  /**
-   * Use {@link #getPackVersionsMap()} instead.
-   */
-  @java.lang.Deprecated
-  java.util.Map<java.lang.String, java.lang.String>
-  getPackVersions();
-  /**
-   * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
-   */
-  java.util.Map<java.lang.String, java.lang.String>
-  getPackVersionsMap();
-  /**
-   * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
-   */
-  /* nullable */
-java.lang.String getPackVersionsOrDefault(
-      java.lang.String key,
-      /* nullable */
-java.lang.String defaultValue);
-  /**
-   * <pre>
-   * pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-   * then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-   * with no history, has none. Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; pack_versions = 13 [json_name = "packVersions"];</code>
-   */
-  java.lang.String getPackVersionsOrThrow(
-      java.lang.String key);
 
   /**
    * <pre>

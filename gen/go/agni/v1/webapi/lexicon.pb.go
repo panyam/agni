@@ -38,9 +38,9 @@ const (
 	LexiconSource_LEXICON_SOURCE_DESIGN LexiconSource = 4
 	// The request. The CLI sends its --conventions file this way.
 	LexiconSource_LEXICON_SOURCE_REQUEST LexiconSource = 5
-	// A pack the snapshot was read under, packs/{pack} (agni issue 1704). A later pack's convention
-	// replaces an earlier one's, and the request's replaces a pack's.
-	LexiconSource_LEXICON_SOURCE_PACK LexiconSource = 6
+	// A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
+	// library's lexicon replaces an earlier one's, and the request's replaces a library's.
+	LexiconSource_LEXICON_SOURCE_LIBRARY LexiconSource = 6
 )
 
 // Enum value maps for LexiconSource.
@@ -52,7 +52,7 @@ var (
 		3: "LEXICON_SOURCE_PROJECT",
 		4: "LEXICON_SOURCE_DESIGN",
 		5: "LEXICON_SOURCE_REQUEST",
-		6: "LEXICON_SOURCE_PACK",
+		6: "LEXICON_SOURCE_LIBRARY",
 	}
 	LexiconSource_value = map[string]int32{
 		"LEXICON_SOURCE_UNSPECIFIED": 0,
@@ -61,7 +61,7 @@ var (
 		"LEXICON_SOURCE_PROJECT":     3,
 		"LEXICON_SOURCE_DESIGN":      4,
 		"LEXICON_SOURCE_REQUEST":     5,
-		"LEXICON_SOURCE_PACK":        6,
+		"LEXICON_SOURCE_LIBRARY":     6,
 	}
 )
 
@@ -371,7 +371,11 @@ type ExplainNetResponse struct {
 	Roles []*ir.NetRole `protobuf:"bytes,2,rep,name=roles,proto3" json:"roles,omitempty"`
 	// matches are the effective lexicon's net-name entries that match the name's hierarchy leaf, in
 	// GetLexicon's order. A matching `exclude` kept the name out of its vocabulary.
-	Matches       []*LexiconEntry `protobuf:"bytes,3,rep,name=matches,proto3" json:"matches,omitempty"`
+	Matches []*LexiconEntry `protobuf:"bytes,3,rep,name=matches,proto3" json:"matches,omitempty"`
+	// claims are the net's stamped properties, each with its source and producer. A claim another
+	// assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+	// conflicts_with (agni 2415).
+	Claims        []*ir.Property `protobuf:"bytes,4,rep,name=claims,proto3" json:"claims,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -423,6 +427,13 @@ func (x *ExplainNetResponse) GetRoles() []*ir.NetRole {
 func (x *ExplainNetResponse) GetMatches() []*LexiconEntry {
 	if x != nil {
 		return x.Matches
+	}
+	return nil
+}
+
+func (x *ExplainNetResponse) GetClaims() []*ir.Property {
+	if x != nil {
+		return x.Claims
 	}
 	return nil
 }
@@ -663,11 +674,12 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"convention\"A\n" +
 	"\x11ExplainNetRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x10\n" +
-	"\x03net\x18\x02 \x01(\tR\x03net\"\x89\x01\n" +
+	"\x03net\x18\x02 \x01(\tR\x03net\"\xb7\x01\n" +
 	"\x12ExplainNetResponse\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12)\n" +
 	"\x05roles\x18\x02 \x03(\v2\x13.agni.v1.ir.NetRoleR\x05roles\x126\n" +
-	"\amatches\x18\x03 \x03(\v2\x1c.agni.v1.webapi.LexiconEntryR\amatches\"x\n" +
+	"\amatches\x18\x03 \x03(\v2\x1c.agni.v1.webapi.LexiconEntryR\amatches\x12,\n" +
+	"\x06claims\x18\x04 \x03(\v2\x14.agni.v1.ir.PropertyR\x06claims\"x\n" +
 	"\x16CompareLexiconsRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12B\n" +
 	"\vconventions\x18\x02 \x01(\v2 .agni.v1.config.NamingConventionR\vconventions\"H\n" +
@@ -678,15 +690,15 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\x18RenderConventionResponse\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\fR\acontent\x12!\n" +
 	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x1a\n" +
-	"\bfilename\x18\x03 \x01(\tR\bfilename*\xd2\x01\n" +
+	"\bfilename\x18\x03 \x01(\tR\bfilename*\xd5\x01\n" +
 	"\rLexiconSource\x12\x1e\n" +
 	"\x1aLEXICON_SOURCE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16LEXICON_SOURCE_BUILTIN\x10\x01\x12\x19\n" +
 	"\x15LEXICON_SOURCE_SERVER\x10\x02\x12\x1a\n" +
 	"\x16LEXICON_SOURCE_PROJECT\x10\x03\x12\x19\n" +
 	"\x15LEXICON_SOURCE_DESIGN\x10\x04\x12\x1a\n" +
-	"\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x17\n" +
-	"\x13LEXICON_SOURCE_PACK\x10\x062\x85\x03\n" +
+	"\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x1a\n" +
+	"\x16LEXICON_SOURCE_LIBRARY\x10\x062\x85\x03\n" +
 	"\x0eLexiconService\x12S\n" +
 	"\n" +
 	"GetLexicon\x12!.agni.v1.webapi.GetLexiconRequest\x1a\".agni.v1.webapi.GetLexiconResponse\x12S\n" +
@@ -723,7 +735,8 @@ var file_agni_v1_webapi_lexicon_proto_goTypes = []any{
 	(*config.NamingConvention)(nil),  // 10: agni.v1.config.NamingConvention
 	(*config.NamingLexicon)(nil),     // 11: agni.v1.config.NamingLexicon
 	(*ir.NetRole)(nil),               // 12: agni.v1.ir.NetRole
-	(*Table)(nil),                    // 13: agni.v1.webapi.Table
+	(*ir.Property)(nil),              // 13: agni.v1.ir.Property
+	(*Table)(nil),                    // 14: agni.v1.webapi.Table
 }
 var file_agni_v1_webapi_lexicon_proto_depIdxs = []int32{
 	0,  // 0: agni.v1.webapi.LexiconEntry.source:type_name -> agni.v1.webapi.LexiconSource
@@ -733,22 +746,23 @@ var file_agni_v1_webapi_lexicon_proto_depIdxs = []int32{
 	10, // 4: agni.v1.webapi.GetLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
 	12, // 5: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
 	1,  // 6: agni.v1.webapi.ExplainNetResponse.matches:type_name -> agni.v1.webapi.LexiconEntry
-	10, // 7: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	13, // 8: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
-	10, // 9: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	2,  // 10: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
-	4,  // 11: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
-	6,  // 12: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
-	8,  // 13: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
-	3,  // 14: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.GetLexiconResponse
-	5,  // 15: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
-	7,  // 16: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
-	9,  // 17: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
-	14, // [14:18] is the sub-list for method output_type
-	10, // [10:14] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	13, // 7: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
+	10, // 8: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	14, // 9: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
+	10, // 10: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	2,  // 11: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
+	4,  // 12: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
+	6,  // 13: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
+	8,  // 14: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
+	3,  // 15: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.GetLexiconResponse
+	5,  // 16: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
+	7,  // 17: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
+	9,  // 18: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
+	15, // [15:19] is the sub-list for method output_type
+	11, // [11:15] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_lexicon_proto_init() }

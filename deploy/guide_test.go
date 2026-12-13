@@ -103,7 +103,7 @@ func TestTheGuidesBootstrapFileParses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the guide's bootstrap file: %v", err)
 	}
-	if len(plan.Connections) != 1 || len(plan.Mounts) != 2 || len(plan.Packs) != 1 || len(plan.Designs) != 1 || len(plan.Projects) != 1 {
-		t.Errorf("the guide's bootstrap file = %+v; want one connection, two mounts, a pack, a design and a project", plan)
+	if len(plan.Connections) != 1 || len(plan.Mounts) != 2 || len(plan.Libraries) != 1 || len(plan.RuleSets) != 1 || len(plan.Designs) != 1 || len(plan.Projects) != 1 {
+		t.Errorf("the guide's bootstrap file = %+v; want one connection, two mounts, a library, a rule set, a design and a project", plan)
 	}
 }

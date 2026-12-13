@@ -127,7 +127,7 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	r.SourceVersions = sourceVersions(arts)
 	// It names each library and rule set it read with its hash, and the commit each linked one was
 	// read at, so a report after a push says which rules it ran (agni issues 1801, 2451).
-	var libs, sets []*webapi.Pack
+	var libs, sets []*webapi.PackRecord
 	for _, p := range read {
 		if _, ok := librariesKind.id(p.GetName()); ok {
 			libs = append(libs, p)

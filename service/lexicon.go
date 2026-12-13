@@ -129,7 +129,7 @@ func plainStyle(n *yaml.Node) {
 	}
 }
 
-// ExplainNet returns one net's stamped roles and the net-name entries its name matches.
+// ExplainNet returns one net's stamped roles, its claims and the net-name entries its name matches.
 func (s *LexiconService) ExplainNet(ctx context.Context, req *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {
 	ctx, snap, err := s.checks.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
@@ -152,6 +152,9 @@ func (s *LexiconService) ExplainNet(ctx context.Context, req *webapi.ExplainNetR
 	resp := &webapi.ExplainNetResponse{Net: n.GetName()}
 	for _, r := range n.GetRoles() {
 		resp.Roles = append(resp.Roles, proto.Clone(r).(*ir.NetRole))
+	}
+	for _, p := range n.GetProperties() {
+		resp.Claims = append(resp.Claims, proto.Clone(p).(*ir.Property))
 	}
 	leaf := classify.RoleLeaf(n.GetName())
 	for _, e := range lexiconEntries(conv, src) {

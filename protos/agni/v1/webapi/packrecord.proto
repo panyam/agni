@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/designs.proto";
+import "agni/v1/webapi/snapshot.proto";
+import "google/protobuf/timestamp.proto";
+
+// PackRecord is how a server keeps a library or a rule set: its config in the shape a `project.yaml`
+// binds to, holding only that kind's sections, and the files they name (agni issue 2451). The overlay
+// layers it as it layers a project's config. No RPC carries it. LibraryService and RuleSetService
+// answer with Library and RuleSet, and a folder store keeps one as `<id>.json`. Its field names are
+// the ones the stores wrote for a pack, so a record written before the split reads the same.
+message PackRecord {
+  // name is "libraries/{library}" or "rulesets/{rule_set}".
+  string name = 1;
+  string title = 2;
+  // config holds the kind's sections. Its file tiers are each a `mount://` URI or a path among files.
+  AnalysisConfig config = 3;
+  repeated SnapshotFile files = 4;
+  // uri is the folder the files are read from, against which config's relative paths resolve.
+  string uri = 5;
+  // hash names config and files, "sha256:<hex>".
+  string hash = 6;
+  google.protobuf.Timestamp update_time = 7;
+  // source is where a linked record was read from.
+  ArtifactSource source = 8;
+}

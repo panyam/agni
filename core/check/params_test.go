@@ -292,3 +292,86 @@ func TestDatasheetEvidenceIsIdempotent(t *testing.T) {
 		t.Errorf("re-running the pass merges rather than appending; got %d roles", got)
 	}
 }
+
+// ldoDesign wires U1, an LDO, from PMIC_CORE_3V3 into a net named for 1.8 V at its VOUT pin.
+func ldoDesign(mpn string) *ir.Design {
+	return &ir.Design{
+		Libraries: []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{{Name: "LDO", Pins: []*ir.Pin{
+			{Name: "VIN", Designator: "1"}, {Name: "GND", Designator: "2"}, {Name: "VOUT", Designator: "5"},
+		}}}}},
+		Components: []*ir.Component{{RefDes: "U1", Sections: []*ir.ComponentSection{{PartRef: "LDO", LibraryRef: "lib"}}, Mpn: mpn, Prov: &ir.Provenance{SourceFile: "t"}}},
+		Nets: []*ir.Net{
+			{Name: "PMIC_CORE_3V3", Connections: []*ir.Connection{{ComponentRef: "U1", PinRef: "1"}}, Prov: &ir.Provenance{SourceFile: "t"}},
+			{Name: "GND", Connections: []*ir.Connection{{ComponentRef: "U1", PinRef: "2"}}, Prov: &ir.Provenance{SourceFile: "t"}},
+			{Name: "IO_1V8", Connections: []*ir.Connection{{ComponentRef: "U1", PinRef: "5"}}, Prov: &ir.Provenance{SourceFile: "t"}},
+		},
+	}
+}
+
+// ldoSpec is a 3.0 V LDO whose pin table names VOUT the power output. value is its output row.
+func ldoSpec(mpn string, value *parampb.RangeValue) *parampb.PartSpec {
+	f := func(v float64) *float64 { return &v }
+	prov := &parampb.ParamProvenance{DocRef: "ds", Page: 4, TableOrFigure: "Electrical Characteristics", Method: "hand", Confidence: 1}
+	pin := func(id, name, num string, fn parampb.PinFunction) *parampb.Pin {
+		return &parampb.Pin{Id: id, Name: name, Function: fn, Numbers: []*parampb.PinNumber{{PackageRef: "pkg", Number: num}}, Prov: prov}
+	}
+	return &parampb.PartSpec{
+		Mpn: mpn, Docs: []*parampb.SourceDoc{{Id: "ds", Title: mpn + " Rev A"}},
+		Parameters: []*parampb.Parameter{{
+			Name: "Output voltage", Symbol: "VOUT", LimitKind: parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING,
+			Value: value, Unit: "V",
+			Conditions:        []*parampb.Condition{{Symbol: "TA", Eq: f(25), Unit: "C", Raw: "TA = 25C"}},
+			ConditionCoverage: parampb.ConditionCoverage_CONDITION_COVERAGE_COMPLETE, Prov: prov,
+		}},
+		Pins: []*parampb.Pin{
+			pin("vin", "VIN", "1", parampb.PinFunction_PIN_FUNCTION_POWER_INPUT),
+			pin("gnd", "GND", "2", parampb.PinFunction_PIN_FUNCTION_GROUND),
+			pin("vout", "VOUT", "5", parampb.PinFunction_PIN_FUNCTION_POWER_OUTPUT),
+		},
+		Packages: []*parampb.Package{{Id: "pkg", Name: "SOT23-5"}},
+	}
+}
+
+// datasheetVolts lists a net's datasheet volts claims.
+func datasheetVolts(m Model, net string) []*ir.Property {
+	var out []*ir.Property
+	for _, p := range m.NetClaims(netNamed(m, net)) {
+		if p.GetKey() == "volts" && p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// A seeded LDO's output row lands on the net at its power-output pin as a volts claim with a range,
+// and on no other net (agni 2418). Building the model twice still gives one claim.
+func TestAnOutputPinGivesADatasheetVoltsClaim(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	d := ldoDesign("SYN-LDO-3V0")
+	set := param.ParamSet{"SYN-LDO-3V0": ldoSpec("SYN-LDO-3V0", &parampb.RangeValue{Min: f(2.94), Typ: f(3.0), Max: f(3.06)})}
+	NewModel(d, WithParamProvider(set))
+	m := NewModel(d, WithParamProvider(set))
+	got := datasheetVolts(m, "IO_1V8")
+	if len(got) != 1 {
+		t.Fatalf("IO_1V8 datasheet volts claims = %v, want one", got)
+	}
+	p := got[0]
+	if p.GetNum() != 3.0 || p.GetMin() != 2.94 || p.GetMax() != 3.06 || p.GetSource().GetProducer() != "datasheet:SYN-LDO-3V0" {
+		t.Errorf("IO_1V8 claim = %v, want 3.0 V from 2.94 to 3.06 by datasheet:SYN-LDO-3V0", p)
+	}
+	if !strings.Contains(p.GetSource().GetRule(), "U1 pin 5") {
+		t.Errorf("claim rule %q, want it to name U1 pin 5", p.GetSource().GetRule())
+	}
+	if in := datasheetVolts(m, "PMIC_CORE_3V3"); len(in) != 0 {
+		t.Errorf("the input net got a datasheet volts claim: %v", in)
+	}
+}
+
+// An output row stating only a maximum bounds the output and gives no claim.
+func TestAMaxOnlyOutputRowGivesNoClaim(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	m := NewModel(ldoDesign("ACME-REG"), WithParamProvider(param.ParamSet{"ACME-REG": ldoSpec("ACME-REG", &parampb.RangeValue{Max: f(3.6)})}))
+	if got := datasheetVolts(m, "IO_1V8"); len(got) != 0 {
+		t.Errorf("a max-only row gave %v, want no claim", got)
+	}
+}

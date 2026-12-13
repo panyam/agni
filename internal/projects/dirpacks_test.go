@@ -16,15 +16,15 @@ import (
 	"github.com/panyam/agni/service"
 )
 
-// dirPacks is a DirPacks sharing a fresh DirStore's blobs and views, as `agni serve` builds it.
+// dirPacks is a rule set store sharing a fresh DirStore's blobs and views, as `agni serve` builds it.
 func dirPacks(t *testing.T) (*DirPacks, *DirStore, layout) {
 	t.Helper()
 	ds, l := dirStore(t)
-	ps := NewPacks(recordstest.New(t), ds.Blobs(), ViewsRoot(l.uploads), "uploads")
+	ps := NewKindPacks(recordstest.New(t), ds.Blobs(), ViewsRoot(l.uploads), "uploads", "rulesets/", "@rulesets")
 	return ps, ds, l
 }
 
-var packURI = regexp.MustCompile(`^mount://uploads/@packs/house/[0-9a-f]{12}$`)
+var packURI = regexp.MustCompile(`^mount://uploads/@rulesets/house/[0-9a-f]{12}$`)
 
 // A pack's files are linked into a view under the uploads mount, and its config's relative paths
 // read from there (agni issue 1704).
@@ -32,13 +32,13 @@ func TestAPackKeepsItsFilesInAView(t *testing.T) {
 	ctx := context.Background()
 	ps, _, l := dirPacks(t)
 	u := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n", "params/LM1117.textproto": "mpn: \"LM1117\"\n"})
-	in := &webapi.Pack{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}, ParamUris: []string{"params"}}, Files: u.files}
+	in := &webapi.PackRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}, ParamUris: []string{"params"}}, Files: u.files}
 	p, err := ps.CreatePack(ctx, "house", in, u.source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.GetName() != "packs/house" || p.GetTitle() != "house" || !packURI.MatchString(p.GetUri()) || !strings.HasPrefix(p.GetHash(), "sha256:") {
-		t.Fatalf("pack = %v; want packs/house titled by its id, a view uri and a hash", p)
+	if p.GetName() != "rulesets/house" || p.GetTitle() != "house" || !packURI.MatchString(p.GetUri()) || !strings.HasPrefix(p.GetHash(), "sha256:") {
+		t.Fatalf("record = %v; want rulesets/house titled by its id, a view uri and a hash", p)
 	}
 	view := filepath.Join(ViewsRoot(l.uploads), filepath.FromSlash(strings.TrimPrefix(p.GetUri(), "mount://uploads/")))
 	if b, err := os.ReadFile(filepath.Join(view, "profiles", "can.yaml")); err != nil || string(b) != "name: can\n" {
@@ -60,16 +60,16 @@ func TestAPackHashFollowsItsFiles(t *testing.T) {
 	ps, _, _ := dirPacks(t)
 	cfg := &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	first, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: cfg, Files: v1.files}, v1.source)
+	first, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: cfg, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	same, err := ps.UpdatePack(ctx, "house", func(p *webapi.Pack) error { return nil }, v1.source)
+	same, err := ps.UpdatePack(ctx, "house", func(p *webapi.PackRecord) error { return nil }, v1.source)
 	if err != nil || same.GetHash() != first.GetHash() || same.GetUri() != first.GetUri() {
 		t.Errorf("an update changing nothing = %v, %v; want the same hash and view", same, err)
 	}
 	v2 := uploadOf(map[string]string{"profiles/can.yaml": "name: can2\n"})
-	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.Pack) error { p.Files = v2.files; return nil }, v2.source)
+	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.PackRecord) error { p.Files = v2.files; return nil }, v2.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,9 +83,9 @@ func TestAPackHashFollowsItsFiles(t *testing.T) {
 }
 
 // withConvention changes only the pack's convention, and returns the pack.
-func withConvention(t *testing.T, ps *DirPacks, ctx context.Context) *webapi.Pack {
+func withConvention(t *testing.T, ps *DirPacks, ctx context.Context) *webapi.PackRecord {
 	t.Helper()
-	p, err := ps.UpdatePack(ctx, "house", func(p *webapi.Pack) error {
+	p, err := ps.UpdatePack(ctx, "house", func(p *webapi.PackRecord) error {
 		p.Config.Conventions = &configpb.NamingConvention{Name: "house"}
 		return nil
 	}, nil)
@@ -101,7 +101,7 @@ func TestAPackAsksForContentsItLacks(t *testing.T) {
 	ps, _, _ := dirPacks(t)
 	u := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
 	none := func(context.Context, string) ([]byte, bool) { return nil, false }
-	_, err := ps.CreatePack(ctx, "house", &webapi.Pack{Files: u.files}, none)
+	_, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Files: u.files}, none)
 	var missing *service.BlobsMissingError
 	if !errors.As(err, &missing) || len(missing.Hashes) != 1 || missing.Hashes[0] != u.files[0].GetSha256() {
 		t.Fatalf("create with no contents = %v; want BlobsMissing naming the one hash", err)
@@ -114,12 +114,12 @@ func TestAPackAsksForContentsItLacks(t *testing.T) {
 // A store with no uploads keeps a pack naming mount:// URIs and refuses one with files.
 func TestAPackStoreWithoutUploadsKeepsConfigOnly(t *testing.T) {
 	ctx := context.Background()
-	ps := NewPacks(recordstest.New(t), nil, "", "uploads")
-	if p, err := ps.CreatePack(ctx, "shared", &webapi.Pack{Config: &webapi.AnalysisConfig{ProfileUris: []string{"mount://team/profiles"}}}, nil); err != nil || p.GetUri() != "" {
+	ps := NewKindPacks(recordstest.New(t), nil, "", "uploads", "rulesets/", "@rulesets")
+	if p, err := ps.CreatePack(ctx, "shared", &webapi.PackRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"mount://team/profiles"}}}, nil); err != nil || p.GetUri() != "" {
 		t.Errorf("a config-only pack = %v, %v; want it kept, with no view", p, err)
 	}
 	u := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	if _, err := ps.CreatePack(ctx, "house", &webapi.Pack{Files: u.files}, u.source); !errors.Is(err, service.ErrFailedPrecondition) {
+	if _, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Files: u.files}, u.source); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("a pack with files = %v; want ErrFailedPrecondition naming --uploads", err)
 	}
 }
@@ -129,13 +129,13 @@ func TestPacksListAndDelete(t *testing.T) {
 	ctx := context.Background()
 	ps, _, _ := dirPacks(t)
 	for _, id := range []string{"b", "a"} {
-		if _, err := ps.CreatePack(ctx, id, &webapi.Pack{}, nil); err != nil {
+		if _, err := ps.CreatePack(ctx, id, &webapi.PackRecord{}, nil); err != nil {
 			t.Fatal(err)
 		}
 	}
 	all, err := ps.Packs(ctx)
-	if err != nil || len(all) != 2 || all[0].GetName() != "packs/a" || all[1].GetName() != "packs/b" {
-		t.Fatalf("Packs = %v, %v; want packs/a then packs/b", all, err)
+	if err != nil || len(all) != 2 || all[0].GetName() != "rulesets/a" || all[1].GetName() != "rulesets/b" {
+		t.Fatalf("Packs = %v, %v; want rulesets/a then rulesets/b", all, err)
 	}
 	if err := ps.DeletePack(ctx, "a"); err != nil {
 		t.Fatal(err)
@@ -143,7 +143,7 @@ func TestPacksListAndDelete(t *testing.T) {
 	if err := ps.DeletePack(ctx, "a"); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("a second delete = %v; want ErrNotFound", err)
 	}
-	if _, err := ps.CreatePack(ctx, "../x", &webapi.Pack{}, nil); !errors.Is(err, service.ErrInvalidArgument) {
+	if _, err := ps.CreatePack(ctx, "../x", &webapi.PackRecord{}, nil); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("create ../x = %v; want ErrInvalidArgument", err)
 	}
 }
@@ -153,7 +153,7 @@ func TestTheDesignSweepLeavesPackViews(t *testing.T) {
 	ctx := context.Background()
 	ps, ds, l := dirPacks(t)
 	u := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	p, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: u.files}, u.source)
+	p, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: u.files}, u.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,23 +237,23 @@ func sweepKeepsOnlyCurrentViews(t *testing.T, ps *DirPacks, l layout) {
 	ctx := context.Background()
 	cfg := &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	first, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: cfg, Files: v1.files}, v1.source)
+	first, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: cfg, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
 	v2 := uploadOf(map[string]string{"profiles/can.yaml": "name: can2\n"})
-	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.Pack) error { p.Files = v2.files; return nil }, v2.source)
+	next, err := ps.UpdatePack(ctx, "house", func(p *webapi.PackRecord) error { p.Files = v2.files; return nil }, v2.source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	gone, err := ps.CreatePack(ctx, "gone", &webapi.Pack{Config: cfg, Files: v1.files}, v1.source)
+	gone, err := ps.CreatePack(ctx, "gone", &webapi.PackRecord{Config: cfg, Files: v1.files}, v1.source)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := ps.DeletePack(ctx, "gone"); err != nil {
 		t.Fatal(err)
 	}
-	viewOf := func(p *webapi.Pack) string {
+	viewOf := func(p *webapi.PackRecord) string {
 		return filepath.Join(ViewsRoot(l.uploads), filepath.FromSlash(strings.TrimPrefix(p.GetUri(), "mount://uploads/")))
 	}
 	if n, err := ps.Sweep(ctx, time.Hour); err != nil || n != 0 {
@@ -263,7 +263,7 @@ func sweepKeepsOnlyCurrentViews(t *testing.T, ps *DirPacks, l layout) {
 	if err != nil || n != 2 {
 		t.Fatalf("Sweep = %d, %v; want the old house view and the gone view removed", n, err)
 	}
-	for _, p := range []*webapi.Pack{first, gone} {
+	for _, p := range []*webapi.PackRecord{first, gone} {
 		if _, err := os.Stat(viewOf(p)); !errors.Is(err, os.ErrNotExist) {
 			t.Errorf("view %s is still there: %v", p.GetUri(), err)
 		}
@@ -283,7 +283,7 @@ func TestAReadBuildsAPackViewThisPodLacks(t *testing.T) {
 	ctx := context.Background()
 	ps, _, l := dirPacks(t)
 	u := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
-	p, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: u.files}, u.source)
+	p, err := ps.CreatePack(ctx, "house", &webapi.PackRecord{Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, Files: u.files}, u.source)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -295,7 +295,7 @@ func TestAReadBuildsAPackViewThisPodLacks(t *testing.T) {
 		{"Pack", func() error { _, err := ps.Pack(ctx, "house"); return err }},
 		{"Packs", func() error { _, err := ps.Packs(ctx); return err }},
 	} {
-		if err := os.RemoveAll(filepath.Join(ViewsRoot(l.uploads), packViewsDir)); err != nil {
+		if err := os.RemoveAll(filepath.Join(ViewsRoot(l.uploads), ps.viewsDir)); err != nil {
 			t.Fatal(err)
 		}
 		if err := read.run(); err != nil {

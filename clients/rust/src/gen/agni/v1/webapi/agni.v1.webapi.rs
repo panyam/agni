@@ -2804,7 +2804,8 @@ impl TraceOutcome {
 ///
 /// One declared in a mounted folder is read-only, and the service refuses a write to it. One the
 /// server stores is a title and a list of designs, written through CreateProject, UpdateProject and
-/// DeleteProject (agni issue 1694). It carries no configuration until packs do (agni issue 1704).
+/// DeleteProject (agni issue 1694). It names the rule sets its designs are checked under (agni issue
+/// 2451).
 /// The server never generates design intent either way. Writing intent from a design is a judgment
 /// step with a confidentiality boundary, not a server operation. `agni start` scaffolds a project at
 /// the CLI edge, and writing descriptors into a folder an operator named is not a server mutating a
@@ -2846,12 +2847,6 @@ pub struct Project {
     /// a mounted folder lists the designs whose `extends` names it, and that list is output only.
     #[prost(string, repeated, tag="10")]
     pub designs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// default_packs names the packs a report on one of this project's designs applies first, each
-    /// "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
-    /// when it names this project, and the packs it names layer over them. A stored project keeps the
-    /// list the caller wrote. A mounted project has none.
-    #[prost(string, repeated, tag="11")]
-    pub default_packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// default_rule_sets names the rule sets a check of one of this project's designs applies, each
     /// "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
     /// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
@@ -2945,10 +2940,6 @@ pub struct Design {
     /// removed_related are the related designs forced deletes removed. Output only.
     #[prost(message, repeated, tag="26")]
     pub removed_related: ::prost::alloc::vec::Vec<RemovedDesign>,
-    /// packs_update_time is when this design's packs last changed, by a create, a copy forward from
-    /// its predecessor, or an update (agni issue 2433). Output only.
-    #[prost(message, optional, tag="27")]
-    pub packs_update_time: ::core::option::Option<::pbjson_types::Timestamp>,
     /// libraries_update_time is when this design's libraries last changed, by a create, a copy forward
     /// from its predecessor, or an update. Output only.
     #[prost(message, optional, tag="29")]
@@ -2972,14 +2963,6 @@ pub struct Design {
     /// on one the server stores (agni issue 1697). Output only.
     #[prost(bool, tag="14")]
     pub read_only: bool,
-    /// packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-    /// 1756). A read layers them after its project's default packs and before the request's (agni issue
-    /// 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-    /// from the project the design's folder extends, so every design added from one project reads one
-    /// copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-    /// update_mask "packs". A design in a mounted folder has none.
-    #[prost(string, repeated, tag="15")]
-    pub packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// libraries are the libraries this stored design reads under, each "libraries/{library}", in order
     /// (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
     /// copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
@@ -3184,7 +3167,7 @@ pub struct UpdateProjectRequest {
     /// project names the project and carries the new values.
     #[prost(message, optional, tag="1")]
     pub project: ::core::option::Option<Project>,
-    /// update_mask names the fields to change, `title`, `designs` or `default_packs`. An empty mask
+    /// update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
     /// changes all three.
     #[prost(message, optional, tag="2")]
     pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
@@ -3374,22 +3357,6 @@ pub struct Snapshot {
     /// every client that opens one design share one snapshot. Part of the definition.
     #[prost(string, tag="14")]
     pub design: ::prost::alloc::string::String,
-    /// packs names the packs this snapshot is read under, each "packs/{pack}" (agni issue 1704). They
-    /// layer over the design's own config in the order named, and the overlay's config layers over them.
-    /// A later pack's convention and intent replace an earlier one's, and their file tiers accumulate, as
-    /// a request's config layers over a project's. A name the host does not hold is NOT_FOUND, and a host
-    /// that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
-    /// changed since is read as it is now. Part of the definition.
-    ///
-    /// A snapshot naming a stored design reads under the packs attached to it first (agni issue 2433):
-    /// its project's default packs, then the design's own, then these. ignore_attached_packs reads
-    /// under these alone.
-    #[prost(string, repeated, tag="15")]
-    pub packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
-    /// own, such as to try one pack by itself. Part of the definition.
-    #[prost(bool, tag="17")]
-    pub ignore_attached_packs: bool,
     /// rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
     /// issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
     /// project's default rule sets, then these, and the overlay's config layers over them all. A name the
@@ -3506,7 +3473,7 @@ pub struct UpdateSnapshotRequest {
     /// snapshot holds the new definition and names the snapshot to update.
     #[prost(message, optional, tag="1")]
     pub snapshot: ::core::option::Option<Snapshot>,
-    /// update_mask names the definition fields to replace (uri, design, packs, board_uri, geometry_uri,
+    /// update_mask names the definition fields to replace (uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri,
     /// as_named, overlay, files, flatten_hierarchy, refresh). Empty replaces the whole definition.
     /// Sending the same definition again reads the files again, and that refreshes a stale snapshot.
     #[prost(message, optional, tag="2")]
@@ -3594,29 +3561,22 @@ pub mod snapshot_unavailable {
         }
     }
 }
-/// Report is one check of a stored design against packs, kept under the design (agni issue 1704). It
-/// records the design's content hash and each pack's hash as they were when it ran, so a later read
-/// can say the run is on earlier files or earlier rules.
+/// Report is one check of a stored design against rule sets, kept under the design (agni issues 1704,
+/// 2451). It records the design's content hash and the hash of each library and rule set as they were
+/// when it ran, so a later read can say the run is on earlier files or earlier rules.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Report {
     /// "designs/{design}/reports/{report}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
-    /// packs are the packs the run applied, each "packs/{pack}", in the order they layered: the
-    /// project's default packs, then the ones the request named. CreateReport reads the request's from
-    /// here.
-    #[prost(string, repeated, tag="2")]
-    pub packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// project is the project whose default packs applied first, "projects/{project}", empty for none.
+    /// project is the project whose default rule sets applied first, "projects/{project}", empty for
+    /// none.
     #[prost(string, tag="3")]
     pub project: ::prost::alloc::string::String,
     /// design_hash names the design's artifacts and intent as the run read them, "sha256:<hex>". Output
     /// only.
     #[prost(string, tag="4")]
     pub design_hash: ::prost::alloc::string::String,
-    /// pack_hashes is each pack's hash as the run read it, in the order of packs. Output only.
-    #[prost(string, repeated, tag="5")]
-    pub pack_hashes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// results is the run: its findings, the rules it skipped, and the rest of a CheckDesign answer.
     /// Output only.
     #[prost(message, optional, tag="6")]
@@ -3628,10 +3588,6 @@ pub struct Report {
     /// or the design is gone. Computed on every read. Output only.
     #[prost(bool, tag="8")]
     pub design_changed: bool,
-    /// packs_changed names each pack whose hash differs now from what the run read, or which is gone.
-    /// Computed on every read. Output only.
-    #[prost(string, repeated, tag="9")]
-    pub packs_changed: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// finding_count is how many findings results holds, set on every read, so a BASIC view that leaves
     /// results out still says it (agni issue 1753). Output only.
     #[prost(int32, tag="10")]
@@ -3647,11 +3603,6 @@ pub struct Report {
     /// such as one only uploaded to. Output only.
     #[prost(string, tag="12")]
     pub revision: ::prost::alloc::string::String,
-    /// pack_versions maps each linked pack the run read, "packs/{pack}", to the source version it held
-    /// then, a commit SHA on a github mount (agni issue 1801). An uploaded pack, or one from a source
-    /// with no history, has none. Output only.
-    #[prost(map="string, string", tag="13")]
-    pub pack_versions: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// libraries are the libraries the run read the design under, each "libraries/{library}", in order
     /// (agni issue 2451). Output only.
     #[prost(string, repeated, tag="14")]
@@ -3758,18 +3709,13 @@ pub struct CreateReportRequest {
     /// server assign one that sorts by creation time.
     #[prost(string, tag="2")]
     pub report_id: ::prost::alloc::string::String,
-    /// report carries the packs to apply, after the ones attached to the design. Its other fields are
-    /// ignored.
+    /// report carries the rule sets to apply, after the project's. Its other fields are ignored.
     #[prost(message, optional, tag="3")]
     pub report: ::core::option::Option<Report>,
-    /// project names a project, "projects/{project}", whose default packs apply first. Empty applies
-    /// the default packs of the project the design's series names (agni issue 2433).
+    /// project names a project, "projects/{project}", whose default rule sets apply first. Empty applies
+    /// the default rule sets of the project the design's series names (agni issues 2433, 2451).
     #[prost(string, tag="4")]
     pub project: ::prost::alloc::string::String,
-    /// ignore_attached_packs applies the report's packs alone, leaving out the project's and the
-    /// design's own.
-    #[prost(bool, tag="5")]
-    pub ignore_attached_packs: bool,
     /// ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
     /// ones. The design's libraries still apply.
     #[prost(bool, tag="6")]
@@ -3874,10 +3820,10 @@ pub struct UpdateDesignRequest {
     #[prost(message, optional, tag="3")]
     pub design: ::core::option::Option<Design>,
     /// update_mask names the fields to change, among `title`, `flatten_hierarchy`, `config.intent`
-    /// (agni issue 1704), `packs`, `on_source_change` (agni issue 1726), `predecessor` and `related`
+    /// (agni issue 1704), `libraries`, `on_source_change` (agni issue 1726), `predecessor` and `related`
     /// (agni issue 2430), and `archived` (agni issue 2431). An empty mask changes the first two. A design's series and revision never
     /// change. Any other path is INVALID_ARGUMENT, since the rest of a stored
-    /// design's config comes from the packs it is read under.
+    /// design's config comes from the libraries it reads under and the rule sets it is checked under.
     #[prost(message, optional, tag="4")]
     pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
 }
@@ -3992,7 +3938,7 @@ pub struct AddDesignsRequest {
     #[prost(bool, tag="3")]
     pub validate_only: bool,
     /// no_symbol_copy leaves out the symbol folders each design's design.yaml names, for a person who
-    /// serves them from a pack. Each one left out is listed in uncopied_symbols (agni issue 1756).
+    /// serves them from a library. Each one left out is listed in uncopied_symbols (agni issue 1756).
     #[prost(bool, tag="4")]
     pub no_symbol_copy: bool,
     /// on_exists says what a proposal whose design id the server already holds does (agni issue 1860).
@@ -4048,7 +3994,7 @@ pub struct AddDesignsResponse {
     pub designs: ::prost::alloc::vec::Vec<Design>,
     /// uncopied_symbols names each symbol folder a design.yaml named that no_symbol_copy left out, as
     /// "designs/{design}: mount://<mount>/<dir>". A read of that design finds those parts only through
-    /// a pack holding the folder.
+    /// a library holding the folder.
     #[prost(string, repeated, tag="2")]
     pub uncopied_symbols: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// results holds one outcome per proposal the request named, in its order (agni issue 1860).
@@ -4613,7 +4559,7 @@ pub enum OnExists {
     /// ON_EXISTS_SKIP leaves the existing design as it is.
     Skip = 2,
     /// ON_EXISTS_UPDATE writes the proposal's artifacts over the existing design's when their files
-    /// differ, and leaves a design whose files match alone. The design's title, series, packs and
+    /// differ, and leaves a design whose files match alone. The design's title, series, libraries and
     /// intent stay as they are.
     Update = 3,
 }
@@ -5534,6 +5480,11 @@ pub struct ExplainNetResponse {
     /// GetLexicon's order. A matching `exclude` kept the name out of its vocabulary.
     #[prost(message, repeated, tag="3")]
     pub matches: ::prost::alloc::vec::Vec<LexiconEntry>,
+    /// claims are the net's stamped properties, each with its source and producer. A claim another
+    /// assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+    /// conflicts_with (agni 2415).
+    #[prost(message, repeated, tag="4")]
+    pub claims: ::prost::alloc::vec::Vec<super::ir::Property>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CompareLexiconsRequest {
@@ -5585,9 +5536,9 @@ pub enum LexiconSource {
     Design = 4,
     /// The request. The CLI sends its --conventions file this way.
     Request = 5,
-    /// A pack the snapshot was read under, packs/{pack} (agni issue 1704). A later pack's convention
-    /// replaces an earlier one's, and the request's replaces a pack's.
-    Pack = 6,
+    /// A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
+    /// library's lexicon replaces an earlier one's, and the request's replaces a library's.
+    Library = 6,
 }
 impl LexiconSource {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -5602,7 +5553,7 @@ impl LexiconSource {
             Self::Project => "LEXICON_SOURCE_PROJECT",
             Self::Design => "LEXICON_SOURCE_DESIGN",
             Self::Request => "LEXICON_SOURCE_REQUEST",
-            Self::Pack => "LEXICON_SOURCE_PACK",
+            Self::Library => "LEXICON_SOURCE_LIBRARY",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -5614,7 +5565,7 @@ impl LexiconSource {
             "LEXICON_SOURCE_PROJECT" => Some(Self::Project),
             "LEXICON_SOURCE_DESIGN" => Some(Self::Design),
             "LEXICON_SOURCE_REQUEST" => Some(Self::Request),
-            "LEXICON_SOURCE_PACK" => Some(Self::Pack),
+            "LEXICON_SOURCE_LIBRARY" => Some(Self::Library),
             _ => None,
         }
     }
@@ -5881,150 +5832,34 @@ impl OperationState {
         }
     }
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct LinkPackRequest {
-    /// pack_id is the pack's id, lowercase letters, digits, '.', '_' or '-'. Empty takes project.yaml's
-    /// name.
-    #[prost(string, tag="1")]
-    pub pack_id: ::prost::alloc::string::String,
-    /// source names the mount, the folder holding project.yaml, and the ref. Its other fields are
-    /// ignored. An empty path is the mount's root.
-    #[prost(message, optional, tag="2")]
-    pub source: ::core::option::Option<ArtifactSource>,
-    /// title is the pack's title. Empty takes project.yaml's title.
-    #[prost(string, tag="3")]
-    pub title: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct UnlinkPackRequest {
-    /// "packs/{pack}"
+/// PackRecord is how a server keeps a library or a rule set: its config in the shape a `project.yaml`
+/// binds to, holding only that kind's sections, and the files they name (agni issue 2451). The overlay
+/// layers it as it layers a project's config. No RPC carries it. LibraryService and RuleSetService
+/// answer with Library and RuleSet, and a folder store keeps one as `<id>.json`. Its field names are
+/// the ones the stores wrote for a pack, so a record written before the split reads the same.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PackRecord {
+    /// name is "libraries/{library}" or "rulesets/{rule_set}".
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct SyncPackRequest {
-    /// "packs/{pack}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct SyncPackResponse {
-    /// pack is the pack after the sync.
-    #[prost(message, optional, tag="1")]
-    pub pack: ::core::option::Option<Pack>,
-    /// from_version is the version the pack held before, and to_version the one it holds now, each a
-    /// commit SHA on a github mount. They are equal when nothing moved.
-    #[prost(string, tag="2")]
-    pub from_version: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub to_version: ::prost::alloc::string::String,
-    /// changed is true when the sync read new config or files.
-    #[prost(bool, tag="4")]
-    pub changed: bool,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ImportPackFilesRequest {
-    /// pack_id is the pack's id, lowercase letters, digits, '.', '_' or '-'. Empty takes project.yaml's
-    /// name.
-    #[prost(string, tag="1")]
-    pub pack_id: ::prost::alloc::string::String,
-    /// files are the folder's files, each path relative to the folder, project.yaml among them at the
-    /// top. The contents go up with SnapshotService.UploadBlobs.
-    #[prost(message, repeated, tag="2")]
-    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
-    /// title is the pack's title. Empty takes project.yaml's title.
-    #[prost(string, tag="3")]
-    pub title: ::prost::alloc::string::String,
-}
-/// Pack is a set of rules kept on a server, named "packs/{pack}".
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Pack {
-    /// "packs/{pack}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// title is the human-readable label, falling back to the id.
     #[prost(string, tag="2")]
     pub title: ::prost::alloc::string::String,
-    /// config is what the pack checks a design against, in the shape `project.yaml` binds to. Its
-    /// conventions, checklists and intent are values. Its file tiers, such as profile_uris and
-    /// param_uris, are each a `mount://` URI or a path relative to the pack's own files. A relative path
-    /// must name a file or folder among files. Its extends must be empty, since a pack layers by the order
-    /// a snapshot names packs and inherits from none.
+    /// config holds the kind's sections. Its file tiers are each a `mount://` URI or a path among files.
     #[prost(message, optional, tag="3")]
     pub config: ::core::option::Option<AnalysisConfig>,
-    /// files are the pack's own files, such as a profiles folder and a params folder, each with its path
-    /// relative to the pack. The contents go up with SnapshotService.UploadBlobs.
     #[prost(message, repeated, tag="4")]
     pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
-    /// uri is the folder the server reads the pack's files from, against which config's relative paths
-    /// resolve. It is empty for a pack with no files. Output only.
+    /// uri is the folder the files are read from, against which config's relative paths resolve.
     #[prost(string, tag="5")]
     pub uri: ::prost::alloc::string::String,
-    /// hash names the pack's config and files as they are now, "sha256:<hex>". Two packs with the same
-    /// config and the same files have the same hash. Output only.
+    /// hash names config and files, "sha256:<hex>".
     #[prost(string, tag="6")]
     pub hash: ::prost::alloc::string::String,
-    /// update_time is when the pack last changed. Output only.
     #[prost(message, optional, tag="7")]
     pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// source is where a linked pack was read from: its mount, folder and ref, whether it follows a
-    /// branch, and the version it holds (agni issue 1801). Its read_hash is set only on a linked pack.
-    /// An uploaded pack has none, or only access_source when it was read from a private source and
-    /// then unlinked. Output only.
+    /// source is where a linked record was read from.
     #[prost(message, optional, tag="8")]
     pub source: ::core::option::Option<ArtifactSource>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct CreatePackRequest {
-    /// pack_id is the new pack's id, lowercase letters, digits, '.', '_' or '-'.
-    #[prost(string, tag="1")]
-    pub pack_id: ::prost::alloc::string::String,
-    /// pack carries the new pack's title, config and files. Its name is ignored.
-    #[prost(message, optional, tag="2")]
-    pub pack: ::core::option::Option<Pack>,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetPackRequest {
-    /// "packs/{pack}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListPacksRequest {
-    /// page_size is the maximum number of packs to return. 0 uses the server default.
-    #[prost(int32, tag="1")]
-    pub page_size: i32,
-    /// page_token continues a previous call. An empty token starts at the first pack.
-    #[prost(string, tag="2")]
-    pub page_token: ::prost::alloc::string::String,
-    /// filter narrows the listing (AIP-160). None is supported yet, so any filter is INVALID_ARGUMENT
-    /// rather than ignored, since a client that believed it had filtered would read the wrong packs.
-    #[prost(string, tag="3")]
-    pub filter: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListPacksResponse {
-    #[prost(message, repeated, tag="1")]
-    pub packs: ::prost::alloc::vec::Vec<Pack>,
-    /// next_page_token is empty when the last page has been reached.
-    #[prost(string, tag="2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct UpdatePackRequest {
-    /// pack names the pack to change, "packs/{pack}", and carries the new values.
-    #[prost(message, optional, tag="1")]
-    pub pack: ::core::option::Option<Pack>,
-    /// update_mask names the fields to change, among `title`, `config` and `files`. An empty mask changes
-    /// all three. Any other path is INVALID_ARGUMENT.
-    #[prost(message, optional, tag="2")]
-    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct DeletePackRequest {
-    /// "packs/{pack}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
 }
 /// RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
 /// to the rule set's own files.

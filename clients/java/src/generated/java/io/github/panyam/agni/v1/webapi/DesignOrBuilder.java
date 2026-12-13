@@ -467,36 +467,6 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   * @return Whether the packsUpdateTime field is set.
-   */
-  boolean hasPacksUpdateTime();
-  /**
-   * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   * @return The packsUpdateTime.
-   */
-  com.google.protobuf.Timestamp getPacksUpdateTime();
-  /**
-   * <pre>
-   * packs_update_time is when this design's packs last changed, by a create, a copy forward from
-   * its predecessor, or an update (agni issue 2433). Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp packs_update_time = 27 [json_name = "packsUpdateTime"];</code>
-   */
-  com.google.protobuf.TimestampOrBuilder getPacksUpdateTimeOrBuilder();
-
-  /**
-   * <pre>
    * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
    * from its predecessor, or an update. Output only.
    * </pre>
@@ -627,67 +597,6 @@ public interface DesignOrBuilder extends
    * @return The readOnly.
    */
   boolean getReadOnly();
-
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return A list containing the packs.
-   */
-  java.util.List<java.lang.String>
-      getPacksList();
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @return The count of packs.
-   */
-  int getPacksCount();
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @param index The index of the element to return.
-   * @return The packs at the given index.
-   */
-  java.lang.String getPacks(int index);
-  /**
-   * <pre>
-   * packs are the packs attached to this stored design, each "packs/{pack}", in order (agni issue
-   * 1756). A read layers them after its project's default packs and before the request's (agni issue
-   * 2433), and a new revision copies them from its predecessor. AddDesigns sets them to the pack it keeps
-   * from the project the design's folder extends, so every design added from one project reads one
-   * copy of the project's symbol folders, profiles and conventions. UpdateDesign changes them with
-   * update_mask "packs". A design in a mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string packs = 15 [json_name = "packs"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the packs at the given index.
-   */
-  com.google.protobuf.ByteString
-      getPacksBytes(int index);
 
   /**
    * <pre>

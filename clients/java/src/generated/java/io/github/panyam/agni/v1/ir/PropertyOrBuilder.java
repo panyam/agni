@@ -119,4 +119,64 @@ public interface PropertyOrBuilder extends
    */
   com.google.protobuf.ByteString
       getOverriddenByBytes();
+
+  /**
+   * <pre>
+   * conflicts_with names the producer of another name claim that sets this key on this entity to a
+   * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+   * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+   * empty for a claim with no such conflict.
+   * </pre>
+   *
+   * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+   * @return The conflictsWith.
+   */
+  java.lang.String getConflictsWith();
+  /**
+   * <pre>
+   * conflicts_with names the producer of another name claim that sets this key on this entity to a
+   * different value, where neither assignment overrides the other (agni 2415). Neither claim counts,
+   * so the key has no value from the name, and the assignment-overlap rule reports the pair. It is
+   * empty for a claim with no such conflict.
+   * </pre>
+   *
+   * <code>string conflicts_with = 7 [json_name = "conflictsWith"];</code>
+   * @return The bytes for conflictsWith.
+   */
+  com.google.protobuf.ByteString
+      getConflictsWithBytes();
+
+  /**
+   * <pre>
+   * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+   * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+   * when their ranges overlap.
+   * </pre>
+   *
+   * <code>optional double min = 8 [json_name = "min"];</code>
+   * @return Whether the min field is set.
+   */
+  boolean hasMin();
+  /**
+   * <pre>
+   * min and max bound a numeric claim's range, in num's unit (agni 2418). A datasheet's output row
+   * states a range, such as 2.94 to 3.06 V. A claim with neither is a point at num. Two claims agree
+   * when their ranges overlap.
+   * </pre>
+   *
+   * <code>optional double min = 8 [json_name = "min"];</code>
+   * @return The min.
+   */
+  double getMin();
+
+  /**
+   * <code>optional double max = 9 [json_name = "max"];</code>
+   * @return Whether the max field is set.
+   */
+  boolean hasMax();
+  /**
+   * <code>optional double max = 9 [json_name = "max"];</code>
+   * @return The max.
+   */
+  double getMax();
 }

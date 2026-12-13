@@ -483,7 +483,7 @@ func ruleSetNames(args []string) []string {
 // server would keep from it, the files to send, project.yaml first, and the descriptor's path.
 type localProject struct {
 	id, title  string
-	record     *webapi.Pack
+	record     *webapi.PackRecord
 	files      fileSet
 	descriptor string
 }

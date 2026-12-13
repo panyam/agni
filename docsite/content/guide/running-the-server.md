@@ -399,7 +399,7 @@ The viewer shows the same three slots for a stored design, at the top of its She
 issue 2219). They appear when the page reads a design by name, as `/designs/<id>/view` opens it, and
 the server keeps uploads. A revision opened as `/designs/<id>@<ref>/view` and a design declared in a
 mounted folder show the "Use a board…" strip instead, since neither can change. An upload opens the
-design's new version through `/designs/<id>/view`, keeping the page's `pack=`, so the viewer reopens
+design's new version through `/designs/<id>/view`, keeping the page's `ruleset=`, so the viewer reopens
 on its first sheet. A refused upload leaves the page where it is and shows the server's message.
 
 The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names

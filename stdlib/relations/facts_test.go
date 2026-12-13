@@ -1101,6 +1101,8 @@ func everyNumericFamily() check.Model {
 // do, so they declare none and the engine reads each value's own.
 var perRowUnitRelations = map[string]bool{
 	RelParam: true, RelParamRange: true, RelParamTyp: true, RelParamPinRange: true, RelParamPinRelation: true,
+	// net.reading carries each key's own unit, volts for volts and another for a typed key (agni 2413).
+	RelNetReading: true,
 }
 
 // TestEveryDimensionedRelationDeclaresItsUnit holds each relation's declared unit to the rows it
