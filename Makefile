@@ -19,6 +19,7 @@ CLIENT_PROTO_SKIP := --exclude-path ../../protos/agni/v1/store
 # 994). Under a newer local Go, proto-check then failed a branch CI passed.
 proto:
 	cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate
+	cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate --template buf.gen.lean.yaml
 	GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate datasheet/protos --template datasheet/buf.gen.yaml
 
 # Regenerate the TypeScript half. Separate command, separate config, and the half people forget:
@@ -90,6 +91,7 @@ proto-check: proto-check-rust
 	trap 'rm -rf "$$tmp"' EXIT; \
 	mkdir -p "$$tmp/protos" "$$tmp/root" "$$tmp/dsweb" "$$tmp/py" "$$tmp/ts"; \
 	(cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate -o "$$tmp/protos") || exit 1; \
+	(cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate --template buf.gen.lean.yaml -o "$$tmp/protos") || exit 1; \
 	GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate datasheet/protos --template datasheet/buf.gen.yaml -o "$$tmp/root" || exit 1; \
 	(cd datasheet/web && buf generate ../.. --template buf.gen.web.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/dsweb") || exit 1; \
 	(cd clients/python && buf generate ../../protos --template buf.gen.py.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/py") || exit 1; \

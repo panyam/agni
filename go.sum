@@ -328,6 +328,10 @@ github.com/panyam/oneauth/stores/gorm v0.4.0 h1:WIJLz4LyNsmNpCPstkvFu5O/4sZm1UTI
 github.com/panyam/oneauth/stores/gorm v0.4.0/go.mod h1:xePGeAoTKfAETkdCUMoEqNbKVNUqSktZ0q+VSvlPX/4=
 github.com/panyam/protokit v0.4.0 h1:UhOY3Tj3flpcEwV5dwV7LLPCMBAkg6aPAimQ5A/wWfE=
 github.com/panyam/protokit v0.4.0/go.mod h1:Xocw0Djs7NZpLUGzuCJagUQomSoEET5pDEi2VenKYfI=
+github.com/panyam/protokit/lean v0.4.0 h1:kCLFet/Sb7XoXi+dsEnSIvFw4J2sddydlR3KDFrgpGY=
+github.com/panyam/protokit/lean v0.4.0/go.mod h1:J931hTFb3rsFnbuAkc+APWTzpoPjRrkItSVf214T1uE=
+github.com/panyam/protokit/rt v0.4.0 h1:0HW4Q20s4BOCwARR3QB284PxkCu7c9MOIZNC8swck6Q=
+github.com/panyam/protokit/rt v0.4.0/go.mod h1:vpu3LBlyntjIYspChKIZMsuvh/aFNXFiZ9wTRIzvUzo=
 github.com/panyam/servicekit v0.2.10 h1:cMtjl5e+UoooXeBy4nTEBmBHoVKVmmxxpnZ1rz0ihbY=
 github.com/panyam/servicekit v0.2.10/go.mod h1:YkN1guB8wmctSrKMB7eu68pSO8i/N+5Y4geW2zKO++c=
 github.com/panyam/templar v0.1.7 h1:mFuKWtReNBvacHTBpGTONt8asxaVfYEFd47LYmtvOvc=
