@@ -36,6 +36,15 @@ exercise-design-store: agni samples-revisions
 exercise-series: agni
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) EXERCISE_STORE=$(STORE) EXERCISE_STORE_URL=$(STORE_URL) ./exercises/series.sh
 
+# The team mission's exercise (agni issues 2472, 2466): a team's install brought up on kind with
+# deploy/team, seeded from agni-samples, walked as alice, taken down and up, reloaded, reset and seeded
+# one folder at a time, then brought up at the latest release. It runs its own cluster on port 9444
+# with its data under EXERCISE_OUT, so the install `make team-up` keeps is left alone, and deletes it
+# at the end unless EXERCISE_KEEP=1. SAMPLES_DIR is the agni-samples checkout, ../agni-samples by
+# default. EXERCISE_RELEASE names step 8's release, and none skips it.
+exercise-team: agni
+	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/team.sh
+
 # The runtime-mounts exercise (agni issue 1735): a GitHub mount over Antmicro's Jetson baseboard at
 # 1.1.2 made on a running server, browsed, and listed again after a restart. It reads GitHub, so it
 # is run by hand. TestServeMakesAGitHubMountOverConnect runs the same steps against a fake GitHub.
