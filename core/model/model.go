@@ -217,6 +217,10 @@ type Model interface {
 	// stated reading, classify.ReadProperty with effective, max or min, and names the claim it used
 	// (agni 2418).
 	NetClaims(n *ir.Net) []*ir.Property
+	// IntentNet resolves a DesignIntent.nets row to its net: by the key as a net name, or by the
+	// row's selector when it has one (agni 2416). why says how the net was found, or why none was,
+	// such as "no net is on U4's pin VDDIO". A key the intent does not hold reads as a net name.
+	IntentNet(key string) (n *ir.Net, why string)
 	// RailMaxVoltage is the net.max_voltage fact. It is the net's max_voltage attribute when the net
 	// carries one, otherwise NominalVoltage of its name.
 	RailMaxVoltage(n *ir.Net) (volts float64, ok bool)

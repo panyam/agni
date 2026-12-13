@@ -1650,6 +1650,15 @@ impl serde::Serialize for Pin {
         if !self.alternates.is_empty() {
             len += 1;
         }
+        if !self.interface.is_empty() {
+            len += 1;
+        }
+        if !self.signal.is_empty() {
+            len += 1;
+        }
+        if self.channel != 0 {
+            len += 1;
+        }
         if !self.attributes.is_empty() {
             len += 1;
         }
@@ -1677,6 +1686,15 @@ impl serde::Serialize for Pin {
         if !self.alternates.is_empty() {
             struct_ser.serialize_field("alternates", &self.alternates)?;
         }
+        if !self.interface.is_empty() {
+            struct_ser.serialize_field("interface", &self.interface)?;
+        }
+        if !self.signal.is_empty() {
+            struct_ser.serialize_field("signal", &self.signal)?;
+        }
+        if self.channel != 0 {
+            struct_ser.serialize_field("channel", &self.channel)?;
+        }
         if !self.attributes.is_empty() {
             struct_ser.serialize_field("attributes", &self.attributes)?;
         }
@@ -1699,6 +1717,9 @@ impl<'de> serde::Deserialize<'de> for Pin {
             "description",
             "numbers",
             "alternates",
+            "interface",
+            "signal",
+            "channel",
             "attributes",
             "prov",
         ];
@@ -1711,6 +1732,9 @@ impl<'de> serde::Deserialize<'de> for Pin {
             Description,
             Numbers,
             Alternates,
+            Interface,
+            Signal,
+            Channel,
             Attributes,
             Prov,
         }
@@ -1740,6 +1764,9 @@ impl<'de> serde::Deserialize<'de> for Pin {
                             "description" => Ok(GeneratedField::Description),
                             "numbers" => Ok(GeneratedField::Numbers),
                             "alternates" => Ok(GeneratedField::Alternates),
+                            "interface" => Ok(GeneratedField::Interface),
+                            "signal" => Ok(GeneratedField::Signal),
+                            "channel" => Ok(GeneratedField::Channel),
                             "attributes" => Ok(GeneratedField::Attributes),
                             "prov" => Ok(GeneratedField::Prov),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -1767,6 +1794,9 @@ impl<'de> serde::Deserialize<'de> for Pin {
                 let mut description__ = None;
                 let mut numbers__ = None;
                 let mut alternates__ = None;
+                let mut interface__ = None;
+                let mut signal__ = None;
+                let mut channel__ = None;
                 let mut attributes__ = None;
                 let mut prov__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -1807,6 +1837,26 @@ impl<'de> serde::Deserialize<'de> for Pin {
                             }
                             alternates__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Interface => {
+                            if interface__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("interface"));
+                            }
+                            interface__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Signal => {
+                            if signal__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("signal"));
+                            }
+                            signal__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Channel => {
+                            if channel__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("channel"));
+                            }
+                            channel__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                         GeneratedField::Attributes => {
                             if attributes__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("attributes"));
@@ -1830,6 +1880,9 @@ impl<'de> serde::Deserialize<'de> for Pin {
                     description: description__.unwrap_or_default(),
                     numbers: numbers__.unwrap_or_default(),
                     alternates: alternates__.unwrap_or_default(),
+                    interface: interface__.unwrap_or_default(),
+                    signal: signal__.unwrap_or_default(),
+                    channel: channel__.unwrap_or_default(),
                     attributes: attributes__.unwrap_or_default(),
                     prov: prov__,
                 })

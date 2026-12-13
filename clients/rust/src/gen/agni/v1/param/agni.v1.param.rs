@@ -138,6 +138,17 @@ pub struct Pin {
     /// read. A consumer reads empty as "unknown" and never as "no functions".
     #[prost(message, repeated, tag="6")]
     pub alternates: ::prost::alloc::vec::Vec<PinAlternate>,
+    /// interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+    /// them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+    #[prost(string, tag="7")]
+    pub interface: ::prost::alloc::string::String,
+    #[prost(string, tag="8")]
+    pub signal: ::prost::alloc::string::String,
+    /// channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+    /// transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+    /// pins with its cable pins. Zero means the part has one copy, or the table does not say.
+    #[prost(int32, tag="9")]
+    pub channel: i32,
     #[prost(map="string, string", tag="14")]
     pub attributes: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Provenance. param.Validate requires it here exactly as it does on a Parameter. A pin

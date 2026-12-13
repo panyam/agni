@@ -46,6 +46,8 @@ private static final long serialVersionUID = 0L;
     description_ = "";
     numbers_ = java.util.Collections.emptyList();
     alternates_ = java.util.Collections.emptyList();
+    interface_ = "";
+    signal_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -404,6 +406,111 @@ private static final long serialVersionUID = 0L;
     return alternates_.get(index);
   }
 
+  public static final int INTERFACE_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object interface_ = "";
+  /**
+   * <pre>
+   * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+   * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+   * </pre>
+   *
+   * <code>string interface = 7 [json_name = "interface"];</code>
+   * @return The interface.
+   */
+  @java.lang.Override
+  public java.lang.String getInterface() {
+    java.lang.Object ref = interface_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      interface_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+   * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+   * </pre>
+   *
+   * <code>string interface = 7 [json_name = "interface"];</code>
+   * @return The bytes for interface.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getInterfaceBytes() {
+    java.lang.Object ref = interface_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      interface_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int SIGNAL_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object signal_ = "";
+  /**
+   * <code>string signal = 8 [json_name = "signal"];</code>
+   * @return The signal.
+   */
+  @java.lang.Override
+  public java.lang.String getSignal() {
+    java.lang.Object ref = signal_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      signal_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string signal = 8 [json_name = "signal"];</code>
+   * @return The bytes for signal.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSignalBytes() {
+    java.lang.Object ref = signal_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      signal_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int CHANNEL_FIELD_NUMBER = 9;
+  private int channel_ = 0;
+  /**
+   * <pre>
+   * channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+   * transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+   * pins with its cable pins. Zero means the part has one copy, or the table does not say.
+   * </pre>
+   *
+   * <code>int32 channel = 9 [json_name = "channel"];</code>
+   * @return The channel.
+   */
+  @java.lang.Override
+  public int getChannel() {
+    return channel_;
+  }
+
   public static final int ATTRIBUTES_FIELD_NUMBER = 14;
   private static final class AttributesDefaultEntryHolder {
     static final com.google.protobuf.MapEntry<
@@ -559,6 +666,15 @@ java.lang.String defaultValue) {
     for (int i = 0; i < alternates_.size(); i++) {
       output.writeMessage(6, alternates_.get(i));
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(interface_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, interface_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(signal_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, signal_);
+    }
+    if (channel_ != 0) {
+      output.writeInt32(9, channel_);
+    }
     com.google.protobuf.GeneratedMessage
       .serializeStringMapTo(
         output,
@@ -603,6 +719,16 @@ java.lang.String defaultValue) {
           }
           size += 1 * count;
         }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(interface_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, interface_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(signal_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(8, signal_);
+    }
+    if (channel_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(9, channel_);
+    }
     for (java.util.Map.Entry<java.lang.String, java.lang.String> entry
          : internalGetAttributes().getMap().entrySet()) {
       com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
@@ -652,6 +778,12 @@ java.lang.String defaultValue) {
         .equals(other.getNumbersList())) return false;
     if (!getAlternatesList()
         .equals(other.getAlternatesList())) return false;
+    if (!getInterface()
+        .equals(other.getInterface())) return false;
+    if (!getSignal()
+        .equals(other.getSignal())) return false;
+    if (getChannel()
+        != other.getChannel()) return false;
     if (!internalGetAttributes().equals(
         other.internalGetAttributes())) return false;
     if (hasProv() != other.hasProv()) return false;
@@ -686,6 +818,12 @@ java.lang.String defaultValue) {
       hash = (37 * hash) + ALTERNATES_FIELD_NUMBER;
       hash = (53 * hash) + getAlternatesList().hashCode();
     }
+    hash = (37 * hash) + INTERFACE_FIELD_NUMBER;
+    hash = (53 * hash) + getInterface().hashCode();
+    hash = (37 * hash) + SIGNAL_FIELD_NUMBER;
+    hash = (53 * hash) + getSignal().hashCode();
+    hash = (37 * hash) + CHANNEL_FIELD_NUMBER;
+    hash = (53 * hash) + getChannel();
     if (!internalGetAttributes().getMap().isEmpty()) {
       hash = (37 * hash) + ATTRIBUTES_FIELD_NUMBER;
       hash = (53 * hash) + internalGetAttributes().hashCode();
@@ -885,6 +1023,9 @@ java.lang.String defaultValue) {
         alternatesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000020);
+      interface_ = "";
+      signal_ = "";
+      channel_ = 0;
       internalGetMutableAttributes().clear();
       prov_ = null;
       if (provBuilder_ != null) {
@@ -959,11 +1100,20 @@ java.lang.String defaultValue) {
         result.description_ = description_;
       }
       if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.interface_ = interface_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.signal_ = signal_;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.channel_ = channel_;
+      }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         result.attributes_ = internalGetAttributes();
         result.attributes_.makeImmutable();
       }
       int to_bitField0_ = 0;
-      if (((from_bitField0_ & 0x00000080) != 0)) {
+      if (((from_bitField0_ & 0x00000400) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -1054,9 +1204,22 @@ java.lang.String defaultValue) {
           }
         }
       }
+      if (!other.getInterface().isEmpty()) {
+        interface_ = other.interface_;
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      if (!other.getSignal().isEmpty()) {
+        signal_ = other.signal_;
+        bitField0_ |= 0x00000080;
+        onChanged();
+      }
+      if (other.getChannel() != 0) {
+        setChannel(other.getChannel());
+      }
       internalGetMutableAttributes().mergeFrom(
           other.internalGetAttributes());
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000200;
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -1130,20 +1293,35 @@ java.lang.String defaultValue) {
               }
               break;
             } // case 50
+            case 58: {
+              interface_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
+            case 66: {
+              signal_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
+            case 72: {
+              channel_ = input.readInt32();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 72
             case 114: {
               com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
               attributes__ = input.readMessage(
                   AttributesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableAttributes().getMutableMap().put(
                   attributes__.getKey(), attributes__.getValue());
-              bitField0_ |= 0x00000040;
+              bitField0_ |= 0x00000200;
               break;
             } // case 114
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000400;
               break;
             } // case 130
             default: {
@@ -2235,6 +2413,225 @@ java.lang.String defaultValue) {
       return alternatesBuilder_;
     }
 
+    private java.lang.Object interface_ = "";
+    /**
+     * <pre>
+     * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+     * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+     * </pre>
+     *
+     * <code>string interface = 7 [json_name = "interface"];</code>
+     * @return The interface.
+     */
+    public java.lang.String getInterface() {
+      java.lang.Object ref = interface_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        interface_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+     * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+     * </pre>
+     *
+     * <code>string interface = 7 [json_name = "interface"];</code>
+     * @return The bytes for interface.
+     */
+    public com.google.protobuf.ByteString
+        getInterfaceBytes() {
+      java.lang.Object ref = interface_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        interface_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+     * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+     * </pre>
+     *
+     * <code>string interface = 7 [json_name = "interface"];</code>
+     * @param value The interface to set.
+     * @return This builder for chaining.
+     */
+    public Builder setInterface(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      interface_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+     * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+     * </pre>
+     *
+     * <code>string interface = 7 [json_name = "interface"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearInterface() {
+      interface_ = getDefaultInstance().getInterface();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+     * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+     * </pre>
+     *
+     * <code>string interface = 7 [json_name = "interface"];</code>
+     * @param value The bytes for interface to set.
+     * @return This builder for chaining.
+     */
+    public Builder setInterfaceBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      interface_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object signal_ = "";
+    /**
+     * <code>string signal = 8 [json_name = "signal"];</code>
+     * @return The signal.
+     */
+    public java.lang.String getSignal() {
+      java.lang.Object ref = signal_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        signal_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string signal = 8 [json_name = "signal"];</code>
+     * @return The bytes for signal.
+     */
+    public com.google.protobuf.ByteString
+        getSignalBytes() {
+      java.lang.Object ref = signal_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        signal_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string signal = 8 [json_name = "signal"];</code>
+     * @param value The signal to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSignal(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      signal_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string signal = 8 [json_name = "signal"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSignal() {
+      signal_ = getDefaultInstance().getSignal();
+      bitField0_ = (bitField0_ & ~0x00000080);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string signal = 8 [json_name = "signal"];</code>
+     * @param value The bytes for signal to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSignalBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      signal_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+
+    private int channel_ ;
+    /**
+     * <pre>
+     * channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+     * transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+     * pins with its cable pins. Zero means the part has one copy, or the table does not say.
+     * </pre>
+     *
+     * <code>int32 channel = 9 [json_name = "channel"];</code>
+     * @return The channel.
+     */
+    @java.lang.Override
+    public int getChannel() {
+      return channel_;
+    }
+    /**
+     * <pre>
+     * channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+     * transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+     * pins with its cable pins. Zero means the part has one copy, or the table does not say.
+     * </pre>
+     *
+     * <code>int32 channel = 9 [json_name = "channel"];</code>
+     * @param value The channel to set.
+     * @return This builder for chaining.
+     */
+    public Builder setChannel(int value) {
+
+      channel_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+     * transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+     * pins with its cable pins. Zero means the part has one copy, or the table does not say.
+     * </pre>
+     *
+     * <code>int32 channel = 9 [json_name = "channel"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearChannel() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      channel_ = 0;
+      onChanged();
+      return this;
+    }
+
     private com.google.protobuf.MapField<
         java.lang.String, java.lang.String> attributes_;
     private com.google.protobuf.MapField<java.lang.String, java.lang.String>
@@ -2254,7 +2651,7 @@ java.lang.String defaultValue) {
       if (!attributes_.isMutable()) {
         attributes_ = attributes_.copy();
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000200;
       onChanged();
       return attributes_;
     }
@@ -2314,7 +2711,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearAttributes() {
-      bitField0_ = (bitField0_ & ~0x00000040);
+      bitField0_ = (bitField0_ & ~0x00000200);
       internalGetMutableAttributes().getMutableMap()
           .clear();
       return this;
@@ -2335,7 +2732,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableAttributes() {
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000200;
       return internalGetMutableAttributes().getMutableMap();
     }
     /**
@@ -2348,7 +2745,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableAttributes().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000200;
       return this;
     }
     /**
@@ -2358,7 +2755,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableAttributes().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000200;
       return this;
     }
 
@@ -2376,7 +2773,7 @@ java.lang.String defaultValue) {
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000080) != 0);
+      return ((bitField0_ & 0x00000400) != 0);
     }
     /**
      * <pre>
@@ -2411,7 +2808,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -2431,7 +2828,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -2446,7 +2843,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeProv(io.github.panyam.agni.v1.param.ParamProvenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000080) != 0) &&
+        if (((bitField0_ & 0x00000400) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.param.ParamProvenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -2457,7 +2854,7 @@ java.lang.String defaultValue) {
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000400;
         onChanged();
       }
       return this;
@@ -2472,7 +2869,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.param.ParamProvenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000400);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -2491,7 +2888,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.param.ParamProvenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.param.ParamProvenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000400;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }

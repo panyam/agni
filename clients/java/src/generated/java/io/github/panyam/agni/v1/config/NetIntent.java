@@ -370,6 +370,50 @@ private static final long serialVersionUID = 0L;
     return pullUpReachHops_;
   }
 
+  public static final int SELECT_FIELD_NUMBER = 11;
+  private io.github.panyam.agni.v1.config.NetSelector select_;
+  /**
+   * <pre>
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   * </pre>
+   *
+   * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+   * @return Whether the select field is set.
+   */
+  @java.lang.Override
+  public boolean hasSelect() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   * </pre>
+   *
+   * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+   * @return The select.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.NetSelector getSelect() {
+    return select_ == null ? io.github.panyam.agni.v1.config.NetSelector.getDefaultInstance() : select_;
+  }
+  /**
+   * <pre>
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   * </pre>
+   *
+   * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.NetSelectorOrBuilder getSelectOrBuilder() {
+    return select_ == null ? io.github.panyam.agni.v1.config.NetSelector.getDefaultInstance() : select_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -413,6 +457,9 @@ private static final long serialVersionUID = 0L;
     }
     if (pullUpReachHops_ != 0) {
       output.writeInt32(10, pullUpReachHops_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(11, getSelect());
     }
     getUnknownFields().writeTo(output);
   }
@@ -458,6 +505,10 @@ private static final long serialVersionUID = 0L;
     if (pullUpReachHops_ != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(10, pullUpReachHops_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(11, getSelect());
     }
     return size;
   }
@@ -513,6 +564,11 @@ private static final long serialVersionUID = 0L;
         != other.getAcCoupled()) return false;
     if (getPullUpReachHops()
         != other.getPullUpReachHops()) return false;
+    if (hasSelect() != other.hasSelect()) return false;
+    if (hasSelect()) {
+      if (!getSelect()
+          .equals(other.getSelect())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -555,6 +611,10 @@ private static final long serialVersionUID = 0L;
         getAcCoupled());
     hash = (37 * hash) + PULL_UP_REACH_HOPS_FIELD_NUMBER;
     hash = (53 * hash) + getPullUpReachHops();
+    if (hasSelect()) {
+      hash = (37 * hash) + SELECT_FIELD_NUMBER;
+      hash = (53 * hash) + getSelect().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -679,13 +739,19 @@ private static final long serialVersionUID = 0L;
 
     // Construct using io.github.panyam.agni.v1.config.NetIntent.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        internalGetSelectFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -702,6 +768,11 @@ private static final long serialVersionUID = 0L;
       maxOhms_ = 0D;
       acCoupled_ = false;
       pullUpReachHops_ = 0;
+      select_ = null;
+      if (selectBuilder_ != null) {
+        selectBuilder_.dispose();
+        selectBuilder_ = null;
+      }
       return this;
     }
 
@@ -769,6 +840,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.pullUpReachHops_ = pullUpReachHops_;
       }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.select_ = selectBuilder_ == null
+            ? select_
+            : selectBuilder_.build();
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -826,6 +903,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getPullUpReachHops() != 0) {
         setPullUpReachHops(other.getPullUpReachHops());
+      }
+      if (other.hasSelect()) {
+        mergeSelect(other.getSelect());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -901,6 +981,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 80
+            case 90: {
+              input.readMessage(
+                  internalGetSelectFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1635,6 +1722,179 @@ private static final long serialVersionUID = 0L;
       pullUpReachHops_ = 0;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.config.NetSelector select_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.NetSelector, io.github.panyam.agni.v1.config.NetSelector.Builder, io.github.panyam.agni.v1.config.NetSelectorOrBuilder> selectBuilder_;
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     * @return Whether the select field is set.
+     */
+    public boolean hasSelect() {
+      return ((bitField0_ & 0x00000400) != 0);
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     * @return The select.
+     */
+    public io.github.panyam.agni.v1.config.NetSelector getSelect() {
+      if (selectBuilder_ == null) {
+        return select_ == null ? io.github.panyam.agni.v1.config.NetSelector.getDefaultInstance() : select_;
+      } else {
+        return selectBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    public Builder setSelect(io.github.panyam.agni.v1.config.NetSelector value) {
+      if (selectBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        select_ = value;
+      } else {
+        selectBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    public Builder setSelect(
+        io.github.panyam.agni.v1.config.NetSelector.Builder builderForValue) {
+      if (selectBuilder_ == null) {
+        select_ = builderForValue.build();
+      } else {
+        selectBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    public Builder mergeSelect(io.github.panyam.agni.v1.config.NetSelector value) {
+      if (selectBuilder_ == null) {
+        if (((bitField0_ & 0x00000400) != 0) &&
+          select_ != null &&
+          select_ != io.github.panyam.agni.v1.config.NetSelector.getDefaultInstance()) {
+          getSelectBuilder().mergeFrom(value);
+        } else {
+          select_ = value;
+        }
+      } else {
+        selectBuilder_.mergeFrom(value);
+      }
+      if (select_ != null) {
+        bitField0_ |= 0x00000400;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    public Builder clearSelect() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      select_ = null;
+      if (selectBuilder_ != null) {
+        selectBuilder_.dispose();
+        selectBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    public io.github.panyam.agni.v1.config.NetSelector.Builder getSelectBuilder() {
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return internalGetSelectFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    public io.github.panyam.agni.v1.config.NetSelectorOrBuilder getSelectOrBuilder() {
+      if (selectBuilder_ != null) {
+        return selectBuilder_.getMessageOrBuilder();
+      } else {
+        return select_ == null ?
+            io.github.panyam.agni.v1.config.NetSelector.getDefaultInstance() : select_;
+      }
+    }
+    /**
+     * <pre>
+     * select finds the net by where it is rather than by its name, so the row follows the net through
+     * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+     * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+     * </pre>
+     *
+     * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.NetSelector, io.github.panyam.agni.v1.config.NetSelector.Builder, io.github.panyam.agni.v1.config.NetSelectorOrBuilder> 
+        internalGetSelectFieldBuilder() {
+      if (selectBuilder_ == null) {
+        selectBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.NetSelector, io.github.panyam.agni.v1.config.NetSelector.Builder, io.github.panyam.agni.v1.config.NetSelectorOrBuilder>(
+                getSelect(),
+                getParentForChildren(),
+                isClean());
+        select_ = null;
+      }
+      return selectBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.NetIntent)

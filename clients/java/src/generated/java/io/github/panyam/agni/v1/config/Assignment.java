@@ -81,6 +81,7 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.config.Assignment.class, io.github.panyam.agni.v1.config.Assignment.Builder.class);
   }
 
+  private int bitField0_;
   public static final int NAME_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private volatile java.lang.Object name_ = "";
@@ -135,8 +136,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object appliesTo_ = "";
   /**
    * <pre>
-   * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-   * net.
+   * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+   * the pin field (agni 2417).
    * </pre>
    *
    * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -157,8 +158,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-   * net.
+   * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+   * the pin field (agni 2417).
    * </pre>
    *
    * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -509,6 +510,53 @@ java.lang.String defaultValue) {
     return tokens_;
   }
 
+  public static final int PIN_FIELD_NUMBER = 10;
+  private io.github.panyam.agni.v1.config.PinSelect pin_;
+  /**
+   * <pre>
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   * </pre>
+   *
+   * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+   * @return Whether the pin field is set.
+   */
+  @java.lang.Override
+  public boolean hasPin() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   * </pre>
+   *
+   * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+   * @return The pin.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.PinSelect getPin() {
+    return pin_ == null ? io.github.panyam.agni.v1.config.PinSelect.getDefaultInstance() : pin_;
+  }
+  /**
+   * <pre>
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   * </pre>
+   *
+   * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.PinSelectOrBuilder getPinOrBuilder() {
+    return pin_ == null ? io.github.panyam.agni.v1.config.PinSelect.getDefaultInstance() : pin_;
+  }
+
   public static final int YIELDS_TO_FIELD_NUMBER = 11;
   @SuppressWarnings("serial")
   private com.google.protobuf.LazyStringArrayList yieldsTo_ =
@@ -611,6 +659,9 @@ java.lang.String defaultValue) {
     if (tokens_ != false) {
       output.writeBool(8, tokens_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(10, getPin());
+    }
     for (int i = 0; i < yieldsTo_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, yieldsTo_.getRaw(i));
     }
@@ -665,6 +716,10 @@ java.lang.String defaultValue) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(8, tokens_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(10, getPin());
+    }
     {
       int dataSize = 0;
       for (int i = 0; i < yieldsTo_.size(); i++) {
@@ -713,6 +768,11 @@ java.lang.String defaultValue) {
         .equals(other.getOverridesList())) return false;
     if (getTokens()
         != other.getTokens()) return false;
+    if (hasPin() != other.hasPin()) return false;
+    if (hasPin()) {
+      if (!getPin()
+          .equals(other.getPin())) return false;
+    }
     if (!getYieldsToList()
         .equals(other.getYieldsToList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -751,6 +811,10 @@ java.lang.String defaultValue) {
     hash = (37 * hash) + TOKENS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getTokens());
+    if (hasPin()) {
+      hash = (37 * hash) + PIN_FIELD_NUMBER;
+      hash = (53 * hash) + getPin().hashCode();
+    }
     if (getYieldsToCount() > 0) {
       hash = (37 * hash) + YIELDS_TO_FIELD_NUMBER;
       hash = (53 * hash) + getYieldsToList().hashCode();
@@ -906,13 +970,19 @@ java.lang.String defaultValue) {
 
     // Construct using io.github.panyam.agni.v1.config.Assignment.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        internalGetPinFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -929,6 +999,11 @@ java.lang.String defaultValue) {
       overrides_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       tokens_ = false;
+      pin_ = null;
+      if (pinBuilder_ != null) {
+        pinBuilder_.dispose();
+        pinBuilder_ = null;
+      }
       yieldsTo_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
@@ -992,10 +1067,18 @@ java.lang.String defaultValue) {
       if (((from_bitField0_ & 0x00000080) != 0)) {
         result.tokens_ = tokens_;
       }
+      int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.pin_ = pinBuilder_ == null
+            ? pin_
+            : pinBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         yieldsTo_.makeImmutable();
         result.yieldsTo_ = yieldsTo_;
       }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -1061,10 +1144,13 @@ java.lang.String defaultValue) {
       if (other.getTokens() != false) {
         setTokens(other.getTokens());
       }
+      if (other.hasPin()) {
+        mergePin(other.getPin());
+      }
       if (!other.yieldsTo_.isEmpty()) {
         if (yieldsTo_.isEmpty()) {
           yieldsTo_ = other.yieldsTo_;
-          bitField0_ |= 0x00000100;
+          bitField0_ |= 0x00000200;
         } else {
           ensureYieldsToIsMutable();
           yieldsTo_.addAll(other.yieldsTo_);
@@ -1139,6 +1225,13 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000080;
               break;
             } // case 64
+            case 82: {
+              input.readMessage(
+                  internalGetPinFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 82
             case 90: {
               ensureYieldsToIsMutable();
               yieldsTo_.add(input.readStringRequireUtf8());
@@ -1261,8 +1354,8 @@ java.lang.String defaultValue) {
     private java.lang.Object appliesTo_ = "";
     /**
      * <pre>
-     * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-     * net.
+     * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+     * the pin field (agni 2417).
      * </pre>
      *
      * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -1282,8 +1375,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-     * net.
+     * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+     * the pin field (agni 2417).
      * </pre>
      *
      * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -1304,8 +1397,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-     * net.
+     * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+     * the pin field (agni 2417).
      * </pre>
      *
      * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -1322,8 +1415,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-     * net.
+     * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+     * the pin field (agni 2417).
      * </pre>
      *
      * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -1337,8 +1430,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-     * net.
+     * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+     * the pin field (agni 2417).
      * </pre>
      *
      * <code>string applies_to = 2 [json_name = "appliesTo"];</code>
@@ -2120,13 +2213,195 @@ java.lang.String defaultValue) {
       return this;
     }
 
+    private io.github.panyam.agni.v1.config.PinSelect pin_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.PinSelect, io.github.panyam.agni.v1.config.PinSelect.Builder, io.github.panyam.agni.v1.config.PinSelectOrBuilder> pinBuilder_;
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     * @return Whether the pin field is set.
+     */
+    public boolean hasPin() {
+      return ((bitField0_ & 0x00000100) != 0);
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     * @return The pin.
+     */
+    public io.github.panyam.agni.v1.config.PinSelect getPin() {
+      if (pinBuilder_ == null) {
+        return pin_ == null ? io.github.panyam.agni.v1.config.PinSelect.getDefaultInstance() : pin_;
+      } else {
+        return pinBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    public Builder setPin(io.github.panyam.agni.v1.config.PinSelect value) {
+      if (pinBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        pin_ = value;
+      } else {
+        pinBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    public Builder setPin(
+        io.github.panyam.agni.v1.config.PinSelect.Builder builderForValue) {
+      if (pinBuilder_ == null) {
+        pin_ = builderForValue.build();
+      } else {
+        pinBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    public Builder mergePin(io.github.panyam.agni.v1.config.PinSelect value) {
+      if (pinBuilder_ == null) {
+        if (((bitField0_ & 0x00000100) != 0) &&
+          pin_ != null &&
+          pin_ != io.github.panyam.agni.v1.config.PinSelect.getDefaultInstance()) {
+          getPinBuilder().mergeFrom(value);
+        } else {
+          pin_ = value;
+        }
+      } else {
+        pinBuilder_.mergeFrom(value);
+      }
+      if (pin_ != null) {
+        bitField0_ |= 0x00000100;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    public Builder clearPin() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      pin_ = null;
+      if (pinBuilder_ != null) {
+        pinBuilder_.dispose();
+        pinBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    public io.github.panyam.agni.v1.config.PinSelect.Builder getPinBuilder() {
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return internalGetPinFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    public io.github.panyam.agni.v1.config.PinSelectOrBuilder getPinOrBuilder() {
+      if (pinBuilder_ != null) {
+        return pinBuilder_.getMessageOrBuilder();
+      } else {
+        return pin_ == null ?
+            io.github.panyam.agni.v1.config.PinSelect.getDefaultInstance() : pin_;
+      }
+    }
+    /**
+     * <pre>
+     * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+     * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+     * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+     * from the datasheet's.
+     * </pre>
+     *
+     * <code>.agni.v1.config.PinSelect pin = 10 [json_name = "pin"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.PinSelect, io.github.panyam.agni.v1.config.PinSelect.Builder, io.github.panyam.agni.v1.config.PinSelectOrBuilder> 
+        internalGetPinFieldBuilder() {
+      if (pinBuilder_ == null) {
+        pinBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.PinSelect, io.github.panyam.agni.v1.config.PinSelect.Builder, io.github.panyam.agni.v1.config.PinSelectOrBuilder>(
+                getPin(),
+                getParentForChildren(),
+                isClean());
+        pin_ = null;
+      }
+      return pinBuilder_;
+    }
+
     private com.google.protobuf.LazyStringArrayList yieldsTo_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     private void ensureYieldsToIsMutable() {
       if (!yieldsTo_.isModifiable()) {
         yieldsTo_ = new com.google.protobuf.LazyStringArrayList(yieldsTo_);
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
     }
     /**
      * <pre>
@@ -2202,7 +2477,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureYieldsToIsMutable();
       yieldsTo_.set(index, value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2222,7 +2497,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureYieldsToIsMutable();
       yieldsTo_.add(value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2242,7 +2517,7 @@ java.lang.String defaultValue) {
       ensureYieldsToIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, yieldsTo_);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2259,7 +2534,7 @@ java.lang.String defaultValue) {
     public Builder clearYieldsTo() {
       yieldsTo_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000100);;
+      bitField0_ = (bitField0_ & ~0x00000200);;
       onChanged();
       return this;
     }
@@ -2280,7 +2555,7 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       ensureYieldsToIsMutable();
       yieldsTo_.add(value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }

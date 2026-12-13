@@ -19,7 +19,8 @@ func kitchenSink() Declaration {
 	return Declaration{
 		Name:           "test intent",
 		Modules:        []Module{{Name: "MCU", Class: "soc", Count: 2}},
-		VoltageDomains: []VoltageDomain{{Name: "io_3v3", Nominal: 3.3, Rails: []string{"3V3"}}},
+		VoltageDomains: []VoltageDomain{{Name: "io_3v3", Nominal: 3.3, Rails: []string{"3V3", "io_rail"}}},
+		Selectors:      map[string]string{"io_rail": "U4.VDDIO"},
 		Subsystems:     []Subsystem{{Name: "main clock", Nets: []string{"CLK"}}},
 		Protections:    []Protection{{Rail: "12V_IN", Kind: ProtectionOVP}, {Rail: "HV_BULK", Kind: ProtectionDischarge}},
 		NetProperties: []NetProperty{

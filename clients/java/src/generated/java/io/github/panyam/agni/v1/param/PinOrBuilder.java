@@ -214,6 +214,52 @@ public interface PinOrBuilder extends
       int index);
 
   /**
+   * <pre>
+   * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+   * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+   * </pre>
+   *
+   * <code>string interface = 7 [json_name = "interface"];</code>
+   * @return The interface.
+   */
+  java.lang.String getInterface();
+  /**
+   * <pre>
+   * interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+   * them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+   * </pre>
+   *
+   * <code>string interface = 7 [json_name = "interface"];</code>
+   * @return The bytes for interface.
+   */
+  com.google.protobuf.ByteString
+      getInterfaceBytes();
+
+  /**
+   * <code>string signal = 8 [json_name = "signal"];</code>
+   * @return The signal.
+   */
+  java.lang.String getSignal();
+  /**
+   * <code>string signal = 8 [json_name = "signal"];</code>
+   * @return The bytes for signal.
+   */
+  com.google.protobuf.ByteString
+      getSignalBytes();
+
+  /**
+   * <pre>
+   * channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+   * transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+   * pins with its cable pins. Zero means the part has one copy, or the table does not say.
+   * </pre>
+   *
+   * <code>int32 channel = 9 [json_name = "channel"];</code>
+   * @return The channel.
+   */
+  int getChannel();
+
+  /**
    * <code>map&lt;string, string&gt; attributes = 14 [json_name = "attributes"];</code>
    */
   int getAttributesCount();

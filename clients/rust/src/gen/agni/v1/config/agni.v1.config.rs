@@ -137,6 +137,19 @@ pub struct NetIntent {
     /// counts, and a profile's missing-pullup.
     #[prost(int32, tag="10")]
     pub pull_up_reach_hops: i32,
+    /// select finds the net by where it is rather than by its name, so the row follows the net through
+    /// a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+    /// "io_rail", and names no net. A selector that finds no net is a finding of its own.
+    #[prost(message, optional, tag="11")]
+    pub select: ::core::option::Option<NetSelector>,
+}
+/// NetSelector names a net by structure. One field is set.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NetSelector {
+    /// pin is a component's pin as "REF.PIN", such as "U4.VDDIO". PIN is the pin's name in the part
+    /// type, or its designator. The selector finds the net that pin connects to.
+    #[prost(string, tag="1")]
+    pub pin: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PowerSequence {
@@ -282,8 +295,8 @@ pub struct Assignment {
     /// overrides. It is required, and unique within one list.
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
-    /// applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-    /// net.
+    /// applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+    /// the pin field (agni 2417).
     #[prost(string, tag="2")]
     pub applies_to: ::prost::alloc::string::String,
     /// match lists patterns, RE2 and matched without regard to case on the hierarchy leaf. The first
@@ -309,11 +322,27 @@ pub struct Assignment {
     /// key, the name reads no value for it, so 12V_TO_5V states no voltage.
     #[prost(bool, tag="8")]
     pub tokens: bool,
+    /// pin selects one pin of every placed part with a part number, in place of match or name_is, when
+    /// applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+    /// this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+    /// from the datasheet's.
+    #[prost(message, optional, tag="10")]
+    pub pin: ::core::option::Option<PinSelect>,
     /// yields_to names assignments that beat this one, as if each named it in its overrides. A project
     /// adds an assignment and lets one of the default pack's win on the nets both select, since it
     /// cannot edit the pack's overrides (agni 2415).
     #[prost(string, repeated, tag="11")]
     pub yields_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// PinSelect names a pin of a part type: a part number and the pin's name in that part's datasheet.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PinSelect {
+    /// part is the part number, compared without regard to case, as the datasheet layer joins.
+    #[prost(string, tag="1")]
+    pub part: ::prost::alloc::string::String,
+    /// pin is the pin's name, such as "STB".
+    #[prost(string, tag="2")]
+    pub pin: ::prost::alloc::string::String,
 }
 /// AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
 /// are tried in order. The first key that a component has with a non-empty value answers. dnp_values

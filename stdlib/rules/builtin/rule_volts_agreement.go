@@ -90,24 +90,32 @@ func rangeOf(p *ir.Property) string {
 	return classify.RangeText(&lo, &hi)
 }
 
-// disagreeingPair returns the first two claims of different kinds whose ranges do not overlap, the
-// derived or declared one second so the message reads name, then the evidence against it. It returns
-// nil when every such pair agrees.
+// disagreeingPair returns two claims of different kinds whose ranges do not overlap, or nil when
+// every such pair agrees. It tries the kinds in an order, declared against the datasheet, then the
+// name against the datasheet, then declared against the name, so a finding leads with what the
+// design meant and ends with what the circuit does (agni 2416). The first claim of the pair is the
+// one the message states first.
 func disagreeingPair(claims []*ir.Property) (*ir.Property, *ir.Property) {
-	for i, x := range claims {
-		for _, y := range claims[i+1:] {
-			if claimKind(x) == claimKind(y) {
+	const (
+		declared  = ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED
+		datasheet = ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET
+		name      = ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME
+	)
+	for _, kinds := range [][2]ir.PropertySourceKind{{declared, datasheet}, {name, datasheet}, {declared, name}} {
+		for _, x := range claims {
+			if claimKind(x) != kinds[0] {
 				continue
 			}
-			xl, xh, _ := classify.ClaimRange(x)
-			yl, yh, _ := classify.ClaimRange(y)
-			if xl <= yh && yl <= xh {
-				continue
+			for _, y := range claims {
+				if claimKind(y) != kinds[1] {
+					continue
+				}
+				xl, xh, _ := classify.ClaimRange(x)
+				yl, yh, _ := classify.ClaimRange(y)
+				if xl > yh || yl > xh {
+					return x, y
+				}
 			}
-			if claimKind(x) == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET {
-				x, y = y, x
-			}
-			return x, y
 		}
 	}
 	return nil, nil

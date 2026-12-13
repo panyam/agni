@@ -54,7 +54,7 @@ and then it can check the board against it:
 
 {{ agniRun "content/learn/runs/voltage-domains.yaml" }}
 
-The third declaration is wrong on purpose. It puts `PMIC_IO_1V8`, whose name declares 1.8 V, in a domain declared at 3.3 V. The rule reports the disagreement without deciding which side is mistaken, because it cannot tell whether somebody declared the domain wrongly, the rail is named wrongly, or the rail really is at the wrong voltage. All three are worth knowing about and they are the same finding until a human looks.
+The third declaration is wrong on purpose. It puts `PMIC_IO_1V8`, whose name declares 1.8 V, in a domain declared at 3.3 V. `intent/voltage-domain-mismatch` confirms each declared rail is on the board, and `volts-agreement` compares the declared 3.3 V with the 1.8 V in the name. It reports the disagreement without deciding which side is mistaken, because it cannot tell whether somebody declared the domain wrongly, the rail is named wrongly, or the rail really is at the wrong voltage. All three are worth knowing about and they are the same finding until a human looks.
 
 An intent file has a benefit and a cost. It gives you checks that no amount of cleverness could derive from the netlist. It costs you writing down what you meant and keeping that true as the design moves. Nobody enjoys that work, so the layer is optional.
 
@@ -85,7 +85,8 @@ Here one defect is reported once. A rail that cannot meet its peak also cannot m
 
 | Rule | Severity | What it checks against |
 |---|---|---|
-| [`intent/voltage-domain-mismatch`](../../reference/rules/intent-voltage-domain-mismatch/) | warning | a declared domain's nominal voltage against its rails |
+| [`intent/voltage-domain-mismatch`](../../reference/rules/intent-voltage-domain-mismatch/) | warning | each rail a declared domain names, against the board |
+| [`volts-agreement`](../../reference/rules/volts-agreement/) | warning | a rail's declared voltage against its name and its regulator |
 | [`intent/rail-current-capacity`](../../reference/rules/intent-rail-current-capacity/) | error | a rail's supply against the declared peak draw |
 | [`intent/rail-current-margin`](../../reference/rules/intent-rail-current-margin/) | warning | the same, with a declared margin factor |
 | [`rail-not-classified`](../../reference/rules/rail-not-classified/) | info | a rail the naming vocabulary could not classify at all |

@@ -242,6 +242,15 @@ func buildNets(name string, nets map[string]*configpb.NetIntent, d *Declaration)
 			return fmt.Errorf("intent %q: a net under \"nets\" has an empty name", name)
 		}
 		declared := false
+		if sel := nd.GetSelect(); sel != nil {
+			if err := checkSelectorRow(name, net, nd); err != nil {
+				return err
+			}
+			if d.Selectors == nil {
+				d.Selectors = map[string]string{}
+			}
+			d.Selectors[net] = sel.GetPin()
+		}
 		if nd.Nominal != nil {
 			declared = true
 			if *nd.Nominal <= 0 {
@@ -326,6 +335,20 @@ func buildNets(name string, nets map[string]*configpb.NetIntent, d *Declaration)
 		if !declared {
 			return fmt.Errorf("intent %q: net %q declares nothing (nominal, peak, protect, reset, strap, ac_coupled or pull_up_reach_hops)", name, net)
 		}
+	}
+	return nil
+}
+
+// checkSelectorRow holds a row keyed by a selector to what reads it today: a pin selector of the
+// form REF.PIN, and a nominal or a domain (agni 2416). The rules for budgets, protections, levels and
+// pull-up reach still find their net by the row's key, which a selector row spends on a label.
+func checkSelectorRow(name, key string, nd *configpb.NetIntent) error {
+	ref, pin, ok := strings.Cut(nd.GetSelect().GetPin(), ".")
+	if !ok || ref == "" || pin == "" {
+		return fmt.Errorf("intent %q: net %q selects pin %q; write it as REF.PIN, such as U4.VDDIO", name, key, nd.GetSelect().GetPin())
+	}
+	if nd.Peak != nil || len(nd.GetProtect()) > 0 || nd.GetReset_() != "" || nd.GetStrap() != "" || nd.GetAcCoupled() || nd.GetPullUpReachHops() != 0 {
+		return fmt.Errorf("intent %q: net %q has a selector, and a selector row declares only nominal and domain today (agni 2416)", name, key)
 	}
 	return nil
 }

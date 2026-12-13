@@ -5,7 +5,7 @@
 name: conv-review-intent
 intent:
   nets:
-    # The project's rail, named function-first. Its nominal is deliberately WRONG for a 1V8 rail, so
-    # the item resolves to a real FAIL rather than a pass that would also be produced by the tier
-    # vanishing.
-    PMIC_VDD_LPM_1V8: {nominal: 3.3, domain: lpm}
+    # A rail the design does NOT carry, so voltage-domain-mismatch resolves the item to a real FAIL
+    # rather than a pass that would also be produced by the tier vanishing. A wrong nominal on a rail
+    # it carries is volts-agreement's finding now, not this rule's (agni 2416).
+    PMIC_VDD_LPM_0V9: {nominal: 0.9, domain: lpm}

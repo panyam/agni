@@ -293,8 +293,12 @@ type NetIntent struct {
 	// walks to a pull-up asks at this limit. Those rules are i2c-pull-up, the redundant and split-rail
 	// counts, and a profile's missing-pullup.
 	PullUpReachHops int32 `protobuf:"varint,10,opt,name=pull_up_reach_hops,json=pullUpReachHops,proto3" json:"pull_up_reach_hops,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// select finds the net by where it is rather than by its name, so the row follows the net through
+	// a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+	// "io_rail", and names no net. A selector that finds no net is a finding of its own.
+	Select        *NetSelector `protobuf:"bytes,11,opt,name=select,proto3" json:"select,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *NetIntent) Reset() {
@@ -397,6 +401,60 @@ func (x *NetIntent) GetPullUpReachHops() int32 {
 	return 0
 }
 
+func (x *NetIntent) GetSelect() *NetSelector {
+	if x != nil {
+		return x.Select
+	}
+	return nil
+}
+
+// NetSelector names a net by structure. One field is set.
+type NetSelector struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// pin is a component's pin as "REF.PIN", such as "U4.VDDIO". PIN is the pin's name in the part
+	// type, or its designator. The selector finds the net that pin connects to.
+	Pin           string `protobuf:"bytes,1,opt,name=pin,proto3" json:"pin,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NetSelector) Reset() {
+	*x = NetSelector{}
+	mi := &file_agni_v1_config_intent_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NetSelector) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NetSelector) ProtoMessage() {}
+
+func (x *NetSelector) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_config_intent_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NetSelector.ProtoReflect.Descriptor instead.
+func (*NetSelector) Descriptor() ([]byte, []int) {
+	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *NetSelector) GetPin() string {
+	if x != nil {
+		return x.Pin
+	}
+	return ""
+}
+
 type PowerSequence struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -411,7 +469,7 @@ type PowerSequence struct {
 
 func (x *PowerSequence) Reset() {
 	*x = PowerSequence{}
-	mi := &file_agni_v1_config_intent_proto_msgTypes[4]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -423,7 +481,7 @@ func (x *PowerSequence) String() string {
 func (*PowerSequence) ProtoMessage() {}
 
 func (x *PowerSequence) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_intent_proto_msgTypes[4]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -436,7 +494,7 @@ func (x *PowerSequence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PowerSequence.ProtoReflect.Descriptor instead.
 func (*PowerSequence) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *PowerSequence) GetName() string {
@@ -473,7 +531,7 @@ type SequenceStage struct {
 
 func (x *SequenceStage) Reset() {
 	*x = SequenceStage{}
-	mi := &file_agni_v1_config_intent_proto_msgTypes[5]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -485,7 +543,7 @@ func (x *SequenceStage) String() string {
 func (*SequenceStage) ProtoMessage() {}
 
 func (x *SequenceStage) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_intent_proto_msgTypes[5]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -498,7 +556,7 @@ func (x *SequenceStage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SequenceStage.ProtoReflect.Descriptor instead.
 func (*SequenceStage) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SequenceStage) GetRail() string {
@@ -542,7 +600,7 @@ type StrapGroup struct {
 
 func (x *StrapGroup) Reset() {
 	*x = StrapGroup{}
-	mi := &file_agni_v1_config_intent_proto_msgTypes[6]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -554,7 +612,7 @@ func (x *StrapGroup) String() string {
 func (*StrapGroup) ProtoMessage() {}
 
 func (x *StrapGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_intent_proto_msgTypes[6]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -567,7 +625,7 @@ func (x *StrapGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StrapGroup.ProtoReflect.Descriptor instead.
 func (*StrapGroup) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *StrapGroup) GetName() string {
@@ -629,7 +687,7 @@ type PinAssignment struct {
 
 func (x *PinAssignment) Reset() {
 	*x = PinAssignment{}
-	mi := &file_agni_v1_config_intent_proto_msgTypes[7]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -641,7 +699,7 @@ func (x *PinAssignment) String() string {
 func (*PinAssignment) ProtoMessage() {}
 
 func (x *PinAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_intent_proto_msgTypes[7]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -654,7 +712,7 @@ func (x *PinAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinAssignment.ProtoReflect.Descriptor instead.
 func (*PinAssignment) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PinAssignment) GetNet() string {
@@ -702,7 +760,7 @@ type PinEndpoint struct {
 
 func (x *PinEndpoint) Reset() {
 	*x = PinEndpoint{}
-	mi := &file_agni_v1_config_intent_proto_msgTypes[8]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -714,7 +772,7 @@ func (x *PinEndpoint) String() string {
 func (*PinEndpoint) ProtoMessage() {}
 
 func (x *PinEndpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_intent_proto_msgTypes[8]
+	mi := &file_agni_v1_config_intent_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -727,7 +785,7 @@ func (x *PinEndpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinEndpoint.ProtoReflect.Descriptor instead.
 func (*PinEndpoint) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_config_intent_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PinEndpoint) GetDevice() string {
@@ -772,7 +830,7 @@ const file_agni_v1_config_intent_proto_rawDesc = "" +
 	"\x05class\x18\x02 \x01(\tR\x05class\x12\x10\n" +
 	"\x03mpn\x18\x03 \x01(\tR\x03mpn\x12\x14\n" +
 	"\x05count\x18\x04 \x01(\x05R\x05count\x12\x12\n" +
-	"\x04nets\x18\x05 \x03(\tR\x04nets\"\xb8\x02\n" +
+	"\x04nets\x18\x05 \x03(\tR\x04nets\"\xed\x02\n" +
 	"\tNetIntent\x12\x1d\n" +
 	"\anominal\x18\x01 \x01(\x01H\x00R\anominal\x88\x01\x01\x12\x16\n" +
 	"\x06domain\x18\x02 \x01(\tR\x06domain\x12\x17\n" +
@@ -785,10 +843,13 @@ const file_agni_v1_config_intent_proto_rawDesc = "" +
 	"\n" +
 	"ac_coupled\x18\t \x01(\bR\tacCoupled\x12+\n" +
 	"\x12pull_up_reach_hops\x18\n" +
-	" \x01(\x05R\x0fpullUpReachHopsB\n" +
+	" \x01(\x05R\x0fpullUpReachHops\x123\n" +
+	"\x06select\x18\v \x01(\v2\x1b.agni.v1.config.NetSelectorR\x06selectB\n" +
 	"\n" +
 	"\b_nominalB\a\n" +
-	"\x05_peak\"t\n" +
+	"\x05_peak\"\x1f\n" +
+	"\vNetSelector\x12\x10\n" +
+	"\x03pin\x18\x01 \x01(\tR\x03pin\"t\n" +
 	"\rPowerSequence\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\brelation\x18\x02 \x01(\tR\brelation\x123\n" +
@@ -827,36 +888,38 @@ func file_agni_v1_config_intent_proto_rawDescGZIP() []byte {
 	return file_agni_v1_config_intent_proto_rawDescData
 }
 
-var file_agni_v1_config_intent_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_agni_v1_config_intent_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_agni_v1_config_intent_proto_goTypes = []any{
 	(*DesignIntent)(nil),    // 0: agni.v1.config.DesignIntent
 	(*ComponentIntent)(nil), // 1: agni.v1.config.ComponentIntent
 	(*IntentModule)(nil),    // 2: agni.v1.config.IntentModule
 	(*NetIntent)(nil),       // 3: agni.v1.config.NetIntent
-	(*PowerSequence)(nil),   // 4: agni.v1.config.PowerSequence
-	(*SequenceStage)(nil),   // 5: agni.v1.config.SequenceStage
-	(*StrapGroup)(nil),      // 6: agni.v1.config.StrapGroup
-	(*PinAssignment)(nil),   // 7: agni.v1.config.PinAssignment
-	(*PinEndpoint)(nil),     // 8: agni.v1.config.PinEndpoint
-	nil,                     // 9: agni.v1.config.DesignIntent.NetsEntry
-	nil,                     // 10: agni.v1.config.DesignIntent.ComponentsEntry
+	(*NetSelector)(nil),     // 4: agni.v1.config.NetSelector
+	(*PowerSequence)(nil),   // 5: agni.v1.config.PowerSequence
+	(*SequenceStage)(nil),   // 6: agni.v1.config.SequenceStage
+	(*StrapGroup)(nil),      // 7: agni.v1.config.StrapGroup
+	(*PinAssignment)(nil),   // 8: agni.v1.config.PinAssignment
+	(*PinEndpoint)(nil),     // 9: agni.v1.config.PinEndpoint
+	nil,                     // 10: agni.v1.config.DesignIntent.NetsEntry
+	nil,                     // 11: agni.v1.config.DesignIntent.ComponentsEntry
 }
 var file_agni_v1_config_intent_proto_depIdxs = []int32{
 	2,  // 0: agni.v1.config.DesignIntent.modules:type_name -> agni.v1.config.IntentModule
-	9,  // 1: agni.v1.config.DesignIntent.nets:type_name -> agni.v1.config.DesignIntent.NetsEntry
-	4,  // 2: agni.v1.config.DesignIntent.sequences:type_name -> agni.v1.config.PowerSequence
-	6,  // 3: agni.v1.config.DesignIntent.strap_groups:type_name -> agni.v1.config.StrapGroup
-	7,  // 4: agni.v1.config.DesignIntent.io_map:type_name -> agni.v1.config.PinAssignment
-	10, // 5: agni.v1.config.DesignIntent.components:type_name -> agni.v1.config.DesignIntent.ComponentsEntry
-	5,  // 6: agni.v1.config.PowerSequence.order:type_name -> agni.v1.config.SequenceStage
-	8,  // 7: agni.v1.config.PinAssignment.to:type_name -> agni.v1.config.PinEndpoint
-	3,  // 8: agni.v1.config.DesignIntent.NetsEntry.value:type_name -> agni.v1.config.NetIntent
-	1,  // 9: agni.v1.config.DesignIntent.ComponentsEntry.value:type_name -> agni.v1.config.ComponentIntent
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	10, // 1: agni.v1.config.DesignIntent.nets:type_name -> agni.v1.config.DesignIntent.NetsEntry
+	5,  // 2: agni.v1.config.DesignIntent.sequences:type_name -> agni.v1.config.PowerSequence
+	7,  // 3: agni.v1.config.DesignIntent.strap_groups:type_name -> agni.v1.config.StrapGroup
+	8,  // 4: agni.v1.config.DesignIntent.io_map:type_name -> agni.v1.config.PinAssignment
+	11, // 5: agni.v1.config.DesignIntent.components:type_name -> agni.v1.config.DesignIntent.ComponentsEntry
+	4,  // 6: agni.v1.config.NetIntent.select:type_name -> agni.v1.config.NetSelector
+	6,  // 7: agni.v1.config.PowerSequence.order:type_name -> agni.v1.config.SequenceStage
+	9,  // 8: agni.v1.config.PinAssignment.to:type_name -> agni.v1.config.PinEndpoint
+	3,  // 9: agni.v1.config.DesignIntent.NetsEntry.value:type_name -> agni.v1.config.NetIntent
+	1,  // 10: agni.v1.config.DesignIntent.ComponentsEntry.value:type_name -> agni.v1.config.ComponentIntent
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_config_intent_proto_init() }
@@ -871,7 +934,7 @@ func file_agni_v1_config_intent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_config_intent_proto_rawDesc), len(file_agni_v1_config_intent_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

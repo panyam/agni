@@ -22,6 +22,13 @@ const (
 	PropVolts = "volts"
 	// PropClass is a component's device class.
 	PropClass = "class"
+	// PropDomain is the voltage domain a rail belongs to, such as "io".
+	PropDomain = "domain"
+	// PropInterface, PropSignal and PropChannel are a pin's bus, its role on it and the copy of the
+	// function it belongs to, from a part's pin table (agni 2417), such as CAN, CANH and 1.
+	PropInterface = "interface"
+	PropSignal    = "signal"
+	PropChannel   = "channel"
 )
 
 // The origins a PropertySource names for the claims this pass stamps.
@@ -29,6 +36,7 @@ const (
 	OriginBuiltin     = "builtin"
 	OriginConventions = "conventions"
 	OriginDatasheet   = "datasheet"
+	OriginIntent      = "intent"
 )
 
 // The prefixes of PropertySource.producer (agni 2412). A producer is a prefix and a name, such as
@@ -46,6 +54,8 @@ const (
 	ProducerSupplyPinInference = "infer:supply_pin"
 	// ProducerClassifier names the component classifier's lexicon reading.
 	ProducerClassifier = "vocab:class"
+	// ProducerIntent prefixes the key of a design intent row, such as "intent:io_rail" (agni 2416).
+	ProducerIntent = "intent:"
 )
 
 // StampProperties fills each net's, component's and pin's properties from the evidence the earlier
@@ -218,13 +228,16 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 	class := MostSpecific(ClassNames(c))
 	var out []*ir.PinProperties
 	for des, pinName := range names {
-		role, why := v.PinRole(pinName, class)
-		if role == model.RoleUnknown {
+		var props []*ir.Property
+		if role, why := v.PinRole(pinName, class); role != model.RoleUnknown {
+			props = append(props, &ir.Property{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why, ProducerVocab+pinRoleVocab[role])})
+		}
+		// A pin assignment's override, keyed by the part number and the pin's name (agni 2417).
+		props = append(props, v.pinClaims(c.GetMpn(), pinName)...)
+		if len(props) == 0 {
 			continue
 		}
-		out = append(out, &ir.PinProperties{Designator: des, Properties: []*ir.Property{
-			{Key: PropRole, Value: string(role), Source: withRule(name, "the pin name matches the "+string(role)+" pattern "+why, ProducerVocab+pinRoleVocab[role])},
-		}})
+		out = append(out, &ir.PinProperties{Designator: des, Properties: props})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GetDesignator() < out[j].GetDesignator() })
 	return out

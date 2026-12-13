@@ -71,3 +71,25 @@ func TestLexiconNetMarksTheOverlapPair(t *testing.T) {
 		}
 	}
 }
+
+// The CAN example's dual transceiver pairs each channel's logic pins with its cable pins through its
+// pin table, and the project's override on STB is an info finding (agni 2417).
+func TestTheCANExamplePairsChannelsAndReportsTheOverride(t *testing.T) {
+	board := "../../examples/can-transceiver-project/boards/rev-1"
+	out, err := runAgni(t, "query", board, `pin.property("U1", ?p, "channel", ?ch, "datasheet", _), pin.property("U1", ?p, "signal", ?s, "datasheet", _) => ?ch, ?s`, "--format", "csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"1,TXD", "1,RXD", "1,CANH", "1,CANL", "2,TXD", "2,CANH"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("no %q row:\n%s", want, out)
+		}
+	}
+	out, _ = runAgni(t, "check", board)
+	if !strings.Contains(out, "[info] pin-claims-agree: U1.11 (U1 pin 11 (STB): the design declares interface GPIO (assign:stb-gpio), and the datasheet says CAN") {
+		t.Errorf("agni check reports no override on STB:\n%s", out)
+	}
+	if strings.Contains(out, "uart-tx-to-tx") {
+		t.Errorf("agni check reads the CAN logic nets as UART lines:\n%s", out)
+	}
+}

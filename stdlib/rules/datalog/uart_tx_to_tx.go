@@ -11,7 +11,9 @@ import (
 // "UART0_TXD" and "TX1" are TX while "TXEN" is not. A name that carries both, such as "TX/RX", is left
 // out. A name ending in a differential-pair suffix, such as "UPHY_TX4_P" or "RX1-", is a serial lane
 // rather than a UART, so it is left out too. A net with a connector or test point on it is fenced,
-// since a connector pin named TX often names the signal on the cable rather than a direction.
+// since a connector pin named TX often names the signal on the cable rather than a direction. So is a
+// net with a pin its datasheet places on another bus, such as a CAN transceiver's TXD, which the
+// controller's TX drives (agni 2417).
 const uartLines = `
 		uart(?r, ?p, ?n, "TX") :- pin.name(?r, ?p, ?nm), str.match(?nm, "(?i)(^|[^a-z0-9])txd?[0-9]?([^a-z0-9]|$)"), not str.match(?nm, "(?i)(^|[^a-z0-9])rxd?[0-9]?([^a-z0-9]|$)"), not str.match(?nm, "(?i)([+-]\\}?$|_[pn][0-9]*$)"), pin.net(?r, ?p, ?n);
 		uart(?r, ?p, ?n, "RX") :- pin.name(?r, ?p, ?nm), str.match(?nm, "(?i)(^|[^a-z0-9])rxd?[0-9]?([^a-z0-9]|$)"), not str.match(?nm, "(?i)(^|[^a-z0-9])txd?[0-9]?([^a-z0-9]|$)"), not str.match(?nm, "(?i)([+-]\\}?$|_[pn][0-9]*$)"), pin.net(?r, ?p, ?n);
@@ -19,6 +21,7 @@ const uartLines = `
 		fenced(?n) :- pin.net(?r, _, ?n), component.class(?r, "connector");
 		fenced(?n) :- pin.net(?r, _, ?n), component.class(?r, "test_connector");
 		fenced(?n) :- pin.net(?r, _, ?n), component.class(?r, "test_point");
+		fenced(?n) :- pin.net(?r, ?p, ?n), pin.property(?r, ?p, "interface", ?i, "datasheet", _), ?i != "UART";
 		hasf(?n, ?f) :- uart(_, _, ?n, ?f);`
 
 // uartTxToTx flags a UART pin whose net joins the same direction on a second IC with nothing of the
@@ -35,7 +38,7 @@ var uartTxToTxQ = query.FindingQuery{
 		Summary:  "A UART pin shares its net with the same direction on another IC and with no pin of the other direction.",
 		Impact:   "Two TX pins on one net drive against each other, and two RX pins on one net wait for data nobody sends. The link stays silent at bring-up, and the two drivers can fight for as long as both are powered.",
 		Remedy:   "Check both parts' datasheets for which side each pin names. If both name their own direction, cross the wires so TX meets RX. If one part names its pins from the host's side, the wiring is right and the finding can be waived.",
-		Reads:    []string{relations.RelPinName, relations.RelPinNet, relations.RelComponentClass},
+		Reads:    []string{relations.RelPinName, relations.RelPinNet, relations.RelComponentClass, relations.RelPinProperty},
 		Tags: map[string]string{
 			check.KeyCategory:     check.CategoryConnectivity,
 			check.KeyTier:         "R",

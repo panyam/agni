@@ -1,4 +1,5 @@
 examples/bom-reconcile/boards/gateway/gateway.edn 218 d1fa73f7a7a0d735214c47495e66c7636d50c5942fe23b901e118ac2191c6c11
+examples/can-transceiver-project/boards/rev-1/rev-1.tel 121 153770a817183600308aa59e4456fcdba3db61d902f935c8e1a1ea0dfa40e7d0
 examples/common/boards/bus-swapped.kicad_sch 38 ff6f8963344d5b7e753d7ba06680425532d4acaa38407749ac29db5babee67e5
 examples/common/boards/crystal-no-load-caps.edn 49 590d1d8726780ba22f3452ac444430304633ba2e7f34ae50b78073711556a790
 examples/common/boards/dangling-wire.kicad_sch 11 9107e940135cb4ed5930269ce22befd83b746fdc1cb7b626d848ebde2972105d

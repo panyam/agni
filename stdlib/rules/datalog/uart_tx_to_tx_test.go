@@ -103,3 +103,24 @@ func TestUartTxToTx_Registered(t *testing.T) {
 	}
 	t.Fatal(`rule "dl/uart-tx-to-tx" not in DefaultCatalog`)
 }
+
+// An MCU's CAN controller feeds a CAN transceiver, TX to TXD and RX to RXD, which is right for CAN.
+// The transceiver's pin table puts TXD and RXD on interface CAN, so neither net is a UART line and no
+// pin gets a verdict (agni 2417).
+func TestUartTxToTx_LeavesOutANetADatasheetPutsOnAnotherBus(t *testing.T) {
+	d := busDesign(
+		[]*ir.PartType{busPart("MCU", "CAN1_TX", "CAN1_RX"), busPart("XCVR", "TXD", "RXD")},
+		map[string]string{"U1": "MCU", "U2": "XCVR"},
+		map[string][]string{"A": {"U1.1", "U2.1"}, "B": {"U1.2", "U2.2"}},
+	)
+	for _, c := range d.Components {
+		if c.RefDes != "U2" {
+			continue
+		}
+		for _, des := range []string{"1", "2"} {
+			c.PinProperties = append(c.PinProperties, &ir.PinProperties{Designator: des, Properties: []*ir.Property{{Key: "interface", Value: "CAN",
+				Source: &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET, Producer: "datasheet:SYN-CAN"}}}})
+		}
+	}
+	wantOutcomes(t, uartOutcomes(t, d), map[string]check.Outcome{})
+}
