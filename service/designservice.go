@@ -356,8 +356,7 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 }
 
 // checkUpdate resolves an UpdateDesign request's design and checks its update_mask, the values the
-// mask names, and that an archived design is only being unarchived. It writes nothing, so
-// BatchUpdateDesigns checks every request before it writes any.
+// mask names, and that an archived design is only being unarchived. It writes nothing.
 func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesignRequest) (*webapi.Design, []string, error) {
 	in := proto.CloneOf(req.GetDesign())
 	name, err := s.catalog.Resolve(ctx, in.GetName())

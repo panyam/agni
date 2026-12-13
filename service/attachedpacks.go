@@ -63,38 +63,3 @@ func (s *DesignService) projectOf(ctx context.Context, d *webapi.Design) (string
 	}
 	return r.Project, nil
 }
-
-// maxBatch is the most requests one BatchUpdateDesigns takes.
-const maxBatch = 1000
-
-// BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-// every revision of a series (agni issue 2433). It checks every request before it writes any: each
-// names a design once, the design exists, and UpdateDesign would take the change. It then writes one
-// design at a time, in order. Designs are separate records, so a store failing part way leaves the
-// earlier ones written, and the error names the design it stopped at.
-func (s *DesignService) BatchUpdateDesigns(ctx context.Context, req *webapi.BatchUpdateDesignsRequest) (*webapi.BatchUpdateDesignsResponse, error) {
-	n := len(req.GetRequests())
-	if n == 0 || n > maxBatch {
-		return nil, fmt.Errorf("%w: a batch holds 1 to %d requests, and this one holds %d", ErrInvalidArgument, maxBatch, n)
-	}
-	seen := map[string]bool{}
-	for _, r := range req.GetRequests() {
-		in, _, err := s.checkUpdate(ctx, r)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", r.GetDesign().GetName(), err)
-		}
-		if seen[in.GetName()] {
-			return nil, fmt.Errorf("%w: %s is named twice in the batch", ErrInvalidArgument, in.GetName())
-		}
-		seen[in.GetName()] = true
-	}
-	resp := &webapi.BatchUpdateDesignsResponse{}
-	for _, r := range req.GetRequests() {
-		d, err := s.UpdateDesign(ctx, r)
-		if err != nil {
-			return nil, fmt.Errorf("%s, after %d of %d written: %w", r.GetDesign().GetName(), len(resp.Designs), n, err)
-		}
-		resp.Designs = append(resp.Designs, d)
-	}
-	return resp, nil
-}

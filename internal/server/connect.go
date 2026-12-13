@@ -737,14 +737,6 @@ func (a *Design) ListDesigns(ctx context.Context, req *connect.Request[webapi.Li
 	return connect.NewResponse(resp), nil
 }
 
-func (a *Design) BatchUpdateDesigns(ctx context.Context, req *connect.Request[webapi.BatchUpdateDesignsRequest]) (*connect.Response[webapi.BatchUpdateDesignsResponse], error) {
-	resp, err := a.svc.BatchUpdateDesigns(ctx, req.Msg)
-	if err != nil {
-		return nil, toConnectErr(err)
-	}
-	return connect.NewResponse(resp), nil
-}
-
 func (a *Design) UpdateDesign(ctx context.Context, req *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error) {
 	resp, err := a.svc.UpdateDesign(ctx, req.Msg)
 	if err != nil {
