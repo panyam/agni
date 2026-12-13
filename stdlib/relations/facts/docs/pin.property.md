@@ -3,9 +3,16 @@
 ### What it is
 
 `pin.property(ref_des, pin, key, value, source, producer)` yields one row per property stamped on a
-pin of a placed component. One key is stamped today. `role` is the role the pin's name reads as:
-`power`, `ground`, `anode`, `cathode`, `gate`, `source` or `drain`. `source` says what kind of claim
-set it, and `producer` names the vocabulary that matched, such as `vocab:anode`.
+pin of a placed component. `source` says what kind of claim set it, and `producer` names what made
+it. Three kinds land here.
+
+- A `name` claim: `role` as the pin's name reads, `power`, `ground`, `anode`, `cathode`, `gate`,
+  `source` or `drain`, with a producer such as `vocab:anode`.
+- A `datasheet` claim, with a params tier (agni issue 2417): `role` from the pin table's function,
+  such as `power_in` or `bidirectional`, and `interface`, `signal` and `channel` where the table
+  states them, producer `datasheet:<mpn>`.
+- A `declared` claim from a pin assignment, `applies_to: pin`, which overrides the datasheet for a
+  pack or a design, producer `assign:<name>`. `pin-claims-agree` reports one that differs.
 
 It has the same shape as `net.property` and `component.property`, with the pin designator as a
 second key. The design is in `architecture/names-intent-and-properties.md`.

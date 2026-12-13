@@ -101,9 +101,12 @@ intent:
 	for _, v := range verdictsFor(t, decl, m, RuleVoltageDomain) {
 		got[check.SubjectRefs(v)] = v.Outcome
 	}
+	// The rule decides presence. Whether a present rail's voltage agrees is volts-agreement's, which
+	// does not consider VBUS, whose name states no voltage (agni 2416,
+	// TestVoltsAgreementComparesTheDeclaredVoltage in stdlib/rules/builtin).
 	want := map[string]check.Outcome{
 		"PMIC_CORE_3V3": check.Pass,
-		"VBUS":          check.NotConsidered,
+		"VBUS":          check.Pass,
 		"MISSING_RAIL":  check.Fail,
 	}
 	for rail, w := range want {

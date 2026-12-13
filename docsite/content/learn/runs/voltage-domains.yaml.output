@@ -1,7 +1,16 @@
-#agni-run 79f954f54bf7821b
-intent/voltage-domain-mismatch  1 fail, 2 pass
-    fail  PMIC_IO_1V8     the rail's name declares 1.8V against domain "core"'s 3.3V
-    pass  PMIC_CORE_3V3   the rail's name declares 3.3V, matching voltage domain "io"
-    pass  PMIC_MAIN_12V0  the rail's name declares 12V, matching voltage domain "main"
+#agni-run 4dfa15199991a431
+volts-agreement  1 fail, 2 pass
+    fail  PMIC_IO_1V8     the design declares 3.3 V (intent:PMIC_IO_1V8), and the name says 1.8
+                          V (assign:voltage)
+    pass  PMIC_CORE_3V3   2 volts claims of 2 kinds, and their ranges overlap
+    pass  PMIC_MAIN_12V0  2 volts claims of 2 kinds, and their ranges overlap
 
-3 verdicts across 1 rule(s), 2 pass, 1 fail
+intent/voltage-domain-mismatch  3 pass
+    pass  PMIC_CORE_3V3   voltage domain "io"'s rail is on the design as PMIC_CORE_3V3, the row
+                          names the net "PMIC_CORE_3V3"
+    pass  PMIC_IO_1V8     voltage domain "core"'s rail is on the design as PMIC_IO_1V8, the row
+                          names the net "PMIC_IO_1V8"
+    pass  PMIC_MAIN_12V0  voltage domain "main"'s rail is on the design as PMIC_MAIN_12V0, the
+                          row names the net "PMIC_MAIN_12V0"
+
+6 verdicts across 2 rule(s), 5 pass, 1 fail

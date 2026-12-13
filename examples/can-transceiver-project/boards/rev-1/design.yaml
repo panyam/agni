@@ -1,0 +1,6 @@
+# U2, a microcontroller with two CAN controllers, talks to two buses through U1, a dual CAN
+# transceiver. J1 and J2 bring out each channel's CANH and CANL. U2's GPIO3 drives U1's STB pin.
+name: can-rev-1
+title: CAN transceiver board, rev 1
+extends: ../../project.yaml
+entry: rev-1.tel

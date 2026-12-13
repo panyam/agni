@@ -148,6 +148,14 @@ message Pin {
   // order, plain GPIO included (agni issue 667). Empty when no alternate-function table was
   // read. A consumer reads empty as "unknown" and never as "no functions".
   repeated PinAlternate alternates = 6;
+  // interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+  // them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+  string interface = 7;
+  string signal = 8;
+  // channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+  // transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+  // pins with its cable pins. Zero means the part has one copy, or the table does not say.
+  int32 channel = 9;
 
   map<string, string> attributes = 14;
 

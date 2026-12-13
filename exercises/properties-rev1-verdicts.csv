@@ -43,10 +43,10 @@ duplicate-ref-des,pass,component:U4
 floating-input,not-considered,net:12V_FB
 floating-input,not-considered,net:3V3_FB
 input-protection,fail,net:VBAT
-intent/voltage-domain-mismatch,not-considered,net:VBAT
 intent/voltage-domain-mismatch,pass,net:PMIC_CORE_3V3
 intent/voltage-domain-mismatch,pass,net:PMIC_IO_1V8
 intent/voltage-domain-mismatch,pass,net:PMIC_MAIN_12V0
+intent/voltage-domain-mismatch,pass,net:VBAT
 label-alias-conflict,pass,net:12V_FB
 label-alias-conflict,pass,net:12V_SW
 label-alias-conflict,pass,net:3V3_FB

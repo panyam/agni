@@ -140,13 +140,15 @@ public final class ParamProto extends com.google.protobuf.GeneratedFile {
       "butes\032=\n\017AttributesEntry\022\020\n\003key\030\001 \001(\tR\003k" +
       "ey\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"D\n\tPinNumbe" +
       "r\022\037\n\013package_ref\030\001 \001(\tR\npackageRef\022\026\n\006nu" +
-      "mber\030\002 \001(\tR\006number\"\253\003\n\003Pin\022\016\n\002id\030\001 \001(\tR\002" +
+      "mber\030\002 \001(\tR\006number\"\373\003\n\003Pin\022\016\n\002id\030\001 \001(\tR\002" +
       "id\022\022\n\004name\030\002 \001(\tR\004name\0226\n\010function\030\003 \001(\016" +
       "2\032.agni.v1.param.PinFunctionR\010function\022 " +
       "\n\013description\030\004 \001(\tR\013description\0222\n\007numb" +
       "ers\030\005 \003(\0132\030.agni.v1.param.PinNumberR\007num" +
       "bers\022;\n\nalternates\030\006 \003(\0132\033.agni.v1.param" +
-      ".PinAlternateR\nalternates\022B\n\nattributes\030" +
+      ".PinAlternateR\nalternates\022\034\n\tinterface\030\007" +
+      " \001(\tR\tinterface\022\026\n\006signal\030\010 \001(\tR\006signal\022" +
+      "\030\n\007channel\030\t \001(\005R\007channel\022B\n\nattributes\030" +
       "\016 \003(\0132\".agni.v1.param.Pin.AttributesEntr" +
       "yR\nattributes\0222\n\004prov\030\020 \001(\0132\036.agni.v1.pa" +
       "ram.ParamProvenanceR\004prov\032=\n\017AttributesE" +
@@ -264,7 +266,7 @@ public final class ParamProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_param_Pin_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_param_Pin_descriptor,
-        new java.lang.String[] { "Id", "Name", "Function", "Description", "Numbers", "Alternates", "Attributes", "Prov", });
+        new java.lang.String[] { "Id", "Name", "Function", "Description", "Numbers", "Alternates", "Interface", "Signal", "Channel", "Attributes", "Prov", });
     internal_static_agni_v1_param_Pin_AttributesEntry_descriptor =
       internal_static_agni_v1_param_Pin_descriptor.getNestedType(0);
     internal_static_agni_v1_param_Pin_AttributesEntry_fieldAccessorTable = new

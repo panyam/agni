@@ -1,0 +1,129 @@
+# A dual CAN transceiver, seeded by hand from its synthetic datasheet. Each channel's TXD and RXD are
+# its logic pins and CANH and CANL its cable pins, so the pin table pairs them by channel (agni issue
+# 2417). STB puts both channels in standby. Synthetic part, synthetic datasheet.
+mpn: "SYN-CAN-DUAL"
+manufacturer: "Agni Example Parts"
+device_class: "transceiver"
+
+docs {
+  id: "syn-can-dual-rev-a"
+  title: "SYN-CAN-DUAL Datasheet Rev A"
+  vendor: "Agni Example Parts"
+  locator: "synthetic"
+}
+
+packages { id: "soic-14" name: "SOIC-14" }
+
+pins {
+  id: "txd1"
+  name: "TXD1"
+  function: PIN_FUNCTION_INPUT
+  interface: "CAN"
+  signal: "TXD"
+  channel: 1
+  numbers { package_ref: "soic-14" number: "1" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "rxd1"
+  name: "RXD1"
+  function: PIN_FUNCTION_OUTPUT
+  interface: "CAN"
+  signal: "RXD"
+  channel: 1
+  numbers { package_ref: "soic-14" number: "2" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "canh1"
+  name: "CANH1"
+  function: PIN_FUNCTION_BIDIRECTIONAL
+  interface: "CAN"
+  signal: "CANH"
+  channel: 1
+  numbers { package_ref: "soic-14" number: "3" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "canl1"
+  name: "CANL1"
+  function: PIN_FUNCTION_BIDIRECTIONAL
+  interface: "CAN"
+  signal: "CANL"
+  channel: 1
+  numbers { package_ref: "soic-14" number: "4" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "txd2"
+  name: "TXD2"
+  function: PIN_FUNCTION_INPUT
+  interface: "CAN"
+  signal: "TXD"
+  channel: 2
+  numbers { package_ref: "soic-14" number: "5" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "rxd2"
+  name: "RXD2"
+  function: PIN_FUNCTION_OUTPUT
+  interface: "CAN"
+  signal: "RXD"
+  channel: 2
+  numbers { package_ref: "soic-14" number: "6" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "canh2"
+  name: "CANH2"
+  function: PIN_FUNCTION_BIDIRECTIONAL
+  interface: "CAN"
+  signal: "CANH"
+  channel: 2
+  numbers { package_ref: "soic-14" number: "7" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "canl2"
+  name: "CANL2"
+  function: PIN_FUNCTION_BIDIRECTIONAL
+  interface: "CAN"
+  signal: "CANL"
+  channel: 2
+  numbers { package_ref: "soic-14" number: "8" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "vcc"
+  name: "VCC"
+  function: PIN_FUNCTION_POWER_INPUT
+  numbers { package_ref: "soic-14" number: "9" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "gnd"
+  name: "GND"
+  function: PIN_FUNCTION_GROUND
+  numbers { package_ref: "soic-14" number: "10" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}
+
+pins {
+  id: "stb"
+  name: "STB"
+  function: PIN_FUNCTION_INPUT
+  interface: "CAN"
+  signal: "STB"
+  numbers { package_ref: "soic-14" number: "11" }
+  prov { doc_ref: "syn-can-dual-rev-a" page: 3 table_or_figure: "Pin Functions" method: "hand" confidence: 1 }
+}

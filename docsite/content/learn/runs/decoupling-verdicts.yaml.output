@@ -1,4 +1,4 @@
-#agni-run 6020847a922ffe74
+#agni-run 8a4364ea72941089
 decoupling-present  1 fail, 2 pass
     fail  PMIC_MAIN_12V0  no capacitor sits on the rail, which feeds at least one power-input
                           pin

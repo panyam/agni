@@ -11,6 +11,8 @@ const (
 	RuleModuleMissing = "module-missing"
 	RuleModuleCount   = "module-count"
 	RuleVoltageDomain = "voltage-domain-mismatch"
+	// RuleSelectorUnmatched reports a nets row whose selector finds no net (agni 2416).
+	RuleSelectorUnmatched = "selector-unmatched"
 	// RuleRailCurrentCapacity and RuleRailCurrentMargin are the two rail-sizing rules (WS3-095). They
 	// are one mechanism at two thresholds. It is split into two names so the ratings item and the
 	// margins item get separate verdicts.
@@ -72,6 +74,9 @@ func Compile(d Declaration) []*check.Rule {
 	}
 	if len(d.VoltageDomains) > 0 {
 		rules = append(rules, voltageDomainRule(d))
+	}
+	if len(d.Selectors) > 0 {
+		rules = append(rules, selectorUnmatchedRule(d))
 	}
 	if len(d.RailBudgets) > 0 {
 		rules = append(rules, railBudgetCapacityRule(d))

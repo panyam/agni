@@ -74,6 +74,12 @@ Telesis netlists. Rev 2 renames `PMIC_IO_1V8` to `BLAH_3V0` and moves it to 3.0 
 name and swaps in a 3.0 V regulator. Mission #2409's exercise, `make -C exercises properties`, runs
 over it.
 
+## `can-transceiver-project/`, also off the ladder
+
+[`can-transceiver-project/`](can-transceiver-project/) is one synthetic board with a dual CAN
+transceiver whose pin table becomes datasheet pin claims, paired by channel. Its project overrides the
+transceiver's STB pin with a pin assignment, and `pin-claims-agree` reports the override.
+
 ## Client examples, also off the ladder
 
 These are scripts over the Python client (`clients/python`) rather than Go walkthroughs, because their

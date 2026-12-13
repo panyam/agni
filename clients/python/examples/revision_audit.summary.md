@@ -131,7 +131,7 @@
 
 ## Verdicts
 
-279 rows
+282 rows
 
 | verdict_id | url | rule | outcome | subjects | statement | context | terms | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -143,7 +143,7 @@
 
 ## Verdicts by rule
 
-39 rows
+40 rows
 
 | rule | pass | fail | inconclusive | no-limit | not-considered | total |
 |---|---|---|---|---|---|---|

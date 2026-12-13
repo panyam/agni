@@ -8,34 +8,37 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
-// voltageDomainRule fails when a declared rail net is absent (KindNet finding, no provenance), or is
-// present but its NAME declares a different nominal than the domain does (KindNet finding on the rail,
-// with provenance). A rail whose name carries no parseable voltage token (e.g. "VDD_CORE") gets no
-// finding, because the name-derived nominal is the only voltage evidence a netlist carries and the rule
-// refuses to guess (Model.NominalVoltage).
+// voltageDomainRule fails when a declared rail keyed by name is absent (KindNet finding, no
+// provenance). A rail it finds passes. The rail's declared voltage is a declared claim on it, and
+// volts-agreement compares that with what its name and its regulator say (agni 2416). A row keyed by
+// a selector that finds nothing is selector-unmatched's.
 func voltageDomainRule(d Declaration) *check.Rule {
 	return &check.Rule{
 		Name:                RuleVoltageDomain,
 		Severity:            "warning",
-		Summary:             "a declared voltage domain's rail is absent or on the wrong nominal voltage",
+		Summary:             "a declared voltage domain's rail is absent",
 		Detail:              intentDoc(RuleVoltageDomain),
 		Impact:              "a power rail is missing or named for a different voltage than its declared domain, so the power tree does not match the declared architecture",
 		Remedy:              intentRemedy(RuleVoltageDomain),
-		Reads:               []string{"net.nominal_voltage"},
+		Reads:               []string{"net.name"},
 		Tags:                intentTags(),
 		Eval:                func(ctx context.Context, m check.Model) []check.Verdict { return voltageDomainVerdicts(m, d) },
 		StatesConsideredSet: true,
 	}
 }
 
-// voltageDomainVerdicts decides each rail of every declared domain, one verdict each. A rail whose
-// name states no voltage (VBUS, SYS_PWR) is NotConsidered, since it has no NAME-derived nominal to
-// compare. Folding that case into Pass makes a domain over such rails report total agreement (#417).
+// voltageDomainVerdicts decides each rail of every declared domain, one verdict each: present, absent,
+// or left to selector-unmatched.
 func voltageDomainVerdicts(m check.Model, d Declaration) []check.Verdict {
 	var out []check.Verdict
 	for _, dom := range d.VoltageDomains {
 		for _, rail := range dom.Rails {
-			n := netByName(m, rail)
+			n, why := m.IntentNet(rail)
+			if n == nil && d.Selectors[rail] != "" {
+				// selector-unmatched reports a row whose selector finds nothing.
+				out = append(out, check.Verdict{Subjects: []check.Entity{check.NetNameEntity(rail)}, Outcome: check.NotConsidered, Reason: why})
+				continue
+			}
 			if n == nil {
 				out = append(out, check.Verdict{
 					Subjects: []check.Entity{check.NetNameEntity(rail)},
@@ -50,29 +53,13 @@ func voltageDomainVerdicts(m check.Model, d Declaration) []check.Verdict {
 			}
 			v := check.Verdict{Subjects: []check.Entity{check.NetEntity(n)}}
 			declared := check.WitnessTerm{Label: "declared", Value: fmt.Sprintf("%gV", dom.Nominal)}
-			nominal, ok := m.NominalVoltage(n.GetName())
-			switch {
-			case !ok:
-				v.Outcome = check.NotConsidered
-				v.Reason = fmt.Sprintf("the rail's name states no voltage, so there is nothing to compare against domain %q's %gV",
-					dom.Name, dom.Nominal)
-			case nominal == dom.Nominal:
-				v.Outcome = check.Pass
-				v.Witness = &check.Witness{
-					Statement: fmt.Sprintf("the rail's name declares %gV, matching voltage domain %q", nominal, dom.Name),
-					Terms:     []check.WitnessTerm{{Label: "from the name", Value: fmt.Sprintf("%gV", nominal)}, declared},
-				}
-			default:
-				v.Outcome = check.Fail
-				v.Witness = &check.Witness{
-					Statement: fmt.Sprintf("the rail's name declares %gV against domain %q's %gV", nominal, dom.Name, dom.Nominal),
-					Terms:     []check.WitnessTerm{{Label: "from the name", Value: fmt.Sprintf("%gV", nominal)}, declared},
-				}
-				v.Finding = &check.Finding{
-					Subject: check.NetEntity(n),
-					Prov:    n.GetProv(),
-					Message: fmt.Sprintf("rail %q is declared in voltage domain %q (%gV) but its name declares %gV", n.GetName(), dom.Name, dom.Nominal, nominal),
-				}
+			// The rail is on the design. Its declared voltage is a declared claim on it now, and
+			// volts-agreement compares that with the name and the datasheet (agni 2416), so this rule
+			// no longer reads the name.
+			v.Outcome = check.Pass
+			v.Witness = &check.Witness{
+				Statement: fmt.Sprintf("voltage domain %q's rail is on the design as %s, %s", dom.Name, n.GetName(), why),
+				Terms:     []check.WitnessTerm{declared},
 			}
 			out = append(out, v)
 		}

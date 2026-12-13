@@ -31,6 +31,7 @@ var rules = []*check.Rule{
 	singlePinNet,
 	assignmentOverlap,
 	voltsAgreement,
+	pinClaimsAgree,
 	unconnectedComponent,
 	unconnectedPin,
 	danglingEndpoint,

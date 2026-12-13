@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="pin-claims-agree rule: a pin assignment that sets STB's interface to GPIO against a datasheet saying CAN is reported; an assignment the datasheet agrees with is fine">
+  <rect x="1" y="1" width="678" height="248" rx="10" fill="#f8f9fb" stroke="#e3e6eb"/>
+  <line x1="340" y1="24" x2="340" y2="226" stroke="#e3e6eb" stroke-dasharray="4 4"/>
+  <text x="30" y="42" font-size="15" fill="#2b6cb0" font-weight="600">Reported (info)</text>
+  <text x="30" y="60" font-size="11.5" fill="#6b7280">the override departs from the datasheet</text>
+  <text x="370" y="42" font-size="15" fill="#2f9e57" font-weight="600">Fine</text>
+  <text x="370" y="60" font-size="11.5" fill="#6b7280">the override says what the datasheet says</text>
+  <rect x="40" y="96" width="120" height="72" rx="3" fill="#ffffff" stroke="#394049" stroke-width="2"/>
+  <text x="100" y="118" font-size="13" fill="#394049" font-weight="600" text-anchor="middle">U1</text>
+  <text x="100" y="136" font-size="10" fill="#6b7280" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">SYN-CAN-DUAL</text>
+  <text x="152" y="158" font-size="10" fill="#394049" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace">STB</text>
+  <line x1="160" y1="154" x2="210" y2="154" stroke="#2b6cb0" stroke-width="2.5"/>
+  <text x="215" y="140" font-size="10" fill="#6b7280" font-family="ui-monospace, Menlo, Consolas, monospace">datasheet: CAN</text>
+  <text x="215" y="158" font-size="10" fill="#2b6cb0" font-family="ui-monospace, Menlo, Consolas, monospace">declared: GPIO</text>
+  <text x="170" y="206" font-size="12" fill="#2b6cb0" text-anchor="middle">the board uses STB its own way</text>
+  <rect x="380" y="96" width="120" height="72" rx="3" fill="#ffffff" stroke="#394049" stroke-width="2"/>
+  <text x="440" y="118" font-size="13" fill="#394049" font-weight="600" text-anchor="middle">U1</text>
+  <text x="440" y="136" font-size="10" fill="#6b7280" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">SYN-CAN-DUAL</text>
+  <text x="492" y="158" font-size="10" fill="#394049" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace">STB</text>
+  <line x1="500" y1="154" x2="550" y2="154" stroke="#2f9e57" stroke-width="2.5"/>
+  <text x="555" y="140" font-size="10" fill="#6b7280" font-family="ui-monospace, Menlo, Consolas, monospace">datasheet: CAN</text>
+  <text x="555" y="158" font-size="10" fill="#2f9e57" font-family="ui-monospace, Menlo, Consolas, monospace">declared: CAN</text>
+  <text x="510" y="206" font-size="12" fill="#2f9e57" text-anchor="middle">the two agree</text>
+</svg>

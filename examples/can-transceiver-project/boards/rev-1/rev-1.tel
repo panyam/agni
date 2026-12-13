@@ -1,0 +1,71 @@
+$PACKAGES
+
+'SOIC-14' ! 'SYN-CAN-DUAL' ;  U1
+
+'QFN-32' ! 'SYN-MCU-CAN' ;  U2
+
+'CONN-2' ! 'SYN-HDR-2' ;  J1 J2
+
+'CONN-2' ! 'SYN-PWR-2' ;  J3
+
+$NETS
+
+'CAN1_TX' ; U2.1 U1.1
+
+'CAN1_RX' ; U2.2 U1.2
+
+'CANH1' ; U1.3 J1.1
+
+'CANL1' ; U1.4 J1.2
+
+'CAN2_TX' ; U2.3 U1.5
+
+'CAN2_RX' ; U2.4 U1.6
+
+'CANH2' ; U1.7 J2.1
+
+'CANL2' ; U1.8 J2.2
+
+'CAN_STB' ; U2.5 U1.11
+
+'+5V' ; J3.1 U1.9 U2.6
+
+'GND' ; J3.2 U1.10 U2.7
+
+$PINS
+
+$A_PROPERTIES
+
+'PinLabel' 'TXD1' ;  U1.1
+
+'PinLabel' 'RXD1' ;  U1.2
+
+'PinLabel' 'CANH1' ;  U1.3
+
+'PinLabel' 'CANL1' ;  U1.4
+
+'PinLabel' 'TXD2' ;  U1.5
+
+'PinLabel' 'RXD2' ;  U1.6
+
+'PinLabel' 'CANH2' ;  U1.7
+
+'PinLabel' 'CANL2' ;  U1.8
+
+'PinLabel' 'VCC' ;  U1.9 U2.6
+
+'PinLabel' 'GND' ;  U1.10 U2.7
+
+'PinLabel' 'STB' ;  U1.11
+
+'PinLabel' 'CAN1_TX' ;  U2.1
+
+'PinLabel' 'CAN1_RX' ;  U2.2
+
+'PinLabel' 'CAN2_TX' ;  U2.3
+
+'PinLabel' 'CAN2_RX' ;  U2.4
+
+'PinLabel' 'GPIO3' ;  U2.5
+
+$END

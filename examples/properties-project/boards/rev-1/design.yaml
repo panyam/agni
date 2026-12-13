@@ -7,11 +7,12 @@ series: properties
 extends: ../../project.yaml
 entry: rev-1.tel
 
-# Declared by net name, as intent is today. VBAT carries no voltage token in its name, so this row is
-# the only claim on it apart from the circuit.
+# Each row with a nominal is a declared claim on its rail (agni 2416). VBAT carries no voltage token in
+# its name, so its row is the only claim on it. The IO rail's row finds its net by U4's VDDIO pin
+# rather than by its name, so it follows the rail through rev 2's rename.
 intent:
   nets:
     VBAT: {nominal: 3.7, domain: battery}
     PMIC_MAIN_12V0: {nominal: 12.0, domain: main}
     PMIC_CORE_3V3: {nominal: 3.3, domain: core}
-    PMIC_IO_1V8: {nominal: 1.8, domain: io}
+    io_rail: {select: {pin: U4.VDDIO}, nominal: 1.8, domain: io}

@@ -135,8 +135,10 @@ checklists:
         items:
           - id: "A1"
             title: each rail sits at its declared voltage
-            description: Resolves only when --intent-path is supplied.
-            rule: intent/voltage-domain-mismatch
+            description: >-
+              Each intent row's nominal is a declared claim on its rail, and volts-agreement compares
+              it with what the rail's name and its regulator say (agni issue 2416).
+            rule: volts-agreement
           - id: "A2"
             title: the declared modules are all present
             rule: intent/module-missing
