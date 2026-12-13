@@ -5744,35 +5744,6 @@ impl OperationState {
         }
     }
 }
-/// PackRecord is how a server keeps a library or a rule set: its config in the shape a `project.yaml`
-/// binds to, holding only that kind's sections, and the files they name (agni issue 2451). The overlay
-/// layers it as it layers a project's config. No RPC carries it. LibraryService and RuleSetService
-/// answer with Library and RuleSet, and a folder store keeps one as `<id>.json`. Its field names are
-/// the ones the stores wrote for a pack, so a record written before the split reads the same.
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct PackRecord {
-    /// name is "libraries/{library}" or "rulesets/{rule_set}".
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
-    pub title: ::prost::alloc::string::String,
-    /// config holds the kind's sections. Its file tiers are each a `mount://` URI or a path among files.
-    #[prost(message, optional, tag="3")]
-    pub config: ::core::option::Option<AnalysisConfig>,
-    #[prost(message, repeated, tag="4")]
-    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
-    /// uri is the folder the files are read from, against which config's relative paths resolve.
-    #[prost(string, tag="5")]
-    pub uri: ::prost::alloc::string::String,
-    /// hash names config and files, "sha256:<hex>".
-    #[prost(string, tag="6")]
-    pub hash: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="7")]
-    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// source is where a linked record was read from.
-    #[prost(message, optional, tag="8")]
-    pub source: ::core::option::Option<ArtifactSource>,
-}
 /// RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
 /// to the rule set's own files.
 #[derive(Clone, PartialEq, ::prost::Message)]
