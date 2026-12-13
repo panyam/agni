@@ -20,7 +20,6 @@ import (
 var WriteProcedures = []string{
 	webapiconnect.DesignServiceCreateDesignProcedure,
 	webapiconnect.DesignServiceUpdateDesignProcedure,
-	webapiconnect.DesignServiceBatchUpdateDesignsProcedure,
 	webapiconnect.DesignServiceDeleteDesignProcedure,
 	webapiconnect.DesignServiceUpdateArtifactProcedure,
 	webapiconnect.DesignServiceBatchUpdateArtifactsProcedure,

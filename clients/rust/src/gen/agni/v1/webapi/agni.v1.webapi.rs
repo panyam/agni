@@ -3804,18 +3804,6 @@ pub struct UpdateDesignRequest {
     #[prost(message, optional, tag="4")]
     pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
 }
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct BatchUpdateDesignsRequest {
-    /// requests are the updates, at most 1000, each naming its design.
-    #[prost(message, repeated, tag="1")]
-    pub requests: ::prost::alloc::vec::Vec<UpdateDesignRequest>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct BatchUpdateDesignsResponse {
-    /// designs are the updated designs, in the order of the requests.
-    #[prost(message, repeated, tag="1")]
-    pub designs: ::prost::alloc::vec::Vec<Design>,
-}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteDesignRequest {
     /// "designs/{design}"

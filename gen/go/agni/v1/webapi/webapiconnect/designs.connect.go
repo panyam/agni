@@ -45,9 +45,6 @@ const (
 	// DesignServiceUpdateDesignProcedure is the fully-qualified name of the DesignService's
 	// UpdateDesign RPC.
 	DesignServiceUpdateDesignProcedure = "/agni.v1.webapi.DesignService/UpdateDesign"
-	// DesignServiceBatchUpdateDesignsProcedure is the fully-qualified name of the DesignService's
-	// BatchUpdateDesigns RPC.
-	DesignServiceBatchUpdateDesignsProcedure = "/agni.v1.webapi.DesignService/BatchUpdateDesigns"
 	// DesignServiceDeleteDesignProcedure is the fully-qualified name of the DesignService's
 	// DeleteDesign RPC.
 	DesignServiceDeleteDesignProcedure = "/agni.v1.webapi.DesignService/DeleteDesign"
@@ -123,12 +120,6 @@ type DesignServiceClient interface {
 	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
 	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
-	// BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-	// every revision of a series (agni issue 2433). It checks every request before it writes any: each
-	// names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-	// writes then go one design at a time, in order, so a store failing part way leaves the earlier
-	// ones written, and the error names the design it stopped at.
-	BatchUpdateDesigns(context.Context, *connect.Request[webapi.BatchUpdateDesignsRequest]) (*connect.Response[webapi.BatchUpdateDesignsResponse], error)
 	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
 	// design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
 	// them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -290,12 +281,6 @@ func NewDesignServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(designServiceMethods.ByName("UpdateDesign")),
 			connect.WithClientOptions(opts...),
 		),
-		batchUpdateDesigns: connect.NewClient[webapi.BatchUpdateDesignsRequest, webapi.BatchUpdateDesignsResponse](
-			httpClient,
-			baseURL+DesignServiceBatchUpdateDesignsProcedure,
-			connect.WithSchema(designServiceMethods.ByName("BatchUpdateDesigns")),
-			connect.WithClientOptions(opts...),
-		),
 		deleteDesign: connect.NewClient[webapi.DeleteDesignRequest, emptypb.Empty](
 			httpClient,
 			baseURL+DesignServiceDeleteDesignProcedure,
@@ -425,7 +410,6 @@ type designServiceClient struct {
 	getDesign            *connect.Client[webapi.GetDesignRequest, webapi.Design]
 	listDesigns          *connect.Client[webapi.ListDesignsRequest, webapi.ListDesignsResponse]
 	updateDesign         *connect.Client[webapi.UpdateDesignRequest, webapi.Design]
-	batchUpdateDesigns   *connect.Client[webapi.BatchUpdateDesignsRequest, webapi.BatchUpdateDesignsResponse]
 	deleteDesign         *connect.Client[webapi.DeleteDesignRequest, emptypb.Empty]
 	getArtifact          *connect.Client[webapi.GetArtifactRequest, webapi.Artifact]
 	listArtifacts        *connect.Client[webapi.ListArtifactsRequest, webapi.ListArtifactsResponse]
@@ -466,11 +450,6 @@ func (c *designServiceClient) ListDesigns(ctx context.Context, req *connect.Requ
 // UpdateDesign calls agni.v1.webapi.DesignService.UpdateDesign.
 func (c *designServiceClient) UpdateDesign(ctx context.Context, req *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error) {
 	return c.updateDesign.CallUnary(ctx, req)
-}
-
-// BatchUpdateDesigns calls agni.v1.webapi.DesignService.BatchUpdateDesigns.
-func (c *designServiceClient) BatchUpdateDesigns(ctx context.Context, req *connect.Request[webapi.BatchUpdateDesignsRequest]) (*connect.Response[webapi.BatchUpdateDesignsResponse], error) {
-	return c.batchUpdateDesigns.CallUnary(ctx, req)
 }
 
 // DeleteDesign calls agni.v1.webapi.DesignService.DeleteDesign.
@@ -589,12 +568,6 @@ type DesignServiceHandler interface {
 	// related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
 	// FAILED_PRECONDITION.
 	UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error)
-	// BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-	// every revision of a series (agni issue 2433). It checks every request before it writes any: each
-	// names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-	// writes then go one design at a time, in order, so a store failing part way leaves the earlier
-	// ones written, and the error names the design it stopped at.
-	BatchUpdateDesigns(context.Context, *connect.Request[webapi.BatchUpdateDesignsRequest]) (*connect.Response[webapi.BatchUpdateDesignsResponse], error)
 	// DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
 	// design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
 	// them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -752,12 +725,6 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(designServiceMethods.ByName("UpdateDesign")),
 		connect.WithHandlerOptions(opts...),
 	)
-	designServiceBatchUpdateDesignsHandler := connect.NewUnaryHandler(
-		DesignServiceBatchUpdateDesignsProcedure,
-		svc.BatchUpdateDesigns,
-		connect.WithSchema(designServiceMethods.ByName("BatchUpdateDesigns")),
-		connect.WithHandlerOptions(opts...),
-	)
 	designServiceDeleteDesignHandler := connect.NewUnaryHandler(
 		DesignServiceDeleteDesignProcedure,
 		svc.DeleteDesign,
@@ -888,8 +855,6 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 			designServiceListDesignsHandler.ServeHTTP(w, r)
 		case DesignServiceUpdateDesignProcedure:
 			designServiceUpdateDesignHandler.ServeHTTP(w, r)
-		case DesignServiceBatchUpdateDesignsProcedure:
-			designServiceBatchUpdateDesignsHandler.ServeHTTP(w, r)
 		case DesignServiceDeleteDesignProcedure:
 			designServiceDeleteDesignHandler.ServeHTTP(w, r)
 		case DesignServiceGetArtifactProcedure:
@@ -953,10 +918,6 @@ func (UnimplementedDesignServiceHandler) ListDesigns(context.Context, *connect.R
 
 func (UnimplementedDesignServiceHandler) UpdateDesign(context.Context, *connect.Request[webapi.UpdateDesignRequest]) (*connect.Response[webapi.Design], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.UpdateDesign is not implemented"))
-}
-
-func (UnimplementedDesignServiceHandler) BatchUpdateDesigns(context.Context, *connect.Request[webapi.BatchUpdateDesignsRequest]) (*connect.Response[webapi.BatchUpdateDesignsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.BatchUpdateDesigns is not implemented"))
 }
 
 func (UnimplementedDesignServiceHandler) DeleteDesign(context.Context, *connect.Request[webapi.DeleteDesignRequest]) (*connect.Response[emptypb.Empty], error) {

@@ -146,37 +146,6 @@ public final class DesignServiceGrpc {
     return getUpdateDesignMethod;
   }
 
-  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest,
-      io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse> getBatchUpdateDesignsMethod;
-
-  @io.grpc.stub.annotations.RpcMethod(
-      fullMethodName = SERVICE_NAME + '/' + "BatchUpdateDesigns",
-      requestType = io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse.class,
-      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest,
-      io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse> getBatchUpdateDesignsMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest, io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse> getBatchUpdateDesignsMethod;
-    if ((getBatchUpdateDesignsMethod = DesignServiceGrpc.getBatchUpdateDesignsMethod) == null) {
-      synchronized (DesignServiceGrpc.class) {
-        if ((getBatchUpdateDesignsMethod = DesignServiceGrpc.getBatchUpdateDesignsMethod) == null) {
-          DesignServiceGrpc.getBatchUpdateDesignsMethod = getBatchUpdateDesignsMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest, io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse>newBuilder()
-              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchUpdateDesigns"))
-              .setSampledToLocalTracing(true)
-              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest.getDefaultInstance()))
-              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse.getDefaultInstance()))
-              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("BatchUpdateDesigns"))
-              .build();
-        }
-      }
-    }
-    return getBatchUpdateDesignsMethod;
-  }
-
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteDesignRequest,
       com.google.protobuf.Empty> getDeleteDesignMethod;
 
@@ -918,20 +887,6 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-     * every revision of a series (agni issue 2433). It checks every request before it writes any: each
-     * names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-     * writes then go one design at a time, in order, so a store failing part way leaves the earlier
-     * ones written, and the error names the design it stopped at.
-     * </pre>
-     */
-    default void batchUpdateDesigns(io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse> responseObserver) {
-      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchUpdateDesignsMethod(), responseObserver);
-    }
-
-    /**
-     * <pre>
      * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
      * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
      * them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -1311,21 +1266,6 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-     * every revision of a series (agni issue 2433). It checks every request before it writes any: each
-     * names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-     * writes then go one design at a time, in order, so a store failing part way leaves the earlier
-     * ones written, and the error names the design it stopped at.
-     * </pre>
-     */
-    public void batchUpdateDesigns(io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse> responseObserver) {
-      io.grpc.stub.ClientCalls.asyncUnaryCall(
-          getChannel().newCall(getBatchUpdateDesignsMethod(), getCallOptions()), request, responseObserver);
-    }
-
-    /**
-     * <pre>
      * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
      * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
      * them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -1700,20 +1640,6 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-     * every revision of a series (agni issue 2433). It checks every request before it writes any: each
-     * names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-     * writes then go one design at a time, in order, so a store failing part way leaves the earlier
-     * ones written, and the error names the design it stopped at.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse batchUpdateDesigns(io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest request) throws io.grpc.StatusException {
-      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getBatchUpdateDesignsMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
      * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
      * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
      * them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -2064,20 +1990,6 @@ public final class DesignServiceGrpc {
     public io.github.panyam.agni.v1.webapi.Design updateDesign(io.github.panyam.agni.v1.webapi.UpdateDesignRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getUpdateDesignMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-     * every revision of a series (agni issue 2433). It checks every request before it writes any: each
-     * names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-     * writes then go one design at a time, in order, so a store failing part way leaves the earlier
-     * ones written, and the error names the design it stopped at.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse batchUpdateDesigns(io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest request) {
-      return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getBatchUpdateDesignsMethod(), getCallOptions(), request);
     }
 
     /**
@@ -2440,21 +2352,6 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-     * every revision of a series (agni issue 2433). It checks every request before it writes any: each
-     * names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-     * writes then go one design at a time, in order, so a store failing part way leaves the earlier
-     * ones written, and the error names the design it stopped at.
-     * </pre>
-     */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse> batchUpdateDesigns(
-        io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest request) {
-      return io.grpc.stub.ClientCalls.futureUnaryCall(
-          getChannel().newCall(getBatchUpdateDesignsMethod(), getCallOptions()), request);
-    }
-
-    /**
-     * <pre>
      * DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
      * design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
      * them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -2759,27 +2656,26 @@ public final class DesignServiceGrpc {
   private static final int METHODID_GET_DESIGN = 1;
   private static final int METHODID_LIST_DESIGNS = 2;
   private static final int METHODID_UPDATE_DESIGN = 3;
-  private static final int METHODID_BATCH_UPDATE_DESIGNS = 4;
-  private static final int METHODID_DELETE_DESIGN = 5;
-  private static final int METHODID_GET_ARTIFACT = 6;
-  private static final int METHODID_LIST_ARTIFACTS = 7;
-  private static final int METHODID_UPDATE_ARTIFACT = 8;
-  private static final int METHODID_BATCH_UPDATE_ARTIFACTS = 9;
-  private static final int METHODID_IMPORT_DESIGN_FILES = 10;
-  private static final int METHODID_GET_PARTS_MANIFEST = 11;
-  private static final int METHODID_LIST_PARTS = 12;
-  private static final int METHODID_GET_PART = 13;
-  private static final int METHODID_ADD_DESIGNS = 14;
-  private static final int METHODID_DELETE_ARTIFACT = 15;
-  private static final int METHODID_LINK_ARTIFACT = 16;
-  private static final int METHODID_UNLINK_ARTIFACT = 17;
-  private static final int METHODID_SYNC_DESIGN = 18;
-  private static final int METHODID_LIST_DESIGN_REVISIONS = 19;
-  private static final int METHODID_IMPORT_DESIGN = 20;
-  private static final int METHODID_CREATE_REPORT = 21;
-  private static final int METHODID_GET_REPORT = 22;
-  private static final int METHODID_LIST_REPORTS = 23;
-  private static final int METHODID_DELETE_REPORT = 24;
+  private static final int METHODID_DELETE_DESIGN = 4;
+  private static final int METHODID_GET_ARTIFACT = 5;
+  private static final int METHODID_LIST_ARTIFACTS = 6;
+  private static final int METHODID_UPDATE_ARTIFACT = 7;
+  private static final int METHODID_BATCH_UPDATE_ARTIFACTS = 8;
+  private static final int METHODID_IMPORT_DESIGN_FILES = 9;
+  private static final int METHODID_GET_PARTS_MANIFEST = 10;
+  private static final int METHODID_LIST_PARTS = 11;
+  private static final int METHODID_GET_PART = 12;
+  private static final int METHODID_ADD_DESIGNS = 13;
+  private static final int METHODID_DELETE_ARTIFACT = 14;
+  private static final int METHODID_LINK_ARTIFACT = 15;
+  private static final int METHODID_UNLINK_ARTIFACT = 16;
+  private static final int METHODID_SYNC_DESIGN = 17;
+  private static final int METHODID_LIST_DESIGN_REVISIONS = 18;
+  private static final int METHODID_IMPORT_DESIGN = 19;
+  private static final int METHODID_CREATE_REPORT = 20;
+  private static final int METHODID_GET_REPORT = 21;
+  private static final int METHODID_LIST_REPORTS = 22;
+  private static final int METHODID_DELETE_REPORT = 23;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2813,10 +2709,6 @@ public final class DesignServiceGrpc {
         case METHODID_UPDATE_DESIGN:
           serviceImpl.updateDesign((io.github.panyam.agni.v1.webapi.UpdateDesignRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Design>) responseObserver);
-          break;
-        case METHODID_BATCH_UPDATE_DESIGNS:
-          serviceImpl.batchUpdateDesigns((io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse>) responseObserver);
           break;
         case METHODID_DELETE_DESIGN:
           serviceImpl.deleteDesign((io.github.panyam.agni.v1.webapi.DeleteDesignRequest) request,
@@ -2944,13 +2836,6 @@ public final class DesignServiceGrpc {
               io.github.panyam.agni.v1.webapi.UpdateDesignRequest,
               io.github.panyam.agni.v1.webapi.Design>(
                 service, METHODID_UPDATE_DESIGN)))
-        .addMethod(
-          getBatchUpdateDesignsMethod(),
-          io.grpc.stub.ServerCalls.asyncUnaryCall(
-            new MethodHandlers<
-              io.github.panyam.agni.v1.webapi.BatchUpdateDesignsRequest,
-              io.github.panyam.agni.v1.webapi.BatchUpdateDesignsResponse>(
-                service, METHODID_BATCH_UPDATE_DESIGNS)))
         .addMethod(
           getDeleteDesignMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -3143,7 +3028,6 @@ public final class DesignServiceGrpc {
               .addMethod(getGetDesignMethod())
               .addMethod(getListDesignsMethod())
               .addMethod(getUpdateDesignMethod())
-              .addMethod(getBatchUpdateDesignsMethod())
               .addMethod(getDeleteDesignMethod())
               .addMethod(getGetArtifactMethod())
               .addMethod(getListArtifactsMethod())
