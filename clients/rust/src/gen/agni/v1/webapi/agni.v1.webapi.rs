@@ -5744,6 +5744,218 @@ impl OperationState {
         }
     }
 }
+/// Claim is one property of an entity, with the layer that made it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Claim {
+    /// property is the claim as the read stamped it. A claim another assignment beat carries
+    /// overridden_by, and a claim in an unresolved overlap carries conflicts_with.
+    #[prost(message, optional, tag="1")]
+    pub property: ::core::option::Option<super::ir::Property>,
+    #[prost(enumeration="ClaimLayer", tag="2")]
+    pub layer: i32,
+    /// layer_name names the layer's document where it has one: the convention's name for a convention
+    /// layer, the part number for a datasheet. It is "" for the built-ins.
+    #[prost(string, tag="3")]
+    pub layer_name: ::prost::alloc::string::String,
+    /// counts is true when no assignment beat the claim and it is in no unresolved overlap. Rules and
+    /// views read only the claims that count.
+    #[prost(bool, tag="4")]
+    pub counts: bool,
+}
+/// ClaimAgreement compares the counting claims of different kinds about one key. volts-agreement
+/// reports the same comparison as a verdict. Only volts compare until the key schema says how a text
+/// key's values compare (agni issue 2413).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClaimAgreement {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(bool, tag="2")]
+    pub agrees: bool,
+    /// kinds counts the claim kinds compared: name, declared, datasheet.
+    #[prost(int32, tag="3")]
+    pub kinds: i32,
+    /// producers names each claim compared.
+    #[prost(string, repeated, tag="4")]
+    pub producers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// first and second are the producers of the first pair that disagrees, the first stated first.
+    /// Both are "" when the claims agree.
+    #[prost(string, tag="5")]
+    pub first: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub second: ::prost::alloc::string::String,
+    /// statement says the disagreement in words, as volts-agreement's finding does, such as "the design
+    /// declares 1.8 V (intent:io_rail), and the datasheet says 2.94 to 3.06 V (...)". It is "" when the
+    /// claims agree.
+    #[prost(string, tag="7")]
+    pub statement: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ExplainEntityRequest {
+    /// snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// subject names the entity. kind is "net", "pin" or "component". ref is the net's name or the
+    /// component's ref_des, and pin is the pin's designator or its name in the part's datasheet. A net
+    /// name may match no net exactly. Then it matches on its hierarchy leaf, if exactly one net has that
+    /// leaf, as ExplainNet does.
+    #[prost(message, optional, tag="2")]
+    pub subject: ::core::option::Option<super::checks::Subject>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ExplainEntityResponse {
+    /// subject is the entity as the design names it.
+    #[prost(message, optional, tag="1")]
+    pub subject: ::core::option::Option<super::checks::Subject>,
+    /// claims are the entity's claims in the order the read stamped them.
+    #[prost(message, repeated, tag="2")]
+    pub claims: ::prost::alloc::vec::Vec<Claim>,
+    /// agreements has one entry per compared key that two or more kinds of claim state.
+    #[prost(message, repeated, tag="3")]
+    pub agreements: ::prost::alloc::vec::Vec<ClaimAgreement>,
+    /// roles are a net's roles with their reasons. It is empty for a pin or a component.
+    #[prost(message, repeated, tag="4")]
+    pub roles: ::prost::alloc::vec::Vec<super::ir::NetRole>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListClaimsRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// filter is an AIP-160 expression over a claim's fields: subject_kind, subject, pin, key, value,
+    /// num, source, producer, layer, counts, overridden, conflicting and disagrees. The last four are
+    /// true or false, and a bare name tests it, so `key = "volts" AND disagrees` lists the volts claims
+    /// of every entity whose volts claims disagree. num compares as a number, and the rest as text,
+    /// without regard to case. "" lists every claim.
+    #[prost(string, tag="2")]
+    pub filter: ::prost::alloc::string::String,
+    /// page_size caps the rows of one page. 0 means 500, and the server caps it at 5000.
+    #[prost(int32, tag="3")]
+    pub page_size: i32,
+    /// page_token is "" for the first page, and otherwise the next_page_token of the page before. A
+    /// token belongs to one snapshot and one filter, and from another is INVALID_ARGUMENT.
+    #[prost(string, tag="4")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListClaimsResponse {
+    /// claims is one row per claim, entities in design order, with the columns subject_kind, subject,
+    /// pin, key, value, num, min, max, source, producer, layer, counts, overridden_by, conflicts_with
+    /// and agreement. agreement is "agrees", "disagrees", or "" when the key is not compared on that
+    /// entity.
+    #[prost(message, optional, tag="1")]
+    pub claims: ::core::option::Option<Table>,
+    /// next_page_token is "" on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// total_size counts the rows the filter matches across every page.
+    #[prost(int32, tag="3")]
+    pub total_size: i32,
+}
+/// AssignmentOperation is one change to the assignments a design reads with.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AssignmentOperation {
+    #[prost(oneof="assignment_operation::Op", tags="1, 2")]
+    pub op: ::core::option::Option<assignment_operation::Op>,
+}
+/// Nested message and enum types in `AssignmentOperation`.
+pub mod assignment_operation {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Op {
+        /// put adds the assignment, or replaces the one of the same name. A put that names a built-in
+        /// assignment replaces it.
+        #[prost(message, tag="1")]
+        Put(super::super::config::Assignment),
+        /// remove takes out the assignment of this name. A name no assignment has is INVALID_ARGUMENT.
+        #[prost(string, tag="2")]
+        Remove(::prost::alloc::string::String),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CompareAssignmentsRequest {
+    /// snapshots names the designs to compare, each "snapshots/{snapshot}". Each reads with its own
+    /// effective assignments, and the operations apply to those.
+    #[prost(string, repeated, tag="1")]
+    pub snapshots: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// operations apply in order.
+    #[prost(message, repeated, tag="2")]
+    pub operations: ::prost::alloc::vec::Vec<AssignmentOperation>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CompareAssignmentsResponse {
+    /// tables holds three tables, each with a snapshot column first.
+    /// "claim_changes" (snapshot, change, subject_kind, subject, pin, key, value, producer) has one row
+    /// per claim present in one read and not the other, or whose counts changed. change is "appeared",
+    /// "gone", "counts" or "beaten".
+    /// "role_changes" (snapshot, net, roles_before, roles_after) has one row per net whose roles or their
+    /// evidence differ.
+    /// "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
+    /// present under one read and not the other. change is "appeared" or "gone".
+    #[prost(message, repeated, tag="1")]
+    pub tables: ::prost::alloc::vec::Vec<Table>,
+}
+/// ClaimLayer says which layer of configuration or evidence made a claim.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ClaimLayer {
+    Unspecified = 0,
+    /// The engine's own pack and vocabularies.
+    Builtin = 1,
+    /// The server's startup convention, `agni serve --conventions`.
+    Server = 2,
+    /// A library the design reads under.
+    Library = 3,
+    /// The design's project, or a project it extends.
+    Project = 4,
+    /// The design's own design.yaml.
+    Design = 5,
+    /// The request's convention. The CLI sends its --conventions file this way.
+    Request = 6,
+    /// The design's intent, such as a rail row with a pin selector.
+    Intent = 7,
+    /// A seeded datasheet.
+    Datasheet = 8,
+    /// The design file itself, such as a pin type or a declared net class.
+    Format = 9,
+    /// Inferred from the circuit, such as a rail read off a supply pin it feeds.
+    Inferred = 10,
+}
+impl ClaimLayer {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "CLAIM_LAYER_UNSPECIFIED",
+            Self::Builtin => "CLAIM_LAYER_BUILTIN",
+            Self::Server => "CLAIM_LAYER_SERVER",
+            Self::Library => "CLAIM_LAYER_LIBRARY",
+            Self::Project => "CLAIM_LAYER_PROJECT",
+            Self::Design => "CLAIM_LAYER_DESIGN",
+            Self::Request => "CLAIM_LAYER_REQUEST",
+            Self::Intent => "CLAIM_LAYER_INTENT",
+            Self::Datasheet => "CLAIM_LAYER_DATASHEET",
+            Self::Format => "CLAIM_LAYER_FORMAT",
+            Self::Inferred => "CLAIM_LAYER_INFERRED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "CLAIM_LAYER_UNSPECIFIED" => Some(Self::Unspecified),
+            "CLAIM_LAYER_BUILTIN" => Some(Self::Builtin),
+            "CLAIM_LAYER_SERVER" => Some(Self::Server),
+            "CLAIM_LAYER_LIBRARY" => Some(Self::Library),
+            "CLAIM_LAYER_PROJECT" => Some(Self::Project),
+            "CLAIM_LAYER_DESIGN" => Some(Self::Design),
+            "CLAIM_LAYER_REQUEST" => Some(Self::Request),
+            "CLAIM_LAYER_INTENT" => Some(Self::Intent),
+            "CLAIM_LAYER_DATASHEET" => Some(Self::Datasheet),
+            "CLAIM_LAYER_FORMAT" => Some(Self::Format),
+            "CLAIM_LAYER_INFERRED" => Some(Self::Inferred),
+            _ => None,
+        }
+    }
+}
 /// RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
 /// to the rule set's own files.
 #[derive(Clone, PartialEq, ::prost::Message)]
