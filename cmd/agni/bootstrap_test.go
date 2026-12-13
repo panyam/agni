@@ -123,8 +123,8 @@ projects:
 		if out := must(runLibraries(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
 			t.Errorf("libraries get house =\n%s\nwant it linked from rules on main", out)
 		}
-		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "designs/bb") || !strings.Contains(out, "rulesets/house") {
-			t.Errorf("projects get team =\n%s\nwant designs/bb under rulesets/house", out)
+		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, `"Baseboard"`) || !strings.Contains(out, "rulesets/house") {
+			t.Errorf("projects get team =\n%s\nwant bb's series, Baseboard, under rulesets/house", out)
 		}
 	}
 	check(url)

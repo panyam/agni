@@ -2,6 +2,7 @@ package projects
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -56,9 +57,64 @@ func (r *DirProjects) Get(ctx context.Context, id string) (*webapi.Project, erro
 	if err != nil {
 		return nil, err
 	}
+	out, _, err := decodeProject(b)
+	if err != nil {
+		return nil, fmt.Errorf("project %s: %w", id, err)
+	}
+	return out, nil
+}
+
+// decodeProject reads a record. A record written before agni issue 2441 lists its designs under
+// "designs", a field Project no longer has, and decodeProject returns that list beside the project.
+func decodeProject(b []byte) (*webapi.Project, []string, error) {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(b, &fields); err != nil {
+		return nil, nil, err
+	}
+	var listed []string
+	if raw, ok := fields["designs"]; ok {
+		if err := json.Unmarshal(raw, &listed); err != nil {
+			return nil, nil, fmt.Errorf("designs: %w", err)
+		}
+		delete(fields, "designs")
+		var err error
+		if b, err = json.Marshal(fields); err != nil {
+			return nil, nil, err
+		}
+	}
 	out := &webapi.Project{}
 	if err := protojson.Unmarshal(b, out); err != nil {
-		return nil, fmt.Errorf("project %s: %w", id, err)
+		return nil, nil, err
+	}
+	return out, listed, nil
+}
+
+// ListedDesigns maps each design name to the projects whose records list it, ordered by project
+// name. Only records written before agni issue 2441 list designs, and MoveIntoSeries reads this to
+// put each design's series in the project that listed it.
+func (r *DirProjects) ListedDesigns(ctx context.Context) (map[string][]string, error) {
+	entries, err := r.recs.List(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].Name < entries[j].Name })
+	out := map[string][]string{}
+	for _, e := range entries {
+		id, ok := strings.CutSuffix(e.Name, ".json")
+		if !ok || e.Dir || !idPattern.MatchString(id) {
+			continue
+		}
+		b, err := r.recs.Get(ctx, e.Name)
+		if err != nil {
+			return nil, err
+		}
+		p, listed, err := decodeProject(b)
+		if err != nil {
+			return nil, fmt.Errorf("project %s: %w", id, err)
+		}
+		for _, d := range listed {
+			out[d] = append(out[d], p.GetName())
+		}
 	}
 	return out, nil
 }
@@ -128,8 +184,8 @@ func (r *DirProjects) Update(ctx context.Context, id string, update func(*webapi
 		if !exists {
 			return nil, fmt.Errorf("%w: no project %s", service.ErrNotFound, service.ProjectName(id))
 		}
-		out = &webapi.Project{}
-		if err := protojson.Unmarshal(old, out); err != nil {
+		var err error
+		if out, _, err = decodeProject(old); err != nil {
 			return nil, fmt.Errorf("project %s: %w", id, err)
 		}
 		if err := update(out); err != nil {

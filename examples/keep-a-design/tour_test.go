@@ -9,6 +9,7 @@ import (
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 func TestTheTourKeepsTwoRevisionsAndRefusesTheMountedDesign(t *testing.T) {
@@ -31,15 +32,31 @@ func TestTheTourKeepsTwoRevisionsAndRefusesTheMountedDesign(t *testing.T) {
 	if err != nil || kept.GetDesignChanged() || !read.GetDesignChanged() || len(kept.GetLibraries()) != 1 {
 		t.Errorf("report = %v, then %v, %v; want it read under libraries/house, current when kept and run on earlier files after the netlist changed", kept, read, err)
 	}
-	if _, err := tr.projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Designs: []string{"designs/mixer", "designs/mixer-rev-a", "designs/mixer-rev-b"}}}); err != nil {
+	if _, err := tr.projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab"}); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := tr.projects.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{
+		Series:     &webapi.Series{Name: mixerSeries, Project: "projects/lab"},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// The project lists the designs in its series. The mounted mixer is in no series.
 	list, err := tr.designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/lab"`})
-	if err != nil || len(list.GetDesigns()) != 3 {
-		t.Errorf("projects/lab = %v, %v; want three designs", list.GetDesigns(), err)
+	if err != nil || len(list.GetDesigns()) != 2 || list.GetDesigns()[0].GetName() != "designs/mixer-rev-a" || list.GetDesigns()[1].GetName() != "designs/mixer-rev-b" {
+		t.Errorf("projects/lab = %v, %v; want mixer-rev-a and mixer-rev-b", list.GetDesigns(), err)
 	}
 	if _, err := tr.designs.DeleteDesign(ctx, &webapi.DeleteDesignRequest{Name: "designs/mixer"}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("DeleteDesign of the mounted mixer = %v, want ErrFailedPrecondition", err)
+	}
+	if _, err := tr.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); !errors.Is(err, service.ErrFailedPrecondition) {
+		t.Errorf("DeleteProject of a project holding a series = %v, want ErrFailedPrecondition", err)
+	}
+	if _, err := tr.projects.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{
+		Series:     &webapi.Series{Name: mixerSeries, Project: "projects/global"},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}},
+	}); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := tr.projects.DeleteProject(ctx, &webapi.DeleteProjectRequest{Name: "projects/lab"}); err != nil {
 		t.Fatal(err)

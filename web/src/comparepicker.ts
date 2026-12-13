@@ -32,13 +32,15 @@ export interface ComparePicker {
 // a CSS toggle, so the file listing is already loaded the first time the user asks for it.
 //
 // designsEl, when given, holds the list of stored designs and their revisions (agni issue 1774), and
-// its island comes back as designs for the host to activate beside the tree's.
+// its island comes back as designs for the host to activate beside the tree's. current is the stored
+// design the page reads by name, whose predecessor and series the list offers first (agni issue 2436).
 export function comparePickerIsland(
   host: HTMLElement,
   treeEl: HTMLElement,
   eventBus: EventBus | null,
   onPick: (target: CompareTarget) => void,
   designsEl?: HTMLElement | null,
+  current?: string,
 ): { island: SolidIsland; picker: ComparePicker; designs: SolidIsland | null } {
   const doc = host.ownerDocument;
   let open = false;
@@ -71,7 +73,7 @@ export function comparePickerIsland(
         if (excluded && excluded.mount === t.mount && excluded.path === t.path) return;
         setOpen(false);
         onPick(t);
-      })
+      }, current)
     : null;
 
   host.addEventListener("click", (e) => {

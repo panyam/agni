@@ -46,9 +46,9 @@ vi.mock("./api.js", () => ({
       fake.madeProjects.push(req);
       return create(ProjectSchema, { name: "projects/pk7m2qd9" });
     },
-    updateProject: async (req: { project: { defaultRuleSets?: string[]; designs?: string[] } }) => {
+    updateProject: async (req: { project: { defaultRuleSets?: string[] } }) => {
       fake.updates.push(req);
-      const p = fake.project as { defaultRuleSets: string[]; designs: string[] };
+      const p = fake.project as { defaultRuleSets: string[] };
       fake.project = create(ProjectSchema, { ...p, ...req.project });
       return fake.project;
     },
@@ -113,7 +113,7 @@ describe("a project's page", () => {
   });
 
   it("lists the project's designs through the design list's filter, and orders its default rule sets", async () => {
-    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", designs: ["designs/bb-1.1.3"], defaultRuleSets: ["rulesets/a", "rulesets/b"] });
+    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", defaultRuleSets: ["rulesets/a", "rulesets/b"] });
     fake.designs = [create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3" }), create(DesignSchema, { name: "designs/other" })];
     fake.packs = [create(RuleSetSchema, { name: "rulesets/a" }), create(RuleSetSchema, { name: "rulesets/b" }), create(RuleSetSchema, { name: "rulesets/c" })];
     const el = mount((e) => projectIsland(e, null, "bench"));

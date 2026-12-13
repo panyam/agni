@@ -147,14 +147,17 @@ func TestAReportAppliesItsProjectsDefaultRuleSets(t *testing.T) {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
-	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Designs: []string{"designs/gw"}}}); err != nil {
+	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab"}); err != nil {
 		t.Fatal(err)
+	}
+	if out, err := runProjects(t, srv.URL, "add", "lab", "gw"); err != nil || !strings.HasPrefix(out, "projects/lab\tseries/") {
+		t.Fatalf("projects add = %q, %v; want gw's series moved into projects/lab", out, err)
 	}
 	if out, err := runProjects(t, srv.URL, "rulesets", "lab", "gateway"); err != nil || !strings.Contains(out, "projects/lab\trulesets/gateway") {
 		t.Fatalf("projects rulesets = %q, %v; want rulesets/gateway listed", out, err)
 	}
-	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  design\tdesigns/gw\n") || !strings.Contains(out, "  rule set\trulesets/gateway\n") {
-		t.Errorf("projects get = %q, %v; want its design and its default rule set", out, err)
+	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, "  rule set\trulesets/gateway\n") {
+		t.Errorf("projects get = %q, %v; want gw's series and its default rule set", out, err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	resp, err := designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/gw", Project: "projects/lab", Report: &webapi.Report{RuleSets: []string{"rulesets/gateway"}}})

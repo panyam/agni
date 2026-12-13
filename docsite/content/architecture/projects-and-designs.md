@@ -408,9 +408,9 @@ a user creates, updates and deletes it over the wire. Picture an engineer with n
 server who uploads a board's schematic and layout. The server has to keep them somewhere, under a
 name, across a restart, and a stored design is that place.
 
-A design is named `designs/{design}` and ties to no project (agni issue 1694). A stored project is a
-title and a list of design names, so a design can sit in many projects, and deleting a project
-deletes none of them. `DesignService` creates, reads, changes and deletes designs, and
+A design is named `designs/{design}`. It sits in one series, and the series names its project (agni
+issue 2441). A stored project is a title and its default rule sets, and its designs are the ones in its
+series. `DesignService` creates, reads, changes and deletes designs, and
 `ProjectService` does the same for stored projects. `agni serve --store` keeps both as records, and
 `--uploads` keeps a stored design's files.
 

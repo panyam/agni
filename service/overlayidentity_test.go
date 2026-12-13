@@ -144,12 +144,11 @@ func TestOutputOnlyFieldsLeaveTheIdentity(t *testing.T) {
 		Related:       []*webapi.RelatedDesign{{Design: "designs/pwr", Kind: webapi.RelatedKind_RELATED_KIND_INCORPORATES}},
 		AccessSources: []string{"github://hw/board"}, RoutingKey: "12345",
 	}
-	withDesigns := project("projects/p")
-	withDesigns.Designs = []string{"designs/d", "designs/e"}
+	plain := project("projects/p")
 	synced := pack()
 	synced.UpdateTime = timestamppb.Now()
 	synced.Source = &webapi.ArtifactSource{Mount: "packs", ReadTime: timestamppb.Now()}
-	if got := id(withDesigns, stored, synced); got != baseline {
+	if got := id(plain, stored, synced); got != baseline {
 		t.Errorf("output-only fields moved the identity from %s to %s", baseline, got)
 	}
 

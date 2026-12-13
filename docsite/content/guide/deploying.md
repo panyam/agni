@@ -596,7 +596,8 @@ branch is followed, and a tag or commit is pinned. When a board's folder has a `
 link can name its entry alone, as `board: boards/a/a.tgz@main`, and the companions it declares are
 linked with it. A design entry's `flatten_hierarchy: true` reads its hierarchical netlist whole, for a
 board whose folder has no `design.yaml` saying so. Set on the entry, it wins over what a linked
-`design.yaml` declares (agni issue 1887).
+`design.yaml` declares (agni issue 1887). A project's `designs` moves the series holding each
+listed design into that project, since a series names its project (agni issue 2441).
 
 - With the compose bundle, put the file at `bootstrap/bootstrap.yaml` and set
   `AGNI_BOOTSTRAP=/etc/agni/bootstrap/bootstrap.yaml` in `.env`. Secret files go in

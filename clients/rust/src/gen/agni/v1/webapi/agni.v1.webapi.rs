@@ -2841,12 +2841,6 @@ pub struct Project {
     /// disagree about what config is. A design's own layer goes on top of its project's.
     #[prost(message, optional, tag="9")]
     pub config: ::core::option::Option<AnalysisConfig>,
-    /// designs lists the designs this project groups, each "designs/{design}" (agni issue 1694). A
-    /// design can sit in many projects, and deleting a project deletes none of them. A stored project
-    /// keeps the list the caller wrote, and a name may outlive the design it names. A project declared in
-    /// a mounted folder lists the designs whose `extends` names it, and that list is output only.
-    #[prost(string, repeated, tag="10")]
-    pub designs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// default_rule_sets names the rule sets a check of one of this project's designs applies, each
     /// "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
     /// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted

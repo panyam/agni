@@ -86,7 +86,7 @@ stored=$("$agni" check designs/bb-1.1.3 --rule-set jetson --remote "$url" --form
 folder=$("$agni" check "$proj/boards/jetson-1.1.3" --format json | findings)
 echo "stored: $stored findings; folder: $folder findings"
 
-step "make the project bench, holding both designs, with the rule set jetson as its default"
+step "make the project bench, move both designs' series into it, with the rule set jetson as its default"
 "$agni" projects create bench --title "Jetson bench" --remote "$url"
 "$agni" projects add bench bb-1.1.2 bb-1.1.3 --remote "$url"
 "$agni" projects rulesets bench jetson --remote "$url"

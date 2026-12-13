@@ -355,9 +355,10 @@ one. So a snapshot read from the older revision keeps answering. That folder als
 design folder. At startup, and every hour while it runs, the server removes revisions and files
 that no record or snapshot names and that are over an hour old (agni issue 1742).
 
-A project is a title and a list of design names, kept as `projects/<id>.json` in the store, so one
-design can sit in several projects. `agni projects create` and `agni projects add` make one and list
-designs in it.
+A project is a title and its default rule sets, kept as `projects/<id>.json` in the store. Its designs
+are the designs in its series, since each series names its project (agni issue 2441).
+`agni projects create` makes one. `agni projects add` moves a design's series into it, with every
+revision in that series.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
 every design the server holds, by series with each design's revision number. Its **New** button opens a

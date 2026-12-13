@@ -46,14 +46,14 @@ func fixtureStore() *memProjects {
 	}
 	return &memProjects{
 		projects: []*webapi.Project{
-			{Name: "projects/gateway", Title: "Gateway program", Uri: "mount://boards", Designs: []string{"designs/gateway"}},
+			{Name: "projects/gateway", Title: "Gateway program", Uri: "mount://boards"},
 			{Name: "projects/sensor", Title: "sensor", Uri: "mount://other/sensor"},
 		},
 		resolve: map[string]*webapi.Design{"mount://boards/designs/gateway/gateway.kicad_pcb": gw},
 	}
 }
 
-func TestGetProjectListsItsDesigns(t *testing.T) {
+func TestGetProjectReadsAMountedProject(t *testing.T) {
 	svc := NewProjectService(fixtureStore())
 	ctx := context.Background()
 
@@ -63,9 +63,6 @@ func TestGetProjectListsItsDesigns(t *testing.T) {
 	}
 	if p.GetName() != "projects/gateway" || p.GetTitle() != "Gateway program" || p.GetUri() != "mount://boards" {
 		t.Fatalf("project = %+v", p)
-	}
-	if len(p.GetDesigns()) != 1 || p.GetDesigns()[0] != "designs/gateway" {
-		t.Errorf("designs = %v, want designs/gateway", p.GetDesigns())
 	}
 }
 
