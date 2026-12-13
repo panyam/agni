@@ -90,7 +90,7 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	if !hasRulePrefix(reportKeys(both), "strict/no-pmic") || hasRulePrefix(reportKeys(both), "gateway/") || !hasRulePrefix(reportKeys(both), "gateway-profiles/") || len(both.GetPackHashes()) != 2 {
 		t.Errorf("the layered report = %d pack hashes, findings %v; want strict's convention, gateway's profiles and both hashes", len(both.GetPackHashes()), reportKeys(both))
 	}
-	if _, err := designs.DeleteReport(ctx, connect.NewRequest(&webapi.DeleteReportRequest{Name: both.GetName()})); err != nil {
+	if _, err := designs.DeleteReport(ctx, &webapi.DeleteReportRequest{Name: both.GetName()}); err != nil {
 		t.Fatal(err)
 	}
 	delete(got, "layered")
