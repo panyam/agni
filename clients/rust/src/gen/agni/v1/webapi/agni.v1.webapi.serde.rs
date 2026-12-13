@@ -11442,6 +11442,9 @@ impl serde::Serialize for ExplainNetResponse {
         if !self.matches.is_empty() {
             len += 1;
         }
+        if !self.claims.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ExplainNetResponse", len)?;
         if !self.net.is_empty() {
             struct_ser.serialize_field("net", &self.net)?;
@@ -11451,6 +11454,9 @@ impl serde::Serialize for ExplainNetResponse {
         }
         if !self.matches.is_empty() {
             struct_ser.serialize_field("matches", &self.matches)?;
+        }
+        if !self.claims.is_empty() {
+            struct_ser.serialize_field("claims", &self.claims)?;
         }
         struct_ser.end()
     }
@@ -11465,6 +11471,7 @@ impl<'de> serde::Deserialize<'de> for ExplainNetResponse {
             "net",
             "roles",
             "matches",
+            "claims",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11472,6 +11479,7 @@ impl<'de> serde::Deserialize<'de> for ExplainNetResponse {
             Net,
             Roles,
             Matches,
+            Claims,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -11496,6 +11504,7 @@ impl<'de> serde::Deserialize<'de> for ExplainNetResponse {
                             "net" => Ok(GeneratedField::Net),
                             "roles" => Ok(GeneratedField::Roles),
                             "matches" => Ok(GeneratedField::Matches),
+                            "claims" => Ok(GeneratedField::Claims),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11518,6 +11527,7 @@ impl<'de> serde::Deserialize<'de> for ExplainNetResponse {
                 let mut net__ = None;
                 let mut roles__ = None;
                 let mut matches__ = None;
+                let mut claims__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Net => {
@@ -11538,12 +11548,19 @@ impl<'de> serde::Deserialize<'de> for ExplainNetResponse {
                             }
                             matches__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Claims => {
+                            if claims__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("claims"));
+                            }
+                            claims__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ExplainNetResponse {
                     net: net__.unwrap_or_default(),
                     roles: roles__.unwrap_or_default(),
                     matches: matches__.unwrap_or_default(),
+                    claims: claims__.unwrap_or_default(),
                 })
             }
         }
