@@ -248,6 +248,8 @@ need not be unique. So the series id lives in `design.yaml`, committed with the 
 - The first push creates the series and writes `series: series/s4qd2m7x` into `design.yaml`. It
   shows that one-line change and asks before writing, or takes `--yes` with no terminal, and it
   changes nothing else in the file. A label from before series titles the series it makes.
+- A folder with no `design.yaml` has nowhere to keep the id, so each push would start a new series.
+  Push refuses it, and asks for `--series` to append or `--new-series` to start one.
 - Every clone carries the name, so a teammate's push appends to the same series. A rename on the
   server changes nothing.
 - Every push prints what it will do, such as "append revision 18 to DV0 (`series/s4qd2m7x`) in

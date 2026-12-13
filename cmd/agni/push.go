@@ -107,6 +107,9 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 			return fmt.Errorf("%s names series %q: %w", yamlPath, declared.Series, err)
 		}
 		record = hasYAML && (s == nil || s.GetName() != declared.Series)
+	case !hasYAML && !o.newSeries:
+		// Nothing would remember a new series, so each push of this folder would start another.
+		return fmt.Errorf("%s has no design.yaml to remember its series; pass --series to append to one, or --new-series to start one", dir)
 	default:
 		record = hasYAML
 	}
@@ -193,7 +196,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 		}
 		made = s.GetName()
 		if !hasYAML {
-			fmt.Fprintf(w, "note: %s has no design.yaml to record %s in, so the next push makes a series of its own; pass --series %s to append to this one\n", dir, made, made)
+			fmt.Fprintf(w, "note: %s has no design.yaml to record %s in; pass --series %s to append to it next time\n", dir, made, made)
 		}
 	}
 	unmake := func() {

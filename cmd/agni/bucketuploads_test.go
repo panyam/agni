@@ -109,7 +109,7 @@ func TestAReplicaOpensADesignPushedToAnother(t *testing.T) {
 		return serveViewer(t, viewerOpts{store: st, uploadsDir: up, s3Endpoint: endpoint, uploadMaxBytes: 1 << 26})
 	}
 	first, second := serve(filepath.Join(dir, "cache-1")), serve(filepath.Join(dir, "cache-2"))
-	if out, err := runDesigns(t, first, "push", gatewayFolder(t, gatewayRevA), "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, first, "push", gatewayFolder(t, gatewayRevA), "--new-series", "--id", "gw"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	if out, err := runDesigns(t, first, "replace", "gw", "netlist", gatewayRevB); err != nil {

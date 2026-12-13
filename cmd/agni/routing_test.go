@@ -174,7 +174,7 @@ var testDesignKeys = service.NewDesignKeys([]byte("test-replicas"))
 func TestAStoredDesignKeepsItsRoutingKeyAcrossEdits(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
-	if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, gatewayRevA), "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, gatewayRevA), "--new-series", "--id", "gw"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)

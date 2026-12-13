@@ -115,7 +115,7 @@ func TestPushRefusesAFolderHoldingTwoDesigns(t *testing.T) {
 	srv := storeServer(t, t.TempDir())
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{"alpha.edn": "(edif alpha)", "beta.edn": "(edif beta)"})
-	out, err := runDesigns(t, srv.URL, "push", dir, "--id", "two")
+	out, err := runDesigns(t, srv.URL, "push", dir, "--new-series", "--id", "two")
 	if err == nil || !strings.Contains(err.Error(), "hold 2 designs") {
 		t.Errorf("push of two designs = %v\n%s; want a refusal naming both", err, out)
 	}

@@ -335,7 +335,8 @@ makes a series titled after the design, in --project or the project global, and 
 "series: series/<id>" into design.yaml, changing nothing else in it, so every later push and every
 clone appends to the same series. It shows that line and asks first, and without a terminal it
 needs --yes. A design.yaml whose series is a plain label, from before series, gets a series with that
-title.
+title. A folder with no design.yaml has nowhere to record a series, so its push needs --series or
+--new-series.
 
 push prints the revision it appends, such as "append revision 4 to DV0 (series/s4qd2m7x) in
 MotherBoard". A folder whose files match the latest revision appends nothing. A folder that looks

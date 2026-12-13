@@ -114,7 +114,7 @@ func TestASnapshotNamesItsDesign(t *testing.T) {
 	ctx := context.Background()
 	store, uploads := t.TempDir(), t.TempDir()
 	srv := designServer(t, store, uploads)
-	if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, gatewayRevA), "--id", "gw"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, gatewayRevA), "--new-series", "--id", "gw"); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
 	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL)
@@ -176,7 +176,7 @@ func TestTheCLIAsksAboutAStoredDesignByName(t *testing.T) {
 	uploads := t.TempDir()
 	srv := designServer(t, t.TempDir(), uploads)
 	for id, netlist := range map[string]string{"gw": gatewayRevA, "gw-b": gatewayRevB} {
-		if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, netlist), "--id", id); err != nil {
+		if out, err := runDesigns(t, srv.URL, "push", gatewayFolder(t, netlist), "--new-series", "--id", id); err != nil {
 			t.Fatalf("push %s: %v\n%s", id, err, out)
 		}
 	}
