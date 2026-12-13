@@ -8,16 +8,16 @@ import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Sw
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
-import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { create } from "@bufbuild/protobuf";
 import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource, DesignRevisionSource, type DesignRevision, type Report } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
-import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
+import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, designId, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
@@ -97,20 +97,64 @@ function viewerLink(d: Design): JSX.Element {
   );
 }
 
-// listAll pages through every design the server holds, or those filter keeps.
-export async function listAll(filter = ""): Promise<{ designs: Design[]; unreachable: string[] }> {
+// listAll pages through every design the server holds, or those filter keeps. Archived designs come
+// only when showArchived asks for them (agni issue 2431).
+export async function listAll(filter = "", showArchived = false): Promise<{ designs: Design[]; unreachable: string[] }> {
   const c = designClient();
   const designs: Design[] = [];
   const unreachable: string[] = [];
   let pageToken = "";
   for (let pages = 0; pages < 1000; pages++) {
-    const r = await c.listDesigns({ pageToken, filter });
+    const r = await c.listDesigns({ pageToken, filter, showArchived });
     designs.push(...r.designs);
     unreachable.push(...r.unreachable);
     pageToken = r.nextPageToken;
     if (!pageToken) break;
   }
   return { designs, unreachable };
+}
+
+// listAllSeries pages through the series filter keeps, archived ones only when showArchived asks.
+export async function listAllSeries(filter = "", showArchived = false): Promise<Series[]> {
+  const c = projectClient();
+  const out: Series[] = [];
+  let pageToken = "";
+  for (let pages = 0; pages < 1000; pages++) {
+    const r = await c.listSeries({ pageToken, filter, showArchived });
+    out.push(...r.series);
+    pageToken = r.nextPageToken;
+    if (!pageToken) break;
+  }
+  return out;
+}
+
+// designNameOf reads what a person typed for a design: its name, its id, or a series' revision,
+// "series/{series}@{n}", which the server resolves. Empty stays empty.
+export async function designNameOf(typed: string): Promise<string> {
+  const t = typed.trim();
+  if (t === "") return "";
+  if (t.startsWith("series/")) return (await designClient().getDesign({ name: t })).name;
+  return t.startsWith("designs/") ? t : `designs/${t}`;
+}
+
+// SeriesPicker picks the series a new design is appended to, or none, which gives the design a series
+// of its own (agni issue 2442). The box above the list finds a series by its title.
+function SeriesPicker(props: { value: string; onChange: (series: string) => void }) {
+  const [all, setAll] = createSignal<Series[]>([]);
+  const [find, setFind] = createSignal("");
+  void listAllSeries()
+    .then(setAll)
+    .catch(() => setAll([]));
+  const shown = () => all().filter((s) => s.title.toLowerCase().includes(find().trim().toLowerCase()) || s.name === props.value);
+  return (
+    <span class="lb-series-picker" data-testid="series-picker">
+      <input type="search" name="find-series" placeholder="Find a series by title" value={find()} onInput={(e) => setFind(e.currentTarget.value)} />
+      <select name="series" value={props.value} onChange={(e) => props.onChange(e.currentTarget.value)}>
+        <option value="">A series of its own</option>
+        <For each={shown()}>{(s) => <option value={s.name}>{`${s.title || lastSegment(s.name)} (${lastSegment(s.name)}, @${s.latestRevision})`}</option>}</For>
+      </select>
+    </span>
+  );
 }
 
 // StoreNav links the store's three lists, marking the one shown.
@@ -129,14 +173,19 @@ export function StoreNav(props: { here: "designs" | "projects" | "packs" }) {
   );
 }
 
-// DesignList shows designs grouped by series, each with its revision number. action, when given,
-// adds a control to each row.
-export function DesignList(props: { designs: Design[]; action?: (d: Design) => JSX.Element }) {
+// DesignList shows designs grouped by series, each with its revision number. titles names each
+// series by its title, and links its heading to the series' page (agni issue 2442). action, when
+// given, adds a control to each row.
+export function DesignList(props: { designs: Design[]; titles?: Map<string, string>; action?: (d: Design) => JSX.Element }) {
   return (
     <For each={groupBySeries(props.designs)}>
       {(g) => (
         <section class="lb-series" data-series={g.series}>
-          <h2>{g.series ? `Series ${g.series}` : "No series"}</h2>
+          <h2>
+            <Show when={g.series} fallback="No series">
+              <a href={seriesUrl(lastSegment(g.series))}>{props.titles?.get(g.series) || lastSegment(g.series)}</a>
+            </Show>
+          </h2>
           <ul class="lb-list">
             <For each={g.designs}>
               {(d) => (
@@ -147,6 +196,9 @@ export function DesignList(props: { designs: Design[]; action?: (d: Design) => J
                   </a>
                   <Show when={d.revision > 0}>
                     <span class="lb-revision">@{d.revision}</span>
+                  </Show>
+                  <Show when={d.archived}>
+                    <span class="lb-archived">archived</span>
                   </Show>
                   <Show when={d.readOnly}>
                     <span class="lb-where">{uriMount(d.uri || d.entryUri)}</span>
@@ -189,19 +241,29 @@ function AddUpload(props: { taken: () => string[]; onPick: (kind: ArtifactKind, 
 
 // LibraryClient is the part of DesignService the new-design form calls.
 export interface LibraryClient extends DesignsClient {
-  createDesign(req: { designId: string; design: { title: string; series: string } }): Promise<Design>;
+  createDesign(req: { designId: string; design: { title: string; series: string; predecessor?: string } }): Promise<Design>;
   deleteDesign(req: { name: string }): Promise<unknown>;
 }
 
-// createAndUpload makes a design and sends its files, and returns the files the server left out as
-// no reader opens them. A design it made and could not fill is deleted before the error is passed on,
-// so a failed upload leaves nothing behind.
-export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: { id: string; title: string; series: string }, files: Picked, status: (s: string) => void = () => undefined): Promise<string[]> {
+// NewRevision is what a new design is made with. An empty id lets the server assign one, an empty
+// series gives the design a series of its own, and an empty predecessor takes the series' latest
+// revision (agni issues 2429, 2430). predecessor is a design's name, "designs/{design}".
+export interface NewRevision {
+  id: string;
+  title: string;
+  series: string;
+  predecessor?: string;
+}
+
+// createAndUpload makes a design and sends its files, and returns the design's name with the files
+// the server left out as no reader opens them. A design it made and could not fill is deleted before
+// the error is passed on, so a failed upload leaves nothing behind.
+export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: NewRevision, files: Picked, status: (s: string) => void = () => undefined): Promise<{ name: string; unread: string[] }> {
   status("Creating the design…");
-  const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
+  const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series, predecessor: d.predecessor ?? "" } });
   try {
     status("Sending files…");
-    return (await importFolder(c, uploads, made.name, files, status)).unread;
+    return { name: made.name, unread: (await importFolder(c, uploads, made.name, files, status)).unread };
   } catch (err) {
     await c.deleteDesign({ name: made.name }).catch(() => undefined);
     throw err;
@@ -229,29 +291,34 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   // preparing follows the new design's preparation, and the form waits on it before it opens the
   // design (agni issue 2318).
   const [preparing, setPreparing] = createSignal<Preparing | null>(null);
-  const ready = () => DESIGN_ID.test(id()) && (mode() === "empty" || picked() !== null);
+  const [predecessor, setPredecessor] = createSignal("");
+  // made is the new design's id, which the server assigns when the form names none.
+  const [made, setMade] = createSignal("");
+  const ready = () => (id() === "" || DESIGN_ID.test(id())) && (mode() === "empty" || picked() !== null);
   const submit = async () => {
     if (!ready()) return;
     setBusy(true);
-    const d = { id: id(), title: title(), series: series() };
     try {
+      const d = { id: id(), title: title(), series: series(), predecessor: await designNameOf(predecessor()) };
       const files = picked();
       let unread: string[] = [];
       let failed = "";
       if (mode() === "upload" && files) {
-        unread = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
+        const r = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
+        unread = r.unread;
+        setMade(designId(r.name));
         setStatus("");
-        const p = createPreparing(`designs/${d.id}`);
+        const p = createPreparing(r.name);
         setPreparing(p);
         const op = await p.afterWrite();
         if (op?.state === OperationState.FAILED) failed = operationWords(op);
-      } else await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
+      } else setMade(designId((await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series, predecessor: d.predecessor } })).name));
       if (unread.length > 0 || failed) {
         setStatus("");
         setLeftOut([unreadWords(unread), failed].filter(Boolean).join(" "));
         return;
       }
-      props.onDone(id());
+      props.onDone(made());
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -269,13 +336,16 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
     >
       <h2>{mode() === "empty" ? "Empty design" : "New from folder"}</h2>
       <label>
-        Id <input name="id" required pattern="[a-z0-9][a-z0-9._\-]*" placeholder="bb-1.1.3" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
+        Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
       </label>
       <label>
         Title <input name="title" placeholder="Baseboard rev 1.1.3" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
       </label>
       <label>
-        Series <input name="series" placeholder="series/s4qd2m7x, or empty for a series of its own" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
+        Series <SeriesPicker value={series()} onChange={setSeries} />
+      </label>
+      <label>
+        After <input name="predecessor" placeholder="the series' latest, or series/…@n in any series" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
       </label>
       <Show when={mode() === "upload"}>
         <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
@@ -298,7 +368,7 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
         <p class="lb-note" data-testid="new-left-out">
           {leftOut()}
         </p>
-        <button type="button" class="lb-submit" data-testid="new-open" onClick={() => props.onDone(id())}>
+        <button type="button" class="lb-submit" data-testid="new-open" onClick={() => props.onDone(made())}>
           Open the design
         </button>
       </Show>
@@ -392,16 +462,24 @@ function Library() {
   const [text, setText] = createSignal("");
   const [where, setWhere] = createSignal(ALL_WHERES);
   const [features, setFeatures] = createSignal<DesignFeatures | null>(null);
+  const [showArchived, setShowArchived] = createSignal(false);
+  const [titles, setTitles] = createSignal(new Map<string, string>());
   // The page asks what the server keeps as it loads, so a server with no store says so before anyone
   // fills the form (agni issue 2202).
-  void Promise.all([listAll(), designFeatures()])
-    .then(([r, f]) => {
-      setDesigns(r.designs);
-      setUnreachable(r.unreachable);
-      setFeatures(f);
-      setStatus(!f.store ? noStore : r.designs.length ? "" : "No designs yet. Press New to add one.");
-    })
-    .catch((err) => setStatus(explain(err)));
+  const load = () =>
+    void Promise.all([listAll("", showArchived()), designFeatures()])
+      .then(([r, f]) => {
+        setDesigns(r.designs);
+        setUnreachable(r.unreachable);
+        setFeatures(f);
+        setStatus(!f.store ? noStore : r.designs.length ? "" : "No designs yet. Press New to add one.");
+      })
+      .catch((err) => setStatus(explain(err)));
+  load();
+  // Each series' heading shows its title, archived series' too (agni issue 2442).
+  void listAllSeries("", true)
+    .then((all) => setTitles(new Map(all.map((s) => [s.name, s.title]))))
+    .catch(() => setTitles(new Map()));
   const shown = createMemo(() => filterDesigns(designs(), { text: text(), where: where() === ALL_WHERES ? undefined : where() }));
   return (
     <div class="lb-library">
@@ -430,13 +508,97 @@ function Library() {
       <Show when={designs().length > 0 && shown().length === 0}>
         <p class="lb-note">No design matches the filter.</p>
       </Show>
-      <DesignList designs={shown()} />
+      <label class="lb-note">
+        <input
+          type="checkbox"
+          data-testid="show-archived"
+          checked={showArchived()}
+          onChange={(e) => {
+            setShowArchived(e.currentTarget.checked);
+            load();
+          }}
+        />{" "}
+        Show archived designs
+      </label>
+      <DesignList designs={shown()} titles={titles()} />
       <Show when={unreachable().length > 0}>
         <p class="lb-note">Left out, as two mounted folders declare each: {unreachable().join(", ")}</p>
       </Show>
       <Show when={adding() && features()}>
         {(f) => <NewDesignDialog features={f()} onClose={() => setAdding(false)} onDone={(id) => window.location.assign(libraryUrl(id))} />}
       </Show>
+    </div>
+  );
+}
+
+// successorsOf lists the designs that name design as their predecessor or a related design, archived
+// ones too: the server's rule for refusing a plain delete (agni issue 2431).
+export async function successorsOf(design: string): Promise<string[]> {
+  const { designs } = await listAll("", true);
+  return designs.filter((d) => d.predecessor === design || d.related.some((r) => r.design === design)).map((d) => d.name);
+}
+
+// DesignLife archives, unarchives and deletes a stored design (agni issues 2431, 2442). A delete the
+// server refuses, since other designs name this one as their predecessor or a related design, shows
+// the server's message, lists those designs, which the page looks up itself, and offers to archive
+// instead, or to force the delete after a confirm, which unlinks them.
+function DesignLife(props: { design: Design; onChanged: (d: Design) => void; onDeleted: () => void }) {
+  const [successors, setSuccessors] = createSignal<string[]>([]);
+  const [status, setStatus] = createSignal("");
+  const archive = async (on: boolean) => {
+    setStatus(on ? "Archiving…" : "Unarchiving…");
+    try {
+      props.onChanged(await designClient().updateDesign({ design: { name: props.design.name, archived: on }, updateMask: { paths: ["archived"] } }));
+      setSuccessors([]);
+      setStatus("");
+    } catch (err) {
+      setStatus(explain(err));
+    }
+  };
+  const remove = async (force: boolean) => {
+    if (force && !window.confirm(`Delete ${props.design.name} anyway? ${successors().length} designs that name it lose the link, and each records that it was deleted.`)) return;
+    setStatus("Deleting…");
+    try {
+      await designClient().deleteDesign({ name: props.design.name, force });
+      props.onDeleted();
+    } catch (err) {
+      setStatus(explain(err));
+      setSuccessors(ConnectError.from(err).code === Code.FailedPrecondition ? await successorsOf(props.design.name).catch(() => []) : []);
+    }
+  };
+  return (
+    <div class="lb-life" data-testid="design-life">
+      <button type="button" data-testid="archive" onClick={() => void archive(!props.design.archived)}>
+        {props.design.archived ? "Unarchive" : "Archive"}
+      </button>{" "}
+      <button type="button" class="lb-delete" data-testid="delete" onClick={() => void remove(false)}>
+        Delete
+      </button>
+      <Show when={successors().length > 0}>
+        <div class="lb-refused" data-testid="delete-refused">
+          <p class="lb-note">These designs name it as their predecessor or a related design, so it was not deleted:</p>
+          <ul>
+            <For each={successors()}>
+              {(n) => (
+                <li data-design={n}>
+                  <a href={libraryUrl(designId(n))}>{designId(n)}</a>
+                </li>
+              )}
+            </For>
+          </ul>
+          <Show when={!props.design.archived}>
+            <button type="button" data-testid="archive-instead" onClick={() => void archive(true)}>
+              Archive instead
+            </button>{" "}
+          </Show>
+          <button type="button" class="lb-delete" data-testid="force-delete" onClick={() => void remove(true)}>
+            Force delete
+          </button>
+        </div>
+      </Show>
+      <span class="lb-note" data-testid="life-status">
+        {status()}
+      </span>
     </div>
   );
 }
@@ -929,7 +1091,20 @@ function DesignPage(props: { id: string }) {
               {designId(d().name)}
               <Show when={d().series}>
                 {" · "}
-                {d().series}@{d().revision}
+                <a href={seriesUrl(lastSegment(d().series))}>
+                  {d().series}@{d().revision}
+                </a>
+              </Show>
+              <Show when={d().predecessor}>
+                {" · after "}
+                <a href={libraryUrl(designId(d().predecessor))}>{designId(d().predecessor)}</a>
+              </Show>
+              <Show when={d().removedPredecessor}>
+                {(r) => <span class="lb-after">{` · after ${designId(r().design)}${r().title ? ` (${r().title})` : ""}, since deleted`}</span>}
+              </Show>
+              <Show when={d().archived}>
+                {" · "}
+                <span class="lb-archived">archived</span>
               </Show>
               {" · updated "}
               {when(d())}
@@ -937,6 +1112,7 @@ function DesignPage(props: { id: string }) {
             <p>{viewerLink(d())}</p>
             <Show when={!d().readOnly}>
               <DesignInfo design={d()} onSaved={setDesign} />
+              <DesignLife design={d()} onChanged={setDesign} onDeleted={() => window.location.assign(DESIGNS_PREFIX)} />
             </Show>
             <DiffWith design={d()} />
           </>

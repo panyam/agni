@@ -5,7 +5,7 @@ import { BlobsMissingSchema, type SnapshotFile } from "@panyam/agni-client/gen/a
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
-import { designViewUrl, diffUrl, findingUrl, importPack, packUrl, projectUrl, reportState, storeRoute, whereOf } from "./storepages.js";
+import { designViewUrl, diffUrl, findingUrl, importPack, packUrl, projectUrl, reportState, seriesUrl, storeRoute, whereOf } from "./storepages.js";
 import { moveUp } from "./storepanels.jsx";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -15,6 +15,9 @@ describe("storeRoute", () => {
     expect(storeRoute("/designs/")).toEqual({ kind: "designs" });
     expect(storeRoute("/designs/bb-1.1.3")).toEqual({ kind: "design", id: "bb-1.1.3" });
     expect(storeRoute("/projects/")).toEqual({ kind: "projects" });
+    expect(storeRoute("/series/s4qd2m7x")).toEqual({ kind: "series", id: "s4qd2m7x" });
+    expect(storeRoute("/series/")).toEqual({ kind: "projects" });
+    expect(seriesUrl("s4qd2m7x")).toBe("/series/s4qd2m7x");
     expect(storeRoute(projectUrl("bench") + "/")).toEqual({ kind: "project", id: "bench" });
     expect(storeRoute("/packs")).toEqual({ kind: "designs" });
     expect(storeRoute(packUrl("jetson"))).toEqual({ kind: "pack", id: "jetson" });
@@ -102,3 +105,4 @@ describe("moveUp", () => {
     expect(moveUp(["a", "b", "c"], 2)).toEqual(["a", "c", "b"]);
   });
 });
+

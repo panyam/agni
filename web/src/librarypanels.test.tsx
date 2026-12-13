@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
+import { SeriesSchema, DesignSchema, RelatedKind } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ArtifactSchema, ArtifactType, DesignRevisionSchema, ImportDesignFilesResponseSchema, ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -35,12 +35,18 @@ const fake = vi.hoisted(() => ({
   // operation is the design's newest operation, and finish ends the wait on it.
   operation: undefined as unknown,
   finish: undefined as undefined | ((op: unknown) => void),
+  series: [] as unknown[],
+  listedArchived: [] as boolean[],
+  refuseDelete: "",
+  archivedUpdates: [] as unknown[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
-    listDesigns: async () => {
+    listDesigns: async (req: { showArchived?: boolean }) => {
       if (fake.listError) throw fake.listError;
-      return { designs: fake.designs, unreachable: [], nextPageToken: "" };
+      fake.listedArchived.push(req?.showArchived ?? false);
+      const all = fake.designs as { archived?: boolean }[];
+      return { designs: req?.showArchived ? all : all.filter((d) => !d.archived), unreachable: [], nextPageToken: "" };
     },
     getDesign: async () => fake.design,
     syncDesign: async (req: unknown) => {
@@ -56,9 +62,14 @@ vi.mock("./api.js", () => ({
       fake.madeDesigns.push(req);
       return create(DesignSchema, { name: `designs/${req.designId}` });
     },
-    deleteDesign: async (req: unknown) => {
+    deleteDesign: async (req: { force?: boolean }) => {
+      if (fake.refuseDelete && !req.force) throw new ConnectError(fake.refuseDelete, Code.FailedPrecondition);
       fake.deletedDesigns.push(req);
       return {};
+    },
+    updateDesign: async (req: { design: { archived?: boolean } }) => {
+      fake.archivedUpdates.push(req);
+      return create(DesignSchema, { ...(fake.design as object), ...req.design });
     },
     linkArtifact: async (req: { name: string; source: { mount: string; path: string; ref: string }; allowMissing: boolean }) => {
       if (fake.linkError) throw fake.linkError;
@@ -83,7 +94,10 @@ vi.mock("./api.js", () => ({
     },
   }),
   packClient: () => ({ listPacks: async () => ({ packs: fake.packs, nextPageToken: "" }) }),
-  projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
+  projectClient: () => ({
+    listProjects: async () => ({ projects: [], nextPageToken: "" }),
+    listSeries: async () => ({ series: fake.series, nextPageToken: "" }),
+  }),
   uploadsClient: () => ({}),
   operationsClient: () => ({
     listOperations: async () => ({ operations: fake.operation ? [fake.operation] : [] }),
@@ -107,6 +121,10 @@ function mount(island: (el: HTMLElement) => { activate: () => void }) {
 beforeEach(() => {
   document.body.replaceChildren();
   fake.designs = [];
+  fake.series = [];
+  fake.listedArchived = [];
+  fake.refuseDelete = "";
+  fake.archivedUpdates = [];
   fake.artifacts = [];
   fake.design = undefined;
   fake.listError = undefined;
@@ -132,6 +150,22 @@ beforeEach(() => {
 });
 
 describe("the library list", () => {
+  it("heads each series with its title, and shows archived designs on request", async () => {
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0" })];
+    fake.designs = [
+      create(DesignSchema, { name: "designs/d1", series: "series/sdv0", revision: 1 }),
+      create(DesignSchema, { name: "designs/d2", series: "series/sdv0", revision: 2, archived: true }),
+    ];
+    const el = mount((e) => libraryIsland(e, null));
+    await vi.waitFor(() => expect(el.querySelector(".lb-series h2 a")?.textContent).toBe("DV0"));
+    expect(el.querySelector(".lb-series h2 a")?.getAttribute("href")).toBe("/series/sdv0");
+    expect(el.querySelectorAll(".lb-row").length).toBe(1);
+    (el.querySelector("[data-testid=show-archived]") as HTMLInputElement).click();
+    await vi.waitFor(() => expect(el.querySelectorAll(".lb-row").length).toBe(2));
+    expect(fake.listedArchived).toContain(true);
+    expect(el.querySelector('[data-design="designs/d2"] .lb-archived')?.textContent).toBe("archived");
+  });
+
   it("groups designs by series and shows each one's revision", async () => {
     fake.designs = [
       create(DesignSchema, { name: "designs/bb-1.1.2", title: "Rev 1.1.2", series: "series/sbb", revision: 1, entryUri: "mount://store/bb-1.1.2/schematic/bb.kicad_sch" }),
@@ -210,7 +244,9 @@ describe("the library list", () => {
   });
 
   // agni issue 2203: New asks for the design's names alone, and its page adds the artifacts.
-  it("makes an empty design from its id, title and series", async () => {
+  it("makes an empty design from its id, title, a series found by title, and a predecessor", async () => {
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", latestRevision: 2 }), create(SeriesSchema, { name: "series/sram", title: "RAM controller" })];
+    fake.design = create(DesignSchema, { name: "designs/d2" });
     const el = mount((e) => libraryIsland(e, null));
     const q = (sel: string) => el.querySelector(sel) as HTMLElement | null;
     await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
@@ -221,13 +257,18 @@ describe("the library list", () => {
     expect(form.querySelector('[data-testid="new-files"]')).toBeNull();
     const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
     expect(submit.textContent).toBe("Create");
-    expect(submit.disabled).toBe(true);
+    set(form.querySelector('input[name="id"]'), "Bad id");
+    await vi.waitFor(() => expect(submit.disabled).toBe(true));
     set(form.querySelector('input[name="id"]'), "bb");
-    set(form.querySelector('input[name="series"]'), "baseboard");
+    await vi.waitFor(() => expect(form.querySelectorAll('select[name="series"] option').length).toBe(3));
+    set(form.querySelector('input[name="find-series"]'), "dv");
+    await vi.waitFor(() => expect([...form.querySelectorAll('select[name="series"] option')].map((o) => (o as HTMLOptionElement).value)).toEqual(["", "series/sdv0"]));
+    set(form.querySelector('select[name="series"]'), "series/sdv0", "change");
+    set(form.querySelector('input[name="predecessor"]'), "series/sdv0@2");
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
     submit.click();
     await vi.waitFor(() => expect(fake.madeDesigns).toHaveLength(1));
-    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "baseboard" } }]);
+    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "series/sdv0", predecessor: "designs/d2" } }]);
   });
 
   it("says when the server keeps no designs", () => {
@@ -594,6 +635,44 @@ describe("createAndUpload", () => {
       importDesignFiles: async () => create(ImportDesignFilesResponseSchema, { unread: ["README.md"] }),
       updateArtifact: async () => ({}) as never,
     };
-    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual(["README.md"]);
+    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual({ name: "designs/bb", unread: ["README.md"] });
+  });
+});
+
+describe("a design's archive and delete (agni issue 2442)", () => {
+  it("archives and unarchives through UpdateDesign", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb", series: "series/sdv0", revision: 3 });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=archive]")).not.toBeNull());
+    (el.querySelector("[data-testid=archive]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.archivedUpdates.length).toBe(1));
+    expect(fake.archivedUpdates[0]).toEqual({ design: { name: "designs/bb", archived: true }, updateMask: { paths: ["archived"] } });
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=archive]")?.textContent).toBe("Unarchive"));
+    expect(el.querySelector(".lb-meta .lb-archived")?.textContent).toBe("archived");
+  });
+
+  it("looks up the designs a refused delete keeps it for, and forces the delete only after a confirm", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb", series: "series/sdv0", revision: 3 });
+    // The message names no design, so the page finds them in the listing, archived ones included.
+    fake.refuseDelete = "failed precondition: other designs link to designs/bb";
+    fake.designs = [
+      create(DesignSchema, { name: "designs/e1", predecessor: "designs/bb" }),
+      create(DesignSchema, { name: "designs/x2", archived: true, related: [{ design: "designs/bb", kind: RelatedKind.INCORPORATES }] }),
+      create(DesignSchema, { name: "designs/other", predecessor: "designs/zz" }),
+    ];
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=delete]")).not.toBeNull());
+    (el.querySelector("[data-testid=delete]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=delete-refused] li").length).toBe(2));
+    expect([...el.querySelectorAll("[data-testid=delete-refused] li")].map((li) => (li as HTMLElement).dataset.design)).toEqual(["designs/e1", "designs/x2"]);
+    expect(el.querySelector("[data-testid=life-status]")?.textContent).toContain("other designs link to designs/bb");
+    expect(fake.deletedDesigns).toEqual([]);
+    (el.querySelector("[data-testid=force-delete]") as HTMLButtonElement).click();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(fake.deletedDesigns).toEqual([]);
+    (el.querySelector("[data-testid=force-delete]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.deletedDesigns).toEqual([{ name: "designs/bb", force: true }]));
+    confirm.mockRestore();
   });
 });
