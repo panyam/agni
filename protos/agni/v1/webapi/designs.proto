@@ -40,13 +40,6 @@ service DesignService {
   // FAILED_PRECONDITION.
   rpc UpdateDesign(UpdateDesignRequest) returns (Design);
 
-  // BatchUpdateDesigns applies several UpdateDesign requests (AIP-233), such as attaching a pack to
-  // every revision of a series (agni issue 2433). It checks every request before it writes any: each
-  // names a design that exists and is not archived, and asks for a change UpdateDesign allows. The
-  // writes then go one design at a time, in order, so a store failing part way leaves the earlier
-  // ones written, and the error names the design it stopped at.
-  rpc BatchUpdateDesigns(BatchUpdateDesignsRequest) returns (BatchUpdateDesignsResponse);
-
   // DeleteDesign removes a stored design and its artifacts. A project listing it keeps the name. A
   // design another names as its predecessor or a related design is FAILED_PRECONDITION, naming
   // them, unless the request forces it. A forced delete clears the link on each of them, records the
@@ -406,16 +399,6 @@ message UpdateDesignRequest {
   // change. Any other path is INVALID_ARGUMENT, since the rest of a stored
   // design's config comes from the packs it is read under.
   google.protobuf.FieldMask update_mask = 4;
-}
-
-message BatchUpdateDesignsRequest {
-  // requests are the updates, at most 1000, each naming its design.
-  repeated UpdateDesignRequest requests = 1;
-}
-
-message BatchUpdateDesignsResponse {
-  // designs are the updated designs, in the order of the requests.
-  repeated Design designs = 1;
 }
 
 message DeleteDesignRequest {
