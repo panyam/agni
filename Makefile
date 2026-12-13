@@ -456,6 +456,12 @@ KIND_CLUSTER ?= agni
 kind-up: image-present
 	KIND_CLUSTER=$(KIND_CLUSTER) ./hack/kind_up.sh $(IMAGE)
 
+# A team's install on this machine (agni issue 2467): make team-up, team-seed, team-reload,
+# team-watch, team-down, team-reset, team-delete, team-status and team-ca. Each runs that target in
+# deploy/team, whose README is the guide.
+team-%:
+	$(MAKE) -C deploy/team $*
+
 # image-present pulls $(IMAGE) when this machine has no image by that name, and builds it when no
 # registry has one either, as with the default dev tag.
 image-present:

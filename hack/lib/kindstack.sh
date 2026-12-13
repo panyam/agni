@@ -82,6 +82,14 @@ kindstack_pgdata() {
   return 0
 }
 
+# kindstack_s3args prints SeaweedFS's extra arguments when its data is kept on the node. It records
+# its own address in its data folder and dials it after a restart, and a new pod has a new IP, so it
+# names itself by loopback and listens on every address.
+kindstack_s3args() {
+  [ -n "${kindstack_volume:-}" ] && printf ', -ip=127.0.0.1, -ip.bind=0.0.0.0'
+  return 0
+}
+
 # kindstack_data prints a container's volume lines for its data at $2. With kindstack_volume the
 # data goes in folder $1 under it on the node. Without, it goes in an emptyDir when $3 says so, and
 # else in the container, as an exercise has always kept Postgres's.
@@ -167,7 +175,7 @@ spec:
         - name: s3
           image: $seaweedfs_image
           # Many small volumes, since with few a burst of uploads finds none writable and is reset.
-          args: [server, -dir=/data, -s3, -s3.port=8333, -volume.max=100, -master.volumeSizeLimitMB=64]
+          args: [server, -dir=/data, -s3, -s3.port=8333, -volume.max=100, -master.volumeSizeLimitMB=64$(kindstack_s3args)]
           ports: [{containerPort: 8333}]
           readinessProbe: {tcpSocket: {port: 8333}, periodSeconds: 2}$(kindstack_data s3 /data emptyDir)
 ---
@@ -181,10 +189,12 @@ YAML
     no "Postgres or SeaweedFS didn't start; see $out/kube-apply.log"
     return 1
   fi
-  # The bucket is made once, as an operator makes it before installing.
+  # The bucket is made once, as an operator makes it before installing. A bucket kept on the node
+  # from an earlier install is already there.
   local s3port
   s3port=$(forward svc/s3 8333) || { no "no port-forward to SeaweedFS"; return 1; }
   for _ in $(seq 1 100); do
+    [ -n "${kindstack_volume:-}" ] && curl -s -f -o /dev/null "http://127.0.0.1:$s3port/agni" && break
     curl -s -f -o /dev/null -X PUT "http://127.0.0.1:$s3port/agni" && break
     sleep 0.2
   done
@@ -199,5 +209,13 @@ YAML
     sleep 0.2
   done
   [ "$stored" = 1 ] || { no "SeaweedFS stored no 16 MiB object within 30s"; return 1; }
+  # SeaweedFS grows the bucket's own volumes on its first uploads, and a push's burst of uploads
+  # finds none writable and is refused. An install kept for days grows them once, up front.
+  if [ -n "${kindstack_volume:-}" ]; then
+    local master
+    master=$(forward deploy/s3 9333) || { no "no port-forward to SeaweedFS's master"; return 1; }
+    curl -s -f -o /dev/null "http://127.0.0.1:$master/vol/grow?collection=agni&count=8" ||
+      { no "SeaweedFS grew no volumes for the bucket"; return 1; }
+  fi
   store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
 }
