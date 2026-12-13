@@ -437,7 +437,7 @@ helm upgrade agni deploy/helm/agni --reuse-values \
   --set brand.name="Acme EDA" --set brand.logoConfigMap=agni-brand
 ```
 
-## Link a design and a pack
+## Link a design and a rule set
 
 The admin gives the server its own connection, so it can read the team's repos, and mounts the
 repo that holds a board. A token for scripts comes from the server's store, with `docker compose
@@ -454,14 +454,14 @@ agni mounts add packs github://hw/agni-packs --ref main --connection hw --remote
 container and can't read your machine's variables. `agni connections rotate hw --github-token
 env:HW_TOKEN_NEXT --remote https://agni.example.com` replaces it while mounts read through it.
 
-An engineer then links a design from the mount, links the team's pack, and checks the design under
-it. Each design names the commit it read.
+An engineer then links a design from the mount, links the team's rule set, and checks the design
+under it. Each design names the commit it read.
 
 ```bash
 agni designs create bb --remote https://agni.example.com
 agni designs link bb schematic board/hw/bb.kicad_sch@main --remote https://agni.example.com
-agni packs link house packs@main --remote https://agni.example.com
-agni check designs/bb --pack house --remote https://agni.example.com
+agni rulesets link house packs@main --remote https://agni.example.com
+agni check designs/bb --rule-set house --remote https://agni.example.com
 ```
 
 No repo to try this with yet? [Try it on a new install](#try-it-on-a-new-install) uses a public
@@ -500,8 +500,8 @@ first connection someone makes for everyone, so everyone imports through it unti
 or is revoked.
 
 An import is a copy, and the importer decides that everyone on the server may read it. A design
-whose `design.yaml` extends a `project.yaml` brings the project along as a pack, open to everyone
-too, and each re-import moves the pack to the commit's project. An operator's grant lets someone read
+whose `design.yaml` extends a `project.yaml` brings the project along as a library and a rule set,
+open to everyone too, and each re-import moves both to the commit's project. An operator's grant lets someone read
 a repo's mounts, but it holds no token, so their import still asks them to connect GitHub.
 
 A design imported from a branch, or from no ref, notices a push to that branch through the App's
@@ -533,8 +533,8 @@ agni mounts add jetson github://hw/jetson-agx-thor-baseboard --ref main --connec
 agni designs create jetson --remote https://agni.example.com
 agni designs link jetson schematic jetson/jetson-agx-thor-baseboard.kicad_sch@1.1.3 --remote https://agni.example.com
 agni designs link jetson board jetson/jetson-agx-thor-baseboard.kicad_pcb@1.1.3 --remote https://agni.example.com
-agni packs push examples/jetson-project --id jetson-rules --remote https://agni.example.com
-agni review designs/jetson --pack jetson-rules --remote https://agni.example.com
+agni rulesets push examples/jetson-project --id jetson-rules --remote https://agni.example.com
+agni review designs/jetson --rule-set jetson-rules --remote https://agni.example.com
 ```
 
 The review is "Jetson baseboard design review", with 15 items in five areas. On 1.1.3 about half
@@ -544,10 +544,10 @@ not-applicable, since the board has no CAN. `agni diff designs/jetson@1.1.2 desi
 --remote https://agni.example.com` then shows what changed between the two revisions.
 
 To check it from a browser, open `https://agni.example.com/designs/jetson` and expand **Validate
-against...** under Reports. Tick the pack, then press **Run and keep the report**. The server keeps
+against...** under Reports. Tick the rule set, then press **Run and keep the report**. The server keeps
 the report, and each rule's row opens to the nets it names.
 
-![The Jetson design's page after Validate against the jetson-rules pack, with the bulk-cap row open on VCC_IN]({{.Site.PathPrefix}}/static/images/guide/deploying-try-report.png)
+![The Jetson design's page after Validate against the jetson-rules rule set, with the bulk-cap row open on VCC_IN]({{.Site.PathPrefix}}/static/images/guide/deploying-try-report.png)
 
 ## Declare what the server holds
 
@@ -569,20 +569,23 @@ mounts:
     source: github://hw/agni-packs
     ref: main
     connection: hw
-packs:
+libraries:
+  - id: house
+    link: packs@main
+rule_sets:
   - id: house
     link: packs@main
 designs:
   - id: jetson
     title: Jetson AGX Thor baseboard
-    packs: [house]
+    libraries: [house]
     link:
       schematic: jetson/jetson-agx-thor-baseboard.kicad_sch@1.1.3
       board: jetson/jetson-agx-thor-baseboard.kicad_pcb@1.1.3
 projects:
   - id: boards
     designs: [jetson]
-    packs: [house]
+    rule_sets: [house]
 ```
 
 Each entry does what the matching command does. A connection names where its secret is, as `env:`
@@ -602,8 +605,8 @@ board whose folder has no `design.yaml` saying so. Set on the entry, it wins ove
   server's `serve.yaml` and restarts the pod when it changes. Secret files come from the Secret that
   `connectionSecrets` names.
 
-At start the server applies the entries in order, connections first, then mounts, packs, designs and
-projects. An entry that already matches is left alone, so a restart reads no file again. An entry
+At start the server applies the entries in order, connections first, then mounts, libraries, rule sets,
+designs and projects. An entry that already matches is left alone, so a restart reads no file again. An entry
 whose source changed is linked again. One that fails is logged by name, and the server tries again
 after 5 seconds, then 10, and so on up to every 5 minutes. `/readyz` answers 503 with the failed
 entries until every one applies, and the chart's readiness probe asks it. A first install often
@@ -617,7 +620,7 @@ bootstrap: designs/alice-test, designs/psu are in the store but not in bootstrap
 ```
 
 With `prune: true` at the top of the file, the next start deletes them. Prune covers designs, their
-artifacts, packs and projects, and never a connection or a mount. A companion that a link of a named
+artifacts, libraries, rule sets and projects, and never a connection or a mount. A companion that a link of a named
 entry brought in counts as named, so a prune keeps it. Its source names that entry as
 `companion_of` (agni issue 1890). Bootstrap makes no reports, so
 `agni reports create` still makes one when someone asks.

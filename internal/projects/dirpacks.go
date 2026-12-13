@@ -377,7 +377,7 @@ func (r *DirPacks) Sweep(ctx context.Context, grace time.Duration) (int, error) 
 		return 0, err
 	}
 	for _, p := range all {
-		id, _ := service.PackID(p.GetName())
+		id := strings.TrimPrefix(p.GetName(), r.prefix)
 		current[id] = path.Base(p.GetUri())
 	}
 	root, err := os.OpenRoot(r.views)

@@ -26,12 +26,13 @@ type DesignProposer interface {
 	ListDir(ctx context.Context, req *webapi.ListDirRequest) (*webapi.ListDirResponse, error)
 }
 
-// ProjectPacker keeps the project a mounted design.yaml extends as a pack and returns its name,
-// "packs/{pack}", as `agni designs push` does from a folder (agni issue 1756). project is the
-// project.yaml's URI. A pack the server holds with the same hash is left as it is. files reads the
-// project's folder from the source as it is now, as IngestMount reads a drop (agni issue 2293). Nil
-// files reads the mount's own view.
-type ProjectPacker func(ctx context.Context, project mounts.URI, files ProjectFiles) (string, error)
+// ProjectPacker keeps the project a mounted design.yaml extends as a library and a rule set, and
+// returns their names, "libraries/{library}" and "rulesets/{rule_set}", as `agni designs push` does
+// from a folder (agni issues 1756, 2451). project is the project.yaml's URI, and title is its title.
+// One the server holds with the same hash is left as it is. files reads the project's folder from the
+// source as it is now, as IngestMount reads a drop (agni issue 2293). Nil files reads the mount's own
+// view.
+type ProjectPacker func(ctx context.Context, project mounts.URI, files ProjectFiles) (library, ruleSet, title string, err error)
 
 // ProjectFiles reads a design's folders from somewhere other than its mount's own view, such as a
 // bucket's source as it is now, where a view is pinned when the mount is made (agni issue 2293).
@@ -51,8 +52,9 @@ func projectFilesFor(files FileReader, u mounts.URI) ProjectFiles {
 	return nil
 }
 
-// WithProjectPacks lets AddDesigns keep each design's project as a pack and read the design under
-// it, and returns s. Without it, an added design names no packs.
+// WithProjectPacks lets AddDesigns keep each design's project as a library and a rule set, read the
+// design under the library, and check it under the rule set, and returns s. Without it, an added
+// design names no libraries.
 func (s *DesignService) WithProjectPacks(p ProjectPacker) *DesignService {
 	s.packer = p
 	return s
@@ -79,6 +81,10 @@ type addedDesign struct {
 	project mounts.URI
 	// projectFiles reads project's folder, nil for the mount's own view.
 	projectFiles ProjectFiles
+	// seriesProject is the project a new series for the design goes in, "" for the global one. It
+	// is the stored project that applies the rule set the design's project.yaml makes (agni issue
+	// 2451).
+	seriesProject string
 	// uncopied are the symbol folders no_symbol_copy left out.
 	uncopied []string
 }
@@ -220,16 +226,21 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		if p.update || p.add.project.IsZero() || s.packer == nil {
 			continue
 		}
-		pack, err := s.packer(ctx, p.add.project, p.add.projectFiles)
+		lib, set, title, err := s.packer(ctx, p.add.project, p.add.projectFiles)
+		// A design added into a new series checks under its project's rule set, since its series goes
+		// in the stored project that applies that rule set by default.
+		if err == nil && p.add.record.Series == "" && set != "" && s.projects != nil {
+			plans[i].add.seriesProject, err = s.projects.ProjectApplying(ctx, set, title)
+		}
 		if err != nil {
-			err = fmt.Errorf("%s: keeping its project %s as a pack: %w", StandaloneDesignName(p.add.id), p.add.project, err)
+			err = fmt.Errorf("%s: keeping its project %s as a library and a rule set: %w", StandaloneDesignName(p.add.id), p.add.project, err)
 			if !req.GetAllowPartial() {
 				return nil, err
 			}
 			p.result.Outcome, p.result.Reason = webapi.AddOutcome_ADD_OUTCOME_REFUSED, err.Error()
 			continue
 		}
-		plans[i].add.record.Packs = []string{pack}
+		plans[i].add.record.Libraries = []string{lib}
 	}
 	var written []planned
 	for _, p := range plans {
@@ -265,24 +276,25 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 	return resp, nil
 }
 
-// refreshPack keeps the project a's design.yaml extends as a pack again, and points the design at
-// it when it names another, so a re-import reads the project as the commit holds it (agni issue
-// 2076). A design that extends no project, or a service with no packer, is left alone.
+// refreshPack keeps the project a's design.yaml extends as a library and a rule set again, and
+// points the design at the library when it names another, so a re-import reads the project as the
+// commit holds it (agni issues 2076, 2451). A design that extends no project, or a service with no
+// packer, is left alone.
 func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
 	if a.project.IsZero() || s.packer == nil {
 		return nil
 	}
 	name := StandaloneDesignName(a.id)
-	pack, err := s.packer(ctx, a.project, a.projectFiles)
+	lib, _, _, err := s.packer(ctx, a.project, a.projectFiles)
 	if err != nil {
-		return fmt.Errorf("%s: keeping its project %s as a pack: %w", name, a.project, err)
+		return fmt.Errorf("%s: keeping its project %s as a library and a rule set: %w", name, a.project, err)
 	}
-	a.record.Packs = []string{pack}
+	a.record.Libraries = []string{lib}
 	d, err := s.catalog.Design(ctx, name)
-	if err != nil || slices.Equal(d.GetPacks(), a.record.Packs) {
+	if err != nil || slices.Equal(d.GetLibraries(), a.record.Libraries) {
 		return err
 	}
-	_, err = s.catalog.UpdateDesign(ctx, name, func(r *DesignRecord) { r.Packs = a.record.Packs })
+	_, err = s.catalog.UpdateDesign(ctx, name, func(r *DesignRecord) { r.Libraries = a.record.Libraries })
 	return err
 }
 
@@ -536,7 +548,7 @@ func (s *DesignService) writeUpdated(ctx context.Context, a addedDesign) error {
 // deleted, so a failed add leaves nothing behind.
 func (s *DesignService) writeAdded(ctx context.Context, a addedDesign) error {
 	name := StandaloneDesignName(a.id)
-	d, made, err := s.createStored(ctx, a.id, a.record)
+	d, made, err := s.createStored(ctx, a.id, a.record, a.seriesProject)
 	if err != nil {
 		return err
 	}

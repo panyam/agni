@@ -283,10 +283,10 @@ func ProfileSourceName(namespace string) string {
 	if id, ok := service.ProjectID(namespace); ok {
 		return id + "-profiles"
 	}
-	// A pack stands where a project's config stood, so its profiles take the same name a project of
-	// that id would give them. A pack pushed from a project.yaml under the project's name then names
-	// its rules as a run on the project's folder does (agni issue 1704).
-	if id, ok := service.PackID(namespace); ok {
+	// A rule set stands where a project's config stood, so its profiles take the same name a project
+	// of that id would give them. A rule set pushed from a project.yaml under the project's name then
+	// names its rules as a run on the project's folder does (agni issues 1704, 2451).
+	if id, ok := service.KeptID(namespace); ok {
 		return id + "-profiles"
 	}
 	// A namespace that is not a project resource name is a request's. It keeps the `-profiles` suffix
@@ -295,13 +295,13 @@ func ProfileSourceName(namespace string) string {
 }
 
 // RulesSourceName names the catalog source for a project's own Datalog rules, so a rule reads
-// `rule-authoring/caps-per-power-pin` and says which project asked for it. A pack takes the name a
-// project of its id would, as ProfileSourceName does.
+// `rule-authoring/caps-per-power-pin` and says which project asked for it. A rule set takes the name
+// a project of its id would, as ProfileSourceName does.
 func RulesSourceName(namespace string) string {
 	if id, ok := service.ProjectID(namespace); ok {
 		return id
 	}
-	if id, ok := service.PackID(namespace); ok {
+	if id, ok := service.KeptID(namespace); ok {
 		return id
 	}
 	return namespace

@@ -34,10 +34,13 @@ profiles, its seeded parameters, its review checklists. A **design** owns what i
 which file is the analysis source, which files are views of it, its design intent, and which project
 it belongs to.
 
-On a server that stores designs, two more nouns join them (agni issue 1704). A **pack** holds what a
-`project.yaml` holds, as a resource of its own, `packs/{pack}`. A **report** is one check of a stored
-design against packs, kept under the design, `designs/{design}/reports/{report}`. A stored project
-then lists designs and names its default packs, and a stored design names no project at all. The
+On a server that stores designs, three more nouns join them (agni issues 1704, 2451). A **library**,
+`libraries/{library}`, holds how to read a design: the symbol folders, part libraries, BOM mapping
+and naming lexicon of a `project.yaml`. A **rule set**, `rulesets/{rule_set}`, holds what to check
+it for: the profiles, params, query sets, rules, checklists and naming rules. A **report** is one
+check of a stored design against rule sets, kept under the design,
+`designs/{design}/reports/{report}`. A stored design names the libraries it reads under, and a
+stored project names the rule sets its designs are checked under by default. The
 sections from "Mounted is read-only" on cover them.
 
 Both descriptors share ONE schema (agni issue 1136), and the file's name says which role it plays.
@@ -428,10 +431,10 @@ section says (agni issue 1858). Its `intent:` becomes the design's own, as a pus
 design holds changed. A descriptor with no `intent:` leaves the stored one alone. Two more things carry over, and both are about symbols (agni issue
 1756). A symbol folder it names under `symbols:` is copied in as an artifact of type
 `ARTIFACT_TYPE_SYMBOLS`, which the view's `design.yaml` names, so the stored design reads its parts'
-pins alone. The project it `extends` is kept as a pack, and the design's `packs` name it. A read
-that names no packs, a snapshot naming the design or a report naming no project, reads under them.
-So symbols the design names are the design's, pinned, and symbols its project names are shared
-through one pack. `AddDesignsRequest.no_symbol_copy` leaves the design's own symbol folders out. A
+pins alone. The project it `extends` is kept as a library and a rule set, and the design's
+`libraries` name the library. Every read of the design reads under its libraries. So symbols the
+design names are the design's, pinned, and symbols its project names are shared through one
+library. `AddDesignsRequest.no_symbol_copy` leaves the design's own symbol folders out. A
 folder it names under `params:` is copied in the same way, as `ARTIFACT_TYPE_PARAMS`, by an add, a
 push or an upload, so a check by name reads the datasheet facts its folder does (agni issue 1922).
 It is always copied, since a params folder holds a few textprotos. `TestVerdictAuditServerParity`
@@ -439,7 +442,7 @@ holds a stored design's verdicts on Glasgow and Jetson to the CLI's. The BOM it 
 is copied as an artifact of type `ARTIFACT_TYPE_BOM`, named `bom`, by an add, an import or a push
 (agni issue 2106). A CSV has no format that marks it as a BOM, so only the `design.yaml` naming it
 types the artifact. The view's `design.yaml` names it under `bom:`. A `bom_mapping:` the design
-declares is kept in its record, and otherwise the BOM reads under its packs' mapping. Reading a folder by its path, as `agni check <folder>` does, still honours its
+declares is kept in its record, and otherwise the BOM reads under its libraries' mapping. Reading a folder by its path, as `agni check <folder>` does, still honours its
 `design.yaml`. The browser engine and the static demo still list their seeded boards, since they
 have no store.
 
@@ -519,9 +522,9 @@ keep only the later one. So a change goes through `records.Update` (agni issue 1
 record with its version, and it writes only if the record is still at that version. A writer that
 loses reads the newer record and makes its change again. The version is a hash of the file under a
 lock file in a folder store, a `rev` column in SQL, and a `rev` field checked in a transaction in
-Datastore. Designs, their revisions, packs and projects change this way. A server that dies while
+Datastore. Designs, their revisions, libraries, rule sets and projects change this way. A server that dies while
 writing a large record to Datastore can leave its parts behind, and `agni serve` sweeps them every
-hour. The project, pack, report, snapshot and review stores sit on the same
+hour. The project, library, rule set, report, snapshot and review stores sit on the same
 port. The views stay folders on the server's disk in every case, because the engine reads a design
 through a folder. Runtime mounts, connections and tokens use goapplib's and oneauth's own GORM or
 Datastore stores in the same database or namespace.
@@ -531,90 +534,114 @@ up at every read (agni issue 1695). So a snapshot rebuilt after a restart, or in
 artifact changed, reads the design's files as they are then. `DesignSnapshotID` derives one snapshot
 id from the name, so every client opening the design shares one snapshot.
 
-## A pack carries the rules a design is judged by
+## A library says how to read a design, and a rule set what to check it for
 
 Picture an engineer who pushes a board's schematic and layout but not the `project.yaml` beside them.
 On the laptop, `agni check` reads the project's convention, profiles and params. On the server the
-stored design had none of them, so Jetson rev 1.1.3 gave 476 findings stored and 87 on its folder. A
-pack closes that gap (agni issue 1704).
+stored design had none of them, so Jetson rev 1.1.3 gave 476 findings stored and 87 on its folder.
+Packs closed that gap first (agni issue 1704), each holding a whole `project.yaml`. One list then did
+two jobs: a new revision copied a team's rules forward with its symbols, and a check could not name
+rules without also naming how to read the design. Libraries and rule sets split the two (agni issue
+2451).
 
-A pack is named `packs/{pack}` and holds an `AnalysisConfig`, the shape a `project.yaml` binds to. Its
-conventions, checklists and intent are values. Its profile, param, symbol, library and query tiers
-are each a `mount://` URI or a path among the pack's own files. `agni packs push` reads a
-`project.yaml` and sends the files its paths name. The folder adapter, `DirPacks`, keeps the record as
-`<id>.json` and links the files into a view, `@packs/<id>/<rev>/` in the uploads mount, which never
-changes once built. A pack's hash covers its config and its files' hashes, so a changed profile moves
-it. The startup sweep removes each view no pack reads now, once it is an hour old (agni issue 1746).
-Each replica keeps views of its own. A replica that started before another one pushed a pack builds
-the pack's view the first time it reads the pack, from the bucket, as it does for a design (agni
-issues 1827 and 2390).
+A **library**, `libraries/{library}`, says how to read a design. It holds the symbol folders, the
+part libraries and their modules, the BOM mapping, and the naming lexicon, whose assignments stamp
+properties on nets at ingestion (C20). The design reads wrong without them, so a design names its
+libraries on `Design.libraries`, and a new revision copies them from its predecessor.
 
-`agni packs push` and the packs page send a project folder through `ImportPackFiles`, and the server
-reads its `project.yaml` with `projects.PackFromFiles` (agni issue 1697). The server asks for
-`project.yaml`'s contents first, then for the files its tiers name, so a folder's designs are never
-uploaded. The CLI and the page read a folder one way, and so give one hash. A linked pack reads
-through `projects.PackFromFolder`, which lists `project.yaml` and then each path its tiers name,
-one at a time, so the server never lists or fetches the boards beside it (agni issue 1871). Its read
-hash covers only the files the read touched, and a sync whose files hash the same keeps the pack.
+A **rule set**, `rulesets/{rule_set}`, says what to check a design for. It holds rules, query sets,
+interface profiles, datasheet parameters, review checklists and naming rules. A design needs none of
+them to read, so a design names no rule set. A project names its defaults on
+`Project.default_rule_sets`, and a check, a snapshot, a review or a report names more.
+
+Neither holds intent. Intent describes one board, so it stays in the design's own `design.yaml`, and
+a `project.yaml` that declares `intent:` is refused.
+
+Both kinds are kept by one store and one service kernel in `service/pack.go`, which a kind names: a
+record is an `AnalysisConfig` holding only that kind's sections, plus the files those sections name.
+`agni libraries push` and `agni rulesets push` read a `project.yaml` and send its files. The server
+keeps each kind's part, and only the files that part names, so a changed profile moves the rule
+set's hash and leaves the library's alone. The folder adapter, `DirPacks`, keeps each record as
+`<id>.json` and links the files into a view, `@libraries/<id>/<rev>/` or `@rulesets/<id>/<rev>/` in
+the uploads mount, which never changes once built. The startup sweep removes each view no record
+reads now, once it is an hour old (agni issue 1746). Each replica keeps views of its own. A replica
+that started before another one pushed a record builds its view the first time it reads it, from the
+bucket, as it does for a design (agni issues 1827 and 2390).
+
+`ImportLibraryFiles` and `ImportRuleSetFiles` read a project folder's `project.yaml` with
+`projects.PackFromFiles` (agni issue 1697). The server asks for `project.yaml`'s contents first,
+then for the files its sections name, so a folder's designs are never uploaded. The CLI and the page
+read a folder one way, and so give one hash. A linked library or rule set reads through
+`projects.PackFromFolder`, which lists `project.yaml` and then each path its sections name, one at a
+time, so the server never lists or fetches the boards beside it (agni issue 1871). Its read hash
+covers only the files the read touched, and a sync whose files hash the same keeps it.
 
 `agni designs push` reads the `extends` of the folder's `design.yaml` too. When it names a
-`project.yaml`, push keeps that project as a pack under the project's name before it pushes the
-design, and leaves a pack the server holds with the same hash alone. `--no-pack` skips it.
+`project.yaml`, push keeps that project as a library and a rule set under the project's name before
+it pushes the design, and leaves one the server holds with the same hash alone. The design reads
+under the library. A new series goes in the stored project whose default rule sets list the rule
+set, made when the server has none, so a check of the design by name runs the project's rules.
+`AddDesigns` does the same. `--no-project` skips both.
 
-A snapshot names its packs on `Snapshot.packs`, and each read looks them up again. They layer between
-the design's own config and the request's, in the order named, each the way a request layers. A pack's
-convention, intent and params replace what came before, and its profiles, symbols and library
-accumulate. A pack's profiles register as `<pack>-profiles`, the name a project of that id gives them.
-So a pack pushed under its project's name reports the same rule names as a run on the folder.
-`DesignSnapshotID` adds the pack names in order, so one design under two pack sets is two snapshots.
+A snapshot reads a stored design under its libraries, then its project's default rule sets, then
+the rule sets it names on `Snapshot.rule_sets`, and each read looks them up again. They layer between
+the design's own config and the request's, each the way a request layers.
+`ignore_default_rule_sets` leaves the project's out and keeps the libraries. A later rule set's
+params replace what came before, and profiles, symbols and part libraries accumulate. A naming
+convention layers field by field: a library's lexicon replaces the lexicon, and a rule set's naming
+rules replace the rules, so both apply. A rule set's profiles register as `<id>-profiles`, the name
+a project of that id gives them. So a rule set pushed under its project's name reports the same rule
+names as a run on the folder. `DesignSnapshotID` adds the rule set names in order, so one design
+under two lists is two snapshots.
 
 A stored design keeps its own intent, as `config.intent` on `CreateDesign` and `UpdateDesign`. `agni
 designs push` sends the `intent:` of the folder's `design.yaml`, and `ImportDesignFiles` keeps it from
 a folder dropped on the designs page (agni issue 1697). The store writes it into each view's
-`design.yaml`. Every other tier of a stored design's config comes from its packs. Scaffolding
-intent is still not a server operation. Writing `intent:` from a design is a judgment step with a
-confidentiality boundary, so the server never generates one.
+`design.yaml`. Every other tier of a stored design's config comes from its libraries and rule sets.
+Scaffolding intent is still not a server operation. Writing `intent:` from a design is a judgment
+step with a confidentiality boundary, so the server never generates one.
 
-A stored project names its default packs on `Project.default_packs`. `agni projects packs lab b200`
-sets them. A report that names the project applies them first, as the next section says.
+`agni projects rulesets lab b200` sets a stored project's default rule sets. `agni check
+designs/<d> --rule-set <k>` and `agni review designs/<d> --rule-set <k>` check a stored design under
+more rule sets from a terminal. Review takes its checklist from the rule sets, the first one unless
+`--checklist` names another. A later rule set's checklist replaces an earlier one's of the same
+name.
 
-`agni check designs/<d> --pack <k>` and `agni review designs/<d> --pack <k>` read a stored design
-under packs from a terminal. Review takes its checklist from the packs, the first one unless
-`--checklist` names another. A later pack's checklist replaces an earlier one's of the same name.
+## A report keeps a check of a design against rule sets
 
-## A report keeps a check of a design against packs
+Picture an engineer who checks rev 1.1.3 against the team's rule set, then replaces its schematic
+with a fixed one. The old result should stay, and it should say it ran on the earlier files. A
+report does that (agni issue 1704).
 
-Picture an engineer who checks rev 1.1.3 against the team's pack, then replaces its schematic with a
-fixed one. The old result should stay, and it should say it ran on the earlier files. A report does
-that (agni issue 1704).
-
-`CreateReport` on `designs/{design}` runs a full check of the catalog its packs compose, as `agni
-check` with no `--rule` runs, and keeps it as `designs/{design}/reports/{report}`. The packs apply in
-order over the design's own intent. The default packs of the project the request names come first,
-then the packs the request names, and a pack in both applies once, where the project put it. The
-report records the design's content hash and each pack's hash. The design's hash covers its intent and
-every artifact's files by path and hash. Every `GetReport` and `ListReports` compares those with the
-hashes now and sets `design_changed` and `packs_changed`. A report is never updated, since it is what
-the run found. `DeleteDesign` removes a design's reports with it.
+`CreateReport` on `designs/{design}` runs a full check of the catalog its rule sets compose, as `agni
+check` with no `--rule` runs, and keeps it as `designs/{design}/reports/{report}`. The design reads
+under its libraries. The default rule sets of the project the request names come first, else those
+of the project its series names, then the rule sets the request names, and one in both applies
+once, where the project put it. The report records the design's content hash and the hash of each
+library and rule set it read. The design's hash covers its intent and every artifact's files by path
+and hash. Every `GetReport` and `ListReports` compares those with the hashes now and sets
+`design_changed`, `libraries_changed` and `rule_sets_changed`. A report is never updated, since it is
+what the run found. `DeleteDesign` removes a design's reports with it.
 
 A report keeps its whole run, every verdict included, so one on Jetson runs to 15 MB. `ListReports`
 therefore returns each report without its run by default, with `finding_count` set, and `GetReport`
 returns it whole (`ReportView`, AIP-157, agni issue 1753). The designs page fetches a report when its
-tab opens. Each finding there links to `/designs/{design}/view` under the report's packs, naming the
-verdict the finding came from (`Finding.verdict_ids`). A finding of a rule that states no verdicts
-has no link, since the viewer has nothing to open it on.
+tab opens. Each finding there links to `/designs/{design}/view` under the report's rule sets, naming
+the verdict the finding came from (`Finding.verdict_ids`). A finding of a rule that states no
+verdicts has no link, since the viewer has nothing to open it on.
 
 A report needs a stored design, since only a stored design has artifacts to hash. The folder adapter, `DirReports`, keeps each report as
 `<design>/<report>.json` in the store. A report the server names gets an id that sorts by creation
 time, and `ListReports` returns the newest first.
 
-`agni reports create designs/bb-1.1.3 --pack jetson` runs one from a terminal, and `agni reports list
-designs/bb-1.1.3` marks each report "run on earlier design files" or "packs/<k> changed since".
+`agni reports create designs/bb-1.1.3 --rule-set jetson` runs one from a terminal, and `agni reports
+list designs/bb-1.1.3` marks each report "run on earlier design files" or "rulesets/<k> changed
+since".
 
 That makes `Project` and `Design` the declared-identity case in
 [C23](https://github.com/panyam/agni/blob/main/CONSTRAINTS.md). A project has two homes. A mounted
 one has `Get` and `List`, and a stored one has every standard method. A design has only the stored
-home on `agni serve`. A pack is a full resource, and a report is
+home on `agni serve`. A library and a rule set are each a full resource, and a report is
 one nested under its design.
 
 ## Every surface has to HOLD the resolver, and a missing one is silent

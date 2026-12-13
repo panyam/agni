@@ -56,11 +56,11 @@ func (s *DesignService) markArchived(ctx context.Context, series, design string,
 }
 
 // createStored makes a stored design, under given or an id the server assigns, as the next revision
-// of rec's series. A record naming no series gets a series of its own in the global project, titled
-// after the design, since two unrelated boards in one series would each read as the other's
-// predecessor (agni issue 2429). A series that is not a series' name is refused. made names the
-// series it made, or is "".
-func (s *DesignService) createStored(ctx context.Context, given string, rec DesignRecord) (out *webapi.Design, made string, err error) {
+// of rec's series. A record naming no series gets a series of its own, titled after the design, in
+// project, or in the global project when project is "", since two unrelated boards in one series
+// would each read as the other's predecessor (agni issue 2429). A series that is not a series' name
+// is refused. made names the series it made, or is "".
+func (s *DesignService) createStored(ctx context.Context, given string, rec DesignRecord, project string) (out *webapi.Design, made string, err error) {
 	if rec.Series != "" {
 		if _, ok := SeriesID(rec.Series); !ok {
 			return nil, "", fmt.Errorf("%w: series %q is not a series resource name, series/{series}; make one with CreateSeries", ErrInvalidArgument, rec.Series)
@@ -73,7 +73,7 @@ func (s *DesignService) createStored(ctx context.Context, given string, rec Desi
 			if s.projects == nil {
 				return errNoSeriesStore
 			}
-			sr, err := s.projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Title: orID(r.Title, id)}})
+			sr, err := s.projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Title: orID(r.Title, id), Project: project}})
 			if err != nil {
 				return err
 			}
@@ -179,23 +179,24 @@ func (s *DesignService) copyForward(ctx context.Context, design, from string) (*
 	return s.catalog.Design(ctx, design)
 }
 
-// inherit gives a new revision its predecessor's packs and intent when the request names none, as
-// it gets the predecessor's artifacts (agni issue 2433), and stamps when its packs were set.
+// inherit gives a new revision its predecessor's libraries and intent when the request names none,
+// as it gets the predecessor's artifacts (agni issues 2433, 2451), and stamps when its libraries were
+// set.
 func (s *DesignService) inherit(ctx context.Context, rec *DesignRecord) error {
-	if rec.Predecessor != "" && (len(rec.Packs) == 0 || rec.Intent == nil) {
+	if rec.Predecessor != "" && (len(rec.Libraries) == 0 || rec.Intent == nil) {
 		pred, err := s.catalog.Design(ctx, rec.Predecessor)
 		if err != nil {
 			return fmt.Errorf("reading the predecessor %s: %w", rec.Predecessor, err)
 		}
-		if len(rec.Packs) == 0 {
-			rec.Packs = slices.Clone(pred.GetPacks())
+		if len(rec.Libraries) == 0 {
+			rec.Libraries = slices.Clone(pred.GetLibraries())
 		}
 		if rec.Intent == nil {
 			rec.Intent = pred.GetConfig().GetIntent()
 		}
 	}
-	if len(rec.Packs) > 0 {
-		rec.PacksUpdateTime = time.Now().UTC().Truncate(time.Second)
+	if len(rec.Libraries) > 0 {
+		rec.LibrariesUpdateTime = time.Now().UTC().Truncate(time.Second)
 	}
 	return nil
 }

@@ -16,9 +16,9 @@ import (
 )
 
 // Adding the tutorial's rev B copies the symbol folder its design.yaml names, ../gateway/symbols,
-// as an artifact of its own, and keeps the project it extends as a pack it reads under (agni issue
-// 1756).
-func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsPack(t *testing.T) {
+// as an artifact of its own, and keeps the project it extends as a library it reads under and a rule
+// set its project checks under (agni issues 1756, 2451).
+func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsLibrary(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	srv := designServer(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), mountset.Folder("tut", "../../examples/tutorial-project"))
@@ -28,8 +28,8 @@ func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsPack(t *testing.T)
 		t.Fatal(err)
 	}
 	d := added.GetDesigns()[0]
-	if !slices.Equal(d.GetPacks(), []string{"packs/gateway"}) {
-		t.Errorf("rev-b's packs = %v; want the project it extends, packs/gateway", d.GetPacks())
+	if !slices.Equal(d.GetLibraries(), []string{"libraries/gateway"}) {
+		t.Errorf("rev-b's libraries = %v; want the project it extends, libraries/gateway", d.GetLibraries())
 	}
 	if syms := d.GetConfig().GetSymbolPathUris(); len(syms) != 1 || !strings.HasSuffix(syms[0], "/symbols") {
 		t.Errorf("rev-b's symbol folders = %v; want the view's symbols artifact", syms)
@@ -57,18 +57,18 @@ func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsPack(t *testing.T)
 		t.Errorf("rev-b's view design.yaml = %q, %v; want symbols: naming the symbols artifact", b, err)
 	}
 
-	// A check by name with no --pack reads under the design's pack: it answers as --pack gateway does,
-	// and unlike a check under no pack at all.
+	// A check by name with no --rule-set reads under the design's library and its project's rule set:
+	// it answers as --rule-set gateway does.
 	implicit, err := runAgni(t, "check", "designs/rev-b", "--remote", srv.URL, "--format", "json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	explicit, err := runAgni(t, "check", "designs/rev-b", "--remote", srv.URL, "--format", "json", "--pack", "gateway")
+	explicit, err := runAgni(t, "check", "designs/rev-b", "--remote", srv.URL, "--format", "json", "--rule-set", "gateway")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if findingCount(t, implicit) != findingCount(t, explicit) {
-		t.Errorf("a check of designs/rev-b with no --pack found %d, and with --pack gateway %d; want the same, read under its pack", findingCount(t, implicit), findingCount(t, explicit))
+		t.Errorf("a check of designs/rev-b with no --rule-set found %d, and with --rule-set gateway %d; want the same, checked under its project's rule set", findingCount(t, implicit), findingCount(t, explicit))
 	}
 }
 

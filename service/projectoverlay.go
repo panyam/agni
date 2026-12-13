@@ -56,13 +56,14 @@ type ProjectResolver struct {
 	// its design instead of a URI (agni issue 1695). A DesignCatalog satisfies it. Nil means this host
 	// resolves no design names, and such an ingest is refused.
 	Designs DesignLookup
-	// AttachedPacks lists the packs attached to a stored design, which a snapshot naming it reads
-	// under before its own (agni issue 2433). DesignService.AttachedPacks is one. Nil reads a design
-	// under its own packs, from Designs.
-	AttachedPacks func(ctx context.Context, design string) ([]string, error)
-	// Packs looks a pack up by its resource name, "packs/{pack}", for a snapshot that names packs (agni
-	// issue 1704). A PackService satisfies it. Nil means this host keeps no packs, and an ingest naming
-	// one is refused.
+	// AttachedPacks lists what a stored design is read and checked under before the rule sets a
+	// snapshot names: the design's own libraries, then, when defaults is true, its project's default
+	// rule sets (agni issues 2433, 2451). DesignService.AttachedPacks is one. Nil reads a design under
+	// its own libraries, from Designs.
+	AttachedPacks func(ctx context.Context, design string, defaults bool) ([]string, error)
+	// Packs looks a library or a rule set up by its resource name, for a snapshot that reads under
+	// either (agni issue 2451). Keepers satisfies it. Nil means this host keeps neither, and an ingest
+	// naming one is refused.
 	Packs PackLookup
 	// Guard refuses a snapshot whose design or files come from a private source the caller can't
 	// read, however the caller names it (agni issue 1728). Nil lets every caller read every snapshot.

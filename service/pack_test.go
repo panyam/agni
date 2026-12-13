@@ -74,8 +74,8 @@ func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
 
 type packMap map[string]*webapi.Pack
 
-func (m packMap) GetPack(_ context.Context, req *webapi.GetPackRequest) (*webapi.Pack, error) {
-	if p, ok := m[req.GetName()]; ok {
+func (m packMap) Kept(_ context.Context, name string) (*webapi.Pack, error) {
+	if p, ok := m[name]; ok {
 		return p, nil
 	}
 	return nil, ErrNotFound

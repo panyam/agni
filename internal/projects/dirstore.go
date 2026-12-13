@@ -149,13 +149,13 @@ type recordYAML struct {
 	RemovedPredecessor *removedYAML  `yaml:"removed_predecessor,omitempty"`
 	RemovedRelated     []removedYAML `yaml:"removed_related,omitempty"`
 	FlattenHierarchy   bool          `yaml:"flatten_hierarchy,omitempty"`
-	Packs              []string      `yaml:"packs,omitempty"`
-	// PacksUpdateTime is service.DesignRecord's (agni issue 2433).
-	PacksUpdateTime time.Time        `yaml:"packs_update_time,omitempty"`
-	Intent          yaml.Node        `yaml:"intent,omitempty"`
-	Rev             string           `yaml:"rev,omitempty"`
-	UpdateTime      time.Time        `yaml:"update_time"`
-	Artifacts       []artifactRecord `yaml:"artifacts,omitempty"`
+	Libraries          []string      `yaml:"libraries,omitempty"`
+	// LibrariesUpdateTime is service.DesignRecord's (agni issues 2433, 2451).
+	LibrariesUpdateTime time.Time        `yaml:"libraries_update_time,omitempty"`
+	Intent              yaml.Node        `yaml:"intent,omitempty"`
+	Rev                 string           `yaml:"rev,omitempty"`
+	UpdateTime          time.Time        `yaml:"update_time"`
+	Artifacts           []artifactRecord `yaml:"artifacts,omitempty"`
 	// OnSourceChange is the design's webapi.SourceChange by name, empty for the default (agni issue
 	// 1726).
 	OnSourceChange string `yaml:"on_source_change,omitempty"`
@@ -462,12 +462,12 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 			}
 		}
 	}
-	d.Packs = rec.Packs
+	d.Libraries = rec.Libraries
 	d.OnSourceChange = webapi.SourceChange(webapi.SourceChange_value[rec.OnSourceChange])
 	d.Name = service.StandaloneDesignName(id)
 	d.Revision, d.Predecessor = rec.Revision, rec.Predecessor
-	if !rec.PacksUpdateTime.IsZero() {
-		d.PacksUpdateTime = timestamppb.New(rec.PacksUpdateTime)
+	if !rec.LibrariesUpdateTime.IsZero() {
+		d.LibrariesUpdateTime = timestamppb.New(rec.LibrariesUpdateTime)
 	}
 	if !rec.ArchiveTime.IsZero() {
 		d.Archived, d.ArchiveTime = true, timestamppb.New(rec.ArchiveTime)
@@ -561,8 +561,8 @@ func (s *DirStore) CreateDesign(ctx context.Context, id string, rec service.Desi
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, r, err := s.change(ctx, id, true, func(r *recordYAML) error {
-		*r = recordYAML{Title: rec.Title, Series: rec.Series, Revision: rec.Revision, Predecessor: rec.Predecessor, Related: relatedToYAML(rec.Related), ArchiveTime: rec.ArchiveTime, PacksUpdateTime: rec.PacksUpdateTime,
-			FlattenHierarchy: rec.FlattenHierarchy, Packs: rec.Packs, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping}
+		*r = recordYAML{Title: rec.Title, Series: rec.Series, Revision: rec.Revision, Predecessor: rec.Predecessor, Related: relatedToYAML(rec.Related), ArchiveTime: rec.ArchiveTime, LibrariesUpdateTime: rec.LibrariesUpdateTime,
+			FlattenHierarchy: rec.FlattenHierarchy, Libraries: rec.Libraries, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping}
 		return nil
 	})
 	if err != nil {
@@ -586,8 +586,8 @@ func (s *DirStore) UpdateDesign(ctx context.Context, id string, update func(*ser
 // leaves.
 func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	var err error
-	rec := service.DesignRecord{Title: r.Title, Series: r.Series, Revision: r.Revision, Predecessor: r.Predecessor, Related: relatedFromYAML(r.Related), ArchiveTime: r.ArchiveTime, PacksUpdateTime: r.PacksUpdateTime, RemovedRelated: removedListFromYAML(r.RemovedRelated),
-		FlattenHierarchy: r.FlattenHierarchy, Packs: r.Packs, Entry: r.Entry,
+	rec := service.DesignRecord{Title: r.Title, Series: r.Series, Revision: r.Revision, Predecessor: r.Predecessor, Related: relatedFromYAML(r.Related), ArchiveTime: r.ArchiveTime, LibrariesUpdateTime: r.LibrariesUpdateTime, RemovedRelated: removedListFromYAML(r.RemovedRelated),
+		FlattenHierarchy: r.FlattenHierarchy, Libraries: r.Libraries, Entry: r.Entry,
 		OnSourceChange: webapi.SourceChange(webapi.SourceChange_value[r.OnSourceChange]), Newer: map[string]service.NewerVersion{}}
 	if rec.BomMapping, err = decodeBomMapping(r.BomMapping); err != nil {
 		return err
@@ -605,10 +605,10 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 		rec.RemovedPredecessor = &x
 	}
 	update(&rec)
-	r.Title, r.Series, r.FlattenHierarchy, r.Packs, r.Entry = rec.Title, rec.Series, rec.FlattenHierarchy, rec.Packs, rec.Entry
+	r.Title, r.Series, r.FlattenHierarchy, r.Libraries, r.Entry = rec.Title, rec.Series, rec.FlattenHierarchy, rec.Libraries, rec.Entry
 	r.Revision, r.Predecessor, r.Related = rec.Revision, rec.Predecessor, relatedToYAML(rec.Related)
 	r.ArchiveTime = rec.ArchiveTime
-	r.PacksUpdateTime = rec.PacksUpdateTime
+	r.LibrariesUpdateTime = rec.LibrariesUpdateTime
 	r.RemovedPredecessor, r.RemovedRelated = nil, nil
 	if rec.RemovedPredecessor != nil {
 		y := removedToYAML(*rec.RemovedPredecessor)

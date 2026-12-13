@@ -213,8 +213,28 @@ func TestAStoredDesignKeepsItsIntent(t *testing.T) {
 // The pack sweep removes an earlier version's view and a deleted pack's views, and keeps the view a
 // pack reads now and any view younger than the grace (agni issue 1746).
 func TestThePackSweepKeepsOnlyCurrentViews(t *testing.T) {
-	ctx := context.Background()
 	ps, _, l := dirPacks(t)
+	sweepKeepsOnlyCurrentViews(t, ps, l)
+}
+
+// A library store sweeps its own views by its own names, so a library's current view stays (agni
+// issue 2451).
+func TestTheLibrarySweepKeepsOnlyCurrentViews(t *testing.T) {
+	ds, l := dirStore(t)
+	ps := NewKindPacks(recordstest.New(t), ds.Blobs(), ViewsRoot(l.uploads), "uploads", "libraries/", "@libraries")
+	sweepKeepsOnlyCurrentViews(t, ps, l)
+}
+
+// A rule set store does the same under @rulesets.
+func TestTheRuleSetSweepKeepsOnlyCurrentViews(t *testing.T) {
+	ds, l := dirStore(t)
+	ps := NewKindPacks(recordstest.New(t), ds.Blobs(), ViewsRoot(l.uploads), "uploads", "rulesets/", "@rulesets")
+	sweepKeepsOnlyCurrentViews(t, ps, l)
+}
+
+func sweepKeepsOnlyCurrentViews(t *testing.T, ps *DirPacks, l layout) {
+	t.Helper()
+	ctx := context.Background()
 	cfg := &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}
 	v1 := uploadOf(map[string]string{"profiles/can.yaml": "name: can\n"})
 	first, err := ps.CreatePack(ctx, "house", &webapi.Pack{Config: cfg, Files: v1.files}, v1.source)

@@ -58,7 +58,8 @@ to find its type, and reads the design from its netlist, else its schematic, els
 		return &designsClient{
 			designs:  webapiconnect.NewDesignServiceClient(r.http, r.url),
 			snaps:    webapiconnect.NewSnapshotServiceClient(r.http, r.url),
-			packs:    webapiconnect.NewPackServiceClient(r.http, r.url),
+			libs:     webapiconnect.NewLibraryServiceClient(r.http, r.url),
+			sets:     webapiconnect.NewRuleSetServiceClient(r.http, r.url),
 			ws:       webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
 			ops:      webapiconnect.NewOperationServiceClient(r.http, r.url),
 			projects: webapiconnect.NewProjectServiceClient(r.http, r.url),
@@ -320,7 +321,7 @@ records the design it lost. To keep the design and every link to it, archive it 
 	}
 
 	var po pushOptions
-	var noPack bool
+	var noProject bool
 	push := &cobra.Command{
 		Use:   "push <folder>",
 		Short: "Save a design folder as the next revision of its series",
@@ -347,10 +348,12 @@ it needs --append or --new-series.
 The revision's id is --id, else design.yaml's name while no design holds it, else one the server
 assigns. Its predecessor is --predecessor or design.yaml's predecessor, else the series' latest.
 
-When the design.yaml extends a project.yaml, push first keeps that project as a pack, the way agni
-packs push does, under the project's name. A pack the server already holds with the same hash is
-left alone. The design then reads under that pack, as a design agni designs add keeps does, so a
-check of it by name applies the project's rules and bom_mapping. --no-pack skips it.`,
+When the design.yaml extends a project.yaml, push first keeps that project as a library and a rule
+set, the way agni libraries push and agni rulesets push do, under the project's name (agni issue
+2451). One the server already holds with the same hash is left alone. The design then reads under
+the library, so its symbols, bom_mapping and lexicon apply. A new series goes in the project that
+checks under the rule set by default, made when the server has none and no --project is given, so a
+check of the design by name applies the project's rules. --no-project skips all of it.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if po.append && po.newSeries {
@@ -360,8 +363,8 @@ check of it by name applies the project's rules and bom_mapping. --no-pack skips
 			if err != nil {
 				return err
 			}
-			if !noPack {
-				if po.pack, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
+			if !noProject {
+				if po.library, po.ruleSet, po.projectTitle, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
 					return err
 				}
 			}
@@ -371,13 +374,13 @@ check of it by name applies the project's rules and bom_mapping. --no-pack skips
 			if err := c.push(cmd.Context(), cmd.OutOrStdout(), args[0], o); err != nil {
 				return err
 			}
-			if o.pack != "" {
-				fmt.Fprintf(cmd.ErrOrStderr(), "note: the design reads under %s, so a check of it applies its project's rules with no --pack\n", o.pack)
+			if o.library != "" {
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: the design reads under %s, and a check of it applies %s through its project with no --rule-set\n", o.library, o.ruleSet)
 			}
 			return nil
 		},
 	}
-	push.Flags().BoolVar(&noPack, "no-pack", false, "do not keep the project.yaml the design.yaml extends as a pack")
+	push.Flags().BoolVar(&noProject, "no-project", false, "do not keep the project.yaml the design.yaml extends as a library and a rule set")
 	push.Flags().StringVar(&po.id, "id", "", "the new revision's id; design.yaml's name while no design holds it, else one the server assigns")
 	push.Flags().StringVar(&po.title, "title", "", "the new revision's title; design.yaml's when empty")
 	push.Flags().StringVar(&po.series, "series", "", "the series to append to, by name, id or title; design.yaml's when empty")
@@ -721,7 +724,8 @@ records who published what (agni mounts writes).
 type designsClient struct {
 	designs webapiconnect.DesignServiceClient
 	snaps   webapiconnect.SnapshotServiceClient
-	packs   webapiconnect.PackServiceClient
+	libs    webapiconnect.LibraryServiceClient
+	sets    webapiconnect.RuleSetServiceClient
 	ws      webapiconnect.WorkspaceServiceClient
 	ops     webapiconnect.OperationServiceClient
 	// projects resolves a series or a project named by its title (agni issue 2432).
@@ -754,37 +758,90 @@ func (c *designsClient) artifactName(ctx context.Context, arg, artifact string) 
 	return service.ArtifactName(designID(name), artifact), nil
 }
 
-// pushExtends keeps the project.yaml that dir's design.yaml extends as a pack, under the project's
-// name, and returns the pack's name (agni issue 1746). A design.yaml extending nothing returns "". A
-// pack the server holds with the same hash is not written again. An extends naming a mount:// URI
-// names a project this machine cannot read, so it is noted and skipped.
-func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (string, error) {
+// pushExtends keeps the project.yaml that dir's design.yaml extends as a library and a rule set,
+// under the project's name, and returns their names and the project's title (agni issues 1746, 2451).
+// A design.yaml extending nothing returns "". One the server holds with the same hash is not written
+// again. An extends naming a mount:// URI names a project this machine cannot read, so it is noted
+// and skipped.
+func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (library, ruleSet, title string, err error) {
 	extends := readLocalDescriptor(filepath.Join(dir, service.DesignDescriptorName)).Extends
 	if extends == "" {
-		return "", nil
+		return "", "", "", nil
 	}
 	if strings.Contains(extends, "://") {
-		fmt.Fprintf(w, "note: the design extends %s, which push cannot read; keep it with agni packs push\n", extends)
-		return "", nil
+		fmt.Fprintf(w, "note: the design extends %s, which push cannot read; keep it with agni libraries push and agni rulesets push\n", extends)
+		return "", "", "", nil
 	}
-	pack, files, descriptor, err := localPack(filepath.Join(dir, filepath.FromSlash(extends)), "", "")
+	p, err := readLocalProject(filepath.Join(dir, filepath.FromSlash(extends)))
 	if err != nil {
-		return "", fmt.Errorf("the design's extends: %w (pass --no-pack to push the design alone)", err)
+		return "", "", "", fmt.Errorf("the design's extends: %w (pass --no-project to push the design alone)", err)
 	}
-	have, err := c.packs.GetPack(ctx, &webapi.GetPackRequest{Name: pack.GetName()})
-	switch {
-	case err == nil && have.GetHash() == service.PackHash(pack):
-		fmt.Fprintf(w, "%s\tunchanged\n", pack.GetName())
-		return pack.GetName(), nil
-	case err != nil && connect.CodeOf(err) != connect.CodeNotFound:
+	lib, set, err := service.ProjectParts(p.id, p.record)
+	if err != nil {
+		return "", "", "", fmt.Errorf("%s: %w", p.descriptor, err)
+	}
+	// keep sends the folder for one part unless the server holds it with the same hash.
+	keep := func(want *webapi.Pack, have func() (keptView, error), put func() (keptView, error)) error {
+		h, err := have()
+		switch {
+		case err == nil && h.hash == service.PackHash(want):
+			fmt.Fprintf(w, "%s\tunchanged\n", want.GetName())
+			return nil
+		case err != nil && connect.CodeOf(err) != connect.CodeNotFound:
+			return err
+		}
+		v, err := retryUpload(ctx, c, p.files, put)
+		if err != nil {
+			return fmt.Errorf("%s: %w", p.descriptor, err)
+		}
+		printKept(w, v)
+		return nil
+	}
+	err = keep(lib, func() (keptView, error) {
+		l, err := c.libs.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: lib.GetName()})
+		return libraryView(l), err
+	}, func() (keptView, error) {
+		l, err := c.libs.ImportLibraryFiles(ctx, &webapi.ImportLibraryFilesRequest{LibraryId: p.id, Title: p.title, Files: p.files.files})
+		return libraryView(l), err
+	})
+	if err != nil {
+		return "", "", "", err
+	}
+	err = keep(set, func() (keptView, error) {
+		s, err := c.sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: set.GetName()})
+		return ruleSetView(s), err
+	}, func() (keptView, error) {
+		s, err := c.sets.ImportRuleSetFiles(ctx, &webapi.ImportRuleSetFilesRequest{RuleSetId: p.id, Title: p.title, Files: p.files.files})
+		return ruleSetView(s), err
+	})
+	if err != nil {
+		return "", "", "", err
+	}
+	return lib.GetName(), set.GetName(), orDefault(p.title, p.id), nil
+}
+
+// projectApplying returns the stored project that checks under ruleSet by default, making one titled
+// title when the server has none, as AddDesigns does (agni issue 2451).
+func (c *designsClient) projectApplying(ctx context.Context, ruleSet, title string) (string, error) {
+	for token, pages := "", 0; ; pages++ {
+		resp, err := c.projects.ListProjects(ctx, &webapi.ListProjectsRequest{PageToken: token})
+		if err != nil {
+			return "", err
+		}
+		for _, p := range resp.GetProjects() {
+			if slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
+				return p.GetName(), nil
+			}
+		}
+		if token = resp.GetNextPageToken(); token == "" || pages > 10000 {
+			break
+		}
+	}
+	p, err := c.projects.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: title, DefaultRuleSets: []string{ruleSet}}})
+	if err != nil {
 		return "", err
 	}
-	out, err := (&packsClient{packs: c.packs, up: c}).write(ctx, pack, files)
-	if err != nil {
-		return "", fmt.Errorf("%s: %w", descriptor, err)
-	}
-	printPack(w, out)
-	return out.GetName(), nil
+	return p.GetName(), nil
 }
 
 // designName is the design arg names: designs/{id}, a bare id, or a series' revision,
