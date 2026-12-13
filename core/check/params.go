@@ -178,13 +178,25 @@ func roleForPinFunction(f parampb.PinFunction) ir.Role {
 
 // datasheetPinFunctions resolves every seeded component's design pins onto its spec pins once, keyed by
 // "refDes\x00designator", so the per-net walk does not rerun param.ResolvePin per connection (thousands
-// of times on a large board).
+// of times on a large board). Only a pin with a stated function is kept.
+func (m *irModel) datasheetPinFunctions() map[string]parampb.PinFunction {
+	out := map[string]parampb.PinFunction{}
+	for k, p := range m.datasheetPins() {
+		if f := p.GetFunction(); f != parampb.PinFunction_PIN_FUNCTION_UNSPECIFIED {
+			out[k] = f
+		}
+	}
+	return out
+}
+
+// datasheetPins resolves every seeded component's design pins onto its spec pins, keyed by
+// "refDes\x00designator".
 //
 // A pin that does not resolve to exactly one spec pin contributes nothing. param.ResolvePin refuses an
 // ambiguous name or a name/number disagreement, and a guessed pin would stamp a role off the wrong
 // pin's function.
-func (m *irModel) datasheetPinFunctions() map[string]parampb.PinFunction {
-	out := map[string]parampb.PinFunction{}
+func (m *irModel) datasheetPins() map[string]*parampb.Pin {
+	out := map[string]*parampb.Pin{}
 	for _, c := range m.d.GetComponents() {
 		spec := m.PartSpec(c.RefDes)
 		if spec == nil || len(spec.GetPins()) == 0 {
@@ -202,9 +214,7 @@ func (m *irModel) datasheetPinFunctions() map[string]parampb.PinFunction {
 			if err != nil {
 				continue
 			}
-			if f := specPin.GetFunction(); f != parampb.PinFunction_PIN_FUNCTION_UNSPECIFIED {
-				out[c.RefDes+"\x00"+pin.Designator] = f
-			}
+			out[c.RefDes+"\x00"+pin.Designator] = specPin
 		}
 	}
 	return out
