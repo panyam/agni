@@ -6,11 +6,14 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/classify"
+	"github.com/panyam/agni/core/ident"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -359,4 +362,240 @@ func claimPageStart(req *webapi.ListClaimsRequest) (int, error) {
 func claimListKey(req *webapi.ListClaimsRequest) string {
 	sum := sha256.Sum256([]byte(req.GetSnapshot() + "\x00" + req.GetFilter()))
 	return hex.EncodeToString(sum[:8])
+}
+
+// CompareAssignments reads each snapshot again with the operations applied to the assignments of the
+// convention it reads with, runs the catalog over both reads, and returns what changes, each row under
+// its snapshot. Nothing is stored.
+func (s *PropertyService) CompareAssignments(ctx context.Context, req *webapi.CompareAssignmentsRequest) (*webapi.CompareAssignmentsResponse, error) {
+	if len(req.GetSnapshots()) == 0 || len(req.GetOperations()) == 0 {
+		return nil, fmt.Errorf("%w: CompareAssignments needs a snapshot and an operation", ErrInvalidArgument)
+	}
+	var out [3]*webapi.Table
+	for _, name := range req.GetSnapshots() {
+		sctx, snap, err := s.checks.projects.Snapshot(ctx, name)
+		if err != nil {
+			return nil, err
+		}
+		conv, _ := conventionOf(snap)
+		cand, err := applyAssignmentOps(conv, req.GetOperations())
+		if err != nil {
+			return nil, err
+		}
+		cmp, err := compareUnder(sctx, s.checks, snap, cand)
+		if err != nil {
+			return nil, err
+		}
+		for i, t := range []*webapi.Table{cmp.claims, cmp.roles, cmp.findings} {
+			out[i] = underSnapshot(out[i], t, name)
+		}
+	}
+	return &webapi.CompareAssignmentsResponse{Tables: out[:]}, nil
+}
+
+// applyAssignmentOps returns conv with its assignments changed by ops. The default pack's
+// assignments are not the convention's, so an operation naming one is INVALID_ARGUMENT: a convention
+// changes those through their vocabulary, or beats them with overrides and yields_to.
+func applyAssignmentOps(conv *configpb.NamingConvention, ops []*webapi.AssignmentOperation) (*configpb.NamingConvention, error) {
+	cand := &configpb.NamingConvention{Name: "candidate"}
+	if conv != nil {
+		cand = proto.Clone(conv).(*configpb.NamingConvention)
+	}
+	if cand.Lexicon == nil {
+		cand.Lexicon = &configpb.NamingLexicon{}
+	}
+	pack := map[string]bool{}
+	for _, a := range classify.DefaultPack().GetAssign() {
+		pack[a.GetName()] = true
+	}
+	find := func(name string) int {
+		for i, a := range cand.Lexicon.Assign {
+			if a.GetName() == name {
+				return i
+			}
+		}
+		return -1
+	}
+	for _, op := range ops {
+		name := op.GetPut().GetName()
+		if op.GetPut() == nil {
+			name = op.GetRemove()
+		}
+		switch {
+		case name == "":
+			return nil, fmt.Errorf("%w: an assignment operation names no assignment", ErrInvalidArgument)
+		case pack[name]:
+			return nil, fmt.Errorf("%w: %s is the default pack's assignment; change its vocabulary, or beat it with overrides or yields_to", ErrInvalidArgument, name)
+		}
+		i := find(name)
+		switch {
+		case op.GetPut() != nil && i >= 0:
+			cand.Lexicon.Assign[i] = op.GetPut()
+		case op.GetPut() != nil:
+			cand.Lexicon.Assign = append(cand.Lexicon.Assign, op.GetPut())
+		case i < 0:
+			return nil, fmt.Errorf("%w: no assignment %s to remove", ErrInvalidArgument, name)
+		default:
+			cand.Lexicon.Assign = append(cand.Lexicon.Assign[:i:i], cand.Lexicon.Assign[i+1:]...)
+		}
+	}
+	return cand, nil
+}
+
+// readComparison is what changes between a snapshot's read and its read under a candidate
+// convention.
+type readComparison struct{ claims, roles, findings *webapi.Table }
+
+// compareUnder reads snap twice, as it is and with cand in place of its convention, runs the catalog
+// over each, and diffs the claims, the roles and the findings. CompareLexicons and CompareAssignments
+// both answer through it.
+func compareUnder(ctx context.Context, checks *CheckService, snap Snap, cand *configpb.NamingConvention) (readComparison, error) {
+	cfg := &webapi.OverlayConfig{}
+	if snap.Config != nil {
+		cfg = proto.Clone(snap.Config).(*webapi.OverlayConfig)
+	}
+	if cfg.Config == nil {
+		cfg.Config = &webapi.AnalysisConfig{}
+	}
+	cfg.Config.Conventions = cand
+	after, err := snap.ProjectsOr(checks.projects).Overlay(ctx, snap.Design, cfg, checks.baseConvention)
+	if err != nil {
+		return readComparison{}, err
+	}
+	after = after.WithFlattenHierarchy(snap.Overlay.FlattenHierarchy)
+	m0, f0, err := runCatalog(ctx, checks, snap, snap.Overlay)
+	if err != nil {
+		return readComparison{}, err
+	}
+	// Taken before the second read, which may stamp roles and claims onto the same nets.
+	r0, c0 := rolesByNet(m0), claimsOf(m0)
+	m1, f1, err := runCatalog(ctx, checks, snap, after)
+	if err != nil {
+		return readComparison{}, err
+	}
+	return readComparison{claims: claimChanges(c0, claimsOf(m1)), roles: roleChanges(r0, rolesByNet(m1)), findings: findingChanges(f0, f1)}, nil
+}
+
+// runCatalog builds snap's model under ov and runs every rule of ov's catalog that model can answer,
+// as CheckDesign does for a request naming no rules.
+func runCatalog(ctx context.Context, checks *CheckService, snap Snap, ov Overlay) (check.Model, []check.Finding, error) {
+	b, err := buildModelEntry(ctx, LoaderOr(snap, checks.loader), snap.Netlist, snap.Board, ov, checks.specs, ReadBoard, boardPartsFor(checks.boardParts, snap))
+	if err != nil {
+		return nil, nil, err
+	}
+	cat, err := ov.Catalog(checks.catalog)
+	if err != nil {
+		return nil, nil, err
+	}
+	runnable, _ := partitionAvailable(cat.Filter(check.Facets{}), b.model)
+	findings, _, err := b.runKept(ctx, checks.catalog, runnable)
+	if err != nil {
+		return nil, nil, err
+	}
+	return b.model, findings, nil
+}
+
+// claimKey is one claim as a comparison of two reads sees it.
+type claimKey struct{ kind, subject, pin, key, value, producer string }
+
+// claimsOf maps every claim of m to its standing: "counts", "beaten" by an override, or
+// "conflicting" in an unresolved overlap.
+func claimsOf(m check.Model) map[claimKey]string {
+	out := map[claimKey]string{}
+	add := func(kind, ref, pin string, props []*ir.Property) {
+		for _, p := range props {
+			k := claimKey{kind, ref, pin, p.GetKey(), p.GetValue(), p.GetSource().GetProducer()}
+			st := "counts"
+			switch {
+			case p.GetOverriddenBy() != "":
+				st = "beaten"
+			case p.GetConflictsWith() != "":
+				st = "conflicting"
+			}
+			if out[k] != "counts" {
+				out[k] = st
+			}
+		}
+	}
+	for _, n := range m.Nets() {
+		add("net", n.GetName(), "", m.NetClaims(n))
+	}
+	for _, c := range m.Components() {
+		add("component", c.GetRefDes(), "", c.GetProperties())
+		for _, pp := range c.GetPinProperties() {
+			add("pin", c.GetRefDes(), pp.GetDesignator(), pp.GetProperties())
+		}
+	}
+	return out
+}
+
+// claimChanges is one row per claim in one read and not the other, or whose standing changed, by
+// entity kind, subject, pin, key and producer. A changed standing is named by the new one.
+func claimChanges(was, now map[claimKey]string) *webapi.Table {
+	t := &webapi.Table{Name: "claim_changes", Columns: []*webapi.TableColumn{
+		{Name: "change"}, {Name: "subject_kind"}, {Name: "subject", Type: webapi.ColumnType_COLUMN_TYPE_NAME},
+		{Name: "pin", Type: webapi.ColumnType_COLUMN_TYPE_NAME}, {Name: "key"}, {Name: "value"}, {Name: "producer"},
+	}}
+	type row struct {
+		change string
+		k      claimKey
+	}
+	var rows []row
+	for k, st := range was {
+		switch c, ok := now[k]; {
+		case !ok:
+			rows = append(rows, row{"gone", k})
+		case c != st:
+			rows = append(rows, row{c, k})
+		}
+	}
+	for k := range now {
+		if _, ok := was[k]; !ok {
+			rows = append(rows, row{"appeared", k})
+		}
+	}
+	rank := map[string]int{"net": 0, "component": 1, "pin": 2}
+	sort.Slice(rows, func(i, j int) bool {
+		x, y := rows[i].k, rows[j].k
+		if x.kind != y.kind {
+			return rank[x.kind] < rank[y.kind]
+		}
+		if c := ident.CompareNatural(x.subject, y.subject); c != 0 {
+			return c < 0
+		}
+		if c := ident.CompareNatural(x.pin, y.pin); c != 0 {
+			return c < 0
+		}
+		if x.key != y.key {
+			return x.key < y.key
+		}
+		if x.producer != y.producer {
+			return x.producer < y.producer
+		}
+		return x.value < y.value
+	})
+	for _, r := range rows {
+		cells := []string{r.change, r.k.kind, r.k.subject, r.k.pin, r.k.key, r.k.value, r.k.producer}
+		t.Rows = append(t.Rows, &webapi.TableRow{Cells: cells, CellKinds: subjectKinds(len(cells), 2, r.k.kind)})
+	}
+	return t
+}
+
+// underSnapshot appends t's rows to acc under a snapshot column, making acc from t's columns the
+// first time.
+func underSnapshot(acc, t *webapi.Table, snapshot string) *webapi.Table {
+	if acc == nil {
+		acc = &webapi.Table{Name: t.GetName(), Columns: append([]*webapi.TableColumn{{Name: "snapshot"}}, t.GetColumns()...)}
+	}
+	for _, r := range t.GetRows() {
+		row := &webapi.TableRow{Cells: append([]string{snapshot}, r.GetCells()...)}
+		if len(r.GetCellWhy()) > 0 {
+			row.CellWhy = append([]string{""}, r.GetCellWhy()...)
+		}
+		if len(r.GetCellKinds()) > 0 {
+			row.CellKinds = append([]string{""}, r.GetCellKinds()...)
+		}
+		acc.Rows = append(acc.Rows, row)
+	}
+	return acc
 }

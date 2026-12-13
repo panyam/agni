@@ -338,6 +338,19 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 			break
 		}
 	}
+	// A change to the assignments is a value, so the browser engine tries it as the server does (agni
+	// issue 2420).
+	ask("CompareAssignments", func(c parityClients) (proto.Message, error) {
+		r, err := c.prop.CompareAssignments(ctx, &webapi.CompareAssignmentsRequest{Snapshots: []string{snapOn(c)},
+			Operations: []*webapi.AssignmentOperation{{Op: &webapi.AssignmentOperation_Put{Put: &configpb.Assignment{Name: "parity", Match: []string{"^GND"}, Sets: map[string]string{"domain": "return"}}}}}})
+		// Each host names its snapshot its own way, so the snapshot column is left out.
+		for _, t := range r.GetTables() {
+			for _, row := range t.GetRows() {
+				row.Cells[0] = ""
+			}
+		}
+		return msgOf(r, err)
+	})
 	ask("CompareLexicons", func(c parityClients) (proto.Message, error) {
 		r, err := c.lex.CompareLexicons(ctx, &webapi.CompareLexiconsRequest{Snapshot: snapOn(c),
 			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Control: &configpb.VocabPatterns{Replace: true}}}}})

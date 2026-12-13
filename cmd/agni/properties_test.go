@@ -8,6 +8,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
 )
@@ -178,5 +179,56 @@ func TestListClaimsFiltersAndPages(t *testing.T) {
 	}
 	if _, err := svc.ListClaims(ctx, &webapi.ListClaimsRequest{Snapshot: snap, Filter: `volt = 3`}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("a field claims lack: err = %v; want INVALID_ARGUMENT", err)
+	}
+}
+
+// A candidate assignment that selects PMIC_IO_1V8 by name and overrides rail-volts beats the four
+// claims rail-volts makes there, and its own claim appears. It says 3.0 V where the default pack's
+// voltage says 1.8 V, so those two conflict. On rev 1 and rev 2b alike, each row sits
+// under its snapshot. An operation on the default pack's assignment, or on one the convention lacks,
+// is refused (agni issue 2420).
+func TestCompareAssignmentsBeatsTheClaimsAnOverrideNames(t *testing.T) {
+	svc, rev2b := propertyService(t, "rev-2b")
+	_, rev1 := propertyService(t, "rev-1")
+	ctx := context.Background()
+	put := &webapi.AssignmentOperation{Op: &webapi.AssignmentOperation_Put{Put: &configpb.Assignment{
+		Name: "io-by-hand", NameIs: "PMIC_IO_1V8", Sets: map[string]string{"volts": "3.0V"}, Overrides: []string{"rail-volts"}}}}
+	r, err := svc.CompareAssignments(ctx, &webapi.CompareAssignmentsRequest{Snapshots: []string{rev1, rev2b}, Operations: []*webapi.AssignmentOperation{put}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(r.GetTables()); n != 3 || r.GetTables()[0].GetName() != "claim_changes" {
+		t.Fatalf("tables = %d, first %q; want claim_changes, role_changes and finding_changes", n, r.GetTables()[0].GetName())
+	}
+	got := map[string][]string{}
+	for _, row := range r.GetTables()[0].GetRows() {
+		c := row.GetCells()
+		if c[3] != "PMIC_IO_1V8" {
+			t.Errorf("row %v; want only PMIC_IO_1V8 to change", c)
+		}
+		got[c[0]] = append(got[c[0]], c[1]+" "+c[5]+" "+c[7])
+	}
+	for _, snap := range []string{rev1, rev2b} {
+		if w := "beaten domain assign:rail-volts,beaten role assign:rail-volts,beaten type assign:rail-volts,appeared volts assign:io-by-hand,beaten volts assign:rail-volts,conflicting volts assign:voltage"; strings.Join(got[snap], ",") != w {
+			t.Errorf("%s: %v; want %s", snap, got[snap], w)
+		}
+	}
+	overlaps := 0
+	for _, row := range r.GetTables()[2].GetRows() {
+		if c := row.GetCells(); c[1] == "appeared" && c[2] == "assignment-overlap" && c[4] == "PMIC_IO_1V8" {
+			overlaps++
+		}
+	}
+	if overlaps != 2 {
+		t.Errorf("finding_changes %v; want an assignment-overlap finding on PMIC_IO_1V8 appearing in each snapshot", r.GetTables()[2].GetRows())
+	}
+	for _, op := range []*webapi.AssignmentOperation{
+		{Op: &webapi.AssignmentOperation_Remove{Remove: "voltage"}},
+		{Op: &webapi.AssignmentOperation_Remove{Remove: "no-such-assignment"}},
+		{Op: &webapi.AssignmentOperation_Put{Put: &configpb.Assignment{NameIs: "VBAT"}}},
+	} {
+		if _, err := svc.CompareAssignments(ctx, &webapi.CompareAssignmentsRequest{Snapshots: []string{rev1}, Operations: []*webapi.AssignmentOperation{op}}); !errors.Is(err, service.ErrInvalidArgument) {
+			t.Errorf("%v: err = %v; want INVALID_ARGUMENT", op, err)
+		}
 	}
 }

@@ -206,7 +206,7 @@ func findNet(nets []*ir.Net, name string) (*ir.Net, error) {
 }
 
 // CompareLexicons reads the snapshot with the candidate convention in place of its own and diffs the
-// roles and the findings of the two reads.
+// roles and the findings of the two reads, through the comparison CompareAssignments makes.
 func (s *LexiconService) CompareLexicons(ctx context.Context, req *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error) {
 	ctx, snap, err := s.checks.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
@@ -214,13 +214,6 @@ func (s *LexiconService) CompareLexicons(ctx context.Context, req *webapi.Compar
 	}
 	if req.GetConventions() == nil {
 		return nil, fmt.Errorf("%w: CompareLexicons needs a candidate convention", ErrInvalidArgument)
-	}
-	cfg := &webapi.OverlayConfig{}
-	if snap.Config != nil {
-		cfg = proto.Clone(snap.Config).(*webapi.OverlayConfig)
-	}
-	if cfg.Config == nil {
-		cfg.Config = &webapi.AnalysisConfig{}
 	}
 	cand := req.GetConventions()
 	// A candidate stating no lexicon reads names with the built-ins alone. Otherwise a request's
@@ -230,42 +223,11 @@ func (s *LexiconService) CompareLexicons(ctx context.Context, req *webapi.Compar
 		cand = proto.Clone(cand).(*configpb.NamingConvention)
 		cand.Lexicon = &configpb.NamingLexicon{}
 	}
-	cfg.Config.Conventions = cand
-	after, err := snap.ProjectsOr(s.checks.projects).Overlay(ctx, snap.Design, cfg, s.checks.baseConvention)
+	cmp, err := compareUnder(ctx, s.checks, snap, cand)
 	if err != nil {
 		return nil, err
 	}
-	after = after.WithFlattenHierarchy(snap.Overlay.FlattenHierarchy)
-	m0, f0, err := s.run(ctx, snap, snap.Overlay)
-	if err != nil {
-		return nil, err
-	}
-	// Taken before the second read, which may stamp roles onto the same nets.
-	r0 := rolesByNet(m0)
-	m1, f1, err := s.run(ctx, snap, after)
-	if err != nil {
-		return nil, err
-	}
-	return &webapi.CompareLexiconsResponse{Tables: []*webapi.Table{roleChanges(r0, rolesByNet(m1)), findingChanges(f0, f1)}}, nil
-}
-
-// run builds snap's model under ov and runs every rule of ov's catalog that model can answer, as
-// CheckDesign does for a request naming no rules.
-func (s *LexiconService) run(ctx context.Context, snap Snap, ov Overlay) (check.Model, []check.Finding, error) {
-	b, err := buildModelEntry(ctx, LoaderOr(snap, s.checks.loader), snap.Netlist, snap.Board, ov, s.checks.specs, ReadBoard, boardPartsFor(s.checks.boardParts, snap))
-	if err != nil {
-		return nil, nil, err
-	}
-	cat, err := ov.Catalog(s.checks.catalog)
-	if err != nil {
-		return nil, nil, err
-	}
-	runnable, _ := partitionAvailable(cat.Filter(check.Facets{}), b.model)
-	findings, _, err := b.runKept(ctx, s.checks.catalog, runnable)
-	if err != nil {
-		return nil, nil, err
-	}
-	return b.model, findings, nil
+	return &webapi.CompareLexiconsResponse{Tables: []*webapi.Table{cmp.roles, cmp.findings}}, nil
 }
 
 // roleSet spells a net's roles with the evidence for each, "rail (convention), ground (declared)", so
