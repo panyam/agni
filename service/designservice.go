@@ -520,18 +520,28 @@ func (s *DesignService) deleteDesign(ctx context.Context, req *webapi.DeleteDesi
 	return s.reports.DeleteReports(ctx, id)
 }
 
-// GetArtifact returns one artifact of a stored design.
+// GetArtifact returns one artifact of a stored design. Its parent may name the design as a series
+// revision, series/{series}@{n}, and the artifact comes back under the design's own name (agni issue
+// 2441).
 func (s *DesignService) GetArtifact(ctx context.Context, req *webapi.GetArtifactRequest) (*webapi.Artifact, error) {
-	d, _, ok := ArtifactID(req.GetName())
+	name := req.GetName()
+	if parent, a, ok := strings.Cut(name, artifactsSegment); ok && strings.HasPrefix(parent, seriesNamePrefix) {
+		d, err := s.catalog.Resolve(ctx, parent)
+		if err != nil {
+			return nil, err
+		}
+		name = d + artifactsSegment + a
+	}
+	d, _, ok := ArtifactID(name)
 	if !ok {
-		return nil, fmt.Errorf("%w: %q is not an artifact resource name, designs/{design}/artifacts/{artifact}", ErrInvalidArgument, req.GetName())
+		return nil, fmt.Errorf("%w: %q is not an artifact resource name, designs/{design}/artifacts/{artifact} or series/{series}@{n}/artifacts/{artifact}", ErrInvalidArgument, req.GetName())
 	}
 	all, err := s.catalog.Artifacts(ctx, StandaloneDesignName(d))
 	if err != nil {
 		return nil, err
 	}
 	for _, a := range all {
-		if a.GetName() == req.GetName() {
+		if a.GetName() == name {
 			return a, nil
 		}
 	}
