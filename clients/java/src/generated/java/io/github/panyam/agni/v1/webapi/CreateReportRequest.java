@@ -256,6 +256,22 @@ private static final long serialVersionUID = 0L;
     return ignoreAttachedPacks_;
   }
 
+  public static final int IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER = 6;
+  private boolean ignoreDefaultRuleSets_ = false;
+  /**
+   * <pre>
+   * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
+   * ones. The design's libraries still apply.
+   * </pre>
+   *
+   * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
+   * @return The ignoreDefaultRuleSets.
+   */
+  @java.lang.Override
+  public boolean getIgnoreDefaultRuleSets() {
+    return ignoreDefaultRuleSets_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -285,6 +301,9 @@ private static final long serialVersionUID = 0L;
     if (ignoreAttachedPacks_ != false) {
       output.writeBool(5, ignoreAttachedPacks_);
     }
+    if (ignoreDefaultRuleSets_ != false) {
+      output.writeBool(6, ignoreDefaultRuleSets_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -305,6 +324,10 @@ private static final long serialVersionUID = 0L;
     if (ignoreAttachedPacks_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(5, ignoreAttachedPacks_);
+    }
+    if (ignoreDefaultRuleSets_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(6, ignoreDefaultRuleSets_);
     }
     return size;
   }
@@ -343,6 +366,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getProject())) return false;
     if (getIgnoreAttachedPacks()
         != other.getIgnoreAttachedPacks()) return false;
+    if (getIgnoreDefaultRuleSets()
+        != other.getIgnoreDefaultRuleSets()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -367,6 +392,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + IGNORE_ATTACHED_PACKS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getIgnoreAttachedPacks());
+    hash = (37 * hash) + IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getIgnoreDefaultRuleSets());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -513,6 +541,7 @@ private static final long serialVersionUID = 0L;
       }
       project_ = "";
       ignoreAttachedPacks_ = false;
+      ignoreDefaultRuleSets_ = false;
       return this;
     }
 
@@ -565,6 +594,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.ignoreAttachedPacks_ = ignoreAttachedPacks_;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.ignoreDefaultRuleSets_ = ignoreDefaultRuleSets_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -600,6 +632,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getIgnoreAttachedPacks() != false) {
         setIgnoreAttachedPacks(other.getIgnoreAttachedPacks());
+      }
+      if (other.getIgnoreDefaultRuleSets() != false) {
+        setIgnoreDefaultRuleSets(other.getIgnoreDefaultRuleSets());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -652,6 +687,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 40
+            case 48: {
+              ignoreDefaultRuleSets_ = input.readBool();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 48
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1167,6 +1207,53 @@ private static final long serialVersionUID = 0L;
     public Builder clearIgnoreAttachedPacks() {
       bitField0_ = (bitField0_ & ~0x00000010);
       ignoreAttachedPacks_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean ignoreDefaultRuleSets_ ;
+    /**
+     * <pre>
+     * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
+     * ones. The design's libraries still apply.
+     * </pre>
+     *
+     * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @return The ignoreDefaultRuleSets.
+     */
+    @java.lang.Override
+    public boolean getIgnoreDefaultRuleSets() {
+      return ignoreDefaultRuleSets_;
+    }
+    /**
+     * <pre>
+     * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
+     * ones. The design's libraries still apply.
+     * </pre>
+     *
+     * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @param value The ignoreDefaultRuleSets to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIgnoreDefaultRuleSets(boolean value) {
+
+      ignoreDefaultRuleSets_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
+     * ones. The design's libraries still apply.
+     * </pre>
+     *
+     * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearIgnoreDefaultRuleSets() {
+      bitField0_ = (bitField0_ & ~0x00000020);
+      ignoreDefaultRuleSets_ = false;
       onChanged();
       return this;
     }

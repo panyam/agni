@@ -91,7 +91,7 @@ PARTS_STATE_DONE: PartsState
 PARTS_STATE_FAILED: PartsState
 
 class Report(_message.Message):
-    __slots__ = ("name", "packs", "project", "design_hash", "pack_hashes", "results", "create_time", "design_changed", "packs_changed", "finding_count", "source_versions", "revision", "pack_versions")
+    __slots__ = ("name", "packs", "project", "design_hash", "pack_hashes", "results", "create_time", "design_changed", "packs_changed", "finding_count", "source_versions", "revision", "pack_versions", "libraries", "library_hashes", "libraries_changed", "library_versions", "rule_sets", "rule_set_hashes", "rule_sets_changed", "rule_set_versions")
     class SourceVersionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -100,6 +100,20 @@ class Report(_message.Message):
         value: str
         def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
     class PackVersionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    class LibraryVersionsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    class RuleSetVersionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
         VALUE_FIELD_NUMBER: _ClassVar[int]
@@ -119,6 +133,14 @@ class Report(_message.Message):
     SOURCE_VERSIONS_FIELD_NUMBER: _ClassVar[int]
     REVISION_FIELD_NUMBER: _ClassVar[int]
     PACK_VERSIONS_FIELD_NUMBER: _ClassVar[int]
+    LIBRARIES_FIELD_NUMBER: _ClassVar[int]
+    LIBRARY_HASHES_FIELD_NUMBER: _ClassVar[int]
+    LIBRARIES_CHANGED_FIELD_NUMBER: _ClassVar[int]
+    LIBRARY_VERSIONS_FIELD_NUMBER: _ClassVar[int]
+    RULE_SETS_FIELD_NUMBER: _ClassVar[int]
+    RULE_SET_HASHES_FIELD_NUMBER: _ClassVar[int]
+    RULE_SETS_CHANGED_FIELD_NUMBER: _ClassVar[int]
+    RULE_SET_VERSIONS_FIELD_NUMBER: _ClassVar[int]
     name: str
     packs: _containers.RepeatedScalarFieldContainer[str]
     project: str
@@ -132,7 +154,15 @@ class Report(_message.Message):
     source_versions: _containers.ScalarMap[str, str]
     revision: str
     pack_versions: _containers.ScalarMap[str, str]
-    def __init__(self, name: _Optional[str] = ..., packs: _Optional[_Iterable[str]] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., pack_hashes: _Optional[_Iterable[str]] = ..., results: _Optional[_Union[_checks_pb2.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., packs_changed: _Optional[_Iterable[str]] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., pack_versions: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    libraries: _containers.RepeatedScalarFieldContainer[str]
+    library_hashes: _containers.RepeatedScalarFieldContainer[str]
+    libraries_changed: _containers.RepeatedScalarFieldContainer[str]
+    library_versions: _containers.ScalarMap[str, str]
+    rule_sets: _containers.RepeatedScalarFieldContainer[str]
+    rule_set_hashes: _containers.RepeatedScalarFieldContainer[str]
+    rule_sets_changed: _containers.RepeatedScalarFieldContainer[str]
+    rule_set_versions: _containers.ScalarMap[str, str]
+    def __init__(self, name: _Optional[str] = ..., packs: _Optional[_Iterable[str]] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., pack_hashes: _Optional[_Iterable[str]] = ..., results: _Optional[_Union[_checks_pb2.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., packs_changed: _Optional[_Iterable[str]] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., pack_versions: _Optional[_Mapping[str, str]] = ..., libraries: _Optional[_Iterable[str]] = ..., library_hashes: _Optional[_Iterable[str]] = ..., libraries_changed: _Optional[_Iterable[str]] = ..., library_versions: _Optional[_Mapping[str, str]] = ..., rule_sets: _Optional[_Iterable[str]] = ..., rule_set_hashes: _Optional[_Iterable[str]] = ..., rule_sets_changed: _Optional[_Iterable[str]] = ..., rule_set_versions: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class DesignRevision(_message.Message):
     __slots__ = ("name", "revision_id", "refs", "source_versions", "create_time", "current", "commit_time", "message", "imports")
@@ -186,18 +216,20 @@ class ListDesignRevisionsResponse(_message.Message):
     def __init__(self, revisions: _Optional[_Iterable[_Union[DesignRevision, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class CreateReportRequest(_message.Message):
-    __slots__ = ("parent", "report_id", "report", "project", "ignore_attached_packs")
+    __slots__ = ("parent", "report_id", "report", "project", "ignore_attached_packs", "ignore_default_rule_sets")
     PARENT_FIELD_NUMBER: _ClassVar[int]
     REPORT_ID_FIELD_NUMBER: _ClassVar[int]
     REPORT_FIELD_NUMBER: _ClassVar[int]
     PROJECT_FIELD_NUMBER: _ClassVar[int]
     IGNORE_ATTACHED_PACKS_FIELD_NUMBER: _ClassVar[int]
+    IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER: _ClassVar[int]
     parent: str
     report_id: str
     report: Report
     project: str
     ignore_attached_packs: bool
-    def __init__(self, parent: _Optional[str] = ..., report_id: _Optional[str] = ..., report: _Optional[_Union[Report, _Mapping]] = ..., project: _Optional[str] = ..., ignore_attached_packs: _Optional[bool] = ...) -> None: ...
+    ignore_default_rule_sets: bool
+    def __init__(self, parent: _Optional[str] = ..., report_id: _Optional[str] = ..., report: _Optional[_Union[Report, _Mapping]] = ..., project: _Optional[str] = ..., ignore_attached_packs: _Optional[bool] = ..., ignore_default_rule_sets: _Optional[bool] = ...) -> None: ...
 
 class GetReportRequest(_message.Message):
     __slots__ = ("name", "view")

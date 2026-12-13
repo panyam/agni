@@ -466,6 +466,71 @@ public interface SnapshotOrBuilder extends
 
   /**
    * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return A list containing the ruleSets.
+   */
+  java.util.List<java.lang.String>
+      getRuleSetsList();
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return The count of ruleSets.
+   */
+  int getRuleSetsCount();
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleSets at the given index.
+   */
+  java.lang.String getRuleSets(int index);
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleSets at the given index.
+   */
+  com.google.protobuf.ByteString
+      getRuleSetsBytes(int index);
+
+  /**
+   * <pre>
+   * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+   * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+   * definition.
+   * </pre>
+   *
+   * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+   * @return The ignoreDefaultRuleSets.
+   */
+  boolean getIgnoreDefaultRuleSets();
+
+  /**
+   * <pre>
    * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
    * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
    * and companions share one key. A client sends it as X-Agni-Design with every later request about

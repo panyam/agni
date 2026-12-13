@@ -42,6 +42,16 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_Report_PackVersionsEntry_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_Report_LibraryVersionsEntry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_Report_LibraryVersionsEntry_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_Report_RuleSetVersionsEntry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_Report_RuleSetVersionsEntry_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_webapi_DesignRevision_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -296,7 +306,7 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
       "ebapi/project.proto\032\035agni/v1/webapi/snap" +
       "shot.proto\032\033google/protobuf/empty.proto\032" +
       " google/protobuf/field_mask.proto\032\037googl" +
-      "e/protobuf/timestamp.proto\"\277\005\n\006Report\022\022\n" +
+      "e/protobuf/timestamp.proto\"\333\t\n\006Report\022\022\n" +
       "\004name\030\001 \001(\tR\004name\022\024\n\005packs\030\002 \003(\tR\005packs\022" +
       "\030\n\007project\030\003 \001(\tR\007project\022\037\n\013design_hash" +
       "\030\004 \001(\tR\ndesignHash\022\037\n\013pack_hashes\030\005 \003(\tR" +
@@ -311,278 +321,293 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
       "ourceVersions\022\032\n\010revision\030\014 \001(\tR\010revisio" +
       "n\022M\n\rpack_versions\030\r \003(\0132(.agni.v1.webap" +
       "i.Report.PackVersionsEntryR\014packVersions" +
-      "\032A\n\023SourceVersionsEntry\022\020\n\003key\030\001 \001(\tR\003ke" +
-      "y\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\032?\n\021PackVersi" +
-      "onsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(" +
-      "\tR\005value:\0028\001\"\341\003\n\016DesignRevision\022\022\n\004name\030" +
-      "\001 \001(\tR\004name\022\037\n\013revision_id\030\002 \001(\tR\nrevisi" +
-      "onId\022\022\n\004refs\030\003 \003(\tR\004refs\022[\n\017source_versi" +
-      "ons\030\004 \003(\01322.agni.v1.webapi.DesignRevisio" +
-      "n.SourceVersionsEntryR\016sourceVersions\022;\n" +
-      "\013create_time\030\005 \001(\0132\032.google.protobuf.Tim" +
-      "estampR\ncreateTime\022\030\n\007current\030\006 \001(\010R\007cur" +
-      "rent\022;\n\013commit_time\030\007 \001(\0132\032.google.proto" +
-      "buf.TimestampR\ncommitTime\022\030\n\007message\030\010 \001" +
-      "(\tR\007message\0228\n\007imports\030\t \003(\0132\036.agni.v1.w" +
-      "ebapi.ArtifactImportR\007imports\032A\n\023SourceV" +
+      "\022\034\n\tlibraries\030\016 \003(\tR\tlibraries\022%\n\016librar" +
+      "y_hashes\030\017 \003(\tR\rlibraryHashes\022+\n\021librari" +
+      "es_changed\030\020 \003(\tR\020librariesChanged\022V\n\020li" +
+      "brary_versions\030\021 \003(\0132+.agni.v1.webapi.Re" +
+      "port.LibraryVersionsEntryR\017libraryVersio" +
+      "ns\022\033\n\trule_sets\030\022 \003(\tR\010ruleSets\022&\n\017rule_" +
+      "set_hashes\030\023 \003(\tR\rruleSetHashes\022*\n\021rule_" +
+      "sets_changed\030\024 \003(\tR\017ruleSetsChanged\022W\n\021r" +
+      "ule_set_versions\030\025 \003(\0132+.agni.v1.webapi." +
+      "Report.RuleSetVersionsEntryR\017ruleSetVers" +
+      "ions\032A\n\023SourceVersionsEntry\022\020\n\003key\030\001 \001(\t" +
+      "R\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\032?\n\021PackV" +
       "ersionsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030" +
-      "\002 \001(\tR\005value:\0028\001\"\306\001\n\032ListDesignRevisions" +
-      "Request\022\026\n\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_" +
-      "size\030\002 \001(\005R\010pageSize\022\035\n\npage_token\030\003 \001(\t" +
-      "R\tpageToken\022<\n\006source\030\004 \001(\0162$.agni.v1.we" +
-      "bapi.DesignRevisionSourceR\006source\022\026\n\006bra" +
-      "nch\030\005 \001(\tR\006branch\"\203\001\n\033ListDesignRevision" +
-      "sResponse\022<\n\trevisions\030\001 \003(\0132\036.agni.v1.w" +
-      "ebapi.DesignRevisionR\trevisions\022&\n\017next_" +
-      "page_token\030\002 \001(\tR\rnextPageToken\"\310\001\n\023Crea" +
-      "teReportRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022" +
-      "\033\n\treport_id\030\002 \001(\tR\010reportId\022.\n\006report\030\003" +
-      " \001(\0132\026.agni.v1.webapi.ReportR\006report\022\030\n\007" +
-      "project\030\004 \001(\tR\007project\0222\n\025ignore_attache" +
-      "d_packs\030\005 \001(\010R\023ignoreAttachedPacks\"V\n\020Ge" +
-      "tReportRequest\022\022\n\004name\030\001 \001(\tR\004name\022.\n\004vi" +
-      "ew\030\002 \001(\0162\032.agni.v1.webapi.ReportViewR\004vi" +
-      "ew\"\260\001\n\022ListReportsRequest\022\026\n\006parent\030\001 \001(" +
-      "\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035" +
-      "\n\npage_token\030\003 \001(\tR\tpageToken\022\026\n\006filter\030" +
-      "\004 \001(\tR\006filter\022.\n\004view\030\005 \001(\0162\032.agni.v1.we" +
-      "bapi.ReportViewR\004view\"o\n\023ListReportsResp" +
-      "onse\0220\n\007reports\030\001 \003(\0132\026.agni.v1.webapi.R" +
-      "eportR\007reports\022&\n\017next_page_token\030\002 \001(\tR" +
-      "\rnextPageToken\")\n\023DeleteReportRequest\022\022\n" +
-      "\004name\030\001 \001(\tR\004name\"o\n\023CreateDesignRequest" +
-      "\022\033\n\tdesign_id\030\001 \001(\tR\010designId\022.\n\006design\030" +
-      "\003 \001(\0132\026.agni.v1.webapi.DesignR\006designJ\004\010" +
-      "\002\020\003R\005files\"&\n\020GetDesignRequest\022\022\n\004name\030\001" +
-      " \001(\tR\004name\"\215\001\n\022ListDesignsRequest\022\033\n\tpag" +
-      "e_size\030\001 \001(\005R\010pageSize\022\035\n\npage_token\030\002 \001" +
-      "(\tR\tpageToken\022\026\n\006filter\030\003 \001(\tR\006filter\022#\n" +
-      "\rshow_archived\030\004 \001(\010R\014showArchived\"\221\001\n\023L" +
-      "istDesignsResponse\0220\n\007designs\030\001 \003(\0132\026.ag" +
-      "ni.v1.webapi.DesignR\007designs\022&\n\017next_pag" +
-      "e_token\030\002 \001(\tR\rnextPageToken\022 \n\013unreacha" +
-      "ble\030\003 \003(\tR\013unreachable\"\233\001\n\023UpdateDesignR" +
-      "equest\022.\n\006design\030\003 \001(\0132\026.agni.v1.webapi." +
-      "DesignR\006design\022;\n\013update_mask\030\004 \001(\0132\032.go" +
-      "ogle.protobuf.FieldMaskR\nupdateMaskJ\004\010\001\020" +
-      "\002J\004\010\002\020\003R\004nameR\005files\"?\n\023DeleteDesignRequ" +
-      "est\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005force\030\002 \001(\010R\005" +
-      "force\"\217\002\n\010Artifact\022\022\n\004name\030\001 \001(\tR\004name\0222" +
-      "\n\005files\030\002 \003(\0132\034.agni.v1.webapi.SnapshotF" +
-      "ileR\005files\0220\n\004type\030\003 \001(\0162\034.agni.v1.webap" +
-      "i.ArtifactTypeR\004type\022\024\n\005entry\030\004 \001(\tR\005ent" +
-      "ry\022;\n\013update_time\030\005 \001(\0132\032.google.protobu" +
-      "f.TimestampR\nupdateTime\0226\n\006source\030\006 \001(\0132" +
-      "\036.agni.v1.webapi.ArtifactSourceR\006source\"" +
-      "\270\003\n\016ArtifactSource\022\024\n\005mount\030\001 \001(\tR\005mount" +
-      "\022\022\n\004path\030\002 \001(\tR\004path\022\020\n\003ref\030\003 \001(\tR\003ref\022\026" +
-      "\n\006follow\030\004 \001(\010R\006follow\022\030\n\007version\030\005 \001(\tR" +
-      "\007version\0227\n\tread_time\030\006 \001(\0132\032.google.pro" +
-      "tobuf.TimestampR\010readTime\022\033\n\tread_hash\030\007" +
-      " \001(\tR\010readHash\022#\n\raccess_source\030\010 \001(\tR\014a" +
-      "ccessSource\022#\n\rnewer_version\030\t \001(\tR\014newe" +
-      "rVersion\0229\n\nnewer_time\030\n \001(\0132\032.google.pr" +
-      "otobuf.TimestampR\tnewerTime\022!\n\014companion" +
-      "_of\030\013 \001(\tR\013companionOf\022:\n\010imported\030\014 \001(\013" +
-      "2\036.agni.v1.webapi.ArtifactImportR\010import" +
-      "ed\"\203\002\n\021AddDesignsRequest\022\020\n\003uri\030\001 \001(\tR\003u" +
-      "ri\0225\n\007designs\030\002 \003(\0132\033.agni.v1.webapi.Des" +
-      "ignToAddR\007designs\022#\n\rvalidate_only\030\003 \001(\010" +
-      "R\014validateOnly\022$\n\016no_symbol_copy\030\004 \001(\010R\014" +
-      "noSymbolCopy\0225\n\ton_exists\030\005 \001(\0162\030.agni.v" +
-      "1.webapi.OnExistsR\010onExists\022#\n\rallow_par" +
-      "tial\030\006 \001(\010R\014allowPartial\"\237\001\n\tAddResult\022\026" +
-      "\n\006folder\030\001 \001(\tR\006folder\022\024\n\005entry\030\002 \001(\tR\005e" +
-      "ntry\022\026\n\006design\030\003 \001(\tR\006design\0224\n\007outcome\030" +
-      "\004 \001(\0162\032.agni.v1.webapi.AddOutcomeR\007outco" +
-      "me\022\026\n\006reason\030\005 \001(\tR\006reason\"\206\001\n\013DesignToA" +
-      "dd\022\026\n\006folder\030\001 \001(\tR\006folder\022\033\n\tdesign_id\030" +
-      "\002 \001(\tR\010designId\022\024\n\005title\030\003 \001(\tR\005title\022\026\n" +
-      "\006series\030\004 \001(\tR\006series\022\024\n\005entry\030\005 \001(\tR\005en" +
-      "try\"\306\001\n\022AddDesignsResponse\0220\n\007designs\030\001 " +
-      "\003(\0132\026.agni.v1.webapi.DesignR\007designs\022)\n\020" +
-      "uncopied_symbols\030\002 \003(\tR\017uncopiedSymbols\022" +
-      "3\n\007results\030\003 \003(\0132\031.agni.v1.webapi.AddRes" +
-      "ultR\007results\022\036\n\noperations\030\004 \003(\tR\noperat" +
-      "ions\"\212\001\n\023ImportDesignRequest\022\033\n\tdesign_i" +
-      "d\030\001 \001(\tR\010designId\022\026\n\006source\030\002 \001(\tR\006sourc" +
-      "e\022\020\n\003ref\030\003 \001(\tR\003ref\022\026\n\006folder\030\004 \001(\tR\006fol" +
-      "der\022\024\n\005entry\030\005 \001(\tR\005entry\"\326\001\n\024ImportDesi" +
-      "gnResponse\022.\n\006design\030\001 \001(\0132\026.agni.v1.web" +
-      "api.DesignR\006design\022:\n\010revision\030\002 \001(\0132\036.a" +
-      "gni.v1.webapi.DesignRevisionR\010revision\0224" +
-      "\n\007outcome\030\003 \001(\0162\032.agni.v1.webapi.AddOutc" +
-      "omeR\007outcome\022\034\n\toperation\030\004 \001(\tR\toperati" +
-      "on\"\253\001\n\016ArtifactImport\022\026\n\006source\030\001 \001(\tR\006s" +
-      "ource\022\020\n\003ref\030\002 \001(\tR\003ref\022\026\n\006commit\030\003 \001(\tR" +
-      "\006commit\022\032\n\010importer\030\004 \001(\tR\010importer\022;\n\013i" +
-      "mport_time\030\005 \001(\0132\032.google.protobuf.Times" +
-      "tampR\nimportTime\"9\n\rConnectGitHub\022\026\n\006sou" +
-      "rce\030\001 \001(\tR\006source\022\020\n\003url\030\002 \001(\tR\003url\"(\n\022G" +
-      "etArtifactRequest\022\022\n\004name\030\001 \001(\tR\004name\"j\n" +
-      "\024ListArtifactsRequest\022\026\n\006parent\030\001 \001(\tR\006p" +
-      "arent\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\npa" +
-      "ge_token\030\003 \001(\tR\tpageToken\"w\n\025ListArtifac" +
-      "tsResponse\0226\n\tartifacts\030\001 \003(\0132\030.agni.v1." +
-      "webapi.ArtifactR\tartifacts\022&\n\017next_page_" +
-      "token\030\002 \001(\tR\rnextPageToken\"\326\001\n\025UpdateArt" +
-      "ifactRequest\0224\n\010artifact\030\001 \001(\0132\030.agni.v1" +
-      ".webapi.ArtifactR\010artifact\022#\n\rallow_miss" +
-      "ing\030\002 \001(\010R\014allowMissing\022=\n\013expect_type\030\003" +
-      " \001(\0162\034.agni.v1.webapi.ArtifactTypeR\nexpe" +
-      "ctType\022#\n\rwait_prepared\030\004 \001(\010R\014waitPrepa" +
-      "red\"\235\001\n\033BatchUpdateArtifactsRequest\022\026\n\006p" +
-      "arent\030\001 \001(\tR\006parent\022A\n\010requests\030\002 \003(\0132%." +
-      "agni.v1.webapi.UpdateArtifactRequestR\010re" +
-      "quests\022#\n\rwait_prepared\030\003 \001(\010R\014waitPrepa" +
-      "red\"t\n\034BatchUpdateArtifactsResponse\0226\n\ta" +
-      "rtifacts\030\001 \003(\0132\030.agni.v1.webapi.Artifact" +
-      "R\tartifacts\022\034\n\toperation\030\002 \001(\tR\toperatio" +
-      "n\"+\n\025DeleteArtifactRequest\022\022\n\004name\030\001 \001(\t" +
-      "R\004name\"\206\001\n\023LinkArtifactRequest\022\022\n\004name\030\001" +
-      " \001(\tR\004name\0226\n\006source\030\002 \001(\0132\036.agni.v1.web" +
-      "api.ArtifactSourceR\006source\022#\n\rallow_miss" +
-      "ing\030\003 \001(\010R\014allowMissing\"+\n\025UnlinkArtifac" +
-      "tRequest\022\022\n\004name\030\001 \001(\tR\004name\"j\n\021SyncDesi" +
-      "gnRequest\022\022\n\004name\030\001 \001(\tR\004name\022\034\n\tartifac" +
-      "ts\030\002 \003(\tR\tartifacts\022#\n\rvalidate_only\030\003 \001" +
-      "(\010R\014validateOnly\"n\n\022SyncDesignResponse\022:" +
-      "\n\tartifacts\030\001 \003(\0132\034.agni.v1.webapi.Artif" +
-      "actSyncR\tartifacts\022\034\n\toperation\030\002 \001(\tR\to" +
-      "peration\"\320\001\n\014ArtifactSync\022\032\n\010artifact\030\001 " +
-      "\001(\tR\010artifact\022!\n\014from_version\030\002 \001(\tR\013fro" +
-      "mVersion\022\035\n\nto_version\030\003 \001(\tR\ttoVersion\022" +
-      "\030\n\007changed\030\004 \001(\010R\007changed\022#\n\rfiles_fetch" +
-      "ed\030\005 \001(\005R\014filesFetched\022#\n\rbytes_fetched\030" +
-      "\006 \001(\003R\014bytesFetched\"\213\001\n\030ImportDesignFile" +
-      "sRequest\022\026\n\006parent\030\001 \001(\tR\006parent\0222\n\005file" +
-      "s\030\002 \003(\0132\034.agni.v1.webapi.SnapshotFileR\005f" +
-      "iles\022#\n\rwait_prepared\030\003 \001(\010R\014waitPrepare" +
-      "d\"\304\001\n\031ImportDesignFilesResponse\0226\n\tartif" +
-      "acts\030\001 \003(\0132\030.agni.v1.webapi.ArtifactR\tar" +
-      "tifacts\022\026\n\006unread\030\002 \003(\tR\006unread\0229\n\010manif" +
-      "est\030\003 \001(\0132\035.agni.v1.webapi.PartsManifest" +
-      "R\010manifest\022\034\n\toperation\030\004 \001(\tR\toperation" +
-      "\"-\n\027GetPartsManifestRequest\022\022\n\004name\030\001 \001(" +
-      "\tR\004name\"\204\002\n\rPartsManifest\022\022\n\004name\030\001 \001(\tR" +
-      "\004name\0224\n\007entries\030\002 \003(\0132\032.agni.v1.webapi." +
-      "PartsEntryR\007entries\022;\n\013update_time\030\003 \001(\013" +
-      "2\032.google.protobuf.TimestampR\nupdateTime" +
-      "\022\036\n\ngeneration\030\004 \001(\003R\ngeneration\022.\n\005part" +
-      "s\030\005 \003(\0132\030.agni.v1.webapi.PartNameR\005parts" +
-      "\022\034\n\toperation\030\006 \001(\tR\toperation\"\215\002\n\010PartN" +
-      "ame\022\022\n\004part\030\001 \001(\tR\004part\022\032\n\010producer\030\002 \001(" +
-      "\tR\010producer\022\030\n\007variant\030\003 \001(\tR\007variant\022\022\n" +
-      "\004item\030\004 \001(\tR\004item\022;\n\013create_time\030\005 \001(\0132\032" +
+      "\002 \001(\tR\005value:\0028\001\032B\n\024LibraryVersionsEntry" +
+      "\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value" +
+      ":\0028\001\032B\n\024RuleSetVersionsEntry\022\020\n\003key\030\001 \001(" +
+      "\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\341\003\n\016Des" +
+      "ignRevision\022\022\n\004name\030\001 \001(\tR\004name\022\037\n\013revis" +
+      "ion_id\030\002 \001(\tR\nrevisionId\022\022\n\004refs\030\003 \003(\tR\004" +
+      "refs\022[\n\017source_versions\030\004 \003(\01322.agni.v1." +
+      "webapi.DesignRevision.SourceVersionsEntr" +
+      "yR\016sourceVersions\022;\n\013create_time\030\005 \001(\0132\032" +
+      ".google.protobuf.TimestampR\ncreateTime\022\030" +
+      "\n\007current\030\006 \001(\010R\007current\022;\n\013commit_time\030" +
+      "\007 \001(\0132\032.google.protobuf.TimestampR\ncommi" +
+      "tTime\022\030\n\007message\030\010 \001(\tR\007message\0228\n\007impor" +
+      "ts\030\t \003(\0132\036.agni.v1.webapi.ArtifactImport" +
+      "R\007imports\032A\n\023SourceVersionsEntry\022\020\n\003key\030" +
+      "\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\306\001\n" +
+      "\032ListDesignRevisionsRequest\022\026\n\006parent\030\001 " +
+      "\001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010pageSize" +
+      "\022\035\n\npage_token\030\003 \001(\tR\tpageToken\022<\n\006sourc" +
+      "e\030\004 \001(\0162$.agni.v1.webapi.DesignRevisionS" +
+      "ourceR\006source\022\026\n\006branch\030\005 \001(\tR\006branch\"\203\001" +
+      "\n\033ListDesignRevisionsResponse\022<\n\trevisio" +
+      "ns\030\001 \003(\0132\036.agni.v1.webapi.DesignRevision" +
+      "R\trevisions\022&\n\017next_page_token\030\002 \001(\tR\rne" +
+      "xtPageToken\"\201\002\n\023CreateReportRequest\022\026\n\006p" +
+      "arent\030\001 \001(\tR\006parent\022\033\n\treport_id\030\002 \001(\tR\010" +
+      "reportId\022.\n\006report\030\003 \001(\0132\026.agni.v1.webap" +
+      "i.ReportR\006report\022\030\n\007project\030\004 \001(\tR\007proje" +
+      "ct\0222\n\025ignore_attached_packs\030\005 \001(\010R\023ignor" +
+      "eAttachedPacks\0227\n\030ignore_default_rule_se" +
+      "ts\030\006 \001(\010R\025ignoreDefaultRuleSets\"V\n\020GetRe" +
+      "portRequest\022\022\n\004name\030\001 \001(\tR\004name\022.\n\004view\030" +
+      "\002 \001(\0162\032.agni.v1.webapi.ReportViewR\004view\"" +
+      "\260\001\n\022ListReportsRequest\022\026\n\006parent\030\001 \001(\tR\006" +
+      "parent\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\np" +
+      "age_token\030\003 \001(\tR\tpageToken\022\026\n\006filter\030\004 \001" +
+      "(\tR\006filter\022.\n\004view\030\005 \001(\0162\032.agni.v1.webap" +
+      "i.ReportViewR\004view\"o\n\023ListReportsRespons" +
+      "e\0220\n\007reports\030\001 \003(\0132\026.agni.v1.webapi.Repo" +
+      "rtR\007reports\022&\n\017next_page_token\030\002 \001(\tR\rne" +
+      "xtPageToken\")\n\023DeleteReportRequest\022\022\n\004na" +
+      "me\030\001 \001(\tR\004name\"o\n\023CreateDesignRequest\022\033\n" +
+      "\tdesign_id\030\001 \001(\tR\010designId\022.\n\006design\030\003 \001" +
+      "(\0132\026.agni.v1.webapi.DesignR\006designJ\004\010\002\020\003" +
+      "R\005files\"&\n\020GetDesignRequest\022\022\n\004name\030\001 \001(" +
+      "\tR\004name\"\215\001\n\022ListDesignsRequest\022\033\n\tpage_s" +
+      "ize\030\001 \001(\005R\010pageSize\022\035\n\npage_token\030\002 \001(\tR" +
+      "\tpageToken\022\026\n\006filter\030\003 \001(\tR\006filter\022#\n\rsh" +
+      "ow_archived\030\004 \001(\010R\014showArchived\"\221\001\n\023List" +
+      "DesignsResponse\0220\n\007designs\030\001 \003(\0132\026.agni." +
+      "v1.webapi.DesignR\007designs\022&\n\017next_page_t" +
+      "oken\030\002 \001(\tR\rnextPageToken\022 \n\013unreachable" +
+      "\030\003 \003(\tR\013unreachable\"\233\001\n\023UpdateDesignRequ" +
+      "est\022.\n\006design\030\003 \001(\0132\026.agni.v1.webapi.Des" +
+      "ignR\006design\022;\n\013update_mask\030\004 \001(\0132\032.googl" +
+      "e.protobuf.FieldMaskR\nupdateMaskJ\004\010\001\020\002J\004" +
+      "\010\002\020\003R\004nameR\005files\"?\n\023DeleteDesignRequest" +
+      "\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005force\030\002 \001(\010R\005for" +
+      "ce\"\217\002\n\010Artifact\022\022\n\004name\030\001 \001(\tR\004name\0222\n\005f" +
+      "iles\030\002 \003(\0132\034.agni.v1.webapi.SnapshotFile" +
+      "R\005files\0220\n\004type\030\003 \001(\0162\034.agni.v1.webapi.A" +
+      "rtifactTypeR\004type\022\024\n\005entry\030\004 \001(\tR\005entry\022" +
+      ";\n\013update_time\030\005 \001(\0132\032.google.protobuf.T" +
+      "imestampR\nupdateTime\0226\n\006source\030\006 \001(\0132\036.a" +
+      "gni.v1.webapi.ArtifactSourceR\006source\"\270\003\n" +
+      "\016ArtifactSource\022\024\n\005mount\030\001 \001(\tR\005mount\022\022\n" +
+      "\004path\030\002 \001(\tR\004path\022\020\n\003ref\030\003 \001(\tR\003ref\022\026\n\006f" +
+      "ollow\030\004 \001(\010R\006follow\022\030\n\007version\030\005 \001(\tR\007ve" +
+      "rsion\0227\n\tread_time\030\006 \001(\0132\032.google.protob" +
+      "uf.TimestampR\010readTime\022\033\n\tread_hash\030\007 \001(" +
+      "\tR\010readHash\022#\n\raccess_source\030\010 \001(\tR\014acce" +
+      "ssSource\022#\n\rnewer_version\030\t \001(\tR\014newerVe" +
+      "rsion\0229\n\nnewer_time\030\n \001(\0132\032.google.proto" +
+      "buf.TimestampR\tnewerTime\022!\n\014companion_of" +
+      "\030\013 \001(\tR\013companionOf\022:\n\010imported\030\014 \001(\0132\036." +
+      "agni.v1.webapi.ArtifactImportR\010imported\"" +
+      "\203\002\n\021AddDesignsRequest\022\020\n\003uri\030\001 \001(\tR\003uri\022" +
+      "5\n\007designs\030\002 \003(\0132\033.agni.v1.webapi.Design" +
+      "ToAddR\007designs\022#\n\rvalidate_only\030\003 \001(\010R\014v" +
+      "alidateOnly\022$\n\016no_symbol_copy\030\004 \001(\010R\014noS" +
+      "ymbolCopy\0225\n\ton_exists\030\005 \001(\0162\030.agni.v1.w" +
+      "ebapi.OnExistsR\010onExists\022#\n\rallow_partia" +
+      "l\030\006 \001(\010R\014allowPartial\"\237\001\n\tAddResult\022\026\n\006f" +
+      "older\030\001 \001(\tR\006folder\022\024\n\005entry\030\002 \001(\tR\005entr" +
+      "y\022\026\n\006design\030\003 \001(\tR\006design\0224\n\007outcome\030\004 \001" +
+      "(\0162\032.agni.v1.webapi.AddOutcomeR\007outcome\022" +
+      "\026\n\006reason\030\005 \001(\tR\006reason\"\206\001\n\013DesignToAdd\022" +
+      "\026\n\006folder\030\001 \001(\tR\006folder\022\033\n\tdesign_id\030\002 \001" +
+      "(\tR\010designId\022\024\n\005title\030\003 \001(\tR\005title\022\026\n\006se" +
+      "ries\030\004 \001(\tR\006series\022\024\n\005entry\030\005 \001(\tR\005entry" +
+      "\"\306\001\n\022AddDesignsResponse\0220\n\007designs\030\001 \003(\013" +
+      "2\026.agni.v1.webapi.DesignR\007designs\022)\n\020unc" +
+      "opied_symbols\030\002 \003(\tR\017uncopiedSymbols\0223\n\007" +
+      "results\030\003 \003(\0132\031.agni.v1.webapi.AddResult" +
+      "R\007results\022\036\n\noperations\030\004 \003(\tR\noperation" +
+      "s\"\212\001\n\023ImportDesignRequest\022\033\n\tdesign_id\030\001" +
+      " \001(\tR\010designId\022\026\n\006source\030\002 \001(\tR\006source\022\020" +
+      "\n\003ref\030\003 \001(\tR\003ref\022\026\n\006folder\030\004 \001(\tR\006folder" +
+      "\022\024\n\005entry\030\005 \001(\tR\005entry\"\326\001\n\024ImportDesignR" +
+      "esponse\022.\n\006design\030\001 \001(\0132\026.agni.v1.webapi" +
+      ".DesignR\006design\022:\n\010revision\030\002 \001(\0132\036.agni" +
+      ".v1.webapi.DesignRevisionR\010revision\0224\n\007o" +
+      "utcome\030\003 \001(\0162\032.agni.v1.webapi.AddOutcome" +
+      "R\007outcome\022\034\n\toperation\030\004 \001(\tR\toperation\"" +
+      "\253\001\n\016ArtifactImport\022\026\n\006source\030\001 \001(\tR\006sour" +
+      "ce\022\020\n\003ref\030\002 \001(\tR\003ref\022\026\n\006commit\030\003 \001(\tR\006co" +
+      "mmit\022\032\n\010importer\030\004 \001(\tR\010importer\022;\n\013impo" +
+      "rt_time\030\005 \001(\0132\032.google.protobuf.Timestam" +
+      "pR\nimportTime\"9\n\rConnectGitHub\022\026\n\006source" +
+      "\030\001 \001(\tR\006source\022\020\n\003url\030\002 \001(\tR\003url\"(\n\022GetA" +
+      "rtifactRequest\022\022\n\004name\030\001 \001(\tR\004name\"j\n\024Li" +
+      "stArtifactsRequest\022\026\n\006parent\030\001 \001(\tR\006pare" +
+      "nt\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\npage_" +
+      "token\030\003 \001(\tR\tpageToken\"w\n\025ListArtifactsR" +
+      "esponse\0226\n\tartifacts\030\001 \003(\0132\030.agni.v1.web" +
+      "api.ArtifactR\tartifacts\022&\n\017next_page_tok" +
+      "en\030\002 \001(\tR\rnextPageToken\"\326\001\n\025UpdateArtifa" +
+      "ctRequest\0224\n\010artifact\030\001 \001(\0132\030.agni.v1.we" +
+      "bapi.ArtifactR\010artifact\022#\n\rallow_missing" +
+      "\030\002 \001(\010R\014allowMissing\022=\n\013expect_type\030\003 \001(" +
+      "\0162\034.agni.v1.webapi.ArtifactTypeR\nexpectT" +
+      "ype\022#\n\rwait_prepared\030\004 \001(\010R\014waitPrepared" +
+      "\"\235\001\n\033BatchUpdateArtifactsRequest\022\026\n\006pare" +
+      "nt\030\001 \001(\tR\006parent\022A\n\010requests\030\002 \003(\0132%.agn" +
+      "i.v1.webapi.UpdateArtifactRequestR\010reque" +
+      "sts\022#\n\rwait_prepared\030\003 \001(\010R\014waitPrepared" +
+      "\"t\n\034BatchUpdateArtifactsResponse\0226\n\tarti" +
+      "facts\030\001 \003(\0132\030.agni.v1.webapi.ArtifactR\ta" +
+      "rtifacts\022\034\n\toperation\030\002 \001(\tR\toperation\"+" +
+      "\n\025DeleteArtifactRequest\022\022\n\004name\030\001 \001(\tR\004n" +
+      "ame\"\206\001\n\023LinkArtifactRequest\022\022\n\004name\030\001 \001(" +
+      "\tR\004name\0226\n\006source\030\002 \001(\0132\036.agni.v1.webapi" +
+      ".ArtifactSourceR\006source\022#\n\rallow_missing" +
+      "\030\003 \001(\010R\014allowMissing\"+\n\025UnlinkArtifactRe" +
+      "quest\022\022\n\004name\030\001 \001(\tR\004name\"j\n\021SyncDesignR" +
+      "equest\022\022\n\004name\030\001 \001(\tR\004name\022\034\n\tartifacts\030" +
+      "\002 \003(\tR\tartifacts\022#\n\rvalidate_only\030\003 \001(\010R" +
+      "\014validateOnly\"n\n\022SyncDesignResponse\022:\n\ta" +
+      "rtifacts\030\001 \003(\0132\034.agni.v1.webapi.Artifact" +
+      "SyncR\tartifacts\022\034\n\toperation\030\002 \001(\tR\toper" +
+      "ation\"\320\001\n\014ArtifactSync\022\032\n\010artifact\030\001 \001(\t" +
+      "R\010artifact\022!\n\014from_version\030\002 \001(\tR\013fromVe" +
+      "rsion\022\035\n\nto_version\030\003 \001(\tR\ttoVersion\022\030\n\007" +
+      "changed\030\004 \001(\010R\007changed\022#\n\rfiles_fetched\030" +
+      "\005 \001(\005R\014filesFetched\022#\n\rbytes_fetched\030\006 \001" +
+      "(\003R\014bytesFetched\"\213\001\n\030ImportDesignFilesRe" +
+      "quest\022\026\n\006parent\030\001 \001(\tR\006parent\0222\n\005files\030\002" +
+      " \003(\0132\034.agni.v1.webapi.SnapshotFileR\005file" +
+      "s\022#\n\rwait_prepared\030\003 \001(\010R\014waitPrepared\"\304" +
+      "\001\n\031ImportDesignFilesResponse\0226\n\tartifact" +
+      "s\030\001 \003(\0132\030.agni.v1.webapi.ArtifactR\tartif" +
+      "acts\022\026\n\006unread\030\002 \003(\tR\006unread\0229\n\010manifest" +
+      "\030\003 \001(\0132\035.agni.v1.webapi.PartsManifestR\010m" +
+      "anifest\022\034\n\toperation\030\004 \001(\tR\toperation\"-\n" +
+      "\027GetPartsManifestRequest\022\022\n\004name\030\001 \001(\tR\004" +
+      "name\"\204\002\n\rPartsManifest\022\022\n\004name\030\001 \001(\tR\004na" +
+      "me\0224\n\007entries\030\002 \003(\0132\032.agni.v1.webapi.Par" +
+      "tsEntryR\007entries\022;\n\013update_time\030\003 \001(\0132\032." +
+      "google.protobuf.TimestampR\nupdateTime\022\036\n" +
+      "\ngeneration\030\004 \001(\003R\ngeneration\022.\n\005parts\030\005" +
+      " \003(\0132\030.agni.v1.webapi.PartNameR\005parts\022\034\n" +
+      "\toperation\030\006 \001(\tR\toperation\"\215\002\n\010PartName" +
+      "\022\022\n\004part\030\001 \001(\tR\004part\022\032\n\010producer\030\002 \001(\tR\010" +
+      "producer\022\030\n\007variant\030\003 \001(\tR\007variant\022\022\n\004it" +
+      "em\030\004 \001(\tR\004item\022;\n\013create_time\030\005 \001(\0132\032.go" +
+      "ogle.protobuf.TimestampR\ncreateTime\022;\n\013u" +
+      "pdate_time\030\006 \001(\0132\032.google.protobuf.Times" +
+      "tampR\nupdateTime\022)\n\003ref\030\007 \001(\0132\027.agni.v1." +
+      "webapi.PartRefR\003ref\"f\n\020ListPartsRequest\022" +
+      "\026\n\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001" +
+      "(\005R\010pageSize\022\035\n\npage_token\030\003 \001(\tR\tpageTo" +
+      "ken\"g\n\021ListPartsResponse\022*\n\005parts\030\001 \003(\0132" +
+      "\024.agni.v1.webapi.PartR\005parts\022&\n\017next_pag" +
+      "e_token\030\002 \001(\tR\rnextPageToken\"$\n\016GetPartR" +
+      "equest\022\022\n\004name\030\001 \001(\tR\004name\"\266\002\n\004Part\022\022\n\004n" +
+      "ame\030\001 \001(\tR\004name\022\032\n\010producer\030\002 \001(\tR\010produ" +
+      "cer\022\030\n\007variant\030\003 \001(\tR\007variant\022\022\n\004item\030\004 " +
+      "\001(\tR\004item\022)\n\003ref\030\005 \001(\0132\027.agni.v1.webapi." +
+      "PartRefR\003ref\022\027\n\007raw_uri\030\006 \001(\tR\006rawUri\022\022\n" +
+      "\004etag\030\007 \001(\tR\004etag\022;\n\013create_time\030\010 \001(\0132\032" +
       ".google.protobuf.TimestampR\ncreateTime\022;" +
-      "\n\013update_time\030\006 \001(\0132\032.google.protobuf.Ti" +
-      "mestampR\nupdateTime\022)\n\003ref\030\007 \001(\0132\027.agni." +
-      "v1.webapi.PartRefR\003ref\"f\n\020ListPartsReque" +
-      "st\022\026\n\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_size\030" +
-      "\002 \001(\005R\010pageSize\022\035\n\npage_token\030\003 \001(\tR\tpag" +
-      "eToken\"g\n\021ListPartsResponse\022*\n\005parts\030\001 \003" +
-      "(\0132\024.agni.v1.webapi.PartR\005parts\022&\n\017next_" +
-      "page_token\030\002 \001(\tR\rnextPageToken\"$\n\016GetPa" +
-      "rtRequest\022\022\n\004name\030\001 \001(\tR\004name\"\266\002\n\004Part\022\022" +
-      "\n\004name\030\001 \001(\tR\004name\022\032\n\010producer\030\002 \001(\tR\010pr" +
-      "oducer\022\030\n\007variant\030\003 \001(\tR\007variant\022\022\n\004item" +
-      "\030\004 \001(\tR\004item\022)\n\003ref\030\005 \001(\0132\027.agni.v1.weba" +
-      "pi.PartRefR\003ref\022\027\n\007raw_uri\030\006 \001(\tR\006rawUri" +
-      "\022\022\n\004etag\030\007 \001(\tR\004etag\022;\n\013create_time\030\010 \001(" +
-      "\0132\032.google.protobuf.TimestampR\ncreateTim" +
-      "e\022;\n\013update_time\030\t \001(\0132\032.google.protobuf" +
-      ".TimestampR\nupdateTime\"\362\002\n\nPartsEntry\022\032\n" +
-      "\010producer\030\001 \001(\tR\010producer\022\030\n\007variant\030\002 \001" +
-      "(\tR\007variant\022\030\n\007version\030\003 \001(\tR\007version\022\026\n" +
-      "\006inputs\030\004 \001(\tR\006inputs\0220\n\005state\030\005 \001(\0162\032.a" +
-      "gni.v1.webapi.PartsStateR\005state\0221\n\007catal" +
-      "og\030\006 \001(\0132\027.agni.v1.webapi.PartRefR\007catal" +
-      "og\022\024\n\005parts\030\007 \001(\003R\005parts\0220\n\005built\030\010 \001(\0132" +
-      "\032.google.protobuf.TimestampR\005built\022\027\n\007to" +
-      "ok_ms\030\t \001(\003R\006tookMs\0226\n\010building\030\n \001(\0132\032." +
-      "agni.v1.webapi.PartsBuildR\010building\"\274\001\n\n" +
-      "PartsBuild\022\026\n\006inputs\030\001 \001(\tR\006inputs\022\030\n\007ve" +
-      "rsion\030\002 \001(\tR\007version\0220\n\005state\030\003 \001(\0162\032.ag" +
-      "ni.v1.webapi.PartsStateR\005state\0224\n\007starte" +
-      "d\030\004 \001(\0132\032.google.protobuf.TimestampR\007sta" +
-      "rted\022\024\n\005error\030\005 \001(\tR\005error*\203\001\n\024DesignRev" +
-      "isionSource\022&\n\"DESIGN_REVISION_SOURCE_UN" +
-      "SPECIFIED\020\000\022\037\n\033DESIGN_REVISION_SOURCE_TA" +
-      "GS\020\001\022\"\n\036DESIGN_REVISION_SOURCE_COMMITS\020\002" +
-      "*V\n\nReportView\022\033\n\027REPORT_VIEW_UNSPECIFIE" +
-      "D\020\000\022\025\n\021REPORT_VIEW_BASIC\020\001\022\024\n\020REPORT_VIE" +
-      "W_FULL\020\002*c\n\010OnExists\022\031\n\025ON_EXISTS_UNSPEC" +
-      "IFIED\020\000\022\022\n\016ON_EXISTS_FAIL\020\001\022\022\n\016ON_EXISTS" +
-      "_SKIP\020\002\022\024\n\020ON_EXISTS_UPDATE\020\003*\246\001\n\nAddOut" +
-      "come\022\033\n\027ADD_OUTCOME_UNSPECIFIED\020\000\022\025\n\021ADD" +
-      "_OUTCOME_ADDED\020\001\022\027\n\023ADD_OUTCOME_UPDATED\020" +
-      "\002\022\031\n\025ADD_OUTCOME_UNCHANGED\020\003\022\027\n\023ADD_OUTC" +
-      "OME_SKIPPED\020\004\022\027\n\023ADD_OUTCOME_REFUSED\020\005*\343" +
-      "\001\n\014ArtifactType\022\035\n\031ARTIFACT_TYPE_UNSPECI" +
-      "FIED\020\000\022\031\n\025ARTIFACT_TYPE_NETLIST\020\001\022\033\n\027ART" +
-      "IFACT_TYPE_SCHEMATIC\020\002\022\027\n\023ARTIFACT_TYPE_" +
-      "BOARD\020\003\022\027\n\023ARTIFACT_TYPE_OTHER\020\004\022\031\n\025ARTI" +
-      "FACT_TYPE_SYMBOLS\020\005\022\030\n\024ARTIFACT_TYPE_PAR" +
-      "AMS\020\006\022\025\n\021ARTIFACT_TYPE_BOM\020\007*q\n\nPartsSta" +
-      "te\022\033\n\027PARTS_STATE_UNSPECIFIED\020\000\022\030\n\024PARTS" +
-      "_STATE_BUILDING\020\001\022\024\n\020PARTS_STATE_DONE\020\002\022" +
-      "\026\n\022PARTS_STATE_FAILED\020\0032\200\020\n\rDesignServic" +
-      "e\022K\n\014CreateDesign\022#.agni.v1.webapi.Creat" +
-      "eDesignRequest\032\026.agni.v1.webapi.Design\022E" +
-      "\n\tGetDesign\022 .agni.v1.webapi.GetDesignRe" +
-      "quest\032\026.agni.v1.webapi.Design\022V\n\013ListDes" +
-      "igns\022\".agni.v1.webapi.ListDesignsRequest" +
-      "\032#.agni.v1.webapi.ListDesignsResponse\022K\n" +
-      "\014UpdateDesign\022#.agni.v1.webapi.UpdateDes" +
-      "ignRequest\032\026.agni.v1.webapi.Design\022K\n\014De" +
-      "leteDesign\022#.agni.v1.webapi.DeleteDesign" +
-      "Request\032\026.google.protobuf.Empty\022K\n\013GetAr" +
-      "tifact\022\".agni.v1.webapi.GetArtifactReque" +
-      "st\032\030.agni.v1.webapi.Artifact\022\\\n\rListArti" +
-      "facts\022$.agni.v1.webapi.ListArtifactsRequ" +
-      "est\032%.agni.v1.webapi.ListArtifactsRespon" +
-      "se\022Q\n\016UpdateArtifact\022%.agni.v1.webapi.Up" +
-      "dateArtifactRequest\032\030.agni.v1.webapi.Art" +
-      "ifact\022q\n\024BatchUpdateArtifacts\022+.agni.v1." +
-      "webapi.BatchUpdateArtifactsRequest\032,.agn" +
-      "i.v1.webapi.BatchUpdateArtifactsResponse" +
-      "\022h\n\021ImportDesignFiles\022(.agni.v1.webapi.I" +
-      "mportDesignFilesRequest\032).agni.v1.webapi" +
-      ".ImportDesignFilesResponse\022Z\n\020GetPartsMa" +
-      "nifest\022\'.agni.v1.webapi.GetPartsManifest" +
-      "Request\032\035.agni.v1.webapi.PartsManifest\022P" +
-      "\n\tListParts\022 .agni.v1.webapi.ListPartsRe" +
-      "quest\032!.agni.v1.webapi.ListPartsResponse" +
-      "\022?\n\007GetPart\022\036.agni.v1.webapi.GetPartRequ" +
-      "est\032\024.agni.v1.webapi.Part\022S\n\nAddDesigns\022" +
-      "!.agni.v1.webapi.AddDesignsRequest\032\".agn" +
-      "i.v1.webapi.AddDesignsResponse\022O\n\016Delete" +
-      "Artifact\022%.agni.v1.webapi.DeleteArtifact" +
-      "Request\032\026.google.protobuf.Empty\022M\n\014LinkA" +
-      "rtifact\022#.agni.v1.webapi.LinkArtifactReq" +
-      "uest\032\030.agni.v1.webapi.Artifact\022Q\n\016Unlink" +
-      "Artifact\022%.agni.v1.webapi.UnlinkArtifact" +
-      "Request\032\030.agni.v1.webapi.Artifact\022S\n\nSyn" +
-      "cDesign\022!.agni.v1.webapi.SyncDesignReque" +
-      "st\032\".agni.v1.webapi.SyncDesignResponse\022n" +
-      "\n\023ListDesignRevisions\022*.agni.v1.webapi.L" +
-      "istDesignRevisionsRequest\032+.agni.v1.weba" +
-      "pi.ListDesignRevisionsResponse\022Y\n\014Import" +
-      "Design\022#.agni.v1.webapi.ImportDesignRequ" +
-      "est\032$.agni.v1.webapi.ImportDesignRespons" +
-      "e\022K\n\014CreateReport\022#.agni.v1.webapi.Creat" +
-      "eReportRequest\032\026.agni.v1.webapi.Report\022E" +
-      "\n\tGetReport\022 .agni.v1.webapi.GetReportRe" +
-      "quest\032\026.agni.v1.webapi.Report\022V\n\013ListRep" +
-      "orts\022\".agni.v1.webapi.ListReportsRequest" +
-      "\032#.agni.v1.webapi.ListReportsResponse\022K\n" +
-      "\014DeleteReport\022#.agni.v1.webapi.DeleteRep" +
-      "ortRequest\032\026.google.protobuf.EmptyB\267\001\n\037i" +
-      "o.github.panyam.agni.v1.webapiB\014DesignsP" +
-      "rotoP\001Z,github.com/panyam/agni/gen/go/ag" +
-      "ni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Ag" +
-      "ni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadat" +
-      "a\352\002\020Agni::V1::Webapib\006proto3"
+      "\n\013update_time\030\t \001(\0132\032.google.protobuf.Ti" +
+      "mestampR\nupdateTime\"\362\002\n\nPartsEntry\022\032\n\010pr" +
+      "oducer\030\001 \001(\tR\010producer\022\030\n\007variant\030\002 \001(\tR" +
+      "\007variant\022\030\n\007version\030\003 \001(\tR\007version\022\026\n\006in" +
+      "puts\030\004 \001(\tR\006inputs\0220\n\005state\030\005 \001(\0162\032.agni" +
+      ".v1.webapi.PartsStateR\005state\0221\n\007catalog\030" +
+      "\006 \001(\0132\027.agni.v1.webapi.PartRefR\007catalog\022" +
+      "\024\n\005parts\030\007 \001(\003R\005parts\0220\n\005built\030\010 \001(\0132\032.g" +
+      "oogle.protobuf.TimestampR\005built\022\027\n\007took_" +
+      "ms\030\t \001(\003R\006tookMs\0226\n\010building\030\n \001(\0132\032.agn" +
+      "i.v1.webapi.PartsBuildR\010building\"\274\001\n\nPar" +
+      "tsBuild\022\026\n\006inputs\030\001 \001(\tR\006inputs\022\030\n\007versi" +
+      "on\030\002 \001(\tR\007version\0220\n\005state\030\003 \001(\0162\032.agni." +
+      "v1.webapi.PartsStateR\005state\0224\n\007started\030\004" +
+      " \001(\0132\032.google.protobuf.TimestampR\007starte" +
+      "d\022\024\n\005error\030\005 \001(\tR\005error*\203\001\n\024DesignRevisi" +
+      "onSource\022&\n\"DESIGN_REVISION_SOURCE_UNSPE" +
+      "CIFIED\020\000\022\037\n\033DESIGN_REVISION_SOURCE_TAGS\020" +
+      "\001\022\"\n\036DESIGN_REVISION_SOURCE_COMMITS\020\002*V\n" +
+      "\nReportView\022\033\n\027REPORT_VIEW_UNSPECIFIED\020\000" +
+      "\022\025\n\021REPORT_VIEW_BASIC\020\001\022\024\n\020REPORT_VIEW_F" +
+      "ULL\020\002*c\n\010OnExists\022\031\n\025ON_EXISTS_UNSPECIFI" +
+      "ED\020\000\022\022\n\016ON_EXISTS_FAIL\020\001\022\022\n\016ON_EXISTS_SK" +
+      "IP\020\002\022\024\n\020ON_EXISTS_UPDATE\020\003*\246\001\n\nAddOutcom" +
+      "e\022\033\n\027ADD_OUTCOME_UNSPECIFIED\020\000\022\025\n\021ADD_OU" +
+      "TCOME_ADDED\020\001\022\027\n\023ADD_OUTCOME_UPDATED\020\002\022\031" +
+      "\n\025ADD_OUTCOME_UNCHANGED\020\003\022\027\n\023ADD_OUTCOME" +
+      "_SKIPPED\020\004\022\027\n\023ADD_OUTCOME_REFUSED\020\005*\343\001\n\014" +
+      "ArtifactType\022\035\n\031ARTIFACT_TYPE_UNSPECIFIE" +
+      "D\020\000\022\031\n\025ARTIFACT_TYPE_NETLIST\020\001\022\033\n\027ARTIFA" +
+      "CT_TYPE_SCHEMATIC\020\002\022\027\n\023ARTIFACT_TYPE_BOA" +
+      "RD\020\003\022\027\n\023ARTIFACT_TYPE_OTHER\020\004\022\031\n\025ARTIFAC" +
+      "T_TYPE_SYMBOLS\020\005\022\030\n\024ARTIFACT_TYPE_PARAMS" +
+      "\020\006\022\025\n\021ARTIFACT_TYPE_BOM\020\007*q\n\nPartsState\022" +
+      "\033\n\027PARTS_STATE_UNSPECIFIED\020\000\022\030\n\024PARTS_ST" +
+      "ATE_BUILDING\020\001\022\024\n\020PARTS_STATE_DONE\020\002\022\026\n\022" +
+      "PARTS_STATE_FAILED\020\0032\200\020\n\rDesignService\022K" +
+      "\n\014CreateDesign\022#.agni.v1.webapi.CreateDe" +
+      "signRequest\032\026.agni.v1.webapi.Design\022E\n\tG" +
+      "etDesign\022 .agni.v1.webapi.GetDesignReque" +
+      "st\032\026.agni.v1.webapi.Design\022V\n\013ListDesign" +
+      "s\022\".agni.v1.webapi.ListDesignsRequest\032#." +
+      "agni.v1.webapi.ListDesignsResponse\022K\n\014Up" +
+      "dateDesign\022#.agni.v1.webapi.UpdateDesign" +
+      "Request\032\026.agni.v1.webapi.Design\022K\n\014Delet" +
+      "eDesign\022#.agni.v1.webapi.DeleteDesignReq" +
+      "uest\032\026.google.protobuf.Empty\022K\n\013GetArtif" +
+      "act\022\".agni.v1.webapi.GetArtifactRequest\032" +
+      "\030.agni.v1.webapi.Artifact\022\\\n\rListArtifac" +
+      "ts\022$.agni.v1.webapi.ListArtifactsRequest" +
+      "\032%.agni.v1.webapi.ListArtifactsResponse\022" +
+      "Q\n\016UpdateArtifact\022%.agni.v1.webapi.Updat" +
+      "eArtifactRequest\032\030.agni.v1.webapi.Artifa" +
+      "ct\022q\n\024BatchUpdateArtifacts\022+.agni.v1.web" +
+      "api.BatchUpdateArtifactsRequest\032,.agni.v" +
+      "1.webapi.BatchUpdateArtifactsResponse\022h\n" +
+      "\021ImportDesignFiles\022(.agni.v1.webapi.Impo" +
+      "rtDesignFilesRequest\032).agni.v1.webapi.Im" +
+      "portDesignFilesResponse\022Z\n\020GetPartsManif" +
+      "est\022\'.agni.v1.webapi.GetPartsManifestReq" +
+      "uest\032\035.agni.v1.webapi.PartsManifest\022P\n\tL" +
+      "istParts\022 .agni.v1.webapi.ListPartsReque" +
+      "st\032!.agni.v1.webapi.ListPartsResponse\022?\n" +
+      "\007GetPart\022\036.agni.v1.webapi.GetPartRequest" +
+      "\032\024.agni.v1.webapi.Part\022S\n\nAddDesigns\022!.a" +
+      "gni.v1.webapi.AddDesignsRequest\032\".agni.v" +
+      "1.webapi.AddDesignsResponse\022O\n\016DeleteArt" +
+      "ifact\022%.agni.v1.webapi.DeleteArtifactReq" +
+      "uest\032\026.google.protobuf.Empty\022M\n\014LinkArti" +
+      "fact\022#.agni.v1.webapi.LinkArtifactReques" +
+      "t\032\030.agni.v1.webapi.Artifact\022Q\n\016UnlinkArt" +
+      "ifact\022%.agni.v1.webapi.UnlinkArtifactReq" +
+      "uest\032\030.agni.v1.webapi.Artifact\022S\n\nSyncDe" +
+      "sign\022!.agni.v1.webapi.SyncDesignRequest\032" +
+      "\".agni.v1.webapi.SyncDesignResponse\022n\n\023L" +
+      "istDesignRevisions\022*.agni.v1.webapi.List" +
+      "DesignRevisionsRequest\032+.agni.v1.webapi." +
+      "ListDesignRevisionsResponse\022Y\n\014ImportDes" +
+      "ign\022#.agni.v1.webapi.ImportDesignRequest" +
+      "\032$.agni.v1.webapi.ImportDesignResponse\022K" +
+      "\n\014CreateReport\022#.agni.v1.webapi.CreateRe" +
+      "portRequest\032\026.agni.v1.webapi.Report\022E\n\tG" +
+      "etReport\022 .agni.v1.webapi.GetReportReque" +
+      "st\032\026.agni.v1.webapi.Report\022V\n\013ListReport" +
+      "s\022\".agni.v1.webapi.ListReportsRequest\032#." +
+      "agni.v1.webapi.ListReportsResponse\022K\n\014De" +
+      "leteReport\022#.agni.v1.webapi.DeleteReport" +
+      "Request\032\026.google.protobuf.EmptyB\267\001\n\037io.g" +
+      "ithub.panyam.agni.v1.webapiB\014DesignsProt" +
+      "oP\001Z,github.com/panyam/agni/gen/go/agni/" +
+      "v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\" +
+      "V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002" +
+      "\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -600,7 +625,7 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_Report_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_Report_descriptor,
-        new java.lang.String[] { "Name", "Packs", "Project", "DesignHash", "PackHashes", "Results", "CreateTime", "DesignChanged", "PacksChanged", "FindingCount", "SourceVersions", "Revision", "PackVersions", });
+        new java.lang.String[] { "Name", "Packs", "Project", "DesignHash", "PackHashes", "Results", "CreateTime", "DesignChanged", "PacksChanged", "FindingCount", "SourceVersions", "Revision", "PackVersions", "Libraries", "LibraryHashes", "LibrariesChanged", "LibraryVersions", "RuleSets", "RuleSetHashes", "RuleSetsChanged", "RuleSetVersions", });
     internal_static_agni_v1_webapi_Report_SourceVersionsEntry_descriptor =
       internal_static_agni_v1_webapi_Report_descriptor.getNestedType(0);
     internal_static_agni_v1_webapi_Report_SourceVersionsEntry_fieldAccessorTable = new
@@ -612,6 +637,18 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_Report_PackVersionsEntry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_Report_PackVersionsEntry_descriptor,
+        new java.lang.String[] { "Key", "Value", });
+    internal_static_agni_v1_webapi_Report_LibraryVersionsEntry_descriptor =
+      internal_static_agni_v1_webapi_Report_descriptor.getNestedType(2);
+    internal_static_agni_v1_webapi_Report_LibraryVersionsEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_Report_LibraryVersionsEntry_descriptor,
+        new java.lang.String[] { "Key", "Value", });
+    internal_static_agni_v1_webapi_Report_RuleSetVersionsEntry_descriptor =
+      internal_static_agni_v1_webapi_Report_descriptor.getNestedType(3);
+    internal_static_agni_v1_webapi_Report_RuleSetVersionsEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_Report_RuleSetVersionsEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_webapi_DesignRevision_descriptor =
       getDescriptor().getMessageType(1);
@@ -642,7 +679,7 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_CreateReportRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CreateReportRequest_descriptor,
-        new java.lang.String[] { "Parent", "ReportId", "Report", "Project", "IgnoreAttachedPacks", });
+        new java.lang.String[] { "Parent", "ReportId", "Report", "Project", "IgnoreAttachedPacks", "IgnoreDefaultRuleSets", });
     internal_static_agni_v1_webapi_GetReportRequest_descriptor =
       getDescriptor().getMessageType(5);
     internal_static_agni_v1_webapi_GetReportRequest_fieldAccessorTable = new

@@ -240,4 +240,57 @@ public interface ProjectOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDefaultPacksBytes(int index);
+
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return A list containing the defaultRuleSets.
+   */
+  java.util.List<java.lang.String>
+      getDefaultRuleSetsList();
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return The count of defaultRuleSets.
+   */
+  int getDefaultRuleSetsCount();
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The defaultRuleSets at the given index.
+   */
+  java.lang.String getDefaultRuleSets(int index);
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the defaultRuleSets at the given index.
+   */
+  com.google.protobuf.ByteString
+      getDefaultRuleSetsBytes(int index);
 }

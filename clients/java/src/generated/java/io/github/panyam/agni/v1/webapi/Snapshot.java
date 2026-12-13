@@ -43,6 +43,8 @@ private static final long serialVersionUID = 0L;
     design_ = "";
     packs_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    ruleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
     routingKey_ = "";
   }
 
@@ -790,6 +792,88 @@ private static final long serialVersionUID = 0L;
     return ignoreAttachedPacks_;
   }
 
+  public static final int RULE_SETS_FIELD_NUMBER = 18;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList ruleSets_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return A list containing the ruleSets.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getRuleSetsList() {
+    return ruleSets_;
+  }
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @return The count of ruleSets.
+   */
+  public int getRuleSetsCount() {
+    return ruleSets_.size();
+  }
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleSets at the given index.
+   */
+  public java.lang.String getRuleSets(int index) {
+    return ruleSets_.get(index);
+  }
+  /**
+   * <pre>
+   * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+   * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+   * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+   * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+   * </pre>
+   *
+   * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleSets at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getRuleSetsBytes(int index) {
+    return ruleSets_.getByteString(index);
+  }
+
+  public static final int IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER = 19;
+  private boolean ignoreDefaultRuleSets_ = false;
+  /**
+   * <pre>
+   * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+   * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+   * definition.
+   * </pre>
+   *
+   * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+   * @return The ignoreDefaultRuleSets.
+   */
+  @java.lang.Override
+  public boolean getIgnoreDefaultRuleSets() {
+    return ignoreDefaultRuleSets_;
+  }
+
   public static final int ROUTING_KEY_FIELD_NUMBER = 16;
   @SuppressWarnings("serial")
   private volatile java.lang.Object routingKey_ = "";
@@ -908,6 +992,12 @@ private static final long serialVersionUID = 0L;
     if (ignoreAttachedPacks_ != false) {
       output.writeBool(17, ignoreAttachedPacks_);
     }
+    for (int i = 0; i < ruleSets_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 18, ruleSets_.getRaw(i));
+    }
+    if (ignoreDefaultRuleSets_ != false) {
+      output.writeBool(19, ignoreDefaultRuleSets_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -981,6 +1071,18 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(17, ignoreAttachedPacks_);
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < ruleSets_.size(); i++) {
+        dataSize += computeStringSizeNoTag(ruleSets_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getRuleSetsList().size();
+    }
+    if (ignoreDefaultRuleSets_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(19, ignoreDefaultRuleSets_);
+    }
     return size;
   }
   @java.lang.Override
@@ -1046,6 +1148,10 @@ private static final long serialVersionUID = 0L;
         .equals(other.getPacksList())) return false;
     if (getIgnoreAttachedPacks()
         != other.getIgnoreAttachedPacks()) return false;
+    if (!getRuleSetsList()
+        .equals(other.getRuleSetsList())) return false;
+    if (getIgnoreDefaultRuleSets()
+        != other.getIgnoreDefaultRuleSets()) return false;
     if (!getRoutingKey()
         .equals(other.getRoutingKey())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -1105,6 +1211,13 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + IGNORE_ATTACHED_PACKS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getIgnoreAttachedPacks());
+    if (getRuleSetsCount() > 0) {
+      hash = (37 * hash) + RULE_SETS_FIELD_NUMBER;
+      hash = (53 * hash) + getRuleSetsList().hashCode();
+    }
+    hash = (37 * hash) + IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getIgnoreDefaultRuleSets());
     hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getRoutingKey().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
@@ -1287,6 +1400,9 @@ private static final long serialVersionUID = 0L;
       packs_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       ignoreAttachedPacks_ = false;
+      ruleSets_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      ignoreDefaultRuleSets_ = false;
       routingKey_ = "";
       return this;
     }
@@ -1391,6 +1507,13 @@ private static final long serialVersionUID = 0L;
         result.ignoreAttachedPacks_ = ignoreAttachedPacks_;
       }
       if (((from_bitField0_ & 0x00010000) != 0)) {
+        ruleSets_.makeImmutable();
+        result.ruleSets_ = ruleSets_;
+      }
+      if (((from_bitField0_ & 0x00020000) != 0)) {
+        result.ignoreDefaultRuleSets_ = ignoreDefaultRuleSets_;
+      }
+      if (((from_bitField0_ & 0x00040000) != 0)) {
         result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -1500,9 +1623,22 @@ private static final long serialVersionUID = 0L;
       if (other.getIgnoreAttachedPacks() != false) {
         setIgnoreAttachedPacks(other.getIgnoreAttachedPacks());
       }
+      if (!other.ruleSets_.isEmpty()) {
+        if (ruleSets_.isEmpty()) {
+          ruleSets_ = other.ruleSets_;
+          bitField0_ |= 0x00010000;
+        } else {
+          ensureRuleSetsIsMutable();
+          ruleSets_.addAll(other.ruleSets_);
+        }
+        onChanged();
+      }
+      if (other.getIgnoreDefaultRuleSets() != false) {
+        setIgnoreDefaultRuleSets(other.getIgnoreDefaultRuleSets());
+      }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x00010000;
+        bitField0_ |= 0x00040000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1620,7 +1756,7 @@ private static final long serialVersionUID = 0L;
             } // case 122
             case 130: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00010000;
+              bitField0_ |= 0x00040000;
               break;
             } // case 130
             case 136: {
@@ -1628,6 +1764,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00008000;
               break;
             } // case 136
+            case 146: {
+              ensureRuleSetsIsMutable();
+              ruleSets_.add(input.readStringRequireUtf8());
+              break;
+            } // case 146
+            case 152: {
+              ignoreDefaultRuleSets_ = input.readBool();
+              bitField0_ |= 0x00020000;
+              break;
+            } // case 152
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3682,6 +3828,230 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
+    private com.google.protobuf.LazyStringArrayList ruleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureRuleSetsIsMutable() {
+      if (!ruleSets_.isModifiable()) {
+        ruleSets_ = new com.google.protobuf.LazyStringArrayList(ruleSets_);
+      }
+      bitField0_ |= 0x00010000;
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @return A list containing the ruleSets.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getRuleSetsList() {
+      ruleSets_.makeImmutable();
+      return ruleSets_;
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @return The count of ruleSets.
+     */
+    public int getRuleSetsCount() {
+      return ruleSets_.size();
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param index The index of the element to return.
+     * @return The ruleSets at the given index.
+     */
+    public java.lang.String getRuleSets(int index) {
+      return ruleSets_.get(index);
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the ruleSets at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getRuleSetsBytes(int index) {
+      return ruleSets_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param index The index to set the value at.
+     * @param value The ruleSets to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRuleSets(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureRuleSetsIsMutable();
+      ruleSets_.set(index, value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param value The ruleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addRuleSets(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureRuleSetsIsMutable();
+      ruleSets_.add(value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param values The ruleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllRuleSets(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureRuleSetsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, ruleSets_);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRuleSets() {
+      ruleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00010000);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+     * issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+     * project's default rule sets, then these, and the overlay's config layers over them all. A name the
+     * host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+     * </pre>
+     *
+     * <code>repeated string rule_sets = 18 [json_name = "ruleSets"];</code>
+     * @param value The bytes of the ruleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addRuleSetsBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureRuleSetsIsMutable();
+      ruleSets_.add(value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+
+    private boolean ignoreDefaultRuleSets_ ;
+    /**
+     * <pre>
+     * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+     * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+     * definition.
+     * </pre>
+     *
+     * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @return The ignoreDefaultRuleSets.
+     */
+    @java.lang.Override
+    public boolean getIgnoreDefaultRuleSets() {
+      return ignoreDefaultRuleSets_;
+    }
+    /**
+     * <pre>
+     * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+     * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+     * definition.
+     * </pre>
+     *
+     * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @param value The ignoreDefaultRuleSets to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIgnoreDefaultRuleSets(boolean value) {
+
+      ignoreDefaultRuleSets_ = value;
+      bitField0_ |= 0x00020000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+     * by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+     * definition.
+     * </pre>
+     *
+     * <code>bool ignore_default_rule_sets = 19 [json_name = "ignoreDefaultRuleSets"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearIgnoreDefaultRuleSets() {
+      bitField0_ = (bitField0_ & ~0x00020000);
+      ignoreDefaultRuleSets_ = false;
+      onChanged();
+      return this;
+    }
+
     private java.lang.Object routingKey_ = "";
     /**
      * <pre>
@@ -3746,7 +4116,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -3763,7 +4133,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x00010000);
+      bitField0_ = (bitField0_ & ~0x00040000);
       onChanged();
       return this;
     }
@@ -3784,7 +4154,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }

@@ -2852,6 +2852,12 @@ pub struct Project {
     /// list the caller wrote. A mounted project has none.
     #[prost(string, repeated, tag="11")]
     pub default_packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// default_rule_sets names the rule sets a check of one of this project's designs applies, each
+    /// "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+    /// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+    /// project has none.
+    #[prost(string, repeated, tag="12")]
+    pub default_rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Design is one declared design: an identity, an entry file, and its companion views.
 ///
@@ -2943,6 +2949,10 @@ pub struct Design {
     /// its predecessor, or an update (agni issue 2433). Output only.
     #[prost(message, optional, tag="27")]
     pub packs_update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// libraries_update_time is when this design's libraries last changed, by a create, a copy forward
+    /// from its predecessor, or an update. Output only.
+    #[prost(message, optional, tag="29")]
+    pub libraries_update_time: ::core::option::Option<::pbjson_types::Timestamp>,
     /// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
     /// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
     /// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -2970,6 +2980,13 @@ pub struct Design {
     /// update_mask "packs". A design in a mounted folder has none.
     #[prost(string, repeated, tag="15")]
     pub packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// libraries are the libraries this stored design reads under, each "libraries/{library}", in order
+    /// (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
+    /// copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
+    /// the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
+    /// mounted folder has none.
+    #[prost(string, repeated, tag="28")]
+    pub libraries: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// access_sources name the private sources that decide who may open this design, such as
     /// "github://acme/board", one per source its artifacts were read from through a connection (agni
     /// issue 1728). On a server with --auth, only a caller whose own connection can read every one of
@@ -3360,6 +3377,17 @@ pub struct Snapshot {
     /// own, such as to try one pack by itself. Part of the definition.
     #[prost(bool, tag="17")]
     pub ignore_attached_packs: bool,
+    /// rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+    /// issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+    /// project's default rule sets, then these, and the overlay's config layers over them all. A name the
+    /// host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+    #[prost(string, repeated, tag="18")]
+    pub rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+    /// by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+    /// definition.
+    #[prost(bool, tag="19")]
+    pub ignore_default_rule_sets: bool,
     /// routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
     /// gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
     /// and companions share one key. A client sends it as X-Agni-Design with every later request about
@@ -3611,6 +3639,38 @@ pub struct Report {
     /// with no history, has none. Output only.
     #[prost(map="string, string", tag="13")]
     pub pack_versions: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// libraries are the libraries the run read the design under, each "libraries/{library}", in order
+    /// (agni issue 2451). Output only.
+    #[prost(string, repeated, tag="14")]
+    pub libraries: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
+    #[prost(string, repeated, tag="15")]
+    pub library_hashes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// libraries_changed names each library whose hash differs now from what the run read, or which is
+    /// gone. Computed on every read. Output only.
+    #[prost(string, repeated, tag="16")]
+    pub libraries_changed: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// library_versions maps each linked library the run read to the source version it held then.
+    /// Output only.
+    #[prost(map="string, string", tag="17")]
+    pub library_versions: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
+    /// layered: the project's default rule sets, then the ones the request named. CreateReport reads the
+    /// request's from here.
+    #[prost(string, repeated, tag="18")]
+    pub rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// rule_set_hashes is each rule set's hash as the run read it, in the order of rule_sets. Output
+    /// only.
+    #[prost(string, repeated, tag="19")]
+    pub rule_set_hashes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// rule_sets_changed names each rule set whose hash differs now from what the run read, or which is
+    /// gone. Computed on every read. Output only.
+    #[prost(string, repeated, tag="20")]
+    pub rule_sets_changed: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// rule_set_versions maps each linked rule set the run read to the source version it held then.
+    /// Output only.
+    #[prost(map="string, string", tag="21")]
+    pub rule_set_versions: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// DesignRevision is a design's files as of one version of each linked source (agni issue 1725). Its
 /// name reads anywhere a design's name does: a snapshot's design, `agni check`, `agni diff`.
@@ -3697,6 +3757,10 @@ pub struct CreateReportRequest {
     /// design's own.
     #[prost(bool, tag="5")]
     pub ignore_attached_packs: bool,
+    /// ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
+    /// ones. The design's libraries still apply.
+    #[prost(bool, tag="6")]
+    pub ignore_default_rule_sets: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetReportRequest {
@@ -5473,6 +5537,163 @@ impl LexiconSource {
         }
     }
 }
+/// LibraryConfig is how to read a design. Each file tier is a `mount://` URI or a path relative to the
+/// library's own files.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LibraryConfig {
+    /// symbol_path_uris are folders of schematic symbols, `symbols:` in project.yaml.
+    #[prost(string, repeated, tag="1")]
+    pub symbol_path_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// library_uris are part libraries, `library:` in project.yaml.
+    #[prost(string, repeated, tag="2")]
+    pub library_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// library_modules and library_docs are part library modules sent as values.
+    #[prost(message, repeated, tag="3")]
+    pub library_modules: ::prost::alloc::vec::Vec<LibraryModule>,
+    #[prost(map="string, string", tag="4")]
+    pub library_docs: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// bom maps a BOM's columns to part attributes, `bom_mapping:` in project.yaml.
+    #[prost(message, optional, tag="5")]
+    pub bom: ::core::option::Option<super::config::BomMapping>,
+    /// lexicon is the naming lexicon: which names mean a rail, a ground or a class, which attributes hold
+    /// a part number, and the assignments that stamp properties on nets (agni issue 2412). It changes
+    /// what the design is, so it reads with the design. The naming rules that check names are a rule
+    /// set's.
+    #[prost(message, optional, tag="6")]
+    pub lexicon: ::core::option::Option<super::config::NamingLexicon>,
+}
+/// Library is how to read a design, kept on a server, named "libraries/{library}".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Library {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// title is the human-readable label, falling back to the id.
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub config: ::core::option::Option<LibraryConfig>,
+    /// files are the library's own files, such as a symbols folder, each with its path relative to the
+    /// library. The contents go up with SnapshotService.UploadBlobs.
+    #[prost(message, repeated, tag="4")]
+    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+    /// uri is the folder the server reads the library's files from, against which config's relative
+    /// paths resolve. It is empty for a library with no files. Output only.
+    #[prost(string, tag="5")]
+    pub uri: ::prost::alloc::string::String,
+    /// hash names the library's config and files as they are now, "sha256:<hex>". Output only.
+    #[prost(string, tag="6")]
+    pub hash: ::prost::alloc::string::String,
+    /// update_time is when the library last changed. Output only.
+    #[prost(message, optional, tag="7")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// source is where a linked library was read from, as on a linked artifact. Output only.
+    #[prost(message, optional, tag="8")]
+    pub source: ::core::option::Option<ArtifactSource>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateLibraryRequest {
+    /// library_id is the new library's id, lowercase letters, digits, '.', '_' or '-'.
+    #[prost(string, tag="1")]
+    pub library_id: ::prost::alloc::string::String,
+    /// library carries the new library's title, config and files. Its name is ignored.
+    #[prost(message, optional, tag="2")]
+    pub library: ::core::option::Option<Library>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetLibraryRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLibrariesRequest {
+    /// page_size is the maximum number of libraries to return. 0 uses the server default.
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    /// page_token continues a previous call.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    /// filter narrows the listing (AIP-160). None is supported yet, so any filter is INVALID_ARGUMENT.
+    #[prost(string, tag="3")]
+    pub filter: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListLibrariesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub libraries: ::prost::alloc::vec::Vec<Library>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateLibraryRequest {
+    /// library names the library to change and carries the new values.
+    #[prost(message, optional, tag="1")]
+    pub library: ::core::option::Option<Library>,
+    /// update_mask names the fields to change, among `title`, `config` and `files`. An empty mask
+    /// changes all three.
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteLibraryRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ImportLibraryFilesRequest {
+    /// library_id is the library's id. Empty takes project.yaml's name.
+    #[prost(string, tag="1")]
+    pub library_id: ::prost::alloc::string::String,
+    /// files are the folder's files, each path relative to the folder, project.yaml among them at the
+    /// top. The contents go up with SnapshotService.UploadBlobs.
+    #[prost(message, repeated, tag="2")]
+    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+    /// title is the library's title. Empty takes project.yaml's title.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LinkLibraryRequest {
+    /// library_id is the library's id. Empty takes project.yaml's name.
+    #[prost(string, tag="1")]
+    pub library_id: ::prost::alloc::string::String,
+    /// source names the mount, the folder holding project.yaml, and the ref.
+    #[prost(message, optional, tag="2")]
+    pub source: ::core::option::Option<ArtifactSource>,
+    /// title is the library's title. Empty takes project.yaml's title.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UnlinkLibraryRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SyncLibraryRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SyncLibraryResponse {
+    /// library is the library after the sync.
+    #[prost(message, optional, tag="1")]
+    pub library: ::core::option::Option<Library>,
+    /// from_version and to_version are the versions it held before and holds now, equal when nothing
+    /// moved.
+    #[prost(string, tag="2")]
+    pub from_version: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub to_version: ::prost::alloc::string::String,
+    /// changed is true when the sync read new config or files.
+    #[prost(bool, tag="4")]
+    pub changed: bool,
+}
 /// Operation is one piece of the server's long-running work on a design, today the preparation a
 /// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
 /// is still queued share its next preparation, so each finishes with it.
@@ -5722,6 +5943,165 @@ pub struct DeletePackRequest {
     /// "packs/{pack}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+}
+/// RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
+/// to the rule set's own files.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RuleSetConfig {
+    /// rule_uris are rule files, `rules:` in project.yaml.
+    #[prost(string, repeated, tag="1")]
+    pub rule_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// query_set_uris are query sets, `query_sets:` in project.yaml.
+    #[prost(string, repeated, tag="2")]
+    pub query_set_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// profile_uris are interface profiles, `profiles:` in project.yaml.
+    #[prost(string, repeated, tag="3")]
+    pub profile_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// param_uris are datasheet parameter folders, `params:` in project.yaml.
+    #[prost(string, repeated, tag="4")]
+    pub param_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// checklists are review checklists, by name.
+    #[prost(message, repeated, tag="5")]
+    pub checklists: ::prost::alloc::vec::Vec<NamedChecklist>,
+    /// naming_namespace is the catalog namespace the naming rules appear under, such as "acme" for
+    /// acme/signal-net-naming. The naming lexicon they read is a library's.
+    #[prost(string, tag="6")]
+    pub naming_namespace: ::prost::alloc::string::String,
+    /// naming_rules are the naming rules, `conventions.rules` in project.yaml.
+    #[prost(message, repeated, tag="7")]
+    pub naming_rules: ::prost::alloc::vec::Vec<super::config::NamingRule>,
+}
+/// RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RuleSet {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// title is the human-readable label, falling back to the id.
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub config: ::core::option::Option<RuleSetConfig>,
+    /// files are the rule set's own files, such as a profiles folder, each with its path relative to the
+    /// rule set. The contents go up with SnapshotService.UploadBlobs.
+    #[prost(message, repeated, tag="4")]
+    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+    /// uri is the folder the server reads the rule set's files from. Empty for one with no files. Output
+    /// only.
+    #[prost(string, tag="5")]
+    pub uri: ::prost::alloc::string::String,
+    /// hash names the rule set's config and files as they are now, "sha256:<hex>". Output only.
+    #[prost(string, tag="6")]
+    pub hash: ::prost::alloc::string::String,
+    /// update_time is when the rule set last changed. Output only.
+    #[prost(message, optional, tag="7")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// source is where a linked rule set was read from. Output only.
+    #[prost(message, optional, tag="8")]
+    pub source: ::core::option::Option<ArtifactSource>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRuleSetRequest {
+    /// rule_set_id is the new rule set's id, lowercase letters, digits, '.', '_' or '-'.
+    #[prost(string, tag="1")]
+    pub rule_set_id: ::prost::alloc::string::String,
+    /// rule_set carries the new rule set's title, config and files. Its name is ignored.
+    #[prost(message, optional, tag="2")]
+    pub rule_set: ::core::option::Option<RuleSet>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRuleSetRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRuleSetsRequest {
+    /// page_size is the maximum number of rule sets to return. 0 uses the server default.
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    /// page_token continues a previous call.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    /// filter narrows the listing (AIP-160). None is supported yet, so any filter is INVALID_ARGUMENT.
+    #[prost(string, tag="3")]
+    pub filter: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub rule_sets: ::prost::alloc::vec::Vec<RuleSet>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateRuleSetRequest {
+    /// rule_set names the rule set to change and carries the new values.
+    #[prost(message, optional, tag="1")]
+    pub rule_set: ::core::option::Option<RuleSet>,
+    /// update_mask names the fields to change, among `title`, `config` and `files`. An empty mask
+    /// changes all three.
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteRuleSetRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ImportRuleSetFilesRequest {
+    /// rule_set_id is the rule set's id. Empty takes project.yaml's name.
+    #[prost(string, tag="1")]
+    pub rule_set_id: ::prost::alloc::string::String,
+    /// files are the folder's files, each path relative to the folder, project.yaml among them at the
+    /// top. The contents go up with SnapshotService.UploadBlobs.
+    #[prost(message, repeated, tag="2")]
+    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+    /// title is the rule set's title. Empty takes project.yaml's title.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LinkRuleSetRequest {
+    /// rule_set_id is the rule set's id. Empty takes project.yaml's name.
+    #[prost(string, tag="1")]
+    pub rule_set_id: ::prost::alloc::string::String,
+    /// source names the mount, the folder holding project.yaml, and the ref.
+    #[prost(message, optional, tag="2")]
+    pub source: ::core::option::Option<ArtifactSource>,
+    /// title is the rule set's title. Empty takes project.yaml's title.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UnlinkRuleSetRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SyncRuleSetRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SyncRuleSetResponse {
+    /// rule_set is the rule set after the sync.
+    #[prost(message, optional, tag="1")]
+    pub rule_set: ::core::option::Option<RuleSet>,
+    /// from_version and to_version are the versions it held before and holds now, equal when nothing
+    /// moved.
+    #[prost(string, tag="2")]
+    pub from_version: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub to_version: ::prost::alloc::string::String,
+    /// changed is true when the sync read new config or files.
+    #[prost(bool, tag="4")]
+    pub changed: bool,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerInfoRequest {

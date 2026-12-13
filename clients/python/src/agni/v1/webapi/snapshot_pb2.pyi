@@ -11,7 +11,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class Snapshot(_message.Message):
-    __slots__ = ("name", "revision_id", "uri", "board_uri", "geometry_uri", "as_named", "overlay", "tiers", "consistency", "project", "files", "flatten_hierarchy", "refresh", "design", "packs", "ignore_attached_packs", "routing_key")
+    __slots__ = ("name", "revision_id", "uri", "board_uri", "geometry_uri", "as_named", "overlay", "tiers", "consistency", "project", "files", "flatten_hierarchy", "refresh", "design", "packs", "ignore_attached_packs", "rule_sets", "ignore_default_rule_sets", "routing_key")
     NAME_FIELD_NUMBER: _ClassVar[int]
     REVISION_ID_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
@@ -28,6 +28,8 @@ class Snapshot(_message.Message):
     DESIGN_FIELD_NUMBER: _ClassVar[int]
     PACKS_FIELD_NUMBER: _ClassVar[int]
     IGNORE_ATTACHED_PACKS_FIELD_NUMBER: _ClassVar[int]
+    RULE_SETS_FIELD_NUMBER: _ClassVar[int]
+    IGNORE_DEFAULT_RULE_SETS_FIELD_NUMBER: _ClassVar[int]
     ROUTING_KEY_FIELD_NUMBER: _ClassVar[int]
     name: str
     revision_id: str
@@ -45,8 +47,10 @@ class Snapshot(_message.Message):
     design: str
     packs: _containers.RepeatedScalarFieldContainer[str]
     ignore_attached_packs: bool
+    rule_sets: _containers.RepeatedScalarFieldContainer[str]
+    ignore_default_rule_sets: bool
     routing_key: str
-    def __init__(self, name: _Optional[str] = ..., revision_id: _Optional[str] = ..., uri: _Optional[str] = ..., board_uri: _Optional[str] = ..., geometry_uri: _Optional[str] = ..., as_named: _Optional[bool] = ..., overlay: _Optional[_Union[_config_pb2.OverlayConfig, _Mapping]] = ..., tiers: _Optional[_Union[SnapshotTiers, _Mapping]] = ..., consistency: _Optional[_Union[SnapshotConsistency, _Mapping]] = ..., project: _Optional[str] = ..., files: _Optional[_Iterable[_Union[SnapshotFile, _Mapping]]] = ..., flatten_hierarchy: _Optional[bool] = ..., refresh: _Optional[bool] = ..., design: _Optional[str] = ..., packs: _Optional[_Iterable[str]] = ..., ignore_attached_packs: _Optional[bool] = ..., routing_key: _Optional[str] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., revision_id: _Optional[str] = ..., uri: _Optional[str] = ..., board_uri: _Optional[str] = ..., geometry_uri: _Optional[str] = ..., as_named: _Optional[bool] = ..., overlay: _Optional[_Union[_config_pb2.OverlayConfig, _Mapping]] = ..., tiers: _Optional[_Union[SnapshotTiers, _Mapping]] = ..., consistency: _Optional[_Union[SnapshotConsistency, _Mapping]] = ..., project: _Optional[str] = ..., files: _Optional[_Iterable[_Union[SnapshotFile, _Mapping]]] = ..., flatten_hierarchy: _Optional[bool] = ..., refresh: _Optional[bool] = ..., design: _Optional[str] = ..., packs: _Optional[_Iterable[str]] = ..., ignore_attached_packs: _Optional[bool] = ..., rule_sets: _Optional[_Iterable[str]] = ..., ignore_default_rule_sets: _Optional[bool] = ..., routing_key: _Optional[str] = ...) -> None: ...
 
 class SnapshotFile(_message.Message):
     __slots__ = ("path", "sha256", "size")

@@ -150,6 +150,15 @@ type Snapshot struct {
 	// ignore_attached_packs reads a stored design under packs alone, leaving out its project's and its
 	// own, such as to try one pack by itself. Part of the definition.
 	IgnoreAttachedPacks bool `protobuf:"varint,17,opt,name=ignore_attached_packs,json=ignoreAttachedPacks,proto3" json:"ignore_attached_packs,omitempty"`
+	// rule_sets names the rule sets this snapshot is checked under, each "rulesets/{rule_set}" (agni
+	// issue 2451). A snapshot naming a stored design reads under the design's libraries first, then its
+	// project's default rule sets, then these, and the overlay's config layers over them all. A name the
+	// host does not hold is NOT_FOUND. Each read looks them up again. Part of the definition.
+	RuleSets []string `protobuf:"bytes,18,rep,name=rule_sets,json=ruleSets,proto3" json:"rule_sets,omitempty"`
+	// ignore_default_rule_sets leaves out the project's default rule sets, such as to try one rule set
+	// by itself. The design's libraries still apply, since without them it reads wrong. Part of the
+	// definition.
+	IgnoreDefaultRuleSets bool `protobuf:"varint,19,opt,name=ignore_default_rule_sets,json=ignoreDefaultRuleSets,proto3" json:"ignore_default_rule_sets,omitempty"`
 	// routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
 	// gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
 	// and companions share one key. A client sends it as X-Agni-Design with every later request about
@@ -297,6 +306,20 @@ func (x *Snapshot) GetPacks() []string {
 func (x *Snapshot) GetIgnoreAttachedPacks() bool {
 	if x != nil {
 		return x.IgnoreAttachedPacks
+	}
+	return false
+}
+
+func (x *Snapshot) GetRuleSets() []string {
+	if x != nil {
+		return x.RuleSets
+	}
+	return nil
+}
+
+func (x *Snapshot) GetIgnoreDefaultRuleSets() bool {
+	if x != nil {
+		return x.IgnoreDefaultRuleSets
 	}
 	return false
 }
@@ -1087,7 +1110,7 @@ var File_agni_v1_webapi_snapshot_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xf9\x04\n" +
+	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xcf\x05\n" +
 	"\bSnapshot\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vrevision_id\x18\x02 \x01(\tR\n" +
@@ -1106,7 +1129,9 @@ const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\arefresh\x18\r \x01(\bR\arefresh\x12\x16\n" +
 	"\x06design\x18\x0e \x01(\tR\x06design\x12\x14\n" +
 	"\x05packs\x18\x0f \x03(\tR\x05packs\x122\n" +
-	"\x15ignore_attached_packs\x18\x11 \x01(\bR\x13ignoreAttachedPacks\x12\x1f\n" +
+	"\x15ignore_attached_packs\x18\x11 \x01(\bR\x13ignoreAttachedPacks\x12\x1b\n" +
+	"\trule_sets\x18\x12 \x03(\tR\bruleSets\x127\n" +
+	"\x18ignore_default_rule_sets\x18\x13 \x01(\bR\x15ignoreDefaultRuleSets\x12\x1f\n" +
 	"\vrouting_key\x18\x10 \x01(\tR\n" +
 	"routingKey\"N\n" +
 	"\fSnapshotFile\x12\x12\n" +

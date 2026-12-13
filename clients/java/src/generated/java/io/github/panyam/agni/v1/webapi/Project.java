@@ -51,6 +51,8 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     defaultPacks_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    defaultRuleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -419,6 +421,71 @@ private static final long serialVersionUID = 0L;
     return defaultPacks_.getByteString(index);
   }
 
+  public static final int DEFAULT_RULE_SETS_FIELD_NUMBER = 12;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList defaultRuleSets_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return A list containing the defaultRuleSets.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getDefaultRuleSetsList() {
+    return defaultRuleSets_;
+  }
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @return The count of defaultRuleSets.
+   */
+  public int getDefaultRuleSetsCount() {
+    return defaultRuleSets_.size();
+  }
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @param index The index of the element to return.
+   * @return The defaultRuleSets at the given index.
+   */
+  public java.lang.String getDefaultRuleSets(int index) {
+    return defaultRuleSets_.get(index);
+  }
+  /**
+   * <pre>
+   * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * project has none.
+   * </pre>
+   *
+   * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the defaultRuleSets at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getDefaultRuleSetsBytes(int index) {
+    return defaultRuleSets_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -450,6 +517,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < defaultPacks_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, defaultPacks_.getRaw(i));
+    }
+    for (int i = 0; i < defaultRuleSets_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 12, defaultRuleSets_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -483,6 +553,14 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getDefaultPacksList().size();
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < defaultRuleSets_.size(); i++) {
+        dataSize += computeStringSizeNoTag(defaultRuleSets_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getDefaultRuleSetsList().size();
     }
     return size;
   }
@@ -523,6 +601,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDesignsList())) return false;
     if (!getDefaultPacksList()
         .equals(other.getDefaultPacksList())) return false;
+    if (!getDefaultRuleSetsList()
+        .equals(other.getDefaultRuleSetsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -551,6 +631,10 @@ private static final long serialVersionUID = 0L;
     if (getDefaultPacksCount() > 0) {
       hash = (37 * hash) + DEFAULT_PACKS_FIELD_NUMBER;
       hash = (53 * hash) + getDefaultPacksList().hashCode();
+    }
+    if (getDefaultRuleSetsCount() > 0) {
+      hash = (37 * hash) + DEFAULT_RULE_SETS_FIELD_NUMBER;
+      hash = (53 * hash) + getDefaultRuleSetsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -717,6 +801,8 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       defaultPacks_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      defaultRuleSets_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -774,6 +860,10 @@ private static final long serialVersionUID = 0L;
         defaultPacks_.makeImmutable();
         result.defaultPacks_ = defaultPacks_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        defaultRuleSets_.makeImmutable();
+        result.defaultRuleSets_ = defaultRuleSets_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -824,6 +914,16 @@ private static final long serialVersionUID = 0L;
         } else {
           ensureDefaultPacksIsMutable();
           defaultPacks_.addAll(other.defaultPacks_);
+        }
+        onChanged();
+      }
+      if (!other.defaultRuleSets_.isEmpty()) {
+        if (defaultRuleSets_.isEmpty()) {
+          defaultRuleSets_ = other.defaultRuleSets_;
+          bitField0_ |= 0x00000040;
+        } else {
+          ensureDefaultRuleSetsIsMutable();
+          defaultRuleSets_.addAll(other.defaultRuleSets_);
         }
         onChanged();
       }
@@ -883,6 +983,11 @@ private static final long serialVersionUID = 0L;
               defaultPacks_.add(input.readStringRequireUtf8());
               break;
             } // case 90
+            case 98: {
+              ensureDefaultRuleSetsIsMutable();
+              defaultRuleSets_.add(input.readStringRequireUtf8());
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1785,6 +1890,180 @@ private static final long serialVersionUID = 0L;
       ensureDefaultPacksIsMutable();
       defaultPacks_.add(value);
       bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList defaultRuleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureDefaultRuleSetsIsMutable() {
+      if (!defaultRuleSets_.isModifiable()) {
+        defaultRuleSets_ = new com.google.protobuf.LazyStringArrayList(defaultRuleSets_);
+      }
+      bitField0_ |= 0x00000040;
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @return A list containing the defaultRuleSets.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getDefaultRuleSetsList() {
+      defaultRuleSets_.makeImmutable();
+      return defaultRuleSets_;
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @return The count of defaultRuleSets.
+     */
+    public int getDefaultRuleSetsCount() {
+      return defaultRuleSets_.size();
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param index The index of the element to return.
+     * @return The defaultRuleSets at the given index.
+     */
+    public java.lang.String getDefaultRuleSets(int index) {
+      return defaultRuleSets_.get(index);
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the defaultRuleSets at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getDefaultRuleSetsBytes(int index) {
+      return defaultRuleSets_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param index The index to set the value at.
+     * @param value The defaultRuleSets to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDefaultRuleSets(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDefaultRuleSetsIsMutable();
+      defaultRuleSets_.set(index, value);
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param value The defaultRuleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDefaultRuleSets(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDefaultRuleSetsIsMutable();
+      defaultRuleSets_.add(value);
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param values The defaultRuleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllDefaultRuleSets(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureDefaultRuleSetsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, defaultRuleSets_);
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDefaultRuleSets() {
+      defaultRuleSets_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000040);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_rule_sets names the rule sets a check of one of this project's designs applies, each
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
+     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * project has none.
+     * </pre>
+     *
+     * <code>repeated string default_rule_sets = 12 [json_name = "defaultRuleSets"];</code>
+     * @param value The bytes of the defaultRuleSets to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDefaultRuleSetsBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureDefaultRuleSetsIsMutable();
+      defaultRuleSets_.add(value);
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
