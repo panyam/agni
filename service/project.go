@@ -354,13 +354,14 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 	return resp, nil
 }
 
-// packNames checks a project's default packs, each "packs/{pack}" and named once (agni issue 1704). A
-// pack named here need not exist yet, as a design a project lists need not.
-func packNames(names []string) ([]string, error) {
+// keptNames checks a list of names of kind k, such as a project's default rule sets or a design's
+// libraries, each named once (agni issues 1704, 2451). A name here need not exist yet, as a design a
+// project lists need not.
+func keptNames(k packKind, names []string) ([]string, error) {
 	seen := map[string]bool{}
 	for _, n := range names {
-		if _, ok := PackID(n); !ok {
-			return nil, fmt.Errorf("%w: %q is not a pack resource name, packs/{pack}", ErrInvalidArgument, n)
+		if _, ok := k.id(n); !ok {
+			return nil, k.badName(n)
 		}
 		if seen[n] {
 			return nil, fmt.Errorf("%w: %s is named twice", ErrInvalidArgument, n)
@@ -383,7 +384,7 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 	if err != nil {
 		return nil, err
 	}
-	packs, err := packNames(req.GetProject().GetDefaultPacks())
+	packs, err := keptNames(ruleSetsKind, req.GetProject().GetDefaultRuleSets())
 	if err != nil {
 		return nil, err
 	}
@@ -395,7 +396,7 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 		} else if !errors.Is(err, ErrNotFound) {
 			return err
 		}
-		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), Designs: designs, DefaultPacks: packs}
+		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), Designs: designs, DefaultRuleSets: packs}
 		return s.records.Create(ctx, id, p)
 	})
 	if err != nil {
@@ -413,7 +414,7 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 	}
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
-		paths = []string{"title", "designs", "default_packs"}
+		paths = []string{"title", "designs", "default_rule_sets"}
 	}
 	return s.records.Update(ctx, id, func(p *webapi.Project) error {
 		var err error
@@ -425,12 +426,12 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 				if p.Designs, err = designNames(req.GetProject().GetDesigns()); err != nil {
 					return err
 				}
-			case "default_packs":
-				if p.DefaultPacks, err = packNames(req.GetProject().GetDefaultPacks()); err != nil {
+			case "default_rule_sets":
+				if p.DefaultRuleSets, err = keptNames(ruleSetsKind, req.GetProject().GetDefaultRuleSets()); err != nil {
 					return err
 				}
 			default:
-				return fmt.Errorf("%w: update_mask names %q; a stored project's title, designs and default_packs can change", ErrInvalidArgument, f)
+				return fmt.Errorf("%w: update_mask names %q; a stored project's title, designs and default_rule_sets can change", ErrInvalidArgument, f)
 			}
 		}
 		return nil
@@ -605,4 +606,29 @@ func uriMount(s string) string {
 		return ""
 	}
 	return u.Mount
+}
+
+// ProjectApplying returns the stored project that applies ruleSet by default, "projects/{project}",
+// so a design checked under a project.yaml's rules sits in one project with the others that are
+// (agni issue 2451). It is the first stored project, by name, whose default rule sets list ruleSet,
+// or a new one titled title that lists it alone. A server that keeps no projects answers "".
+func (s *ProjectService) ProjectApplying(ctx context.Context, ruleSet, title string) (string, error) {
+	if s.records == nil {
+		return "", nil
+	}
+	all, err := s.records.List(ctx)
+	if err != nil {
+		return "", err
+	}
+	slices.SortFunc(all, func(a, b *webapi.Project) int { return strings.Compare(a.GetName(), b.GetName()) })
+	for _, p := range all {
+		if slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
+			return p.GetName(), nil
+		}
+	}
+	p, err := s.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: title, DefaultRuleSets: []string{ruleSet}}})
+	if err != nil {
+		return "", err
+	}
+	return p.GetName(), nil
 }

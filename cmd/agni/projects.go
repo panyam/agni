@@ -92,12 +92,13 @@ func projectsCmd() *cobra.Command {
 			return nil
 		},
 	}
-	packs := &cobra.Command{
-		Use:   "packs <project> [<pack>...]",
-		Short: "Set the packs a report on the project's designs applies first, in order",
-		Long: `packs replaces the project's default packs with the ones named, each as <id> or packs/<id>, in
-the order they layer (agni issue 1704). A report that names the project applies them over the
-design's own intent, before the packs the report names. Naming none clears the list.`,
+	ruleSets := &cobra.Command{
+		Use:   "rulesets <project> [<rule set>...]",
+		Short: "Set the rule sets a check of the project's designs applies first, in order",
+		Long: `rulesets replaces the project's default rule sets with the ones named, each as <id> or
+rulesets/<id>, in the order they layer (agni issues 1704, 2451). A check, a review or a report of one
+of the project's designs applies them after the design's libraries, before the rule sets it names.
+Naming none clears the list.`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
@@ -109,13 +110,13 @@ design's own intent, before the packs the report names. Naming none clears the l
 				return err
 			}
 			p, err := c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
-				Project:    &webapi.Project{Name: name, DefaultPacks: packNames(args[1:])},
-				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_packs"}},
+				Project:    &webapi.Project{Name: name, DefaultRuleSets: ruleSetNames(args[1:])},
+				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_rule_sets"}},
 			})
 			if err != nil {
 				return err
 			}
-			for _, k := range p.GetDefaultPacks() {
+			for _, k := range p.GetDefaultRuleSets() {
 				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", p.GetName(), k)
 			}
 			return nil
@@ -123,7 +124,7 @@ design's own intent, before the packs the report names. Naming none clears the l
 	}
 	get := &cobra.Command{
 		Use:   "get <project>",
-		Short: "Print a project's designs and default packs, one per line",
+		Short: "Print a project's designs and default rule sets, one per line",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
@@ -142,12 +143,12 @@ design's own intent, before the packs the report names. Naming none clears the l
 			for _, d := range p.GetDesigns() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  design\t%s\n", d)
 			}
-			for _, k := range p.GetDefaultPacks() {
-				fmt.Fprintf(cmd.OutOrStdout(), "  pack\t%s\n", k)
+			for _, k := range p.GetDefaultRuleSets() {
+				fmt.Fprintf(cmd.OutOrStdout(), "  rule set\t%s\n", k)
 			}
 			return nil
 		},
 	}
-	cmd.AddCommand(create, add, packs, get)
+	cmd.AddCommand(create, add, ruleSets, get)
 	return cmd
 }

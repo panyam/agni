@@ -304,18 +304,18 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 		return nil, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, given)
 	}
 	d := req.GetDesign()
-	packs, err := packNames(d.GetPacks())
+	packs, err := keptNames(librariesKind, d.GetLibraries())
 	if err != nil {
 		return nil, err
 	}
-	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Packs: packs, Predecessor: d.GetPredecessor()}
+	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Libraries: packs, Predecessor: d.GetPredecessor()}
 	if err := checkDesignConfig(d.GetConfig()); err != nil {
 		return nil, err
 	}
 	if rec.Related, err = s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated()); err != nil {
 		return nil, err
 	}
-	out, _, err := s.createStored(ctx, given, rec)
+	out, _, err := s.createStored(ctx, given, rec, "")
 	if err != nil {
 		return nil, err
 	}
@@ -373,11 +373,11 @@ func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesig
 		if p == "series" {
 			return nil, nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
 		}
-		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "packs" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" {
-			return nil, nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, packs, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
+		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "libraries" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" {
+			return nil, nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, libraries, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
 		}
-		if p == "packs" {
-			if _, err := packNames(in.GetPacks()); err != nil {
+		if p == "libraries" {
+			if _, err := keptNames(librariesKind, in.GetLibraries()); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -426,11 +426,11 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 				r.FlattenHierarchy = in.GetFlattenHierarchy()
 			case "config.intent":
 				r.Intent = in.GetConfig().GetIntent()
-			case "packs":
-				if !slices.Equal(r.Packs, in.GetPacks()) {
-					r.PacksUpdateTime = time.Now().UTC().Truncate(time.Second)
+			case "libraries":
+				if !slices.Equal(r.Libraries, in.GetLibraries()) {
+					r.LibrariesUpdateTime = time.Now().UTC().Truncate(time.Second)
 				}
-				r.Packs = in.GetPacks()
+				r.Libraries = in.GetLibraries()
 			case "on_source_change":
 				r.OnSourceChange = in.GetOnSourceChange()
 			case "predecessor":
@@ -468,7 +468,7 @@ func checkDesignConfig(cfg *webapi.AnalysisConfig) error {
 	rest := proto.Clone(cfg).(*webapi.AnalysisConfig)
 	rest.Intent = nil
 	if !proto.Equal(rest, &webapi.AnalysisConfig{}) {
-		return fmt.Errorf("%w: a stored design keeps its intent alone; put conventions, checklists, profiles and params in a pack", ErrInvalidArgument)
+		return fmt.Errorf("%w: a stored design keeps its intent alone; put conventions, symbols and the BOM mapping in a library, and checklists, profiles and params in a rule set", ErrInvalidArgument)
 	}
 	if _, err := intentSource(cfg, "design"); err != nil {
 		return err

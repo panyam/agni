@@ -109,20 +109,24 @@ func TestImportDesignFilesKeepsANamedParamsFolder(t *testing.T) {
 	}
 }
 
-func TestADesignsPacksAreKeptAndChecked(t *testing.T) {
+func TestADesignsLibrariesAreKeptAndChecked(t *testing.T) {
 	ctx := context.Background()
 	svc, _, _ := designService(t)
-	d, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "bb", Design: &webapi.Design{Packs: []string{"packs/house"}}})
-	if err != nil || !slices.Equal(d.GetPacks(), []string{"packs/house"}) {
-		t.Fatalf("CreateDesign with packs = %v, %v", d.GetPacks(), err)
+	d, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "bb", Design: &webapi.Design{Libraries: []string{"libraries/house"}}})
+	if err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/house"}) {
+		t.Fatalf("CreateDesign with libraries = %v, %v", d.GetLibraries(), err)
 	}
-	up := &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/bb", Packs: []string{"packs/house", "packs/extra"}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}
-	if d, err = svc.UpdateDesign(ctx, up); err != nil || !slices.Equal(d.GetPacks(), []string{"packs/house", "packs/extra"}) {
-		t.Errorf("UpdateDesign packs = %v, %v", d.GetPacks(), err)
+	up := &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/bb", Libraries: []string{"libraries/house", "libraries/extra"}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}
+	if d, err = svc.UpdateDesign(ctx, up); err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/house", "libraries/extra"}) {
+		t.Errorf("UpdateDesign libraries = %v, %v", d.GetLibraries(), err)
 	}
-	up.Design.Packs = []string{"house"}
+	up.Design.Libraries = []string{"house"}
 	if _, err := svc.UpdateDesign(ctx, up); !errors.Is(err, service.ErrInvalidArgument) {
-		t.Errorf("UpdateDesign with a bare pack id = %v, want ErrInvalidArgument", err)
+		t.Errorf("UpdateDesign with a bare library id = %v, want ErrInvalidArgument", err)
+	}
+	up.Design.Libraries = []string{"rulesets/house"}
+	if _, err := svc.UpdateDesign(ctx, up); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("UpdateDesign naming a rule set as a library = %v, want ErrInvalidArgument, since a design names no rule set", err)
 	}
 }
 

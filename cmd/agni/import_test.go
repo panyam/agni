@@ -96,8 +96,9 @@ func TestAnImportOpensForEveryoneAndKeepsEachCommit(t *testing.T) {
 	}
 }
 
-// A design whose design.yaml extends the repo's project imports with the project kept as a pack, and
-// bob, with no GitHub connection, opens and checks it under that pack (agni issue 2071).
+// A design whose design.yaml extends the repo's project imports with the project kept as a library
+// and a rule set, and bob, with no GitHub connection, opens and checks it under them (agni issues
+// 2071, 2451).
 func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 	old := authgate.CacheTTL
 	authgate.CacheTTL = time.Millisecond
@@ -141,24 +142,24 @@ func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 
 	t.Setenv(envToken, tokens["bob"])
 	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/bb"})
-	if err != nil || !slices.Equal(d.GetPacks(), []string{"packs/acme"}) || len(d.GetAccessSources()) != 0 {
-		t.Errorf("bob's GetDesign bb = %v, %v; want the design under packs/acme, guarded by nothing", d, err)
+	if err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/acme"}) || len(d.GetAccessSources()) != 0 {
+		t.Errorf("bob's GetDesign bb = %v, %v; want the design under libraries/acme, guarded by nothing", d, err)
 	}
-	if out, err := runCobra(t, packsCmd(), "get", "acme", "--remote", url); err != nil || strings.Contains(out, "opens for who can read") {
-		t.Errorf("bob's packs get acme = %q, %v; want the project's pack, open to him", out, err)
+	if out, err := runCobra(t, ruleSetsCmd(), "get", "acme", "--remote", url); err != nil || strings.Contains(out, "opens for who can read") {
+		t.Errorf("bob's rulesets get acme = %q, %v; want the project's rule set, open to him", out, err)
 	}
 	must(runAgni(t, "check", "designs/bb", "--remote", url))
 
 	// A commit that changes only the project leaves the design's files as they were, and a re-import
-	// still moves the pack to it (agni issue 2076).
+	// still moves the library and the rule set to it (agni issues 2076, 2451).
 	repo.Commit("main", map[string]string{"project.yaml": "name: acme\ntitle: Acme boards, rev 2\nconventions:\n  name: acme-rev2\n"}, nil)
 	t.Setenv(envToken, tokens["alice"])
 	if out := must(runDesigns(t, url, "import", "bb", "acme/boards", "--folder", "designs/bb")); !strings.HasPrefix(out, "designs/bb\tunchanged\n") {
 		t.Errorf("alice's re-import after a project-only commit = %q; want designs/bb unchanged", out)
 	}
-	pack, err := webapiconnect.NewPackServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetPack(context.Background(), &webapi.GetPackRequest{Name: "packs/acme"})
-	if err != nil || pack.GetTitle() != "Acme boards, rev 2" || pack.GetConfig().GetConventions().GetName() != "acme-rev2" {
-		t.Errorf("bob's GetPack acme after the re-import = %v, %v; want the title and conventions the new commit gives", pack, err)
+	set, err := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetRuleSet(context.Background(), &webapi.GetRuleSetRequest{Name: "rulesets/acme"})
+	if err != nil || set.GetTitle() != "Acme boards, rev 2" || set.GetConfig().GetNamingNamespace() != "acme-rev2" {
+		t.Errorf("bob's GetRuleSet acme after the re-import = %v, %v; want the title and conventions the new commit gives", set, err)
 	}
 }
 

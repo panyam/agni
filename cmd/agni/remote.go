@@ -404,11 +404,12 @@ func (r *remoteServer) lexicon() lexiconAPI {
 	return webapiconnect.NewLexiconServiceClient(r.http, r.url)
 }
 
-// storedDesignPacks is the packs a stored design reads under by default, when check or review names
-// one, designs/<id>, on a server and passes no --pack (agni issue 1756). A design added from a
-// mounted project names that project's pack, so its rules apply with no flag. It notes the packs on
-// stderr, since rules nobody typed decide the run. Anything else returns none.
-func storedDesignPacks(cmd *cobra.Command, remoteURL, arg string) ([]string, error) {
+// storedDesignRuleSets is the rule sets a stored design is checked under by default, its project's,
+// when check or review names one, designs/<id>, on a server and passes no --rule-set (agni issues
+// 1756, 2451). A design added from a mounted project sits in the project that checks under that
+// project's rule set, so its rules apply with no flag. It notes the rule sets and the design's
+// libraries on stderr, since rules nobody typed decide the run. Anything else returns none.
+func storedDesignRuleSets(cmd *cobra.Command, remoteURL, arg string) ([]string, error) {
 	if remoteURL == "" || !storedDesignArg(arg) {
 		return nil, nil
 	}
@@ -416,15 +417,41 @@ func storedDesignPacks(cmd *cobra.Command, remoteURL, arg string) ([]string, err
 	if err != nil {
 		return nil, err
 	}
-	d, err := webapiconnect.NewDesignServiceClient(r.http, r.url).GetDesign(cmd.Context(), &webapi.GetDesignRequest{Name: service.StandaloneDesignName(strings.TrimPrefix(arg, "designs/"))})
+	ctx := cmd.Context()
+	d, err := webapiconnect.NewDesignServiceClient(r.http, r.url).GetDesign(ctx, &webapi.GetDesignRequest{Name: service.StandaloneDesignName(strings.TrimPrefix(arg, "designs/"))})
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	packs := d.GetPacks()
-	if len(packs) > 0 {
-		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its packs %s; pass --pack to name others\n", arg, strings.Join(packs, ", "))
+	var sets []string
+	if s := d.GetSeries(); s != "" {
+		projects := webapiconnect.NewProjectServiceClient(r.http, r.url)
+		series, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: s})
+		if err == nil && series.GetProject() != "" {
+			p, perr := projects.GetProject(ctx, &webapi.GetProjectRequest{Name: series.GetProject()})
+			err = perr
+			sets = p.GetDefaultRuleSets()
+		}
+		if err != nil && connect.CodeOf(err) != connect.CodeNotFound {
+			return nil, rpcFailed(err)
+		}
 	}
-	return packs, nil
+	if libs := d.GetLibraries(); len(libs) > 0 {
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its libraries %s\n", arg, strings.Join(libs, ", "))
+	}
+	if len(sets) > 0 {
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: checking %s under its project's rule sets %s; pass --rule-set to name more\n", arg, strings.Join(sets, ", "))
+	}
+	return sets, nil
+}
+
+// getRuleSet reads one rule set the server keeps, by resource name, as the record its checklists are
+// layered from.
+func (r *remoteServer) getRuleSet(ctx context.Context, name string) (*webapi.Pack, error) {
+	s, err := webapiconnect.NewRuleSetServiceClient(r.http, r.url).GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: name})
+	if err != nil {
+		return nil, rpcFailed(err)
+	}
+	return &webapi.Pack{Name: s.GetName(), Title: s.GetTitle(), Config: &webapi.AnalysisConfig{Checklists: s.GetConfig().GetChecklists()}}, nil
 }
 
 // envToken names the variable a CLI command reads its --remote server's token from.

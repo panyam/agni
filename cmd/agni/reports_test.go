@@ -38,15 +38,13 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	store, uploads := t.TempDir(), t.TempDir()
 	srv := designServer(t, store, uploads)
 	project := tutorialProject(t)
-	if out, err := runPacks(t, srv.URL, "push", project); err != nil {
-		t.Fatalf("packs push: %v\n%s", err, out)
+	pushProject(t, srv.URL, project)
+	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, srv.URL)
+	strict := func(pattern string) *webapi.RuleSet {
+		return &webapi.RuleSet{Name: "rulesets/strict", Config: &webapi.RuleSetConfig{NamingNamespace: "strict",
+			NamingRules: []*configpb.NamingRule{{Name: "no-pmic", Severity: "warning", Why: "a test convention", Allow: []string{pattern}}}}}
 	}
-	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.URL)
-	strict := func(pattern string) *webapi.Pack {
-		return &webapi.Pack{Name: "packs/strict", Config: &webapi.AnalysisConfig{Conventions: &configpb.NamingConvention{Name: "strict",
-			Rules: []*configpb.NamingRule{{Name: "no-pmic", Severity: "warning", Why: "a test convention", Allow: []string{pattern}}}}}}
-	}
-	if _, err := packs.CreatePack(ctx, &webapi.CreatePackRequest{PackId: "strict", Pack: strict("^CAN")}); err != nil {
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "strict", RuleSet: strict("^CAN")}); err != nil {
 		t.Fatal(err)
 	}
 	design := filepath.Join(project, "boards", "gw")
@@ -54,17 +52,18 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 
-	out, err := runReports(t, srv.URL, "create", "designs/gw", "--pack", "gateway", "--id", "under-gateway")
-	if err != nil || !strings.Contains(out, "designs/gw/reports/under-gateway\tpacks/gateway\t") || !strings.HasSuffix(strings.TrimSpace(out), "current") {
-		t.Fatalf("reports create --pack gateway = %q, %v; want the report named, current", out, err)
+	out, err := runReports(t, srv.URL, "create", "designs/gw", "--rule-set", "gateway", "--id", "under-gateway")
+	if err != nil || !strings.Contains(out, "designs/gw/reports/under-gateway\tlibraries/gateway,rulesets/gateway\t") || !strings.HasSuffix(strings.TrimSpace(out), "current") {
+		t.Fatalf("reports create --rule-set gateway = %q, %v; want the report named, under the library and the rule set once, current", out, err)
 	}
-	// The push attached packs/gateway to gw, so a report under strict alone has to leave it out
-	// (agni issue 2433).
-	if out, err := runReports(t, srv.URL, "create", "gw", "--pack", "strict", "--ignore-attached-packs", "--id", "under-strict"); err != nil {
-		t.Fatalf("reports create --pack strict --ignore-attached-packs: %v\n%s", err, out)
+	// The push put gw in the project that checks under rulesets/gateway, so a report under strict
+	// alone has to leave the project's out. The design still reads under its library (agni issues
+	// 2433, 2451).
+	if out, err := runReports(t, srv.URL, "create", "gw", "--rule-set", "strict", "--ignore-default-rule-sets", "--id", "under-strict"); err != nil || !strings.Contains(out, "\tlibraries/gateway,rulesets/strict\t") {
+		t.Fatalf("reports create --rule-set strict --ignore-default-rule-sets = %q, %v; want it under the library and strict alone", out, err)
 	}
-	if out, err := runReports(t, srv.URL, "create", "gw", "--pack", "strict", "--id", "layered"); err != nil || !strings.Contains(out, "packs/gateway,packs/strict") {
-		t.Fatalf("reports create --pack strict = %q, %v; want it under the attached packs/gateway, then packs/strict", out, err)
+	if out, err := runReports(t, srv.URL, "create", "gw", "--rule-set", "strict", "--id", "layered"); err != nil || !strings.Contains(out, "libraries/gateway,rulesets/gateway,rulesets/strict") {
+		t.Fatalf("reports create --rule-set strict = %q, %v; want it under the library, the project's rulesets/gateway, then rulesets/strict", out, err)
 	}
 
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
@@ -85,35 +84,35 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	if len(got) != 3 || gw == nil || st == nil || both == nil {
 		t.Fatalf("reports = %v; want under-gateway, under-strict and layered", got)
 	}
-	// A later pack's convention replaces an earlier one's, and profiles accumulate, so the layered
-	// report holds strict's convention and gateway's profiles.
-	if !hasRulePrefix(reportKeys(both), "strict/no-pmic") || hasRulePrefix(reportKeys(both), "gateway/") || !hasRulePrefix(reportKeys(both), "gateway-profiles/") || len(both.GetPackHashes()) != 2 {
-		t.Errorf("the layered report = %d pack hashes, findings %v; want strict's convention, gateway's profiles and both hashes", len(both.GetPackHashes()), reportKeys(both))
+	// A later rule set's naming rules replace an earlier one's, and profiles accumulate, so the
+	// layered report holds strict's naming rules and gateway's profiles.
+	if !hasRulePrefix(reportKeys(both), "strict/no-pmic") || hasRulePrefix(reportKeys(both), "gateway/") || !hasRulePrefix(reportKeys(both), "gateway-profiles/") || len(both.GetRuleSetHashes()) != 2 {
+		t.Errorf("the layered report = %d rule set hashes, findings %v; want strict's naming rules, gateway's profiles and both hashes", len(both.GetRuleSetHashes()), reportKeys(both))
 	}
 	if _, err := designs.DeleteReport(ctx, &webapi.DeleteReportRequest{Name: both.GetName()}); err != nil {
 		t.Fatal(err)
 	}
 	delete(got, "layered")
 	if local := findingKeys(t, "check", design); !slices.Equal(reportKeys(gw), local) {
-		t.Errorf("the report under packs/gateway = %d findings, check on the folder = %d; want the same set\nonly in the report: %v\nonly on the folder: %v",
+		t.Errorf("the report under rulesets/gateway = %d findings, check on the folder = %d; want the same set\nonly in the report: %v\nonly on the folder: %v",
 			len(reportKeys(gw)), len(local), minus(reportKeys(gw), local), minus(local, reportKeys(gw)))
 	}
 	if !hasRulePrefix(reportKeys(st), "strict/no-pmic") || hasRulePrefix(reportKeys(st), "gateway/") || hasRulePrefix(reportKeys(gw), "strict/") {
-		t.Errorf("each report holds its own pack's convention findings; got gateway %v, strict %v", reportKeys(gw), reportKeys(st))
+		t.Errorf("each report holds its own rule set's naming findings; got gateway %v, strict %v", reportKeys(gw), reportKeys(st))
 	}
 	for _, r := range got {
-		if r.GetDesignChanged() || len(r.GetPacksChanged()) > 0 || r.GetDesignHash() == "" || len(r.GetPackHashes()) != 1 {
-			t.Errorf("%s = changed %v %v, hashes %q %v; want current, with the hashes it ran on", r.GetName(), r.GetDesignChanged(), r.GetPacksChanged(), r.GetDesignHash(), r.GetPackHashes())
+		if r.GetDesignChanged() || len(r.GetRuleSetsChanged()) > 0 || len(r.GetLibrariesChanged()) > 0 || r.GetDesignHash() == "" || len(r.GetRuleSetHashes()) != 1 || len(r.GetLibraryHashes()) != 1 {
+			t.Errorf("%s = changed %v %v %v, hashes %q %v %v; want current, with the hashes it ran on", r.GetName(), r.GetDesignChanged(), r.GetLibrariesChanged(), r.GetRuleSetsChanged(), r.GetDesignHash(), r.GetLibraryHashes(), r.GetRuleSetHashes())
 		}
 	}
 
-	if _, err := packs.UpdatePack(ctx, &webapi.UpdatePackRequest{Pack: strict("^(CAN|PMIC)"), UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}}); err != nil {
+	if _, err := sets.UpdateRuleSet(ctx, &webapi.UpdateRuleSetRequest{RuleSet: strict("^(CAN|PMIC)"), UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}}); err != nil {
 		t.Fatal(err)
 	}
 	got = list(designs)
-	if !slices.Equal(got["under-strict"].GetPacksChanged(), []string{"packs/strict"}) || len(got["under-gateway"].GetPacksChanged()) != 0 {
-		t.Errorf("after packs/strict changed, packs_changed = %v and %v; want packs/strict on its report alone",
-			got["under-strict"].GetPacksChanged(), got["under-gateway"].GetPacksChanged())
+	if !slices.Equal(got["under-strict"].GetRuleSetsChanged(), []string{"rulesets/strict"}) || len(got["under-gateway"].GetRuleSetsChanged()) != 0 || len(got["under-strict"].GetLibrariesChanged()) != 0 {
+		t.Errorf("after rulesets/strict changed, rule_sets_changed = %v and %v, libraries_changed %v; want rulesets/strict on its report alone",
+			got["under-strict"].GetRuleSetsChanged(), got["under-gateway"].GetRuleSetsChanged(), got["under-strict"].GetLibrariesChanged())
 	}
 
 	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {
@@ -137,15 +136,13 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	}
 }
 
-// A report naming a project applies the project's default packs first, and a pack the request also
-// names applies once (agni issue 1704).
-func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
+// A report naming a project applies the project's default rule sets first, and a rule set the
+// request also names applies once (agni issues 1704, 2451).
+func TestAReportAppliesItsProjectsDefaultRuleSets(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	project := tutorialProject(t)
-	if out, err := runPacks(t, srv.URL, "push", project); err != nil {
-		t.Fatalf("packs push: %v\n%s", err, out)
-	}
+	pushProject(t, srv.URL, project)
 	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
@@ -153,24 +150,25 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Designs: []string{"designs/gw"}}}); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runProjects(t, srv.URL, "packs", "lab", "gateway"); err != nil || !strings.Contains(out, "projects/lab\tpacks/gateway") {
-		t.Fatalf("projects packs = %q, %v; want packs/gateway listed", out, err)
+	if out, err := runProjects(t, srv.URL, "rulesets", "lab", "gateway"); err != nil || !strings.Contains(out, "projects/lab\trulesets/gateway") {
+		t.Fatalf("projects rulesets = %q, %v; want rulesets/gateway listed", out, err)
 	}
-	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  design\tdesigns/gw\n") || !strings.Contains(out, "  pack\tpacks/gateway\n") {
-		t.Errorf("projects get = %q, %v; want its design and its default pack", out, err)
+	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  design\tdesigns/gw\n") || !strings.Contains(out, "  rule set\trulesets/gateway\n") {
+		t.Errorf("projects get = %q, %v; want its design and its default rule set", out, err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	resp, err := designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/gw", Project: "projects/lab", Report: &webapi.Report{Packs: []string{"packs/gateway"}}})
+	resp, err := designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/gw", Project: "projects/lab", Report: &webapi.Report{RuleSets: []string{"rulesets/gateway"}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r := resp; !slices.Equal(r.GetPacks(), []string{"packs/gateway"}) || r.GetProject() != "projects/lab" || !hasRulePrefix(reportKeys(r), "gateway/") {
-		t.Errorf("report = packs %v, project %q, findings %v; want packs/gateway once, from projects/lab, its convention applied", r.GetPacks(), r.GetProject(), reportKeys(r))
+	if r := resp; !slices.Equal(r.GetRuleSets(), []string{"rulesets/gateway"}) || r.GetProject() != "projects/lab" || !hasRulePrefix(reportKeys(r), "gateway/") {
+		t.Errorf("report = rule sets %v, project %q, findings %v; want rulesets/gateway once, from projects/lab, its naming rules applied", r.GetRuleSets(), r.GetProject(), reportKeys(r))
 	}
 	for name, req := range map[string]*webapi.CreateReportRequest{
-		"a mounted design": {Parent: "designs/none"},
-		"a missing pack":   {Parent: "designs/gw", Report: &webapi.Report{Packs: []string{"packs/none"}}},
-		"a bad pack name":  {Parent: "designs/gw", Report: &webapi.Report{Packs: []string{"projects/lab"}}},
+		"a mounted design":            {Parent: "designs/none"},
+		"a missing rule set":          {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"rulesets/none"}}},
+		"a bad rule set name":         {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"projects/lab"}}},
+		"a library named as rule set": {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"libraries/gateway"}}},
 	} {
 		if _, err := designs.CreateReport(ctx, req); err == nil {
 			t.Errorf("CreateReport with %s succeeded; want it refused", name)
@@ -192,7 +190,7 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 func TestAReportListingLeavesTheRunOut(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
-	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(tutorialProject(t), "boards", "gw"), "--id", "gw", "--no-pack", "--yes"); err != nil {
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(tutorialProject(t), "boards", "gw"), "--id", "gw", "--no-project", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	if out, err := runReports(t, srv.URL, "create", "designs/gw", "--id", "r"); err != nil {

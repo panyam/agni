@@ -102,13 +102,14 @@ func TestAListedTierFolderIsNotNoted(t *testing.T) {
 	}
 }
 
-// packs push names the folders the pack leaves out, since a pack holds only what project.yaml lists.
-func TestPacksPushNotesAnUnlistedTierFolder(t *testing.T) {
+// rulesets push names the folders the rule set leaves out, since a rule set holds only what
+// project.yaml lists.
+func TestRuleSetsPushNotesAnUnlistedTierFolder(t *testing.T) {
 	root := unlistedProject(t)
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	notes := captureUnlisted(t)
-	if out, err := runPacks(t, srv.URL, "push", root); err != nil {
-		t.Fatalf("packs push: %v\n%s", err, out)
+	if out, err := runRuleSets(t, srv.URL, "push", root); err != nil {
+		t.Fatalf("rulesets push: %v\n%s", err, out)
 	}
-	wantUnlistedNote(t, "packs push", notes.String())
+	wantUnlistedNote(t, "rulesets push", notes.String())
 }

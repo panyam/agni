@@ -576,10 +576,12 @@ func (s *SnapshotService) UpdateSnapshot(ctx context.Context, req *webapi.Update
 				def.Refresh = next.GetRefresh()
 			case "design":
 				def.Design = next.GetDesign()
-			case "packs":
-				def.Packs = next.GetPacks()
+			case "rule_sets":
+				def.RuleSets = next.GetRuleSets()
+			case "ignore_default_rule_sets":
+				def.IgnoreDefaultRuleSets = next.GetIgnoreDefaultRuleSets()
 			default:
-				return nil, fmt.Errorf("%w: %q is not a field UpdateSnapshot can change; it can change uri, design, packs, board_uri, geometry_uri, as_named, overlay, files, flatten_hierarchy and refresh", ErrInvalidArgument, p)
+				return nil, fmt.Errorf("%w: %q is not a field UpdateSnapshot can change; it can change uri, design, rule_sets, ignore_default_rule_sets, board_uri, geometry_uri, as_named, overlay, files, flatten_hierarchy and refresh", ErrInvalidArgument, p)
 			}
 		}
 	}
@@ -792,20 +794,27 @@ func (s *SnapshotService) packsMoved(ctx context.Context, e *snapshotEntry, def 
 	return err != nil || !slices.Equal(now, e.packHashes)
 }
 
-// packNamesOf is the packs a definition reads under. A definition naming a stored design reads
-// under the packs attached to it first, then the ones it names (agni issues 1756, 2433), so a design
-// added from a project reads under that project's pack with no --pack. ignore_attached_packs, or a
-// definition naming files, reads under the named ones alone. A pack named twice applies once, at its
-// first place.
+// packNamesOf is the libraries and rule sets a definition reads under, in the order they layer. A
+// definition naming a stored design reads under the design's libraries first, then its project's
+// default rule sets, then the rule sets it names (agni issues 1756, 2433, 2451), so a design added
+// from a project reads under that project's library and rule set with no --rule-set.
+// ignore_default_rule_sets leaves out the project's, and keeps the design's libraries, since without
+// them the design reads wrong. A definition naming files reads under the named rule sets alone. A
+// name given twice applies once, at its first place.
 func (s *SnapshotService) packNamesOf(ctx context.Context, def *webapi.Snapshot) ([]string, error) {
-	if def.GetDesign() == "" || def.GetIgnoreAttachedPacks() || s.projects == nil {
-		return def.GetPacks(), nil
+	for _, n := range def.GetRuleSets() {
+		if _, ok := ruleSetsKind.id(n); !ok {
+			return nil, ruleSetsKind.badName(n)
+		}
+	}
+	if def.GetDesign() == "" || s.projects == nil {
+		return def.GetRuleSets(), nil
 	}
 	var attached []string
 	switch {
 	case s.projects.AttachedPacks != nil:
 		var err error
-		if attached, err = s.projects.AttachedPacks(ctx, def.GetDesign()); err != nil {
+		if attached, err = s.projects.AttachedPacks(ctx, def.GetDesign(), !def.GetIgnoreDefaultRuleSets()); err != nil {
 			return nil, err
 		}
 	case s.projects.Designs != nil:
@@ -813,9 +822,9 @@ func (s *SnapshotService) packNamesOf(ctx context.Context, def *webapi.Snapshot)
 		if err != nil {
 			return nil, err
 		}
-		attached = d.GetPacks()
+		attached = d.GetLibraries()
 	}
-	return appendNew(attached, def.GetPacks()...), nil
+	return appendNew(attached, def.GetRuleSets()...), nil
 }
 
 // appendNew appends each of more that list does not hold yet, in order.
@@ -851,15 +860,15 @@ type DesignLookup interface {
 }
 
 // DesignSnapshotID is the snapshot id every client uses for a snapshot that names a design, and
-// optionally packs, and no other definition (agni issues 1695, 1704). It is "d-" and the first 16 hex
-// digits of a SHA-256. With no packs the hash is of the design's name alone. With packs it is of the
-// name and each pack's name in order, each after a NUL, so one design read under two pack sets is two
-// snapshots. Two clients opening one design under the same packs then ingest once, since Ingest
-// returns the snapshot an id already holds for the same definition.
-func DesignSnapshotID(design string, packs ...string) string {
+// optionally rule sets, and no other definition (agni issues 1695, 1704, 2451). It is "d-" and the
+// first 16 hex digits of a SHA-256. With no rule sets the hash is of the design's name alone. With
+// rule sets it is of the name and each rule set's name in order, each after a NUL, so one design
+// checked under two lists is two snapshots. Two clients opening one design under the same rule sets
+// then ingest once, since Ingest returns the snapshot an id already holds for the same definition.
+func DesignSnapshotID(design string, ruleSets ...string) string {
 	h := sha256.New()
 	h.Write([]byte(design))
-	for _, p := range packs {
+	for _, p := range ruleSets {
 		h.Write([]byte{0})
 		h.Write([]byte(p))
 	}
@@ -884,9 +893,10 @@ func definitionOf(s *webapi.Snapshot) *webapi.Snapshot {
 		Files:       s.GetFiles(),
 		Refresh:     s.GetRefresh(),
 		Design:      s.GetDesign(),
-		Packs:       s.GetPacks(),
+		RuleSets:    s.GetRuleSets(),
 
-		FlattenHierarchy: s.GetFlattenHierarchy(),
+		IgnoreDefaultRuleSets: s.GetIgnoreDefaultRuleSets(),
+		FlattenHierarchy:      s.GetFlattenHierarchy(),
 	}
 }
 

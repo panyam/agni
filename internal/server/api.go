@@ -31,6 +31,10 @@ type API struct {
 	// Pack serves the stored packs, "packs/{pack}" (agni issue 1704). Nil serves none and refuses
 	// every write.
 	Pack *service.PackService
+	// Library and RuleSet serve the stored libraries and rule sets, "libraries/{library}" and
+	// "rulesets/{rule_set}" (agni issue 2451). Nil serves none and refuses every write.
+	Library *service.LibraryService
+	RuleSet *service.RuleSetService
 	// Operation answers the server's operations, "operations/{operation}" (agni issue 2318). Nil
 	// answers an empty store.
 	Operation *service.OperationService
@@ -123,6 +127,16 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		pack = service.NewPackService(nil, nil)
 	}
 	add(webapiconnect.NewPackServiceHandler(pack, timed))
+	library := a.Library
+	if library == nil {
+		library = service.NewLibraryService(nil)
+	}
+	add(webapiconnect.NewLibraryServiceHandler(library, timed))
+	ruleSet := a.RuleSet
+	if ruleSet == nil {
+		ruleSet = service.NewRuleSetService(nil)
+	}
+	add(webapiconnect.NewRuleSetServiceHandler(ruleSet, timed))
 	conns := a.Connection
 	if conns == nil {
 		conns = service.NewConnectionService(nil, nil)

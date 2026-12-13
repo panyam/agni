@@ -30,8 +30,10 @@ import (
 // pushOptions are what a push was told on its command line.
 type pushOptions struct {
 	id, title, series, project, predecessor string
-	// pack, when not empty, is the "packs/{pack}" pushExtends kept, and the design reads under it.
-	pack string
+	// library and ruleSet, when not empty, are what pushExtends kept from the project.yaml the
+	// design extends, and projectTitle is its title. The design reads under the library, and a new
+	// series goes in the project that checks under the rule set (agni issue 2451).
+	library, ruleSet, projectTitle string
 	// yes writes the series into design.yaml without asking, and append and newSeries answer the
 	// copy guard.
 	yes, append, newSeries bool
@@ -186,8 +188,13 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	made := ""
 	if s == nil {
 		project := ""
-		if o.project != "" {
+		switch {
+		case o.project != "":
 			if project, err = resolveProject(ctx, c.projects, o.project); err != nil {
+				return err
+			}
+		case o.ruleSet != "":
+			if project, err = c.projectApplying(ctx, o.ruleSet, o.projectTitle); err != nil {
 				return err
 			}
 		}
@@ -261,11 +268,11 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	if err != nil {
 		return err
 	}
-	// The design reads under the project pack pushExtends kept, as AddDesigns attaches one (agni issue
-	// 2114). A pack the design already names, or one a person added, stays where it is.
-	if o.pack != "" && !slices.Contains(d.GetPacks(), o.pack) {
-		in := &webapi.Design{Name: name, Packs: append(slices.Clone(d.GetPacks()), o.pack)}
-		if d, err = c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
+	// The design reads under the library pushExtends kept, as AddDesigns attaches one (agni issues
+	// 2114, 2451). A library the design already names, or one a person added, stays where it is.
+	if o.library != "" && !slices.Contains(d.GetLibraries(), o.library) {
+		in := &webapi.Design{Name: name, Libraries: append(slices.Clone(d.GetLibraries()), o.library)}
+		if d, err = c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}); err != nil {
 			return err
 		}
 	}

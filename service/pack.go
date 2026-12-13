@@ -117,9 +117,25 @@ func PackHash(p *webapi.Pack) string {
 	return "sha256:" + hex.EncodeToString(h.Sum(nil))
 }
 
-// PackLookup finds a pack by its resource name, "packs/{pack}". An unknown name is ErrNotFound.
+// PackLookup finds a library or a rule set by its resource name, "libraries/{library}" or
+// "rulesets/{rule_set}", as the record a server keeps it as. An unknown name is ErrNotFound.
+// *PackService is one for its own kind, and Keepers is one for several kinds.
 type PackLookup interface {
-	GetPack(ctx context.Context, req *webapi.GetPackRequest) (*webapi.Pack, error)
+	Kept(ctx context.Context, name string) (*webapi.Pack, error)
+}
+
+// Keepers looks each name up in the keeper of its kind, so one lookup reads a design's libraries and
+// a check's rule sets (agni issue 2451). A name of no kind it keeps is INVALID_ARGUMENT.
+type Keepers []*PackService
+
+// Kept returns the record name names from the keeper whose kind it is.
+func (ks Keepers) Kept(ctx context.Context, name string) (*webapi.Pack, error) {
+	for _, k := range ks {
+		if k != nil && strings.HasPrefix(name, k.kind.prefix) {
+			return k.Kept(ctx, name)
+		}
+	}
+	return nil, fmt.Errorf("%w: %q is neither a library, libraries/{library}, nor a rule set, rulesets/{rule_set}", ErrInvalidArgument, name)
 }
 
 // ResolvePacks looks up the packs names lists, in the order named. A name listed twice is
@@ -142,7 +158,7 @@ func ResolvePacks(ctx context.Context, lookup PackLookup, names []string) ([]*we
 			return nil, fmt.Errorf("%w: %s is named twice", ErrInvalidArgument, name)
 		}
 		seen[name] = true
-		p, err := lookup.GetPack(ctx, &webapi.GetPackRequest{Name: name})
+		p, err := lookup.Kept(ctx, name)
 		if err != nil {
 			return nil, err
 		}
@@ -216,6 +232,33 @@ func checkPackOf(k packKind, p *webapi.Pack) error {
 		}
 	}
 	return nil
+}
+
+// ProjectParts splits the record a project folder makes, as projects.PackFromFiles reads it, into the
+// library and the rule set a server keeps from it as id (agni issue 2451). Each keeps its part of the
+// config and only the files that part names, so a client can compare their hashes with the server's
+// before it sends the folder. A config with intent is INVALID_ARGUMENT.
+func ProjectParts(id string, p *webapi.Pack) (library, ruleSet *webapi.Pack, err error) {
+	part := func(k packKind) (*webapi.Pack, error) {
+		cfg, err := k.part(p.GetConfig())
+		if err != nil {
+			return nil, err
+		}
+		out := &webapi.Pack{Name: k.name(id), Title: p.GetTitle(), Config: cfg}
+		for _, f := range p.GetFiles() {
+			if configNames(cfg, f.GetPath()) {
+				out.Files = append(out.Files, f)
+			}
+		}
+		return out, nil
+	}
+	if library, err = part(librariesKind); err != nil {
+		return nil, nil, err
+	}
+	if ruleSet, err = part(ruleSetsKind); err != nil {
+		return nil, nil, err
+	}
+	return library, ruleSet, nil
 }
 
 // configNames reports whether one of cfg's relative file tiers names file, as the file itself or a
@@ -564,4 +607,24 @@ func (s *PackService) keepPack(ctx context.Context, id, title, pid string, pack 
 		p.Title, p.Config, p.Files, p.Source = pack.GetTitle(), pack.GetConfig(), pack.GetFiles(), pack.GetSource()
 		return nil
 	}, s.blobs)
+}
+
+// ImportFiles keeps the record a project folder's files make as id, creating it or replacing it
+// whole, as ImportLibraryFiles and ImportRuleSetFiles do for their kinds. An empty id or title takes
+// project.yaml's.
+func (s *PackService) ImportFiles(ctx context.Context, id, title string, files []*webapi.SnapshotFile) (*webapi.Pack, error) {
+	return s.importFiles(ctx, id, title, files)
+}
+
+// KeptID extracts the id from the name of a library, "libraries/{library}", or a rule set,
+// "rulesets/{rule_set}". A rule set's profiles and rules then take the name a project of that id
+// would give them, so a rule set pushed from a project.yaml names its rules as a run on the
+// project's folder does (agni issues 1704, 2451).
+func KeptID(name string) (string, bool) {
+	for _, k := range []packKind{librariesKind, ruleSetsKind, packsKind} {
+		if id, ok := k.id(name); ok {
+			return id, true
+		}
+	}
+	return "", false
 }

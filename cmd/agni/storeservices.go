@@ -60,23 +60,23 @@ func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.Desig
 	return nil
 }
 
-// storeServices builds the project, design and pack services `agni serve` answers with (agni issues
-// 1694, 1704, 1732, 1736, 1739). Its designs are the records it keeps: with --store, the designs and
+// storeServices builds the project and design services `agni serve` answers with, and the keepers of
+// its libraries and rule sets (agni issues 1694, 1704, 1732, 1736, 1739, 2451). Its designs are the records it keeps: with --store, the designs and
 // projects its callers create or add from a mounted folder, as records in st. With --uploads it keeps their
 // files too, by hash under uploadsDir, and serves each design's view as the mount "uploads". Uploaded
 // blobs go to the same folder, so they outlive a restart, and a sweep at startup and every hour
-// after removes what nothing names. The sweep stops when ctx ends. With --store it keeps packs too, and a pack's files go to --uploads beside the designs'.
+// after removes what nothing names. The sweep stops when ctx ends. With --store it keeps libraries and rule sets too, and their files go to --uploads beside the designs'.
 // With --store and checks, it keeps each design's reports, each run by checks. spawn starts each
 // goroutine it leaves running, so the caller can wait for them once ctx ends (agni issue 1869).
-func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *service.PackService, error) {
+func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *keepers, error) {
 	projectSvc := service.NewProjectService(projectStore)
 	var store service.DesignStore
-	var packStore service.PackStore
+	var libStore, setStore service.PackStore
 	var reportStore service.ReportStore
 	var seriesRecs service.SeriesRecords
 	if st != nil {
 		recs := map[string]records.Store{}
-		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storePacksDir, storeReportsDir, storeSnapshotsDir} {
+		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storeLibrariesDir, storeRuleSetsDir, storeReportsDir, storeSnapshotsDir} {
 			r, err := storeRecords(st, name)
 			if err != nil {
 				return nil, nil, nil, err
@@ -92,11 +92,12 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			return nil, nil, nil, err
 		}
 		projectRecs := projects.NewProjects(recs[storeProjectsDir])
-		packs := projects.NewPacks(recs[storePacksDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount)
+		libs := projects.NewKindPacks(recs[storeLibrariesDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "libraries/", "@libraries")
+		sets := projects.NewKindPacks(recs[storeRuleSetsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "rulesets/", "@rulesets")
 		reports := projects.NewReports(recs[storeReportsDir])
 		// A view the uploads folder lacks, as after a bucket --uploads lost its local copy, is built
 		// again from the blobs (agni issue 1730).
-		for name, rebuild := range map[string]func(context.Context) (int, error){"design": dirStore.RebuildViews, "pack": packs.RebuildViews} {
+		for name, rebuild := range map[string]func(context.Context) (int, error){"design": dirStore.RebuildViews, "library": libs.RebuildViews, "rule set": sets.RebuildViews} {
 			n, err := rebuild(ctx)
 			if err != nil {
 				return nil, nil, nil, err
@@ -121,7 +122,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			}
 			return pinned, nil
 		})
-		store, packStore, reportStore = dirStore, packs, reports
+		store, libStore, setStore, reportStore = dirStore, libs, sets, reports
 		// A Datastore store can strand a large record's parts when a server dies mid-write, and sweeps
 		// them as the uploads are swept (agni issue 1823).
 		if sw, ok := st.Records.(records.Sweeper); ok {
@@ -138,7 +139,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
 			// server up for weeks doesn't keep every replaced artifact's files (agni issue 1742).
 			sweep := func() error {
-				if err := sweepUploads(ms, dirStore, packs, snapshots, log); err != nil {
+				if err := sweepUploads(ms, dirStore, []*projects.DirPacks{libs, sets}, snapshots, log); err != nil {
 					return err
 				}
 				return trimUploads(ctx, dirStore, st.UploadsCacheMax, log)
@@ -174,16 +175,21 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		// A snapshot may name its design, designs/{d}, and Ingest looks it up here (agni issue 1695).
 		resolver.Designs = catalog
 	}
-	// A linked pack read from a private source opens only for who can read it (agni issue 1801).
-	packSvc := service.NewPackService(packStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard)
+	// A linked library or rule set read from a private source opens only for who can read it (agni
+	// issue 1801).
+	kept := &keepers{
+		libraries: service.NewLibraryKeeper(libStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
+		ruleSets:  service.NewRuleSetKeeper(setStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
+	}
 	if resolver != nil {
-		// A snapshot may name the packs it is read under, packs/{k} (agni issue 1704).
-		resolver.Packs = packSvc
+		// A snapshot reads under its design's libraries and the rule sets it names (agni issue 2451).
+		resolver.Packs = kept.lookup()
 	}
 	designSvc := service.NewDesignService(catalog, resolver.Blob).WithProjects(projectSvc)
 	projectSvc.WithDesigns(designSvc)
 	if resolver != nil {
-		// A snapshot naming a design reads under its project's packs and its own first (agni issue 2433).
+		// A snapshot naming a design reads under its libraries and its project's rule sets first (agni
+		// issues 2433, 2451).
 		resolver.AttachedPacks = designSvc.AttachedPacks
 	}
 	if seriesRecs != nil {
@@ -192,17 +198,17 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	// A mounted project lists the stored designs read from its folder (agni issue 1756).
 	projectSvc.WithSourcedDesigns(designSvc.SourcedFrom)
 	if reportStore != nil && checks != nil {
-		// A report runs a check under packs and keeps it under its design (agni issue 1704).
-		designSvc.WithReports(reportStore, checks, packSvc)
+		// A report runs a check under rule sets and keeps it under its design (agni issue 1704).
+		designSvc.WithReports(reportStore, checks, kept.lookup())
 	}
 	// AddDesigns proposes a mounted folder's designs and reads their files (agni issue 1736).
 	designSvc.WithMountFiles(service.NewWorkspaceService(osWorkspace(ms)).WithDesignFiles(resolver, osFiles(ms)), osFiles(ms))
-	if packStore != nil && resolver != nil && resolver.Blobs != nil {
-		// An added design's project becomes a pack it reads under, as `agni designs push` keeps one
-		// (agni issue 1756).
-		designSvc.WithProjectPacks(projectPacker(ms, packSvc, resolver.Blobs))
+	if libStore != nil && resolver != nil && resolver.Blobs != nil {
+		// An added design's project becomes a library it reads under and a rule set its project
+		// checks under, as `agni designs push` keeps them (agni issues 1756, 2451).
+		designSvc.WithProjectPacks(projectPacker(ms, kept, resolver.Blobs))
 	}
-	return projectSvc, designSvc, packSvc, nil
+	return projectSvc, designSvc, kept, nil
 }
 
 // sweepRecords sweeps a store's stranded records now and every sweepInterval until ctx ends.
@@ -295,32 +301,38 @@ func storeRecords(store *storeurl.Store, name string) (records.Store, error) {
 // sweepUploads removes the design views, pack views and blobs in --uploads that nothing names and
 // that are older than sweepGrace. A blob is named by a design's record, a stored snapshot, a pack,
 // or a runtime mount's snapshot manifest through the mounts registry. It logs what it removed.
-func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, packs *projects.DirPacks, snapshots *osSnapshotStore, log *serveLog) error {
+func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*projects.DirPacks, snapshots *osSnapshotStore, log *serveLog) error {
 	ctx := context.Background()
 	keep, err := snapshots.Hashes(ctx)
 	if err != nil {
 		return fmt.Errorf("sweeping --uploads: %w", err)
 	}
-	packHashes, err := packs.Hashes(ctx)
-	if err != nil {
-		return fmt.Errorf("sweeping --uploads: %w", err)
+	for _, k := range kept {
+		hashes, err := k.Hashes(ctx)
+		if err != nil {
+			return fmt.Errorf("sweeping --uploads: %w", err)
+		}
+		maps.Copy(keep, hashes)
 	}
-	maps.Copy(keep, packHashes)
 	var more []blobs.Referrer
 	if ms != nil && ms.Blobs() != nil {
 		// A runtime mount's snapshot is files in the blobs too (agni issues 1735, 1759).
 		more = append(more, ms.Registry().BlobRefs(ms.Blobs()))
 	}
-	packViews, err := packs.Sweep(ctx, sweepGrace)
-	if err != nil {
-		return fmt.Errorf("sweeping --uploads: %w", err)
+	packViews := 0
+	for _, k := range kept {
+		n, err := k.Sweep(ctx, sweepGrace)
+		if err != nil {
+			return fmt.Errorf("sweeping --uploads: %w", err)
+		}
+		packViews += n
 	}
 	views, removed, err := dirStore.Sweep(keep, sweepGrace, more...)
 	if err != nil {
 		return fmt.Errorf("sweeping --uploads: %w", err)
 	}
 	if views+packViews+removed > 0 {
-		log.Printf("note: swept %d old design views, %d old pack views and %d files nothing names from --uploads", views, packViews, removed)
+		log.Printf("note: swept %d old design views, %d old library and rule set views and %d files nothing names from --uploads", views, packViews, removed)
 	}
 	return nil
 }
@@ -371,48 +383,59 @@ func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, lo
 	return nil
 }
 
-// projectPacker keeps a mounted project.yaml as a pack, as `agni designs push` keeps the project a
-// folder's design.yaml extends (agni issue 1756). It reads the project through its host path with
-// localPack, puts the files' contents in the uploads, and imports the pack. A pack the server holds
-// with the same hash is left as it is.
-func projectPacker(ms *mountset.Table, packs *service.PackService, blobs service.UploadStore) service.ProjectPacker {
-	return func(ctx context.Context, project mounts.URI, live service.ProjectFiles) (string, error) {
-		var pack *webapi.Pack
-		var files fileSet
+// projectPacker keeps a mounted project.yaml as a library and a rule set, as `agni designs push`
+// keeps the project a folder's design.yaml extends (agni issues 1756, 2451). It reads the project
+// through its host path, or through live, puts the files' contents in the uploads, and imports each
+// part the server lacks with the same hash.
+func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore) service.ProjectPacker {
+	return func(ctx context.Context, project mounts.URI, live service.ProjectFiles) (string, string, string, error) {
+		var p localProject
 		var err error
 		if live != nil {
-			pack, files, err = sourcePack(ctx, project, live)
+			p, err = sourceProject(ctx, project, live)
 		} else {
 			host, rerr := ms.Resolve(project)
 			if rerr != nil {
-				return "", rerr
+				return "", "", "", rerr
 			}
-			if pack, files, _, err = localPack(host, "", ""); err != nil {
+			if p, err = readLocalProject(host); err != nil {
 				err = fmt.Errorf("%w: %v", service.ErrInvalidArgument, err)
 			}
 		}
 		if err != nil {
-			return "", err
+			return "", "", "", err
 		}
-		if have, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: pack.GetName()}); err == nil && have.GetHash() == service.PackHash(pack) {
-			return pack.GetName(), nil
+		lib, set, err := service.ProjectParts(p.id, p.record)
+		if err != nil {
+			return "", "", "", err
 		}
-		for _, b := range files.byHash {
-			if _, err := blobs.Put(b); err != nil {
-				return "", err
+		put := false
+		for _, part := range []struct {
+			keeper *service.PackService
+			want   *webapi.Pack
+		}{{kept.libraries, lib}, {kept.ruleSets, set}} {
+			if have, err := part.keeper.Kept(ctx, part.want.GetName()); err == nil && have.GetHash() == service.PackHash(part.want) {
+				continue
+			}
+			if !put {
+				for _, b := range p.files.byHash {
+					if _, err := blobs.Put(b); err != nil {
+						return "", "", "", err
+					}
+				}
+				put = true
+			}
+			if _, err := part.keeper.ImportFiles(ctx, p.id, p.title, p.files.files); err != nil {
+				return "", "", "", err
 			}
 		}
-		out, err := packs.ImportPackFiles(ctx, &webapi.ImportPackFilesRequest{PackId: strings.TrimPrefix(pack.GetName(), "packs/"), Title: pack.GetTitle(), Files: files.files})
-		if err != nil {
-			return "", err
-		}
-		return out.GetName(), nil
+		return lib.GetName(), set.GetName(), orDefault(p.title, p.id), nil
 	}
 }
 
-// sourcePack is localPack over the project folder files reads, which is the source as it is now
-// rather than the mount's own view (agni issue 2293). project is the project.yaml's URI.
-func sourcePack(ctx context.Context, project mounts.URI, files service.ProjectFiles) (*webapi.Pack, fileSet, error) {
+// sourceProject is readLocalProject over the project folder files reads, which is the source as it
+// is now rather than the mount's own view (agni issue 2293). project is the project.yaml's URI.
+func sourceProject(ctx context.Context, project mounts.URI, files service.ProjectFiles) (localProject, error) {
 	dir := project
 	dir.Path = path.Dir(project.Path)
 	if dir.Path == "." {
@@ -420,7 +443,7 @@ func sourcePack(ctx context.Context, project mounts.URI, files service.ProjectFi
 	}
 	listed, err := files.Walk(ctx, dir)
 	if err != nil {
-		return nil, fileSet{}, err
+		return localProject{}, err
 	}
 	rels := make([]string, 0, len(listed))
 	for _, u := range listed {
@@ -431,21 +454,20 @@ func sourcePack(ctx context.Context, project mounts.URI, files service.ProjectFi
 		u.Path = path.Join(dir.Path, rel)
 		return files.ReadFile(ctx, u)
 	}
-	declared, pack, kept, err := projects.PackFromFiles(rels, read)
+	declared, rec, kept, err := projects.PackFromFiles(rels, read)
 	if err != nil {
-		return nil, fileSet{}, fmt.Errorf("%w: %s: %v", service.ErrInvalidArgument, project, err)
+		return localProject{}, fmt.Errorf("%w: %s: %v", service.ErrInvalidArgument, project, err)
 	}
 	var set fileSet
 	for _, rel := range append([]string{projects.ProjectDescriptor}, kept...) {
 		b, err := read(rel)
 		if err != nil {
-			return nil, fileSet{}, err
+			return localProject{}, err
 		}
 		set.addBytes(rel, b)
 	}
-	pack.Name = packName(declared)
-	pack.Files = set.files[1:]
-	return pack, set, nil
+	rec.Files = set.files[1:]
+	return localProject{id: declared, title: rec.GetTitle(), record: rec, files: set, descriptor: project.String()}, nil
 }
 
 // operationRecords adapts --store's records to service.OperationRecords (agni issue 2318), with a

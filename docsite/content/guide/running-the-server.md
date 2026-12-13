@@ -297,43 +297,51 @@ an ODB++ board and an EDIF schematic export declared together stay one design. A
 link replaces what the design kept, and a `design.yaml` without one of those keys leaves the design's
 own. So `flatten_hierarchy: false` turns a whole read off, and deleting the line does not (agni issue
 1887). `agni designs get` says "reads every hierarchical block" for a design that does. Nothing else
-from the descriptor is kept. The
-project's convention, checklists, profiles and params go up as a pack, `packs/<id>`, which `agni
-packs push` reads from a `project.yaml` (agni issue 1704). A check names the pack, and the server
-reads the design under it:
+from the descriptor is kept.
+
+The project goes up in two parts (agni issue 2451). A library, `libraries/<id>`, says how to read
+a design: its symbol folders, part libraries, `bom_mapping:` and naming lexicon. A rule set,
+`rulesets/<id>`, says what to check it for: its profiles, params, query sets, rules, checklists and
+naming rules. `agni libraries push` and `agni rulesets push` each read their part from a
+`project.yaml`. A check names rule sets, and the server reads the design under its libraries:
 
 ```bash
-agni packs push ./b200 --remote http://localhost:8080
-agni checklists packs/b200 --remote http://localhost:8080
-agni check designs/memory_unit --pack b200 --remote http://localhost:8080
-agni review designs/memory_unit --pack b200 --remote http://localhost:8080
+agni libraries push ./b200 --remote http://localhost:8080
+agni rulesets push ./b200 --remote http://localhost:8080
+agni checklists rulesets/b200 --remote http://localhost:8080
+agni check designs/memory_unit --rule-set b200 --remote http://localhost:8080
+agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
 ```
 
-`review` takes its checklist from the pack, the project's first one unless `--checklist` names
-another. `agni checklists packs/<id>` lists them, the default first, and a design on the server has
-none of its own to list. When the folder's `design.yaml` extends the project, `agni designs push` keeps the project
-as the pack itself, under its `name:`, and says the `--pack` to use. A pack the server holds with the
-same hash is left alone, and `--no-pack` skips it.
+`review` takes its checklist from the rule sets, the project's first one unless `--checklist`
+names another. `agni checklists rulesets/<id>` lists them, the default first, and a design on the
+server has none of its own to list. A `project.yaml` that declares `intent:` is refused, since
+intent belongs in each design's `design.yaml`.
 
-A report keeps such a check under the design, and says later whether the design's files or the pack
-changed since it ran:
+When the folder's `design.yaml` extends the project, `agni designs push` keeps both parts itself,
+under the project's `name:`. The design then reads under the library. A new series goes in the
+stored project that checks under the rule set by default, made when the server has none, so a check
+of the design by name runs the project's rules with no `--rule-set`. One the server holds with the
+same hash is left alone, and `--no-project` skips both.
+
+A report keeps such a check under the design, and says later whether the design's files, a library
+or a rule set changed since it ran:
 
 ```bash
-agni reports create designs/memory_unit --pack b200 --remote http://localhost:8080
+agni reports create designs/memory_unit --rule-set b200 --remote http://localhost:8080
 agni reports list designs/memory_unit --remote http://localhost:8080
 ```
 
-`push` takes the pack's id from the project's `name:`, so its profile rules are named
-`b200-profiles/...` as they are on the folder. `--pack` repeats, and each pack layers over the one
-before it. Under `--pack` the server's catalog decides the rules, so `--rule` names go as written and
-`--tag` is refused.
+`push` takes the rule set's id from the project's `name:`, so its profile rules are named
+`b200-profiles/...` as they are on the folder. `--rule-set` repeats, and each one layers over the
+one before it. On a stored design the server's catalog decides the rules, so `--rule` names go as
+written and `--tag` is refused.
 
-A design reads under the packs attached to it first: the default packs of the project its series
-names, then its own, which a push sets to the pack it kept (agni issue 2433). The `--pack` ones
-layer over those, a pack named twice applies once, and `--ignore-attached-packs` applies the
-`--pack` ones alone. A new revision starts with its predecessor's packs. A design holds the packs
-it reads under, such as the one with its project's symbols, and a check names the rules it runs
-with `--pack`. Agni issue 2451 splits the two into libraries and rule sets.
+A design reads under its libraries first, then its project's default rule sets, the project its
+series names, then the `--rule-set` ones (agni issues 2433, 2451). A rule set named twice applies
+once, and `--ignore-default-rule-sets` leaves the project's out. The design's libraries always
+apply, since without them it reads wrong. A new revision starts with its predecessor's libraries.
+`agni projects rulesets <project> <id>...` sets a project's default rule sets.
 
 A snapshot can name its design the same way, `Snapshot.design`. The id `DesignSnapshotID` derives
 from the name lets every client that opens the design share one snapshot, and a server started with
@@ -423,11 +431,12 @@ Some schematics keep their parts' pins in separate symbol files: gEDA, Lepton an
 files from the folders a `design.yaml` names under `symbols:` (agni issue 1756). An added design
 keeps each of those folders as an artifact of its own, a symbol library, even when the folder sits
 beside the board's rather than inside it. So the design reads alone. When the `design.yaml` extends
-a project, the server keeps that project as a pack, as `agni designs push` does, and the design
-reads under it. So the project's own symbol folders, profiles and conventions are shared by every
-design added from it, held once. `agni check designs/<id>` with no `--pack` reads under the design's
-packs, and says so. The files themselves are stored once by hash, however many designs copy them.
-`--no-symbol-copy` leaves the design's own symbol folders out, for a library a pack already holds,
+a project, the server keeps that project as a library and a rule set, as `agni designs push` does.
+The design reads under the library, and a new series goes in the project that checks under the
+rule set. So the project's own symbol folders, profiles and conventions are shared by every design
+added from it, held once. `agni check designs/<id>` with no `--rule-set` reads under the design's
+libraries and its project's rule sets, and says so. The files themselves are stored once by hash, however many designs copy them.
+`--no-symbol-copy` leaves the design's own symbol folders out, for symbols a library already holds,
 and names each one it left out.
 
 A folder the `design.yaml` names under `params:` is kept the same way, as an artifact of its own,
@@ -437,8 +446,8 @@ TPD3S014 spec, and without it a stored Glasgow failed `input-protection` on its 
 
 The bill of materials the `design.yaml` names under `bom:` is kept too, as an artifact named `bom`
 (agni issue 2106). So the `bom-*` rules run on `agni check designs/<id>` as they do on the folder.
-The BOM reads under the `bom_mapping:` the design declares, else under its packs'. An add and a push
-both keep the project as the design's pack (agni issue 2114). A link of the entry a `design.yaml`
+The BOM reads under the `bom_mapping:` the design declares, else under its libraries'. An add and a
+push both keep the project as the design's library (agni issues 2114, 2451). A link of the entry a `design.yaml`
 names links its BOM too, from the same repo and ref, and keeps its `bom_mapping:`. A `design.yaml`
 that drops `bom:` drops the kept BOM on the next push or `add --update`.
 
@@ -802,37 +811,37 @@ from before a sync says `run on earlier design files`, with the commit it ran on
 `Design.on_source_change` through `UpdateDesign`, `ArtifactSource.newer_version`, and
 `WorkspaceService.CreateMountWebhook`.
 
-### Linking a pack to a repo
+### Linking a library or a rule set to a repo
 
 Say the team keeps its rules in a repo, with a `project.yaml`, its profiles and its datasheet
-parameters at the top. A pack can read them from there rather than from `agni packs push` (agni issue
-1801). Mount the repo, then link the pack to a folder in it at a ref:
+parameters at the top. A rule set can read them from there rather than from `agni rulesets push`
+(agni issue 1801). Mount the repo, then link the rule set to a folder in it at a ref:
 
 ```bash
 agni mounts add rules github://acme/agni-packs --ref main --connection acme --remote http://localhost:8080
-agni packs link house rules@main --remote http://localhost:8080
-agni check designs/bb --pack house --remote http://localhost:8080
+agni rulesets link house rules@main --remote http://localhost:8080
+agni check designs/bb --rule-set house --remote http://localhost:8080
 ```
 
-The source reads as `designs link` reads one, `<mount>[/<path>][@<ref>]`, with the path naming the
-folder that holds `project.yaml`, or `project.yaml` itself. The server reads that folder as `packs
-push` reads a local one, and keeps the files its tiers name. It lists only `project.yaml` and those
-files, so boards kept in the same folder count against no size limit (agni issue 1871). A branch, or
-no ref, is followed. The webhook and `--poll` above move the pack to the branch's new commit, as they
-move a design, and `agni packs sync house` does the same by hand. The next check runs the new rules.
-A commit that changes none of the pack's files, such as a board edited beside it, leaves the pack
-unchanged at the new commit. A tag or commit pins the pack, so a team that wants a
-fixed set of rules links one.
+`agni libraries link` links a library the same way. The source reads as `designs link` reads one,
+`<mount>[/<path>][@<ref>]`, with the path naming the folder that holds `project.yaml`, or
+`project.yaml` itself. The server reads that folder as `rulesets push` reads a local one, and keeps
+the files its sections name. It lists only `project.yaml` and those files, so boards kept in the
+same folder count against no size limit (agni issue 1871). A branch, or no ref, is followed. The
+webhook and `--poll` above move the rule set to the branch's new commit, as they move a design, and
+`agni rulesets sync house` does the same by hand. The next check runs the new rules. A commit that
+changes none of the rule set's files, such as a board edited beside it, leaves it unchanged at the
+new commit. A tag or commit pins it, so a team that wants a fixed set of rules links one.
 
-Each report names the commit its packs were read at, as `packs/house at 3f2a9c1b04de`, beside its
-design's commit. An older report says `packs/house changed since`. A pack read through a connection
-opens only for a person who can read the same repo, as a design does. Linking needs read access to
-the mount, so a person can't link a pack from a repo they can't read. A linked pack refuses `packs
-push` and changes to its config or files. `agni packs unlink house` keeps its rules as they are and
-stops following, and a pack from a private repo stays guarded after it. A mount with packs linked to
-it can't be deleted. The packs page in the viewer has a form that links a pack, and each linked
-pack's page has Sync and Unlink. The calls are `PackService.LinkPack`, `UnlinkPack` and `SyncPack`,
-and the source is `Pack.source`.
+Each report names the commit its libraries and rule sets were read at, as
+`rulesets/house at 3f2a9c1b04de`, beside its design's commit. An older report says
+`rulesets/house changed since`. A rule set read through a connection opens only for a person who
+can read the same repo, as a design does. Linking needs read access to the mount, so a person can't
+link from a repo they can't read. A linked rule set refuses `rulesets push` and changes to its
+config or files. `agni rulesets unlink house` keeps its rules as they are and stops following, and
+one from a private repo stays guarded after it. A mount with libraries or rule sets linked to it
+can't be deleted. The calls are `RuleSetService.LinkRuleSet`, `UnlinkRuleSet` and `SyncRuleSet`,
+`LibraryService`'s three alike, and the source is `RuleSet.source` or `Library.source`.
 
 ## Connections
 
