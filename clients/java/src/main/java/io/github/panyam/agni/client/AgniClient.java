@@ -3,7 +3,9 @@ package io.github.panyam.agni.client;
 import io.github.panyam.agni.v1.webapi.CheckServiceGrpc;
 import io.github.panyam.agni.v1.webapi.DesignServiceGrpc;
 import io.github.panyam.agni.v1.webapi.ConnectionServiceGrpc;
+import io.github.panyam.agni.v1.webapi.LibraryServiceGrpc;
 import io.github.panyam.agni.v1.webapi.PackServiceGrpc;
+import io.github.panyam.agni.v1.webapi.RuleSetServiceGrpc;
 import io.github.panyam.agni.v1.webapi.DeleteSnapshotRequest;
 import io.github.panyam.agni.v1.webapi.DesignViewServiceGrpc;
 import io.github.panyam.agni.v1.webapi.GetServerInfoRequest;
@@ -190,6 +192,16 @@ public final class AgniClient implements AutoCloseable {
   /** The packs of rules a server keeps, by name (agni issue 1704). */
   public PackServiceGrpc.PackServiceBlockingStub packs() {
     return PackServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** The libraries a server keeps, how to read a design, by name (agni issue 2451). */
+  public LibraryServiceGrpc.LibraryServiceBlockingStub libraries() {
+    return LibraryServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** The rule sets a server keeps, what to check a design for, by name (agni issue 2451). */
+  public RuleSetServiceGrpc.RuleSetServiceBlockingStub ruleSets() {
+    return RuleSetServiceGrpc.newBlockingStub(channel);
   }
 
   public DesignViewServiceGrpc.DesignViewServiceBlockingStub designViews() {

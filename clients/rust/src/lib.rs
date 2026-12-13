@@ -44,8 +44,10 @@ use agni::v1::webapi::check_service_client::CheckServiceClient;
 use agni::v1::webapi::connection_service_client::ConnectionServiceClient;
 use agni::v1::webapi::design_service_client::DesignServiceClient;
 use agni::v1::webapi::design_view_service_client::DesignViewServiceClient;
+use agni::v1::webapi::library_service_client::LibraryServiceClient;
 use agni::v1::webapi::pack_service_client::PackServiceClient;
 use agni::v1::webapi::query_service_client::QueryServiceClient;
+use agni::v1::webapi::rule_set_service_client::RuleSetServiceClient;
 use agni::v1::webapi::server_service_client::ServerServiceClient;
 use agni::v1::webapi::snapshot_service_client::SnapshotServiceClient;
 use agni::v1::webapi::{
@@ -225,6 +227,16 @@ impl Client {
     /// `agni.v1.webapi.PackService`, the packs of rules a server keeps (agni issue 1704).
     pub fn packs(&self) -> PackServiceClient<Transport> {
         PackServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.LibraryService`, how to read a design (agni issue 2451).
+    pub fn libraries(&self) -> LibraryServiceClient<Transport> {
+        LibraryServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.RuleSetService`, what to check a design for (agni issue 2451).
+    pub fn rule_sets(&self) -> RuleSetServiceClient<Transport> {
+        RuleSetServiceClient::new(self.transport())
     }
 
     /// `agni.v1.webapi.DesignViewService`.
