@@ -274,4 +274,53 @@ java.lang.String defaultValue);
    * @return The tokens.
    */
   boolean getTokens();
+
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @return A list containing the yieldsTo.
+   */
+  java.util.List<java.lang.String>
+      getYieldsToList();
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @return The count of yieldsTo.
+   */
+  int getYieldsToCount();
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @param index The index of the element to return.
+   * @return The yieldsTo at the given index.
+   */
+  java.lang.String getYieldsTo(int index);
+  /**
+   * <pre>
+   * yields_to names assignments that beat this one, as if each named it in its overrides. A project
+   * adds an assignment and lets one of the default pack's win on the nets both select, since it
+   * cannot edit the pack's overrides (agni 2415).
+   * </pre>
+   *
+   * <code>repeated string yields_to = 11 [json_name = "yieldsTo"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the yieldsTo at the given index.
+   */
+  com.google.protobuf.ByteString
+      getYieldsToBytes(int index);
 }

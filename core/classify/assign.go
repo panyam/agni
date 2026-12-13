@@ -29,6 +29,10 @@ type NameClaim struct {
 	Producer, Origin, Rule string
 	// OverriddenBy is the producer of an assignment that beat this one on this net, or "".
 	OverriddenBy string
+	// ConflictsWith is the producer of another assignment that sets this key on this net to a
+	// different value, where neither beats the other (agni 2415). Neither claim counts. It is "" for
+	// a claim with no such conflict.
+	ConflictsWith string
 }
 
 // assignPattern is one compiled pattern of an assignment, with the layer it came from.
@@ -50,7 +54,14 @@ type assignment struct {
 	isOrigin  string
 	sets      [][2]string
 	overrides []string
+	yieldsTo  []string
 	tokens    bool
+}
+
+// beats reports whether a beats b on a net both select: a names b in its overrides, or b names a in
+// its yields_to.
+func (a *assignment) beats(b *assignment) bool {
+	return slices.Contains(a.overrides, b.name) || slices.Contains(b.yieldsTo, a.name)
 }
 
 // compileAssignment compiles one Assignment from a layer. The patterns come from the message unless
@@ -65,7 +76,7 @@ func compileAssignment(a *configpb.Assignment, origin string) (*assignment, erro
 	if len(a.GetMatch()) > 0 && a.GetNameIs() != "" {
 		return nil, fmt.Errorf("assignment %s: give match or name_is, not both", a.GetName())
 	}
-	out := &assignment{name: a.GetName(), overrides: a.GetOverrides(), tokens: a.GetTokens(), nameIs: a.GetNameIs(), isOrigin: origin}
+	out := &assignment{name: a.GetName(), overrides: a.GetOverrides(), yieldsTo: a.GetYieldsTo(), tokens: a.GetTokens(), nameIs: a.GetNameIs(), isOrigin: origin}
 	for _, p := range a.GetMatch() {
 		re, err := regexp.Compile("(?i)" + p)
 		if err != nil {
@@ -271,7 +282,9 @@ func nameTokensOf(name string) []string {
 
 // NetNameClaims returns every claim the assignments make about a net name, in assignment order, with
 // each claim that another matching assignment overrides marked by that assignment's producer (agni
-// 2412, 2414).
+// 2412, 2414). Then, among the claims no override beat, a key that two assignments set to different
+// values marks every such claim with the producer of one that disagrees (agni 2415). Two assignments
+// that agree on a value are two claims and no conflict.
 func (v *RoleVocab) NetNameClaims(name string) []NameClaim {
 	type matched struct {
 		a      *assignment
@@ -287,7 +300,7 @@ func (v *RoleVocab) NetNameClaims(name string) []NameClaim {
 	for _, m := range ms {
 		by := ""
 		for _, o := range ms {
-			if o.a != m.a && slices.Contains(o.a.overrides, m.a.name) {
+			if o.a != m.a && o.a.beats(m.a) {
 				by = ProducerAssign + o.a.name
 				break
 			}
@@ -297,7 +310,25 @@ func (v *RoleVocab) NetNameClaims(name string) []NameClaim {
 			out = append(out, c)
 		}
 	}
+	markConflicts(out)
 	return out
+}
+
+// markConflicts marks each counting claim whose key another assignment's counting claim sets to a
+// different value. Each gets the producer of the first claim that disagrees with it.
+func markConflicts(claims []NameClaim) {
+	for i := range claims {
+		c := &claims[i]
+		if c.OverriddenBy != "" {
+			continue
+		}
+		for _, o := range claims {
+			if o.OverriddenBy == "" && o.Key == c.Key && o.Value != c.Value && o.Producer != c.Producer {
+				c.ConflictsWith = o.Producer
+				break
+			}
+		}
+	}
 }
 
 // NameRoles returns the net roles a name's claims establish once overrides apply, in assignment
@@ -307,7 +338,7 @@ func (v *RoleVocab) NameRoles(name string) []NameClaim {
 	var out []NameClaim
 	seen := map[string]bool{}
 	for _, c := range v.NetNameClaims(name) {
-		if c.Key != PropRole || c.OverriddenBy != "" || seen[c.Value] {
+		if c.Key != PropRole || c.OverriddenBy != "" || c.ConflictsWith != "" || seen[c.Value] {
 			continue
 		}
 		if _, ok := ParseRole(c.Value); !ok {
@@ -333,8 +364,12 @@ func (v *RoleVocab) NameHasRole(name string, role ir.Role) bool {
 // assignment. The supply-pin pass asks it about rail, so a rail it infers is beaten where a name rail
 // would be.
 func (v *RoleVocab) OverridesAssignment(name, target string) bool {
+	i := slices.IndexFunc(v.assigns, func(a *assignment) bool { return a.name == target })
+	if i < 0 {
+		return false
+	}
 	for _, a := range v.assigns {
-		if slices.Contains(a.overrides, target) && len(a.claims(name)) > 0 {
+		if a != v.assigns[i] && a.beats(v.assigns[i]) && len(a.claims(name)) > 0 {
 			return true
 		}
 	}
@@ -369,7 +404,7 @@ func buildAssignments(merged, over *configpb.NamingLexicon) ([]*assignment, erro
 		}
 		// A vocabulary: the pack's sets and overrides, and the effective patterns. The project's
 		// patterns follow the pack's, unless it replaced them.
-		a := &assignment{name: pa.GetName(), overrides: pa.GetOverrides(), tokens: pa.GetTokens(), isOrigin: OriginBuiltin}
+		a := &assignment{name: pa.GetName(), overrides: pa.GetOverrides(), yieldsTo: pa.GetYieldsTo(), tokens: pa.GetTokens(), isOrigin: OriginBuiltin}
 		for k, val := range pa.GetSets() {
 			a.sets = append(a.sets, [2]string{k, val})
 		}
@@ -416,6 +451,11 @@ func buildAssignments(merged, over *configpb.NamingLexicon) ([]*assignment, erro
 		for _, o := range a.overrides {
 			if !names[o] {
 				return nil, fmt.Errorf("assignment %s overrides %s, and no assignment has that name", a.name, o)
+			}
+		}
+		for _, o := range a.yieldsTo {
+			if !names[o] {
+				return nil, fmt.Errorf("assignment %s yields to %s, and no assignment has that name", a.name, o)
 			}
 		}
 	}

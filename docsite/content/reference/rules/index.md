@@ -50,6 +50,7 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 | [power-tap-conflict](power-tap-conflict/) | built-in | warning | One net is tapped by two different design-wide names (power symbols or global labels). |
 | [reverse-blocking-absent](reverse-blocking-absent/) | built-in | warning | A connector feeds a power input with no directional element blocking reverse flow. |
 | [test-point-coverage](test-point-coverage/) | built-in | info | A power rail or ground net has no test point, on a board that uses them. |
+| [volts-agreement](volts-agreement/) | built-in | warning | Two kinds of claim about a net's voltage disagree: its name, a declaration or a datasheet. |
 
 ## naming
 
@@ -97,6 +98,7 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 
 | Rule | Source | Severity | What it checks |
 |---|---|---|---|
+| [assignment-overlap](assignment-overlap/) | built-in | error | Two name assignments set one key on a net to different values, and neither overrides the other. |
 | [bus-not-modeled](bus-not-modeled/) | built-in | info | A bus's member signals are not resolved into distinct nets. |
 | [intent/exposure-declared](intent-exposure-declared/) | intent | warning | A component the design intent gives an exposure is absent from the design or is not a connector. |
 | [intent/io-map-coverage](intent-io-map-coverage/) | intent | warning | How much of the netlist the design intent's IO map declares at all. |

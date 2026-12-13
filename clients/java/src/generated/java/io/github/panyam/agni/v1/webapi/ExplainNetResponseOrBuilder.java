@@ -122,4 +122,58 @@ public interface ExplainNetResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.LexiconEntryOrBuilder getMatchesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.Property> 
+      getClaimsList();
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  io.github.panyam.agni.v1.ir.Property getClaims(int index);
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  int getClaimsCount();
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.PropertyOrBuilder> 
+      getClaimsOrBuilderList();
+  /**
+   * <pre>
+   * claims are the net's stamped properties, each with its source and producer. A claim another
+   * assignment beat carries overridden_by, and a claim in an unresolved overlap carries
+   * conflicts_with (agni 2415).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.Property claims = 4 [json_name = "claims"];</code>
+   */
+  io.github.panyam.agni.v1.ir.PropertyOrBuilder getClaimsOrBuilder(
+      int index);
 }

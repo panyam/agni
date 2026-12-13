@@ -35,7 +35,7 @@ var railNominalOutOfRecommended = &check.Rule{
 	},
 	Detail: ruleDoc("rail-nominal-out-of-recommended"),
 	Eval: func(ctx context.Context, m check.Model) []check.Verdict {
-		return aliasSupplyVerdicts(m, check.RecommendedOperatingLimits, singleRecommendedRow,
+		return aliasSupplyVerdicts(m, nameVolts, check.RecommendedOperatingLimits, singleRecommendedRow,
 			"recommended operating supply", "recommended range",
 			func(p *parampb.Parameter) check.Bound { return check.Bound{Min: p.Value.Min, Max: p.Value.Max} },
 			func(ev aliasSupplyEvent, binding *parampb.Parameter, b check.Bound) *check.Finding {

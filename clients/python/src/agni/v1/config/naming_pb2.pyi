@@ -46,7 +46,7 @@ class NamingLexicon(_message.Message):
     def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., assign: _Optional[_Iterable[_Union[Assignment, _Mapping]]] = ..., **kwargs) -> None: ...
 
 class Assignment(_message.Message):
-    __slots__ = ("name", "applies_to", "match", "exclude", "name_is", "sets", "overrides", "tokens")
+    __slots__ = ("name", "applies_to", "match", "exclude", "name_is", "sets", "overrides", "tokens", "yields_to")
     class SetsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -62,6 +62,7 @@ class Assignment(_message.Message):
     SETS_FIELD_NUMBER: _ClassVar[int]
     OVERRIDES_FIELD_NUMBER: _ClassVar[int]
     TOKENS_FIELD_NUMBER: _ClassVar[int]
+    YIELDS_TO_FIELD_NUMBER: _ClassVar[int]
     name: str
     applies_to: str
     match: _containers.RepeatedScalarFieldContainer[str]
@@ -70,7 +71,8 @@ class Assignment(_message.Message):
     sets: _containers.ScalarMap[str, str]
     overrides: _containers.RepeatedScalarFieldContainer[str]
     tokens: bool
-    def __init__(self, name: _Optional[str] = ..., applies_to: _Optional[str] = ..., match: _Optional[_Iterable[str]] = ..., exclude: _Optional[_Iterable[str]] = ..., name_is: _Optional[str] = ..., sets: _Optional[_Mapping[str, str]] = ..., overrides: _Optional[_Iterable[str]] = ..., tokens: _Optional[bool] = ...) -> None: ...
+    yields_to: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, name: _Optional[str] = ..., applies_to: _Optional[str] = ..., match: _Optional[_Iterable[str]] = ..., exclude: _Optional[_Iterable[str]] = ..., name_is: _Optional[str] = ..., sets: _Optional[_Mapping[str, str]] = ..., overrides: _Optional[_Iterable[str]] = ..., tokens: _Optional[bool] = ..., yields_to: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class AttributeVocab(_message.Message):
     __slots__ = ("mpn", "value", "dnp", "dnp_values")

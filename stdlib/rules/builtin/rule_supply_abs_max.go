@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/panyam/agni/core/check"
+	"github.com/panyam/agni/core/classify"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -20,7 +21,7 @@ var supplyExceedsAbsMax = &check.Rule{
 	Impact:     "Exceeding an absolute-maximum rating is outside the vendor's stress envelope: the part may be damaged immediately or degrade in the field. Unlike a heuristic, this limit is the vendor's own number, with the page it came from.",
 	Remedy:     "Feed the part from a rail inside its rated supply range, or change the part for one rated to the rail it sits on. An absolute maximum is a damage threshold rather than a tolerance to design against.",
 	Primitives: []string{"select", "traverse", "pin-role", "param-join"},
-	Reads:      []string{"param.supply_abs_max", "pin.electrical_type", "net.name", "on_net"},
+	Reads:      []string{"param.supply_abs_max", "pin.electrical_type", "net.property", "on_net"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryDatasheet,
 		check.KeyTier:         "R",
@@ -33,14 +34,14 @@ var supplyExceedsAbsMax = &check.Rule{
 	},
 	Detail: ruleDoc("supply-exceeds-abs-max"),
 	Eval: func(ctx context.Context, m check.Model) []check.Verdict {
-		return aliasSupplyVerdicts(m, check.SupplyAbsMaxLimits, mostRestrictiveMax,
+		return aliasSupplyVerdicts(m, maxVolts, check.SupplyAbsMaxLimits, mostRestrictiveMax,
 			"absolute-maximum supply", "absolute maximum",
 			func(p *parampb.Parameter) check.Bound { return check.Bound{Max: p.Value.Max} },
 			func(ev aliasSupplyEvent, binding *parampb.Parameter, _ check.Bound) *check.Finding {
 				return &check.Finding{
 					Subject: check.Entity{Kind: check.KindComponent, Ref: ev.comp.RefDes},
-					Message: fmt.Sprintf("power-input pin %s on rail %q: nominal %gV exceeds absolute-maximum %s %gV, per %s",
-						ev.pin, ev.net, ev.nominal, binding.Symbol, binding.Value.GetMax(), check.Citation(ev.spec, binding)),
+					Message: fmt.Sprintf("power-input pin %s on rail %q: %gV exceeds absolute-maximum %s %gV, per %s. %gV is the rail's highest volts claim, where %s",
+						ev.pin, ev.net, ev.nominal, binding.Symbol, binding.Value.GetMax(), check.Citation(ev.spec, binding), ev.nominal, ev.claim),
 					Prov:          ev.comp.Prov,
 					DatasheetProv: []*check.DatasheetCitation{check.DatasheetCitationOf(ev.spec, binding)},
 					// The pin, then the rail, in message order (see aliasSupplyContext). No NetID,
@@ -60,7 +61,37 @@ type aliasSupplyEvent struct {
 	pin     string
 	net     string
 	nominal float64
-	spec    *parampb.PartSpec
+	// claim says which claim gave nominal, for a rule that reads a stated reading (agni 2418).
+	claim string
+	spec  *parampb.PartSpec
+}
+
+// railReading reads one voltage for a rail: the value, a phrase naming the claim it came from, and
+// whether the rail states one.
+type railReading func(m check.Model, net string) (volts float64, claim string, ok bool)
+
+// nameVolts is the voltage the rail's name states, the reading rail-nominal-out-of-recommended has
+// always used.
+func nameVolts(m check.Model, net string) (float64, string, bool) {
+	v, ok := m.NominalVoltage(net)
+	return v, "the name", ok
+}
+
+// maxVolts is the volts.max reading: the highest value across the rail's counting claims and their
+// ranges (agni 2418). An absolute maximum is breached at the top of the range, so a regulator's
+// datasheet range above the name's point is the one that counts.
+func maxVolts(m check.Model, net string) (float64, string, bool) {
+	for _, n := range m.Nets() {
+		if n.GetName() != net {
+			continue
+		}
+		r, ok := classify.ReadProperty(m.NetClaims(n), classify.PropVolts, classify.ReadMax)
+		if !ok {
+			return 0, "", false
+		}
+		return r.Value, classify.DescribeClaim(r.Claim), true
+	}
+	return 0, "", false
 }
 
 // aliasSupplyContext is the pin and the rail. These rules' subject is the whole part, and a part with
@@ -98,6 +129,7 @@ func mostRestrictiveMax(rows []*parampb.Parameter) (*parampb.Parameter, string) 
 // NoLimit, which check.CompareToBound returns itself.
 func aliasSupplyVerdicts(
 	m check.Model,
+	voltsOf railReading, // how the rule reads the rail's voltage
 	limitsOf func(*parampb.PartSpec) []*parampb.Parameter,
 	bindingOf func([]*parampb.Parameter) (*parampb.Parameter, string), // row, or a reason it cannot pick one
 	kindName string, // names the row kind in a drop reason: "absolute-maximum supply"
@@ -136,14 +168,14 @@ func aliasSupplyVerdicts(
 				out = append(out, v)
 				continue
 			}
-			nominal, ok := m.NominalVoltage(ev.net)
+			nominal, claim, ok := voltsOf(m, ev.net)
 			if !ok {
 				v.Outcome = check.NotConsidered
-				v.Reason = fmt.Sprintf("rail %q does not name a nominal voltage", ev.net)
+				v.Reason = fmt.Sprintf("rail %q states no voltage", ev.net)
 				out = append(out, v)
 				continue
 			}
-			ev.nominal = nominal
+			ev.nominal, ev.claim = nominal, claim
 			v.Context = aliasSupplyContext(ev)
 
 			b := boundOf(binding)

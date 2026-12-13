@@ -155,7 +155,7 @@ func claimProperty(c NameClaim, name *ir.PropertySource) *ir.Property {
 	if c.Origin != "" {
 		src.Origin = c.Origin
 	}
-	return &ir.Property{Key: c.Key, Value: c.Value, Num: c.Num, Unit: c.Unit, Source: src, OverriddenBy: c.OverriddenBy}
+	return &ir.Property{Key: c.Key, Value: c.Value, Num: c.Num, Unit: c.Unit, Source: src, OverriddenBy: c.OverriddenBy, ConflictsWith: c.ConflictsWith}
 }
 
 // roleSource maps a role's evidence onto a property source. A role with no stated source was a
@@ -238,7 +238,7 @@ func pinProperties(v *RoleVocab, index map[string]*ir.PartType, c *ir.Component,
 func (v *RoleVocab) NameVolts(n *ir.Net) (float64, bool) {
 	if ps := n.GetProperties(); len(ps) > 0 {
 		for _, p := range ps {
-			if p.GetKey() == PropVolts && p.GetOverriddenBy() == "" && p.Num != nil &&
+			if p.GetKey() == PropVolts && p.GetOverriddenBy() == "" && p.GetConflictsWith() == "" && p.Num != nil &&
 				p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME {
 				return p.GetNum(), true
 			}
@@ -246,7 +246,7 @@ func (v *RoleVocab) NameVolts(n *ir.Net) (float64, bool) {
 		return 0, false
 	}
 	for _, c := range v.NetNameClaims(n.GetName()) {
-		if c.Key == PropVolts && c.OverriddenBy == "" && c.Num != nil {
+		if c.Key == PropVolts && c.OverriddenBy == "" && c.ConflictsWith == "" && c.Num != nil {
 			return *c.Num, true
 		}
 	}

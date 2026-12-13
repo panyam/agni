@@ -10,8 +10,13 @@ Feed the part from a rail inside its rated supply range, or change the part for 
 ### What it means
 
 A component is joined by MPN to a seeded datasheet spec. It has a power-input pin on a rail, and
-the rail's name states a nominal voltage above the spec's absolute-maximum supply rating
-(VIN/VDD/VCC-family symbol, limit kind ABSOLUTE_MAX).
+the rail's highest voltage claim is above the spec's absolute-maximum supply rating (VIN/VDD/VCC-
+family symbol, limit kind ABSOLUTE_MAX).
+
+The rule reads the rail's `volts.max` (agni 2418). That is the highest value across every claim
+that counts: the voltage the name states, and the output range of a seeded regulator driving the
+rail. A rail named `+3V3` fed by a regulator rated 3.2 to 3.7 V reads 3.7 V, since a part is
+endangered at the top of the range. The finding names the claim it read.
 
 ![a rail above the datasheet abs-max is flagged; a rail under it is fine]({{.Site.PathPrefix}}/static/images/catalog/rules/supply-exceeds-abs-max.svg)
 
@@ -34,17 +39,17 @@ Every input that cannot be trusted is a skip, never a guess:
 - a row printed in a prefixed unit (mV, kV) is reduced to volts by the parameter layer's one
   conversion table, so a spec seeded as the sheet prints it still compares; if that table does not
   recognize a unit, the row is skipped rather than scaled by a guess;
-- a rail name with no parseable nominal, or with conflicting nominals, is not compared
-  (the net name is the only voltage evidence a netlist carries).
+- a rail with no counting voltage claim is not compared. That covers a name with no parseable
+  voltage, two assignments that disagree on it, and a regulator internal such as `12V_FB`, whose
+  feedback assignment beats the voltage its name states.
 
 ### Query structure
 
-join components to specs by MPN; for each power_in pin, parse the
-attached rail's nominal from its net name and compare against the most restrictive
-machine-comparable abs-max supply row.
+join components to specs by MPN; for each power_in pin, read the attached rail's volts.max and
+compare it against the most restrictive machine-comparable abs-max supply row.
 
     select C in components where spec(C) != nil and not pin_bound(spec(C))
       for P in pins(C) where electrical_type(P) == power_in
-        nominal(net(P)) > min(supply_abs_max(spec(C))) -> finding
+        volts.max(net(P)) > min(supply_abs_max(spec(C))) -> finding, naming the claim read
 
-Reads: param.supply_abs_max, pin.electrical_type, net.name, on_net. Tier R.
+Reads: param.supply_abs_max, pin.electrical_type, net.property, on_net. Tier R.

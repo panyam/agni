@@ -139,13 +139,35 @@ else
   waits 2415 "today 3V3_FB takes both roles with no error: $(grep -A2 '^3V3_FB' "$out/lexicon-overlap.txt" | tail -2 | sed 's/^ *//' | paste -sd ';' -)"
 fi
 
-step 5 "overrides: resolves the overlap, and the findings match step 1's board"
-if [[ $closed == *" 2414 "* && $closed == *" 2415 "* ]]; then
-  # A pack takes overrides: since agni issue 2414. What it clears is step 4's error, which agni
-  # issue 2415 reports, so 2415 writes this step.
-  no "step 5 is not written yet. agni issue 2415 writes it with the error overrides: clears"
+step 5 "yields_to resolves the overlap, and rev 1's findings come back"
+# The same copy of the project, with rail-prefix yielding to the pack's feedback and switching
+# assignments. A project cannot edit the pack's overrides, so the losing assignment says yields_to
+# (agni 2415). rail-prefix then beats nothing it overlaps, and agni check gives rev 1's findings.
+resolved=$out/resolved
+cp -R "$project" "$resolved"
+cat >>"$resolved/project.yaml" <<'YAML'
+      - name: rail-prefix
+        match: ['^[0-9]+V[0-9]*_']
+        sets: {role: rail}
+        yields_to: [feedback, switching]
+YAML
+"$agni" check "$resolved/boards/rev-1" --format json -o "$out/check-resolved.json" >"$out/check-resolved.log" 2>&1 || true
+"$agni" check "$rev1" --format json -o "$out/check-rev-1.json" >"$out/check-rev-1.log" 2>&1 || true
+python3 -c '
+import json, sys
+def findings(p):
+    try:
+        d = json.load(open(p))
+    except Exception:
+        return None
+    return sorted({(f.get("rule", ""), json.dumps(f.get("subject", {}), sort_keys=True), f.get("message", "")) for f in d.get("findings", [])})
+a, b = findings(sys.argv[1]), findings(sys.argv[2])
+open(sys.argv[3], "w").write("same" if a is not None and a == b else "differ: %s" % sorted(set(a or []) ^ set(b or []))[:3])
+' "$out/check-resolved.json" "$out/check-rev-1.json" "$out/findings-resolved.txt" 2>>"$out/check-resolved.log" || true
+if [ "$(cat "$out/findings-resolved.txt" 2>/dev/null)" = same ]; then
+  pass "with yields_to: [feedback, switching] the overlap error is gone, and agni check gives rev 1's findings"
 else
-  waits "2414 2415" "step 4's overlap is no error yet, so overrides: has nothing to clear"
+  waits 2415 "with yields_to on rail-prefix, rev 1's findings do not come back: $(cat "$out/findings-resolved.txt" 2>/dev/null || echo 'no comparison')"
 fi
 
 step 6 "rule names and verdicts on rev 1 match today's agni check through the default pack"
@@ -155,13 +177,15 @@ step 6 "rule names and verdicts on rev 1 match today's agni check through the de
 # The project's elephant assignment makes that net a rail, and the ESD rules skip rails, so the
 # baseline leaves those two out.
 "$agni" check "$rev1" --verdicts --format csv -o "$out/verdicts-raw.csv" >"$out/verdicts.log" 2>&1 || true
+# A rule added since the baseline adds rows of its own, so only the baseline's rules are compared.
+baseline=$root/exercises/properties-rev1-verdicts.csv
 python3 -c '
 import csv, sys
-rows = sorted({(r["rule"], r["outcome"], r["subjects"]) for r in csv.DictReader(open(sys.argv[1]))})
+known = {l.split(",", 1)[0] for l in open(sys.argv[3])}
+rows = sorted({(r["rule"], r["outcome"], r["subjects"]) for r in csv.DictReader(open(sys.argv[1])) if r["rule"] in known})
 with open(sys.argv[2], "w") as f:
     f.writelines(",".join(r) + "\n" for r in rows)
-' "$out/verdicts-raw.csv" "$out/verdicts-today.csv" 2>>"$out/verdicts.log" || true
-baseline=$root/exercises/properties-rev1-verdicts.csv
+' "$out/verdicts-raw.csv" "$out/verdicts-today.csv" "$baseline" 2>>"$out/verdicts.log" || true
 if [ -s "$out/verdicts-today.csv" ] && cmp -s "$out/verdicts-today.csv" "$baseline"; then
   pass "rev 1's $(wc -l <"$baseline" | tr -d ' ') verdicts through the default pack match the ones agni check gave before it"
 else

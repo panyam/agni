@@ -88,6 +88,11 @@ net.attr	arg2=value	kind=""	kindVar=""	ref=-
 net.bias	arg0=net	kind="net"	kindVar=""	ref=-
 net.bias	arg1=level	kind=""	kindVar=""	ref=-
 net.bus_like	arg0=net	kind="net"	kindVar=""	ref=-
+net.conflicting_property	arg0=net	kind="net"	kindVar=""	ref=-
+net.conflicting_property	arg1=key	kind=""	kindVar=""	ref=-
+net.conflicting_property	arg2=value	kind=""	kindVar=""	ref=-
+net.conflicting_property	arg3=producer	kind=""	kindVar=""	ref=-
+net.conflicting_property	arg4=conflicts_with	kind=""	kindVar=""	ref=-
 net.connector_fitted	arg0=n	kind="net"	kindVar=""	ref=-
 net.connector_signal	arg0=net	kind="net"	kindVar=""	ref=-
 net.connectors_unfitted	arg0=n	kind="net"	kindVar=""	ref=-
@@ -146,6 +151,12 @@ net.rail	arg0=net	kind="net"	kindVar=""	ref=-
 net.reaches	arg0=from	kind="net"	kindVar=""	ref=-
 net.reaches	arg1=net	kind="net"	kindVar=""	ref=-
 net.reaches	arg2=hops?	kind=""	kindVar=""	ref=-
+net.reading	arg0=net	kind="net"	kindVar=""	ref=-
+net.reading	arg1=key	kind=""	kindVar=""	ref=-
+net.reading	arg2=reading	kind=""	kindVar=""	ref=-
+net.reading	arg3=value	kind=""	kindVar=""	ref=-
+net.reading	arg4=num	kind=""	kindVar=""	ref=-
+net.reading	arg5=producer	kind=""	kindVar=""	ref=-
 net.role	arg0=net	kind="net"	kindVar=""	ref=-
 net.role	arg1=role	kind=""	kindVar=""	ref=-
 net.route	arg0=from	kind="net"	kindVar=""	ref=-
