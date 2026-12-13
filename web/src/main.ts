@@ -6,6 +6,7 @@
 import { BaseComponent, EventBus, KeyboardShortcutManager, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
 import { CanvasComponent } from "./canvas.js";
 import { type CompareTarget, comparePickerIsland } from "./comparepicker.js";
+import { seriesNavIsland } from "./seriesnav.js";
 import { controlBarIsland } from "./controlbar.js";
 import { stepBarIsland } from "./stepbar.js";
 import { agreementIslands, type AgreementBarState } from "./agreementbar.js";
@@ -454,6 +455,11 @@ class AppRoot extends BaseComponent {
     };
     const comparePick = comparePickerIsland(pickerEl, compareTreeEl, this._eventBus, compareWith, document.getElementById("compare-designs"));
     const compare = compareButton(compareEl, () => comparePick.picker.open(openFile));
+    // A stored design in a series names its project, series and revision in the crumb, with a button
+    // that compares it against its predecessor (agni issue 2436).
+    const storedHere = pageDesign(window.location.pathname, window.location.search);
+    const seriesNavEl = document.getElementById("series-nav");
+    const seriesNav = storedHere && seriesNavEl ? seriesNavIsland(seriesNavEl, this._eventBus, storedHere.name, storedHere.packs, compareWith) : null;
     // WS9-049 added the visited-sheet tab strip, and it is the only SheetsView in sheetNavs.
     // Selecting a tab emits the same showSheet intent as the sheet overview.
     const sheetTabs = sheetTabsIsland(sheetTabsEl, this._eventBus, {
@@ -1523,6 +1529,7 @@ class AppRoot extends BaseComponent {
       canvas,
       comparePick.island,
       ...(comparePick.designs ? [comparePick.designs] : []),
+      ...(seriesNav ? [seriesNav] : []),
       sheetTabs.island,
       controls.island,
       ...(stepBar ? [stepBar.island] : []),
