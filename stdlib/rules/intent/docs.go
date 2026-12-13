@@ -104,7 +104,7 @@ func docPage(ruleName string) string { return "intent-" + docKey(ruleName) }
 var docSummaries = map[string]string{
 	RuleModuleMissing:                   "A functional block the design intent declares required is absent from the design.",
 	RuleModuleCount:                     "The number of components for a declared module does not match the design intent.",
-	RuleVoltageDomain:                   "A declared voltage domain's rail is absent or named for a different nominal voltage.",
+	RuleVoltageDomain:                   "A rail a declared voltage domain names is absent from the design.",
 	RuleSelectorUnmatched:               "A design intent row finds its net by a selector, and the selector finds no net.",
 	"protection-" + ProtectionOVP:       "A rail the design intent declares needs OV protection has no TVS/zener clamp.",
 	"protection-" + ProtectionDischarge: "A rail the design intent declares needs a discharge path has no bleeder resistor.",
@@ -137,7 +137,7 @@ var docRemedies = map[string]string{
 	RuleSelectorUnmatched:               "Point the row's selector at a pin the design has, such as the part's supply pin as it is named in its symbol, or key the row by the net's name.",
 	RuleModuleMissing:                   "Add the missing block to the schematic, or amend the intent declaration if the architecture has moved on. One of the two is out of date, and only the author knows which.",
 	RuleModuleCount:                     "Add or remove instances until the count matches the declaration, or amend the declaration. A dropped channel and a stale declaration look identical from here.",
-	RuleVoltageDomain:                   "Add the declared rail, or reconcile its name with the voltage the domain declares. A rail named for one voltage and declared at another will mislead every reader after you.",
+	RuleVoltageDomain:                   "Add the declared rail, or key the intent row by a selector such as select: {pin: U4.VDDIO}, so the row finds the rail whatever it is called.",
 	"protection-" + ProtectionOVP:       "Fit the over-voltage clamp the intent declares for this rail, chosen to conduct below the lowest absolute maximum the rail feeds.",
 	"protection-" + ProtectionDischarge: "Fit a bleeder resistor across the rail, sized so the rail discharges within the time the design assumes when it powers down.",
 	docKeySubsystem:                     "Add the missing part or net to the subsystem, or amend the declaration if the architecture changed and the intent document did not.",

@@ -7,6 +7,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/classify"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
@@ -49,5 +50,32 @@ func TestVoltsAgreementComparesNameAndDatasheet(t *testing.T) {
 	}
 	if _, ok := got["VCC_3V3"]; ok {
 		t.Error("VCC_3V3 has one kind of claim and got a verdict")
+	}
+}
+
+// An intent row's nominal is a declared claim, so volts-agreement compares it with the name (agni
+// 2416). 5V0 declared at 3.3 V fails, PMIC_CORE_3V3 declared at 3.3 V passes, and VBUS, whose name
+// states no voltage, has one kind of claim and is not considered. The last case is the one agni issue
+// 417 fixed in voltage-domain-mismatch, where such a rail used to read as agreement.
+func TestVoltsAgreementComparesTheDeclaredVoltage(t *testing.T) {
+	v := func(f float64) *float64 { return &f }
+	di := &configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{
+		"5V0": {Nominal: v(3.3)}, "PMIC_CORE_3V3": {Nominal: v(3.3)}, "VBUS": {Nominal: v(3.3)},
+	}}
+	d := &ir.Design{Nets: []*ir.Net{{Name: "5V0"}, {Name: "PMIC_CORE_3V3"}, {Name: "VBUS"}}}
+	classify.DefaultLexicon().StampNetRoles(d)
+	classify.DefaultLexicon().StampProperties(d)
+	got := map[string]check.Verdict{}
+	for _, vd := range voltsAgreementVerdicts(context.Background(), check.NewModel(d, check.WithIntent(di))) {
+		got[vd.Subjects[0].Ref] = vd
+	}
+	if f := got["5V0"].Finding; f == nil || !strings.Contains(f.Message, "the name says 5 V (assign:voltage), and the design declares 3.3 V (intent:5V0)") {
+		t.Errorf("5V0 = %+v, want a finding naming both claims", got["5V0"])
+	}
+	if got["PMIC_CORE_3V3"].Outcome != check.Pass {
+		t.Errorf("PMIC_CORE_3V3 = %q, want pass", got["PMIC_CORE_3V3"].Outcome)
+	}
+	if _, ok := got["VBUS"]; ok {
+		t.Error("VBUS has one kind of claim and got a verdict")
 	}
 }
