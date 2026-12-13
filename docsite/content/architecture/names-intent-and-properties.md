@@ -321,7 +321,8 @@ Overlaps and the agreement rule exist too (agni 2415, 2418). Two assignments tha
 both claims with `conflicts_with`, `net.conflicting_property` lists them, and `assignment-overlap`
 reports each pair once. A project's assignment loses to a pack's with `yields_to:`. A seeded part
 whose pin table names a power-output pin puts its datasheet output row on that pin's net as a volts
-claim with a range. `volts-agreement` compares volts claims of different kinds by range.
+claim with a range. A switching regulator's row goes past its inductor, on the net its feedback
+reads (agni 2462). `volts-agreement` compares volts claims of different kinds by range.
 `classify.ReadProperty` and `net.reading` give the effective, max and min readings, and
 `supply-exceeds-abs-max` reads `volts.max`. A name still gives a point, since the key schema with its
 tolerances is agni 2413.

@@ -49,6 +49,7 @@ bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property(
 bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.overridden_property(?n, ?k, ?v, ?p, ?by) => ?n, ?k, ?by'
 bin/agni lexicon examples/properties-project/boards/rev-1 --net PMIC_IO_1V8
 bin/agni explain examples/properties-project/boards/rev-2b --net PMIC_IO_1V8
+bin/agni explain examples/properties-project/boards/rev-1 --net PMIC_CORE_3V3
 bin/agni explain examples/properties-project/boards/rev-1 --pin U3.VOUT
 bin/agni explain examples/properties-project/boards/rev-2b --claims 'key = "volts" AND disagrees'
 bin/agni check examples/properties-project/boards/rev-2
@@ -60,6 +61,10 @@ bin/agni query examples/properties-project/boards/rev-2b 'net.reading("PMIC_IO_1
 project's convention, the intent and U3's datasheet. Its agreement line says the intent's 1.8 V
 disagrees with the datasheet's 2.94 to 3.06 V. `--claims` lists the same four volts claims from the
 whole board (agni issue 2420).
+
+On rev 1, PMIC_CORE_3V3 gets a datasheet claim from U2, the SYN-BUCK-3V3 buck. Its params seed no pin
+table. Its SW pin drives L2, L2's far side is PMIC_CORE_3V3, and R3 joins that net to U2's FB pin. The
+claim is 3.25 to 3.31 V, and the name, the intent and the datasheet agree (agni issue 2462).
 
 The query reads the board folder, so the project's `params/` load. `effective` reads 3 V from the
 datasheet, `max` reads 3.06 V from it, and `min` reads 1.8 V from the name.
