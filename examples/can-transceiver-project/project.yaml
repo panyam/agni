@@ -1,0 +1,19 @@
+# A synthetic board with a dual CAN transceiver, for a part's pins as datasheet claims (agni issue
+# 2417). Every name and part number here is invented.
+name: can-transceiver
+title: CAN transceiver example
+
+# The transceiver's pin table, seeded by hand from a synthetic datasheet.
+params: [params]
+
+# The board drives the transceiver's STB pin from U2's GPIO3 rather than from a CAN controller. The
+# pin assignment says so for this project, and pin-claims-agree reports it at info severity, since
+# the datasheet calls STB the CAN standby control.
+conventions:
+  name: can-transceiver
+  lexicon:
+    assign:
+      - name: stb-gpio
+        applies_to: pin
+        pin: {part: SYN-CAN-DUAL, pin: STB}
+        sets: {interface: GPIO}
