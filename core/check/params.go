@@ -66,6 +66,72 @@ func (m *irModel) attachParams() {
 	m.enrichRolesFromParams()
 	// Both passes above change the evidence the properties project, so stamp them again (agni 2411).
 	m.lexicon().StampProperties(m.d)
+	m.stampOutputVolts()
+}
+
+// stampOutputVolts adds a datasheet volts claim to each net a seeded part drives from a pin its pin
+// table calls a power output, such as an LDO's VOUT (agni 2418). The claim is the part's output row
+// as a range, so a name that says 1.8 V on a 3.0 V regulator's output disagrees with it, and the
+// volts-agreement rule reports that.
+//
+// A part with several output rows gives no claim, since nothing says which row belongs to which
+// output pin. A switching regulator drives its output through an inductor, from a SW pin, so its
+// output row reaches no net here.
+func (m *irModel) stampOutputVolts() {
+	fn := m.datasheetPinFunctions()
+	if len(fn) == 0 {
+		return
+	}
+	for _, n := range m.d.GetNets() {
+		seen := map[string]bool{}
+		for _, c := range n.GetConnections() {
+			ref, pin := c.GetComponentRef(), c.GetPinRef()
+			if fn[ref+"\x00"+pin] != parampb.PinFunction_PIN_FUNCTION_POWER_OUTPUT || seen[ref] {
+				continue
+			}
+			spec := m.PartSpec(ref)
+			rows := OutputVoltageLimits(spec)
+			if len(rows) != 1 || !statesAnOutput(rows[0]) {
+				continue
+			}
+			seen[ref] = true
+			n.Properties = append(n.Properties, outputVoltsClaim(ref, pin, m.ComponentMPN(ref), spec, rows[0]))
+		}
+	}
+}
+
+// statesAnOutput reports whether an output row states a value rather than a bound alone: a typical
+// value, or both ends of a range. A row stating only a maximum says the output is at most that, which
+// is no claim about what it is.
+func statesAnOutput(row *parampb.Parameter) bool {
+	v := row.GetValue()
+	return v.Typ != nil || (v.Min != nil && v.Max != nil)
+}
+
+// outputVoltsClaim is one output row as a volts claim with a range. The point is the typical value,
+// or the middle of the range when the row states none. A typical value alone is a point.
+func outputVoltsClaim(ref, pin, mpn string, spec *parampb.PartSpec, row *parampb.Parameter) *ir.Property {
+	v := row.GetValue()
+	lo, hi := v.Min, v.Max
+	if lo == nil {
+		lo = v.Typ
+	}
+	if hi == nil {
+		hi = v.Typ
+	}
+	num := v.GetTyp()
+	if v.Typ == nil {
+		num = (*lo + *hi) / 2
+	}
+	return &ir.Property{
+		Key: classify.PropVolts, Value: strconv.FormatFloat(num, 'g', -1, 64), Num: &num, Unit: "V", Min: lo, Max: hi,
+		Source: &ir.PropertySource{
+			Kind:     ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET,
+			Origin:   classify.OriginDatasheet,
+			Producer: classify.ProducerDatasheet + mpn,
+			Rule:     fmt.Sprintf("%s pin %s is the datasheet's power output, %s %s, per %s", ref, pin, row.GetSymbol(), classify.RangeText(lo, hi), Citation(spec, row)),
+		},
+	}
 }
 
 // enrichRolesFromParams adds net roles that the DATASHEET establishes, the second evidence tier of
