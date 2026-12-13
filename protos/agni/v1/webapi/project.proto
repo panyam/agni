@@ -264,6 +264,16 @@ message Design {
   // keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
   // the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
   string routing_key = 19;
+  // ship_report is the report FreezeDesign kept as this revision's ship report,
+  // "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
+  // design's libraries name the versions it was frozen with, each "libraries/{library}@{version}".
+  // Output only.
+  string ship_report = 40;
+  // freeze_time is when the design was frozen. Output only.
+  google.protobuf.Timestamp freeze_time = 41;
+  // pinned_rule_sets name the rule set versions FreezeDesign kept when asked to pin them, each
+  // "rulesets/{rule_set}@{version}". Output only.
+  repeated string pinned_rule_sets = 42;
 
   // intent_uri, which moved into config and is now config.intent. revisions, whose versions became
   // designs of their own named by series (agni issue 1692).

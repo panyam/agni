@@ -4,6 +4,7 @@ package agni.v1.webapi;
 
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
+import "agni/v1/checks/checks.proto";
 import "agni/v1/webapi/checks.proto";
 import "agni/v1/webapi/design_view.proto";
 import "agni/v1/webapi/project.proto";
@@ -183,6 +184,21 @@ service DesignService {
 
   // DeleteReport removes one report. DeleteDesign removes a design's reports with it.
   rpc DeleteReport(DeleteReportRequest) returns (google.protobuf.Empty);
+
+  // FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
+  // (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
+  // runs it. Freezing pins each library the ship report read the design under at the version it
+  // read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
+  // says what a later rule change finds. A frozen design takes no artifact write, and no change but
+  // its title, its related designs and being archived. Its next revision follows each library's
+  // latest version again. A design already frozen or archived, a report on another design, and a
+  // library that changed after the report read it are FAILED_PRECONDITION.
+  rpc FreezeDesign(FreezeDesignRequest) returns (Design);
+
+  // GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
+  // its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+  // changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
+  rpc GetShipDelta(GetShipDeltaRequest) returns (ShipDelta);
 }
 
 // Report is one check of a stored design against packs, kept under the design (agni issue 1704). It
@@ -921,4 +937,55 @@ enum PartsState {
   PARTS_STATE_BUILDING = 1;
   PARTS_STATE_DONE = 2;
   PARTS_STATE_FAILED = 3;
+}
+
+message FreezeDesignRequest {
+  string name = 1; // "designs/{design}"
+  // report names a report on the design to keep as its ship report,
+  // "designs/{design}/reports/{report}". Empty runs a new one.
+  string report = 2;
+  // rule_sets are the rule sets a new report applies after the project's default rule sets, each
+  // "rulesets/{rule_set}", as CreateReport's report.rule_sets. Ignored when report is set.
+  repeated string rule_sets = 3;
+  // pin_rule_sets also keeps each rule set the ship report read at the version it read, so a check
+  // can name it again as "rulesets/{rule_set}@{version}". A pinned version stays past the startup
+  // sweep. Off by default: a frozen design follows its rule sets.
+  bool pin_rule_sets = 4;
+}
+
+message GetShipDeltaRequest {
+  string name = 1; // "designs/{design}"
+}
+
+// ShipDelta is what changed for a frozen design since its ship report (agni issue 2434).
+message ShipDelta {
+  // ship_report is the report the design was frozen with, "designs/{design}/reports/{report}".
+  string ship_report = 1;
+  // rule_set_changes names each rule set the ship report read whose version is different now, or
+  // which is gone.
+  repeated RuleSetChange rule_set_changes = 2;
+  // new_findings are the findings the check finds now and the ship report did not.
+  repeated ShipFinding new_findings = 3;
+  // resolved_findings are the ship report's findings the check no longer finds.
+  repeated agni.v1.checks.Finding resolved_findings = 4;
+  // summary says it in one line, such as "ship report under rulesets/team@3f2a9c1b7d0e, 3 new
+  // findings since, from rulesets/team changes".
+  string summary = 5;
+}
+
+// RuleSetChange is one rule set whose version moved after a ship report read it.
+message RuleSetChange {
+  string rule_set = 1; // "rulesets/{rule_set}"
+  // shipped_version is the version the ship report read, and current_version the one the rule set
+  // holds now, empty when the rule set is gone. Each is the start of the rule set's hash.
+  string shipped_version = 2;
+  string current_version = 3;
+}
+
+// ShipFinding is one finding a frozen design has now and did not have when it shipped.
+message ShipFinding {
+  agni.v1.checks.Finding finding = 1;
+  // rule_sets name the changed rule sets that can have brought the finding. With one change it is
+  // that one. Empty means no rule set changed, so the server's own rules did.
+  repeated string rule_sets = 2;
 }
