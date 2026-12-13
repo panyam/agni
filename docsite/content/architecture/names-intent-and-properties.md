@@ -324,9 +324,20 @@ whose pin table names a power-output pin puts its datasheet output row on that p
 claim with a range. `volts-agreement` compares volts claims of different kinds by range.
 `classify.ReadProperty` and `net.reading` give the effective, max and min readings, and
 `supply-exceeds-abs-max` reads `volts.max`. A name still gives a point, since the key schema with its
-tolerances is agni 2413, and declared claims wait on agni 2416.
+tolerances is agni 2413.
+
+Intent rows and pins are claims too (agni 2416, 2417). Each `DesignIntent.nets` row with a nominal
+or a domain becomes a declared claim, producer `intent:<key>`, on the net it finds. A row finds its
+net by its key as a name, or by `select: {pin: U4.VDDIO}`, and a selector that finds nothing is
+`intent/selector-unmatched`'s finding. A selector row declares a nominal and a domain only today.
+`voltage-domain-mismatch` decides presence, and `volts-agreement` compares the declared voltage, so
+rev 2's rename reads "the design declares 1.8 V, and the datasheet says 2.94 to 3.06 V". With a
+params tier, a seeded part's pin table puts role, interface, signal and channel on each placed pin as
+datasheet claims. An assignment with `applies_to: pin` and `pin: {part, pin}` overrides a pin for a
+pack or a design, and `pin-claims-agree` reports an override that departs from the datasheet at info
+severity.
 - `DesignIntent.nets` becomes a design table. A name key keeps working, and a selector key becomes
-  possible.
+  possible. The selector key exists for a component pin (agni 2416).
 - `DesignIntent`'s modules, sequences, strap groups and IO map are structural. They move to templates
   with the profiles page.
 - `voltageDomainRule` becomes the generic agreement rule on `volts` and `domain`. It needs intent

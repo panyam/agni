@@ -317,6 +317,23 @@ reports the pair once, at error severity, naming every net it covers:
 in an overlap, and `agni lexicon --net 3V3_FB` marks each with the other side. Two assignments that
 set a key to the same value agree, and both claims count.
 
+An assignment can select a pin of a part instead of a net (agni issue 2417). A part's pin table, in
+its datasheet record, says what each pin is, and a board that uses a pin another way says so:
+
+```yaml
+lexicon:
+  assign:
+    - name: stb-gpio
+      applies_to: pin
+      pin: {part: SYN-CAN-DUAL, pin: STB}
+      sets: {interface: GPIO}
+```
+
+It sets declared claims on that pin of every placed part with that part number. A `role` it sets is a
+pin role from a pin table: `power_in`, `power_out`, `ground`, `input`, `output`, `bidirectional`,
+`passive` or `no_connect`. `pin-claims-agree` reports an override that differs from the datasheet at
+info severity. `examples/can-transceiver-project` shows one.
+
 A loading error names the assignment for a missing name, a group or key that is not lowercase
 letters, digits and `_`, a `role` that is not a net role, a `volts` that does not read, and an
 override or a yield that names no assignment. Only nets are selected today.
