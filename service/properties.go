@@ -13,8 +13,8 @@ import (
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/classify"
 	"github.com/panyam/agni/core/ident"
-	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -153,7 +153,7 @@ func agreements(props []*ir.Property) []*webapi.ClaimAgreement {
 		if !ok {
 			continue
 		}
-		a := &webapi.ClaimAgreement{Key: key, Agrees: ag.Agrees(), Kinds: int32(ag.Kinds)}
+		a := &webapi.ClaimAgreement{Key: key, Agrees: ag.Agrees(), Kinds: int32(ag.Kinds)} // #nosec G115 -- three claim kinds at most
 		for _, p := range ag.Claims {
 			a.Producers = append(a.Producers, p.GetSource().GetProducer())
 		}

@@ -162,7 +162,7 @@ func textRestriction(field string, op fe.Comparator, arg string) (claimPredicate
 		eq := op == fe.CompEquals
 		return func(r claimRow) bool { return match(strings.ToLower(r.text[field])) == eq }, nil
 	}
-	return nil, fmt.Errorf("%s compares as text, so it takes =, != or :", field)
+	return nil, fmt.Errorf("%s compares as text, so it takes =, != or the has operator", field)
 }
 
 // wildcard matches a value against a pattern that may start or end with "*".
