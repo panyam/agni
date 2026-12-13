@@ -123,7 +123,7 @@ class PinNumber(_message.Message):
     def __init__(self, package_ref: _Optional[str] = ..., number: _Optional[str] = ...) -> None: ...
 
 class Pin(_message.Message):
-    __slots__ = ("id", "name", "function", "description", "numbers", "alternates", "attributes", "prov")
+    __slots__ = ("id", "name", "function", "description", "numbers", "alternates", "interface", "signal", "channel", "attributes", "prov")
     class AttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -137,6 +137,9 @@ class Pin(_message.Message):
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     NUMBERS_FIELD_NUMBER: _ClassVar[int]
     ALTERNATES_FIELD_NUMBER: _ClassVar[int]
+    INTERFACE_FIELD_NUMBER: _ClassVar[int]
+    SIGNAL_FIELD_NUMBER: _ClassVar[int]
+    CHANNEL_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTES_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
     id: str
@@ -145,9 +148,12 @@ class Pin(_message.Message):
     description: str
     numbers: _containers.RepeatedCompositeFieldContainer[PinNumber]
     alternates: _containers.RepeatedCompositeFieldContainer[PinAlternate]
+    interface: str
+    signal: str
+    channel: int
     attributes: _containers.ScalarMap[str, str]
     prov: ParamProvenance
-    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., function: _Optional[_Union[PinFunction, str]] = ..., description: _Optional[str] = ..., numbers: _Optional[_Iterable[_Union[PinNumber, _Mapping]]] = ..., alternates: _Optional[_Iterable[_Union[PinAlternate, _Mapping]]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[ParamProvenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., function: _Optional[_Union[PinFunction, str]] = ..., description: _Optional[str] = ..., numbers: _Optional[_Iterable[_Union[PinNumber, _Mapping]]] = ..., alternates: _Optional[_Iterable[_Union[PinAlternate, _Mapping]]] = ..., interface: _Optional[str] = ..., signal: _Optional[str] = ..., channel: _Optional[int] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[ParamProvenance, _Mapping]] = ...) -> None: ...
 
 class PinAlternate(_message.Message):
     __slots__ = ("name",)

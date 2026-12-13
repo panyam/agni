@@ -31,6 +31,9 @@ impl serde::Serialize for Assignment {
         if self.tokens {
             len += 1;
         }
+        if self.pin.is_some() {
+            len += 1;
+        }
         if !self.yields_to.is_empty() {
             len += 1;
         }
@@ -59,6 +62,9 @@ impl serde::Serialize for Assignment {
         if self.tokens {
             struct_ser.serialize_field("tokens", &self.tokens)?;
         }
+        if let Some(v) = self.pin.as_ref() {
+            struct_ser.serialize_field("pin", v)?;
+        }
         if !self.yields_to.is_empty() {
             struct_ser.serialize_field("yieldsTo", &self.yields_to)?;
         }
@@ -82,6 +88,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
             "sets",
             "overrides",
             "tokens",
+            "pin",
             "yields_to",
             "yieldsTo",
         ];
@@ -96,6 +103,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
             Sets,
             Overrides,
             Tokens,
+            Pin,
             YieldsTo,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -126,6 +134,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                             "sets" => Ok(GeneratedField::Sets),
                             "overrides" => Ok(GeneratedField::Overrides),
                             "tokens" => Ok(GeneratedField::Tokens),
+                            "pin" => Ok(GeneratedField::Pin),
                             "yieldsTo" | "yields_to" => Ok(GeneratedField::YieldsTo),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -154,6 +163,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                 let mut sets__ = None;
                 let mut overrides__ = None;
                 let mut tokens__ = None;
+                let mut pin__ = None;
                 let mut yields_to__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -207,6 +217,12 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                             }
                             tokens__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Pin => {
+                            if pin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pin"));
+                            }
+                            pin__ = map_.next_value()?;
+                        }
                         GeneratedField::YieldsTo => {
                             if yields_to__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("yieldsTo"));
@@ -224,6 +240,7 @@ impl<'de> serde::Deserialize<'de> for Assignment {
                     sets: sets__.unwrap_or_default(),
                     overrides: overrides__.unwrap_or_default(),
                     tokens: tokens__.unwrap_or_default(),
+                    pin: pin__,
                     yields_to: yields_to__.unwrap_or_default(),
                 })
             }
@@ -2015,6 +2032,9 @@ impl serde::Serialize for NetIntent {
         if self.pull_up_reach_hops != 0 {
             len += 1;
         }
+        if self.select.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.NetIntent", len)?;
         if let Some(v) = self.nominal.as_ref() {
             struct_ser.serialize_field("nominal", v)?;
@@ -2046,6 +2066,9 @@ impl serde::Serialize for NetIntent {
         if self.pull_up_reach_hops != 0 {
             struct_ser.serialize_field("pullUpReachHops", &self.pull_up_reach_hops)?;
         }
+        if let Some(v) = self.select.as_ref() {
+            struct_ser.serialize_field("select", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -2070,6 +2093,7 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
             "acCoupled",
             "pull_up_reach_hops",
             "pullUpReachHops",
+            "select",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2084,6 +2108,7 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
             MaxOhms,
             AcCoupled,
             PullUpReachHops,
+            Select,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2115,6 +2140,7 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                             "maxOhms" | "max_ohms" => Ok(GeneratedField::MaxOhms),
                             "acCoupled" | "ac_coupled" => Ok(GeneratedField::AcCoupled),
                             "pullUpReachHops" | "pull_up_reach_hops" => Ok(GeneratedField::PullUpReachHops),
+                            "select" => Ok(GeneratedField::Select),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2144,6 +2170,7 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                 let mut max_ohms__ = None;
                 let mut ac_coupled__ = None;
                 let mut pull_up_reach_hops__ = None;
+                let mut select__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Nominal => {
@@ -2216,6 +2243,12 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Select => {
+                            if select__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("select"));
+                            }
+                            select__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(NetIntent {
@@ -2229,6 +2262,7 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                     max_ohms: max_ohms__.unwrap_or_default(),
                     ac_coupled: ac_coupled__.unwrap_or_default(),
                     pull_up_reach_hops: pull_up_reach_hops__.unwrap_or_default(),
+                    select: select__,
                 })
             }
         }
@@ -2516,6 +2550,97 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
             }
         }
         deserializer.deserialize_struct("agni.v1.config.NetNameVocab", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for NetSelector {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.pin.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.config.NetSelector", len)?;
+        if !self.pin.is_empty() {
+            struct_ser.serialize_field("pin", &self.pin)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for NetSelector {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "pin",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Pin,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "pin" => Ok(GeneratedField::Pin),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = NetSelector;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.config.NetSelector")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<NetSelector, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut pin__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Pin => {
+                            if pin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pin"));
+                            }
+                            pin__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(NetSelector {
+                    pin: pin__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.config.NetSelector", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PinAssignment {
@@ -3263,6 +3388,114 @@ impl<'de> serde::Deserialize<'de> for PinPairVocab {
             }
         }
         deserializer.deserialize_struct("agni.v1.config.PinPairVocab", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PinSelect {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.part.is_empty() {
+            len += 1;
+        }
+        if !self.pin.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.config.PinSelect", len)?;
+        if !self.part.is_empty() {
+            struct_ser.serialize_field("part", &self.part)?;
+        }
+        if !self.pin.is_empty() {
+            struct_ser.serialize_field("pin", &self.pin)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PinSelect {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "part",
+            "pin",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Part,
+            Pin,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "part" => Ok(GeneratedField::Part),
+                            "pin" => Ok(GeneratedField::Pin),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PinSelect;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.config.PinSelect")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PinSelect, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut part__ = None;
+                let mut pin__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Part => {
+                            if part__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("part"));
+                            }
+                            part__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Pin => {
+                            if pin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pin"));
+                            }
+                            pin__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(PinSelect {
+                    part: part__.unwrap_or_default(),
+                    pin: pin__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.config.PinSelect", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PowerSequence {

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/config/intent.proto.
  */
 export const file_agni_v1_config_intent: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL2NvbmZpZy9pbnRlbnQucHJvdG8SDmFnbmkudjEuY29uZmlnIvsDCgxEZXNpZ25JbnRlbnQSLQoHbW9kdWxlcxgBIAMoCzIcLmFnbmkudjEuY29uZmlnLkludGVudE1vZHVsZRI0CgRuZXRzGAIgAygLMiYuYWduaS52MS5jb25maWcuRGVzaWduSW50ZW50Lk5ldHNFbnRyeRIwCglzZXF1ZW5jZXMYAyADKAsyHS5hZ25pLnYxLmNvbmZpZy5Qb3dlclNlcXVlbmNlEjAKDHN0cmFwX2dyb3VwcxgEIAMoCzIaLmFnbmkudjEuY29uZmlnLlN0cmFwR3JvdXASLQoGaW9fbWFwGAUgAygLMh0uYWduaS52MS5jb25maWcuUGluQXNzaWdubWVudBIVCg1tYXJnaW5fZmFjdG9yGAYgASgBEkAKCmNvbXBvbmVudHMYByADKAsyLC5hZ25pLnYxLmNvbmZpZy5EZXNpZ25JbnRlbnQuQ29tcG9uZW50c0VudHJ5GkYKCU5ldHNFbnRyeRILCgNrZXkYASABKAkSKAoFdmFsdWUYAiABKAsyGS5hZ25pLnYxLmNvbmZpZy5OZXRJbnRlbnQ6AjgBGlIKD0NvbXBvbmVudHNFbnRyeRILCgNrZXkYASABKAkSLgoFdmFsdWUYAiABKAsyHy5hZ25pLnYxLmNvbmZpZy5Db21wb25lbnRJbnRlbnQ6AjgBIiMKD0NvbXBvbmVudEludGVudBIQCghleHBvc3VyZRgBIAEoCSJVCgxJbnRlbnRNb2R1bGUSDAoEbmFtZRgBIAEoCRINCgVjbGFzcxgCIAEoCRILCgNtcG4YAyABKAkSDQoFY291bnQYBCABKAUSDAoEbmV0cxgFIAMoCSLcAQoJTmV0SW50ZW50EhQKB25vbWluYWwYASABKAFIAIgBARIOCgZkb21haW4YAiABKAkSEQoEcGVhaxgDIAEoAUgBiAEBEg8KB3Byb3RlY3QYBCADKAkSDQoFcmVzZXQYBSABKAkSDQoFc3RyYXAYBiABKAkSEAoIbWluX29obXMYByABKAESEAoIbWF4X29obXMYCCABKAESEgoKYWNfY291cGxlZBgJIAEoCBIaChJwdWxsX3VwX3JlYWNoX2hvcHMYCiABKAVCCgoIX25vbWluYWxCBwoFX3BlYWsiXQoNUG93ZXJTZXF1ZW5jZRIMCgRuYW1lGAEgASgJEhAKCHJlbGF0aW9uGAIgASgJEiwKBW9yZGVyGAMgAygLMh0uYWduaS52MS5jb25maWcuU2VxdWVuY2VTdGFnZSI7Cg1TZXF1ZW5jZVN0YWdlEgwKBHJhaWwYASABKAkSDAoEZ29vZBgCIAEoCRIOCgZlbmFibGUYAyABKAkiZQoKU3RyYXBHcm91cBIMCgRuYW1lGAEgASgJEg4KBmRldmljZRgCIAEoCRIMCgRuZXRzGAMgAygJEg0KBXZhbHVlGAQgASgFEgsKA2J1cxgFIAEoCRIPCgdkZWZhdWx0GAYgASgJInQKDVBpbkFzc2lnbm1lbnQSCwoDbmV0GAEgASgJEg4KBmRldmljZRgCIAEoCRILCgNwaW4YAyABKAkSEAoIZnVuY3Rpb24YBCABKAkSJwoCdG8YBSABKAsyGy5hZ25pLnYxLmNvbmZpZy5QaW5FbmRwb2ludCIqCgtQaW5FbmRwb2ludBIOCgZkZXZpY2UYASABKAkSCwoDcGluGAIgASgJQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvY29uZmlnYgZwcm90bzM");
+  fileDesc("ChthZ25pL3YxL2NvbmZpZy9pbnRlbnQucHJvdG8SDmFnbmkudjEuY29uZmlnIvsDCgxEZXNpZ25JbnRlbnQSLQoHbW9kdWxlcxgBIAMoCzIcLmFnbmkudjEuY29uZmlnLkludGVudE1vZHVsZRI0CgRuZXRzGAIgAygLMiYuYWduaS52MS5jb25maWcuRGVzaWduSW50ZW50Lk5ldHNFbnRyeRIwCglzZXF1ZW5jZXMYAyADKAsyHS5hZ25pLnYxLmNvbmZpZy5Qb3dlclNlcXVlbmNlEjAKDHN0cmFwX2dyb3VwcxgEIAMoCzIaLmFnbmkudjEuY29uZmlnLlN0cmFwR3JvdXASLQoGaW9fbWFwGAUgAygLMh0uYWduaS52MS5jb25maWcuUGluQXNzaWdubWVudBIVCg1tYXJnaW5fZmFjdG9yGAYgASgBEkAKCmNvbXBvbmVudHMYByADKAsyLC5hZ25pLnYxLmNvbmZpZy5EZXNpZ25JbnRlbnQuQ29tcG9uZW50c0VudHJ5GkYKCU5ldHNFbnRyeRILCgNrZXkYASABKAkSKAoFdmFsdWUYAiABKAsyGS5hZ25pLnYxLmNvbmZpZy5OZXRJbnRlbnQ6AjgBGlIKD0NvbXBvbmVudHNFbnRyeRILCgNrZXkYASABKAkSLgoFdmFsdWUYAiABKAsyHy5hZ25pLnYxLmNvbmZpZy5Db21wb25lbnRJbnRlbnQ6AjgBIiMKD0NvbXBvbmVudEludGVudBIQCghleHBvc3VyZRgBIAEoCSJVCgxJbnRlbnRNb2R1bGUSDAoEbmFtZRgBIAEoCRINCgVjbGFzcxgCIAEoCRILCgNtcG4YAyABKAkSDQoFY291bnQYBCABKAUSDAoEbmV0cxgFIAMoCSKJAgoJTmV0SW50ZW50EhQKB25vbWluYWwYASABKAFIAIgBARIOCgZkb21haW4YAiABKAkSEQoEcGVhaxgDIAEoAUgBiAEBEg8KB3Byb3RlY3QYBCADKAkSDQoFcmVzZXQYBSABKAkSDQoFc3RyYXAYBiABKAkSEAoIbWluX29obXMYByABKAESEAoIbWF4X29obXMYCCABKAESEgoKYWNfY291cGxlZBgJIAEoCBIaChJwdWxsX3VwX3JlYWNoX2hvcHMYCiABKAUSKwoGc2VsZWN0GAsgASgLMhsuYWduaS52MS5jb25maWcuTmV0U2VsZWN0b3JCCgoIX25vbWluYWxCBwoFX3BlYWsiGgoLTmV0U2VsZWN0b3ISCwoDcGluGAEgASgJIl0KDVBvd2VyU2VxdWVuY2USDAoEbmFtZRgBIAEoCRIQCghyZWxhdGlvbhgCIAEoCRIsCgVvcmRlchgDIAMoCzIdLmFnbmkudjEuY29uZmlnLlNlcXVlbmNlU3RhZ2UiOwoNU2VxdWVuY2VTdGFnZRIMCgRyYWlsGAEgASgJEgwKBGdvb2QYAiABKAkSDgoGZW5hYmxlGAMgASgJImUKClN0cmFwR3JvdXASDAoEbmFtZRgBIAEoCRIOCgZkZXZpY2UYAiABKAkSDAoEbmV0cxgDIAMoCRINCgV2YWx1ZRgEIAEoBRILCgNidXMYBSABKAkSDwoHZGVmYXVsdBgGIAEoCSJ0Cg1QaW5Bc3NpZ25tZW50EgsKA25ldBgBIAEoCRIOCgZkZXZpY2UYAiABKAkSCwoDcGluGAMgASgJEhAKCGZ1bmN0aW9uGAQgASgJEicKAnRvGAUgASgLMhsuYWduaS52MS5jb25maWcuUGluRW5kcG9pbnQiKgoLUGluRW5kcG9pbnQSDgoGZGV2aWNlGAEgASgJEgsKA3BpbhgCIAEoCUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL2NvbmZpZ2IGcHJvdG8z");
 
 /**
  * This file defines a design's declared intent. The authoring YAML and any wire form share this ONE
@@ -236,6 +236,15 @@ export type NetIntent = Message<"agni.v1.config.NetIntent"> & {
    * @generated from field: int32 pull_up_reach_hops = 10;
    */
   pullUpReachHops: number;
+
+  /**
+   * select finds the net by where it is rather than by its name, so the row follows the net through
+   * a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
+   * "io_rail", and names no net. A selector that finds no net is a finding of its own.
+   *
+   * @generated from field: agni.v1.config.NetSelector select = 11;
+   */
+  select?: NetSelector | undefined;
 };
 
 /**
@@ -244,6 +253,28 @@ export type NetIntent = Message<"agni.v1.config.NetIntent"> & {
  */
 export const NetIntentSchema: GenMessage<NetIntent> = /*@__PURE__*/
   messageDesc(file_agni_v1_config_intent, 3);
+
+/**
+ * NetSelector names a net by structure. One field is set.
+ *
+ * @generated from message agni.v1.config.NetSelector
+ */
+export type NetSelector = Message<"agni.v1.config.NetSelector"> & {
+  /**
+   * pin is a component's pin as "REF.PIN", such as "U4.VDDIO". PIN is the pin's name in the part
+   * type, or its designator. The selector finds the net that pin connects to.
+   *
+   * @generated from field: string pin = 1;
+   */
+  pin: string;
+};
+
+/**
+ * Describes the message agni.v1.config.NetSelector.
+ * Use `create(NetSelectorSchema)` to create a new message.
+ */
+export const NetSelectorSchema: GenMessage<NetSelector> = /*@__PURE__*/
+  messageDesc(file_agni_v1_config_intent, 4);
 
 /**
  * @generated from message agni.v1.config.PowerSequence
@@ -275,7 +306,7 @@ export type PowerSequence = Message<"agni.v1.config.PowerSequence"> & {
  * Use `create(PowerSequenceSchema)` to create a new message.
  */
 export const PowerSequenceSchema: GenMessage<PowerSequence> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_intent, 4);
+  messageDesc(file_agni_v1_config_intent, 5);
 
 /**
  * @generated from message agni.v1.config.SequenceStage
@@ -306,7 +337,7 @@ export type SequenceStage = Message<"agni.v1.config.SequenceStage"> & {
  * Use `create(SequenceStageSchema)` to create a new message.
  */
 export const SequenceStageSchema: GenMessage<SequenceStage> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_intent, 5);
+  messageDesc(file_agni_v1_config_intent, 6);
 
 /**
  * @generated from message agni.v1.config.StrapGroup
@@ -359,7 +390,7 @@ export type StrapGroup = Message<"agni.v1.config.StrapGroup"> & {
  * Use `create(StrapGroupSchema)` to create a new message.
  */
 export const StrapGroupSchema: GenMessage<StrapGroup> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_intent, 6);
+  messageDesc(file_agni_v1_config_intent, 7);
 
 /**
  * @generated from message agni.v1.config.PinAssignment
@@ -403,7 +434,7 @@ export type PinAssignment = Message<"agni.v1.config.PinAssignment"> & {
  * Use `create(PinAssignmentSchema)` to create a new message.
  */
 export const PinAssignmentSchema: GenMessage<PinAssignment> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_intent, 7);
+  messageDesc(file_agni_v1_config_intent, 8);
 
 /**
  * @generated from message agni.v1.config.PinEndpoint
@@ -425,5 +456,5 @@ export type PinEndpoint = Message<"agni.v1.config.PinEndpoint"> & {
  * Use `create(PinEndpointSchema)` to create a new message.
  */
 export const PinEndpointSchema: GenMessage<PinEndpoint> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_intent, 8);
+  messageDesc(file_agni_v1_config_intent, 9);
 

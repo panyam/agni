@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/config/naming.proto.
  */
 export const file_agni_v1_config_naming: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL2NvbmZpZy9uYW1pbmcucHJvdG8SDmFnbmkudjEuY29uZmlnInsKEE5hbWluZ0NvbnZlbnRpb24SDAoEbmFtZRgBIAEoCRIuCgdsZXhpY29uGAIgASgLMh0uYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbhIpCgVydWxlcxgDIAMoCzIaLmFnbmkudjEuY29uZmlnLk5hbWluZ1J1bGUiuwMKDU5hbWluZ0xleGljb24SKQoDbmV0GAEgASgLMhwuYWduaS52MS5jb25maWcuTmV0TmFtZVZvY2FiEikKA3BpbhgCIAEoCzIcLmFnbmkudjEuY29uZmlnLlBpbk5hbWVWb2NhYhI3CgVjbGFzcxgDIAMoCzIoLmFnbmkudjEuY29uZmlnLk5hbWluZ0xleGljb24uQ2xhc3NFbnRyeRJACgp2YWx1ZV91bml0GAQgAygLMiwuYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbi5WYWx1ZVVuaXRFbnRyeRIxCglhdHRyaWJ1dGUYBSABKAsyHi5hZ25pLnYxLmNvbmZpZy5BdHRyaWJ1dGVWb2NhYhIqCgZhc3NpZ24YBiADKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50GkgKCkNsYXNzRW50cnkSCwoDa2V5GAEgASgJEikKBXZhbHVlGAIgASgLMhouYWduaS52MS5jb25maWcuQ2xhc3NWb2NhYjoCOAEaMAoOVmFsdWVVbml0RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAgoKQXNzaWdubWVudBIMCgRuYW1lGAEgASgJEhIKCmFwcGxpZXNfdG8YAiABKAkSDQoFbWF0Y2gYAyADKAkSDwoHZXhjbHVkZRgEIAMoCRIPCgduYW1lX2lzGAUgASgJEjIKBHNldHMYBiADKAsyJC5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50LlNldHNFbnRyeRIRCglvdmVycmlkZXMYByADKAkSDgoGdG9rZW5zGAggASgIEhEKCXlpZWxkc190bxgLIAMoCRorCglTZXRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUoECAkQCkoECAoQCyLJAQoOQXR0cmlidXRlVm9jYWISKgoDbXBuGAEgASgLMh0uYWduaS52MS5jb25maWcuQXR0cmlidXRlS2V5cxIsCgV2YWx1ZRgCIAEoCzIdLmFnbmkudjEuY29uZmlnLkF0dHJpYnV0ZUtleXMSKgoDZG5wGAMgASgLMh0uYWduaS52MS5jb25maWcuQXR0cmlidXRlS2V5cxIxCgpkbnBfdmFsdWVzGAQgASgLMh0uYWduaS52MS5jb25maWcuQXR0cmlidXRlS2V5cyIuCg1BdHRyaWJ1dGVLZXlzEgwKBGtleXMYASADKAkSDwoHcmVwbGFjZRgCIAEoCCLxBAoMTmV0TmFtZVZvY2FiEisKBHJhaWwYASABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEi0KBmdyb3VuZBgCIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLwoIZmVlZGJhY2sYAyABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEjAKCXN3aXRjaGluZxgEIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLgoHY29udHJvbBgFIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSMQoKZ2F0ZV9kcml2ZRgGIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSKgoDaTJjGAcgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIoChtpbmZlcl9yYWlsX2Zyb21fc3VwcGx5X3BpbnMYCCABKAhIAIgBARIxCgpub19jb25uZWN0GAkgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIwCglkaWZmX3BhaXIYCiABKAsyHS5hZ25pLnYxLmNvbmZpZy5EaWZmUGFpclZvY2FiEi4KB3ZvbHRhZ2UYCyABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEjQKDW5lZ2F0aXZlX3JhaWwYDCABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zQh4KHF9pbmZlcl9yYWlsX2Zyb21fc3VwcGx5X3BpbnMiSwoNRGlmZlBhaXJWb2NhYhIpCgVwYWlycxgBIAMoCzIaLmFnbmkudjEuY29uZmlnLkRpZmZTdWZmaXgSDwoHcmVwbGFjZRgCIAEoCCIwCgpEaWZmU3VmZml4EhAKCHBvc2l0aXZlGAEgASgJEhAKCG5lZ2F0aXZlGAIgASgJIqUECgxQaW5OYW1lVm9jYWISLQoGc3VwcGx5GAEgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIrCgRnYXRlGAIgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxItCgZzb3VyY2UYAyABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEiwKBWRyYWluGAQgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIyCgtleHBvc2VkX3BhZBgFIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLAoFYW5vZGUYBiABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEi4KB2NhdGhvZGUYByABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEi8KCGZlZWRiYWNrGAggASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIwCglzd2l0Y2hpbmcYCSABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEjIKDHRocm91Z2hfcGFpchgKIAEoCzIcLmFnbmkudjEuY29uZmlnLlBpblBhaXJWb2NhYhIzCgxjYWJsZV9zdXBwbHkYCyABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zIkcKDFBpblBhaXJWb2NhYhImCgVwYWlycxgBIAMoCzIXLmFnbmkudjEuY29uZmlnLlBpblBhaXISDwoHcmVwbGFjZRgCIAEoCCIfCgdQaW5QYWlyEgkKAWEYASABKAkSCQoBYhgCIAEoCSJDCg1Wb2NhYlBhdHRlcm5zEhAKCHBhdHRlcm5zGAEgAygJEg8KB3JlcGxhY2UYAiABKAgSDwoHZXhjbHVkZRgEIAMoCSJtCgpDbGFzc1ZvY2FiEhAKCHBhdHRlcm5zGAEgAygJEg8KB3JlcGxhY2UYAiABKAgSEAoIcHJlZml4ZXMYAyADKAkSEAoIZmFtaWxpZXMYBSADKAkSGAoQZXhjbHVkZV9wcmVmaXhlcxgGIAMoCSJsCgpOYW1pbmdSdWxlEgwKBG5hbWUYASABKAkSEAoIc2V2ZXJpdHkYAiABKAkSCwoDd2h5GAMgASgJEg0KBWFsbG93GAQgAygJEg4KBmV4ZW1wdBgFIAMoCRISCgptYXRjaF9mdWxsGAYgASgIQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvY29uZmlnYgZwcm90bzM");
+  fileDesc("ChthZ25pL3YxL2NvbmZpZy9uYW1pbmcucHJvdG8SDmFnbmkudjEuY29uZmlnInsKEE5hbWluZ0NvbnZlbnRpb24SDAoEbmFtZRgBIAEoCRIuCgdsZXhpY29uGAIgASgLMh0uYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbhIpCgVydWxlcxgDIAMoCzIaLmFnbmkudjEuY29uZmlnLk5hbWluZ1J1bGUiuwMKDU5hbWluZ0xleGljb24SKQoDbmV0GAEgASgLMhwuYWduaS52MS5jb25maWcuTmV0TmFtZVZvY2FiEikKA3BpbhgCIAEoCzIcLmFnbmkudjEuY29uZmlnLlBpbk5hbWVWb2NhYhI3CgVjbGFzcxgDIAMoCzIoLmFnbmkudjEuY29uZmlnLk5hbWluZ0xleGljb24uQ2xhc3NFbnRyeRJACgp2YWx1ZV91bml0GAQgAygLMiwuYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbi5WYWx1ZVVuaXRFbnRyeRIxCglhdHRyaWJ1dGUYBSABKAsyHi5hZ25pLnYxLmNvbmZpZy5BdHRyaWJ1dGVWb2NhYhIqCgZhc3NpZ24YBiADKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50GkgKCkNsYXNzRW50cnkSCwoDa2V5GAEgASgJEikKBXZhbHVlGAIgASgLMhouYWduaS52MS5jb25maWcuQ2xhc3NWb2NhYjoCOAEaMAoOVmFsdWVVbml0RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKkAgoKQXNzaWdubWVudBIMCgRuYW1lGAEgASgJEhIKCmFwcGxpZXNfdG8YAiABKAkSDQoFbWF0Y2gYAyADKAkSDwoHZXhjbHVkZRgEIAMoCRIPCgduYW1lX2lzGAUgASgJEjIKBHNldHMYBiADKAsyJC5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50LlNldHNFbnRyeRIRCglvdmVycmlkZXMYByADKAkSDgoGdG9rZW5zGAggASgIEiYKA3BpbhgKIAEoCzIZLmFnbmkudjEuY29uZmlnLlBpblNlbGVjdBIRCgl5aWVsZHNfdG8YCyADKAkaKwoJU2V0c0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFKBAgJEAoiJgoJUGluU2VsZWN0EgwKBHBhcnQYASABKAkSCwoDcGluGAIgASgJIskBCg5BdHRyaWJ1dGVWb2NhYhIqCgNtcG4YASABKAsyHS5hZ25pLnYxLmNvbmZpZy5BdHRyaWJ1dGVLZXlzEiwKBXZhbHVlGAIgASgLMh0uYWduaS52MS5jb25maWcuQXR0cmlidXRlS2V5cxIqCgNkbnAYAyABKAsyHS5hZ25pLnYxLmNvbmZpZy5BdHRyaWJ1dGVLZXlzEjEKCmRucF92YWx1ZXMYBCABKAsyHS5hZ25pLnYxLmNvbmZpZy5BdHRyaWJ1dGVLZXlzIi4KDUF0dHJpYnV0ZUtleXMSDAoEa2V5cxgBIAMoCRIPCgdyZXBsYWNlGAIgASgIIvEECgxOZXROYW1lVm9jYWISKwoEcmFpbBgBIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLQoGZ3JvdW5kGAIgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIvCghmZWVkYmFjaxgDIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSMAoJc3dpdGNoaW5nGAQgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIuCgdjb250cm9sGAUgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIxCgpnYXRlX2RyaXZlGAYgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIqCgNpMmMYByABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEigKG2luZmVyX3JhaWxfZnJvbV9zdXBwbHlfcGlucxgIIAEoCEgAiAEBEjEKCm5vX2Nvbm5lY3QYCSABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEjAKCWRpZmZfcGFpchgKIAEoCzIdLmFnbmkudjEuY29uZmlnLkRpZmZQYWlyVm9jYWISLgoHdm9sdGFnZRgLIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSNAoNbmVnYXRpdmVfcmFpbBgMIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnNCHgocX2luZmVyX3JhaWxfZnJvbV9zdXBwbHlfcGlucyJLCg1EaWZmUGFpclZvY2FiEikKBXBhaXJzGAEgAygLMhouYWduaS52MS5jb25maWcuRGlmZlN1ZmZpeBIPCgdyZXBsYWNlGAIgASgIIjAKCkRpZmZTdWZmaXgSEAoIcG9zaXRpdmUYASABKAkSEAoIbmVnYXRpdmUYAiABKAkipQQKDFBpbk5hbWVWb2NhYhItCgZzdXBwbHkYASABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEisKBGdhdGUYAiABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEi0KBnNvdXJjZRgDIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLAoFZHJhaW4YBCABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEjIKC2V4cG9zZWRfcGFkGAUgASgLMh0uYWduaS52MS5jb25maWcuVm9jYWJQYXR0ZXJucxIsCgVhbm9kZRgGIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLgoHY2F0aG9kZRgHIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSLwoIZmVlZGJhY2sYCCABKAsyHS5hZ25pLnYxLmNvbmZpZy5Wb2NhYlBhdHRlcm5zEjAKCXN3aXRjaGluZxgJIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMSMgoMdGhyb3VnaF9wYWlyGAogASgLMhwuYWduaS52MS5jb25maWcuUGluUGFpclZvY2FiEjMKDGNhYmxlX3N1cHBseRgLIAEoCzIdLmFnbmkudjEuY29uZmlnLlZvY2FiUGF0dGVybnMiRwoMUGluUGFpclZvY2FiEiYKBXBhaXJzGAEgAygLMhcuYWduaS52MS5jb25maWcuUGluUGFpchIPCgdyZXBsYWNlGAIgASgIIh8KB1BpblBhaXISCQoBYRgBIAEoCRIJCgFiGAIgASgJIkMKDVZvY2FiUGF0dGVybnMSEAoIcGF0dGVybnMYASADKAkSDwoHcmVwbGFjZRgCIAEoCBIPCgdleGNsdWRlGAQgAygJIm0KCkNsYXNzVm9jYWISEAoIcGF0dGVybnMYASADKAkSDwoHcmVwbGFjZRgCIAEoCBIQCghwcmVmaXhlcxgDIAMoCRIQCghmYW1pbGllcxgFIAMoCRIYChBleGNsdWRlX3ByZWZpeGVzGAYgAygJImwKCk5hbWluZ1J1bGUSDAoEbmFtZRgBIAEoCRIQCghzZXZlcml0eRgCIAEoCRILCgN3aHkYAyABKAkSDQoFYWxsb3cYBCADKAkSDgoGZXhlbXB0GAUgAygJEhIKCm1hdGNoX2Z1bGwYBiABKAhCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9jb25maWdiBnByb3RvMw");
 
 /**
  * This file defines an operator's naming policy. The engine and the wire both use this ONE schema.
@@ -148,8 +148,8 @@ export type Assignment = Message<"agni.v1.config.Assignment"> & {
   name: string;
 
   /**
-   * applies_to names the entity kind the selector reads. Only "net" is read today, and empty means
-   * net.
+   * applies_to names the entity kind the selector reads: "net", the default, or "pin", which reads
+   * the pin field (agni 2417).
    *
    * @generated from field: string applies_to = 2;
    */
@@ -203,6 +203,16 @@ export type Assignment = Message<"agni.v1.config.Assignment"> & {
   tokens: boolean;
 
   /**
+   * pin selects one pin of every placed part with a part number, in place of match or name_is, when
+   * applies_to is "pin" (agni 2417). Its sets override what the part's datasheet says of that pin on
+   * this design. The override is a declared claim, so pin-claims-agree reports it where it differs
+   * from the datasheet's.
+   *
+   * @generated from field: agni.v1.config.PinSelect pin = 10;
+   */
+  pin?: PinSelect | undefined;
+
+  /**
    * yields_to names assignments that beat this one, as if each named it in its overrides. A project
    * adds an assignment and lets one of the default pack's win on the nets both select, since it
    * cannot edit the pack's overrides (agni 2415).
@@ -218,6 +228,34 @@ export type Assignment = Message<"agni.v1.config.Assignment"> & {
  */
 export const AssignmentSchema: GenMessage<Assignment> = /*@__PURE__*/
   messageDesc(file_agni_v1_config_naming, 2);
+
+/**
+ * PinSelect names a pin of a part type: a part number and the pin's name in that part's datasheet.
+ *
+ * @generated from message agni.v1.config.PinSelect
+ */
+export type PinSelect = Message<"agni.v1.config.PinSelect"> & {
+  /**
+   * part is the part number, compared without regard to case, as the datasheet layer joins.
+   *
+   * @generated from field: string part = 1;
+   */
+  part: string;
+
+  /**
+   * pin is the pin's name, such as "STB".
+   *
+   * @generated from field: string pin = 2;
+   */
+  pin: string;
+};
+
+/**
+ * Describes the message agni.v1.config.PinSelect.
+ * Use `create(PinSelectSchema)` to create a new message.
+ */
+export const PinSelectSchema: GenMessage<PinSelect> = /*@__PURE__*/
+  messageDesc(file_agni_v1_config_naming, 3);
 
 /**
  * AttributeVocab lists the attribute KEYS that hold each fact. Keys match without regard to case and
@@ -257,7 +295,7 @@ export type AttributeVocab = Message<"agni.v1.config.AttributeVocab"> & {
  * Use `create(AttributeVocabSchema)` to create a new message.
  */
 export const AttributeVocabSchema: GenMessage<AttributeVocab> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 3);
+  messageDesc(file_agni_v1_config_naming, 4);
 
 /**
  * AttributeKeys is one list of AttributeVocab, literal strings rather than patterns.
@@ -281,7 +319,7 @@ export type AttributeKeys = Message<"agni.v1.config.AttributeKeys"> & {
  * Use `create(AttributeKeysSchema)` to create a new message.
  */
 export const AttributeKeysSchema: GenMessage<AttributeKeys> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 4);
+  messageDesc(file_agni_v1_config_naming, 5);
 
 /**
  * NetNameVocab is the vocabulary for NET names. Ingestion resolves the roles once, and later reads
@@ -390,7 +428,7 @@ export type NetNameVocab = Message<"agni.v1.config.NetNameVocab"> & {
  * Use `create(NetNameVocabSchema)` to create a new message.
  */
 export const NetNameVocabSchema: GenMessage<NetNameVocab> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 5);
+  messageDesc(file_agni_v1_config_naming, 6);
 
 /**
  * DiffPairVocab lists the suffix pairs that name a differential pair. It is not a VocabPatterns. A
@@ -416,7 +454,7 @@ export type DiffPairVocab = Message<"agni.v1.config.DiffPairVocab"> & {
  * Use `create(DiffPairVocabSchema)` to create a new message.
  */
 export const DiffPairVocabSchema: GenMessage<DiffPairVocab> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 6);
+  messageDesc(file_agni_v1_config_naming, 7);
 
 /**
  * DiffSuffix is one suffix pair, matched at the end of the whole net name without regard to case. The
@@ -441,7 +479,7 @@ export type DiffSuffix = Message<"agni.v1.config.DiffSuffix"> & {
  * Use `create(DiffSuffixSchema)` to create a new message.
  */
 export const DiffSuffixSchema: GenMessage<DiffSuffix> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 7);
+  messageDesc(file_agni_v1_config_naming, 8);
 
 /**
  * PinNameVocab is the vocabulary for a component's PIN names.
@@ -538,7 +576,7 @@ export type PinNameVocab = Message<"agni.v1.config.PinNameVocab"> & {
  * Use `create(PinNameVocabSchema)` to create a new message.
  */
 export const PinNameVocabSchema: GenMessage<PinNameVocab> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 8);
+  messageDesc(file_agni_v1_config_naming, 9);
 
 /**
  * PinPairVocab is the pin pairs a project adds to the built-ins, or with replace, the whole set.
@@ -562,7 +600,7 @@ export type PinPairVocab = Message<"agni.v1.config.PinPairVocab"> & {
  * Use `create(PinPairVocabSchema)` to create a new message.
  */
 export const PinPairVocabSchema: GenMessage<PinPairVocab> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 9);
+  messageDesc(file_agni_v1_config_naming, 10);
 
 /**
  * PinPair is two pin-name templates, matched without regard to case. "{n}" stands for a channel
@@ -588,7 +626,7 @@ export type PinPair = Message<"agni.v1.config.PinPair"> & {
  * Use `create(PinPairSchema)` to create a new message.
  */
 export const PinPairSchema: GenMessage<PinPair> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 10);
+  messageDesc(file_agni_v1_config_naming, 11);
 
 /**
  * VocabPatterns is one vocabulary override. Its patterns are RE2, case-insensitive, and matched on
@@ -623,7 +661,7 @@ export type VocabPatterns = Message<"agni.v1.config.VocabPatterns"> & {
  * Use `create(VocabPatternsSchema)` to create a new message.
  */
 export const VocabPatternsSchema: GenMessage<VocabPatterns> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 11);
+  messageDesc(file_agni_v1_config_naming, 12);
 
 /**
  * ClassVocab is one component class's override. patterns and replace mean what they mean on
@@ -680,7 +718,7 @@ export type ClassVocab = Message<"agni.v1.config.ClassVocab"> & {
  * Use `create(ClassVocabSchema)` to create a new message.
  */
 export const ClassVocabSchema: GenMessage<ClassVocab> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 12);
+  messageDesc(file_agni_v1_config_naming, 13);
 
 /**
  * NamingRule is one convention rule. A net name FIRES when it matches none of `allow`. Names matching
@@ -731,5 +769,5 @@ export type NamingRule = Message<"agni.v1.config.NamingRule"> & {
  * Use `create(NamingRuleSchema)` to create a new message.
  */
 export const NamingRuleSchema: GenMessage<NamingRule> = /*@__PURE__*/
-  messageDesc(file_agni_v1_config_naming, 13);
+  messageDesc(file_agni_v1_config_naming, 14);
 

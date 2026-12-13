@@ -630,7 +630,15 @@ type Pin struct {
 	// Every function the part's pin-mux table says this pin can switch to, in the document's
 	// order, plain GPIO included (agni issue 667). Empty when no alternate-function table was
 	// read. A consumer reads empty as "unknown" and never as "no functions".
-	Alternates []*PinAlternate   `protobuf:"bytes,6,rep,name=alternates,proto3" json:"alternates,omitempty"`
+	Alternates []*PinAlternate `protobuf:"bytes,6,rep,name=alternates,proto3" json:"alternates,omitempty"`
+	// interface and signal name the bus a pin belongs to and its role on it, as the pin table prints
+	// them, such as interface "CAN" and signal "CANH" (agni 2417). Both are empty for a pin on no bus.
+	Interface string `protobuf:"bytes,7,opt,name=interface,proto3" json:"interface,omitempty"`
+	Signal    string `protobuf:"bytes,8,opt,name=signal,proto3" json:"signal,omitempty"`
+	// channel numbers the independent copy of a function a pin belongs to, from 1. A dual CAN
+	// transceiver's TXD1, RXD1, CANH1 and CANL1 are channel 1, so a reader pairs each channel's logic
+	// pins with its cable pins. Zero means the part has one copy, or the table does not say.
+	Channel    int32             `protobuf:"varint,9,opt,name=channel,proto3" json:"channel,omitempty"`
 	Attributes map[string]string `protobuf:"bytes,14,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Provenance. param.Validate requires it here exactly as it does on a Parameter. A pin
 	// function is an extracted claim like any other. Nobody can verify a claim without a page
@@ -710,6 +718,27 @@ func (x *Pin) GetAlternates() []*PinAlternate {
 		return x.Alternates
 	}
 	return nil
+}
+
+func (x *Pin) GetInterface() string {
+	if x != nil {
+		return x.Interface
+	}
+	return ""
+}
+
+func (x *Pin) GetSignal() string {
+	if x != nil {
+		return x.Signal
+	}
+	return ""
+}
+
+func (x *Pin) GetChannel() int32 {
+	if x != nil {
+		return x.Channel
+	}
+	return 0
 }
 
 func (x *Pin) GetAttributes() map[string]string {
@@ -1625,7 +1654,7 @@ const file_agni_v1_param_param_proto_rawDesc = "" +
 	"\tPinNumber\x12\x1f\n" +
 	"\vpackage_ref\x18\x01 \x01(\tR\n" +
 	"packageRef\x12\x16\n" +
-	"\x06number\x18\x02 \x01(\tR\x06number\"\xab\x03\n" +
+	"\x06number\x18\x02 \x01(\tR\x06number\"\xfb\x03\n" +
 	"\x03Pin\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x126\n" +
@@ -1634,7 +1663,10 @@ const file_agni_v1_param_param_proto_rawDesc = "" +
 	"\anumbers\x18\x05 \x03(\v2\x18.agni.v1.param.PinNumberR\anumbers\x12;\n" +
 	"\n" +
 	"alternates\x18\x06 \x03(\v2\x1b.agni.v1.param.PinAlternateR\n" +
-	"alternates\x12B\n" +
+	"alternates\x12\x1c\n" +
+	"\tinterface\x18\a \x01(\tR\tinterface\x12\x16\n" +
+	"\x06signal\x18\b \x01(\tR\x06signal\x12\x18\n" +
+	"\achannel\x18\t \x01(\x05R\achannel\x12B\n" +
 	"\n" +
 	"attributes\x18\x0e \x03(\v2\".agni.v1.param.Pin.AttributesEntryR\n" +
 	"attributes\x122\n" +
