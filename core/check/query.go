@@ -54,6 +54,8 @@ type irModel struct {
 	lex        *classify.Lexicon           // naming vocabulary the design was READ with (nil = process defaults)
 	internal   map[string]bool             // ref_des the design's intent declares an internal connector
 	pullUpHop  map[string]int              // net name -> the pull-up reach its intent declares (pull_up_reach_hops)
+	intent     *configpb.DesignIntent      // the design's intent, whose net rows stampIntent resolves
+	intentRows map[string]intentRow        // DesignIntent.nets key -> its resolved net (agni 2416)
 	memo       sync.Map                    // key -> *memoEntry, values derived from this model once (Memo)
 }
 
@@ -72,10 +74,13 @@ func WithLexicon(lex *classify.Lexicon) ModelOption {
 
 // WithIntent tells the model what the design's intent declares about its components and nets, so
 // ExposedConnector answers for this product rather than for the part (agni issue 831) and
-// PullUpReachLimit answers for this bus rather than with the default (agni issue 820). Omitting it,
+// PullUpReachLimit answers for this bus rather than with the default (agni issue 820). Each net row
+// with a nominal or a domain becomes a declared claim on its net, found by name or by its selector
+// (agni 2416). Omitting it,
 // or passing a nil intent, leaves every connector exposed and every pull-up walk at the default.
 func WithIntent(di *configpb.DesignIntent) ModelOption {
 	return func(m *irModel) {
+		m.intent = di
 		for ref, c := range di.GetComponents() {
 			if c.GetExposure() == "internal" {
 				if m.internal == nil {
@@ -239,6 +244,7 @@ func NewModel(d *ir.Design, opts ...ModelOption) Model {
 	m.attachBoard()
 	m.buildMPN()
 	m.attachParams()
+	m.stampIntent()
 	return m
 }
 

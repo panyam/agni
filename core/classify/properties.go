@@ -22,6 +22,8 @@ const (
 	PropVolts = "volts"
 	// PropClass is a component's device class.
 	PropClass = "class"
+	// PropDomain is the voltage domain a rail belongs to, such as "io".
+	PropDomain = "domain"
 )
 
 // The origins a PropertySource names for the claims this pass stamps.
@@ -29,6 +31,7 @@ const (
 	OriginBuiltin     = "builtin"
 	OriginConventions = "conventions"
 	OriginDatasheet   = "datasheet"
+	OriginIntent      = "intent"
 )
 
 // The prefixes of PropertySource.producer (agni 2412). A producer is a prefix and a name, such as
@@ -46,6 +49,8 @@ const (
 	ProducerSupplyPinInference = "infer:supply_pin"
 	// ProducerClassifier names the component classifier's lexicon reading.
 	ProducerClassifier = "vocab:class"
+	// ProducerIntent prefixes the key of a design intent row, such as "intent:io_rail" (agni 2416).
+	ProducerIntent = "intent:"
 )
 
 // StampProperties fills each net's, component's and pin's properties from the evidence the earlier
