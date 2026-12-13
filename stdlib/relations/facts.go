@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -109,6 +110,10 @@ const (
 	// RelNetConflicting lists a name claim that another assignment's claim contradicts, where neither
 	// beats the other (agni 2415). Neither counts. doc: facts/docs/net.conflicting_property.md
 	RelNetConflicting = "net.conflicting_property"
+	// RelNetReading is one key read from a net's counting claims the way a rule states it:
+	// effective, max or min, with the producer of the claim it used (agni 2418). doc:
+	// facts/docs/net.reading.md
+	RelNetReading = "net.reading"
 
 	// Device-class and net-attribute relations (WS3-074). component.class has one row per tag in the
 	// device_classes SET (WS3-071), so a family tag answers too. net.ground isolates the ground half
@@ -303,6 +308,7 @@ var modelTiers = []struct {
 		switchingFacts,
 		netRoleFacts,
 		propertyFacts,
+		readingFacts,
 		netAttrFacts,
 		componentAttrFacts,
 		componentClassFacts,
@@ -1085,6 +1091,38 @@ func propertyFacts(m check.Model) []facts.Row {
 			for _, p := range pp.GetProperties() {
 				out = append(out, facts.Row{Relation: RelPinProperty, Subject: c.GetRefDes(), Object: pp.GetDesignator(), Qualifier: p.GetKey(),
 					Value: p.GetValue(), Conditions: classify.SourceKindToken(p.GetSource().GetKind()), Tag: p.GetSource().GetProducer(), Cites: cites})
+			}
+		}
+	}
+	return out
+}
+
+// readingFacts emits net.reading for each key a net has a counting claim for: effective always, and
+// max and min when the key is a number. num is the reading as a number, absent for a key that is not
+// one, so a query can compare it. A net with no stamped properties reads its name's claims.
+func readingFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, n := range m.Nets() {
+		claims := m.NetClaims(n)
+		var keys []string
+		for _, p := range claims {
+			if classify.Counts(p) && !slices.Contains(keys, p.GetKey()) {
+				keys = append(keys, p.GetKey())
+			}
+		}
+		for _, k := range keys {
+			for _, how := range classify.Readings {
+				r, ok := classify.ReadProperty(claims, k, how)
+				if !ok {
+					continue
+				}
+				row := facts.Row{Relation: RelNetReading, Subject: n.GetName(), Object: k, Qualifier: string(how),
+					Value: r.Text, Tag: r.Claim.GetSource().GetProducer(), Cites: cite(irCite(n.Prov))}
+				if _, _, numeric := classify.ClaimRange(r.Claim); numeric {
+					v := r.Value
+					row.Num, row.BaseUnit = &v, r.Claim.GetUnit()
+				}
+				out = append(out, row)
 			}
 		}
 	}
