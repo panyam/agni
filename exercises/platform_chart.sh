@@ -115,37 +115,23 @@ else
   waits 2374 "one serve.yaml doesn't start every role. ${refused[*]}"
 fi
 
-# agni_values writes the values agni's chart renders the ingest and hub pods with, at image tag $1.
+# agni_values writes the values agni's chart renders the ingest and hub pods with, at image tag $1,
+# over the values deploy/team/values.yaml shares with every kind install.
 agni_values() {
   cat >"$out/agni-values.yaml" <<VALUES
 image:
   repository: $image
   tag: "$1"
-ingest:
-  enabled: true
-store: "$store_url"
-uploads: s3://agni/uploads
 publicURL: $url
 trustedProxies: [${EXERCISE_POD_CIDR:-10.244.0.0/16}]
 github:
   api: $ghes/api/v3
   clientID: Iv1.exercise
   allow: ["user:alice"]
-caConfigMap: agni-ca
-ingress:
-  host: localhost
 diagnostics:
   key: true
 telemetryHub:
   enabled: true
-serve:
-  s3_endpoint: http://s3:8333
-  answers_store: s3://agni/answers
-env:
-  - {name: PGPASSWORD, value: agni}
-  - {name: AWS_ACCESS_KEY_ID, value: exercise}
-  - {name: AWS_SECRET_ACCESS_KEY, value: exercise}
-  - {name: AWS_REGION, value: us-east-1}
 VALUES
 }
 
@@ -153,7 +139,7 @@ VALUES
 # one serve.yaml, agni-serve, that the platform's serve pods read too (agni issue 2374).
 render() {
   agni_values "$1"
-  helm template agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/agni-values.yaml" \
+  helm template agni "$root/deploy/helm/agni" -n "$namespace" -f "$root/deploy/team/values.yaml" -f "$out/agni-values.yaml" \
     --set 'render.only={ingest,hub}' >"$out/agni-pieces.yaml" 2>"$out/render.err"
 }
 
