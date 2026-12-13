@@ -583,6 +583,14 @@ measure-board-parts: ui agni
 	$(GO) run ./tools/pourboard -meander 16 -parts -o $(EXERCISE_OUT)/pourboard/pourboard.xml
 	cd web && RUNS=$(RUNS) POURBOARD_DIR=$(abspath $(EXERCISE_OUT))/pourboard HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-parts-ab.spec.ts
 
+# Decode the pour board's geometry into protoc-gen-go's structs and into the lean ones, and print what
+# each holds, allocates and costs the collector (agni issue 2314). No server and no browser.
+.PHONY: measure-lean-geom
+measure-lean-geom:
+	mkdir -p $(EXERCISE_OUT)/pourboard
+	$(GO) run ./tools/pourboard -meander 16 -parts -o $(EXERCISE_OUT)/pourboard/pourboard.xml
+	$(GO) run ./tools/leanmeasure -board $(EXERCISE_OUT)/pourboard/pourboard.xml
+
 # WASM_BUILD_ID names the uncommitted changes, so a dirty build does not restore what another dirty
 # build of the same commit parsed into the browser's cache (wasmengine.StoreVersion, agni issue 911).
 WASM_BUILD_ID = $(shell git diff HEAD 2>/dev/null | sha256sum | cut -c1-16)
