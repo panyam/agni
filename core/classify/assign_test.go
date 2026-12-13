@@ -148,6 +148,7 @@ func TestAssignmentLoadErrors(t *testing.T) {
 		{"component", []*configpb.Assignment{{Name: "a", AppliesTo: "component", Match: []string{"X"}, Sets: map[string]string{"k": "v"}}}, "only net"},
 		{"both selectors", []*configpb.Assignment{{Name: "a", Match: []string{"X"}, NameIs: "X", Sets: map[string]string{"k": "v"}}}, "not both"},
 		{"bad pattern", []*configpb.Assignment{{Name: "a", Match: []string{"("}, Sets: map[string]string{"k": "v"}}}, "pattern"},
+		{"unknown yield", []*configpb.Assignment{{Name: "a", Match: []string{"X"}, Sets: map[string]string{"k": "v"}, YieldsTo: []string{"nope"}}}, "yields to nope, and no assignment"},
 	} {
 		_, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: c.a})
 		if err == nil || !strings.Contains(err.Error(), c.want) {
@@ -170,5 +171,96 @@ func TestNameIsSelectsOneNet(t *testing.T) {
 	}
 	if _, ok := claimsByKey(v.NetNameClaims("VBAT2"))["domain=battery"]; ok {
 		t.Error("name_is selected VBAT2")
+	}
+}
+
+// claimBy finds the claim one producer makes for a key on a name.
+func claimBy(cs []NameClaim, key, producer string) (NameClaim, bool) {
+	for _, c := range cs {
+		if c.Key == key && c.Producer == producer {
+			return c, true
+		}
+	}
+	return NameClaim{}, false
+}
+
+// railPrefix is exercise step 4's assignment: a rail for every net that starts with a voltage.
+func railPrefix(yields ...string) *configpb.Assignment {
+	return &configpb.Assignment{Name: "rail-prefix", Match: []string{`^[0-9]+V[0-9]*_`}, Sets: map[string]string{"role": "rail"}, YieldsTo: yields}
+}
+
+// rail-prefix and the pack's feedback set role on 3V3_FB to rail and feedback, and neither beats the
+// other. Both claims are marked, each naming the other, and the name states no role (agni 2415).
+func TestDisagreeingAssignmentsConflict(t *testing.T) {
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{railPrefix()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := v.NetNameClaims("3V3_FB")
+	if c, ok := claimBy(cs, "role", "assign:rail-prefix"); !ok || c.ConflictsWith != "assign:feedback" {
+		t.Errorf("rail-prefix's role claim on 3V3_FB = %+v, want it to conflict with assign:feedback", c)
+	}
+	if c, ok := claimBy(cs, "role", "assign:feedback"); !ok || c.ConflictsWith != "assign:rail-prefix" {
+		t.Errorf("feedback's role claim on 3V3_FB = %+v, want it to conflict with assign:rail-prefix", c)
+	}
+	if c, _ := claimBy(cs, "role", "assign:rail"); c.ConflictsWith != "" || c.OverriddenBy != "assign:feedback" {
+		t.Errorf("the pack's rail claim = %+v, want it beaten by feedback and in no conflict", c)
+	}
+	if roles := v.NameRoles("3V3_FB"); len(roles) != 0 {
+		t.Errorf("NameRoles(3V3_FB) = %+v, want none while the overlap stands", roles)
+	}
+}
+
+// Two assignments that set one key to one value are two claims and no conflict.
+func TestAgreeingAssignmentsDoNotConflict(t *testing.T) {
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{
+		{Name: "house-rail", Match: []string{`^PMIC_`}, Sets: map[string]string{"role": "rail", "volts": "1.8"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := v.NetNameClaims("PMIC_1V8")
+	for _, p := range []string{"assign:house-rail", "assign:voltage"} {
+		if c, ok := claimBy(cs, "volts", p); !ok || c.ConflictsWith != "" {
+			t.Errorf("%s volts claim on PMIC_1V8 = %+v (found %v), want it present and in no conflict", p, c, ok)
+		}
+	}
+	if !v.NameHasRole("PMIC_1V8", ir.Role_ROLE_RAIL) {
+		t.Error("PMIC_1V8 lost its rail role to two agreeing claims")
+	}
+}
+
+// Two volts claims that disagree leave the name stating no voltage.
+func TestDisagreeingVoltsStateNone(t *testing.T) {
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{
+		{Name: "house-volts", Match: []string{`^PMIC_`}, Sets: map[string]string{"volts": "2.5"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := v.NameVolts(&ir.Net{Name: "PMIC_1V8"}); ok {
+		t.Errorf("NameVolts(PMIC_1V8) = %v, want none while 1.8 and 2.5 disagree", got)
+	}
+}
+
+// yields_to lets the pack's feedback and switching beat rail-prefix, so 3V3_FB is feedback alone and
+// rail-prefix's claim stays, marked (agni 2415).
+func TestYieldsToResolvesTheOverlap(t *testing.T) {
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{railPrefix("feedback", "switching")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cs := v.NetNameClaims("3V3_FB")
+	if c, _ := claimBy(cs, "role", "assign:rail-prefix"); c.OverriddenBy != "assign:feedback" || c.ConflictsWith != "" {
+		t.Errorf("rail-prefix's claim on 3V3_FB = %+v, want it beaten by assign:feedback", c)
+	}
+	if !v.NameHasRole("3V3_FB", ir.Role_ROLE_FEEDBACK) || v.NameHasRole("3V3_FB", ir.Role_ROLE_RAIL) {
+		t.Errorf("3V3_FB roles = %+v, want feedback alone", v.NameRoles("3V3_FB"))
+	}
+	if !v.NameHasRole("3V3_CORE", ir.Role_ROLE_RAIL) {
+		t.Error("rail-prefix no longer makes 3V3_CORE a rail, where nothing beats it")
+	}
+	if !v.OverridesAssignment("3V3_FB", "rail-prefix") {
+		t.Error("OverridesAssignment(3V3_FB, rail-prefix) = false, want true through yields_to")
 	}
 }
