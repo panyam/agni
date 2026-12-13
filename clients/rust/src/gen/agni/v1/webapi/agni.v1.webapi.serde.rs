@@ -29960,9 +29960,6 @@ impl serde::Serialize for Project {
         if self.config.is_some() {
             len += 1;
         }
-        if !self.designs.is_empty() {
-            len += 1;
-        }
         if !self.default_packs.is_empty() {
             len += 1;
         }
@@ -29978,9 +29975,6 @@ impl serde::Serialize for Project {
         }
         if let Some(v) = self.config.as_ref() {
             struct_ser.serialize_field("config", v)?;
-        }
-        if !self.designs.is_empty() {
-            struct_ser.serialize_field("designs", &self.designs)?;
         }
         if !self.default_packs.is_empty() {
             struct_ser.serialize_field("defaultPacks", &self.default_packs)?;
@@ -29999,7 +29993,6 @@ impl<'de> serde::Deserialize<'de> for Project {
             "title",
             "uri",
             "config",
-            "designs",
             "default_packs",
             "defaultPacks",
         ];
@@ -30010,7 +30003,6 @@ impl<'de> serde::Deserialize<'de> for Project {
             Title,
             Uri,
             Config,
-            Designs,
             DefaultPacks,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -30037,7 +30029,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                             "title" => Ok(GeneratedField::Title),
                             "uri" => Ok(GeneratedField::Uri),
                             "config" => Ok(GeneratedField::Config),
-                            "designs" => Ok(GeneratedField::Designs),
                             "defaultPacks" | "default_packs" => Ok(GeneratedField::DefaultPacks),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -30062,7 +30053,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                 let mut title__ = None;
                 let mut uri__ = None;
                 let mut config__ = None;
-                let mut designs__ = None;
                 let mut default_packs__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -30090,12 +30080,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                             }
                             config__ = map_.next_value()?;
                         }
-                        GeneratedField::Designs => {
-                            if designs__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("designs"));
-                            }
-                            designs__ = Some(map_.next_value()?);
-                        }
                         GeneratedField::DefaultPacks => {
                             if default_packs__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("defaultPacks"));
@@ -30109,7 +30093,6 @@ impl<'de> serde::Deserialize<'de> for Project {
                     title: title__.unwrap_or_default(),
                     uri: uri__.unwrap_or_default(),
                     config: config__,
-                    designs: designs__.unwrap_or_default(),
                     default_packs: default_packs__.unwrap_or_default(),
                 })
             }

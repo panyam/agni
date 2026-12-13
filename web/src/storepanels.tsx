@@ -11,7 +11,7 @@ import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { packClient, projectClient, uploadsClient, workspaceClient } from "./api.js";
 import { DesignList, explain, FilePicker, listAll, listAllSeries, listPacks, listProjects, StoreNav, when } from "./librarypanels.jsx";
-import { designId, type Picked } from "./libraryupload.js";
+import { type Picked } from "./libraryupload.js";
 import { importPack, lastSegment, linkPack, packSourceWords, packUrl, projectUrl, seriesUrl } from "./storepages.js";
 
 
@@ -38,7 +38,7 @@ function Projects() {
   return (
     <div class="lb-library">
       <StoreNav here="projects" />
-      <p class="lb-tagline">A project lists designs and the packs a report on them applies first. A design can be in several projects.</p>
+      <p class="lb-tagline">A project holds series of designs, and the packs a report on them applies first.</p>
       <p class="lb-status" data-testid="projects-status">
         {status()}
       </p>
@@ -50,10 +50,9 @@ function Projects() {
                 <span class="lb-label">{p.title || lastSegment(p.name)}</span>
                 <span class="lb-id">{lastSegment(p.name)}</span>
               </a>
-              <span class="lb-when">
-                {p.designs.length} designs
-                <Show when={p.defaultPacks.length}> · packs {p.defaultPacks.map(lastSegment).join(", ")}</Show>
-              </span>
+              <Show when={p.defaultPacks.length}>
+                <span class="lb-when">packs {p.defaultPacks.map(lastSegment).join(", ")}</span>
+              </Show>
             </li>
           )}
         </For>
@@ -144,7 +143,6 @@ function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
   const [designs, setDesigns] = createSignal<Design[]>([]);
-  const [all, setAll] = createSignal<Design[]>([]);
   const [packs, setPacks] = createSignal<Pack[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   const load = async () => {
@@ -154,22 +152,17 @@ function ProjectPage(props: { id: string }) {
     setStatus("");
   };
   void load().catch((err) => setStatus(explain(err)));
-  void listAll()
-    .then((r) => setAll(r.designs))
-    .catch(() => setAll([]));
   void listPacks()
     .then(setPacks)
     .catch(() => setPacks([]));
-  const update = (patch: { designs?: string[]; defaultPacks?: string[] }, paths: string[]) => {
+  const update = (patch: { defaultPacks?: string[] }, paths: string[]) => {
     setStatus("Saving…");
     void projectClient()
       .updateProject({ project: { name, ...patch }, updateMask: { paths } })
       .then(load)
       .catch((err) => setStatus(explain(err)));
   };
-  const setDesignList = (names: string[]) => update({ designs: names }, ["designs"]);
   const setPackList = (names: string[]) => update({ defaultPacks: names }, ["default_packs"]);
-  const outside = () => all().filter((d) => !project()?.designs.includes(d.name));
   const unused = () => packs().filter((k) => !project()?.defaultPacks.includes(k.name));
   return (
     <div class="lb-design" data-testid="project-page">
@@ -203,18 +196,9 @@ function ProjectPage(props: { id: string }) {
               <AddOne label="Add a pack" testid="add-pack" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultPacks, k])} />
             </Show>
             <h2>Designs</h2>
+            <p class="lb-note">The designs in this project's series. A design moves with its series.</p>
             <Show when={designs().length > 0} fallback={<p class="lb-note">No designs in this project yet.</p>}>
-              <DesignList
-                designs={designs()}
-                action={(d) => (
-                  <button type="button" class="lb-delete" onClick={() => setDesignList(p().designs.filter((n) => n !== d.name))}>
-                    Remove
-                  </button>
-                )}
-              />
-            </Show>
-            <Show when={outside().length > 0}>
-              <AddOne label="Add a design" testid="add-design" options={outside().map((d) => ({ value: d.name, label: d.title || designId(d.name) }))} onAdd={(d) => setDesignList([...p().designs, d])} />
+              <DesignList designs={designs()} />
             </Show>
           </>
         )}

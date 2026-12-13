@@ -68,13 +68,14 @@ Agni -->> You: design_changed true
 
 ## Group them in a project {#group}
 
-> The project lists the two stored revisions and the mounted `designs/mixer` together. A design's name says nothing about where its files live, so one project can hold designs from any store.
+> A series names its project, so moving `series/mixer` into `lab` moves both stored revisions with it. The project then lists them. The mounted `designs/mixer` is in no series, so it stays out.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: CreateProject(lab, [mixer, mixer-rev-a, mixer-rev-b])
+You ->> Agni: CreateProject(lab)
+You ->> Agni: UpdateSeries(series/mixer, project = projects/lab)
 You ->> Agni: ListDesigns(project = "projects/lab")
-Agni -->> You: three designs
+Agni -->> You: mixer-rev-a, mixer-rev-b
 ```
 
 ## A mounted folder is read-only {#mounted}
@@ -83,10 +84,13 @@ Agni -->> You: three designs
 
 ## Delete the project, keep the designs {#ungroup}
 
-> A project only lists designs, so deleting it deletes none of them.
+> A project that holds a series refuses to be deleted, with FAILED_PRECONDITION. Move the series back to `projects/global` and the delete goes through. Deleting a project deletes no design.
 
 ```mermaid
 sequenceDiagram
+You ->> Agni: DeleteProject(projects/lab)
+Agni -->> You: FAILED_PRECONDITION, it holds series/mixer
+You ->> Agni: UpdateSeries(series/mixer, project = projects/global)
 You ->> Agni: DeleteProject(projects/lab)
 You ->> Agni: ListDesigns()
 Agni -->> You: three designs

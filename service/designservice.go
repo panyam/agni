@@ -520,18 +520,28 @@ func (s *DesignService) deleteDesign(ctx context.Context, req *webapi.DeleteDesi
 	return s.reports.DeleteReports(ctx, id)
 }
 
-// GetArtifact returns one artifact of a stored design.
+// GetArtifact returns one artifact of a stored design. Its parent may name the design as a series
+// revision, series/{series}@{n}, and the artifact comes back under the design's own name (agni issue
+// 2441).
 func (s *DesignService) GetArtifact(ctx context.Context, req *webapi.GetArtifactRequest) (*webapi.Artifact, error) {
-	d, _, ok := ArtifactID(req.GetName())
+	name := req.GetName()
+	if parent, a, ok := strings.Cut(name, artifactsSegment); ok && strings.HasPrefix(parent, seriesNamePrefix) {
+		d, err := s.catalog.Resolve(ctx, parent)
+		if err != nil {
+			return nil, err
+		}
+		name = d + artifactsSegment + a
+	}
+	d, _, ok := ArtifactID(name)
 	if !ok {
-		return nil, fmt.Errorf("%w: %q is not an artifact resource name, designs/{design}/artifacts/{artifact}", ErrInvalidArgument, req.GetName())
+		return nil, fmt.Errorf("%w: %q is not an artifact resource name, designs/{design}/artifacts/{artifact} or series/{series}@{n}/artifacts/{artifact}", ErrInvalidArgument, req.GetName())
 	}
 	all, err := s.catalog.Artifacts(ctx, StandaloneDesignName(d))
 	if err != nil {
 		return nil, err
 	}
 	for _, a := range all {
-		if a.GetName() == req.GetName() {
+		if a.GetName() == name {
 			return a, nil
 		}
 	}
@@ -870,13 +880,43 @@ func (s *DesignService) parseFilter(ctx context.Context, filter string) (func(*w
 	if s.projects == nil {
 		return nil, fmt.Errorf("%w: no project %q", ErrNotFound, m[2])
 	}
-	p, err := s.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: m[2]})
+	return s.projectFilter(ctx, m[2])
+}
+
+// projectFilter keeps the designs in a project's series, archived ones included, since a series
+// names its project (agni issue 2441). A project declared in a mounted folder also keeps the stored
+// designs read from its folder.
+func (s *DesignService) projectFilter(ctx context.Context, name string) (func(*webapi.Design) bool, error) {
+	p, err := s.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: name})
 	if err != nil {
 		return nil, err
 	}
-	listed := map[string]bool{}
-	for _, n := range p.GetDesigns() {
-		listed[n] = true
+	sourced := map[string]bool{}
+	if u, err := ParseArtifactURI(p.GetUri()); p.GetUri() != "" && err == nil {
+		names, err := s.SourcedFrom(ctx, u.Mount, u.Path)
+		if err != nil {
+			return nil, err
+		}
+		for _, n := range names {
+			sourced[n] = true
+		}
 	}
-	return func(d *webapi.Design) bool { return listed[d.GetName()] }, nil
+	series := map[string]bool{}
+	req := &webapi.ListSeriesRequest{Filter: fmt.Sprintf("project = %q", p.GetName()), ShowArchived: true}
+	for {
+		resp, err := s.projects.ListSeries(ctx, req)
+		if errors.Is(err, errNoSeriesStore) {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, sr := range resp.GetSeries() {
+			series[sr.GetName()] = true
+		}
+		if req.PageToken = resp.GetNextPageToken(); req.PageToken == "" {
+			break
+		}
+	}
+	return func(d *webapi.Design) bool { return sourced[d.GetName()] || series[d.GetSeries()] }, nil
 }

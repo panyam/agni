@@ -348,14 +348,14 @@ A command with `--remote` sends the token in `AGNI_TOKEN`.
 
 ### `projects`
 
-Create projects on an `agni serve --store` and list designs in them. Every subcommand needs
+Create projects on an `agni serve --store` and move series into them. Every subcommand needs
 `--remote <url>`, and takes a project by its name, its id or its title (agni issue 2432). A project
-there is a list of design names, so a design can sit in several.
+holds series, and each series names its project (agni issue 2441).
 
 | subcommand | what it does |
 |---|---|
-| `create [<id>] [--title]` | make a project listing no designs; the server assigns its id when none is given |
-| `add <project> <design>...` | list designs in a project, each as `<id>` or `designs/<id>` |
+| `create [<id>] [--title]` | make a project with no series; the server assigns its id when none is given |
+| `add <project> <design>...` | move the series of each design into the project, each design as `<id>`, `designs/<id>` or `series/<id>@<n>`, and print the series |
 
 ### `series`
 

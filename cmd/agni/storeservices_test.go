@@ -26,6 +26,7 @@ import (
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 // storeServer serves the project, design and snapshot services `agni serve --store --uploads`
@@ -99,7 +100,14 @@ func TestAServerKeepsADesignAndAProjectAcrossARestart(t *testing.T) {
 	if _, err := designs.BatchUpdateArtifacts(ctx, put); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := projectsClient.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Title: "B200", Designs: []string{"designs/memory_unit"}}}); err != nil {
+	if _, err := projectsClient.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "b200", Project: &webapi.Project{Title: "B200"}}); err != nil {
+		t.Fatal(err)
+	}
+	mu, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/memory_unit"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := projectsClient.UpdateSeries(ctx, &webapi.UpdateSeriesRequest{Series: &webapi.Series{Name: mu.GetSeries(), Project: "projects/b200"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"project"}}}); err != nil {
 		t.Fatal(err)
 	}
 	// The mounted folder's design.yaml makes no design (agni issue 1736), so there is no gateway to
@@ -127,11 +135,11 @@ func TestAServerKeepsADesignAndAProjectAcrossARestart(t *testing.T) {
 	if err != nil || p.GetTitle() != "B200" {
 		t.Errorf("project b200 after a restart = %v, %v; want B200", p, err)
 	}
-	gw, err := projectsClient.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/gateway"})
-	// No design was added from the tutorial's folder, so the mounted project lists none, rather than
+	gw, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/gateway"`})
+	// No design was added from the tutorial's folder, so the mounted project holds none, rather than
 	// the names its folders' design.yaml files extend it with (agni issue 1756).
 	if err != nil || len(gw.GetDesigns()) != 0 {
-		t.Errorf("the mounted gateway project = %v, %v; want it to list no designs, since none was added from its folder", gw.GetDesigns(), err)
+		t.Errorf("the mounted gateway project's designs = %v, %v; want none, since none was added from its folder", gw.GetDesigns(), err)
 	}
 }
 
@@ -141,25 +149,19 @@ func TestAMountedProjectListsTheDesignsAddedFromItsFolder(t *testing.T) {
 	ctx := context.Background()
 	srv := storeServer(t, t.TempDir())
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	projectsClient := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
 	if _, err := designs.AddDesigns(ctx, &webapi.AddDesignsRequest{Uri: "mount://tut/boards", Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gw"}}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "elsewhere"}); err != nil {
 		t.Fatal(err)
 	}
-	gw, err := projectsClient.GetProject(ctx, &webapi.GetProjectRequest{Name: "projects/gateway"})
-	if err != nil || !slices.Equal(gw.GetDesigns(), []string{"designs/gw"}) {
-		t.Errorf("the mounted gateway project lists %v, %v; want the design added from its folder alone", gw.GetDesigns(), err)
+	gw, err := designs.ListDesigns(ctx, &webapi.ListDesignsRequest{Filter: `project = "projects/gateway"`})
+	var names []string
+	for _, d := range gw.GetDesigns() {
+		names = append(names, d.GetName())
 	}
-	list, err := projectsClient.ListProjects(ctx, &webapi.ListProjectsRequest{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range list.GetProjects() {
-		if p.GetName() == "projects/gateway" && !slices.Equal(p.GetDesigns(), []string{"designs/gw"}) {
-			t.Errorf("ListProjects shows the gateway project with %v; want designs/gw", p.GetDesigns())
-		}
+	if err != nil || !slices.Equal(names, []string{"designs/gw"}) {
+		t.Errorf("the mounted gateway project's designs = %v, %v; want the design added from its folder alone", names, err)
 	}
 }
 

@@ -70,7 +70,7 @@ func TestStoredRecordsAreCompactJSON(t *testing.T) {
 	if _, err := NewReports(records.Sub(recs, "reports")).CreateReport(ctx, "gw", "r", &webapi.Report{Packs: []string{"packs/a", "packs/b"}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := NewProjects(records.Sub(recs, "projects")).Put(ctx, "p", &webapi.Project{Name: "projects/p", Designs: []string{"designs/a", "designs/b"}}); err != nil {
+	if err := NewProjects(records.Sub(recs, "projects")).Put(ctx, "p", &webapi.Project{Name: "projects/p", DefaultPacks: []string{"packs/a", "packs/b"}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := NewPacks(records.Sub(recs, "packs"), nil, "", "uploads").CreatePack(ctx, "k", &webapi.Pack{Title: "K"}, nil); err != nil {

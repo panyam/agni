@@ -16,14 +16,14 @@ func TestDirProjectsKeepARecordAcrossAReopen(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	r := NewProjects(recordstest.At(t, dir))
-	p := &webapi.Project{Name: "projects/b200", Title: "B200", Designs: []string{"designs/mem", "designs/mul"}}
+	p := &webapi.Project{Name: "projects/b200", Title: "B200", DefaultPacks: []string{"packs/mem", "packs/mul"}}
 	if err := r.Put(ctx, "b200", p); err != nil {
 		t.Fatal(err)
 	}
 	again := NewProjects(recordstest.At(t, dir))
 	got, err := again.Get(ctx, "b200")
-	if err != nil || got.GetTitle() != "B200" || len(got.GetDesigns()) != 2 {
-		t.Errorf("Get after reopening = %+v, %v; want B200 with two designs", got, err)
+	if err != nil || got.GetTitle() != "B200" || len(got.GetDefaultPacks()) != 2 {
+		t.Errorf("Get after reopening = %+v, %v; want B200 with two packs", got, err)
 	}
 	list, err := again.List(ctx)
 	if err != nil || len(list) != 1 {
@@ -43,9 +43,9 @@ func TestDirProjectsKeepARecordAcrossAReopen(t *testing.T) {
 	}
 }
 
-// Two servers add designs to one project at once through Update, and every design stays (agni issue
+// Two servers add packs to one project at once through Update, and every pack stays (agni issue
 // 1823).
-func TestTwoServersUpdatingOneProjectLoseNoDesign(t *testing.T) {
+func TestTwoServersUpdatingOneProjectLoseNoPack(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	a, b := NewProjects(recordstest.At(t, dir)), NewProjects(recordstest.At(t, dir))
@@ -67,7 +67,7 @@ func TestTwoServersUpdatingOneProjectLoseNoDesign(t *testing.T) {
 				r = b
 			}
 			_, errs[i] = r.Update(ctx, "lab", func(p *webapi.Project) error {
-				p.Designs = append(p.Designs, fmt.Sprintf("designs/d%d", i))
+				p.DefaultPacks = append(p.DefaultPacks, fmt.Sprintf("packs/k%d", i))
 				return nil
 			})
 		}()
@@ -79,10 +79,48 @@ func TestTwoServersUpdatingOneProjectLoseNoDesign(t *testing.T) {
 		}
 	}
 	got, err := a.Get(ctx, "lab")
-	if err != nil || len(got.GetDesigns()) != n {
-		t.Fatalf("lab holds %d designs after %d racing Updates, %v", len(got.GetDesigns()), n, err)
+	if err != nil || len(got.GetDefaultPacks()) != n {
+		t.Fatalf("lab holds %d packs after %d racing Updates, %v", len(got.GetDefaultPacks()), n, err)
 	}
 	if _, err := a.Update(ctx, "none", func(*webapi.Project) error { return nil }); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("Update of a project no one made = %v, want ErrNotFound", err)
+	}
+}
+
+// A record written before agni issue 2441 lists designs, a field Project no longer has. It still
+// reads, and ListedDesigns hands its list to the move into series.
+func TestAProjectRecordThatListsDesignsStillReads(t *testing.T) {
+	ctx := context.Background()
+	recs := recordstest.At(t, t.TempDir())
+	for id, b := range map[string]string{
+		"bench": `{"name":"projects/bench","title":"Bench","designs":["designs/bb-1","designs/shared"],"defaultPacks":["packs/house"]}`,
+		"lab":   `{"name":"projects/lab","designs":["designs/shared"]}`,
+		"new":   `{"name":"projects/new"}`,
+	} {
+		if err := recs.Put(ctx, id+".json", []byte(b)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := NewProjects(recs)
+	got, err := r.Get(ctx, "bench")
+	if err != nil || got.GetTitle() != "Bench" || len(got.GetDefaultPacks()) != 1 {
+		t.Fatalf("Get(bench) = %+v, %v; want Bench with packs/house", got, err)
+	}
+	if list, err := r.List(ctx); err != nil || len(list) != 3 {
+		t.Errorf("List = %v, %v; want all three records", list, err)
+	}
+	listed, err := r.ListedDesigns(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][]string{"designs/bb-1": {"projects/bench"}, "designs/shared": {"projects/bench", "projects/lab"}}
+	if fmt.Sprint(listed) != fmt.Sprint(want) {
+		t.Errorf("ListedDesigns = %v, want %v", listed, want)
+	}
+	if _, err := r.Update(ctx, "lab", func(p *webapi.Project) error { p.Title = "Lab"; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := r.Get(ctx, "lab"); err != nil || got.GetTitle() != "Lab" {
+		t.Errorf("Get(lab) after Update = %+v, %v; want Lab", got, err)
 	}
 }

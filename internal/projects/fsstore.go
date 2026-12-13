@@ -119,20 +119,6 @@ func (s *FSStore) Projects(context.Context) ([]*webapi.Project, error) {
 			out = append(out, lp.msg)
 		}
 	}
-	byDescriptor := map[string]string{}
-	for _, p := range out {
-		byDescriptor[descriptorURI(p)] = p.GetName()
-	}
-	designs, err := s.extending(byDescriptor)
-	if err != nil {
-		return nil, err
-	}
-	for _, p := range out {
-		p.Designs = nil
-		for _, d := range designs[p.GetName()] {
-			p.Designs = append(p.Designs, d.GetName())
-		}
-	}
 	sort.Slice(out, func(i, j int) bool { return out[i].GetName() < out[j].GetName() })
 	return out, nil
 }

@@ -743,14 +743,12 @@ func designInput(d *webapi.Design) *webapi.Design {
 	return d
 }
 
-// projectInput is p without its designs, which lists who extends it rather than what it configures.
+// projectInput is p as a run reads it.
 func projectInput(p *webapi.Project) *webapi.Project {
 	if p == nil {
 		return nil
 	}
-	p = proto.CloneOf(p)
-	p.Designs = nil
-	return p
+	return proto.CloneOf(p)
 }
 
 // packInput is pk without when it changed and where it was read from. Its hash, files and uri stay,

@@ -137,59 +137,6 @@ public interface ProjectOrBuilder extends
 
   /**
    * <pre>
-   * designs lists the designs this project groups, each "designs/{design}" (agni issue 1694). A
-   * design can sit in many projects, and deleting a project deletes none of them. A stored project
-   * keeps the list the caller wrote, and a name may outlive the design it names. A project declared in
-   * a mounted folder lists the designs whose `extends` names it, and that list is output only.
-   * </pre>
-   *
-   * <code>repeated string designs = 10 [json_name = "designs"];</code>
-   * @return A list containing the designs.
-   */
-  java.util.List<java.lang.String>
-      getDesignsList();
-  /**
-   * <pre>
-   * designs lists the designs this project groups, each "designs/{design}" (agni issue 1694). A
-   * design can sit in many projects, and deleting a project deletes none of them. A stored project
-   * keeps the list the caller wrote, and a name may outlive the design it names. A project declared in
-   * a mounted folder lists the designs whose `extends` names it, and that list is output only.
-   * </pre>
-   *
-   * <code>repeated string designs = 10 [json_name = "designs"];</code>
-   * @return The count of designs.
-   */
-  int getDesignsCount();
-  /**
-   * <pre>
-   * designs lists the designs this project groups, each "designs/{design}" (agni issue 1694). A
-   * design can sit in many projects, and deleting a project deletes none of them. A stored project
-   * keeps the list the caller wrote, and a name may outlive the design it names. A project declared in
-   * a mounted folder lists the designs whose `extends` names it, and that list is output only.
-   * </pre>
-   *
-   * <code>repeated string designs = 10 [json_name = "designs"];</code>
-   * @param index The index of the element to return.
-   * @return The designs at the given index.
-   */
-  java.lang.String getDesigns(int index);
-  /**
-   * <pre>
-   * designs lists the designs this project groups, each "designs/{design}" (agni issue 1694). A
-   * design can sit in many projects, and deleting a project deletes none of them. A stored project
-   * keeps the list the caller wrote, and a name may outlive the design it names. A project declared in
-   * a mounted folder lists the designs whose `extends` names it, and that list is output only.
-   * </pre>
-   *
-   * <code>repeated string designs = 10 [json_name = "designs"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the designs at the given index.
-   */
-  com.google.protobuf.ByteString
-      getDesignsBytes(int index);
-
-  /**
-   * <pre>
    * default_packs names the packs a report on one of this project's designs applies first, each
    * "packs/{pack}", in order (agni issue 1704). CreateReport layers them over the design's own intent
    * when it names this project, and the packs it names layer over them. A stored project keeps the

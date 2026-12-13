@@ -72,10 +72,6 @@ func TestFSStoreProjectsAndDesigns(t *testing.T) {
 	if p, err := s.Project(ctx, "projects/gateway"); err != nil || p.GetTitle() != "Gateway program" {
 		t.Errorf("Project = %+v, %v", p, err)
 	}
-	// A mounted project lists the designs that extend it (agni issue 1694).
-	if p, err := s.Project(ctx, "projects/gateway"); err != nil || len(p.GetDesigns()) != 1 || p.GetDesigns()[0] != "designs/gateway" {
-		t.Errorf("Project designs = %v, %v; want designs/gateway", p.GetDesigns(), err)
-	}
 }
 
 func TestFSStoreResolve(t *testing.T) {

@@ -219,3 +219,32 @@ func TestADesignCreatedWithNoSeriesGetsOneOfItsOwnInTheGlobalProject(t *testing.
 		t.Errorf("series in global = %v, %v; want Glasgow's and Jetson's alone, with none left by the refused create", list.GetSeries(), err)
 	}
 }
+
+func TestASeriesRevisionNameIsAnArtifactsParent(t *testing.T) {
+	svc, _, dv0, _, b := seriesDesignsWithBlobs(t)
+	ctx := context.Background()
+	save(t, svc, &webapi.Design{Series: dv0})
+	d2 := save(t, svc, &webapi.Design{Series: dv0, Title: "second"})
+	want := d2.GetName() + "/artifacts/netlist"
+	if _, err := svc.UpdateArtifact(ctx, &webapi.UpdateArtifactRequest{Artifact: &webapi.Artifact{Name: want, Files: b.files(map[string]string{"a.edn": "(edif a)"})}, AllowMissing: true}); err != nil {
+		t.Fatal(err)
+	}
+	list, err := svc.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: dv0 + "@2"})
+	if err != nil || len(list.GetArtifacts()) != 1 || list.GetArtifacts()[0].GetName() != want {
+		t.Errorf("ListArtifacts(%s@2) = %v, %v; want %s", dv0, list.GetArtifacts(), err, want)
+	}
+	got, err := svc.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: dv0 + "@2/artifacts/netlist"})
+	if err != nil || got.GetName() != want {
+		t.Errorf("GetArtifact(%s@2/artifacts/netlist) = %v, %v; want %s", dv0, got, err, want)
+	}
+	for name, wantErr := range map[string]error{
+		dv0 + "@1/artifacts/netlist": service.ErrNotFound,
+		dv0 + "@9/artifacts/netlist": service.ErrNotFound,
+		dv0 + "/artifacts/netlist":   service.ErrInvalidArgument,
+		dv0 + "@2/artifacts/":        service.ErrInvalidArgument,
+	} {
+		if _, err := svc.GetArtifact(ctx, &webapi.GetArtifactRequest{Name: name}); !errors.Is(err, wantErr) {
+			t.Errorf("GetArtifact(%s) = %v, want %v", name, err, wantErr)
+		}
+	}
+}

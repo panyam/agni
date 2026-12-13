@@ -110,6 +110,9 @@ func TestBootstrapAppliesAPlanAndASecondApplyWritesNothing(t *testing.T) {
 	if d, err := w.designs.GetDesign(as("alice"), &webapi.GetDesignRequest{Name: "designs/bb"}); err != nil || !slices.Equal(d.GetPacks(), []string{"packs/house"}) || d.GetTitle() != "Baseboard" {
 		t.Errorf("designs/bb = %v, %v; want the title Baseboard, read under packs/house", d, err)
 	}
+	if list, err := w.designs.ListDesigns(as("alice"), &webapi.ListDesignsRequest{Filter: `project = "projects/team"`}); err != nil || len(list.GetDesigns()) != 1 || list.GetDesigns()[0].GetName() != "designs/bb" {
+		t.Errorf("projects/team's designs = %v, %v; want designs/bb, whose series the plan put in it", list.GetDesigns(), err)
+	}
 
 	fetched := len(w.board.fetches)
 	again := w.boot.Apply(ctx, bootPlan(t, "main"))

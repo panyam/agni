@@ -150,14 +150,17 @@ func TestAReportAppliesItsProjectsDefaultPacks(t *testing.T) {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
-	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Designs: []string{"designs/gw"}}}); err != nil {
+	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab"}); err != nil {
 		t.Fatal(err)
+	}
+	if out, err := runProjects(t, srv.URL, "add", "lab", "gw"); err != nil || !strings.HasPrefix(out, "projects/lab\tseries/") {
+		t.Fatalf("projects add = %q, %v; want gw's series moved into projects/lab", out, err)
 	}
 	if out, err := runProjects(t, srv.URL, "packs", "lab", "gateway"); err != nil || !strings.Contains(out, "projects/lab\tpacks/gateway") {
 		t.Fatalf("projects packs = %q, %v; want packs/gateway listed", out, err)
 	}
-	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  design\tdesigns/gw\n") || !strings.Contains(out, "  pack\tpacks/gateway\n") {
-		t.Errorf("projects get = %q, %v; want its design and its default pack", out, err)
+	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, "  pack\tpacks/gateway\n") {
+		t.Errorf("projects get = %q, %v; want gw's series and its default pack", out, err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	resp, err := designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/gw", Project: "projects/lab", Report: &webapi.Report{Packs: []string{"packs/gateway"}}})
