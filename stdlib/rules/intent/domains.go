@@ -35,7 +35,12 @@ func voltageDomainVerdicts(m check.Model, d Declaration) []check.Verdict {
 	var out []check.Verdict
 	for _, dom := range d.VoltageDomains {
 		for _, rail := range dom.Rails {
-			n := netByName(m, rail)
+			n, why := m.IntentNet(rail)
+			if n == nil && d.Selectors[rail] != "" {
+				// selector-unmatched reports a row whose selector finds nothing.
+				out = append(out, check.Verdict{Subjects: []check.Entity{check.NetNameEntity(rail)}, Outcome: check.NotConsidered, Reason: why})
+				continue
+			}
 			if n == nil {
 				out = append(out, check.Verdict{
 					Subjects: []check.Entity{check.NetNameEntity(rail)},

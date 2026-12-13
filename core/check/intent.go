@@ -57,12 +57,6 @@ func (m *irModel) stampIntent() {
 		if r.net == nil {
 			continue
 		}
-		if h := row.GetPullUpReachHops(); h > 0 && row.GetSelect() != nil {
-			if m.pullUpHop == nil {
-				m.pullUpHop = map[string]int{}
-			}
-			m.pullUpHop[r.net.GetName()] = int(h)
-		}
 		src := func() *ir.PropertySource {
 			return &ir.PropertySource{
 				Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED, Origin: classify.OriginIntent,

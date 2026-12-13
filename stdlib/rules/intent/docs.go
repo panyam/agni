@@ -54,6 +54,7 @@ var docKeys = []string{
 	RuleModuleMissing,                   // module-missing
 	RuleModuleCount,                     // module-count
 	RuleVoltageDomain,                   // voltage-domain-mismatch
+	RuleSelectorUnmatched,               // selector-unmatched
 	"protection-" + ProtectionOVP,       // protection-ovp
 	"protection-" + ProtectionDischarge, // protection-discharge
 	docKeySubsystem,                     // subsystem (family doc for intent/subsystem-<slug>)
@@ -104,6 +105,7 @@ var docSummaries = map[string]string{
 	RuleModuleMissing:                   "A functional block the design intent declares required is absent from the design.",
 	RuleModuleCount:                     "The number of components for a declared module does not match the design intent.",
 	RuleVoltageDomain:                   "A declared voltage domain's rail is absent or named for a different nominal voltage.",
+	RuleSelectorUnmatched:               "A design intent row finds its net by a selector, and the selector finds no net.",
 	"protection-" + ProtectionOVP:       "A rail the design intent declares needs OV protection has no TVS/zener clamp.",
 	"protection-" + ProtectionDischarge: "A rail the design intent declares needs a discharge path has no bleeder resistor.",
 	docKeySubsystem:                     "An architectural subsystem the design intent declares is missing a required part or net.",
@@ -132,6 +134,7 @@ var docSummaries = map[string]string{
 // every rail that declares one. Keying it here gives the runtime rule and the docsite exemplar one
 // source instead of two copies to drift apart. Every docKey has an entry, held 1:1 by TestDocRules.
 var docRemedies = map[string]string{
+	RuleSelectorUnmatched:               "Point the row's selector at a pin the design has, such as the part's supply pin as it is named in its symbol, or key the row by the net's name.",
 	RuleModuleMissing:                   "Add the missing block to the schematic, or amend the intent declaration if the architecture has moved on. One of the two is out of date, and only the author knows which.",
 	RuleModuleCount:                     "Add or remove instances until the count matches the declaration, or amend the declaration. A dropped channel and a stale declaration look identical from here.",
 	RuleVoltageDomain:                   "Add the declared rail, or reconcile its name with the voltage the domain declares. A rail named for one voltage and declared at another will mislead every reader after you.",
