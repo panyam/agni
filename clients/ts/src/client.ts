@@ -11,6 +11,7 @@ import { DesignService } from "./gen/agni/v1/webapi/designs_pb.js";
 import { DesignViewService } from "./gen/agni/v1/webapi/design_view_pb.js";
 import { DiffService } from "./gen/agni/v1/webapi/diff_pb.js";
 import { LexiconService } from "./gen/agni/v1/webapi/lexicon_pb.js";
+import { PropertyService } from "./gen/agni/v1/webapi/properties_pb.js";
 import { LibraryService } from "./gen/agni/v1/webapi/libraries_pb.js";
 import { RuleSetService } from "./gen/agni/v1/webapi/rulesets_pb.js";
 import { ProjectService } from "./gen/agni/v1/webapi/project_pb.js";
@@ -65,6 +66,7 @@ export class AgniClient {
   readonly query: Client<typeof QueryService>;
   readonly diff: Client<typeof DiffService>;
   readonly lexicon: Client<typeof LexiconService>;
+  readonly property: Client<typeof PropertyService>;
   readonly connection: Client<typeof ConnectionService>;
   readonly library: Client<typeof LibraryService>;
   readonly ruleSet: Client<typeof RuleSetService>;
@@ -86,6 +88,7 @@ export class AgniClient {
     this.query = createClient(QueryService, transport);
     this.diff = createClient(DiffService, transport);
     this.lexicon = createClient(LexiconService, transport);
+    this.property = createClient(PropertyService, transport);
     this.connection = createClient(ConnectionService, transport);
     this.library = createClient(LibraryService, transport);
     this.ruleSet = createClient(RuleSetService, transport);
