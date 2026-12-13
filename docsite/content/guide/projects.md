@@ -67,8 +67,8 @@ file takes. [Naming conventions](../naming-conventions/) covers what goes in it.
 
 `checklists:` maps a name to a review checklist. The first one written is the default, and
 `agni review <design>` runs it. `--checklist <name>` picks another. `agni checklists <design>`
-lists them. On a server the checklists go up with the project's pack, and `agni checklists
-packs/<id> --remote <url>` lists those.
+lists them. On a server the checklists go up with the project's rule set, and `agni checklists
+rulesets/<id> --remote <url>` lists those.
 
 A large checklist can live in a folder, one file per item, with `items_dir:` in place of `areas:`.
 Then each item has its own history, and two reviewers can edit different items without a merge
@@ -97,8 +97,8 @@ the review ignores it. An item's area is the folder it sits in, without an order
 the digits in an id read as a number, so `16` comes before `100`. The frontmatter can also carry the
 team's own fields, such as `owner:`, `last_triaged:` or `needs:`, and the review ignores them (agni
 issue 1888). A field that looks like a typo of one agni reads, such as `rul:` for `rule:`, still fails
-and names the field it meant. A file with no frontmatter or two bindings fails the load and names the file. `agni packs
-push` carries the item files with the pack, so the server reads the same checklist.
+and names the field it meant. A file with no frontmatter or two bindings fails the load and names the file. `agni
+rulesets push` carries the item files with the rule set, so the server reads the same checklist.
 [`examples/jetson-project`](https://github.com/panyam/agni/tree/main/examples/jetson-project) keeps
 its `power` checklist this way.
 
