@@ -106,7 +106,9 @@ datasheet corpus go in `TEAM_DATA/node/blobs`, which every agni and datasheet po
 `/team/blobs`. The chart's `sharedFiles` lets the pods share that folder, as they would share a
 bucket. `TEAM_BLOBS=s3` keeps those files in a SeaweedFS bucket in place of the folder, as the team
 and corpus exercises do. A release whose chart predates `sharedFiles` uses the bucket too (agni
-issue 2546). The folder sits outside the
+issue 2546). `team-up` remembers which of the two filled the database, and refuses to come up in the other,
+since the designs' files would be missing. `make team-reset` and `make team-seed` start over in the new
+one (agni issue 2549). The folder sits outside the
 checkout on purpose. agni is public, and a real board you push to try something turns that folder
 into customer data.
 
