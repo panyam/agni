@@ -82,6 +82,34 @@
   .ps-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ps-val { color: #555; font-size: 11px; }
   .ps-page { color: #2b4a8b; background: #e8edf8; border: 1px solid #c4d2ef; border-radius: 8px; font-size: 10px; padding: 0 5px; }
+  /* resolve bar (agni 261): the part a review asked for, above the tree */
+  .rs-bar { margin: 0 0 10px; padding: 6px 8px; border: 1px solid #c4d2ef; background: #eef3fe; border-radius: 4px; font-size: 12px; }
+  .rs-want { display: flex; gap: 6px; align-items: baseline; margin-bottom: 4px; }
+  .rs-mpn { font-weight: 600; color: #1d4ed8; }
+  .rs-symbol { font-family: ui-monospace, Menlo, Consolas, monospace; color: #7c3aed; }
+  .rs-note { color: #555; }
+  .rs-error { color: #b00; }
+  .rs-choices { list-style: none; margin: 4px 0 0; padding: 0; }
+  .rs-choice { display: flex; gap: 6px; width: 100%; text-align: left; border: 1px solid #c4d2ef; background: #fff; border-radius: 4px; padding: 3px 6px; margin-top: 3px; font: inherit; font-size: 12px; cursor: pointer; }
+  .rs-kind { color: #888; font-size: 11px; }
+  /* candidates panel (agni 261): cited proposals for one parameter, at the top of the transcribe panel */
+  .cd-panel { padding-bottom: 10px; border-bottom: 1px solid #eee; margin-bottom: 10px; }
+  .cd-ask { display: flex; gap: 6px; margin-bottom: 6px; }
+  .cd-symbol { flex: 1 1 auto; font: inherit; font-size: 12px; padding: 3px 5px; border: 1px solid #ccc; border-radius: 4px; }
+  .cd-propose, .cd-accept-btn { border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 4px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  .cd-propose:disabled, .cd-accept-btn:disabled { opacity: 0.6; cursor: default; }
+  .cd-hint { color: #999; font-size: 12px; padding: 4px 0; }
+  .cd-error { color: #b00; font-size: 12px; }
+  .cd-list { list-style: none; margin: 0; padding: 0; }
+  .cd-row { border: 1px solid #e5e5e5; border-radius: 4px; padding: 6px; margin-top: 6px; font-size: 12px; }
+  .cd-head { display: flex; gap: 6px; align-items: baseline; }
+  .cd-val { font-weight: 600; }
+  .cd-kind, .cd-source { color: #888; font-size: 11px; }
+  .cd-cite { display: block; border: 0; background: none; padding: 2px 0; color: #2b4a8b; cursor: pointer; font: inherit; font-size: 11px; text-align: left; text-decoration: underline; }
+  .cd-quote { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; background: #f7f7f5; padding: 2px 4px; border-radius: 3px; }
+  .cd-accept { display: flex; gap: 6px; margin-top: 4px; }
+  .cd-cond { flex: 1 1 auto; font: inherit; font-size: 11px; padding: 2px 4px; border: 1px solid #ccc; border-radius: 4px; }
+  .cd-done { color: #1a7e3f; margin-top: 4px; }
   /* transcribe panel */
   .tx-panel { flex: 0 0 320px; overflow: auto; border-left: 1px solid #ddd; background: #fff; padding: 10px; }
   .tx-panel h3 { font-size: 12px; margin: 0 0 6px; color: #333; text-transform: uppercase; letter-spacing: 0.03em; }
@@ -131,6 +159,8 @@
   <div class="ds-sidebar">
     <!-- Same as the browse page: the heading carries the way back to the landing page. -->
     <h1>{{ if .ViewerURL }}<a class="ld-home" href="{{ .ViewerURL }}/">Agni</a>{{ else }}Agni{{ end }} / Datasheets</h1>
+    <!-- agni 261: which part and parameter /datasheets/resolve/ asks for, and what the listing answered -->
+    <div id="ds-resolve" data-component="ds-resolve"></div>
     <!-- WS13-006: the datasheet-tree island mounts here (reuses WorkspaceService, filtered to PDFs) -->
     <div id="ds-tree" data-component="ds-tree"></div>
     <h2>Extracted</h2>

@@ -83,3 +83,24 @@ export function fitInto(
   const scale = clampScale(Math.min(hw / cw, hh / ch) * (1 - margin) || 1, minScale, maxScale);
   return { scale, tx: (hw - cw * scale) / 2, ty: (hh - ch * scale) / 2 };
 }
+
+// centerOn brings a box of content into view at the current zoom (agni issue 2531). A box already
+// wholly inside the host leaves the view as it is, so a click on a visible region never jolts the
+// page. Any other box is centered in the host, and one larger than the host shows its middle.
+export function centerOn(
+  v: PanZoom,
+  box: { x: number; y: number; width: number; height: number },
+  hostW: number,
+  hostH: number,
+): PanZoom {
+  const left = v.tx + box.x * v.scale;
+  const top = v.ty + box.y * v.scale;
+  const right = left + box.width * v.scale;
+  const bottom = top + box.height * v.scale;
+  if (left >= 0 && top >= 0 && right <= hostW && bottom <= hostH) return v;
+  return {
+    scale: v.scale,
+    tx: hostW / 2 - (box.x + box.width / 2) * v.scale,
+    ty: hostH / 2 - (box.y + box.height / 2) * v.scale,
+  };
+}
