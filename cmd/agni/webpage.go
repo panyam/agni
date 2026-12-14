@@ -16,7 +16,7 @@ import (
 
 // serveApp is the goapplib application context for `agni serve`. It holds the configured mounts. It
 // also holds where the datasheets workbench is served, when the workbench is hosted at all
-// (--datasheets-url).
+// (--workbench-url).
 type serveApp struct {
 	mounts        *mountset.Table
 	datasheetsURL string

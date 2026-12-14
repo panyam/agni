@@ -276,7 +276,7 @@ func TestOldFilesLinksRedirectToMounts(t *testing.T) {
 	}
 }
 
-// The workbench is a separate service, so the landing page links it only when `--datasheets-url` says
+// The workbench is a separate service, so the landing page links it only when `--workbench-url` says
 // where it is, and then at that address (agni issue 744). Without one, a Datasheets card would open a
 // page this server does not have.
 func TestLandingLinksTheWorkbenchOnlyWhenConfigured(t *testing.T) {
@@ -293,11 +293,11 @@ func TestLandingLinksTheWorkbenchOnlyWhenConfigured(t *testing.T) {
 	with := render("http://ds:8090")
 	for _, want := range []string{`id="ld-datasheets"`, `href="http://ds:8090/datasheets/"`, `data-datasheets-url="http://ds:8090"`} {
 		if !strings.Contains(with, want) {
-			t.Errorf("with --datasheets-url, landing page missing %q", want)
+			t.Errorf("with --workbench-url, landing page missing %q", want)
 		}
 	}
 	if without := render(""); strings.Contains(without, `id="ld-datasheets"`) || strings.Contains(without, `href="/datasheets/"`) {
-		t.Error("without --datasheets-url, the landing page still links a workbench this server does not serve")
+		t.Error("without --workbench-url, the landing page still links a workbench this server does not serve")
 	}
 }
 
