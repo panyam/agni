@@ -23,6 +23,13 @@ the parts on them, so it is small enough to commit. `boards/jetson-cut-odb` hold
 an ODB++ job that kicad-cli exported and 7-Zip packed, and `make odb` regenerates it. The walk's last
 step opens it, since an archive reads as the folder it was made from (agni issue 1591).
 
+`boards/jetson-cut-r2` is the cut's next revision, in the same series, for the markup walk (agni
+issue 1612). `make cut` makes it from the cut with `tools/kicadrevise`, and `make revise` makes it
+alone. It changes three things. C34 is removed, so its pins leave GND and `Net-(U6-SENSE)`. The
+net `UART3_DEBUG.TX` is renamed `UART3_DEBUG_TXD`. C38 changes from 100 nF to 220 nF. `agni diff
+boards/jetson-cut boards/jetson-cut-r2` lists those and nothing else, and
+`TestTheRevisedCutDiffersFromTheCutInThreeWays` holds it.
+
 | Sheet | Part | Board side | Angle on the board |
 | --- | --- | --- | --- |
 | USB Debug, PD | C133, C134 | back | 0 |

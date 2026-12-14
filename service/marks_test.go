@@ -1,0 +1,125 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
+)
+
+func markDesign() *ir.Design {
+	c := func(ref, v string) *ir.Component {
+		return &ir.Component{RefDes: ref, Attributes: map[string]string{"Value": v}}
+	}
+	return &ir.Design{
+		Components: []*ir.Component{c("C1", "100n"), c("U1", "LDO")},
+		Nets: []*ir.Net{
+			{Name: "VBUS", Connections: []*ir.Connection{{ComponentRef: "C1", PinRef: "1"}, {ComponentRef: "U1", PinRef: "1"}}},
+			{Name: "GND", Connections: []*ir.Connection{{ComponentRef: "C1", PinRef: "2"}}},
+		},
+	}
+}
+
+func markFixture(t *testing.T, store MarkStore) (*MarkService, string) {
+	t.Helper()
+	checks := NewCheckService(fakeLoader{design: markDesign()}, nil, nil, "", nil, nil)
+	snap, err := checks.Snapshots().Ingest(context.Background(), &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m/d/board.edn"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return NewMarkService(checks, store), snap.GetName()
+}
+
+func ack(verdict, kind, ref, reason string) *webapi.Mark {
+	return &webapi.Mark{
+		Anchor:          &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Finding{Finding: &webapi.MarkFinding{VerdictId: verdict, Rule: "bulk-cap", Subject: &checkspb.Subject{Kind: kind, Ref: ref}}}},
+		Acknowledgement: &webapi.Acknowledgement{Reason: reason},
+	}
+}
+
+func TestAnAcknowledgementIsKeptWithItsAuthorAndWhatItJudged(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	ctx := WithCaller(context.Background(), Caller{Subject: "ana"})
+	m, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: ack("bulk-cap:(net:VBUS)", "net", "VBUS", "load cap fitted at assembly")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.GetAuthor() != "ana" || m.GetAcknowledgement().GetReason() != "load cap fitted at assembly" || m.GetStatus() != webapi.MarkStatus_MARK_STATUS_OPEN {
+		t.Errorf("kept %v, want ana's open acknowledgement with its reason", m)
+	}
+	if got := m.GetRecorded()["C1 value"]; got != "100n" {
+		t.Errorf("recorded C1 value %q on the net the check judged, want 100n (all %v)", got, m.GetRecorded())
+	}
+	if m.GetSeries() != "mount://m/d/board.edn" || m.GetDesign() != "mount://m/d/board.edn" {
+		t.Errorf("design %q, series %q; a design in no series is its own series", m.GetDesign(), m.GetSeries())
+	}
+	list, err := svc.ListMarks(ctx, &webapi.ListMarksRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.GetMarks()) != 1 || list.GetMarks()[0].GetReading() != webapi.MarkReading_MARK_READING_UNCHANGED {
+		t.Errorf("listed %v, want the one mark reading unchanged on the design it was made on", list.GetMarks())
+	}
+}
+
+func TestAMarkOnNothingOrOfTheWrongShapeIsRefused(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	ctx := context.Background()
+	for _, c := range []struct {
+		name string
+		mark *webapi.Mark
+		want error
+	}{
+		{"a part the design lacks", &webapi.Mark{Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Component{Component: "C9"}}}, ErrNotFound},
+		{"no anchor", &webapi.Mark{Note: "x"}, ErrInvalidArgument},
+		{"a personal mark", &webapi.Mark{Scope: webapi.MarkScope_MARK_SCOPE_PERSONAL, Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}}, ErrInvalidArgument},
+		{"an acknowledgement of a net", &webapi.Mark{Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}, Acknowledgement: &webapi.Acknowledgement{Reason: "r"}}, ErrInvalidArgument},
+		{"a finding with no verdict id", ack("", "net", "VBUS", "r"), ErrInvalidArgument},
+	} {
+		if _, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: c.mark}); !errors.Is(err, c.want) {
+			t.Errorf("%s: %v, want %v", c.name, err, c.want)
+		}
+	}
+}
+
+func TestAMarkIsUpdatedByItsMaskAndTakenBack(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	ctx := context.Background()
+	m, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: ack("bulk-cap:(net:VBUS)", "net", "VBUS", "first")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	up, err := svc.UpdateMark(ctx, &webapi.UpdateMarkRequest{
+		Mark:       &webapi.Mark{Name: m.GetName(), Note: "ignored", Status: webapi.MarkStatus_MARK_STATUS_RESOLVED, Acknowledgement: &webapi.Acknowledgement{Reason: "second"}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"status", "acknowledgement.reason"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if up.GetNote() != "" || up.GetStatus() != webapi.MarkStatus_MARK_STATUS_RESOLVED || up.GetAcknowledgement().GetReason() != "second" {
+		t.Errorf("updated to %v, want status and reason changed and the note left alone", up)
+	}
+	if _, err := svc.UpdateMark(ctx, &webapi.UpdateMarkRequest{Mark: &webapi.Mark{Name: m.GetName()}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"anchor"}}}); !errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("an update to the anchor answered %v, want INVALID_ARGUMENT", err)
+	}
+	if _, err := svc.DeleteMark(ctx, &webapi.DeleteMarkRequest{Name: m.GetName()}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.DeleteMark(ctx, &webapi.DeleteMarkRequest{Name: m.GetName()}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("a second delete answered %v, want NOT_FOUND", err)
+	}
+	if _, err := svc.GetMark(ctx, &webapi.GetMarkRequest{Name: "marks/../../etc"}); !errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("a malformed name answered %v, want INVALID_ARGUMENT", err)
+	}
+}
+
+func TestMarksWithNoStoreAreAFailedPrecondition(t *testing.T) {
+	svc, snap := markFixture(t, nil)
+	if _, err := svc.ListMarks(context.Background(), &webapi.ListMarksRequest{Snapshot: snap}); !errors.Is(err, ErrFailedPrecondition) {
+		t.Errorf("ListMarks with no store answered %v, want FAILED_PRECONDITION", err)
+	}
+}

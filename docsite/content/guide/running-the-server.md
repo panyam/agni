@@ -961,6 +961,24 @@ the store the way you treat the mounts. It is fine for one team on a trusted net
 boundary between teams. Nothing prunes it either, so a CI job creating a run per commit will grow the
 volume until you delete runs yourself.
 
+## Acknowledging findings
+
+With `--store`, the Checks panel offers **acknowledge** beside each finding. Picture `bulk-cap` on a
+rail whose load capacitor is fitted at assembly. You type "load cap fitted at assembly" and press
+Enter. The finding moves into an Acknowledged section under the failing ones, with your reason, your
+name on a server with sign-in, and the date. Counts of failing findings leave it out. Its verdict
+stays the same, so a results document or a kept review run still records the finding.
+
+The acknowledgement holds on the design's later revisions in the same series. It records what the
+check judged, such as the capacitors on the rail and their values. When one of those changes, the
+finding goes back to the failing list and says what changed, for example "C38 value C_100n_0402 to
+C_220n_0402". **take back** removes an acknowledgement.
+
+The server keeps each acknowledgement as one record in the store's `marks/` folder. A server with no
+`--store`, and the browser engine, offer no acknowledge. Personal acknowledgements, seen only by
+the person who made them, come with agni issue 2398.
+[Marks and acknowledgements](../../architecture/design-marks/) has the design.
+
 ## The datasheet service image
 
 The datasheets workbench has an image of its own, `ghcr.io/panyam/agnids`, published by every release

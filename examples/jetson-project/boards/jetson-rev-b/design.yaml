@@ -1,9 +1,11 @@
 # Rev B of the Jetson baseboard, made from rev A by tools/make_rev_b.py (`make rev-b`). The pull-ups
 # R357 and R358 are fitted on I2C0_SCL_1V8 and I2C3_SDA_1V8, and the two trailing-n interrupt nets
 # are renamed to the overbar. It is a documented edit for the tutorial, not an upstream revision. The
-# descriptor matches rev A's, so the two revisions are read the same way and differ only by the edit.
+# descriptor matches rev A's, so the two revisions are read the same way and differ only by the edit. Both
+# name the series jetson, so a mark made on rev A reads again on rev B (agni issue 2397).
 name: jetson-agx-thor-baseboard-rev-b
 title: Jetson AGX Thor baseboard, rev B
+series: jetson
 extends: ../../project.yaml
 entry: jetson-agx-thor-baseboard.kicad_sch
 companions:

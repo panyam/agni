@@ -589,3 +589,55 @@ describe("a rule group links to the rule's reference page", () => {
     expect(el.querySelectorAll(".check-group-doc")).toHaveLength(0);
   });
 });
+
+describe("acknowledging a finding (agni issue 2397)", () => {
+  function mountAck(over: Partial<FindingsState>) {
+    const onAcknowledge = vi.fn();
+    const onUnacknowledge = vi.fn();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const panel = findingsPanelIsland(el, null, { onSelect: vi.fn(), onLocateContext: vi.fn(), onRun: vi.fn(), onSelectVerdict: vi.fn(), onAcknowledge, onUnacknowledge });
+    panel.island.activate();
+    panel.view.setState(state(over));
+    return { el, onAcknowledge, onUnacknowledge };
+  }
+  const rail = f({ rule: "bulk-cap", subject: "VBUS", verdictIds: ["bulk-cap:(net:VBUS)"] });
+  const ack = { name: "marks/k.m1234567", reason: "load cap fitted at assembly", author: "ana", when: "2026-12-13", why: "" };
+
+  it("offers Acknowledge on a finding only when the server keeps marks", () => {
+    expect(mountAck({ findings: [rail] }).el.querySelector('[data-action="acknowledge"]')).toBeNull();
+    document.body.replaceChildren();
+    expect(mountAck({ findings: [rail], canAcknowledge: true }).el.querySelector('[data-action="acknowledge"]')).not.toBeNull();
+  });
+
+  it("keeps the reason the reader types when Enter submits it", () => {
+    const { el, onAcknowledge } = mountAck({ findings: [rail], canAcknowledge: true });
+    el.querySelector<HTMLButtonElement>('[data-action="acknowledge"]')!.click();
+    const input = el.querySelector<HTMLInputElement>("[data-ack-reason]")!;
+    input.value = "load cap fitted at assembly";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    el.querySelector<HTMLFormElement>(".check-ack-form")!.requestSubmit();
+    expect(onAcknowledge).toHaveBeenCalledWith(rail, "load cap fitted at assembly");
+  });
+
+  it("lists an acknowledged finding apart from the failing ones, with its reason and author", () => {
+    const { el, onUnacknowledge } = mountAck({ findings: [], acknowledged: [{ ...rail, ack: { ...ack, state: "acknowledged" } }], canAcknowledge: true });
+    const group = el.querySelector('[data-checks-group="acknowledged"]')!;
+    expect(group.querySelector('.check-locate[title="locate net VBUS"]')).not.toBeNull();
+    expect(group.textContent).toContain("load cap fitted at assembly");
+    expect(group.textContent).toContain("ana");
+    expect(el.querySelector(".checks-table:not([data-checks-group] *) .check-locate")).toBeNull();
+    group.querySelector<HTMLButtonElement>('[data-action="unacknowledge"]')!.click();
+    expect(onUnacknowledge).toHaveBeenCalledWith("marks/k.m1234567");
+  });
+
+  it("leaves a finding whose judged facts changed in the failing list, saying what changed", () => {
+    const changed = { ...rail, ack: { ...ack, state: "changed" as const, why: "C38 value C_100n_0402 to C_220n_0402" } };
+    const { el } = mountAck({ findings: [changed], canAcknowledge: true });
+    const row = el.querySelector('tr[data-ack-state="changed"]')!;
+    expect(row.querySelector('.check-locate[title="locate net VBUS"]')).not.toBeNull();
+    expect(row.textContent).toContain("C38 value C_100n_0402 to C_220n_0402");
+    expect(el.querySelector('[data-checks-group="acknowledged"]')).toBeNull();
+    expect(row.querySelector('[data-action="acknowledge"]')).toBeNull();
+  });
+});

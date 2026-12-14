@@ -18,6 +18,7 @@ import { RuleSetService } from "./gen/agni/v1/webapi/rulesets_pb.js";
 import { ProjectService } from "./gen/agni/v1/webapi/project_pb.js";
 import { QueryService } from "./gen/agni/v1/webapi/query_pb.js";
 import { ReviewService } from "./gen/agni/v1/webapi/review_pb.js";
+import { MarkService } from "./gen/agni/v1/webapi/marks_pb.js";
 import { ServerService, type ServerInfo } from "./gen/agni/v1/webapi/server_pb.js";
 import { SnapshotService } from "./gen/agni/v1/webapi/snapshot_pb.js";
 import { TableService } from "./gen/agni/v1/webapi/tables_pb.js";
@@ -74,6 +75,7 @@ export class AgniClient {
   readonly packDraft: Client<typeof PackDraftService>;
   readonly project: Client<typeof ProjectService>;
   readonly review: Client<typeof ReviewService>;
+  readonly mark: Client<typeof MarkService>;
   readonly table: Client<typeof TableService>;
   readonly workspace: Client<typeof WorkspaceService>;
   readonly partSpec: Client<typeof PartSpecService>;
@@ -97,6 +99,7 @@ export class AgniClient {
     this.packDraft = createClient(PackDraftService, transport);
     this.project = createClient(ProjectService, transport);
     this.review = createClient(ReviewService, transport);
+    this.mark = createClient(MarkService, transport);
     this.table = createClient(TableService, transport);
     this.workspace = createClient(WorkspaceService, transport);
     this.partSpec = createClient(PartSpecService, transport);

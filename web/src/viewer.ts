@@ -15,6 +15,7 @@ import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
+import { MarkService, MarkReading, MarkScope, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ResolveDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { OverlayConfigSchema, type OverlayConfig } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
@@ -32,7 +33,7 @@ import { featureSet, type FeatureSet } from "./measurefeatures.js";
 import { boardParts, type BoardPart } from "./footprint.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
-import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack, verdictFigures } from "./findings.js";
+import { type AckView, type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack, verdictFigures } from "./findings.js";
 import { sheetTiles, type OverviewView } from "./sheetoverview.js";
 import { reconcile, expectationSpecs, expectationCaption, type RuleExpectationItem, type ExpectationRow, type ExpectationCaption } from "./expectations.js";
 import { undrawnNote, type UndrawnNote } from "./undrawn.js";
@@ -74,6 +75,7 @@ type DesignClient = Client<typeof DesignViewService>;
 type CheckClient = Client<typeof CheckService>;
 type QueryClient = Client<typeof QueryService>;
 type ReviewClient = Client<typeof ReviewService>;
+type MarkClient = Client<typeof MarkService>;
 type ProjectClient = Client<typeof ProjectService>;
 type WorkspaceClient = Client<typeof WorkspaceService>;
 
@@ -321,6 +323,15 @@ export class ViewerPresenter {
   // findings holds the rule findings for the open design, and selectedSubject the one the user
   // clicked (highlighted in the viewer), "" for none.
   private findings: FindingItem[] = [];
+  // acknowledged are the findings the team acknowledged and whose judged facts are unchanged on this
+  // revision, kept out of findings (agni issue 2397).
+  private acknowledged: FindingItem[] = [];
+  // marks is the MarkService client, set by useMarks. Without it, or on a server that keeps no
+  // marks, the Checks panel offers no Acknowledge.
+  private marks?: MarkClient;
+  // acks are the open revision's acknowledgements by verdict id, from the last ListMarks.
+  private acks = new Map<string, AckView>();
+  private canAcknowledge = false;
   private selectedSubject = "";
   // selectedNetId is the per-instance net id of the focused finding (WS9), so focusing one of two
   // same-named nets targets ITS wires; "" when the focus is a component/pin or a name-only net.
@@ -434,6 +445,56 @@ export class ViewerPresenter {
   // renderMode is the canvas's renderer. A sheet view opens in it (agni issue 1368).
   renderMode(): RenderMode {
     return this.mode;
+  }
+
+  // useMarks gives the presenter a MarkService client, so the Checks panel can acknowledge a finding
+  // (agni issue 2397).
+  useMarks(client: MarkClient): void {
+    this.marks = client;
+  }
+
+  // loadAcks reads the open revision's acknowledgements. A server with no --store, or the browser
+  // engine, answers with an error, and then the panel offers no Acknowledge.
+  private async loadAcks(): Promise<void> {
+    if (!this.marks) return;
+    try {
+      const resp = await this.marks.listMarks({ snapshot: await this.checked() });
+      const acks = new Map<string, AckView>();
+      for (const m of resp.marks) {
+        const view = ackView(m);
+        if (view) acks.set(view.id, view.ack);
+      }
+      this.acks = acks;
+      this.canAcknowledge = true;
+    } catch {
+      this.acks = new Map();
+      this.canAcknowledge = false;
+    }
+  }
+
+  // acknowledge keeps a team acknowledgement of a finding with the reader's reason, and lists the
+  // finding under Acknowledged. It keeps the finding's verdict.
+  async acknowledge(f: FindingItem, reason: string): Promise<void> {
+    const id = f.verdictIds?.[0];
+    if (!this.marks || !id) return;
+    await this.marks.createMark({
+      snapshot: await this.checked(),
+      mark: {
+        anchor: { kind: { case: "finding", value: { verdictId: id, rule: f.rule, subject: { kind: f.kind, ref: f.subject, pin: f.pin } } } },
+        acknowledgement: { reason },
+        scope: MarkScope.TEAM,
+      },
+    });
+    await this.loadAcks();
+    this.assembleFindings();
+  }
+
+  // unacknowledge takes an acknowledgement back, and its finding returns to the failing list.
+  async unacknowledge(name: string): Promise<void> {
+    if (!this.marks) return;
+    await this.marks.deleteMark({ name });
+    await this.loadAcks();
+    this.assembleFindings();
   }
 
   // useDefaultMode sets the renderer for an address that names none. Call it before restore.
@@ -1644,6 +1705,7 @@ export class ViewerPresenter {
   // the store's runError (agni issue 1117).
   private async runSelection(signal?: AbortSignal): Promise<void> {
     await this.doc.runMissing(this.checks, () => this.checked(), signal);
+    await this.loadAcks();
     this.assembleFindings();
     await this.setHighlights(subjectsToSpecs(this.field())); // every finding at once, when the reader asked for it
   }
@@ -1653,9 +1715,16 @@ export class ViewerPresenter {
   // rules (fired counts), and overview (per-sheet counts) panels. It fetches nothing.
   private assembleFindings(): void {
     const selected = new Set(this.doc.selectedRules);
-    this.findings = (this.doc.run?.resp.findings ?? [])
+    const all = (this.doc.run?.resp.findings ?? [])
       .filter((f) => selected.has(f.rule))
       .map((f) => this.doc.findingItem(f))
+      .map((f) => {
+        const ack = (f.verdictIds ?? []).map((id) => this.acks.get(id)).find((a) => a);
+        return ack ? { ...f, ack } : f;
+      });
+    this.acknowledged = all.filter((f) => f.ack?.state === "acknowledged");
+    this.findings = all
+      .filter((f) => f.ack?.state !== "acknowledged")
       .sort((a, b) => (a.rule !== b.rule ? (a.rule < b.rule ? -1 : 1) : a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
     this.selectedSubject = "";
     this.pushFindings();
@@ -1682,6 +1751,8 @@ export class ViewerPresenter {
     }
     const state: FindingsState = {
       findings: this.findings,
+      acknowledged: this.acknowledged,
+      canAcknowledge: this.canAcknowledge,
       verdicts: this.doc.panelVerdictList(),
       focusedVerdict: this.focusedVerdict,
       selected: this.selectedSubject,
@@ -2860,4 +2931,13 @@ function whenIdle(f: () => void): void {
 // loader, so it does not wait for a frame.
 function paintIfShown(phases: OpenPhases): Promise<void> {
   return phases.elapsed() < RENDER_BUSY_DELAY_MS ? Promise.resolve() : nextPaint();
+}
+
+// ackView reads a mark that acknowledges a finding as the Checks panel shows it, keyed by the
+// finding's verdict id, or undefined for any other mark.
+function ackView(m: Mark): { id: string; ack: AckView } | undefined {
+  if (m.anchor?.kind.case !== "finding" || !m.acknowledgement) return undefined;
+  const state = m.reading === MarkReading.CHANGED ? "changed" : m.reading === MarkReading.MISSING ? "missing" : "acknowledged";
+  const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
+  return { id: m.anchor.kind.value.verdictId, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason } };
 }

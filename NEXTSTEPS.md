@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `b6511821c`.
+Last pruned 2026-12-13, at `be0a404bd`.
 
 ## At a glance
 
@@ -31,8 +31,12 @@ Last pruned 2026-12-13, at `b6511821c`.
   Exercise steps 0 to 6 pass, and 7 waits on #2423 to #2425. Next is #2421 (P3), which unblocks 3.
   #2473 holds the PropertyService follow-ups. #2453 waits on #1709's template tickets. #2481 (P2,
   on #1711) runs the stub as the chart's read pod.
-- This run: PR 2482 merged and closed #2476; agni-samples#41 closed #2469. The team exercise passed
-  from main with v0.18.4 (24 pass), and mission #2472 closed.
+- **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
+  walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
+  9 controls pass, and every other step waits on its ticket. Next is #2397 (P1), team
+  acknowledgements, then #1594. Each of those tickets has a comment on what the page decided.
+- This run: PR 2487 merged and closed #1612 and #1613. The markup exercise ran on the cut and on
+  Jetson before the merge. A wasmengine flake went on #2325.
 
 ## Across threads
 
@@ -43,7 +47,7 @@ Last pruned 2026-12-13, at `b6511821c`.
   ci-actions v0.1.6.** v0.18.3 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
-- **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #1709 (rule
+- **Missions not active.** #1709 (rule
   authoring) waits on #2409's tickets. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
@@ -75,6 +79,6 @@ issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, 
   hide that drift.
 - **Some failures in a fresh worktree are not yours.** `TestCheckWebAssets`, the `datasheet`
   module's `TestCheckWorkbenchAssets` and `exercise-multi-replica`'s step 2 need a built web bundle
-  (`cd web && pnpm build`), and `TestSampleBoard*` needs the gitignored samples corpus (`make samples`, or an ABSOLUTE symlink to the main checkout's `tools/samples`, since a relative one resolves from `tools/`). `exercise-multi-replica` also needs `make image kind-up`, and checks for neither. The Glasgow oracle tests also need `tools/samples/remote/kicad-models`, which `make samples-oracle` fetches. `proto-check` needs `protoc-gen-es`, so run `make web-install` first.
+  (`cd web && pnpm build`), and `TestSampleBoard*` needs the gitignored samples corpus (`make samples`, or an ABSOLUTE symlink to the main checkout's `tools/samples`, since a relative one resolves from `tools/`). `exercise-multi-replica` also needs `make image kind-up`, and checks for neither. The Glasgow oracle tests also need `tools/samples/remote/kicad-models`, which `make samples-oracle` fetches. `proto-check` needs `protoc-gen-es`, so run `make web-install` first. A symlinked `tools/samples/boards` is not walked by `TestPropertiesReadAsTheModelDoes`, and `make samples-oracle` cannot copy into symlinked sample folders, so clone them with `cp -cR` instead. `-update-verdict-golden` also records the gitignored `examples/jetson-project/boards` copies when they exist, so keep only the lines for your own designs.
 - **The two `DesignHash` implementations differ on purpose** (see `OUT_OF_SCOPE.md`). Every caller now
   passes a resolved tier, so unifying them would change nothing a caller can observe.

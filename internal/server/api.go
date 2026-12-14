@@ -45,6 +45,9 @@ type API struct {
 	Diff       *service.DiffService
 	Query      *service.QueryService
 	Review     *service.ReviewService
+	// Mark keeps marks and acknowledgements under --store (agni issue 2397). Nil answers every mark
+	// method UNIMPLEMENTED, as the browser engine does.
+	Mark *service.MarkService
 	// Info answers ServerService.GetServerInfo (agni issue 1629). Nil answers this build's version and
 	// the snapshot features alone, as the browser engine does.
 	Info *service.ServerInfoService
@@ -173,6 +176,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		return webapiconnect.NewReviewServiceHandler(webapiconnect.UnimplementedReviewServiceHandler{}, queried...)
 	}, func() (string, http.Handler) {
 		return webapiconnect.NewReviewServiceHandler(a.Review, queried...)
+	}))
+	add(pick(a.Mark == nil, func() (string, http.Handler) {
+		return webapiconnect.NewMarkServiceHandler(webapiconnect.UnimplementedMarkServiceHandler{}, queried...)
+	}, func() (string, http.Handler) {
+		return webapiconnect.NewMarkServiceHandler(a.Mark, queried...)
 	}))
 	info := a.Info
 	if info == nil {

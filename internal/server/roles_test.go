@@ -20,6 +20,10 @@ var servedWrites = []string{
 	"/agni.v1.webapi.DesignService/DeleteReport",
 	"/agni.v1.webapi.ReviewService/CreateReview",
 	"/agni.v1.webapi.ReviewService/DeleteReview",
+	// A mark is a note about a design, kept apart from it, so it changes no design (agni issue 2397).
+	"/agni.v1.webapi.MarkService/CreateMark",
+	"/agni.v1.webapi.MarkService/UpdateMark",
+	"/agni.v1.webapi.MarkService/DeleteMark",
 }
 
 // Every rpc whose name says it changes something is in WriteProcedures, which the serve role
