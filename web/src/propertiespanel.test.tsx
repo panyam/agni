@@ -140,6 +140,15 @@ describe("marking the selection (agni issue 1594)", () => {
     expect(el.querySelector("[data-mark-note]")).toBeNull();
   });
 
+  it("keeps the form open while more of the same selection's rows arrive", () => {
+    const { el, panel } = mountMark(part);
+    el.querySelector<HTMLButtonElement>('[data-action="mark"]')!.click();
+    panel.view.setState({ ...part, rows: [{ label: "value", value: "C_100n_0402" }] });
+    expect(el.querySelector("[data-mark-note]")).not.toBeNull();
+    panel.view.setState({ ...part, title: "C34", sel: { kind: "component", ref: "C34" } });
+    expect(el.querySelector("[data-mark-note]")).toBeNull();
+  });
+
   it("opens the form from the view, as the B key does, and offers no mark for an area", () => {
     const { el, panel } = mountMark(part);
     panel.view.startMark?.();

@@ -308,9 +308,11 @@ export function propertiesPanelIsland(
   const [state, setState] = signalView<PropertiesState>(emptyState());
   const [walkKinds, setWalkKinds] = createSignal<WalkKindItem[]>([]);
   const [marking, setMarking] = createSignal(false);
-  // A new selection closes a mark form opened for the last one.
+  // A new selection closes a mark form opened for the last one. The presenter pushes several states
+  // for one selection as its rows arrive, and those leave the form, and the note being typed, alone.
+  const selKey = (sel?: Selection) => (sel ? JSON.stringify([sel.kind, sel.ref, sel.pin, sel.net, sel.refs]) : "");
   const setStateClosing = (st: PropertiesState) => {
-    setMarking(false);
+    if (selKey(st.sel) !== selKey(state().sel)) setMarking(false);
     setState(st);
   };
   const island = new SolidIsland("properties", el, () => <PropertiesPanel state={state} handlers={handlers} walkKinds={walkKinds} marking={marking} setMarking={setMarking} />, eventBus);
