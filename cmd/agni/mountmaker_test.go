@@ -384,6 +384,9 @@ func serveViewer(t *testing.T, o viewerOpts) string {
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)
+	// runViewer reads cmd.Context(), as for --params-url's first generation check, and cobra sets it
+	// only on Execute.
+	cmd.SetContext(context.Background())
 	// The server stops through its context, which drains a request still being handled before
 	// runViewer returns. Closing the listener under it returned at once, and a handler then wrote into
 	// the store while t.TempDir removed it (agni issue 2388).
