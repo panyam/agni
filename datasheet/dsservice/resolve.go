@@ -7,8 +7,11 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/candidate"
 	"github.com/panyam/agni/datasheet/derive"
+	candpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/candidate"
 	derivepb "github.com/panyam/agni/datasheet/gen/go/agni/v1/derive"
+	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
@@ -44,6 +47,15 @@ func NewDerivingStore(published param.Fetcher, docs DocLoader, listing param.Lis
 }
 
 var _ param.Resolver = (*DerivingStore)(nil)
+
+// Propose offers the rows its recipes derive from the document for the requested symbol, as
+// candidate.DerivedSource does (agni issue 261). The corpus that derives a value for a run is the
+// one that proposes it to the person who confirms it, so both read the same recipes.
+func (s *DerivingStore) Propose(req *candpb.Request, d *docpb.Document) ([]*candpb.Candidate, error) {
+	return candidate.DerivedSource{Recipes: s.recipes, Patches: s.patches}.Propose(req, d)
+}
+
+var _ candidate.Source = (*DerivingStore)(nil)
 
 // Resolve answers each part and symbol from the published spec, else from the part's derived
 // doc-IR. A part whose document has no doc-IR yet, whose doc-IR the recipes find nothing in, or

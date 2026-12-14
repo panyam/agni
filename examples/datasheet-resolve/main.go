@@ -43,6 +43,15 @@ func main() {
 		return nil
 	})
 
+	demo.Bind("propose").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		rows, err := proposals()
+		if err != nil {
+			return demokit.Errf("propose: %v", err)
+		}
+		fmt.Println(strings.Join(rows, "\n"))
+		return nil
+	})
+
 	demo.Bind("confirmed").Run(func(ctx demokit.StepContext) *demokit.StepResult {
 		it, err := reviewRail(fstest.MapFS{"lm1117.textproto": {Data: []byte(confirmedLM1117)}})
 		if err != nil {

@@ -12,6 +12,9 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/derive"
+	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
+	"github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi/dsapiconnect"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/internal/paramclient"
@@ -64,6 +67,23 @@ func TestAgnidsResolvesAPartFromItsDocIR(t *testing.T) {
 	rows, err := paramconnect.NewDatasheetListingServiceClient(http.DefaultClient, srv.URL).ListDatasheets(context.Background(), &parampb.ListDatasheetsRequest{Variant: "LM1117"})
 	if err != nil || len(rows.GetDatasheets()) != 1 || rows.GetDatasheets()[0].GetPdf() != "ti/LM1117.pdf" {
 		t.Errorf("agnids's ListDatasheets(LM1117) = %v, %v; want the one row", rows, err)
+	}
+
+	// The person the blocked check sends to the workbench asks for VIN in that datasheet, and gets
+	// the derived rows, each citing its cell (agni issue 261).
+	ds := dsapiconnect.NewDatasheetServiceClient(http.DefaultClient, srv.URL)
+	resp, err := ds.ProposeCandidates(context.Background(), &dsapi.ProposeCandidatesRequest{Uri: doc, Mpn: "LM1117", Symbol: "VIN"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cited int
+	for _, c := range resp.GetCandidates() {
+		if c.GetCandidate().GetSource() == derive.Version && c.GetParameter().GetValue() != nil {
+			cited++
+		}
+	}
+	if cited != 2 || resp.GetRefused() != 0 {
+		t.Errorf("%d derived candidates and %d refused, want 2 and 0", cited, resp.GetRefused())
 	}
 }
 

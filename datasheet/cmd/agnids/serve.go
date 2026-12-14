@@ -16,6 +16,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/candidate"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/derive"
 	"github.com/panyam/agni/datasheet/dsserver"
@@ -208,6 +209,13 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	d := derived{mounts: ms, guard: guard, corpus: c}
 	svc := dsservice.NewDatasheetService(&osDocLoader{derived: d}, drafts,
 		&osDocExtractor{derived: d, cmd: pdf2doc}, &osAnnotationStore{derived: d})
+	// A corpus that derives also proposes, from the same recipes, and retrieval points a person at the
+	// passages that mention the symbol (agni issue 261).
+	var sources []candidate.Source
+	if src, ok := corpusStore.(candidate.Source); ok {
+		sources = append(sources, src)
+	}
+	svc.WithCandidates(append(sources, candidate.RetrievalSource{})...)
 	path, handler := dsapiconnect.NewDatasheetServiceHandler(svc, dsserver.CodedErrors())
 	mux.Handle(path, handler)
 	// The workbench lists its folders through the engine's own WorkspaceService, over these mounts.

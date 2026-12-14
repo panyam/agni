@@ -12,7 +12,7 @@ actors:
 
 ## The design
 
-U1 is a TI LM1117 regulator with its input pin on a 16 V rail. TI recommends at most 15 V on that pin. Nobody has published a spec for LM1117 in the corpus. The corpus does hold the datasheet, already decomposed into a doc-IR, and its parts.json says which datasheet belongs to LM1117.
+U1 is a TI LM1117 regulator with its input pin on a 16 V rail. TI recommends at most 15 V on that pin. Nobody has published a spec for LM1117 in the corpus. The corpus does hold the datasheet, already decomposed into a doc-IR, and its index.yaml lists that datasheet for LM1117's ordering code.
 
 ## What derive finds in the doc-IR {#derive}
 
@@ -28,6 +28,10 @@ Check ->> Corpus: ResolvePartSpecs(LM1117, VIN VCC VDD ...)
 Corpus -->> Check: derived VIN row, NEEDS_PERSON, mount://datasheets/ti/LM1117.pdf
 Check -->> Person: unmet: LM1117 VIN, open the datasheet
 ```
+
+## The workbench proposes the value, citing its cell {#propose}
+
+> The person opens the datasheet the review named and asks for LM1117's VIN. DatasheetService.ProposeCandidates offers each row derive reads, citing the cell its value came from and quoting it. A proposal whose quote is not in that cell is refused, so nothing is offered that the page does not say.
 
 ## A person confirms the row, and the check judges the part {#confirmed}
 

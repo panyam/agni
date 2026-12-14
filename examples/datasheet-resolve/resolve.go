@@ -19,6 +19,7 @@ import (
 	"github.com/panyam/agni/datasheet/dsservice"
 	derivepb "github.com/panyam/agni/datasheet/gen/go/agni/v1/derive"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
+	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	_ "github.com/panyam/agni/stdlib/lib"
 	_ "github.com/panyam/agni/stdlib/relations"
@@ -144,6 +145,32 @@ func reviewRail(published fstest.MapFS) (review.ItemResult, error) {
 		return review.ItemResult{}, err
 	}
 	return rep.Areas[0].Items[0], nil
+}
+
+// proposals asks DatasheetService what a person sent from the blocked check is offered for LM1117's
+// VIN: each derived row, citing the cell its value came from.
+func proposals() ([]string, error) {
+	d, recipes, err := loadInputs()
+	if err != nil {
+		return nil, err
+	}
+	corpus := dsservice.NewDerivingStore(nil, docs{d}, nil, recipes, nil)
+	svc := dsservice.NewDatasheetService(docs{d}, nil, nil, nil).WithCandidates(corpus)
+	resp, err := svc.ProposeCandidates(context.Background(), &dsapi.ProposeCandidatesRequest{
+		Uri: lm1117Doc, Mpn: "LM1117", Symbol: "VIN", DocRef: "snos412q",
+	})
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, c := range resp.GetCandidates() {
+		cit := c.GetCandidate().GetCitation()
+		out = append(out, fmt.Sprintf("%s max %g %s, page %d, %s row %d column %d, quoting %q",
+			strings.TrimPrefix(c.GetParameter().GetLimitKind().String(), "LIMIT_KIND_"),
+			c.GetParameter().GetValue().GetMax(), c.GetParameter().GetUnit(),
+			cit.GetPage(), cit.GetRegionId(), cit.GetRow(), cit.GetCol(), cit.GetQuote()))
+	}
+	return out, nil
 }
 
 // itemLines prints an item's outcome, findings and unmet dependencies.

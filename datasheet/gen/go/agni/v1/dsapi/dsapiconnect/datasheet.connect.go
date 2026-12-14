@@ -36,6 +36,9 @@ const (
 	// DatasheetServiceGetDocumentProcedure is the fully-qualified name of the DatasheetService's
 	// GetDocument RPC.
 	DatasheetServiceGetDocumentProcedure = "/agni.v1.dsapi.DatasheetService/GetDocument"
+	// DatasheetServiceProposeCandidatesProcedure is the fully-qualified name of the DatasheetService's
+	// ProposeCandidates RPC.
+	DatasheetServiceProposeCandidatesProcedure = "/agni.v1.dsapi.DatasheetService/ProposeCandidates"
 	// DatasheetServiceGetDraftProcedure is the fully-qualified name of the DatasheetService's GetDraft
 	// RPC.
 	DatasheetServiceGetDraftProcedure = "/agni.v1.dsapi.DatasheetService/GetDraft"
@@ -69,6 +72,13 @@ type DatasheetServiceClient interface {
 	// PDF's content hash. When none has been derived yet, extracted is false and document is unset.
 	// That is a normal state, not an error.
 	GetDocument(context.Context, *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error)
+	// ProposeCandidates offers values for one part's symbol out of one datasheet, each citing the
+	// region it came from (agni issue 261). A blocked check names the part, the symbol and the
+	// datasheet, and a person confirms a candidate rather than reading the document from the start.
+	// A candidate whose quote does not occur in its cited region is refused and counted, never
+	// offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
+	// written.
+	ProposeCandidates(context.Context, *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error)
 	// DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
 	// and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
 	// work is never lost. No check ever reads a draft. Readers see only PUBLISHED specs, through the
@@ -136,6 +146,12 @@ func NewDatasheetServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(datasheetServiceMethods.ByName("GetDocument")),
 			connect.WithClientOptions(opts...),
 		),
+		proposeCandidates: connect.NewClient[dsapi.ProposeCandidatesRequest, dsapi.ProposeCandidatesResponse](
+			httpClient,
+			baseURL+DatasheetServiceProposeCandidatesProcedure,
+			connect.WithSchema(datasheetServiceMethods.ByName("ProposeCandidates")),
+			connect.WithClientOptions(opts...),
+		),
 		getDraft: connect.NewClient[dsapi.GetDraftRequest, dsapi.GetDraftResponse](
 			httpClient,
 			baseURL+DatasheetServiceGetDraftProcedure,
@@ -189,20 +205,30 @@ func NewDatasheetServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // datasheetServiceClient implements DatasheetServiceClient.
 type datasheetServiceClient struct {
-	getDocument     *connect.Client[dsapi.GetDocumentRequest, dsapi.GetDocumentResponse]
-	getDraft        *connect.Client[dsapi.GetDraftRequest, dsapi.GetDraftResponse]
-	listDrafts      *connect.Client[dsapi.ListDraftsRequest, dsapi.ListDraftsResponse]
-	saveDraft       *connect.Client[dsapi.SaveDraftRequest, dsapi.SaveDraftResponse]
-	publishDraft    *connect.Client[dsapi.PublishDraftRequest, dsapi.PublishDraftResponse]
-	putListing      *connect.Client[dsapi.PutListingRequest, dsapi.PutListingResponse]
-	extractDocIR    *connect.Client[dsapi.ExtractDocIRRequest, dsapi.ExtractDocIRResponse]
-	getAnnotations  *connect.Client[dsapi.GetAnnotationsRequest, dsapi.GetAnnotationsResponse]
-	saveAnnotations *connect.Client[dsapi.SaveAnnotationsRequest, dsapi.SaveAnnotationsResponse]
+	getDocument       *connect.Client[dsapi.GetDocumentRequest, dsapi.GetDocumentResponse]
+	proposeCandidates *connect.Client[dsapi.ProposeCandidatesRequest, dsapi.ProposeCandidatesResponse]
+	getDraft          *connect.Client[dsapi.GetDraftRequest, dsapi.GetDraftResponse]
+	listDrafts        *connect.Client[dsapi.ListDraftsRequest, dsapi.ListDraftsResponse]
+	saveDraft         *connect.Client[dsapi.SaveDraftRequest, dsapi.SaveDraftResponse]
+	publishDraft      *connect.Client[dsapi.PublishDraftRequest, dsapi.PublishDraftResponse]
+	putListing        *connect.Client[dsapi.PutListingRequest, dsapi.PutListingResponse]
+	extractDocIR      *connect.Client[dsapi.ExtractDocIRRequest, dsapi.ExtractDocIRResponse]
+	getAnnotations    *connect.Client[dsapi.GetAnnotationsRequest, dsapi.GetAnnotationsResponse]
+	saveAnnotations   *connect.Client[dsapi.SaveAnnotationsRequest, dsapi.SaveAnnotationsResponse]
 }
 
 // GetDocument calls agni.v1.dsapi.DatasheetService.GetDocument.
 func (c *datasheetServiceClient) GetDocument(ctx context.Context, req *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error) {
 	response, err := c.getDocument.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ProposeCandidates calls agni.v1.dsapi.DatasheetService.ProposeCandidates.
+func (c *datasheetServiceClient) ProposeCandidates(ctx context.Context, req *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error) {
+	response, err := c.proposeCandidates.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -288,6 +314,13 @@ type DatasheetServiceHandler interface {
 	// PDF's content hash. When none has been derived yet, extracted is false and document is unset.
 	// That is a normal state, not an error.
 	GetDocument(context.Context, *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error)
+	// ProposeCandidates offers values for one part's symbol out of one datasheet, each citing the
+	// region it came from (agni issue 261). A blocked check names the part, the symbol and the
+	// datasheet, and a person confirms a candidate rather than reading the document from the start.
+	// A candidate whose quote does not occur in its cited region is refused and counted, never
+	// offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
+	// written.
+	ProposeCandidates(context.Context, *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error)
 	// DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
 	// and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
 	// work is never lost. No check ever reads a draft. Readers see only PUBLISHED specs, through the
@@ -351,6 +384,12 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 		connect.WithSchema(datasheetServiceMethods.ByName("GetDocument")),
 		connect.WithHandlerOptions(opts...),
 	)
+	datasheetServiceProposeCandidatesHandler := connect.NewUnaryHandlerSimple(
+		DatasheetServiceProposeCandidatesProcedure,
+		svc.ProposeCandidates,
+		connect.WithSchema(datasheetServiceMethods.ByName("ProposeCandidates")),
+		connect.WithHandlerOptions(opts...),
+	)
 	datasheetServiceGetDraftHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceGetDraftProcedure,
 		svc.GetDraft,
@@ -403,6 +442,8 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 		switch r.URL.Path {
 		case DatasheetServiceGetDocumentProcedure:
 			datasheetServiceGetDocumentHandler.ServeHTTP(w, r)
+		case DatasheetServiceProposeCandidatesProcedure:
+			datasheetServiceProposeCandidatesHandler.ServeHTTP(w, r)
 		case DatasheetServiceGetDraftProcedure:
 			datasheetServiceGetDraftHandler.ServeHTTP(w, r)
 		case DatasheetServiceListDraftsProcedure:
@@ -430,6 +471,10 @@ type UnimplementedDatasheetServiceHandler struct{}
 
 func (UnimplementedDatasheetServiceHandler) GetDocument(context.Context, *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.GetDocument is not implemented"))
+}
+
+func (UnimplementedDatasheetServiceHandler) ProposeCandidates(context.Context, *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.ProposeCandidates is not implemented"))
 }
 
 func (UnimplementedDatasheetServiceHandler) GetDraft(context.Context, *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error) {

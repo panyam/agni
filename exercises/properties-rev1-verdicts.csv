@@ -91,8 +91,11 @@ power-tap-conflict,pass,net:PMIC_CORE_3V3
 power-tap-conflict,pass,net:PMIC_IO_1V8
 power-tap-conflict,pass,net:PMIC_MAIN_12V0
 power-tap-conflict,pass,net:VBAT
+rail-nominal-out-of-recommended,not-considered,pin:U1.1
 rail-nominal-out-of-recommended,not-considered,pin:U2.1
 rail-nominal-out-of-recommended,not-considered,pin:U3.1
+rail-nominal-out-of-recommended,not-considered,pin:U4.1
+rail-nominal-out-of-recommended,not-considered,pin:U4.16
 rail-not-classified,not-considered,net:12V_FB
 rail-not-classified,not-considered,net:12V_SW
 rail-not-classified,not-considered,net:3V3_FB
@@ -174,6 +177,9 @@ single-pin-net,pass,net:PMIC_CORE_3V3
 single-pin-net,pass,net:PMIC_IO_1V8
 single-pin-net,pass,net:PMIC_MAIN_12V0
 single-pin-net,pass,net:VBAT
+supply-exceeds-abs-max,not-considered,pin:U1.1
+supply-exceeds-abs-max,not-considered,pin:U4.1
+supply-exceeds-abs-max,not-considered,pin:U4.16
 supply-exceeds-abs-max,pass,pin:U2.1
 supply-exceeds-abs-max,pass,pin:U3.1
 unannotated-components,pass,component:C1

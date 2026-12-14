@@ -4,6 +4,7 @@ package agni.v1.dsapi;
 
 option go_package = "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi";
 
+import "agni/v1/candidate/candidate.proto";
 import "agni/v1/doc/doc.proto";
 import "agni/v1/param/param.proto";
 
@@ -32,6 +33,14 @@ service DatasheetService {
   // PDF's content hash. When none has been derived yet, extracted is false and document is unset.
   // That is a normal state, not an error.
   rpc GetDocument(GetDocumentRequest) returns (GetDocumentResponse);
+
+  // ProposeCandidates offers values for one part's symbol out of one datasheet, each citing the
+  // region it came from (agni issue 261). A blocked check names the part, the symbol and the
+  // datasheet, and a person confirms a candidate rather than reading the document from the start.
+  // A candidate whose quote does not occur in its cited region is refused and counted, never
+  // offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
+  // written.
+  rpc ProposeCandidates(ProposeCandidatesRequest) returns (ProposeCandidatesResponse);
 
   // DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
   // and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
@@ -282,3 +291,29 @@ message SaveAnnotationsRequest {
 }
 
 message SaveAnnotationsResponse {}
+
+message ProposeCandidatesRequest {
+  // uri names the datasheet PDF, as GetDocument takes it.
+  string uri = 1;
+  // mpn is the part the value is for, and symbol the parameter, such as VIN.
+  string mpn = 2;
+  string symbol = 3;
+  // doc_ref is the id of this datasheet among the draft's SourceDocs, which each candidate's
+  // parameter cites. Empty is "src".
+  string doc_ref = 4;
+}
+
+message ProposeCandidatesResponse {
+  // extracted is false when the datasheet has no doc-IR yet, and then there are no candidates.
+  bool extracted = 1;
+  repeated ProposedCandidate candidates = 2;
+  // refused counts the proposals that failed the citation check.
+  int32 refused = 3;
+}
+
+// ProposedCandidate is a candidate with the row it becomes when a person accepts it. The row is not
+// verified: it carries the proposer's method and confidence, and no conditions.
+message ProposedCandidate {
+  agni.v1.candidate.Candidate candidate = 1;
+  agni.v1.param.Parameter parameter = 2;
+}

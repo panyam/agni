@@ -714,6 +714,16 @@ its conditions, and its confidence stays below 1, so a finding over it is provis
 derived is published. A person publishes the confirmed row, and the next generation reads it as
 `CACHE`.
 
+A person confirms a candidate through `DatasheetService.ProposeCandidates` (agni issue 261). It
+takes the datasheet, the part number and the symbol that a review's unmet entry names, and it asks
+each `candidate.Source` in turn. `candidate.DerivedSource` runs derive and offers each matching row.
+Derive's run manifest records the cell each parameter's value came from, as a `ParameterRegion`, so
+the candidate cites that cell and quotes it. `candidate.Validate` refuses a candidate whose quote is
+not in its cited region, and the response counts the refusals. A candidate carries its value and
+limit kind, and never its conditions, so the person confirms those before publishing. agnids hands
+the service the corpus's own proposals, from the same recipes `DerivingStore` resolves with, then
+retrieval, which points at passages and proposes no value.
+
 A rule reports the parts it could not judge. The rail rules give each supply pin of a part with no
 comparable supply row a not-considered verdict, and `Verdict.Missing` names the part, the symbols and
 the answer the corpus gave. A review item lists every such part as `Unmet`, whatever its outcome, so

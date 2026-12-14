@@ -434,6 +434,27 @@ func detectColumns(t *docpb.Table, headerRow int32) columns {
 	return c
 }
 
+// valueRegion locates the cell a row's value was read from: the ratings column, else the max, the
+// min or the typ, whichever the value states first. A merged cell is cited where it starts, since
+// that is the cell the doc-IR holds (agni issue 261).
+func valueRegion(pg *docpb.Page, t *docpb.Table, row int32, cols columns, val *parampb.RangeValue, cellAt func(int32, int) *docpb.Cell) *derivepb.ParameterRegion {
+	col := cols.ratings
+	switch {
+	case col >= 0:
+	case val.Max != nil:
+		col = cols.max
+	case val.Min != nil:
+		col = cols.min
+	default:
+		col = cols.typ
+	}
+	r := &derivepb.ParameterRegion{Page: pg.Number, TableId: t.Id, Row: row, Col: num.Int32(col)}
+	if c := cellAt(row, col); c != nil {
+		r.Row, r.Col = c.Row, c.Col
+	}
+	return r
+}
+
 // extractTable turns one classified table's rows into parameters. A merged cell is
 // copied down through its span, such as a symbol spanning its condition-set rows.
 // Rows that yield no value bound go into gaps, never as empty parameters.
@@ -560,5 +581,6 @@ func extractTable(spec *parampb.PartSpec, manifest *derivepb.RunManifest, pg *do
 		// prove it captured them (datasheet-layer.md#trust-defaults).
 
 		spec.Parameters = append(spec.Parameters, p)
+		manifest.ParameterRegions = append(manifest.ParameterRegions, valueRegion(pg, t, row, cols, val, cellAt))
 	}
 }

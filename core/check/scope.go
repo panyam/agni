@@ -194,7 +194,9 @@ func (s *Scope) PinDesignators() (pins []string, ok bool) {
 	return pins, true
 }
 
-// ScopedNets is m.Nets() narrowed to the scope ctx carries, every net when it carries none.
+// ScopedNets is m.Nets() narrowed to the scope ctx carries, every net when it carries none. With no
+// scope it answers the model's own slice, which every request reading the design shares, so a caller
+// that sorts or filters it in place works on a copy (agni issue 2325).
 func ScopedNets(ctx context.Context, m Model) []*ir.Net {
 	s := SubjectScope(ctx)
 	if s == nil {
