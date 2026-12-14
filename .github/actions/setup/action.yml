@@ -3,6 +3,16 @@
 # Chromium for browser-test.
 name: setup
 description: Go, the pnpm workspace and the samples corpus, for a job of the gate
+inputs:
+  go-build-key:
+    description: >
+      Names the job's Go build and test cache. Empty means the job's id, so each job keeps its own.
+    default: ""
+  go-cache-save:
+    description: >
+      auto saves the Go caches from the default branch only, and a pull request restores them.
+      true saves from any branch.
+    default: auto
 runs:
   using: composite
   steps:
@@ -10,7 +20,29 @@ runs:
     # its one lockfile at the root. pnpm's version is the project's, not this workflow's: it comes
     # from `packageManager` in the root package.json, the pnpm workspace's (web/, web-shared/,
     # datasheet/web/; agni issue 744), so a developer's pnpm and CI's cannot drift apart silently.
+    #
+    # setup-go's own cache stays off. It saved the module cache and the whole build cache as one
+    # 2.16 GB entry per go.sum, and restoring it took about 45 s of every job (agni issue 2544).
     - uses: panyam/ci-actions/setup-go-pnpm@06676ee1a59ebad76f679e595168fc74f4626281 # v0.1.5
+      with:
+        go-cache: "false"
+
+    # The modules go.sum names, one entry per set of go.sum files.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/go/pkg/mod
+        key: go-mod-${{ runner.os }}-${{ hashFiles('go.sum', 'datasheet/go.sum', 'examples/**/go.sum') }}
+        restore-keys: go-mod-${{ runner.os }}-
+
+    # Go's build cache, which holds go test's results too, from the newest default-branch run of this
+    # job. With scripts/ci.sh's stable mtimes, go test reruns only the packages whose code, imports or
+    # opened files changed.
+    - uses: panyam/ci-actions/go-build-cache@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
+      with:
+        # The samples pin is in the key: tests read samples outside the module, where go test doesn't
+        # look, so a samples bump starts the job's cache over.
+        key: ${{ inputs.go-build-key || github.job }}-samples-${{ hashFiles('hack/samples.pin') }}
+        save: ${{ inputs.go-cache-save }}
 
     # The board corpus `make samples` fetches, keyed on the pin file rather than on anything about
     # this repo. agni gets far more PRs than agni-samples gets releases, so keying on the pin means

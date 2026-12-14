@@ -165,12 +165,6 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # Go's build cache from the newest main run of this job, so the test binaries compile only the
-      # packages that changed.
-      - uses: panyam/ci-actions/go-build-cache@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
-        with:
-          key: stores-postgres
-
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/agni/samples
@@ -220,15 +214,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/setup
-
-      # Go's build cache from the newest main run of this job, so the wasm build and the agni
-      # binary compile only the packages that changed. setup-go's own cache is keyed on go.sum and
-      # holds whatever the first job to save built, which never includes the GOOS=js build. The
-      # wasm build took 22 to 37 s a shard without it and 1 to 6 s with it. Main saves; a pull
-      # request only restores.
-      - uses: panyam/ci-actions/go-build-cache@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
-        with:
-          key: browser
 
       # A browser for `make browser-test`. The suite drives playwright-core directly, and
       # playwright-core ships no browser of its own. The runner image has Google Chrome, so the action

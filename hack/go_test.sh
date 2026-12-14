@@ -9,6 +9,8 @@
 #   hack/go_test.sh --weigh < go-test.json print the weights file from `go test -json` output
 #   hack/go_test.sh --shards-for N         print the default shard count for N cores
 #
+# STABLE_MTIMES=1, which scripts/ci.sh sets on CI, first runs hack/stable_mtimes.py --untracked.
+#
 # GO_TEST_PKGS names the packages to test, ./... when unset. hack/test_stores.sh sets it to the store
 # packages, so a backend's cmd/agni run is sharded too (agni issue 2054). cmd/agni shards only when the
 # list holds it.
@@ -74,6 +76,13 @@ case "${1:-}" in
 	exit
 	;;
 esac
+
+# On CI the tree's mtimes come from content, as go test's cache compares the files a test opened by
+# size and mtime (agni issue 2544). This runs after the build steps make runs first, which copy
+# samples into testdata and rebuild web bundles with fresh mtimes.
+if [ -n "${STABLE_MTIMES:-}" ]; then
+	python3 -I "$here/stable_mtimes.py" --untracked "$here/.."
+fi
 
 shards=${TEST_SHARDS:-$(shards_for "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)")}
 pkgs=${GO_TEST_PKGS:-./...}
