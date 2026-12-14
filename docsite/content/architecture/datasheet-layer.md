@@ -712,6 +712,26 @@ apart. One is backed by a confirmed value, and the other by a confirmation of a 
 stamped on the finding. So a re-seed changes every subsequent answer, and nothing has to be
 re-stamped.
 
+### Standing in for a datasheet service
+
+The engine reads datasheet facts through one interface, `param.ParamProvider`, whose `Lookup` takes a
+part number and returns a `PartSpec` or nil. Three sources feed it. A project's `params:` folders load
+from disk, and every folder counts, with the first folder that seeds a part deciding it. A server's
+`--params` folder loads the same way. `--params-url` reads a `PartSpecService` through `param.Remote`,
+which caches by corpus generation.
+
+`PartSpecService` has two rpcs, `BatchGetPartSpecs` and `GetGeneration`. On the Go side they are
+`param.Fetcher`'s `BatchGet` and `Generation`, and `service.PartSpecService` serves any `Fetcher` over
+Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
+2474). It answers at the folder's `corpus.index.json` generation, or 1 without one, and reloads when the
+generation moves. `agni params serve <dir>` serves it, so `--params-url` and the viewer run end to end
+with no datasheet module, and a test can count the fetches a design makes.
+
+A real source replaces the stub by answering the same two rpcs. `agnids serve --corpus` does so today,
+through the same `service.PartSpecService`. An extraction pipeline or a reviewer's queue would publish
+specs into a corpus and move its generation, and the engine changes nothing. Splitting the read side
+into pods of its own, over a corpus in object storage, is agni issue 2481.
+
 A user-facing walkthrough is in [the datasheets guide](../../guide/datasheets/), and the map from
 software concepts to the hardware nouns used here is in
 [the analogy reference](../../reference/analogy/).

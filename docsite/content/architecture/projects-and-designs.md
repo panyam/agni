@@ -98,7 +98,8 @@ store can read the descriptor's folder, and every item file joins the descriptor
 dependencies (agni issue 1812). The descriptor NAMES the files for interface
 profiles, seeded parameters, symbol libraries, derived relations, query sets and check rules, under
 `profiles`, `params`, `symbols`, `lib`, `queries` and `rules`. Each is a list of paths relative to the descriptor or
-`mount://` URIs, and each path is a file or a directory of them.
+`mount://` URIs, and each path is a file or a directory of them. Every `params` folder counts, and the
+first folder that seeds a part number decides it (agni issue 2474).
 
 **Nothing is found by its folder's name.** Until agni issue 1136 those five were directories
 discovered beside `project.yaml` by their conventional names. That had two costs. A flag naming the
