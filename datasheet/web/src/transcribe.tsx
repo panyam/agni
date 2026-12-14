@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show, type JSX } from "solid-js";
 import { LimitKind, PinFunction, Modality, type PartSpec, type Parameter, type Pin, type PinRelation } from "./gen/agni/v1/param/param_pb.js";
 import { REGION_TYPES, type Region, type RegionType } from "./regions.js";
 import {
@@ -40,6 +40,9 @@ const MODALITY_LABELS: [Modality, string][] = [
 // TranscribeHandlers is everything the panel reads and writes, provided by the workbench which owns
 // the bank state. The accessors are reactive (they re-read on any bank edit); the mutators persist.
 export interface TranscribeHandlers {
+  // children render at the top of the panel, above the drafts. The workbench puts its Candidates
+  // panel there (agni issue 261).
+  children?: JSX.Element;
   spec: () => PartSpec;
   // draftMpn is the MPN the draft is keyed by, or empty before one exists; suggestedMpn is what a new
   // draft offers; startDraft creates it. Nothing is saved before startDraft (agni issue 749).
@@ -312,6 +315,7 @@ export function TranscribePanel(props: TranscribeHandlers) {
   let startEl: HTMLInputElement | undefined;
   return (
     <div class="tx-panel">
+      {props.children}
       <Show when={props.citingDrafts().length > 0}>
         <div class="tx-drafts">
           <h3>Drafts</h3>

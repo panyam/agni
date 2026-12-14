@@ -92,6 +92,24 @@
   .rs-choices { list-style: none; margin: 4px 0 0; padding: 0; }
   .rs-choice { display: flex; gap: 6px; width: 100%; text-align: left; border: 1px solid #c4d2ef; background: #fff; border-radius: 4px; padding: 3px 6px; margin-top: 3px; font: inherit; font-size: 12px; cursor: pointer; }
   .rs-kind { color: #888; font-size: 11px; }
+  /* candidates panel (agni 261): cited proposals for one parameter, at the top of the transcribe panel */
+  .cd-panel { padding-bottom: 10px; border-bottom: 1px solid #eee; margin-bottom: 10px; }
+  .cd-ask { display: flex; gap: 6px; margin-bottom: 6px; }
+  .cd-symbol { flex: 1 1 auto; font: inherit; font-size: 12px; padding: 3px 5px; border: 1px solid #ccc; border-radius: 4px; }
+  .cd-propose, .cd-accept-btn { border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 4px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 12px; }
+  .cd-propose:disabled, .cd-accept-btn:disabled { opacity: 0.6; cursor: default; }
+  .cd-hint { color: #999; font-size: 12px; padding: 4px 0; }
+  .cd-error { color: #b00; font-size: 12px; }
+  .cd-list { list-style: none; margin: 0; padding: 0; }
+  .cd-row { border: 1px solid #e5e5e5; border-radius: 4px; padding: 6px; margin-top: 6px; font-size: 12px; }
+  .cd-head { display: flex; gap: 6px; align-items: baseline; }
+  .cd-val { font-weight: 600; }
+  .cd-kind, .cd-source { color: #888; font-size: 11px; }
+  .cd-cite { display: block; border: 0; background: none; padding: 2px 0; color: #2b4a8b; cursor: pointer; font: inherit; font-size: 11px; text-align: left; text-decoration: underline; }
+  .cd-quote { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; background: #f7f7f5; padding: 2px 4px; border-radius: 3px; }
+  .cd-accept { display: flex; gap: 6px; margin-top: 4px; }
+  .cd-cond { flex: 1 1 auto; font: inherit; font-size: 11px; padding: 2px 4px; border: 1px solid #ccc; border-radius: 4px; }
+  .cd-done { color: #1a7e3f; margin-top: 4px; }
   /* transcribe panel */
   .tx-panel { flex: 0 0 320px; overflow: auto; border-left: 1px solid #ddd; background: #fff; padding: 10px; }
   .tx-panel h3 { font-size: 12px; margin: 0 0 6px; color: #333; text-transform: uppercase; letter-spacing: 0.03em; }

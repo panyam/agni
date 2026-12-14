@@ -5,7 +5,7 @@ import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { Document } from "./gen/agni/v1/doc/doc_pb.js";
 import type { PartSpec, Parameter, Pin, PinRelation } from "./gen/agni/v1/param/param_pb.js";
-import type { Draft, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
+import type { Draft, ProposedCandidate, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { datasheetClient } from "./api.js";
 import type { DsResolve } from "@agni/web-shared/dsrouter.js";
 import { sameMpn } from "./resolve.js";
@@ -55,6 +55,7 @@ import {
   importSpecJson,
   newParameter,
   adoptDocRevision,
+  acceptedParameter,
   handVerification,
   today,
   paramsForRegion,
@@ -70,6 +71,7 @@ import {
   type NewRelationFields,
 } from "./bank.js";
 import { TranscribePanel } from "./transcribe.js";
+import { CandidatesPanel } from "./candidates.jsx";
 
 // listDrafts finds the drafts citing a datasheet. A server with no corpus keeps no drafts, which is
 // reported as noCorpus so the workbench can say why nothing will save, rather than failing the load.
@@ -483,6 +485,42 @@ function Workbench(props: {
       console.error("publish failed", e);
       setNote("Publishing failed (see console).");
     }
+  };
+
+  // proposeFor asks the datasheet service for cited values of symbol in this datasheet (agni issue
+  // 261). The part is the draft's, else the resolve request's, else the file name's guess.
+  const proposeFor = async (symbol: string) => {
+    const s = props.state();
+    if (!s) throw new Error("no datasheet open");
+    return datasheetClient().proposeCandidates({
+      uri: artifactUri(s.mount, s.path),
+      mpn: draftMpn || s.want?.mpn || suggestion,
+      symbol,
+      docRef: spec?.docs[0]?.id ?? "",
+    });
+  };
+
+  // locateCited shows a candidate's cited region. A retrieval hit cites a text block, and the text
+  // layer is off by default, so it is turned on for the region to show.
+  const locateCited = (page: number, regionId: string): void => {
+    const cited = regionsForPage(data()?.doc, page).find((r) => r.id === regionId);
+    if (cited?.kind === "text" && !layers().text) toggleLayer("text");
+    props.bridge.locate(page, regionId);
+  };
+
+  // acceptCandidate puts an accepted candidate's row in the draft, verified by this author. With no
+  // draft yet it starts one for the resolve request's part, since accepting a value for it is the
+  // confirmation a draft waits for.
+  const acceptCandidate = async (pc: ProposedCandidate, condition: string): Promise<void> => {
+    const s = props.state();
+    if (!s) return;
+    if (!draftMpn) await startDraft(s.want?.mpn || suggestion);
+    if (!spec || !draftMpn) throw new Error("no draft to accept into");
+    const p = acceptedParameter(pc, condition, spec.docs[0]?.id ?? "", handVerification(spec.docs[0], author, today()));
+    if (!p) return;
+    spec.parameters.push(p);
+    commit();
+    await flushSave();
   };
 
   // annSave persists THIS author's overlay (drawn boxes + type tags) to the server, best-effort and
@@ -1024,7 +1062,15 @@ function Workbench(props: {
                       </span>
                     </div>
                   </div>
-                  <TranscribePanel {...handlers} />
+                  <TranscribePanel {...handlers}>
+                    <CandidatesPanel
+                      symbol={() => props.state()?.want?.symbol ?? ""}
+                      extracted={() => data()?.extracted ?? false}
+                      propose={proposeFor}
+                      locate={locateCited}
+                      accept={acceptCandidate}
+                    />
+                  </TranscribePanel>
                 </div>
               </>
             )}

@@ -2,7 +2,7 @@
 // server-side with optimistic locking (see regionview). The workbench UI state holds user-drawn
 // regions and per-region routing types. It is PER-USER and lives in localStorage, so two people
 // transcribing one datasheet do not clobber each other's boxes and tags.
-import { create, toJsonString, fromJson } from "@bufbuild/protobuf";
+import { clone, create, toJsonString, fromJson } from "@bufbuild/protobuf";
 import {
   PartSpecSchema,
   ParameterSchema,
@@ -31,6 +31,7 @@ import {
   AnnotationSetSchema,
   RegionAnnotationSchema,
   type AnnotationSet,
+  type ProposedCandidate,
 } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import type { Region, RegionType } from "./regions.js";
 
@@ -327,6 +328,34 @@ export function newParameter(
     }),
     verification,
   });
+}
+
+// acceptedParameter is the row a proposed candidate becomes when a person accepts it in the
+// workbench (agni issue 261). The person saw the quote highlighted on the page before accepting, so
+// this is a human confirmation, as hand transcription is, and it carries their verification. It
+// differs from a hand-transcribed row only in its provenance method and confidence, which name the
+// proposer. condition is the raw condition the value holds under, and blank means unconditional,
+// as in newParameter. docRef is the SourceDoc the draft cites this datasheet as.
+//
+// Returns null for a candidate with no value, such as a retrieval hit that points at a passage. A
+// person transcribes that one by hand.
+export function acceptedParameter(
+  pc: ProposedCandidate,
+  condition: string,
+  docRef: string,
+  verification?: Verification,
+): Parameter | null {
+  const cited = pc.candidate?.citation;
+  if (!pc.parameter?.value || !cited) return null;
+  const p = clone(ParameterSchema, pc.parameter);
+  if (!p.name) p.name = p.symbol;
+  p.attributes[REGION_ATTR] = cited.regionId;
+  p.conditions = condition.trim() ? [create(ConditionSchema, { raw: condition.trim() })] : [];
+  p.conditionCoverage = p.conditions.length ? ConditionCoverage.COMPLETE : ConditionCoverage.UNCONDITIONAL;
+  p.prov ??= create(ParamProvenanceSchema, {});
+  p.prov.docRef = docRef;
+  p.verification = verification;
+  return p;
 }
 
 // paramsForRegion returns the parameters transcribed against a region id (via REGION_ATTR), so the

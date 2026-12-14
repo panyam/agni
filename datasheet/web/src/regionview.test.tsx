@@ -4,6 +4,10 @@ import { workbenchIsland } from "./regionview.jsx";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import { fitInto } from "@agni/web-shared/panzoom.js";
 import { emptySpec } from "./bank.js";
+import { create } from "@bufbuild/protobuf";
+import { DocumentSchema } from "./gen/agni/v1/doc/doc_pb.js";
+import { ProposeCandidatesResponseSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
+import { LimitKind } from "./gen/agni/v1/param/param_pb.js";
 
 // The datasheet workbench's first component test. What kept it untested was one dependency. pdf.js
 // rasterizes onto a 2d canvas context, which jsdom does not have, so nothing could render this
@@ -21,6 +25,7 @@ const client = vi.hoisted(() => ({
   getAnnotations: vi.fn(async () => ({ sets: [] })),
   saveDraft: vi.fn(async () => ({ version: "v2", problems: [] })),
   extractDocIR: vi.fn(async () => ({})),
+  proposeCandidates: vi.fn(async () => ({ extracted: true, refused: 0, candidates: [] as unknown[] })),
 }));
 vi.mock("./api.js", () => ({ datasheetClient: () => client }));
 
@@ -170,5 +175,46 @@ describe("workbench opened to resolve a part", () => {
     client.listDrafts.mockResolvedValueOnce({ drafts: [draft("RP2350")] } as never);
     const el = openFor("RP2040");
     await vi.waitFor(() => expect((el.querySelector('input[placeholder="LM1117"]') as HTMLInputElement | null)?.value).toBe("RP2040"));
+  });
+});
+
+// Accepting a proposed value is the confirmation a draft waits for (agni issue 261). With no draft
+// for the part yet, Accept starts one under the resolve request's MPN and saves the row verified.
+describe("accepting a proposed value", () => {
+  it("saves the row into the part's draft, verified, with the proposer's method", async () => {
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { contentHash: "abc", title: "RP2040 Datasheet" }),
+    } as never);
+    client.proposeCandidates.mockResolvedValueOnce(
+      create(ProposeCandidatesResponseSchema, {
+        extracted: true,
+        candidates: [
+          {
+            candidate: { citation: { page: 643, regionId: "p643.t1", row: 3, col: 4, quote: "3.63" }, source: "derived", confidence: 0.9 },
+            parameter: { symbol: "IOVDD", limitKind: LimitKind.ABSOLUTE_MAX, value: { max: 3.63 }, unit: "V", prov: { page: 643, method: "derived" } },
+          },
+        ],
+      }) as never,
+    );
+    client.saveDraft.mockClear();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp2040/rp2040-datasheet.pdf", { mpn: "RP2040", symbol: "IOVDD" });
+
+    await vi.waitFor(() => expect(el.querySelector(".cd-accept-btn")).toBeTruthy());
+    expect(client.proposeCandidates).toHaveBeenCalledWith(expect.objectContaining({ mpn: "RP2040", symbol: "IOVDD", uri: "mount://ds/rp2040/rp2040-datasheet.pdf" }));
+    (el.querySelector(".cd-accept-btn") as HTMLButtonElement).click();
+
+    await vi.waitFor(() => expect(client.saveDraft.mock.calls.some((c) => (c as unknown as [{ draft: { spec: { parameters: unknown[] } } }])[0].draft.spec.parameters.length === 1)).toBe(true));
+    const saved = (client.saveDraft.mock.calls[client.saveDraft.mock.calls.length - 1] as unknown as [{ draft: { mpn: string; spec: { parameters: { symbol: string; prov?: { method: string }; verification?: { docContentHash: string } }[] } } }])[0].draft;
+    expect(saved.mpn).toBe("RP2040");
+    const p = saved.spec.parameters[0];
+    expect(p.symbol).toBe("IOVDD");
+    expect(p.prov?.method).toBe("derived");
+    expect(p.verification?.docContentHash).toBe("abc");
   });
 });
