@@ -180,6 +180,8 @@ step 6 "rule names and verdicts on rev 1 match today's agni check through the de
 # The project's elephant assignment makes that net a rail, and the ESD rules skip rails, so the
 # baseline leaves those two out. intent/voltage-domain-mismatch on VBAT is pass rather than
 # not-considered, since that rule decides presence now and volts-agreement the voltage (agni 2416).
+# rail-nominal-out-of-recommended and supply-exceeds-abs-max are not-considered on U1.1, U4.1 and
+# U4.16, since a part with no datasheet spec is reported rather than skipped (agni issue 1207).
 "$agni" check "$rev1" --verdicts --format csv -o "$out/verdicts-raw.csv" >"$out/verdicts.log" 2>&1 || true
 # A rule added since the baseline adds rows of its own, so only the baseline's rules are compared.
 baseline=$root/exercises/properties-rev1-verdicts.csv
