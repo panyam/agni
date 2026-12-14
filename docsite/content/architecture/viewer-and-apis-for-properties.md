@@ -90,8 +90,14 @@ Each part has a stable id within the pack, and read-only child resources address
 - `rulesets/{rule_set}/group-kinds/{kind}`
 - `rulesets/{rule_set}/asserts/{assert}`
 
-Each has `Get` and `List`, ten rpcs in all. `ExplainEntity` links a claim to the assignment that made
-it. There are no child mutators, since five kinds with five methods each would be 25 rpcs in four
+Each has `Get` and `List`, ten rpcs in all, and each part's id is its name within the pack. Since agni
+issues 2421 and 2491 they are built. `ExplainEntity` and `ListClaims` name the assignment behind each
+claim in `Claim.assignment`, and `PropertyService.GetAssignment` returns it for the snapshot, with the
+layer it is defined in and the layer of each pattern. The link is scoped to the snapshot, since a
+claim's assignment may come from the default pack, a project's descriptor or a request, none of which
+is a stored library. `RenderLibrary` and `RenderRuleSet` write a pack as a project.yaml, and
+`RenderConvention` is deprecated in favour of the first. Edge classes, group kinds and asserts load
+and are checked, and nothing evaluates them yet. There are no child mutators, since five kinds with five methods each would be 25 rpcs in four
 languages, and five single edits would make five pack versions.
 
 ## Pack drafts
@@ -102,7 +108,8 @@ Trying a change and keeping it are different jobs.
 base pack version. It stores nothing.
 
 **Keeping is a resource.** `libraries/{library}/drafts/{draft}`, or a rule set's, holds the base version, the operations, the
-owner and an update time. A draft has a URL, so Bob can open Alice's draft, see its results and
+owner and an update time. `PackDraftService` serves it since agni issue 2422, and making a draft pins
+the pack's version it is based on, so a commit can tell which parts someone else changed. A draft has a URL, so Bob can open Alice's draft, see its results and
 comment before it reaches 40 designs.
 
 - `TryPackDraft` runs the draft over every design that attaches the pack. It is a long-running
