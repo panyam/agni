@@ -85,7 +85,10 @@ for name in "${needed[@]}"; do
   echo "fetch_samples: $file"
   # --retry-all-errors also retries a transfer cut off part way, which plain --retry does not, and a
   # release asset fresh off its upload is served slowly enough for that to happen (agni 1350).
-  curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors -o "$tmp/$file" "$url" || {
+  # A stalled transfer errors after a minute under 1 KB/s rather than holding the job, as
+  # fetch_remote.sh's does (agni issue 1715).
+  curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors \
+    --connect-timeout 30 --speed-limit 1024 --speed-time 60 -o "$tmp/$file" "$url" || {
     echo "fetch_samples: download failed: $url" >&2; exit 1; }
 
   got=$(shasum -a 256 "$tmp/$file" | cut -d' ' -f1)

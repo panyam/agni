@@ -12,9 +12,9 @@
 # run `make samples`. A checksum that does not match is a hard failure, never a warning, because a
 # fixture that silently fails to arrive turns every test that reads it into a test that proves
 # nothing.
-VERSION v0.1.23
+VERSION v0.1.24
 46287ee214fe4523c511b47209939233db0c6a30f877d309312088b8cdd6662a  tutorial-board
-0616ece92e8733a9f9ed9c907ec007d085aebaac4e27b04d9c84653a41530854  oracle-corpus
+f577adb55c7823e36538f1a08419dd0f5c327a362d8ac7d493cb4e2a50a6bd08  oracle-corpus
 ec22f7603cd421f97b224c8e4ffdba7dac968e61304c9173fd27cc1a5b71d5ab  odb-altium
 2e012aeee8faa73944ab6235dff3c3e5ecf1209cd6c4aaf2147aa8c6dc9be93f  odb-kicad
 a209ea8a5107b44a634306d54dbb21a957364f7c089ba94162a3346746ec4aa2  allegro

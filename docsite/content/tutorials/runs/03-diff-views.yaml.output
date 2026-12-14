@@ -1,4 +1,4 @@
-#agni-run 6c4b1e44e1cc2b66
+#agni-run fb528d704d4a0bec
 diff jetson-agx-thor-baseboard.kicad_sch -> jetson-agx-thor-baseboard.kicad_pcb
 
 Components: +0  -0  ~0
