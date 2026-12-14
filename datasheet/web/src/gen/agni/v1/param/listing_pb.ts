@@ -190,7 +190,7 @@ export const GetDatasheetRequestSchema: GenMessage<GetDatasheetRequest> = /*@__P
 /**
  * DatasheetListingService answers which document covers a part (agni issue 2516). It reads the
  * corpus's index.yaml, one row per document, which the corpus tooling writes. A team's read pods
- * (`agni params serve`) and the workbench (`agnids serve`) both serve it from the same corpus, so a
+ * (`agnids params serve`) and the workbench (`agnids serve`) both serve it from the same corpus, so a
  * part with no published spec can still be named with its datasheet.
  *
  * A part matches a row by one of the row's ordering codes (variants), exactly, as
