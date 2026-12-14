@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/internal/datasheets/agnidstest"
 )
 
 // agnids is the binary TestMain builds from the datasheet module, so these tests run the real child.
@@ -23,11 +23,8 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	agnids = filepath.Join(dir, "agnids")
-	build := exec.Command("go", "build", "-o", agnids, "./cmd/agnids")
-	build.Dir = filepath.Join("..", "..", "datasheet")
-	if out, err := build.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "building agnids: %v\n%s", err, out)
+	if agnids, err = agnidstest.Build(dir); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 	code := m.Run()
@@ -70,11 +67,36 @@ func TestAFileURIStartsALocalServiceAndReadsItAsAClient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := r.Lookup("LM1117"); got != nil {
-		t.Fatalf("a Remote answered before a prefetch: %v", got)
-	}
 	if got := lookup(t, r, "LM1117"); got != "ldo" {
 		t.Fatalf("LM1117's class = %q, want ldo", got)
+	}
+}
+
+// A folder's service answers a lookup it was not told to prefetch, since it runs on this machine, so
+// a read classes parts through it (param.Immediate). The same service named by its http:// address
+// answers only what was prefetched, as a team's corpus across a network does (agni issue 2501).
+func TestOnlyAFoldersServiceAnswersOnLookup(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	r, err := pool.Open(context.Background(), "file://"+folder(t, "ldo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := r.(param.Immediate); !ok {
+		t.Fatalf("%T is not param.Immediate", r)
+	}
+	if got := r.Lookup("LM1117").GetDeviceClass(); got != "ldo" {
+		t.Fatalf("LM1117's class before a prefetch = %q, want ldo", got)
+	}
+	remote, err := pool.Open(context.Background(), pool.children[0].url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := remote.(param.Immediate); ok {
+		t.Fatalf("the http:// service %T is param.Immediate", remote)
+	}
+	if got := remote.Lookup("LM1117"); got != nil {
+		t.Fatalf("the http:// service answered before a prefetch: %v", got.GetMpn())
 	}
 }
 

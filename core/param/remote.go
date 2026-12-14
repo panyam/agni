@@ -32,6 +32,16 @@ type Prefetcher interface {
 	Prefetch(ctx context.Context, mpns []string) error
 }
 
+// Immediate is a Prefetcher whose Lookup fetches what it was not told to prefetch, since its corpus
+// answers at once, such as a datasheet service agni started over a folder on this machine (agni issue
+// 2523). A read can class a part through it before any model prefetches, and it answers the same on
+// every call, so the read can be cached. A corpus across a network is never Immediate (agni issue
+// 2501).
+type Immediate interface {
+	Prefetcher
+	AnswersOnLookup()
+}
+
 // SymbolPrefetcher is a Prefetcher that can also be told which parameter symbols a run's rules
 // will read (agni issue 1207). Over a Resolver it asks for exactly those, so a value no published
 // spec states can be derived before the rules run. Resolution then reports, per part and symbol,

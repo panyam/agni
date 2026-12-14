@@ -1,3 +1,5 @@
+//lint:file-ignore SA1019 a config stored before agni issue 2523 may name params folders, which pass through here so the resolver refuses them by name.
+
 package projects
 
 import (
@@ -470,6 +472,8 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 			uris func(*webapi.AnalysisConfig) *[]string
 		}{
 			{webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS, func(c *webapi.AnalysisConfig) *[]string { return &c.SymbolPathUris }},
+			// A design stored before agni issue 2523 may hold a params folder. It maps to the
+			// deprecated field, so the resolver refuses it naming the fix.
 			{webapi.ArtifactType_ARTIFACT_TYPE_PARAMS, func(c *webapi.AnalysisConfig) *[]string { return &c.ParamUris }},
 		} {
 			for _, dir := range tierDirs(rec, tier.typ) {

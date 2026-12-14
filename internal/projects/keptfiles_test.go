@@ -33,7 +33,7 @@ func TestKeptFromFilesKeepsWhatTheTiersName(t *testing.T) {
 			return []byte(b), nil
 		}
 	}
-	paths, read := folder("name: house\ntitle: House rules\nprofiles: [profiles]\nparams: [params/a.textproto]\n")
+	paths, read := folder("name: house\ntitle: House rules\nprofiles: [profiles]\ndatasheets: ['https://ds.example.com']\n")
 	id, pack, kept, err := KeptFromFiles(paths, read)
 	if err != nil {
 		t.Fatal(err)
@@ -41,11 +41,11 @@ func TestKeptFromFilesKeepsWhatTheTiersName(t *testing.T) {
 	if id != "house" || pack.GetName() != "" || pack.GetTitle() != "House rules" {
 		t.Errorf("record = %q %q %q; want house, unnamed until a kind keeps it, House rules", id, pack.GetName(), pack.GetTitle())
 	}
-	if !slices.Equal(kept, []string{"params/a.textproto", "profiles/can.yaml"}) {
-		t.Errorf("kept = %v; want the profile and the param, and no design file", kept)
+	if !slices.Equal(kept, []string{"profiles/can.yaml"}) {
+		t.Errorf("kept = %v; want the profile, and no param file or design file", kept)
 	}
-	if !slices.Equal(pack.GetConfig().GetProfileUris(), []string{"profiles"}) || !slices.Equal(pack.GetConfig().GetParamUris(), []string{"params/a.textproto"}) {
-		t.Errorf("config tiers = %v %v; want the paths as written", pack.GetConfig().GetProfileUris(), pack.GetConfig().GetParamUris())
+	if !slices.Equal(pack.GetConfig().GetProfileUris(), []string{"profiles"}) || !slices.Equal(pack.GetConfig().GetDatasheetUris(), []string{"https://ds.example.com"}) {
+		t.Errorf("config tiers = %v %v; want the paths and the service as written", pack.GetConfig().GetProfileUris(), pack.GetConfig().GetDatasheetUris())
 	}
 	for name, descriptor := range map[string]string{
 		"an extends":            "name: house\nextends: ../base/project.yaml\n",

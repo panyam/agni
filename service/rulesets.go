@@ -1,3 +1,5 @@
+//lint:file-ignore SA1019 a config stored before agni issue 2523 may name params folders, which pass through here so the resolver refuses them by name.
+
 package service
 
 import (
@@ -39,6 +41,7 @@ func ruleSetConfigOf(cfg *webapi.AnalysisConfig) *webapi.RuleSetConfig {
 		QuerySetUris:    cfg.GetQuerySetUris(),
 		ProfileUris:     cfg.GetProfileUris(),
 		ParamUris:       cfg.GetParamUris(),
+		DatasheetUris:   cfg.GetDatasheetUris(),
 		Checklists:      cfg.GetChecklists(),
 		NamingNamespace: cfg.GetConventions().GetName(),
 		NamingRules:     cfg.GetConventions().GetRules(),
@@ -53,14 +56,15 @@ func ruleSetConfigOf(cfg *webapi.AnalysisConfig) *webapi.RuleSetConfig {
 // whatever lexicon the design's libraries teach.
 func ruleSetRecord(r *webapi.RuleSetConfig) *storepb.KeptRecord {
 	cfg := &webapi.AnalysisConfig{
-		RuleUris:     r.GetRuleUris(),
-		QuerySetUris: r.GetQuerySetUris(),
-		ProfileUris:  r.GetProfileUris(),
-		ParamUris:    r.GetParamUris(),
-		Checklists:   r.GetChecklists(),
-		EdgeClasses:  r.GetEdgeClasses(),
-		GroupKinds:   r.GetGroupKinds(),
-		Asserts:      r.GetAsserts(),
+		RuleUris:      r.GetRuleUris(),
+		QuerySetUris:  r.GetQuerySetUris(),
+		ProfileUris:   r.GetProfileUris(),
+		ParamUris:     r.GetParamUris(),
+		DatasheetUris: r.GetDatasheetUris(),
+		Checklists:    r.GetChecklists(),
+		EdgeClasses:   r.GetEdgeClasses(),
+		GroupKinds:    r.GetGroupKinds(),
+		Asserts:       r.GetAsserts(),
 	}
 	if r.GetNamingNamespace() != "" || len(r.GetNamingRules()) > 0 {
 		cfg.Conventions = &configpb.NamingConvention{Name: r.GetNamingNamespace(), Rules: r.GetNamingRules()}

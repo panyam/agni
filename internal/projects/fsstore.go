@@ -325,7 +325,6 @@ func (s *FSStore) attachSources(t Tree, base mounts.URI, src Sources, cfg *webap
 		into  *[]string
 	}{
 		{"profiles", src.Profiles, &cfg.ProfileUris},
-		{"params", src.Params, &cfg.ParamUris},
 		{"symbols", src.Symbols, &cfg.SymbolPathUris},
 		{"lib", src.Lib, &cfg.LibraryUris},
 		{"queries", src.Queries, &cfg.QuerySetUris},
@@ -338,6 +337,20 @@ func (s *FSStore) attachSources(t Tree, base mounts.URI, src Sources, cfg *webap
 			}
 			*tier.into = append(*tier.into, uri)
 		}
+	}
+	// A datasheets folder resolves like any other source, to the mount:// URI the host turns into a
+	// folder for agnids. A service URL is kept as written (agni issue 2523).
+	for _, ref := range src.Datasheets {
+		dir, ok := DatasheetFolder(ref)
+		if !ok {
+			cfg.DatasheetUris = append(cfg.DatasheetUris, strings.TrimSpace(ref))
+			continue
+		}
+		uri, err := resolve("datasheets", dir)
+		if err != nil {
+			return err
+		}
+		cfg.DatasheetUris = append(cfg.DatasheetUris, uri)
 	}
 	return nil
 }

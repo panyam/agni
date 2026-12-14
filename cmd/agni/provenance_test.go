@@ -40,7 +40,7 @@ func projectFixture(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	project := "name: prov\ntitle: Provenance fixture\nparams: [params]\nconventions:\n"
+	project := "name: prov\ntitle: Provenance fixture\ndatasheets: [file://./params]\nconventions:\n"
 	for _, line := range strings.Split(strings.TrimRight(string(conv), "\n"), "\n") {
 		project += "  " + line + "\n"
 	}

@@ -38,7 +38,7 @@ func copyWithoutParams(t *testing.T) string {
 			return err
 		}
 		if rel == "project.yaml" {
-			data = []byte(strings.Replace(string(data), "\nparams: [params]\n", "\n", 1))
+			data = []byte(strings.Replace(string(data), "\ndatasheets: [file://./params]\n", "\n", 1))
 		}
 		return os.WriteFile(filepath.Join(dst, rel), data, 0o644)
 	})

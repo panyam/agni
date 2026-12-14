@@ -64,7 +64,7 @@ func TestGetComponentParams(t *testing.T) {
 type projectWithParams struct{ ProjectStore }
 
 func (projectWithParams) ResolveDesign(context.Context, mounts.URI) (*webapi.Design, *webapi.Project, error) {
-	return &webapi.Design{Uri: "mount://m/d"}, &webapi.Project{Name: "projects/p", Config: &webapi.AnalysisConfig{ParamUris: []string{"mount://m/params"}}}, nil
+	return &webapi.Design{Uri: "mount://m/d"}, &webapi.Project{Name: "projects/p", Config: &webapi.AnalysisConfig{DatasheetUris: []string{"mount://m/params"}}}, nil
 }
 
 // The params panel reads through the design's project, as a check does, so it shows the spec a

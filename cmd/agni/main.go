@@ -36,6 +36,7 @@ import (
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/datasheets"
 	"github.com/panyam/agni/internal/opscmd"
 	"github.com/panyam/agni/internal/version"
 	"github.com/panyam/agni/readers/edif"
@@ -55,7 +56,9 @@ import (
 const diffListLimit = 40
 
 func main() {
-	if cmd, err := rootCmd().ExecuteC(); err != nil {
+	cmd, err := rootCmd().ExecuteC()
+	closeDatasheets()
+	if err != nil {
 		reportError(cmd, err, os.Stderr)
 		os.Exit(exitCode(err))
 	}
@@ -84,6 +87,8 @@ func rootCmd() *cobra.Command {
 		// provenance. `agni version` adds the toolchain and platform.
 		Version: version.Version(),
 	}
+	root.PersistentFlags().StringVar(&agnidsPath, "agnids", "",
+		"the agnids binary a datasheets folder (file://) is served with. Empty tries $"+datasheets.EnvAgnids+", then beside agni, then the PATH")
 	root.PersistentFlags().StringArrayVar(&cliMountSpecs, "mount", nil,
 		"expose a folder as name=path (repeatable). Every command takes it, not just serve: with it, a "+
 			"path inside that folder is addressed through the mount, so the CLI and a server naming the "+

@@ -33,6 +33,10 @@ func (u Unlisted) Note(where string) string {
 	for i, t := range u.Tiers {
 		folders[i] = t + "/"
 		lines[i] = fmt.Sprintf("%q", t+": ["+t+"]")
+		// A params folder is read through a datasheet service agni starts over it (agni issue 2523).
+		if t == "params" {
+			lines[i] = fmt.Sprintf("%q", "datasheets: ["+DatasheetFolderRef(t)+"]")
+		}
 	}
 	file := ProjectDescriptor
 	if u.Descriptor.Path != "" {
@@ -57,7 +61,13 @@ func andList(items []string) string {
 // [lib/symbols]` lists lib/. A mount:// source names another place and lists nothing here.
 func unlistedTiers(src Sources, isDir func(name string) bool) []string {
 	var refs []string
-	for _, tier := range [][]string{src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries, src.Rules} {
+	folders := []string{}
+	for _, ref := range src.Datasheets {
+		if dir, ok := DatasheetFolder(ref); ok {
+			folders = append(folders, dir)
+		}
+	}
+	for _, tier := range [][]string{src.Profiles, folders, src.Symbols, src.Lib, src.Queries, src.Rules} {
 		for _, r := range tier {
 			if !strings.HasPrefix(strings.TrimSpace(r), mounts.Scheme) {
 				refs = append(refs, CleanRel(r))

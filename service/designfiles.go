@@ -150,7 +150,15 @@ func (s *WorkspaceService) ListDesignFiles(ctx context.Context, req *webapi.List
 					checklistDirs = append(checklistDirs, u)
 				}
 			}
-			for _, list := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris(), checklistDirs} {
+			// A datasheets folder goes too, though a host reading these files serves no folder: the
+			// descriptor resolves, and the host refuses the folder naming the fix (agni issue 2523).
+			var datasheetDirs []string
+			for _, d := range cfg.GetDatasheetUris() {
+				if strings.HasPrefix(d, mounts.Scheme) {
+					datasheetDirs = append(datasheetDirs, d)
+				}
+			}
+			for _, list := range [][]string{cfg.GetProfileUris(), datasheetDirs, cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris(), checklistDirs} {
 				for _, raw := range list {
 					cu, err := mounts.ParseURI(raw)
 					if err != nil {

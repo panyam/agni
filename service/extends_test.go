@@ -41,7 +41,7 @@ func TestExtendsLayersRootFirst(t *testing.T) {
 	store := projectTable{
 		"projects/base": proj("projects/base", "", &webapi.AnalysisConfig{
 			ProfileUris: []string{"mount://m/base/profiles"},
-			ParamUris:   []string{"mount://m/base/params"},
+			DatasheetUris:   []string{"mount://m/base/params"},
 			Conventions: conventionNaming("base", "^BASE_"),
 		}),
 	}
@@ -61,8 +61,8 @@ func TestExtendsLayersRootFirst(t *testing.T) {
 		t.Errorf("the inherited set should come first, got %v", got.GetProfileUris())
 	}
 	// A tier the leaf never mentioned is inherited whole.
-	if n := len(got.GetParamUris()); n != 1 {
-		t.Errorf("a tier only the base declares should be inherited, got %v", got.GetParamUris())
+	if n := len(got.GetDatasheetUris()); n != 1 {
+		t.Errorf("a tier only the base declares should be inherited, got %v", got.GetDatasheetUris())
 	}
 	// The convention REPLACES rather than accumulating. Two naming vocabularies cannot both be in
 	// effect, so the nearest declaration wins.

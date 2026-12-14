@@ -327,12 +327,13 @@ func TestFSStoreReadsOnlyTheSourcesADescriptorNames(t *testing.T) {
 		descriptor string
 		lib, qs    []string
 		profiles   []string
-		params     []string
+		datasheets []string
 	}{
 		"nothing named":   {descriptor: "name: p\n"},
 		"directories":     {descriptor: "name: p\nlib: [lib]\nqueries: [queries/]\n", lib: []string{"mount://m/lib"}, qs: []string{"mount://m/queries"}},
 		"a single file":   {descriptor: "name: p\nprofiles: [profiles/can.yaml]\n", profiles: []string{"mount://m/profiles/can.yaml"}},
-		"a mount uri":     {descriptor: "name: p\nparams: ['mount://m/shared/params']\n", params: []string{"mount://m/shared/params"}},
+		"a mount uri":     {descriptor: "name: p\nlib: ['mount://m/lib']\n", lib: []string{"mount://m/lib"}},
+		"datasheets":      {descriptor: "name: p\ndatasheets: [file://./shared/params, 'https://ds.example.com']\n", datasheets: []string{"mount://m/shared/params", "https://ds.example.com"}},
 		"several sources": {descriptor: "name: p\nlib: [lib, lib/house.dl]\n", lib: []string{"mount://m/lib", "mount://m/lib/house.dl"}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -347,7 +348,7 @@ func TestFSStoreReadsOnlyTheSourcesADescriptorNames(t *testing.T) {
 			cfg := p.GetConfig()
 			for tier, pair := range map[string][2][]string{
 				"lib": {cfg.GetLibraryUris(), c.lib}, "queries": {cfg.GetQuerySetUris(), c.qs},
-				"profiles": {cfg.GetProfileUris(), c.profiles}, "params": {cfg.GetParamUris(), c.params},
+				"profiles": {cfg.GetProfileUris(), c.profiles}, "datasheets": {cfg.GetDatasheetUris(), c.datasheets},
 			} {
 				if strings.Join(pair[0], ",") != strings.Join(pair[1], ",") {
 					t.Errorf("%s = %v, want %v", tier, pair[0], pair[1])

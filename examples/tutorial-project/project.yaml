@@ -12,9 +12,10 @@ name: gateway
 title: Sample Board review project
 
 # The project's files, each a path relative to this file (or a mount:// URI), naming a file or a
-# directory of them: interface profiles, seeded datasheet parameters, derived relations, query sets.
+# directory of them: interface profiles, derived relations, query sets. datasheets names the
+# datasheet services, and file://./params is a folder agni serves with agnids.
 profiles: [profiles]
-params: [params]
+datasheets: [file://./params]
 lib: [lib]
 queries: [queries]
 

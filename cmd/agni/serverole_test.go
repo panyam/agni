@@ -25,6 +25,7 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/internal/datasheets"
 )
 
 // An ingest process and a serve process share one --store and one --answers-store (agni issue
@@ -424,11 +425,11 @@ func TestAttachingARuleSetToAProjectKeepsItsPreparedBoardServed(t *testing.T) {
 	}
 }
 
-// A rule set's datasheet params set the classes a board's bodies carry, so attaching one that holds
-// params changes the board's parts (agni issue 2476). Ingest hears the project change and prepares
-// the design again, and the serve role then checks it under the rule set. Attaching a rule set with
-// no params queues nothing.
-func TestIngestPreparesADesignAgainWhenItsProjectGainsARuleSetWithParams(t *testing.T) {
+// A rule set's datasheet services set the classes a board's bodies carry, so attaching one that
+// names a service changes the board's parts (agni issues 2476, 2523). Ingest hears the project change
+// and prepares the design again, and the serve role then checks it under the rule set. Attaching a
+// rule set with no datasheets queues nothing.
+func TestIngestPreparesADesignAgainWhenItsProjectGainsARuleSetWithDatasheets(t *testing.T) {
 	ctx := context.Background()
 	lab := preparedInProject(t)
 	before := lab.operations(t)
@@ -443,11 +444,21 @@ func TestIngestPreparesADesignAgainWhenItsProjectGainsARuleSetWithParams(t *test
 	lab.attach(t, "rulesets/strict")
 	time.Sleep(3 * recheckQuiet)
 	if got := lab.operations(t); len(got) != len(before) {
-		t.Errorf("after attaching a rule set with no params the design has %d operations; want %d, nothing queued", len(got), len(before))
+		t.Errorf("after attaching a rule set with no datasheets the design has %d operations; want %d, nothing queued", len(got), len(before))
 	}
 
-	pushProject(t, lab.ingest.url, tutorialProject(t))
-	lab.attach(t, "rulesets/strict", "rulesets/gateway")
+	project := tutorialProject(t)
+	pushProject(t, lab.ingest.url, project)
+	url, stop, err := datasheets.Start(ctx, os.Getenv(datasheets.EnvAgnids), filepath.Join(project, "params"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = stop() })
+	sheets := &webapi.RuleSet{Config: &webapi.RuleSetConfig{DatasheetUris: []string{url}}}
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "sheets", RuleSet: sheets}); err != nil {
+		t.Fatal(err)
+	}
+	lab.attach(t, "rulesets/sheets", "rulesets/strict", "rulesets/gateway")
 	deadline := time.Now().Add(30 * time.Second)
 	for {
 		ops := lab.operations(t)
@@ -455,7 +466,7 @@ func TestIngestPreparesADesignAgainWhenItsProjectGainsARuleSetWithParams(t *test
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("after attaching a rule set with params the design's operations are %v; want a new one, done", ops)
+			t.Fatalf("after attaching a rule set with datasheets the design's operations are %v; want a new one, done", ops)
 		}
 		time.Sleep(50 * time.Millisecond)
 	}

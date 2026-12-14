@@ -2222,7 +2222,7 @@ func osFiles(ms *mountset.Table) service.FileReader { return mountset.NewWorkspa
 func uploadedHost(mount string, files map[string][]byte) (service.CacheableLoader, *service.ProjectResolver) {
 	fsys := fshost.MemFS(files)
 	ms := []fshost.Mount{{Name: mount, FS: fsys}}
-	return fshost.New(ms...), &service.ProjectResolver{Store: projects.NewFSStore(projects.Tree{Mount: mount, FS: fsys}), Config: &fshost.ConfigResolver{Mounts: ms}}
+	return fshost.New(ms...), &service.ProjectResolver{Store: projects.NewFSStore(projects.Tree{Mount: mount, FS: fsys}), Config: &fshost.ConfigResolver{Mounts: ms, Datasheets: osDatasheets(nil), Note: noteDatasheets}}
 }
 
 // bindFreePort binds addr when it asks for port 0, so the kernel picks a free port. The banner, the

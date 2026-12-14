@@ -5,7 +5,7 @@ name: properties
 title: Properties exercise project
 
 # The regulators' datasheet parameters, seeded by hand from synthetic datasheets.
-params: [params]
+datasheets: [file://./params]
 
 # The house names rails function-first, PMIC_CORE_3V3, and ends each with its voltage. The built-in
 # rail vocabulary is start-anchored on VCC, VDD and +3V3, so without this pattern it finds none of

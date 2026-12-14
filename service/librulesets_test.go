@@ -143,7 +143,7 @@ func TestLibrariesAndRuleSetsKeepTheirOwnNames(t *testing.T) {
 	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "mb", Library: &webapi.Library{Title: "MotherBoard", Config: &webapi.LibraryConfig{SymbolPathUris: []string{"mount://team/symbols"}}}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "team", RuleSet: &webapi.RuleSet{Config: &webapi.RuleSetConfig{ParamUris: []string{"mount://team/params"}}}}); err != nil {
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "team", RuleSet: &webapi.RuleSet{Config: &webapi.RuleSetConfig{DatasheetUris: []string{"https://ds.example.com"}}}}); err != nil {
 		t.Fatal(err)
 	}
 	got, err := libs.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: "libraries/mb"})

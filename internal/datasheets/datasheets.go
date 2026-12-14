@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/panyam/agni/core/param"
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/internal/paramclient"
 )
 
@@ -84,6 +85,27 @@ type Options struct {
 	Log io.Writer
 }
 
+// Service is one datasheet service a Pool opened. A folder's service is param.Immediate, and a service
+// across a network is a plain *param.Remote.
+type Service interface {
+	param.SymbolPrefetcher
+	Version() string
+	Refresh(ctx context.Context) (bool, error)
+}
+
+// onMachine is the client of an agnids the pool started. Its Lookup fetches a part it was not told to
+// prefetch, since the service answers at once from this machine, so a read classes the part as it did
+// when agni read the folder itself.
+type onMachine struct{ *param.Remote }
+
+func (l onMachine) AnswersOnLookup() {}
+
+func (l onMachine) Lookup(mpn string) *parampb.PartSpec {
+	// A failed fetch answers nil here. The model's own Prefetch asks again and reports it.
+	_ = l.Prefetch(context.Background(), []string{mpn})
+	return l.Remote.Lookup(mpn)
+}
+
 // Pool opens datasheet services and keeps one client per service, so every project and request that
 // names the same URI shares one cache and, for a folder, one child process. Close stops the children.
 // A Pool is safe for concurrent use.
@@ -91,20 +113,20 @@ type Pool struct {
 	opts Options
 
 	mu       sync.Mutex
-	remotes  map[string]*param.Remote
+	remotes  map[string]Service
 	children []*child
 	closed   bool
 }
 
 // NewPool returns an empty Pool. It starts nothing until Open.
 func NewPool(opts Options) *Pool {
-	return &Pool{opts: opts, remotes: map[string]*param.Remote{}}
+	return &Pool{opts: opts, remotes: map[string]Service{}}
 }
 
 // Open returns the client for uri, starting a local service the first time a file:// folder is named.
 // The service answers one generation call before Open returns, so a wrong URL or a folder that does
 // not load fails here, by name.
-func (p *Pool) Open(ctx context.Context, uri string) (*param.Remote, error) {
+func (p *Pool) Open(ctx context.Context, uri string) (Service, error) {
 	key, local, err := p.normalize(uri)
 	if err != nil {
 		return nil, err
@@ -130,7 +152,10 @@ func (p *Pool) Open(ctx context.Context, uri string) (*param.Remote, error) {
 	if _, err := client.Generation(ctx); err != nil {
 		return nil, fmt.Errorf("datasheets %s: %w", uri, err)
 	}
-	r := param.NewRemote(client, p.opts.MaxAge)
+	var r Service = param.NewRemote(client, p.opts.MaxAge)
+	if local != "" {
+		r = onMachine{r.(*param.Remote)}
+	}
 	p.remotes[key] = r
 	return r, nil
 }
@@ -161,7 +186,7 @@ func (p *Pool) Layer(ctx context.Context, name string, uris []string) (param.Par
 func (p *Pool) Close() error {
 	p.mu.Lock()
 	children := p.children
-	p.children, p.remotes, p.closed = nil, map[string]*param.Remote{}, true
+	p.children, p.remotes, p.closed = nil, map[string]Service{}, true
 	p.mu.Unlock()
 	var first error
 	for _, c := range children {
@@ -243,6 +268,21 @@ func (p *Pool) start(ctx context.Context, dir string) (*child, error) {
 		}
 		p.opts.Agnids, bin = found, found
 	}
+	return startChild(ctx, bin, dir, p.opts.Log)
+}
+
+// Start runs agnids params serve over dir on a free port and returns the URL it serves at, and a stop
+// that ends it. A caller that needs a datasheet service by URL, such as a test naming one in a rule
+// set, starts it this way. A Pool starts its own.
+func Start(ctx context.Context, agnids, dir string) (url string, stop func() error, err error) {
+	c, err := startChild(ctx, agnids, dir, nil)
+	if err != nil {
+		return "", nil, err
+	}
+	return c.url, c.stop, nil
+}
+
+func startChild(ctx context.Context, bin, dir string, log io.Writer) (*child, error) {
 	// Not CommandContext: the child outlives the call that started it, and stops at Close or when
 	// agni exits and its stdin closes.
 	cmd := exec.Command(bin, "params", "serve", dir, "--addr", "127.0.0.1:0", "--exit-with-stdin")
@@ -265,8 +305,8 @@ func (p *Pool) start(ctx context.Context, dir string) (*child, error) {
 		for sc.Scan() {
 			line := sc.Text()
 			tail.add(line)
-			if p.opts.Log != nil {
-				fmt.Fprintln(p.opts.Log, line)
+			if log != nil {
+				fmt.Fprintln(log, line)
 			}
 			if m := listening.FindStringSubmatch(line); m != nil {
 				select {

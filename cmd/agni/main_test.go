@@ -1,8 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"testing"
+
+	"github.com/panyam/agni/internal/datasheets/agnidstest"
 )
 
 // TestMain runs the agni CLI in place of the tests when AGNI_TEST_RUN_CLI is set, so a test can
@@ -17,5 +20,15 @@ func TestMain(m *testing.M) {
 		}
 		os.Exit(0)
 	}
-	os.Exit(m.Run())
+	// A project naming datasheets: [file://./params] starts agnids, built here from this checkout
+	// (agni issue 2523). A child of a test that runs the CLI inherits $AGNI_AGNIDS.
+	cleanup, err := agnidstest.Setenv()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	code := m.Run()
+	closeDatasheets()
+	cleanup()
+	os.Exit(code)
 }
