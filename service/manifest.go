@@ -181,15 +181,10 @@ func partInputs(s *DesignViewService, snap Snap, p partProducer, variant string,
 	h.Write(conf)
 	// A pack keeps its name when its files change, so each pack's content hash goes in too (agni issue
 	// 2259). Without it a manifest called parts done that a read would make again under the new pack.
-	// A rule set says what to check for, and only its datasheet params change a part, through the
-	// classes a board's bodies carry. So a rule set goes in by its params alone, and one with none
-	// stays out. Otherwise attaching a rule set to a project leaves every design it holds refused on a
-	// serve replica until ingest prepares it again (agni issue 2476).
+	// A rule set says what to check for and changes no drawing, so it stays out. Its datasheet params
+	// reach the board's class layer alone, whose corpus half names them (agni issue 2501).
 	for _, p := range snap.Packs {
 		if strings.HasPrefix(p.GetName(), ruleSetsKind.prefix) {
-			if params := ruleSetParams(p); params != "" {
-				fmt.Fprintf(h, "pack\x00%s\x00%s\x00", p.GetName(), params)
-			}
 			continue
 		}
 		fmt.Fprintf(h, "pack\x00%s\x00%s\x00", p.GetName(), p.GetHash())
@@ -213,7 +208,21 @@ func partInputs(s *DesignViewService, snap Snap, p partProducer, variant string,
 			write(a)
 		}
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	files := hex.EncodeToString(h.Sum(nil))
+	if f, ok := p.(corpusFollower); ok {
+		return files + corpusSep + f.corpusInputs(s, snap)
+	}
+	return files
+}
+
+// inputsCurrent reports whether a manifest entry's inputs, have, match the design's now, want. A
+// serve role compares a corpusFollower's files half alone, so a corpus publish leaves it serving the
+// last parts it has until ingest makes new ones, rather than refusing the design.
+func inputsCurrent(p partProducer, have, want string, serving bool) bool {
+	if _, ok := p.(corpusFollower); ok && serving {
+		return filesInputs(have) == filesInputs(want)
+	}
+	return have == want
 }
 
 // ruleSetParams names a rule set's datasheet params and their files' content, or is "" for a rule

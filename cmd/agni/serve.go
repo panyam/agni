@@ -973,7 +973,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// Asked once before the listener opens, so a wrong URL fails at startup by name rather than as
 		// an unavailable error on the first check someone runs.
 		remote := paramclient.New(strings.TrimSuffix(o.paramsURL, "/"), os.Getenv(envToken))
-		if _, err := remote.Generation(cmd.Context()); err != nil {
+		probe := context.Background()
+		if cmd != nil && cmd.Context() != nil {
+			probe = cmd.Context()
+		}
+		if _, err := remote.Generation(probe); err != nil {
 			return fmt.Errorf("--params-url %q: %w", o.paramsURL, err)
 		}
 		specs = param.NewRemote(remote, paramsMaxAge)
@@ -1223,7 +1227,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.onStage != nil {
 		o.onStage(copies)
 	}
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).BuildsNoParts(o.role == roleServe).WithCompressStage(copies, copyEncoding)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithSpecs(specs).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).BuildsNoParts(o.role == roleServe).WithCompressStage(copies, copyEncoding)
 	// With --parts, an open's read_board builds no model, since the viewer reads the board's parts
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).

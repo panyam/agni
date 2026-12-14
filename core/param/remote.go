@@ -3,6 +3,7 @@ package param
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
@@ -49,6 +50,18 @@ type Remote struct {
 // NewRemote returns a Remote over f that re-checks the corpus generation at most once per maxAge.
 func NewRemote(f Fetcher, maxAge time.Duration) *Remote {
 	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}}
+}
+
+// Version is the corpus generation this Remote last confirmed, or "" before its first check. It asks
+// nothing, so a caller with no context can name the corpus a result was read under. Prefetch and
+// Refresh move it.
+func (r *Remote) Version() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.checked.IsZero() {
+		return ""
+	}
+	return strconv.FormatUint(r.gen, 10)
 }
 
 // maxRefetch bounds how many times one Prefetch starts over because the generation moved under it.

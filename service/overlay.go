@@ -295,7 +295,14 @@ func (o Overlay) WithFlattenHierarchy(on bool) Overlay {
 //
 // A nil provider returns a nil function rather than panicking later. A caller that composed no corpus
 // holds a nil interface, which looks the same as an empty corpus at the call site.
+//
+// A corpus fetched over a network is left out (agni issue 2501). It answers only the MPNs some
+// earlier request prefetched, so a read under it would class a part or not by which request came
+// first, and the cache would keep whichever it got. A model takes that corpus's classes after it
+// prefetches the design's parts (check.WithParamProvider), and the board's class layer does the same
+// (boardPartClasses), so a read here holds only what answers the same on every call.
 func DeviceClassLookup(specs param.ParamProvider) func(string) string {
+	specs = localSpecs(specs)
 	if specs == nil {
 		return nil
 	}
@@ -305,6 +312,29 @@ func DeviceClassLookup(specs param.ParamProvider) func(string) string {
 		}
 		return specs.Lookup(mpn).GetDeviceClass()
 	}
+}
+
+// localSpecs is specs with every layer that has to fetch before it answers left out, or nil when
+// none is left.
+func localSpecs(specs param.ParamProvider) param.ParamProvider {
+	switch v := specs.(type) {
+	case nil:
+		return nil
+	case param.Layered:
+		var out param.Layered
+		for _, layer := range v {
+			if p := localSpecs(layer.Provider); p != nil {
+				out = append(out, param.Layer{Name: layer.Name, Provider: p})
+			}
+		}
+		if len(out) == 0 {
+			return nil
+		}
+		return out
+	case param.Prefetcher:
+		return nil
+	}
+	return specs
 }
 
 // ConfigResolver turns the ref-shaped tiers of an AnalysisConfig into engine inputs for a run. This

@@ -8,6 +8,7 @@ import (
 	"hash"
 	"sync"
 
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/core/timing"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -41,8 +42,9 @@ import (
 // Version 23 draws an untented via's mask window, and reads ODB++ and IPC-2581 windows (agni issue
 // 2231). Version 24 carries each board text's kind (agni issue 2251). Version 25 adds the analysis
 // parts a check reads, each layer's copper, the drills, the net index and the placements (agni issue
-// 2302).
-var packedBoardVersion = "25"
+// 2302). Version 26 writes the stack's keys with no part classes, which the board's class layer joins
+// (agni issue 2501).
+var packedBoardVersion = "26"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -57,8 +59,14 @@ var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.
 //
 // The kept answer is shared by every request that hits it, so a caller must not change it.
 func (s *DesignViewService) packedBoard(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
-	return s.keptBoardAnswer(ctx, snap, "packedboard", "", func(ctx context.Context) (any, error) {
+	// The stack carries each part's class, which can follow a corpus that moves, so the answer is kept
+	// per corpus version (agni issue 2501).
+	return s.keptBoardAnswer(ctx, snap, "packedboard", param.VersionOf(s.corpusOf(snap)), func(ctx context.Context) (any, error) {
 		b, err := s.boardFor(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		classes, err := s.boardPartClasses(ctx, snap)
 		if err != nil {
 			return nil, err
 		}
@@ -66,7 +74,7 @@ func (s *DesignViewService) packedBoard(ctx context.Context, snap Snap) (*webapi
 		return &webapi.GetSheetResponse{
 			Content:     &webapi.GetSheetResponse_Packed{Packed: render.PackBoard(b, style, s.boardNetIDs(ctx, snap), tiledInto(ctx))},
 			BoardLayers: render.BoardLayers(b, style),
-			BoardStack:  render.BoardStack(b, style, s.boardPartClasses(ctx, snap)),
+			BoardStack:  render.BoardStack(b, style, classes),
 		}, nil
 	})
 }
@@ -110,14 +118,14 @@ func (s *DesignViewService) packedBoardRowsRead(ctx context.Context, snap Snap) 
 var stackKeysCodec = &protoCodec{empty: func() proto.Message { return &geom.BoardStackKeys{} }}
 
 // packedBoardStackKeys keeps what the schematic adds to the board's stack, each body's class and
-// colour and each drill's nets under the schematic's names, on the board, the netlist and the read
-// options (agni issue 2051). It is small next to the stack, and building it reads no geometry. A
+// colour and each drill's nets under the schematic's names, on the board, the netlist, the read
+// options and the corpus version (agni issues 2051, 2501). It is small next to the stack, and building it reads no geometry. A
 // board that states no stack answers an empty BoardStackKeys.
 func (s *DesignViewService) packedBoardStackKeys(ctx context.Context, snap Snap) (*geom.BoardStackKeys, error) {
 	l, ok := LoaderOr(snap, s.loader).(*CachingLoader)
 	var key string
 	if ok {
-		ok, key = l.key("packedboardstackkeys", cacheKey(snap.BoardRead().String(), snap.Netlist.String(), styleKey(s.styleOrDefault()), packedBoardVersion), snap.Overlay.ReadOptions())
+		ok, key = l.key("packedboardstackkeys", cacheKey(snap.BoardRead().String(), snap.Netlist.String(), styleKey(s.styleOrDefault()), packedBoardVersion, param.VersionOf(s.corpusOf(snap))), snap.Overlay.ReadOptions())
 	}
 	build := func(ctx context.Context) (any, error) {
 		rows, err := s.packedBoardRowsRead(ctx, snap)
@@ -128,7 +136,11 @@ func (s *DesignViewService) packedBoardStackKeys(ctx context.Context, snap Snap)
 			return &geom.BoardStackKeys{}, nil
 		}
 		renames := viewRenames(ctx, LoaderOr(snap, s.loader), snap, nil)
-		return render.StackKeys(rows.GetBoardStack(), renames, render.WithStyle(s.styleOrDefault()), s.boardPartClasses(ctx, snap)), nil
+		classes, err := s.boardPartClasses(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		return render.StackKeys(rows.GetBoardStack(), renames, render.WithStyle(s.styleOrDefault()), classes), nil
 	}
 	var v any
 	var err error
@@ -220,10 +232,11 @@ func (s *DesignViewService) packedBoardRead(ctx context.Context, snap Snap) (*we
 
 // packedBoardKeys answers the board's keys joined with its schematic, one PackedKeys per chunk in
 // layer_sheets' key_columns (agni issue 2048). It rewrites packedBoardRead's raw keys rather than
-// packing again. The entry carries keys_key, a SHA-256 of the keys and of packedBoardStackKeys (agni
-// issue 2051), since GetBoardKeys answers both under that key.
+// packing again. The entry carries keys_key, joinKeysKey of the keys and of packedBoardStackKeys
+// (agni issues 2051, 2501), since GetBoardKeys answers both under that key. It is kept per corpus
+// version, since the stack keys carry each part's class.
 func (s *DesignViewService) packedBoardKeys(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
-	return s.keptBoardAnswer(ctx, snap, "packedboardkeys", "", func(ctx context.Context) (any, error) {
+	return s.keptBoardAnswer(ctx, snap, "packedboardkeys", param.VersionOf(s.corpusOf(snap)), func(ctx context.Context) (any, error) {
 		read, err := s.packedBoardRead(ctx, snap)
 		if err != nil {
 			return nil, err
@@ -243,18 +256,26 @@ func (s *DesignViewService) packedBoardKeys(ctx context.Context, snap Snap) (*we
 		if err != nil {
 			return nil, err
 		}
-		key, err := contentKey(func(add func(proto.Message) error) error {
+		layers, err := contentKey(func(add func(proto.Message) error) error {
 			for _, c := range resp.GetLayerSheets() {
 				if err := add(c); err != nil {
 					return err
 				}
 			}
-			return add(stack)
+			return nil
 		})
 		if err != nil {
 			return nil, err
 		}
-		resp.KeysKey = key
+		classes := ""
+		if len(stack.GetBodies()) > 0 || len(stack.GetDrills()) > 0 {
+			part, err := newPart(stack)
+			if err != nil {
+				return nil, err
+			}
+			classes = part.ref.GetHash()
+		}
+		resp.KeysKey = joinKeysKey(layers, classes)
 		return resp, nil
 	})
 }

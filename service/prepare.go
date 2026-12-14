@@ -397,6 +397,14 @@ func manifestCurrent(m *webapi.PartsManifest) bool {
 	if m == nil {
 		return false
 	}
+	// A board prepared before its class layer was a producer of its own has no entry for it (agni
+	// issue 2501), and the backfill makes it.
+	has := func(name string) bool {
+		return slices.ContainsFunc(m.GetEntries(), func(e *webapi.PartsEntry) bool { return e.GetProducer() == name })
+	}
+	if has(boardParts{}.name()) && !has(boardClassParts{}.name()) {
+		return false
+	}
 	for _, e := range m.GetEntries() {
 		i := slices.IndexFunc(partProducers, func(pr partProducer) bool { return pr.name() == e.GetProducer() })
 		if i < 0 {
@@ -443,7 +451,7 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 }
 
 // partProducers are the producers the Preparer runs, in the order it runs them.
-var partProducers = []partProducer{sheetParts{}, boardParts{}}
+var partProducers = []partProducer{sheetParts{}, boardParts{}, boardClassParts{}}
 
 // prepareParts runs each producer whose inputs changed since the design's manifest last recorded it,
 // and records each one's state as it goes, so GetPartsManifest shows a build under way. A producer
