@@ -1,10 +1,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net"
 	"net/http"
-	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -14,31 +15,38 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/internal/server"
+	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/service"
 )
 
-// paramsServeCmd serves a folder of PartSpecs as PartSpecService (agni issue 2474). It is the light
-// stand-in for a datasheet service: `agni serve --params-url` reads it as it reads `agnids serve
-// --corpus`, so the whole path runs with no datasheet module.
+// paramsServeCmd serves a corpus of PartSpecs as PartSpecService (agni issues 2474, 2481). It is the
+// read side of a datasheet service: `agni serve --params-url` reads it, and a workbench writes the
+// corpus it reads. It holds no state, so a chart runs as many as its serve pods need.
 func paramsServeCmd() *cobra.Command {
-	var addr string
+	var addr, s3Endpoint, gcsEndpoint, azblobEndpoint string
 	c := &cobra.Command{
-		Use:   "serve <dir>",
-		Short: "Serve a folder of PartSpec textprotos as a PartSpecService, for agni serve --params-url",
-		Long: `Serve every PartSpec in a folder over the contract's PartSpecService, the two rpcs
+		Use:   "serve <corpus>",
+		Short: "Serve a corpus of PartSpec textprotos as a PartSpecService, for agni serve --params-url",
+		Long: `Serve every PartSpec in a corpus over the contract's PartSpecService, the two rpcs
 agni serve --params-url reads: BatchGetPartSpecs and GetGeneration.
 
-A folder with a corpus.index.json answers at the index's generation, and reloads its specs when that
-generation moves. A folder without one answers at generation 1. The folder loads all or nothing, as
---params does, so a spec that does not parse stops the server at start.
+The corpus is a folder, a path or file:///path, or a bucket prefix, s3://<bucket>/<prefix>,
+gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which agnids serve --corpus
+writes. A bucket signs in with the server's own credentials, as agni serve's --uploads does.
+
+A corpus with a corpus.index.json answers at the index's generation, and reloads its specs when that
+generation moves, so a spec the workbench publishes reaches the next fetch. One without an index
+answers at generation 1. The corpus loads all or nothing, as --params does, so a spec that does not
+parse stops the server at start.
 
 It has no sign-in, so it listens on localhost unless --addr says otherwise.
 
   agni params serve examples/properties-project/params
+  agni params serve s3://datasheets/corpus --addr :8090
   agni serve --params-url http://127.0.0.1:8090`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			mux, dir, err := partSpecHandler(args[0])
+			mux, dir, err := partSpecHandler(cmd.Context(), args[0], storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
 			if err != nil {
 				return err
 			}
@@ -52,19 +60,43 @@ It has no sign-in, so it listens on localhost unless --addr says otherwise.
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", "127.0.0.1:8090", "address to listen on")
+	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// corpus reads, for an S3-compatible store such as MinIO. Empty is AWS")
+	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// corpus reads. Empty is Google's")
+	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// corpus reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
 	return c
 }
 
-// partSpecHandler serves the PartSpecs in a folder path or file:// URL as PartSpecService, and returns
-// the folder it read. The folder loads before anything listens.
-func partSpecHandler(source string) (http.Handler, string, error) {
-	dir := source
-	if rest, ok := strings.CutPrefix(source, "file://"); ok {
-		dir = rest
-	} else if strings.Contains(source, "://") {
-		return nil, "", fmt.Errorf("%s: serve a folder path or a file:// URL; a bucket source is agni issue 2481", source)
+// partSpecHandler serves the PartSpecs in the corpus source names, a folder or a bucket prefix, as
+// PartSpecService, and returns where it read them. The corpus loads before anything listens.
+func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option) (http.Handler, string, error) {
+	if ctx == nil {
+		ctx = context.Background()
 	}
-	store, err := param.NewDirFetcher(os.DirFS(dir))
+	// A bare path, or a file:// URL with a relative path, is a folder on this machine, as the command
+	// has always taken it.
+	if dir, isFile := strings.CutPrefix(source, "file://"); isFile || !strings.Contains(source, "://") {
+		if !isFile {
+			dir = source
+		}
+		abs, err := filepath.Abs(filepath.FromSlash(dir))
+		if err != nil {
+			return nil, "", err
+		}
+		source = "file://" + filepath.ToSlash(abs)
+	}
+	corpus, err := storeurl.OpenCorpus(ctx, "corpus", source, opts...)
+	if err != nil {
+		return nil, "", err
+	}
+	fsys, err := corpus.FS(ctx)
+	if err != nil {
+		return nil, "", fmt.Errorf("%s: %w", source, err)
+	}
+	dir := corpus.Dir()
+	if dir == "" {
+		dir = corpus.String()
+	}
+	store, err := param.NewDirFetcher(fsys)
 	if err != nil {
 		return nil, "", fmt.Errorf("%s: %w", dir, err)
 	}

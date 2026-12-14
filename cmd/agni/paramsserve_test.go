@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"net/http/httptest"
 	"os"
@@ -11,13 +12,14 @@ import (
 	"testing"
 
 	"github.com/panyam/agni/internal/paramclient"
+	"github.com/panyam/agni/internal/storeurl"
 )
 
 // The stub serves a project's params folder over PartSpecService, and the client agni serve
 // --params-url uses reads it back: a seeded part answers, an unseeded one is absent, and a folder
 // without an index is at generation 1 (agni issue 2474).
 func TestParamsServeAnswersPartSpecService(t *testing.T) {
-	h, _, err := partSpecHandler("file://../../examples/properties-project/params")
+	h, _, err := partSpecHandler(context.Background(), "file://../../examples/properties-project/params")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,11 +38,40 @@ func TestParamsServeAnswersPartSpecService(t *testing.T) {
 	}
 }
 
-// A bucket URL is refused by name, since this stub reads folders only.
-func TestParamsServeRefusesABucket(t *testing.T) {
-	_, _, err := partSpecHandler("s3://corpus/specs")
-	if err == nil || !strings.Contains(err.Error(), "2481") {
-		t.Errorf("an s3:// source = %v, want a refusal naming agni issue 2481", err)
+// A corpus in a bucket serves as the same corpus in a folder does, and a spec published into the
+// bucket, with the index's generation moved, reaches the next fetch (agni issue 2481).
+func TestParamsServeReadsACorpusInABucket(t *testing.T) {
+	t.Setenv("AWS_ACCESS_KEY_ID", "test")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "test")
+	t.Setenv("AWS_REGION", "us-east-1")
+	endpoint, s3c := fakeS3(t)
+	spec := func(mpn, class string) []byte {
+		return []byte(fmt.Sprintf("mpn: %q\nmanufacturer: \"Example\"\ndevice_class: %q\n", mpn, class))
+	}
+	index := func(gen int) []byte {
+		return []byte(fmt.Sprintf(`{"generation": %d, "entries": []}`, gen))
+	}
+	putS3(t, s3c, "corpus/xq7731.textproto", spec("XQ7731", "tvs"))
+	putS3(t, s3c, "corpus/corpus.index.json", index(1))
+	h, where, err := partSpecHandler(context.Background(), "s3://designs/corpus", storeurl.WithEndpoints(endpoint, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if where != "s3://designs/corpus" {
+		t.Errorf("the handler names its corpus %q; want the URL", where)
+	}
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	client := paramclient.New(srv.URL, "")
+	got, gen, err := client.BatchGet(context.Background(), []string{"XQ7731", "YB2"})
+	if err != nil || gen != 1 || len(got) != 1 || got[0].GetDeviceClass() != "tvs" {
+		t.Fatalf("BatchGet = %v at %d, %v; want XQ7731 a tvs at generation 1", got, gen, err)
+	}
+	putS3(t, s3c, "corpus/yb2.textproto", spec("YB2", "regulator"))
+	putS3(t, s3c, "corpus/corpus.index.json", index(2))
+	got, gen, err = client.BatchGet(context.Background(), []string{"XQ7731", "YB2"})
+	if err != nil || gen != 2 || len(got) != 2 {
+		t.Errorf("after a publish BatchGet = %v at %d, %v; want both at generation 2", got, gen, err)
 	}
 }
 
@@ -87,7 +118,7 @@ func sortedLines(out string) []string {
 // gives rev 1 the same counting claims as the project's own params: folder. The copy has no params
 // folder, so its datasheet claims come through the stub (agni issue 2474).
 func TestParamsURLOverTheStubMatchesTheProjectsParams(t *testing.T) {
-	h, _, err := partSpecHandler("../../examples/properties-project/params")
+	h, _, err := partSpecHandler(context.Background(), "../../examples/properties-project/params")
 	if err != nil {
 		t.Fatal(err)
 	}
