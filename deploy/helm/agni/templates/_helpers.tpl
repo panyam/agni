@@ -386,6 +386,35 @@ this one, such as [ingest, hub], and runs the rest itself (agni issue 2375). */}
 {{- if or (not $only) (has .Piece $only) }}true{{ end }}
 {{- end -}}
 
+{{/* The image the datasheet pods run: datasheets.image.full as written, such as a digest in a
+platform's own registry, or the repository at the tag (agni issue 2554). */}}
+{{- define "agni.dsImage" -}}
+{{- .Values.datasheets.image.full | default (printf "%s:%s" .Values.datasheets.image.repository (.Values.datasheets.image.tag | default .Chart.AppVersion)) -}}
+{{- end }}
+
+{{/* The datasheet pods' labels beyond their selector: workload identity's, and podLabels, as the agni
+pods take them, so a platform's identity signs them in to a bucket corpus too (agni issue 2554). */}}
+{{- define "agni.dsPodLabels" -}}
+{{- if ((.Values.azure | default dict).identity | default dict).clientId }}
+azure.workload.identity/use: "true"
+{{- end }}
+{{- with .Values.podLabels }}
+{{ toYaml . }}
+{{- end }}
+{{- end }}
+
+{{/* The datasheet pods' ServiceAccount: serviceAccount.name, else the chart's own when it makes one
+for workload identity, as the agni pods run (agni issue 2554). */}}
+{{- define "agni.dsServiceAccount" -}}
+{{- with ((.Values.serviceAccount | default dict).name) }}
+serviceAccountName: {{ . }}
+{{- else }}
+{{- if ((.Values.azure | default dict).identity | default dict).clientId }}
+serviceAccountName: {{ include "agni.name" . }}
+{{- end }}
+{{- end }}
+{{- end }}
+
 {{/* The image agni's pods run: image.full as written, such as a digest in a platform's own
 registry (agni issue 2375), or image.repository at image.tag, the chart's appVersion by default. */}}
 {{- define "agni.image" -}}

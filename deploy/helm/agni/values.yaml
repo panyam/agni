@@ -338,9 +338,18 @@ tolerations: []
 # agni's node so it can mount the claim too.
 datasheets:
   enabled: false
+  # full names the image as written, such as a digest in a platform's own registry, in place of
+  # repository and tag. The datasheet pods also take serviceAccount.name, envFrom and podLabels above,
+  # as the agni pods do (agni issue 2554).
   image:
     repository: ghcr.io/panyam/agnids
     tag: ""
+    full: ""
+  # connectionsKey is where the workbench reads the key that seals people's connections, file:<path> or
+  # env:<NAME>, as agni serve --connections-key takes it. Empty reads the chart's Secret at
+  # /run/secrets/agni. A platform that mounts its own secrets names their path, and mounts them with
+  # extraVolumes and extraVolumeMounts below.
+  connectionsKey: ""
   # The workbench's own host, with a certificate in tlsSecret.
   host: ""
   tlsSecret: agni-datasheets-tls

@@ -30,7 +30,9 @@ spec:
     metadata:
       labels:
         {{- include "agni.dsSelector" . | nindent 8 }}
+        {{- include "agni.dsPodLabels" . | nindent 8 }}
     spec:
+      {{- include "agni.dsServiceAccount" . | nindent 6 }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -48,7 +50,7 @@ spec:
       {{- end }}
       containers:
         - name: agnids
-          image: "{{ .Values.datasheets.image.repository }}:{{ .Values.datasheets.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "agni.dsImage" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           {{- with .Values.datasheets.command }}
           command:
@@ -63,12 +65,16 @@ spec:
             - --uploads={{ include "agni.uploads" . }}
             - --auth=tokens
             - --trusted-proxy={{ include "agni.proxies" . }}
-            - --connections-key=file:/run/secrets/agni/connections-key
+            - --connections-key={{ .Values.datasheets.connectionsKey | default "file:/run/secrets/agni/connections-key" }}
             - --github-api={{ .Values.github.api }}
             - --viewer-url={{ .Values.publicURL }}
           ports:
             - name: http
               containerPort: 8090
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
             {{- include "agni.otelEnv" . | nindent 12 }}
@@ -96,9 +102,11 @@ spec:
               mountPath: /var/lib/agni
               readOnly: true
             {{- end }}
+            {{- if not .Values.datasheets.connectionsKey }}
             - name: secrets
               mountPath: /run/secrets/agni
               readOnly: true
+            {{- end }}
             - name: ca
               mountPath: /etc/agni/ca
               readOnly: true
@@ -123,6 +131,9 @@ spec:
             claimName: {{ include "agni.claim" . }}
             readOnly: true
         {{- end }}
+        {{- /* A connectionsKey of the platform's own replaces the chart's Secret, which may then not
+        exist (agni issue 2554). */}}
+        {{- if not .Values.datasheets.connectionsKey }}
         - name: secrets
           secret:
             secretName: {{ .Values.secretName }}
@@ -130,6 +141,7 @@ spec:
             items:
               - key: connections-key
                 path: connections-key
+        {{- end }}
         - name: ca
           {{- if .Values.caConfigMap }}
           configMap:
@@ -169,7 +181,9 @@ spec:
     metadata:
       labels:
         {{- include "agni.paramsSelector" . | nindent 8 }}
+        {{- include "agni.dsPodLabels" . | nindent 8 }}
     spec:
+      {{- include "agni.dsServiceAccount" . | nindent 6 }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -187,7 +201,7 @@ spec:
       {{- end }}
       containers:
         - name: params
-          image: "{{ .Values.datasheets.image.repository }}:{{ .Values.datasheets.image.tag | default .Chart.AppVersion }}"
+          image: {{ include "agni.dsImage" . | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           {{- with .Values.datasheets.command }}
           command:
@@ -202,6 +216,10 @@ spec:
           ports:
             - name: http
               containerPort: 8090
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
             {{- include "agni.otelEnv" . | nindent 12 }}
