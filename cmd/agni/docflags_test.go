@@ -39,6 +39,7 @@ var docFlagExceptions = map[string]string{
 	"--profile":    "docker compose and podman compose, which start a service a profile names (guide/trying-agni.md)",
 	"--rm":         "docker compose run and podman compose run",
 	"--entrypoint": "docker compose run and podman compose run",
+	"--fixture":    "ciaffected replay, from panyam/devloop, which checks ci/affected.yaml against past PR failures (agni issue 2544)",
 }
 
 // TestDocsNameNoFlagTheCLILacks is issue 636's guard. It covers the half that
