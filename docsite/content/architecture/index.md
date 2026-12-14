@@ -14,8 +14,8 @@ were built. Read them in any order. Each stands on its own.
   proposals.
 - **[Marks and acknowledgements](design-marks/)** describes one resource for a note anchored in a
   design and for an acknowledged finding, kept under `--store`, and read again on each revision of
-  the series as unchanged, changed or missing. Team acknowledgements are built, and marks in the
-  viewer are still proposals.
+  the series as unchanged, changed or missing. Team acknowledgements and marks on a part, a pin or
+  a net are built.
 - **[Names, intent and properties](names-intent-and-properties/)** proposes reading a net's name, a
   design's intent and a datasheet as claims about an entity, and checking that the claims agree.
 - **[Paths, interfaces and profiles](paths-and-profiles/)** proposes one path primitive over nets and

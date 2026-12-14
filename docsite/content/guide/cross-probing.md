@@ -260,6 +260,32 @@ The viewer keeps the last 100 selections. A new selection made after stepping ba
 ahead of it, as a browser's Back does. Clearing the selection with Escape adds nothing. Opening
 another design starts again (agni issue 1588).
 
+## Mark a place and find it again
+
+Say you're reviewing Jetson's cut and C38's value looks wrong. Select C38, press **mark** beside
+its name in Properties, or press `B`, then type "suspect, check its value" and press Enter. The
+Marks panel comes forward with the mark in it. A mark holds one part, one pin or one net. The Marks
+panel is a tab in the Checks drawer, and a click on a mark selects its part, pin or net in every view
+and frames it.
+
+Marks hold on the design's later revisions in the same series. Open the cut's next revision,
+`boards/jetson-cut-r2`, and each mark says what became of what it marks:
+
+- **open** when nothing it recorded changed.
+- **changed** when something did, with what. C38's mark reads "value C_100n_0402 to C_220n_0402",
+  and the mark on GND reads changed, since C34 left it.
+- **missing** when nothing in the revision has its name. C34 was removed, so its mark says missing.
+  The mark on the renamed `UART3_DEBUG.TX` says missing too, since a guess at the new name could
+  land on the wrong net. A missing mark selects nothing.
+
+A mark made on another revision names the design it was made on. **delete** removes a mark from
+every revision.
+
+`agni open` keeps marks in a folder of your own, one per project, so they survive a restart with no
+setup. `--marks-dir` picks another folder. `agni serve` keeps them in its `--store`, where the whole
+team sees them. The browser engine keeps none yet (agni issue 2512).
+[Marks and acknowledgements](../../architecture/design-marks/) has the design.
+
 ## Step through the sheets that draw the selection
 
 Say a net crosses six sheets. Press `.` to open the next sheet that draws it, and `,` to go back.
