@@ -18,9 +18,10 @@ Last pruned 2026-12-14, at `8f05d7574`.
   Azure sandbox, waits on #2275's live run.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
-  walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
-  9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
+- **#1611, markup** (5 of 12, active). PR 2511 (ab208f6) closed #1594 and #1616: marks, the
+  Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
+  at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
+  carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
 - **#1711, datasheets** (2 of 12, active). A run asks the corpus for what its rules read (PR
   2488), and `ProposeCandidates` offers a cited value from the datasheet's doc-IR (PR 2517, #261's
   first half). #1715 closed: agni-samples v0.1.24 carries RP Micro, an RP2040 board, and pins the
