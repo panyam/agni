@@ -94,7 +94,7 @@
 | Power | P1 | every rail carries a bulk capacitor | not-applicable | the design marks no net as a named rail (no power symbol, power flag, global rail or declared rail role), so there is no rail to judge |  |  |
 | Power | P2 | every rail carries decoupling | fail |  | decoupling-present=net:PMIC_MAIN_12V0 |  |
 | Power | P3 | the input rail is protected against reverse polarity | fail |  | reverse-blocking-absent=net:PMIC_MAIN_12V0 |  |
-| Power | P4 | no part is operated above its absolute-maximum supply voltage | provisional |  | supply-exceeds-abs-max=component:U2 |  |
+| Power | P4 | no part is operated above its absolute-maximum supply voltage | provisional |  | supply-exceeds-abs-max=component:U2 | ACME-CAN-XCVR (no spec)\|ACME-EEPROM-4K (no spec)\|ACME-MCU-G1 (no spec) |
 | Power | P5 | every rail is probeable during bring-up | fail |  | test-point-coverage=net:GND\|test-point-coverage=net:PMIC_MAIN_12V0 |  |
 
 ## Review summary
@@ -131,7 +131,7 @@
 
 ## Verdicts
 
-282 rows
+290 rows
 
 | verdict_id | url | rule | outcome | subjects | statement | context | terms | reason |
 |---|---|---|---|---|---|---|---|---|

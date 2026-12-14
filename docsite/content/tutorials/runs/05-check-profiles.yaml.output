@@ -1,4 +1,4 @@
 #agni-run e6ec7b251909a6e6
 44 finding(s) total
-32444 subject(s) considered by 48 rule(s), 1065 not considered (--verdicts for the detail)
+32444 subject(s) considered by 50 rule(s), 1335 not considered (--verdicts for the detail)
 note: jetson-profiles supersedes 4 rule(s): profile/pcie-signal-missing, profile/pcie-host-incomplete, profile/pcie-signal-dangling, profile/pcie-esd-missing
