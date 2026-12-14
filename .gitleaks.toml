@@ -25,3 +25,10 @@ regexes = ['''^Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1
 description = "The lowercase hex digits a durable answers key may hold, the character set strings.Trim strips in internal/storeurl/answers.go's key check (agni issue 2045)"
 regexTarget = "secret"
 regexes = ['''^0123456789abcdef$''']
+
+[[allowlists]]
+description = "SHA-256 hashes of board parts, in the lists TestBoardPartsKeepTheirBytes checks against: each line names a part, such as keys, and the hash of its bytes (agni issue 2480). Only a 64-digit hex hash in those files is allowed"
+condition = "AND"
+paths = ['''^service/testdata/board_part_hashes(_[a-z0-9]+)?\.txt$''']
+regexTarget = "secret"
+regexes = ['''^(sha256:)?[0-9a-f]{64}$''']

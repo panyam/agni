@@ -14,6 +14,20 @@ import (
 // the BoardLayerRow it draws in, so a client keeps the features of the rows it shows. They come from
 // the board file alone, as the board's geometry does.
 func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
+	return BoardFeaturesWhere(b, nil)
+}
+
+// FeatureFilter says whether to build a feature of kind on layer. It sees both before the feature is
+// built, so a filter that keeps one layer costs only that layer's features.
+type FeatureFilter func(kind geom.BoardFeature_Kind, layer string) bool
+
+// BoardFeaturesWhere is BoardFeatures with only the features keep accepts, in BoardFeatures' order.
+// A nil keep keeps every feature. A host that writes the features one layer at a time asks for each
+// layer in turn, so it never holds every feature at once (agni issue 2480).
+func BoardFeaturesWhere(b *geom.BoardGeometry, keep FeatureFilter) []*geom.BoardFeature {
+	if keep == nil {
+		keep = func(geom.BoardFeature_Kind, string) bool { return true }
+	}
 	stacks := padstacksOf(b)
 	var front, back string
 	for _, ly := range copperLayersBackToFront(b) {
@@ -32,19 +46,23 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 			if s.GetA() == nil || s.GetB() == nil {
 				continue
 			}
+			arc, isArc := geomath.ArcThrough(s.GetA(), s.GetMid(), s.GetB())
+			if !keep(trackKind(isArc), s.GetLayer()) {
+				continue
+			}
 			f := &geom.BoardFeature{
 				Kind: geom.BoardFeature_KIND_TRACK, Layer: s.GetLayer(), Net: nc.GetNet(),
 				Ax: s.GetA().X, Ay: s.GetA().Y, Bx: s.GetB().X, By: s.GetB().Y,
 				Width: s.GetWidth(), Length: geomath.TrackLength(s),
 			}
-			if arc, ok := geomath.ArcThrough(s.GetA(), s.GetMid(), s.GetB()); ok {
+			if isArc {
 				f.Kind = geom.BoardFeature_KIND_ARC
 				f.Cx, f.Cy, f.Radius = int64(math.Round(arc.Cx)), int64(math.Round(arc.Cy)), arc.R
 			}
 			out = append(out, f)
 		}
 		for _, sh := range nc.GetShapes() {
-			if len(sh.GetOutline().GetPoints()) < 3 {
+			if len(sh.GetOutline().GetPoints()) < 3 || !keep(geom.BoardFeature_KIND_POUR, sh.GetLayer()) {
 				continue
 			}
 			area := math.Abs(ringArea(sh.GetOutline().GetPoints()))
@@ -54,7 +72,7 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 			out = append(out, &geom.BoardFeature{Kind: geom.BoardFeature_KIND_POUR, Layer: sh.GetLayer(), Net: nc.GetNet(), Area: area, Pour: sh})
 		}
 		for _, v := range nc.GetVias() {
-			if v.GetAt() == nil {
+			if v.GetAt() == nil || !keep(geom.BoardFeature_KIND_VIA, "Through") {
 				continue
 			}
 			f := &geom.BoardFeature{
@@ -83,6 +101,10 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 	}
 	for _, pl := range b.GetPlacements() {
 		for _, pad := range pl.GetPads() {
+			layer := padFeatureLayer(pad, front, back)
+			if !keep(geom.BoardFeature_KIND_PAD, layer) {
+				continue
+			}
 			wx, wy := padWorld(pl, pad)
 			f := &geom.BoardFeature{
 				Kind: geom.BoardFeature_KIND_PAD, Net: pad.GetNet(), RefDes: pl.GetRefDes(), Pin: pad.GetNumber(),
@@ -100,14 +122,7 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 			if pad.GetChamfer() != nil {
 				_, _, f.Outline = landAt(pl, pad, padLand(pad))
 			}
-			switch side := padSide(pad); {
-			case side == "through" || pad.GetDrill() > 0:
-				f.Layer = "Through"
-			case side == "back":
-				f.Layer = back
-			default:
-				f.Layer = front
-			}
+			f.Layer = layer
 			if f.SizeX == 0 && f.SizeY == 0 {
 				// A pad drawn only by its padstack takes its first land's size.
 				if st := stacks.of(pad.GetPadstack()); st != nil {
@@ -122,13 +137,49 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 			out = append(out, f)
 		}
 	}
-	return append(out, courtyardFeatures(b)...)
+	return append(out, courtyardFeatures(b, keep)...)
+}
+
+// BoardFeatureLayers lists the layers BoardFeatures' features name, in the order its features first
+// reach each. It builds no feature.
+func BoardFeatureLayers(b *geom.BoardGeometry) []string {
+	var order []string
+	seen := map[string]bool{}
+	BoardFeaturesWhere(b, func(_ geom.BoardFeature_Kind, layer string) bool {
+		if !seen[layer] {
+			seen[layer] = true
+			order = append(order, layer)
+		}
+		return false
+	})
+	return order
+}
+
+// trackKind is the kind of a track's feature: an arc when it bends through its middle point.
+func trackKind(isArc bool) geom.BoardFeature_Kind {
+	if isArc {
+		return geom.BoardFeature_KIND_ARC
+	}
+	return geom.BoardFeature_KIND_TRACK
+}
+
+// padFeatureLayer is the layer a pad's feature names: Through for a pad through the board or with a
+// drill, and otherwise the outer copper layer on its side.
+func padFeatureLayer(pad *geom.Pad, front, back string) string {
+	switch side := padSide(pad); {
+	case side == "through" || pad.GetDrill() > 0:
+		return "Through"
+	case side == "back":
+		return back
+	default:
+		return front
+	}
 }
 
 // courtyardFeatures gives each part one feature per courtyard layer it draws on, with its lines as
 // paths (agni issue 2177). A filled polygon closes, as a rectangle and a circle do, and an arc comes as
-// chords.
-func courtyardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
+// chords. keep sees each courtyard's layer before its path is built.
+func courtyardFeatures(b *geom.BoardGeometry, keep FeatureFilter) []*geom.BoardFeature {
 	type key struct{ ref, layer string }
 	var order []key
 	by := map[key]*geom.BoardFeature{}
@@ -137,7 +188,7 @@ func courtyardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 			continue
 		}
 		path := courtyardPath(g.GetShape())
-		if len(path) == 0 {
+		if len(path) == 0 || !keep(geom.BoardFeature_KIND_COURTYARD, g.GetLayer()) {
 			continue
 		}
 		k := key{g.GetRefDes(), g.GetLayer()}

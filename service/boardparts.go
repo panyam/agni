@@ -80,20 +80,10 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 		return nil, err
 	}
 	cat.GeometryKey, cat.KeysKey = geomKey.sum(), keysKey.sum()
-	features := render.BoardFeatures(b)
-	sets := map[string]*webapi.BoardFeatureSet{}
-	var setOrder []string
-	for _, f := range features {
-		set := sets[f.GetLayer()]
-		if set == nil {
-			set = &webapi.BoardFeatureSet{Layer: f.GetLayer()}
-			sets[f.GetLayer()] = set
-			setOrder = append(setOrder, f.GetLayer())
-		}
-		set.Features = append(set.Features, f)
-	}
-	for _, name := range setOrder {
-		if layer(name).Features, err = add(sets[name]); err != nil {
+	// Each layer's features are built, written and dropped before the next layer's (agni issue 2480).
+	for _, name := range render.BoardFeatureLayers(b) {
+		set := &webapi.BoardFeatureSet{Layer: name, Features: render.BoardFeaturesWhere(b, onLayer(name))}
+		if layer(name).Features, err = add(set); err != nil {
 			return nil, err
 		}
 	}
@@ -108,16 +98,19 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 	if cat.Outline, err = add(&webapi.BoardOutline{Paths: b.GetOutline().GetPaths()}); err != nil {
 		return nil, err
 	}
-	if cat.Footprints, err = add(&webapi.BoardFootprints{Parts: featureParts(b, features)}); err != nil {
+	if cat.Footprints, err = add(&webapi.BoardFootprints{Parts: featureParts(b, render.BoardFeaturesWhere(b, padsAndCourtyards))}); err != nil {
 		return nil, err
 	}
 	// The analysis parts are the board as a check reads it (agni issue 2302), so a check on a server
 	// with parts reads these and never restores the parsed board.
-	pieces := check.SplitBoard(b)
-	for _, l := range pieces.Layers {
-		if layer(l.GetLayer()).Copper, err = add(l); err != nil {
-			return nil, err
-		}
+	// Each layer's copper is cut and written before the next layer's (agni issue 2480).
+	pieces := check.BoardPiecesWithoutCopper(b)
+	if err := check.EachBoardLayerCopper(b, func(l *geom.BoardLayerCopper) error {
+		var err error
+		layer(l.GetLayer()).Copper, err = add(l)
+		return err
+	}); err != nil {
+		return nil, err
 	}
 	if cat.NetIndex, err = add(pieces.Index); err != nil {
 		return nil, err
@@ -129,6 +122,17 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 		return nil, err
 	}
 	return cat, nil
+}
+
+// onLayer keeps the features on one layer.
+func onLayer(name string) render.FeatureFilter {
+	return func(_ geom.BoardFeature_Kind, layer string) bool { return layer == name }
+}
+
+// padsAndCourtyards keeps the features featureParts reads: geomath.PartsOf measures a part from its
+// pads and courtyards alone.
+func padsAndCourtyards(kind geom.BoardFeature_Kind, _ string) bool {
+	return kind == geom.BoardFeature_KIND_PAD || kind == geom.BoardFeature_KIND_COURTYARD
 }
 
 // packedLayers are the cache's entries for a board's packed read. Once the board's parts are in the

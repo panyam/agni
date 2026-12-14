@@ -9,22 +9,21 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `88c0c9394`.
+Last pruned 2026-12-13, at `5cdde4f1c`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2191, inspect a board quickly with no more server memory** (48 of 57). Its exercise last ran
-  10 merged PRs ago, so run it before picking a ticket. `make -C exercises
-  viewer-review` passed all 18 rows headed three times at `02878686`'s tree; the pour board's row is
-  now a median of three servers (PR 2351, #2346), at 326 to 339 MB against 339.4. PR 2348 (#2344)
-  and PR 2351 (#2349) made the KiCad board, KiCad sheet and EDIF netlist reads skip what they never
-  read, so Jetson's open step peaks at 88 to 90 MiB against 110 to 112. Jetson's server peak is now
-  the rule step, about 130 MiB, which no ticket tracks yet. #2350 (P3) builds each EDIF cell as it
-  closes. Next by the queue: #2180 (P2, stackup import), which moves no memory. The rest of the board
-  side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
+- **#2191, inspect a board quickly with no more server memory** (51 of 60). Its exercise last ran
+  11 merged PRs ago, so run it before picking a ticket. PR 2484 (#2480) writes a board's features
+  and analysis copper one layer at a time: the pour board's ingest peak fell from 256 to 259 MiB to
+  185 to 189, and every part keeps its bytes. A cold viewer's peak now comes from the rule step, at
+  222 to 232 MiB, which no ticket tracks yet. Next on memory: #2478 holds the parsed board as lean
+  (about 56 of the 128.7 MiB the ingest step still keeps), and its worktree has the measuring
+  program. #2486 (P3): parts with float fields hash differently on arm64 and amd64. #2464 (wasm
+  without protobuf) can start, with its size measurement first.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - **#2409, properties** (10 of 21, active). PR 2479 closed #2462: a buck's datasheet volts claim
@@ -35,7 +34,7 @@ Last pruned 2026-12-13, at `88c0c9394`.
 - **#2472, team** (0 of 6, active). `deploy/team` brings up a team's install on kind, seeded
   from agni-samples, so a release can be walked before it goes to a team. #2466 (the exercise)
   comes first, then #2468 and #2469. #2469's changes land in agni-samples.
-- This run: PR 2479 merged and closed #2462.
+- This run: PR 2484 merged and closed #2480. #2276 shows 6 of 6 and #2472 6 of 7 on the queue.
 
 ## Across threads
 
