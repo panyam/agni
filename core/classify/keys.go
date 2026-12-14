@@ -197,3 +197,15 @@ func ParseAmps(s string) (float64, bool) {
 	}
 	return v * scale, true
 }
+
+// KeyType is a key's declared type under a lexicon: the lexicon's own declaration, else the engine's,
+// else "" for a key neither declares, such as one a datasheet's pin table gives (agni issue 2425).
+func KeyType(lex *configpb.NamingLexicon, key string) string {
+	if k, ok := lex.GetKeys()[key]; ok {
+		return k.GetType()
+	}
+	return defaultPack().GetKeys()[key].GetType()
+}
+
+// Measured reports whether a key type is a voltage or a current, a number with a unit.
+func Measured(keyType string) bool { return keyType == KeyVoltage || keyType == KeyCurrent }

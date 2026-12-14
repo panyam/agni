@@ -16,6 +16,8 @@ export class NetLabelOverlay {
   private on = false;
   private paused = false;
   private features: FeatureSet | null = null;
+  // lens is each net's colour-by value and colour (agni issue 2425), or null with the lens off.
+  private lens: Map<string, { value: string; color: string }> | null = null;
   private shown: (f: Feature) => boolean = () => true;
   private loading = false;
   private frame = 0;
@@ -60,6 +62,13 @@ export class NetLabelOverlay {
   setFeatures(set: FeatureSet | null, shown: (f: Feature) => boolean = () => true): void {
     this.features = set;
     this.shown = shown;
+    this.redraw();
+  }
+
+  // setLens adds each net's lens value to its name, "PMIC_IO_1V8 · io", in the lens colour, so on
+  // copper the lens colours the labels rather than every trace. Null takes the values off.
+  setLens(lens: Map<string, { value: string; color: string }> | null): void {
+    this.lens = lens;
     this.redraw();
   }
 
@@ -117,6 +126,12 @@ export class NetLabelOverlay {
       t.dataset.net = l.net;
       t.dataset.kind = l.kind;
       appendRuns(t, l.runs);
+      const lens = this.lens?.get(l.net);
+      if (lens) {
+        t.style.fill = lens.color;
+        t.dataset.lens = lens.value;
+        t.append(doc.createTextNode(` · ${lens.value}`));
+      }
       return t;
     });
     this.root.replaceChildren(...texts);

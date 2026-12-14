@@ -5629,6 +5629,7 @@ impl serde::Serialize for HighlightShape {
             Self::BoundingRect => "HIGHLIGHT_SHAPE_BOUNDING_RECT",
             Self::BoundingCircle => "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE",
             Self::Path => "HIGHLIGHT_SHAPE_PATH",
+            Self::Hatch => "HIGHLIGHT_SHAPE_HATCH",
         };
         serializer.serialize_str(variant)
     }
@@ -5645,6 +5646,7 @@ impl<'de> serde::Deserialize<'de> for HighlightShape {
             "HIGHLIGHT_SHAPE_BOUNDING_RECT",
             "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE",
             "HIGHLIGHT_SHAPE_PATH",
+            "HIGHLIGHT_SHAPE_HATCH",
         ];
 
         struct GeneratedVisitor;
@@ -5690,6 +5692,7 @@ impl<'de> serde::Deserialize<'de> for HighlightShape {
                     "HIGHLIGHT_SHAPE_BOUNDING_RECT" => Ok(HighlightShape::BoundingRect),
                     "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE" => Ok(HighlightShape::BoundingCircle),
                     "HIGHLIGHT_SHAPE_PATH" => Ok(HighlightShape::Path),
+                    "HIGHLIGHT_SHAPE_HATCH" => Ok(HighlightShape::Hatch),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

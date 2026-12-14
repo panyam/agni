@@ -38,6 +38,15 @@ service PropertyService {
   // ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
   // the order the read applies them.
   rpc ListAssignments(ListAssignmentsRequest) returns (ListAssignmentsResponse);
+  // ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+  // counting claim for, except a voltage or a current, with how many nets carry it and how many
+  // values they take (agni issue 2425).
+  rpc ListLensKeys(ListLensKeysRequest) returns (ListLensKeysResponse);
+  // ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+  // ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+  // claim for the key has an empty value. A key the lens does not offer, such as volts, is
+  // INVALID_ARGUMENT.
+  rpc ListKeyValues(ListKeyValuesRequest) returns (ListKeyValuesResponse);
 }
 
 // ClaimLayer says which layer of configuration or evidence made a claim.
@@ -222,4 +231,41 @@ message EffectiveAssignment {
 message AssignmentPattern {
   string pattern = 1;
   ClaimLayer layer = 2;
+}
+
+message ListLensKeysRequest {
+  string snapshot = 1;
+}
+
+message ListLensKeysResponse {
+  // keys are in name order.
+  repeated LensKey keys = 1;
+}
+
+// LensKey is one key the lens can colour nets by.
+message LensKey {
+  string key = 1;
+  // nets counts the nets with a counting claim for the key.
+  int32 nets = 2;
+  // values counts the distinct effective values those nets take.
+  int32 values = 3;
+}
+
+message ListKeyValuesRequest {
+  string snapshot = 1;
+  string key = 2;
+}
+
+message ListKeyValuesResponse {
+  // nets are in the design's order.
+  repeated NetValue nets = 1;
+}
+
+// NetValue is one net's effective value of the lens key.
+message NetValue {
+  string net = 1;
+  // value is "" for a net with no counting claim for the key.
+  string value = 2;
+  // disagrees is true when the net's claims of different kinds disagree, as volts-agreement reports.
+  bool disagrees = 3;
 }

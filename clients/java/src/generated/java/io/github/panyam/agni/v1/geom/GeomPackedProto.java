@@ -356,16 +356,16 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
       "_ARC\020\002\022\014\n\010KIND_PAD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKI" +
       "ND_POUR\020\005\022\022\n\016KIND_COURTYARD\020\006\"3\n\007ViaLand" +
       "\022\024\n\005layer\030\001 \001(\tR\005layer\022\022\n\004size\030\002 \001(\003R\004si" +
-      "ze*\260\001\n\016HighlightShape\022\037\n\033HIGHLIGHT_SHAPE" +
+      "ze*\313\001\n\016HighlightShape\022\037\n\033HIGHLIGHT_SHAPE" +
       "_UNSPECIFIED\020\000\022\033\n\027HIGHLIGHT_SHAPE_OUTLIN" +
       "E\020\001\022!\n\035HIGHLIGHT_SHAPE_BOUNDING_RECT\020\002\022#" +
       "\n\037HIGHLIGHT_SHAPE_BOUNDING_CIRCLE\020\003\022\030\n\024H" +
-      "IGHLIGHT_SHAPE_PATH\020\004B\256\001\n\035io.github.pany" +
-      "am.agni.v1.geomB\017GeomPackedProtoP\001Z*gith" +
-      "ub.com/panyam/agni/gen/go/agni/v1/geom\242\002" +
-      "\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agn" +
-      "i\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006" +
-      "proto3"
+      "IGHLIGHT_SHAPE_PATH\020\004\022\031\n\025HIGHLIGHT_SHAPE" +
+      "_HATCH\020\005B\256\001\n\035io.github.panyam.agni.v1.ge" +
+      "omB\017GeomPackedProtoP\001Z*github.com/panyam" +
+      "/agni/gen/go/agni/v1/geom\242\002\003AVG\252\002\014Agni.V" +
+      "1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Geom\\GPB" +
+      "Metadata\352\002\016Agni::V1::Geomb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

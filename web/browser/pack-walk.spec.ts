@@ -101,6 +101,42 @@ describe("the claims section and the Pack panel", () => {
   }, 240_000);
 });
 
+describe("the colour-by lens", () => {
+  // The lens's layers come first in what the canvas is asked to light, in the legend's order, so the
+  // walk reads which nets took which value from the canvas's data-highlight (agni issue 2425).
+  const lensLayers = (page: Page) =>
+    page.evaluate(() => JSON.parse(document.querySelector<HTMLElement>("[data-highlight]")?.dataset.highlight ?? "[]") as { nets?: string[] }[]);
+  const legend = (page: Page) => page.locator(".lens-row").evaluateAll((rows) => rows.map((r) => r.getAttribute("data-value") ?? ""));
+
+  it("colours rev 1's 1.8 V and 3.3 V nets by two domains, and hatches PMIC_IO_1V8 on rev 2b", async () => {
+    await withPage(browser, async (page) => {
+      await page.goto(`${server.base}/mounts/props/boards/rev-1/view`, { waitUntil: "domcontentloaded" });
+      const pick = page.locator('select[aria-label="colour nets by"]');
+      await pick.locator('option[value="domain"]').waitFor({ state: "attached", timeout: 120_000 });
+      await pick.selectOption("domain");
+      await page.locator('.lens-legend[data-key="domain"]').waitFor({ timeout: 60_000 });
+      const values = await legend(page);
+      const layers = await lensLayers(page);
+      const layerOf = (net: string) => layers.findIndex((l) => l.nets?.includes(net));
+      const io = layerOf("PMIC_IO_1V8");
+      const core = layerOf("PMIC_CORE_3V3");
+      expect(io, "PMIC_IO_1V8 is lit by the lens").toBeGreaterThanOrEqual(0);
+      expect(core, "PMIC_CORE_3V3 is lit by the lens").toBeGreaterThanOrEqual(0);
+      expect(io).not.toBe(core);
+      expect(values[io]).not.toBe(values[core]);
+      expect(values.slice(0, 2).every((v) => !v.startsWith("no "))).toBe(true);
+
+      // The choice is kept per browser, so rev 2b opens under the same lens.
+      await page.goto(`${server.base}/mounts/props/boards/rev-2b/view`, { waitUntil: "domcontentloaded" });
+      await page.locator('.lens-legend[data-key="domain"] .lens-row[data-value="claims disagree"]').waitFor({ timeout: 120_000 });
+      const rows = await legend(page);
+      const hatched = (await lensLayers(page))[rows.indexOf("claims disagree")];
+      expect(hatched?.nets).toContain("PMIC_IO_1V8");
+      expect(hatched?.nets).not.toContain("PMIC_CORE_3V3");
+    });
+  }, 240_000);
+});
+
 // compareRows asks the server's PropertyService what the yield changes on the overlap copy's rev 1,
 // each claim change as the panel prints it, without the snapshot column. Connect takes JSON, so the
 // two calls are plain posts.

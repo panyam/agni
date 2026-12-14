@@ -2404,6 +2404,10 @@ pub enum HighlightShape {
     BoundingRect = 2,
     BoundingCircle = 3,
     Path = 4,
+    /// HATCH strokes the entity's path in dashes, as wide as PATH, so a mark drawn over a coloured
+    /// path reads as stripes and does not rely on colour alone (agni issue 2425). The colour-by lens
+    /// hatches a net whose claims disagree.
+    Hatch = 5,
 }
 impl HighlightShape {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -2417,6 +2421,7 @@ impl HighlightShape {
             Self::BoundingRect => "HIGHLIGHT_SHAPE_BOUNDING_RECT",
             Self::BoundingCircle => "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE",
             Self::Path => "HIGHLIGHT_SHAPE_PATH",
+            Self::Hatch => "HIGHLIGHT_SHAPE_HATCH",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -2427,6 +2432,7 @@ impl HighlightShape {
             "HIGHLIGHT_SHAPE_BOUNDING_RECT" => Some(Self::BoundingRect),
             "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE" => Some(Self::BoundingCircle),
             "HIGHLIGHT_SHAPE_PATH" => Some(Self::Path),
+            "HIGHLIGHT_SHAPE_HATCH" => Some(Self::Hatch),
             _ => None,
         }
     }

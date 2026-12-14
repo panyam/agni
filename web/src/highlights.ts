@@ -56,6 +56,9 @@ export interface HighlightSpec {
   alpha?: number; // (0,1]; unset/0 -> fully opaque (outline) / 0.3 (bounding shapes) / 0.4 (path)
   shape?: HighlightShape; // unset -> OUTLINE (the WS9-016 re-stroke behavior)
   strokeScale?: number; // PATH width and bounding-shape stroke multiplier (WS9-044, agni 1536); unset/0 -> 1
+  // offBoard keeps a layer off a board's copper, as the colour-by lens is, which colours a board's net
+  // labels rather than every trace (agni issue 2425). The page never sends it to the server.
+  offBoard?: boolean;
 }
 
 // FocusStyle is the part of a user highlight style that withFocusShape stamps onto the focus
@@ -186,7 +189,7 @@ export function resolveHighlights(keys: PrimitiveKey[], specs: HighlightSpec[]):
     const alpha =
       shape === HighlightShape.PATH
         ? normalizePathAlpha(spec.alpha)
-        : shape === HighlightShape.OUTLINE
+        : shape === HighlightShape.OUTLINE || shape === HighlightShape.HATCH
           ? normalizeAlpha(spec.alpha)
           : normalizeFillAlpha(spec.alpha);
     return {
@@ -408,6 +411,55 @@ export function pathQuads(vertices: Int32Array, primitives: Primitive[], entity:
       // overlay draws unculled.
       tris.push(ax + nx, ay + ny, ax - nx, ay - ny, bx + nx, by + ny);
       tris.push(ax - nx, ay - ny, bx - nx, by - ny, bx + nx, by + ny);
+    }
+  }
+  return tris;
+}
+
+// HATCH_DASH_FACTOR is a hatch dash's length, and its gap's, in stroke widths. TWINNED with
+// hatchDashFactor in core/render/highlight.go.
+export const HATCH_DASH_FACTOR = 1.5;
+
+// hatchQuads tessellates a matched wire entity into dashes as wide as the PATH marker (agni issue
+// 2425): each wire is walked along its length, and every other stretch of dash = 2 * halfWidth *
+// HATCH_DASH_FACTOR becomes a quad, so over a coloured path the net reads as stripes. The dash phase
+// runs on across a wire's segments, as an SVG stroke-dasharray does.
+export function hatchQuads(vertices: Int32Array, primitives: Primitive[], entity: number[], halfWidth: number): number[] {
+  const dash = 2 * halfWidth * HATCH_DASH_FACTOR;
+  const tris: number[] = [];
+  if (dash <= 0) return tris;
+  for (const i of entity) {
+    const p = primitives[i];
+    if (!p) continue;
+    const end = p.firstVertex + p.count;
+    let along = 0;
+    for (let v = p.firstVertex; v + 1 < end; v++) {
+      const ax = vertices[v * 2];
+      const ay = vertices[v * 2 + 1];
+      const dx = vertices[(v + 1) * 2] - ax;
+      const dy = vertices[(v + 1) * 2 + 1] - ay;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      if (len === 0) continue;
+      const ux = dx / len;
+      const uy = dy / len;
+      const nx = -uy * halfWidth;
+      const ny = ux * halfWidth;
+      let t = 0;
+      while (t < len) {
+        const phase = along % (2 * dash);
+        const on = phase < dash;
+        const step = Math.min(len - t, on ? dash - phase : 2 * dash - phase);
+        if (on) {
+          const sx = ax + ux * t;
+          const sy = ay + uy * t;
+          const ex = ax + ux * (t + step);
+          const ey = ay + uy * (t + step);
+          tris.push(sx + nx, sy + ny, sx - nx, sy - ny, ex + nx, ey + ny);
+          tris.push(sx - nx, sy - ny, ex - nx, ey - ny, ex + nx, ey + ny);
+        }
+        t += step;
+        along += step;
+      }
     }
   }
   return tris;
