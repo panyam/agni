@@ -18,9 +18,6 @@ Last pruned 2026-12-14, at `8f05d7574`.
   Azure sandbox, waits on #2275's live run.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (17 of 22, active). PR 2519 closed #2425, the colour-by lens. `make -C
-  exercises properties` passes all eight steps at `c9c0c20e3`. To close: your eye on its output, and
-  #2426 (P3, the stack bar), #2473, #2500, #193 and #2419 closed or moved to another mission.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
   9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
@@ -30,6 +27,8 @@ Last pruned 2026-12-14, at `8f05d7574`.
   prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
   #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
   (upload) comes next, then #2481, whose read pods serve no derivation.
+- Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
+  #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
   Later lines went to #1806's Later list. The stackup mission #2493 exists and is not active.
 
@@ -43,7 +42,7 @@ Last pruned 2026-12-14, at `8f05d7574`.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
-  authoring) waits on #2409's tickets. #2161
+  authoring) took #2419, #193 and #2500 from #2409. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
 
