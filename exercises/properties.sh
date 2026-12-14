@@ -200,9 +200,17 @@ else
 fi
 
 step 7 "a browser walk reads PMIC_IO_1V8's claims on rev 2b, its domain lens, and a Pack panel draft"
-# The claims section and the Pack panel's draft are walked by web/browser/pack-walk.spec.ts in the
-# browser suite (agni issues 2423 and 2424). The step waits on the colour-by lens alone.
-waits 2425 "the colour-by lens is not built; web/browser/pack-walk.spec.ts walks the claims section and a Pack panel draft"
+# web/browser/pack-walk.spec.ts walks it in a browser against this checkout's pages, which `make ui`
+# builds (agni issues 2423, 2424 and 2425): PMIC_IO_1V8's claims on rev 2b with the disagreement, rev
+# 1 coloured by domain with its 1.8 V and 3.3 V nets in two colours and PMIC_IO_1V8 hatched on rev
+# 2b, and a Pack panel draft whose Try matches CompareAssignments row for row.
+if [ ! -f "$root/web/static/app.js" ]; then
+  no "the viewer's pages are not built: run make ui, then this step again"
+elif (cd "$root/web" && pnpm exec vitest run --config vitest.browser.config.ts browser/pack-walk.spec.ts) >"$out/walk.log" 2>&1; then
+  pass "the browser walk read PMIC_IO_1V8's claims, coloured rev 1 by domain and hatched rev 2b's PMIC_IO_1V8, and tried a Pack panel draft; see $out/walk.log"
+else
+  no "the browser walk failed: $(grep -m1 -E 'FAIL|Error' "$out/walk.log" | sed 's/^ *//'); see $out/walk.log"
+fi
 
 {
   echo "# make -C exercises properties"
