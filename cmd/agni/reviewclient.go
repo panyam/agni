@@ -63,6 +63,7 @@ func unmetFromProto(ps []*checkspb.UnmetDependency) []check.UnmetDependency {
 			MPN: p.GetMpn(), Manufacturer: p.GetManufacturer(),
 			Symbol: p.GetSymbol(), SpecAbsent: p.GetSpecAbsent(),
 			Source: p.GetSource(), Document: p.GetDocument(),
+			PartMaker: p.GetPartMaker(), DatasheetMakers: p.GetDatasheetMakers(),
 		})
 	}
 	return out

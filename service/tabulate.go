@@ -321,7 +321,7 @@ func ReviewTables(rv *webapi.Review) []*webapi.Table {
 			for _, u := range it.GetUnmet() {
 				part := strings.TrimSpace(u.GetManufacturer() + " " + u.GetMpn())
 				if u.GetSpecAbsent() {
-					part += " (no spec)"
+					part += " (" + check.SpecAbsentNote(u.GetPartMaker(), u.GetDatasheetMakers()) + ")"
 				}
 				unmet = append(unmet, part)
 			}

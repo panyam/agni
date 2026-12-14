@@ -636,7 +636,7 @@ func unmetProtos(deps []check.UnmetDependency) []*checkspb.UnmetDependency {
 	for _, d := range deps {
 		out = append(out, &checkspb.UnmetDependency{
 			Mpn: d.MPN, Manufacturer: d.Manufacturer, Symbol: d.Symbol, SpecAbsent: d.SpecAbsent,
-			Source: d.Source, Document: d.Document,
+			Source: d.Source, Document: d.Document, PartMaker: d.PartMaker, DatasheetMakers: d.DatasheetMakers,
 		})
 	}
 	return out

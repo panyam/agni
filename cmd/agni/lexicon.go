@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -28,6 +30,8 @@ type lexiconAPI interface {
 
 func lexiconCmd() *cobra.Command {
 	var netName, tryPath, format, remoteURL, outPath string
+	var makers bool
+	var sheets []string
 	cmd := &cobra.Command{
 		Use:   "lexicon <design>",
 		Short: "Show the naming vocabulary a design is read with, why a net has its roles, and what a convention would change",
@@ -36,15 +40,16 @@ func lexiconCmd() *cobra.Command {
 			"--net explains one net's roles, each with its reason, and lists every pattern its name matches, " +
 			"exclusions included. --try reads the design again with a candidate conventions file in place of the " +
 			"one it uses, runs the checks under both, and lists the nets whose roles change and the findings " +
-			"that appear or disappear (agni issue 1266).",
+			"that appear or disappear (agni issue 1266). --makers lists the makers the design names for a part number " +
+			"that the datasheets have only from other makers, and the manufacturer entries that would join them (agni issue 2551).",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if netName != "" && tryPath != "" {
-				return fmt.Errorf("--net and --try ask different questions; pass one")
+			if asked := countTrue(netName != "", tryPath != "", makers); asked > 1 {
+				return fmt.Errorf("--net, --try and --makers ask different questions; pass one")
 			}
 			switch {
-			case format == "yaml" && (netName != "" || tryPath != ""):
-				return fmt.Errorf("--format yaml writes the lexicon itself, so it takes neither --net nor --try")
+			case format == "yaml" && (netName != "" || tryPath != "" || makers):
+				return fmt.Errorf("--format yaml writes the lexicon itself, so it takes none of --net, --try and --makers")
 			case format != "text" && format != "json" && format != "yaml":
 				return fmt.Errorf("--format %s: want text, json or yaml", format)
 			}
@@ -62,12 +67,19 @@ func lexiconCmd() *cobra.Command {
 			}
 			defer closeOut()
 
+			specs, _, err := flagDatasheets(cmd.Context(), sheets)
+			if err != nil {
+				return err
+			}
 			ll := &localLoader{loader: newLoader()}
-			checks := service.NewCheckService(ll, check.DefaultCatalog(), nil, "", nil, cliProjects())
+			checks := service.NewCheckService(ll, check.DefaultCatalog(), specs, "", nil, cliProjects())
 			var svc lexiconAPI = service.NewLexiconService(checks)
 			var snaps snapshotAPI = checks.Snapshots()
 			addr := cliArgURI
 			if remoteURL != "" {
+				if err := refuseLocalOnly(cmd, "datasheets"); err != nil {
+					return err
+				}
 				r, err := dialRemote(cmd.Context(), remoteURL)
 				if err != nil {
 					return err
@@ -106,6 +118,15 @@ func lexiconCmd() *cobra.Command {
 				if format == "text" {
 					writeLexiconChanges(out, r)
 				}
+			case makers:
+				r, err := svc.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap, MakerMisses: true})
+				if err != nil {
+					return rpcFailed(err)
+				}
+				resp = &webapi.GetLexiconResponse{MakerMisses: r.GetMakerMisses()}
+				if format == "text" {
+					writeMakerMisses(out, r.GetMakerMisses())
+				}
 			default:
 				r, err := svc.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap})
 				if err != nil {
@@ -138,6 +159,8 @@ func lexiconCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&netName, "net", "", "explain this net's roles, by its name or a hierarchy leaf only one net has")
 	cmd.Flags().StringVar(&tryPath, "try", "", "a conventions YAML to compare against the one the design is read with")
+	cmd.Flags().BoolVar(&makers, "makers", false, "list the makers the design names for a part number the datasheets have only from other makers, with the lexicon entry that joins each pair")
+	cmd.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". --makers compares the design's makers with theirs")
 	cmd.Flags().StringVar(&format, "format", "text", "text | json (the wire message) | yaml (the effective lexicon as a conventions file a project can carry)")
 	remoteFlag(cmd, &remoteURL)
 	outFileFlag(cmd, &outPath)
@@ -275,4 +298,56 @@ func writeClaims(w io.Writer, claims []*ir.Property) {
 	}
 	tw.Flush()
 	fmt.Fprintln(w)
+}
+
+func countTrue(bs ...bool) int {
+	n := 0
+	for _, b := range bs {
+		if b {
+			n++
+		}
+	}
+	return n
+}
+
+// writeMakerMisses prints a note per maker pair, then the manufacturer entries that would join each
+// pair whose datasheets name one maker (agni issue 2551). With two or more, which maker the design
+// meant is a person's call, so the note names them and no entry is offered.
+func writeMakerMisses(w io.Writer, ms []*webapi.MakerMiss) {
+	if len(ms) == 0 {
+		fmt.Fprintln(w, "every part that names a maker matches a datasheet entry for its part number, or the datasheets lack the part number")
+		return
+	}
+	join := map[string][]string{}
+	var canon []string
+	for _, m := range ms {
+		have := "no maker"
+		if len(m.GetDatasheetMakers()) > 0 {
+			have = strings.Join(m.GetDatasheetMakers(), ", ")
+		}
+		fmt.Fprintf(w, "note: %d part(s) (%s) name maker %q for %s; the datasheets have it only from %s\n",
+			len(m.GetRefDes()), strings.Join(m.GetRefDes(), ", "), m.GetPartMaker(), m.GetMpn(), have)
+		if len(m.GetDatasheetMakers()) != 1 {
+			continue
+		}
+		c := m.GetDatasheetMakers()[0]
+		if _, ok := join[c]; !ok {
+			canon = append(canon, c)
+		}
+		if !slices.Contains(join[c], m.GetPartMaker()) {
+			join[c] = append(join[c], m.GetPartMaker())
+		}
+	}
+	if len(canon) == 0 {
+		return
+	}
+	slices.Sort(canon)
+	fmt.Fprintln(w, "\nTo join them, add to the conventions file's lexicon:\n\nlexicon:\n  manufacturer:")
+	for _, c := range canon {
+		keys := make([]string, len(join[c]))
+		for i, k := range join[c] {
+			keys[i] = strconv.Quote(k)
+		}
+		fmt.Fprintf(w, "    %s: { keys: [%s] }\n", strconv.Quote(c), strings.Join(keys, ", "))
+	}
 }
