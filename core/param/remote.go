@@ -44,9 +44,11 @@ type SymbolPrefetcher interface {
 }
 
 // Resolutions reports how a datasheet tier answered a part's symbol. Resolution returns nil for a
-// part never prefetched, so a caller can tell "not asked" from "asked and unresolved".
+// part never prefetched, so a caller can tell "not asked" from "asked and unresolved". maker picks
+// the entry of that maker when the part number has one per maker (agni issue 2503), and empty takes
+// the first.
 type Resolutions interface {
-	Resolution(mpn, symbol string) *parampb.Resolution
+	Resolution(mpn, symbol, maker string) *parampb.Resolution
 }
 
 // Remote is a caching Prefetcher over a Fetcher. It keeps every spec it has fetched. It also keeps
@@ -67,11 +69,13 @@ type Remote struct {
 	// resolved holds what a Resolver answered, by MPNKey and then SymbolKey. A symbol in it was
 	// asked, so asking again answers from the cache.
 	resolved map[string]map[string]*parampb.Resolution
+	// byMaker holds every Resolution a Resolver gave that names a maker, by MPNKey (agni issue 2503).
+	byMaker map[string][]*parampb.Resolution
 }
 
 // NewRemote returns a Remote over f that re-checks the corpus generation at most once per maxAge.
 func NewRemote(f Fetcher, maxAge time.Duration) *Remote {
-	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}, all: map[string][]*parampb.PartSpec{}, resolved: map[string]map[string]*parampb.Resolution{}}
+	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}, all: map[string][]*parampb.PartSpec{}, resolved: map[string]map[string]*parampb.Resolution{}, byMaker: map[string][]*parampb.Resolution{}}
 }
 
 // Version is the corpus generation this Remote last confirmed, or "" before its first check. It asks
@@ -153,7 +157,12 @@ func (r *Remote) PrefetchSymbols(ctx context.Context, mpns, symbols []string) er
 			if r.resolved[k] == nil {
 				r.resolved[k] = map[string]*parampb.Resolution{}
 			}
-			r.resolved[k][SymbolKey(x.GetSymbol())] = x
+			if _, have := r.resolved[k][SymbolKey(x.GetSymbol())]; !have {
+				r.resolved[k][SymbolKey(x.GetSymbol())] = x
+			}
+			if x.GetManufacturer() != "" {
+				r.byMaker[k] = append(r.byMaker[k], x)
+			}
 		}
 	}
 	return fmt.Errorf("the PartSpec service: the corpus changed %d times during one fetch", maxRefetch)
@@ -162,13 +171,23 @@ func (r *Remote) PrefetchSymbols(ctx context.Context, mpns, symbols []string) er
 // Resolution reports how a part's symbol was answered. A Resolver's own answer comes first. A part
 // fetched without one answers from its spec, RESOLUTION_SOURCE_CACHE when the spec states the symbol
 // and RESOLUTION_SOURCE_UNRESOLVED otherwise. A part never prefetched is nil.
-func (r *Remote) Resolution(mpn, symbol string) *parampb.Resolution {
+func (r *Remote) Resolution(mpn, symbol, maker string) *parampb.Resolution {
 	k := MPNKey(mpn)
 	if k == "" {
 		return nil
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if maker != "" {
+		for _, x := range r.byMaker[k] {
+			if SymbolKey(x.GetSymbol()) == SymbolKey(symbol) && SameMaker(x.GetManufacturer(), maker) {
+				return x
+			}
+		}
+		if specs := ForMaker(r.all[k], maker, nil); len(specs) > 0 && r.resolved[k][SymbolKey(symbol)] == nil {
+			return storedResolution(mpn, symbol, specs[0])
+		}
+	}
 	if x := r.resolved[k][SymbolKey(symbol)]; x != nil {
 		return x
 	}
@@ -222,6 +241,7 @@ func (r *Remote) adopt(g uint64) {
 		r.specs = map[string]*parampb.PartSpec{}
 		r.all = map[string][]*parampb.PartSpec{}
 		r.resolved = map[string]map[string]*parampb.Resolution{}
+		r.byMaker = map[string][]*parampb.Resolution{}
 	}
 	r.gen, r.checked = g, r.now()
 }

@@ -502,7 +502,9 @@ func (m *irModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
 	if !ok {
 		return nil
 	}
-	return r.Resolution(m.mpn[refDes], symbol)
+	// The maker of the entry this model judges the part against, so a part number with an entry per
+	// maker answers how that maker's entry was resolved (agni issue 2503).
+	return r.Resolution(m.mpn[refDes], symbol, m.PartSpec(refDes).GetManufacturer())
 }
 
 // SpecCorpus names the corpus that a spec came from, for a spec this model was given. It needs the

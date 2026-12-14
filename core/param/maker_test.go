@@ -142,3 +142,35 @@ func TestAPartsClassComesFromItsMakersEntries(t *testing.T) {
 		}
 	}
 }
+
+// A part number with an entry per maker resolves per entry (agni issue 2503). Acme's entry states VIN
+// and Beta's does not, so the run asking for VIN reads Acme's from the corpus and is told Beta's needs
+// a person, with the part's datasheet named.
+func TestAResolutionNamesTheMakerWhoseEntryItDescribes(t *testing.T) {
+	ctx := context.Background()
+	acme := "mpn: \"REG-1\"\nmanufacturer: \"Acme\"\ndevice_class: \"regulator\"\ndocs { id: \"ds\" title: \"ACME REG-1 datasheet Rev A\" }\nparameters { name: \"Input\" symbol: \"VIN\" limit_kind: LIMIT_KIND_ABSOLUTE_MAX value { max: 6 } unit: \"V\" prov { doc_ref: \"ds\" page: 1 method: \"hand\" confidence: 1 } }\n"
+	beta := "mpn: \"REG-1\"\nmanufacturer: \"Beta\"\ndevice_class: \"regulator\"\n"
+	d, err := NewDirFetcher(corpusFS(map[string]string{"a.textproto": acme, "b.textproto": beta}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	listing := NewIndexListing(fstest.MapFS{IndexFile: {Data: []byte("documents:\n  - pdf: reg1.pdf\n    source_url: https://example.com/reg1.pdf\n    variants: [REG-1]\n")}}, "")
+	_, _, res, err := Listed{Fetcher: d, Listing: listing}.Resolve(ctx, []string{"REG-1"}, []string{"VIN"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != 2 {
+		t.Fatalf("resolutions = %v; want one per maker's entry", res)
+	}
+	remote := NewRemote(Listed{Fetcher: d, Listing: listing}, time.Minute)
+	if err := remote.PrefetchSymbols(ctx, []string{"REG-1"}, []string{"VIN"}); err != nil {
+		t.Fatal(err)
+	}
+	if x := remote.Resolution("REG-1", "VIN", "Acme"); x.GetSource() != parampb.ResolutionSource_RESOLUTION_SOURCE_CACHE || x.GetManufacturer() != "Acme" {
+		t.Errorf("Acme's VIN = %v; want answered from its entry", x)
+	}
+	x := remote.Resolution("REG-1", "VIN", "Beta")
+	if x.GetSource() != parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON || x.GetManufacturer() != "Beta" || x.GetDocument() != "https://example.com/reg1.pdf" {
+		t.Errorf("Beta's VIN = %v; want it to need a person, naming Beta and the datasheet", x)
+	}
+}

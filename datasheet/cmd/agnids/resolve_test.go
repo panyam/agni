@@ -57,7 +57,7 @@ func TestAgnidsResolvesAPartFromItsDocIR(t *testing.T) {
 	if err := remote.PrefetchSymbols(context.Background(), []string{"LM1117"}, []string{"VIN"}); err != nil {
 		t.Fatal(err)
 	}
-	x := remote.Resolution("LM1117", "VIN")
+	x := remote.Resolution("LM1117", "VIN", "")
 	if x.GetSource() != parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON || x.GetDocument() != doc {
 		t.Errorf("Resolution(LM1117, VIN) = %v, want NEEDS_PERSON naming %s", x, doc)
 	}

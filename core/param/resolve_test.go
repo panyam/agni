@@ -139,7 +139,7 @@ func TestRemoteResolvesAMissThenAnswersFromTheCache(t *testing.T) {
 	if !StatedSymbols(r.Lookup("LM1117"))["VIN"] {
 		t.Errorf("Lookup(LM1117) = %v, want the derived VIN", r.Lookup("LM1117"))
 	}
-	if got := r.Resolution("LM1117", "V_IN").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
+	if got := r.Resolution("LM1117", "V_IN", "").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
 		t.Errorf("Resolution(LM1117, V_IN) = %v, want RECIPE", got)
 	}
 }
@@ -159,11 +159,11 @@ func TestRemoteAsksAgainForANewSymbol(t *testing.T) {
 	if f.resolveCalls != 2 {
 		t.Fatalf("Resolve calls = %d, want 2", f.resolveCalls)
 	}
-	x := r.Resolution("LM1117", "IQ")
+	x := r.Resolution("LM1117", "IQ", "")
 	if x.GetSource() != parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON || x.GetDocument() != "datasheets://ti/lm1117.pdf" {
 		t.Errorf("Resolution(LM1117, IQ) = %v, want NEEDS_PERSON naming the document", x)
 	}
-	if r.Resolution("AMS1117", "VIN") != nil {
+	if r.Resolution("AMS1117", "VIN", "") != nil {
 		t.Error("Resolution for a part never asked is not nil")
 	}
 }
@@ -196,7 +196,7 @@ func TestRemoteWithNoSymbolsFetches(t *testing.T) {
 	if f.resolveCalls != 0 || f.batchCalls != 1 {
 		t.Errorf("Resolve calls = %d and BatchGet calls = %d, want 0 and 1", f.resolveCalls, f.batchCalls)
 	}
-	if got := r.Resolution("LM1117", "VIN").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED {
+	if got := r.Resolution("LM1117", "VIN", "").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED {
 		t.Errorf("Resolution(LM1117, VIN) = %v, want UNRESOLVED from the unseeded spec", got)
 	}
 }
@@ -212,13 +212,13 @@ func TestLayeredResolutionFollowsLookup(t *testing.T) {
 	if err := l.PrefetchSymbols(context.Background(), []string{"LM1117", "AMS1117"}, []string{"VIN"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := l.Resolution("LM1117", "VIN").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED {
+	if got := l.Resolution("LM1117", "VIN", "").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED {
 		t.Errorf("LM1117 VIN = %v, want UNRESOLVED from the project's spec", got)
 	}
-	if got := l.Resolution("AMS1117", "VIN").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
+	if got := l.Resolution("AMS1117", "VIN", "").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
 		t.Errorf("AMS1117 VIN = %v, want RECIPE from the shared corpus", got)
 	}
-	if (Layered{{Name: "project", Provider: project}}).Resolution("LM1117", "VIN") != nil {
+	if (Layered{{Name: "project", Provider: project}}).Resolution("LM1117", "VIN", "") != nil {
 		t.Error("a Layered with no SymbolPrefetcher answered a Resolution")
 	}
 }
@@ -236,7 +236,7 @@ func TestAskingMakesPrefetchResolve(t *testing.T) {
 	if f.resolveCalls != 1 || !equalStrings(f.askedSymbols[0], []string{"VIN", "VCC"}) {
 		t.Fatalf("Resolve calls = %d asking %v, want 1 asking [VIN VCC]", f.resolveCalls, f.askedSymbols)
 	}
-	if got := l.Resolution("LM1117", "VIN").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
+	if got := l.Resolution("LM1117", "VIN", "").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
 		t.Errorf("Resolution(LM1117, VIN) = %v, want RECIPE", got)
 	}
 	if err := l.PrefetchSymbols(context.Background(), []string{"LM1117"}, []string{"vcc", "IQ"}); err != nil {

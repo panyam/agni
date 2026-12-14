@@ -121,7 +121,7 @@ func (l Layered) PrefetchSymbols(ctx context.Context, mpns, symbols []string) er
 // A project's own spec wins the whole part, so a symbol it lacks is unresolved even when a lower
 // layer derived it. When no layer seeds the part, the first SymbolPrefetcher's Resolution answers,
 // which can name the part's document. With no SymbolPrefetcher layer at all, it returns nil.
-func (l Layered) Resolution(mpn, symbol string) *parampb.Resolution {
+func (l Layered) Resolution(mpn, symbol, maker string) *parampb.Resolution {
 	if !l.resolves() {
 		return nil
 	}
@@ -131,14 +131,14 @@ func (l Layered) Resolution(mpn, symbol string) *parampb.Resolution {
 			continue
 		}
 		sp, isSP := layer.Provider.(SymbolPrefetcher)
-		if spec := layer.Provider.Lookup(mpn); spec != nil {
+		if specs := ForMaker(CandidatesOf(layer.Provider, mpn), maker, nil); len(specs) > 0 {
 			if isSP {
-				return sp.Resolution(mpn, symbol)
+				return sp.Resolution(mpn, symbol, maker)
 			}
-			return storedResolution(mpn, symbol, spec)
+			return storedResolution(mpn, symbol, specs[0])
 		}
 		if isSP && fallback == nil {
-			fallback = sp.Resolution(mpn, symbol)
+			fallback = sp.Resolution(mpn, symbol, maker)
 		}
 	}
 	return fallback

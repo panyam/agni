@@ -66,7 +66,7 @@ type resolvingSet struct {
 	res map[string]*parampb.Resolution // by MPN
 }
 
-func (r resolvingSet) Resolution(mpn, symbol string) *parampb.Resolution { return r.res[mpn] }
+func (r resolvingSet) Resolution(mpn, symbol, _ string) *parampb.Resolution { return r.res[mpn] }
 
 // twoLDODesign puts U1 (ACME-33) and U2 (AMS1117) on +3V3, with R1 beside them, and J1, a connector
 // whose library types its pin power_in. R1 and J1 have MPNs and no specs.
