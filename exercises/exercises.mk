@@ -221,7 +221,8 @@ exercise-cross-probe: ui wasm $(if $(filter jetson clay,$(WALK_DESIGN)),samples-
 # WALK_DESIGN only when the command line or the environment sets it.
 MARKUP_DESIGN = $(if $(filter command line environment,$(origin WALK_DESIGN)),$(WALK_DESIGN),cut)
 exercise-markup: HEADED ?= 1
-exercise-markup: ui wasm $(if $(filter jetson,$(MARKUP_DESIGN)),samples-oracle)
+# The suite's server mounts tools/samples (web/browser/serve.ts), so the cut needs them too.
+exercise-markup: ui wasm samples-oracle
 	$(if $(filter jetson,$(MARKUP_DESIGN)),$(MAKE) -C examples/jetson-project board rev-b)
 	mkdir -p $(EXERCISE_OUT)
 	cd web && CLOSED_TICKETS=$$(../hack/closed_tickets.sh browser/markup-walk.spec.ts) WALK_DESIGN=$(MARKUP_DESIGN) HEADED=$(HEADED) SLOWMO=$(SLOWMO) EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/markup-walk.spec.ts; \
