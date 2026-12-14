@@ -218,3 +218,36 @@ describe("accepting a proposed value", () => {
     expect(p.verification?.docContentHash).toBe("abc");
   });
 });
+
+// A located region is panned into view (agni issue 2531). The person has zoomed into the top of the
+// page, and the cited table sits near its foot, out of sight until locate moves the page.
+describe("locating a region", () => {
+  it("pans a region out of sight to the viewport's middle, keeping the zoom", async () => {
+    const table = { x: 100, y: 650, width: 300, height: 100 };
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { pages: [{ number: 1, width: PAGE_W, height: PAGE_H, tables: [{ id: "p1.t1", bbox: table }] }] }),
+    } as never);
+    const { el, view } = openWorkbench();
+    await settled(el);
+    const viewport = el.querySelector(".ds-viewport") as HTMLElement;
+    for (let i = 0; i < 4; i++) {
+      viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
+    }
+    await settled(el);
+    const scale = renders[renders.length - 1].scale;
+    const at = (): { tx: number; ty: number } => {
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(transformOf(el));
+      return { tx: Number(m?.[1]), ty: Number(m?.[2]) };
+    };
+    // Zoomed toward the top-left, the table's middle is below the viewport.
+    expect(at().ty + (table.y + table.height / 2) * scale).toBeGreaterThan(VIEWPORT_H);
+
+    view.locate(1, "p1.t1");
+    await vi.waitFor(() => expect(at().tx + (table.x + table.width / 2) * scale).toBeCloseTo(VIEWPORT_W / 2, 1));
+    expect(at().ty + (table.y + table.height / 2) * scale).toBeCloseTo(VIEWPORT_H / 2, 1);
+    expect(cssScaleOf(el)).toBeCloseTo(1, 3);
+    expect(el.querySelector(".ds-region.selected")).toBeTruthy();
+  });
+});

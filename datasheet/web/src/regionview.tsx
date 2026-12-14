@@ -16,6 +16,7 @@ import {
   panBy,
   fitInto,
   clampScale,
+  centerOn,
   type PanZoom,
 } from "@agni/web-shared/panzoom.js";
 import {
@@ -348,9 +349,14 @@ function Workbench(props: {
   });
 
   // Expose click-to-locate, which jumps to a parameter's page and selects its region.
+  // The region is panned into view at the current zoom, since a table low on a page is otherwise out of
+  // sight at the zoom the page opened with (agni issue 2531).
   props.bridge.locate = (page: number, regionId: string): void => {
-    setPageNum(clampPage(page, numPages()));
+    const pn = clampPage(page, numPages());
+    setPageNum(pn);
     setSelected(regionId);
+    const r = [...regionsForPage(data()?.doc, pn), ...userRegions.filter((u) => u.page === pn)].find((x) => x.id === regionId);
+    if (r?.bbox && viewportEl) applyView(centerOn(view(), r.bbox, viewportEl.clientWidth, viewportEl.clientHeight));
   };
 
   // problems is the server's verdict on the last save. Empty means "nothing known yet" until the

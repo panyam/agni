@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  centerOn,
   wheelZoomFactor,
   zoomAbout,
   zoomAboutClamped,
@@ -104,5 +105,20 @@ describe("fitInto", () => {
   it("falls back to scale 1 on a degenerate size rather than 0 or Infinity", () => {
     expect(fitInto(0, 0, 0, 0).scale).toBeGreaterThan(0);
     expect(Number.isFinite(fitInto(0, 0, 0, 0).scale)).toBe(true);
+  });
+});
+
+describe("centerOn", () => {
+  const v = { tx: 0, ty: 0, scale: 2 };
+  it("leaves the view alone when the box is already in view", () => {
+    expect(centerOn(v, { x: 10, y: 10, width: 50, height: 20 }, 800, 600)).toBe(v);
+  });
+
+  it("centers a box below the fold, keeping the zoom", () => {
+    const got = centerOn(v, { x: 100, y: 600, width: 200, height: 100 }, 800, 600);
+    expect(got.scale).toBe(2);
+    // The box's middle, at (200, 650) in content, lands at the host's middle.
+    expect(got.tx + 200 * 2).toBe(400);
+    expect(got.ty + 650 * 2).toBe(300);
   });
 });
