@@ -12,7 +12,7 @@ and keeps it running so you can walk it like a customer (agni issue 2472).
 ## Bring it up
 
 ```bash
-make team-up        # the cluster, Postgres, the bucket, the datasheet side and agni at this checkout
+make team-up        # the cluster, Postgres, the datasheet side and agni at this checkout
 make team-seed      # the corpus, then projects, series and revisions from ../agni-samples
 make team-ca        # prints the one command that makes your browser trust it
 make team-help      # lists every team target
@@ -59,7 +59,7 @@ make team-ds-reset   # down, delete the corpus, up
 `team-up` installs the chart's datasheet piece as a release of its own, `agni-ds` in
 `agni-team-ds`, as a company would run one datasheet service for several teams' installs. It goes in
 before agni, since agni serve refuses to start over a corpus it can't reach. Two read pods of
-`agnids params serve` and the workbench share a corpus under the team bucket's `datasheets/` prefix.
+`agnids params serve` and the workbench share a corpus in the install's `datasheets/` folder.
 Then agni's pods read the read pods' corpus with `datasheets.url`.
 
 The workbench answers under `/datasheets/` on agni's host, with agni's certificate, through the
@@ -94,14 +94,19 @@ folder and restarts every agni pod. It builds no image, so it takes as long as `
 
 | target | what it does | what stays |
 |---|---|---|
-| `make team-down` | deletes both namespaces | the cluster, the store and the bucket |
-| `make team-delete` | deletes the cluster | the store and the bucket |
-| `make team-reset` | deletes the store, then runs `team-up` | the cluster, and every file in the bucket, the corpus included |
+| `make team-down` | deletes both namespaces | the cluster, the store and the files |
+| `make team-delete` | deletes the cluster | the store and the files |
+| `make team-reset` | deletes the store, then runs `team-up` | the cluster, and every file, the corpus included |
 | `make team-ds-reset` | deletes the corpus, then brings the datasheet side back | the cluster, the store, and the designs' files |
 | `make team-status` | lists the pods and how to reach them | everything |
 
-Postgres and SeaweedFS keep their files in `TEAM_DATA/node`, which defaults to
-`~/.cache/agni/team`. kind mounts that folder at `/team` on its node. The folder sits outside the
+Postgres keeps its files in `TEAM_DATA/node`, which defaults to `~/.cache/agni/team`. kind mounts
+that folder at `/team` on its node. The designs' files, the answers ingest prepares and the
+datasheet corpus go in `TEAM_DATA/node/blobs`, which every agni and datasheet pod mounts at
+`/team/blobs`. The chart's `sharedFiles` lets the pods share that folder, as they would share a
+bucket. `TEAM_BLOBS=s3` keeps those files in a SeaweedFS bucket in place of the folder, as the team
+and corpus exercises do. A release whose chart predates `sharedFiles` uses the bucket too (agni
+issue 2546). The folder sits outside the
 checkout on purpose. agni is public, and a real board you push to try something turns that folder
 into customer data.
 
@@ -120,9 +125,10 @@ its cluster at the end unless `EXERCISE_KEEP=1`.
 | variable | default | |
 |---|---|---|
 | `AGNI_VERSION` | `dev` | this checkout, or a release tag |
-| `TEAM_DATA` | `~/.cache/agni/team` | the store, the bucket, the CA, the accounts and the kubeconfig |
+| `TEAM_DATA` | `~/.cache/agni/team` | the store, the files, the CA, the accounts and the kubeconfig |
 | `TEAM_PORT` | `9443` | the ingress's HTTPS port, and `TEAM_HTTP_PORT` its HTTP port, 9080 |
 | `TEAM_CLUSTER` | `agni-team` | the kind cluster's name |
+| `TEAM_BLOBS` | `folder` | where the files go: `folder` for `TEAM_DATA/node/blobs`, or `s3` for a SeaweedFS bucket |
 | `SAMPLES_DIR` | `../agni-samples` | the agni-samples checkout `team-seed` reads |
 
 kind mounts `TEAM_DATA/node` only when it makes the cluster. A new `TEAM_DATA` therefore needs a

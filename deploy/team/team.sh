@@ -23,6 +23,10 @@
 # AGNI_VERSION=dev, the default, runs this checkout: the image gives the symbol libraries, and the
 # binary and web assets come from TEAM_DATA/node/dev, which reload rebuilds. A release tag runs that
 # release's image and the chart from that tag.
+#
+# TEAM_BLOBS=folder, the default, keeps the designs' files, ingest's answers and the datasheet corpus
+# in TEAM_DATA/node/blobs, which every pod mounts at /team/blobs (the chart's sharedFiles, agni issue
+# 2546). TEAM_BLOBS=s3 keeps them in a SeaweedFS bucket, as the exercises do.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -31,6 +35,8 @@ port=${TEAM_PORT:-9443}
 http_port=${TEAM_HTTP_PORT:-9080}
 data=${TEAM_DATA:-$HOME/.cache/agni/team}
 version=${AGNI_VERSION:-dev}
+blobs=${TEAM_BLOBS:-folder}
+case $blobs in folder | s3) ;; *) echo "error: TEAM_BLOBS is folder or s3, not $blobs" >&2; exit 1 ;; esac
 image=${AGNI_IMAGE:-ghcr.io/panyam/agni}
 samples=${SAMPLES_DIR:-$root/../agni-samples}
 agni=${AGNI:-$root/bin/agni}
@@ -63,11 +69,47 @@ no() { echo "error: $*" >&2; }
 die() { no "$*"; exit 1; }
 pids=()
 kindstack_github=0 kindstack_keep=1 kindstack_volume=/team
+kindstack_s3=1
+[ "$blobs" = folder ] && kindstack_s3=0
 # shellcheck source=hack/lib/kindstack.sh
 . "$root/hack/lib/kindstack.sh"
 trap 'for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done' EXIT
 
 cluster_up() { grep -qx "$cluster" <<<"$(kind get clusters 2>/dev/null || true)"; }
+
+# blob_url prints where the install keeps the files under prefix: a folder every pod mounts, or the
+# bucket.
+blob_url() {
+  if [ "$blobs" = folder ]; then echo "file:///team/blobs/$1"; else echo "s3://agni/$1"; fi
+}
+
+# volumes prints extraVolumes and extraVolumeMounts, indented by $1, for a release's pods: the dev
+# build's files, named by the remaining arguments as name:host-path:mount-path:type:ro or :rw, and
+# the blobs folder, which the pods write, when the install keeps its files there.
+volumes() {
+  local pad=$1 v name host mount type mode
+  shift
+  local specs=("$@")
+  [ "$blobs" = folder ] && specs+=("blobs:/team/blobs:/team/blobs:Directory:rw")
+  [ ${#specs[@]} -gt 0 ] || return 0
+  echo "${pad}extraVolumes:"
+  for v in "${specs[@]}"; do
+    IFS=: read -r name host mount type mode <<<"$v"
+    echo "${pad}  - {name: $name, hostPath: {path: $host, type: $type}}"
+  done
+  echo "${pad}extraVolumeMounts:"
+  for v in "${specs[@]}"; do
+    IFS=: read -r name host mount type mode <<<"$v"
+    echo "${pad}  - {name: $name, mountPath: $mount$([ "$mode" = ro ] && echo ", readOnly: true")}"
+  done
+}
+
+# blobs_ready makes the folders the pods write into on the node, writable by the pods' users.
+blobs_ready() {
+  [ "$blobs" = folder ] || return 0
+  docker exec "$cluster-control-plane" sh -c 'mkdir -p /team/blobs/uploads /team/blobs/answers /team/blobs/datasheets && chmod a+rwx /team/blobs /team/blobs/uploads /team/blobs/answers /team/blobs/datasheets' ||
+    die "couldn't make /team/blobs on the node"
+}
 has_namespace() { cluster_up && kubectl get namespace "$namespace" >/dev/null 2>&1; }
 
 # build_dev cross-compiles this checkout for the node into node/dev/agni and node/dev/agnids. It
@@ -132,16 +174,19 @@ VALUES
   if [ -f "$ds_on" ]; then
     printf 'datasheets:\n  url: %s\n' "$ds_params_url"
   fi
-  if [ "$version" = dev ]; then
+  if [ "$blobs" = folder ]; then
     cat <<VALUES
-extraVolumes:
-  - {name: dev-bin, hostPath: {path: /team/dev/agni, type: File}}
-  - {name: dev-web, hostPath: {path: /team/dev/web, type: Directory}}
-extraVolumeMounts:
-  - {name: dev-bin, mountPath: /usr/local/bin/agni, readOnly: true}
-  - {name: dev-web, mountPath: /srv/agni/web, readOnly: true}
+# Every pod mounts /team/blobs, a folder on the one kind node (agni issue 2546).
+sharedFiles: true
+uploads: $(blob_url uploads)
+serve:
+  answers_store: $(blob_url answers)
+  s3_endpoint: null
 VALUES
   fi
+  local dev=()
+  [ "$version" = dev ] && dev=("dev-bin:/team/dev/agni:/usr/local/bin/agni:File:ro" "dev-web:/team/dev/web:/srv/agni/web:Directory:ro")
+  volumes "" ${dev[@]+"${dev[@]}"}
 }
 
 # ds_values prints the chart values of the datasheet release: the chart's datasheet piece alone, over
@@ -154,13 +199,18 @@ render:
 publicURL: $url
 trustedProxies: [10.244.0.0/16]
 store: "postgres://agni@postgres.$namespace.svc:5432/agni?sslmode=disable"
-uploads: s3://agni/uploads
+uploads: $(blob_url uploads)
 caConfigMap: agni-ca
 image:
   repository: $image
   tag: "$version"
-serve:
-  s3_endpoint: http://s3.$namespace.svc:8333
+VALUES
+  if [ "$blobs" = folder ]; then
+    echo "sharedFiles: true"
+  else
+    printf 'serve:\n  s3_endpoint: http://s3.%s.svc:8333\n' "$namespace"
+  fi
+  cat <<VALUES
 env:
   - {name: PGPASSWORD, value: agni}
   - {name: AWS_ACCESS_KEY_ID, value: exercise}
@@ -171,26 +221,23 @@ ingress:
 datasheets:
   enabled: true
   sameHost: true
-  corpus: s3://agni/datasheets
+  corpus: $(blob_url datasheets)
   params:
     replicas: 2
 VALUES
+  local dev=()
   if [ "$version" = dev ]; then
     cat <<VALUES
   image:
     repository: $image
     tag: "$version"
   command: [/usr/local/bin/agnids]
-  extraVolumes:
-    - {name: dev-agnids, hostPath: {path: /team/dev/agnids, type: File}}
-    - {name: dev-ds-web, hostPath: {path: /team/dev/ds-web, type: Directory}}
-  extraVolumeMounts:
-    - {name: dev-agnids, mountPath: /usr/local/bin/agnids, readOnly: true}
+VALUES
     # The agni image holds no workbench page, so agnids reads this checkout's at its default
     # --web-dir, datasheet/web under the image's working directory.
-    - {name: dev-ds-web, mountPath: /srv/agni/datasheet/web, readOnly: true}
-VALUES
+    dev=("dev-agnids:/team/dev/agnids:/usr/local/bin/agnids:File:ro" "dev-ds-web:/team/dev/ds-web:/srv/agni/datasheet/web:Directory:ro")
   fi
+  volumes "  " ${dev[@]+"${dev[@]}"}
 }
 
 # agni_release installs or upgrades the agni release with values(), and waits for it.
@@ -218,6 +265,12 @@ accounts() {
 
 up() {
   local ref=$image:$version
+  # A release tagged before sharedFiles has no way to share a folder between pods, so it keeps its
+  # files in the bucket.
+  if [ "$blobs" = folder ] && [ "$version" != dev ] && ! grep -q '^sharedFiles:' "$(chart)/values.yaml"; then
+    echo "note: $version's chart predates sharedFiles (agni issue 2546), so this install keeps its files in a SeaweedFS bucket"
+    blobs=s3 kindstack_s3=1
+  fi
   step "the image, $ref"
   if [ "$version" = dev ]; then
     make -C "$root" image-present IMAGE="$ref" >/dev/null
@@ -240,11 +293,12 @@ up() {
     rm -f "$out/image.tar"
   fi
   if ! has_namespace; then
-    step "Postgres, the bucket and the secrets"
+    if [ "$blobs" = folder ]; then step "Postgres and the secrets, with the files in $node/blobs"; else step "Postgres, the bucket and the secrets"; fi
     kindstack_up || die "see $out/kube-apply.log"
     for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done
     pids=()
   fi
+  blobs_ready
   # The datasheet side goes first, since agni serve refuses to start over a corpus it can't reach.
   if ds_fits; then
     ds_install
@@ -311,6 +365,7 @@ $ds_url/       the datasheet workbench, signed in as you are on agni; agni's pod
   cat <<EOF
 
 $url                  agni at $version, from cluster $cluster
+  its files: $([ "$blobs" = folder ] && echo "$node/blobs" || echo "the SeaweedFS bucket agni")
   sign in as alice or bob; their passwords are in $out/accounts/
   the CLI: AGNI_CA_FILE=$out/ca.pem AGNI_TOKEN=\$(cat $out/admin.token) agni series list --remote $url
   kubectl: KUBECONFIG=$KUBECONFIG kubectl -n $namespace get pods
@@ -424,8 +479,13 @@ ds_down() {
 # ds_reset takes the datasheet side down, deletes the corpus from the bucket, and brings it up.
 ds_reset() {
   ds_down
-  kube exec deploy/s3 -- sh -c 'echo "fs.rm -r /buckets/agni/datasheets" | weed shell' >/dev/null 2>&1 ||
-    no "couldn't delete the corpus from the bucket; it may hold nothing yet"
+  if [ "$blobs" = folder ]; then
+    docker exec "$cluster-control-plane" rm -rf /team/blobs/datasheets || die "couldn't delete the corpus folder"
+    blobs_ready
+  else
+    kube exec deploy/s3 -- sh -c 'echo "fs.rm -r /buckets/agni/datasheets" | weed shell' >/dev/null 2>&1 ||
+      no "couldn't delete the corpus from the bucket; it may hold nothing yet"
+  fi
   pass "deleted the corpus"
   ds_up
 }

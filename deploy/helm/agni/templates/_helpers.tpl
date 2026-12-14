@@ -217,7 +217,8 @@ empty is left out, and a secret is the file: reference to its key in secretName.
 
 {{/* The replica count. Above 1 every pod shares the store and the uploads, so both must live
 outside any one pod (agni issue 1827). A file:// or sqlite:// store and file:// uploads sit on one
-pod's claim. */}}
+pod's claim, unless sharedFiles says file:// paths sit on a volume every pod mounts (agni issue
+2546). The store is never shared as a folder. */}}
 {{- define "agni.replicas" -}}
 {{- $n := int (.Values.replicas | default 1) -}}
 {{- $ingest := (.Values.ingest | default dict).enabled -}}
@@ -226,12 +227,13 @@ pod's claim. */}}
 {{- if not (regexMatch "^(postgres|datastore)://" (include "agni.store" .)) -}}
 {{- fail (printf "%s shares one store: set store to postgres:// or datastore://, since a file:// or sqlite:// store lives on one pod's claim" $who) -}}
 {{- end -}}
-{{- if not (regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .)) -}}
-{{- fail (printf "%s shares the uploads: set uploads to s3://, gs:// or azblob://, since file:// uploads live on one pod's claim" $who) -}}
+{{- if not (or .Values.sharedFiles (regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .))) -}}
+{{- fail (printf "%s shares the uploads: set uploads to s3://, gs:// or azblob://, since file:// uploads live on one pod's claim, or set sharedFiles when every pod mounts the folder" $who) -}}
 {{- end -}}
 {{- end -}}
 {{- if $ingest -}}
-{{- if not (or (regexMatch "^(s3|gs|azblob)://" (toString ((.Values.serve | default dict).answers_store))) (((.Values.azure | default dict).storage | default dict).answers)) -}}
+{{- $answers := toString ((.Values.serve | default dict).answers_store) -}}
+{{- if not (or (regexMatch "^(s3|gs|azblob)://" $answers) (and .Values.sharedFiles (hasPrefix "file://" $answers)) (((.Values.azure | default dict).storage | default dict).answers)) -}}
 {{- fail "ingest.enabled shares the parts ingest makes: set serve.answers_store to s3://, gs:// or azblob://, or azure.storage.answers" -}}
 {{- end -}}
 {{- end -}}

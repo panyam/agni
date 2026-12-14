@@ -12,6 +12,8 @@
 #   kindstack_keep=1     reuses the CA, keys and secrets already in $out, and makes a new CA last a year.
 #   kindstack_volume=/p  keeps Postgres's and SeaweedFS's data in /p/postgres and /p/s3 on the node,
 #                        so deleting the namespace keeps it.
+#   kindstack_s3=0       starts no SeaweedFS, for an install that keeps its files in a folder every
+#                        pod mounts (agni issue 2546).
 # shellcheck source=hack/lib/fakegithub.sh
 . "$root/hack/lib/fakegithub.sh"
 
@@ -162,7 +164,20 @@ apiVersion: v1
 kind: Service
 metadata: {name: postgres}
 spec: {selector: {app: postgres}, ports: [{port: 5432}]}
----
+YAML
+  if ! kube rollout status deploy/postgres --timeout 3m >>"$out/kube-apply.log" 2>&1; then
+    no "Postgres didn't start; see $out/kube-apply.log"
+    return 1
+  fi
+  if [ "${kindstack_s3:-1}" = 1 ]; then
+    kindstack_bucket || return 1
+  fi
+  store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
+}
+
+# kindstack_bucket starts SeaweedFS and makes the bucket agni, grown up front.
+kindstack_bucket() {
+  kube apply -f - >>"$out/kube-apply.log" <<YAML
 apiVersion: apps/v1
 kind: Deployment
 metadata: {name: s3}
@@ -184,9 +199,8 @@ kind: Service
 metadata: {name: s3}
 spec: {selector: {app: s3}, ports: [{port: 8333}]}
 YAML
-  if ! kube rollout status deploy/postgres --timeout 3m >>"$out/kube-apply.log" 2>&1 ||
-    ! kube rollout status deploy/s3 --timeout 3m >>"$out/kube-apply.log" 2>&1; then
-    no "Postgres or SeaweedFS didn't start; see $out/kube-apply.log"
+  if ! kube rollout status deploy/s3 --timeout 3m >>"$out/kube-apply.log" 2>&1; then
+    no "SeaweedFS didn't start; see $out/kube-apply.log"
     return 1
   fi
   # The bucket is made once, as an operator makes it before installing. A bucket kept on the node
@@ -216,5 +230,4 @@ YAML
   master=$(forward deploy/s3 9333) || { no "no port-forward to SeaweedFS's master"; return 1; }
   curl -s -f -o /dev/null "http://127.0.0.1:$master/vol/grow?collection=agni&count=8" ||
     { no "SeaweedFS grew no volumes for the bucket"; return 1; }
-  store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
 }

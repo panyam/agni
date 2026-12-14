@@ -110,6 +110,11 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   a bucket, with its cache on the claim.
 - The chart keeps prepared answers in memory unless `serve.answers_store` names a store, such as
   `--set serve.answers_store=s3://bucket/answers`.
+- With more than one pod, the chart asks for the uploads, the answers and the datasheet corpus in a
+  bucket, since a `file://` path sits on one pod's claim. `--set sharedFiles=true` says the `file://`
+  paths sit on a volume every pod mounts, such as an RWX volume added through `extraVolumes`, and
+  the chart accepts them. Set it only when every pod sees the same folder. The store still has to be
+  `postgres://` or `datastore://` (agni issue 2546).
 - `cache.design.bytes` sets how much the pod's kept reads may hold, and `cache.design.boardShare` and
   `cache.design.sheetsShare` how much of that one request's board and sheet parts may take. Unset,
   the server takes half the pod's memory limit, a half and a quarter (agni issue 2334). The chart

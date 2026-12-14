@@ -191,6 +191,13 @@ render:
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in
 # your database, with the password in PGPASSWORD, set through env from a Secret.
 store: ""
+# sharedFiles says the file:// paths below sit on a volume every agni and datasheet pod mounts, such as
+# an RWX volume or a one-node cluster's host path, which extraVolumes and the datasheets' extraVolumes
+# add (agni issue 2546). With it, more than one pod may keep uploads, serve.answers_store and
+# datasheets.corpus in a folder. Set it only when every pod sees the same folder, or the pods each
+# keep their own files and disagree. The store still has to be postgres:// or datastore://.
+sharedFiles: false
+
 # Where uploaded files live. Empty keeps them on the claim, at file:///var/lib/agni/files.
 # s3://<bucket>/<prefix> and gs://<bucket>/<prefix> keep them in a bucket, with a local cache on the
 # claim, and read the cloud's usual credentials, which env can set. azblob://<account>/<container>/<prefix>
