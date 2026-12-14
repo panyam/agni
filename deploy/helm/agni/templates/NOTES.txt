@@ -9,3 +9,8 @@ A connection the server reads repos through, with the token sealed in the store:
 
 The datasheet workbench answers at {{ if .Values.datasheets.sameHost }}{{ .Values.publicURL }}/datasheets/{{ else }}https://{{ .Values.datasheets.host }}{{ end }}.
 {{- end }}
+{{- with (.Values.params | default dict).url }}
+
+This release reads datasheet facts at {{ . }} through params.url, the value's old name. A later
+release drops it, so move it under datasheets.url (agni issue 2536).
+{{- end }}

@@ -61,16 +61,25 @@ func TestOneReadPodSharesTheCorpusClaimAndTwoAreRefused(t *testing.T) {
 	}
 }
 
-// A release that runs agni alone reads another release's read service, as a team that runs one
-// datasheet service for several installs does. With neither, the agni pods read no corpus.
-func TestParamsURLNamesAnotherReleasesReadService(t *testing.T) {
-	ms := mustRender(t, "params.url=http://ds-params.datasheets.svc:8090")
-	if v, _ := argValue(flagsOf(t, ms, "agni"), "--datasheets"); v != "http://ds-params.datasheets.svc:8090" {
-		t.Errorf("agni reads --datasheets=%q; want params.url", v)
+// A release that runs agni alone reads another release's read service, named by datasheets.url, as a
+// team that runs one datasheet service for several installs does. params.url, the value's old name,
+// still works, and datasheets.url wins when both are set (agni issue 2536). With neither, the agni
+// pods read no corpus.
+func TestDatasheetsURLNamesAnotherReleasesReadService(t *testing.T) {
+	const there = "http://ds-params.datasheets.svc:8090"
+	for name, sets := range map[string][]string{
+		"datasheets.url":           {"datasheets.url=" + there},
+		"params.url, the old name": {"params.url=" + there},
+		"both, the new name wins":  {"datasheets.url=" + there, "params.url=http://old:8090"},
+	} {
+		ms := mustRender(t, sets...)
+		if v, _ := argValue(flagsOf(t, ms, "agni"), "--datasheets"); v != there {
+			t.Errorf("%s: agni reads --datasheets=%q; want %s", name, v, there)
+		}
 	}
-	ms = mustRender(t)
+	ms := mustRender(t)
 	if v, ok := argValue(flagsOf(t, ms, "agni"), "--datasheets"); ok {
-		t.Errorf("with no datasheet piece and no params.url, agni reads --datasheets=%q; want none", v)
+		t.Errorf("with no datasheet piece and no datasheets.url, agni reads --datasheets=%q; want none", v)
 	}
 	for _, m := range ms {
 		if m.Metadata.Name == "agni-params" {

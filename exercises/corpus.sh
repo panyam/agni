@@ -137,7 +137,7 @@ check - "the ingress answers $url/healthz over the team's own CA" healthy "$url"
 check "2481 2502" "two read pods and one workbench pod run in the datasheet release" \
   eval '[ "$(running kubeds app.kubernetes.io/component=params)" = 2 ] && [ "$(running kubeds app.kubernetes.io/component=datasheets)" = 1 ]'
 check "2481 2502" "the agni release's serve and ingest pods read the corpus from the read service" \
-  eval 'grep -q "params_url: http://" <<<"$(kube get configmap -o yaml)"'
+  eval 'grep -q "http://agni-ds-params.agni-team-ds.svc:8090" <<<"$(kube get configmap -o yaml)"'
 check 2502 "the workbench answers $dsurl over the team's CA" healthy "$dsurl"
 
 step "2. seed it, the corpus first"
