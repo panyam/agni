@@ -22,7 +22,11 @@ Last pruned 2026-12-14, at `b0e57fbb8`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (5 of 14, active). PR 2530 (7952c879f) closed #261 and #2531: the
+- **#1711, datasheets** (8 of 16, active). PR 2556 (114064fa1) closed #2551 and #2553: a part
+  whose maker matches no entry for its part number says so in its needs-data cell, and `agni
+  lexicon --makers` prints the `manufacturer` entry that joins the two names. agni's image carries
+  `agnids`. The same PR closed #2554 (datasheet pods under a platform chart) and #2555 (EDIF
+  back-annotation in the top cell's `viewMap`). PR 2530 (7952c879f) closed #261 and #2531: the
   workbench opens at `/datasheets/resolve/<mpn>/<symbol>`, finds the part's document through the
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
   `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
@@ -47,7 +51,7 @@ Last pruned 2026-12-14, at `b0e57fbb8`.
   on step 3 (local PR CI through devci).
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+- This run (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
 - Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
