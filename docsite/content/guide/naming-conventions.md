@@ -127,6 +127,14 @@ attaches it. Each changed claim, role or finding is a row that selects its entit
 stored pack's next version, or downloads a linked pack's YAML for its repo, and **Save YAML** writes the
 pack as a project.yaml. In Properties, a claim's source opens its assignment here.
 
+**Colour by**, beside the find box, colours the drawing by one key (agni issue 2425). Pick `domain`
+and each net's path takes the colour of its effective domain, with a legend under the control. The
+eight most common values take a colour each and the rest share "other", a net with no value is grey,
+and a net whose claims disagree, such as rev 2b's `PMIC_IO_1V8` in the properties example, is hatched
+over its colour. The lens offers every key a net has a claim for except a voltage or a current, and
+the page keeps your choice for the next design. On a board it colours the net names, which the N key
+shows, as `PMIC_IO_1V8 · io`, and leaves the copper alone.
+
 Below the pack sit the vocabularies, which edit their patterns, since `CompareAssignments` does not
 change a vocabulary's patterns yet (agni issue 2473). They list each vocabulary the run uses to read
 names, and where each entry came from. It edits a draft of the convention as written, so the draft
