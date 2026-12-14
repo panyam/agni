@@ -676,6 +676,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.param_uris.is_empty() {
             len += 1;
         }
+        if !self.datasheet_uris.is_empty() {
+            len += 1;
+        }
         if !self.checklists.is_empty() {
             len += 1;
         }
@@ -724,6 +727,9 @@ impl serde::Serialize for AnalysisConfig {
         }
         if !self.param_uris.is_empty() {
             struct_ser.serialize_field("paramUris", &self.param_uris)?;
+        }
+        if !self.datasheet_uris.is_empty() {
+            struct_ser.serialize_field("datasheetUris", &self.datasheet_uris)?;
         }
         if !self.checklists.is_empty() {
             struct_ser.serialize_field("checklists", &self.checklists)?;
@@ -779,6 +785,8 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             "profileUris",
             "param_uris",
             "paramUris",
+            "datasheet_uris",
+            "datasheetUris",
             "checklists",
             "intent",
             "extends",
@@ -807,6 +815,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             Conventions,
             ProfileUris,
             ParamUris,
+            DatasheetUris,
             Checklists,
             Intent,
             Extends,
@@ -844,6 +853,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             "conventions" => Ok(GeneratedField::Conventions),
                             "profileUris" | "profile_uris" => Ok(GeneratedField::ProfileUris),
                             "paramUris" | "param_uris" => Ok(GeneratedField::ParamUris),
+                            "datasheetUris" | "datasheet_uris" => Ok(GeneratedField::DatasheetUris),
                             "checklists" => Ok(GeneratedField::Checklists),
                             "intent" => Ok(GeneratedField::Intent),
                             "extends" => Ok(GeneratedField::Extends),
@@ -879,6 +889,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                 let mut conventions__ = None;
                 let mut profile_uris__ = None;
                 let mut param_uris__ = None;
+                let mut datasheet_uris__ = None;
                 let mut checklists__ = None;
                 let mut intent__ = None;
                 let mut extends__ = None;
@@ -911,6 +922,12 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                                 return Err(serde::de::Error::duplicate_field("paramUris"));
                             }
                             param_uris__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DatasheetUris => {
+                            if datasheet_uris__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheetUris"));
+                            }
+                            datasheet_uris__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Checklists => {
                             if checklists__.is_some() {
@@ -1002,6 +1019,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                     conventions: conventions__,
                     profile_uris: profile_uris__.unwrap_or_default(),
                     param_uris: param_uris__.unwrap_or_default(),
+                    datasheet_uris: datasheet_uris__.unwrap_or_default(),
                     checklists: checklists__.unwrap_or_default(),
                     intent: intent__,
                     extends: extends__.unwrap_or_default(),
@@ -44639,6 +44657,9 @@ impl serde::Serialize for RuleSetConfig {
         if !self.asserts.is_empty() {
             len += 1;
         }
+        if !self.datasheet_uris.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.RuleSetConfig", len)?;
         if !self.rule_uris.is_empty() {
             struct_ser.serialize_field("ruleUris", &self.rule_uris)?;
@@ -44670,6 +44691,9 @@ impl serde::Serialize for RuleSetConfig {
         if !self.asserts.is_empty() {
             struct_ser.serialize_field("asserts", &self.asserts)?;
         }
+        if !self.datasheet_uris.is_empty() {
+            struct_ser.serialize_field("datasheetUris", &self.datasheet_uris)?;
+        }
         struct_ser.end()
     }
 }
@@ -44698,6 +44722,8 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
             "group_kinds",
             "groupKinds",
             "asserts",
+            "datasheet_uris",
+            "datasheetUris",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -44712,6 +44738,7 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
             EdgeClasses,
             GroupKinds,
             Asserts,
+            DatasheetUris,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -44743,6 +44770,7 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                             "edgeClasses" | "edge_classes" => Ok(GeneratedField::EdgeClasses),
                             "groupKinds" | "group_kinds" => Ok(GeneratedField::GroupKinds),
                             "asserts" => Ok(GeneratedField::Asserts),
+                            "datasheetUris" | "datasheet_uris" => Ok(GeneratedField::DatasheetUris),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -44772,6 +44800,7 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                 let mut edge_classes__ = None;
                 let mut group_kinds__ = None;
                 let mut asserts__ = None;
+                let mut datasheet_uris__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RuleUris => {
@@ -44838,6 +44867,12 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                             }
                             asserts__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DatasheetUris => {
+                            if datasheet_uris__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheetUris"));
+                            }
+                            datasheet_uris__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(RuleSetConfig {
@@ -44851,6 +44886,7 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                     edge_classes: edge_classes__.unwrap_or_default(),
                     group_kinds: group_kinds__.unwrap_or_default(),
                     asserts: asserts__.unwrap_or_default(),
+                    datasheet_uris: datasheet_uris__.unwrap_or_default(),
                 })
             }
         }

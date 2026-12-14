@@ -273,9 +273,11 @@ const (
 	// `.kicad_sym`, that the design's schematic finds its parts' pins in (agni issue 1756). The view's
 	// design.yaml names it under `symbols:`, so a read searches it.
 	ArtifactType_ARTIFACT_TYPE_SYMBOLS ArtifactType = 5
-	// ARTIFACT_TYPE_PARAMS is a folder of PartSpec `.textproto` files, the datasheet facts the
-	// design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
-	// stored design checks with the same specs its folder does.
+	// ARTIFACT_TYPE_PARAMS was a folder of PartSpec `.textproto` files a stored design kept (agni issue
+	// 1922). agni reads datasheet facts only through a datasheet service, so a design.yaml names
+	// `datasheets:` services, and a stored design holding one of these is refused (agni issue 2523).
+	//
+	// Deprecated: Marked as deprecated in agni/v1/webapi/designs.proto.
 	ArtifactType_ARTIFACT_TYPE_PARAMS ArtifactType = 6
 	// ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
 	// names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
@@ -4648,15 +4650,15 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x13ADD_OUTCOME_UPDATED\x10\x02\x12\x19\n" +
 	"\x15ADD_OUTCOME_UNCHANGED\x10\x03\x12\x17\n" +
 	"\x13ADD_OUTCOME_SKIPPED\x10\x04\x12\x17\n" +
-	"\x13ADD_OUTCOME_REFUSED\x10\x05*\xe3\x01\n" +
+	"\x13ADD_OUTCOME_REFUSED\x10\x05*\xe7\x01\n" +
 	"\fArtifactType\x12\x1d\n" +
 	"\x19ARTIFACT_TYPE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ARTIFACT_TYPE_NETLIST\x10\x01\x12\x1b\n" +
 	"\x17ARTIFACT_TYPE_SCHEMATIC\x10\x02\x12\x17\n" +
 	"\x13ARTIFACT_TYPE_BOARD\x10\x03\x12\x17\n" +
 	"\x13ARTIFACT_TYPE_OTHER\x10\x04\x12\x19\n" +
-	"\x15ARTIFACT_TYPE_SYMBOLS\x10\x05\x12\x18\n" +
-	"\x14ARTIFACT_TYPE_PARAMS\x10\x06\x12\x15\n" +
+	"\x15ARTIFACT_TYPE_SYMBOLS\x10\x05\x12\x1c\n" +
+	"\x14ARTIFACT_TYPE_PARAMS\x10\x06\x1a\x02\b\x01\x12\x15\n" +
 	"\x11ARTIFACT_TYPE_BOM\x10\a*q\n" +
 	"\n" +
 	"PartsState\x12\x1b\n" +

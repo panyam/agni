@@ -57,6 +57,8 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     paramUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    datasheetUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
     checklists_ = java.util.Collections.emptyList();
     extends_ = "";
     symbolPathUris_ =
@@ -221,51 +223,140 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @return A list containing the paramUris.
    */
-  public com.google.protobuf.ProtocolStringList
+  @java.lang.Deprecated public com.google.protobuf.ProtocolStringList
       getParamUrisList() {
     return paramUris_;
   }
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @return The count of paramUris.
    */
-  public int getParamUrisCount() {
+  @java.lang.Deprecated public int getParamUrisCount() {
     return paramUris_.size();
   }
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @param index The index of the element to return.
    * @return The paramUris at the given index.
    */
-  public java.lang.String getParamUris(int index) {
+  @java.lang.Deprecated public java.lang.String getParamUris(int index) {
     return paramUris_.get(index);
   }
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @param index The index of the value to return.
    * @return The bytes of the paramUris at the given index.
    */
-  public com.google.protobuf.ByteString
+  @java.lang.Deprecated public com.google.protobuf.ByteString
       getParamUrisBytes(int index) {
     return paramUris_.getByteString(index);
+  }
+
+  public static final int DATASHEET_URIS_FIELD_NUMBER = 20;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList datasheetUris_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @return A list containing the datasheetUris.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getDatasheetUrisList() {
+    return datasheetUris_;
+  }
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @return The count of datasheetUris.
+   */
+  public int getDatasheetUrisCount() {
+    return datasheetUris_.size();
+  }
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetUris at the given index.
+   */
+  public java.lang.String getDatasheetUris(int index) {
+    return datasheetUris_.get(index);
+  }
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetUris at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getDatasheetUrisBytes(int index) {
+    return datasheetUris_.getByteString(index);
   }
 
   public static final int CHECKLISTS_FIELD_NUMBER = 12;
@@ -1334,6 +1425,9 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     for (int i = 0; i < asserts_.size(); i++) {
       output.writeMessage(19, asserts_.get(i));
     }
+    for (int i = 0; i < datasheetUris_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 20, datasheetUris_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -1458,6 +1552,14 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
           }
           size += 2 * count;
         }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < datasheetUris_.size(); i++) {
+        dataSize += computeStringSizeNoTag(datasheetUris_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getDatasheetUrisList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -1491,6 +1593,8 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         .equals(other.getProfileUrisList())) return false;
     if (!getParamUrisList()
         .equals(other.getParamUrisList())) return false;
+    if (!getDatasheetUrisList()
+        .equals(other.getDatasheetUrisList())) return false;
     if (!getChecklistsList()
         .equals(other.getChecklistsList())) return false;
     if (hasIntent() != other.hasIntent()) return false;
@@ -1545,6 +1649,10 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     if (getParamUrisCount() > 0) {
       hash = (37 * hash) + PARAM_URIS_FIELD_NUMBER;
       hash = (53 * hash) + getParamUrisList().hashCode();
+    }
+    if (getDatasheetUrisCount() > 0) {
+      hash = (37 * hash) + DATASHEET_URIS_FIELD_NUMBER;
+      hash = (53 * hash) + getDatasheetUrisList().hashCode();
     }
     if (getChecklistsCount() > 0) {
       hash = (37 * hash) + CHECKLISTS_FIELD_NUMBER;
@@ -1802,13 +1910,15 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
           com.google.protobuf.LazyStringArrayList.emptyList();
       paramUris_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      datasheetUris_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       if (checklistsBuilder_ == null) {
         checklists_ = java.util.Collections.emptyList();
       } else {
         checklists_ = null;
         checklistsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000008);
+      bitField0_ = (bitField0_ & ~0x00000010);
       intent_ = null;
       if (intentBuilder_ != null) {
         intentBuilder_.dispose();
@@ -1829,7 +1939,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         libraryModules_ = null;
         libraryModulesBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000400);
+      bitField0_ = (bitField0_ & ~0x00000800);
       internalGetMutableLibraryDocs().clear();
       bom_ = null;
       if (bomBuilder_ != null) {
@@ -1844,7 +1954,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         asserts_ = null;
         assertsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00008000);
+      bitField0_ = (bitField0_ & ~0x00010000);
       return this;
     }
 
@@ -1879,27 +1989,27 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
 
     private void buildPartialRepeatedFields(io.github.panyam.agni.v1.webapi.AnalysisConfig result) {
       if (checklistsBuilder_ == null) {
-        if (((bitField0_ & 0x00000008) != 0)) {
+        if (((bitField0_ & 0x00000010) != 0)) {
           checklists_ = java.util.Collections.unmodifiableList(checklists_);
-          bitField0_ = (bitField0_ & ~0x00000008);
+          bitField0_ = (bitField0_ & ~0x00000010);
         }
         result.checklists_ = checklists_;
       } else {
         result.checklists_ = checklistsBuilder_.build();
       }
       if (libraryModulesBuilder_ == null) {
-        if (((bitField0_ & 0x00000400) != 0)) {
+        if (((bitField0_ & 0x00000800) != 0)) {
           libraryModules_ = java.util.Collections.unmodifiableList(libraryModules_);
-          bitField0_ = (bitField0_ & ~0x00000400);
+          bitField0_ = (bitField0_ & ~0x00000800);
         }
         result.libraryModules_ = libraryModules_;
       } else {
         result.libraryModules_ = libraryModulesBuilder_.build();
       }
       if (assertsBuilder_ == null) {
-        if (((bitField0_ & 0x00008000) != 0)) {
+        if (((bitField0_ & 0x00010000) != 0)) {
           asserts_ = java.util.Collections.unmodifiableList(asserts_);
-          bitField0_ = (bitField0_ & ~0x00008000);
+          bitField0_ = (bitField0_ & ~0x00010000);
         }
         result.asserts_ = asserts_;
       } else {
@@ -1924,45 +2034,49 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         paramUris_.makeImmutable();
         result.paramUris_ = paramUris_;
       }
-      if (((from_bitField0_ & 0x00000010) != 0)) {
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        datasheetUris_.makeImmutable();
+        result.datasheetUris_ = datasheetUris_;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
         result.intent_ = intentBuilder_ == null
             ? intent_
             : intentBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
-      if (((from_bitField0_ & 0x00000020) != 0)) {
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.extends_ = extends_;
       }
-      if (((from_bitField0_ & 0x00000040) != 0)) {
+      if (((from_bitField0_ & 0x00000080) != 0)) {
         symbolPathUris_.makeImmutable();
         result.symbolPathUris_ = symbolPathUris_;
       }
-      if (((from_bitField0_ & 0x00000080) != 0)) {
+      if (((from_bitField0_ & 0x00000100) != 0)) {
         libraryUris_.makeImmutable();
         result.libraryUris_ = libraryUris_;
       }
-      if (((from_bitField0_ & 0x00000100) != 0)) {
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         querySetUris_.makeImmutable();
         result.querySetUris_ = querySetUris_;
       }
-      if (((from_bitField0_ & 0x00000200) != 0)) {
+      if (((from_bitField0_ & 0x00000400) != 0)) {
         ruleUris_.makeImmutable();
         result.ruleUris_ = ruleUris_;
       }
-      if (((from_bitField0_ & 0x00000800) != 0)) {
+      if (((from_bitField0_ & 0x00001000) != 0)) {
         result.libraryDocs_ = internalGetLibraryDocs();
         result.libraryDocs_.makeImmutable();
       }
-      if (((from_bitField0_ & 0x00001000) != 0)) {
+      if (((from_bitField0_ & 0x00002000) != 0)) {
         result.bom_ = bomBuilder_ == null
             ? bom_
             : bomBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
-      if (((from_bitField0_ & 0x00002000) != 0)) {
+      if (((from_bitField0_ & 0x00004000) != 0)) {
         result.edgeClasses_ = internalGetEdgeClasses().build(EdgeClassesDefaultEntryHolder.defaultEntry);
       }
-      if (((from_bitField0_ & 0x00004000) != 0)) {
+      if (((from_bitField0_ & 0x00008000) != 0)) {
         result.groupKinds_ = internalGetGroupKinds().build(GroupKindsDefaultEntryHolder.defaultEntry);
       }
       result.bitField0_ |= to_bitField0_;
@@ -2003,11 +2117,21 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         }
         onChanged();
       }
+      if (!other.datasheetUris_.isEmpty()) {
+        if (datasheetUris_.isEmpty()) {
+          datasheetUris_ = other.datasheetUris_;
+          bitField0_ |= 0x00000008;
+        } else {
+          ensureDatasheetUrisIsMutable();
+          datasheetUris_.addAll(other.datasheetUris_);
+        }
+        onChanged();
+      }
       if (checklistsBuilder_ == null) {
         if (!other.checklists_.isEmpty()) {
           if (checklists_.isEmpty()) {
             checklists_ = other.checklists_;
-            bitField0_ = (bitField0_ & ~0x00000008);
+            bitField0_ = (bitField0_ & ~0x00000010);
           } else {
             ensureChecklistsIsMutable();
             checklists_.addAll(other.checklists_);
@@ -2020,7 +2144,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
             checklistsBuilder_.dispose();
             checklistsBuilder_ = null;
             checklists_ = other.checklists_;
-            bitField0_ = (bitField0_ & ~0x00000008);
+            bitField0_ = (bitField0_ & ~0x00000010);
             checklistsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetChecklistsFieldBuilder() : null;
@@ -2034,13 +2158,13 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       }
       if (!other.getExtends().isEmpty()) {
         extends_ = other.extends_;
-        bitField0_ |= 0x00000020;
+        bitField0_ |= 0x00000040;
         onChanged();
       }
       if (!other.symbolPathUris_.isEmpty()) {
         if (symbolPathUris_.isEmpty()) {
           symbolPathUris_ = other.symbolPathUris_;
-          bitField0_ |= 0x00000040;
+          bitField0_ |= 0x00000080;
         } else {
           ensureSymbolPathUrisIsMutable();
           symbolPathUris_.addAll(other.symbolPathUris_);
@@ -2050,7 +2174,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!other.libraryUris_.isEmpty()) {
         if (libraryUris_.isEmpty()) {
           libraryUris_ = other.libraryUris_;
-          bitField0_ |= 0x00000080;
+          bitField0_ |= 0x00000100;
         } else {
           ensureLibraryUrisIsMutable();
           libraryUris_.addAll(other.libraryUris_);
@@ -2060,7 +2184,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!other.querySetUris_.isEmpty()) {
         if (querySetUris_.isEmpty()) {
           querySetUris_ = other.querySetUris_;
-          bitField0_ |= 0x00000100;
+          bitField0_ |= 0x00000200;
         } else {
           ensureQuerySetUrisIsMutable();
           querySetUris_.addAll(other.querySetUris_);
@@ -2070,7 +2194,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!other.ruleUris_.isEmpty()) {
         if (ruleUris_.isEmpty()) {
           ruleUris_ = other.ruleUris_;
-          bitField0_ |= 0x00000200;
+          bitField0_ |= 0x00000400;
         } else {
           ensureRuleUrisIsMutable();
           ruleUris_.addAll(other.ruleUris_);
@@ -2081,7 +2205,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         if (!other.libraryModules_.isEmpty()) {
           if (libraryModules_.isEmpty()) {
             libraryModules_ = other.libraryModules_;
-            bitField0_ = (bitField0_ & ~0x00000400);
+            bitField0_ = (bitField0_ & ~0x00000800);
           } else {
             ensureLibraryModulesIsMutable();
             libraryModules_.addAll(other.libraryModules_);
@@ -2094,7 +2218,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
             libraryModulesBuilder_.dispose();
             libraryModulesBuilder_ = null;
             libraryModules_ = other.libraryModules_;
-            bitField0_ = (bitField0_ & ~0x00000400);
+            bitField0_ = (bitField0_ & ~0x00000800);
             libraryModulesBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetLibraryModulesFieldBuilder() : null;
@@ -2105,21 +2229,21 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       }
       internalGetMutableLibraryDocs().mergeFrom(
           other.internalGetLibraryDocs());
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00001000;
       if (other.hasBom()) {
         mergeBom(other.getBom());
       }
       internalGetMutableEdgeClasses().mergeFrom(
           other.internalGetEdgeClasses());
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       internalGetMutableGroupKinds().mergeFrom(
           other.internalGetGroupKinds());
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       if (assertsBuilder_ == null) {
         if (!other.asserts_.isEmpty()) {
           if (asserts_.isEmpty()) {
             asserts_ = other.asserts_;
-            bitField0_ = (bitField0_ & ~0x00008000);
+            bitField0_ = (bitField0_ & ~0x00010000);
           } else {
             ensureAssertsIsMutable();
             asserts_.addAll(other.asserts_);
@@ -2132,7 +2256,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
             assertsBuilder_.dispose();
             assertsBuilder_ = null;
             asserts_ = other.asserts_;
-            bitField0_ = (bitField0_ & ~0x00008000);
+            bitField0_ = (bitField0_ & ~0x00010000);
             assertsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetAssertsFieldBuilder() : null;
@@ -2184,7 +2308,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
             } // case 34
             case 58: {
               extends_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00000020;
+              bitField0_ |= 0x00000040;
               break;
             } // case 58
             case 66: {
@@ -2216,7 +2340,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
                   LibraryDocsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableLibraryDocs().getMutableMap().put(
                   libraryDocs__.getKey(), libraryDocs__.getValue());
-              bitField0_ |= 0x00000800;
+              bitField0_ |= 0x00001000;
               break;
             } // case 90
             case 98: {
@@ -2236,7 +2360,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
               input.readMessage(
                   internalGetIntentFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000010;
+              bitField0_ |= 0x00000020;
               break;
             } // case 106
             case 114: {
@@ -2253,7 +2377,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
               input.readMessage(
                   internalGetBomFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00001000;
+              bitField0_ |= 0x00002000;
               break;
             } // case 130
             case 138: {
@@ -2262,7 +2386,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
                   EdgeClassesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableEdgeClasses().ensureBuilderMap().put(
                   edgeClasses__.getKey(), edgeClasses__.getValue());
-              bitField0_ |= 0x00002000;
+              bitField0_ |= 0x00004000;
               break;
             } // case 138
             case 146: {
@@ -2271,7 +2395,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
                   GroupKindsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableGroupKinds().ensureBuilderMap().put(
                   groupKinds__.getKey(), groupKinds__.getValue());
-              bitField0_ |= 0x00004000;
+              bitField0_ |= 0x00008000;
               break;
             } // case 146
             case 154: {
@@ -2287,6 +2411,11 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
               }
               break;
             } // case 154
+            case 162: {
+              ensureDatasheetUrisIsMutable();
+              datasheetUris_.add(input.readStringRequireUtf8());
+              break;
+            } // case 162
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2670,64 +2799,89 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @return A list containing the paramUris.
      */
-    public com.google.protobuf.ProtocolStringList
+    @java.lang.Deprecated public com.google.protobuf.ProtocolStringList
         getParamUrisList() {
       paramUris_.makeImmutable();
       return paramUris_;
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @return The count of paramUris.
      */
-    public int getParamUrisCount() {
+    @java.lang.Deprecated public int getParamUrisCount() {
       return paramUris_.size();
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @param index The index of the element to return.
      * @return The paramUris at the given index.
      */
-    public java.lang.String getParamUris(int index) {
+    @java.lang.Deprecated public java.lang.String getParamUris(int index) {
       return paramUris_.get(index);
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @param index The index of the value to return.
      * @return The bytes of the paramUris at the given index.
      */
-    public com.google.protobuf.ByteString
+    @java.lang.Deprecated public com.google.protobuf.ByteString
         getParamUrisBytes(int index) {
       return paramUris_.getByteString(index);
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @param index The index to set the value at.
      * @param value The paramUris to set.
      * @return This builder for chaining.
      */
-    public Builder setParamUris(
+    @java.lang.Deprecated public Builder setParamUris(
         int index, java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       ensureParamUrisIsMutable();
@@ -2738,14 +2892,19 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @param value The paramUris to add.
      * @return This builder for chaining.
      */
-    public Builder addParamUris(
+    @java.lang.Deprecated public Builder addParamUris(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       ensureParamUrisIsMutable();
@@ -2756,14 +2915,19 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @param values The paramUris to add.
      * @return This builder for chaining.
      */
-    public Builder addAllParamUris(
+    @java.lang.Deprecated public Builder addAllParamUris(
         java.lang.Iterable<java.lang.String> values) {
       ensureParamUrisIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
@@ -2774,13 +2938,18 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @return This builder for chaining.
      */
-    public Builder clearParamUris() {
+    @java.lang.Deprecated public Builder clearParamUris() {
       paramUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
       bitField0_ = (bitField0_ & ~0x00000004);;
@@ -2789,14 +2958,19 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+     * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+     * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+     * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+     * to say so.
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/config.proto;l=49
      * @param value The bytes of the paramUris to add.
      * @return This builder for chaining.
      */
-    public Builder addParamUrisBytes(
+    @java.lang.Deprecated public Builder addParamUrisBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
@@ -2807,12 +2981,195 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       return this;
     }
 
+    private com.google.protobuf.LazyStringArrayList datasheetUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureDatasheetUrisIsMutable() {
+      if (!datasheetUris_.isModifiable()) {
+        datasheetUris_ = new com.google.protobuf.LazyStringArrayList(datasheetUris_);
+      }
+      bitField0_ |= 0x00000008;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @return A list containing the datasheetUris.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getDatasheetUrisList() {
+      datasheetUris_.makeImmutable();
+      return datasheetUris_;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @return The count of datasheetUris.
+     */
+    public int getDatasheetUrisCount() {
+      return datasheetUris_.size();
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @param index The index of the element to return.
+     * @return The datasheetUris at the given index.
+     */
+    public java.lang.String getDatasheetUris(int index) {
+      return datasheetUris_.get(index);
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the datasheetUris at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getDatasheetUrisBytes(int index) {
+      return datasheetUris_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @param index The index to set the value at.
+     * @param value The datasheetUris to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDatasheetUris(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetUrisIsMutable();
+      datasheetUris_.set(index, value);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @param value The datasheetUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetUris(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetUrisIsMutable();
+      datasheetUris_.add(value);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @param values The datasheetUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllDatasheetUris(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureDatasheetUrisIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, datasheetUris_);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDatasheetUris() {
+      datasheetUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000008);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+     * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+     * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+     * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+     * refuses a folder (agni issue 2523).
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+     * @param value The bytes of the datasheetUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetUrisBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureDatasheetUrisIsMutable();
+      datasheetUris_.add(value);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+
     private java.util.List<io.github.panyam.agni.v1.webapi.NamedChecklist> checklists_ =
       java.util.Collections.emptyList();
     private void ensureChecklistsIsMutable() {
-      if (!((bitField0_ & 0x00000008) != 0)) {
+      if (!((bitField0_ & 0x00000010) != 0)) {
         checklists_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.NamedChecklist>(checklists_);
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
        }
     }
 
@@ -3066,7 +3423,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearChecklists() {
       if (checklistsBuilder_ == null) {
         checklists_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000008);
+        bitField0_ = (bitField0_ & ~0x00000010);
         onChanged();
       } else {
         checklistsBuilder_.clear();
@@ -3213,7 +3570,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         checklistsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.webapi.NamedChecklist, io.github.panyam.agni.v1.webapi.NamedChecklist.Builder, io.github.panyam.agni.v1.webapi.NamedChecklistOrBuilder>(
                 checklists_,
-                ((bitField0_ & 0x00000008) != 0),
+                ((bitField0_ & 0x00000010) != 0),
                 getParentForChildren(),
                 isClean());
         checklists_ = null;
@@ -3240,7 +3597,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
      * @return Whether the intent field is set.
      */
     public boolean hasIntent() {
-      return ((bitField0_ & 0x00000010) != 0);
+      return ((bitField0_ & 0x00000020) != 0);
     }
     /**
      * <pre>
@@ -3285,7 +3642,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       } else {
         intentBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }
@@ -3310,7 +3667,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       } else {
         intentBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }
@@ -3330,7 +3687,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
      */
     public Builder mergeIntent(io.github.panyam.agni.v1.config.DesignIntent value) {
       if (intentBuilder_ == null) {
-        if (((bitField0_ & 0x00000010) != 0) &&
+        if (((bitField0_ & 0x00000020) != 0) &&
           intent_ != null &&
           intent_ != io.github.panyam.agni.v1.config.DesignIntent.getDefaultInstance()) {
           getIntentBuilder().mergeFrom(value);
@@ -3341,7 +3698,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         intentBuilder_.mergeFrom(value);
       }
       if (intent_ != null) {
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000020;
         onChanged();
       }
       return this;
@@ -3361,7 +3718,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
      * <code>.agni.v1.config.DesignIntent intent = 13 [json_name = "intent"];</code>
      */
     public Builder clearIntent() {
-      bitField0_ = (bitField0_ & ~0x00000010);
+      bitField0_ = (bitField0_ & ~0x00000020);
       intent_ = null;
       if (intentBuilder_ != null) {
         intentBuilder_.dispose();
@@ -3385,7 +3742,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
      * <code>.agni.v1.config.DesignIntent intent = 13 [json_name = "intent"];</code>
      */
     public io.github.panyam.agni.v1.config.DesignIntent.Builder getIntentBuilder() {
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       onChanged();
       return internalGetIntentFieldBuilder().getBuilder();
     }
@@ -3551,7 +3908,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       extends_ = value;
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -3584,7 +3941,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
      */
     public Builder clearExtends() {
       extends_ = getDefaultInstance().getExtends();
-      bitField0_ = (bitField0_ & ~0x00000020);
+      bitField0_ = (bitField0_ & ~0x00000040);
       onChanged();
       return this;
     }
@@ -3621,7 +3978,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       extends_ = value;
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -3632,7 +3989,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!symbolPathUris_.isModifiable()) {
         symbolPathUris_ = new com.google.protobuf.LazyStringArrayList(symbolPathUris_);
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
     }
     /**
      * <pre>
@@ -3758,7 +4115,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureSymbolPathUrisIsMutable();
       symbolPathUris_.set(index, value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -3788,7 +4145,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureSymbolPathUrisIsMutable();
       symbolPathUris_.add(value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -3818,7 +4175,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       ensureSymbolPathUrisIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, symbolPathUris_);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -3845,7 +4202,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearSymbolPathUris() {
       symbolPathUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000040);;
+      bitField0_ = (bitField0_ & ~0x00000080);;
       onChanged();
       return this;
     }
@@ -3876,7 +4233,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       checkByteStringIsUtf8(value);
       ensureSymbolPathUrisIsMutable();
       symbolPathUris_.add(value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -3887,7 +4244,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!libraryUris_.isModifiable()) {
         libraryUris_ = new com.google.protobuf.LazyStringArrayList(libraryUris_);
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
     }
     /**
      * <pre>
@@ -3978,7 +4335,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureLibraryUrisIsMutable();
       libraryUris_.set(index, value);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -4001,7 +4358,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureLibraryUrisIsMutable();
       libraryUris_.add(value);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -4024,7 +4381,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       ensureLibraryUrisIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, libraryUris_);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -4044,7 +4401,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearLibraryUris() {
       libraryUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000080);;
+      bitField0_ = (bitField0_ & ~0x00000100);;
       onChanged();
       return this;
     }
@@ -4068,7 +4425,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       checkByteStringIsUtf8(value);
       ensureLibraryUrisIsMutable();
       libraryUris_.add(value);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -4079,7 +4436,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!querySetUris_.isModifiable()) {
         querySetUris_ = new com.google.protobuf.LazyStringArrayList(querySetUris_);
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
     }
     /**
      * <pre>
@@ -4165,7 +4522,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureQuerySetUrisIsMutable();
       querySetUris_.set(index, value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -4187,7 +4544,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureQuerySetUrisIsMutable();
       querySetUris_.add(value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -4209,7 +4566,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       ensureQuerySetUrisIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, querySetUris_);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -4228,7 +4585,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearQuerySetUris() {
       querySetUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000100);;
+      bitField0_ = (bitField0_ & ~0x00000200);;
       onChanged();
       return this;
     }
@@ -4251,7 +4608,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       checkByteStringIsUtf8(value);
       ensureQuerySetUrisIsMutable();
       querySetUris_.add(value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -4262,7 +4619,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!ruleUris_.isModifiable()) {
         ruleUris_ = new com.google.protobuf.LazyStringArrayList(ruleUris_);
       }
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
     }
     /**
      * <pre>
@@ -4348,7 +4705,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleUrisIsMutable();
       ruleUris_.set(index, value);
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -4370,7 +4727,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleUrisIsMutable();
       ruleUris_.add(value);
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -4392,7 +4749,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       ensureRuleUrisIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, ruleUris_);
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -4411,7 +4768,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearRuleUris() {
       ruleUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000200);;
+      bitField0_ = (bitField0_ & ~0x00000400);;
       onChanged();
       return this;
     }
@@ -4434,7 +4791,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       checkByteStringIsUtf8(value);
       ensureRuleUrisIsMutable();
       ruleUris_.add(value);
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -4442,9 +4799,9 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     private java.util.List<io.github.panyam.agni.v1.webapi.LibraryModule> libraryModules_ =
       java.util.Collections.emptyList();
     private void ensureLibraryModulesIsMutable() {
-      if (!((bitField0_ & 0x00000400) != 0)) {
+      if (!((bitField0_ & 0x00000800) != 0)) {
         libraryModules_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.LibraryModule>(libraryModules_);
-        bitField0_ |= 0x00000400;
+        bitField0_ |= 0x00000800;
        }
     }
 
@@ -4687,7 +5044,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearLibraryModules() {
       if (libraryModulesBuilder_ == null) {
         libraryModules_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000400);
+        bitField0_ = (bitField0_ & ~0x00000800);
         onChanged();
       } else {
         libraryModulesBuilder_.clear();
@@ -4827,7 +5184,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         libraryModulesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.webapi.LibraryModule, io.github.panyam.agni.v1.webapi.LibraryModule.Builder, io.github.panyam.agni.v1.webapi.LibraryModuleOrBuilder>(
                 libraryModules_,
-                ((bitField0_ & 0x00000400) != 0),
+                ((bitField0_ & 0x00000800) != 0),
                 getParentForChildren(),
                 isClean());
         libraryModules_ = null;
@@ -4854,7 +5211,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       if (!libraryDocs_.isMutable()) {
         libraryDocs_ = libraryDocs_.copy();
       }
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00001000;
       onChanged();
       return libraryDocs_;
     }
@@ -4934,7 +5291,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearLibraryDocs() {
-      bitField0_ = (bitField0_ & ~0x00000800);
+      bitField0_ = (bitField0_ & ~0x00001000);
       internalGetMutableLibraryDocs().getMutableMap()
           .clear();
       return this;
@@ -4960,7 +5317,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableLibraryDocs() {
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00001000;
       return internalGetMutableLibraryDocs().getMutableMap();
     }
     /**
@@ -4978,7 +5335,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableLibraryDocs().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00001000;
       return this;
     }
     /**
@@ -4993,7 +5350,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableLibraryDocs().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00001000;
       return this;
     }
 
@@ -5011,7 +5368,7 @@ java.lang.String defaultValue) {
      * @return Whether the bom field is set.
      */
     public boolean hasBom() {
-      return ((bitField0_ & 0x00001000) != 0);
+      return ((bitField0_ & 0x00002000) != 0);
     }
     /**
      * <pre>
@@ -5046,7 +5403,7 @@ java.lang.String defaultValue) {
       } else {
         bomBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -5066,7 +5423,7 @@ java.lang.String defaultValue) {
       } else {
         bomBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -5081,7 +5438,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeBom(io.github.panyam.agni.v1.config.BomMapping value) {
       if (bomBuilder_ == null) {
-        if (((bitField0_ & 0x00001000) != 0) &&
+        if (((bitField0_ & 0x00002000) != 0) &&
           bom_ != null &&
           bom_ != io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance()) {
           getBomBuilder().mergeFrom(value);
@@ -5092,7 +5449,7 @@ java.lang.String defaultValue) {
         bomBuilder_.mergeFrom(value);
       }
       if (bom_ != null) {
-        bitField0_ |= 0x00001000;
+        bitField0_ |= 0x00002000;
         onChanged();
       }
       return this;
@@ -5107,7 +5464,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
      */
     public Builder clearBom() {
-      bitField0_ = (bitField0_ & ~0x00001000);
+      bitField0_ = (bitField0_ & ~0x00002000);
       bom_ = null;
       if (bomBuilder_ != null) {
         bomBuilder_.dispose();
@@ -5126,7 +5483,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
      */
     public io.github.panyam.agni.v1.config.BomMapping.Builder getBomBuilder() {
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return internalGetBomFieldBuilder().getBuilder();
     }
@@ -5198,7 +5555,7 @@ java.lang.String defaultValue) {
       if (edgeClasses_ == null) {
         edgeClasses_ = new com.google.protobuf.MapFieldBuilder<>(edgeClassesConverter);
       }
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return edgeClasses_;
     }
@@ -5276,7 +5633,7 @@ io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
       return edgeClassesConverter.build(map.get(key));
     }
     public Builder clearEdgeClasses() {
-      bitField0_ = (bitField0_ & ~0x00002000);
+      bitField0_ = (bitField0_ & ~0x00004000);
       internalGetMutableEdgeClasses().clear();
       return this;
     }
@@ -5301,7 +5658,7 @@ io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
         getMutableEdgeClasses() {
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       return internalGetMutableEdgeClasses().ensureMessageMap();
     }
     /**
@@ -5319,7 +5676,7 @@ io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableEdgeClasses().ensureBuilderMap()
           .put(key, value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       return this;
     }
     /**
@@ -5338,7 +5695,7 @@ io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
       }
       internalGetMutableEdgeClasses().ensureBuilderMap()
           .putAll(values);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       return this;
     }
     /**
@@ -5392,7 +5749,7 @@ io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
       if (groupKinds_ == null) {
         groupKinds_ = new com.google.protobuf.MapFieldBuilder<>(groupKindsConverter);
       }
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return groupKinds_;
     }
@@ -5450,7 +5807,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       return groupKindsConverter.build(map.get(key));
     }
     public Builder clearGroupKinds() {
-      bitField0_ = (bitField0_ & ~0x00004000);
+      bitField0_ = (bitField0_ & ~0x00008000);
       internalGetMutableGroupKinds().clear();
       return this;
     }
@@ -5470,7 +5827,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
         getMutableGroupKinds() {
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       return internalGetMutableGroupKinds().ensureMessageMap();
     }
     /**
@@ -5483,7 +5840,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableGroupKinds().ensureBuilderMap()
           .put(key, value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       return this;
     }
     /**
@@ -5497,7 +5854,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       }
       internalGetMutableGroupKinds().ensureBuilderMap()
           .putAll(values);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       return this;
     }
     /**
@@ -5521,9 +5878,9 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     private java.util.List<io.github.panyam.agni.v1.config.Assert> asserts_ =
       java.util.Collections.emptyList();
     private void ensureAssertsIsMutable() {
-      if (!((bitField0_ & 0x00008000) != 0)) {
+      if (!((bitField0_ & 0x00010000) != 0)) {
         asserts_ = new java.util.ArrayList<io.github.panyam.agni.v1.config.Assert>(asserts_);
-        bitField0_ |= 0x00008000;
+        bitField0_ |= 0x00010000;
        }
     }
 
@@ -5667,7 +6024,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     public Builder clearAsserts() {
       if (assertsBuilder_ == null) {
         asserts_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00008000);
+        bitField0_ = (bitField0_ & ~0x00010000);
         onChanged();
       } else {
         assertsBuilder_.clear();
@@ -5744,7 +6101,7 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         assertsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder>(
                 asserts_,
-                ((bitField0_ & 0x00008000) != 0),
+                ((bitField0_ & 0x00010000) != 0),
                 getParentForChildren(),
                 isClean());
         asserts_ = null;
