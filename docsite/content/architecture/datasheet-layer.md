@@ -110,7 +110,10 @@ also 1.0/1.1, A/B, bare dates, "Rev K.1"), so "how many revisions behind" has no
 <details>
 <summary>Who writes a verification, and why hand transcription counts as one</summary>
 
-Hand transcription in the workbench writes one. Typing a value off the page IS a confirmation, and
+Hand transcription in the workbench writes one, and so does accepting a proposed candidate there,
+since the person saw its quote highlighted on the page first (agni issue 261). The accepted row keeps
+the proposer's provenance method, so the corpus still records what found the value. Typing a value
+off the page IS a confirmation, and
 the layer had always said so implicitly by stamping `confidence: 1.0` on a hand-entered row. It
 could not say WHICH revision, so the claim never expired.
 
@@ -723,6 +726,14 @@ not in its cited region, and the response counts the refusals. A candidate carri
 limit kind, and never its conditions, so the person confirms those before publishing. agnids hands
 the service the corpus's own proposals, from the same recipes `DerivingStore` resolves with, then
 retrieval, which points at passages and proposes no value.
+
+The workbench is where a person does this. A review's unmet entry names LM1117 and VIN, and
+`/datasheets/resolve/LM1117/VIN` asks `ListDatasheets` for LM1117's document and opens it. With
+several listed the person picks one, and with none they pick a PDF in the tree, which the draft then
+cites. The Candidates panel shows each proposal's value, cell and quote, and a click highlights the
+cited region on the page. Accept puts the row in the part's draft under the condition the person
+names, blank for none, and Publish makes it the spec. A candidate with no value has no Accept, and
+the person transcribes that one by hand, so the path works with every proposer off.
 
 A rule reports the parts it could not judge. The rail rules give each supply pin of a part with no
 comparable supply row a not-considered verdict, and `Verdict.Missing` names the part, the symbols and
