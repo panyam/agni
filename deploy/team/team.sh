@@ -291,8 +291,13 @@ $url                  agni at $version, from cluster $cluster
   sign in as alice or bob; their passwords are in $out/accounts/
   the CLI: AGNI_CA_FILE=$out/ca.pem AGNI_TOKEN=\$(cat $out/admin.token) agni series list --remote $url
   kubectl: KUBECONFIG=$KUBECONFIG kubectl -n $namespace get pods
-  a browser warns until it trusts the CA: make team-ca prints how
 EOF
+  if ca_trusted; then
+    echo "  this machine trusts the CA, so a browser opens $url without a warning"
+  else
+    echo "  a browser warns until this machine trusts the CA. Run this once, then restart the browser:"
+    echo "    $(trust_command)"
+  fi
 }
 
 seed() {
@@ -398,12 +403,23 @@ ds_reset() {
   ds_up
 }
 
-ca() {
-  [ -s "$out/ca.pem" ] || die "no CA yet; make team-up makes it"
+# trust_command prints the command that makes this machine trust the install's CA.
+trust_command() {
   case "$(uname -s)" in
     Darwin) echo "sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain $out/ca.pem" ;;
     *) echo "sudo cp $out/ca.pem /usr/local/share/ca-certificates/agni-team.crt && sudo update-ca-certificates" ;;
   esac
+}
+
+# ca_trusted says whether this machine already trusts the CA. Only a Mac can tell, from its
+# keychain, so elsewhere it says no and status shows the command.
+ca_trusted() {
+  [ "$(uname -s)" = Darwin ] && security verify-cert -q -c "$out/ca.pem" >/dev/null 2>&1
+}
+
+ca() {
+  [ -s "$out/ca.pem" ] || die "no CA yet; make team-up makes it"
+  trust_command
 }
 
 case ${1:-} in
