@@ -56,6 +56,9 @@ export interface HighlightSpec {
   alpha?: number; // (0,1]; unset/0 -> fully opaque (outline) / 0.3 (bounding shapes) / 0.4 (path)
   shape?: HighlightShape; // unset -> OUTLINE (the WS9-016 re-stroke behavior)
   strokeScale?: number; // PATH width and bounding-shape stroke multiplier (WS9-044, agni 1536); unset/0 -> 1
+  // offBoard keeps a layer off a board's copper, as the colour-by lens is, which colours a board's net
+  // labels rather than every trace (agni issue 2425). The page never sends it to the server.
+  offBoard?: boolean;
 }
 
 // FocusStyle is the part of a user highlight style that withFocusShape stamps onto the focus

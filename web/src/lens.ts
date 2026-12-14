@@ -88,13 +88,13 @@ export function lensOf(
   }
   if (hatch.length > 0) {
     legend.push({ label: "claims disagree", color: LENS_HATCH, nets: hatch.length });
-    specs.push({ nets: hatch, color: LENS_HATCH, shape: HighlightShape.HATCH } as HighlightSpec);
+    specs.push({ nets: hatch, color: LENS_HATCH, shape: HighlightShape.HATCH, offBoard: true });
   }
   return { legend, others: rest.length, hatched: hatch.length, specs, byNet };
 }
 
 function path(nets: string[], color: string): HighlightSpec {
-  return { nets, color, alpha: LENS_ALPHA, shape: HighlightShape.PATH } as HighlightSpec;
+  return { nets, color, alpha: LENS_ALPHA, shape: HighlightShape.PATH, offBoard: true };
 }
 
 // paletteAvoidsFocus is the guard the palette keeps: the focus highlighter's colour is never a lens

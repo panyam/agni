@@ -2557,9 +2557,11 @@ export class ViewerPresenter {
     await this.refreshSvgOverlay();
   }
 
-  // drawnHighlights is what the canvas lights: the lens's layers, then the page's.
-  private drawnHighlights(): HighlightSpec[] {
-    return this.lensSpecs.length ? [...this.lensSpecs, ...this.highlights] : this.highlights;
+  // drawnHighlights is what the canvas lights: the lens's layers, then the page's. The SVG overlay of a
+  // board leaves the lens out, as the WebGL canvas does, since a board's net labels carry it.
+  private drawnHighlights(forOverlay = false): HighlightSpec[] {
+    if (!this.lensSpecs.length || (forOverlay && this.currentSheet === "board")) return this.highlights;
+    return [...this.lensSpecs, ...this.highlights];
   }
 
   async setHighlights(specs: HighlightSpec[]): Promise<void> {
@@ -2594,7 +2596,7 @@ export class ViewerPresenter {
   // and must be re-fetched with the base document.
   private async refreshSvgOverlay(): Promise<void> {
     if (this.mode !== "svg" || !this.currentSheet) return;
-    if (this.drawnHighlights().length === 0) {
+    if (this.drawnHighlights(true).length === 0) {
       this.render.setSvgOverlay("");
       return;
     }
@@ -2605,7 +2607,7 @@ export class ViewerPresenter {
         layout: this.currentLayout,
         symbols: this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH,
         format: SheetFormat.SVG,
-        specs: this.drawnHighlights(),
+        specs: this.drawnHighlights(true).map(({ offBoard: _, ...spec }) => spec),
       });
       this.render.setSvgOverlay(resp.content.case === "svg" ? resp.content.value : "");
     } catch {

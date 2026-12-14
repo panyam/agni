@@ -886,7 +886,8 @@ export class CanvasComponent extends BaseComponent {
     const sb = boundsOfVertices(sheet.vertices);
     const minSpan = Math.min(sb.maxX - sb.minX, sb.maxY - sb.minY);
     const pathHalfWidth = PATH_WIDTH_FRACTION * minSpan;
-    for (const g of highlightSheet(sheet, this.highlights)) {
+    const specs = sheet.sheetId === "board" ? this.highlights.filter((h) => !h.offBoard) : this.highlights;
+    for (const g of highlightSheet(sheet, specs)) {
       for (const s of g.subjects) lit.add(s);
       for (const entity of g.entities) {
         const b = entityBounds(sheet.vertices, sheet.primitives, entity);
