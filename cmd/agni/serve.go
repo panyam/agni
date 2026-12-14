@@ -959,6 +959,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// Absent --params leaves it nil, so the params RPC returns no joined specs and never an
 	// error, like the CLI's --params (main.go readModelWithParams).
 	var specs param.ParamProvider
+	// corpus is the --params-url corpus, kept apart from specs, which the rule services wrap. Ingest
+	// watches its generation (agni issue 2501).
+	var corpus *param.Remote
 	if paramsDir != "" && o.paramsURL != "" {
 		return fmt.Errorf("--params and --params-url both name the server-wide corpus; pass one")
 	}
@@ -980,7 +983,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if _, err := remote.Generation(probe); err != nil {
 			return fmt.Errorf("--params-url %q: %w", o.paramsURL, err)
 		}
-		specs = param.NewRemote(remote, paramsMaxAge)
+		corpus = param.NewRemote(remote, paramsMaxAge)
+		specs = corpus
 	}
 
 	mux := http.NewServeMux()
@@ -1316,7 +1320,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			spawn(func() { recheckParts(life, prep, designSvc.DesignNames, packSvc.writes, lines) })
 			// A --params-url corpus a person publishes to moves too, and a board's class layer follows
 			// it (agni issue 2501).
-			if corpus, ok := specs.(*param.Remote); ok {
+			if corpus != nil {
 				spawn(func() { watchCorpus(life, corpus, paramsMaxAge, packSvc.writes, lines) })
 			}
 		}
