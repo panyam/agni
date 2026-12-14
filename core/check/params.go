@@ -459,6 +459,18 @@ var supplySymbols = map[string]bool{
 	"VBAT": true, "VSUP": true, "V+": true,
 }
 
+// supplySymbolNames lists the supply alias set in the order a note prints it, for Rule.ParamSymbols.
+// TestSupplySymbolsCoverTheAliasSet holds it to supplySymbols.
+var supplySymbolNames = []string{"VIN", "VCC", "VDD", "VDDA", "VBAT", "VSUP", "V+"}
+
+// SupplySymbols returns the supply-voltage alias set for Rule.ParamSymbols (agni issue 1207). A run
+// asks the datasheet tier for these symbols on every part, so a supply value no published spec states
+// can be derived before the rail rules read it. A review also reads them to tell "every rail is in
+// range" from "nothing on this design states a supply rating".
+func SupplySymbols() []string {
+	return slices.Clone(supplySymbolNames)
+}
+
 // fetBreakdownSymbols is the alias set for a MOSFET's drain-source breakdown voltage. VGSS is excluded
 // because it is the gate-source rating, a different limit on different terminals and usually much
 // lower, so comparing a rail against it would misreport which rating a design violates.
