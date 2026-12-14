@@ -688,7 +688,8 @@ layer, so the dependency points one way. When a
 design carries no BOM or MPN data the join has no key and parameter checks skip, the same
 skip-not-false-pass behaviour used for unseeded parts. The Model's params tier is the join, set
 with `check.WithParamProvider` on `check.NewModel`. It takes the BomLine MPN first, else the
-component's `mpn` field, and matches case-insensitively and nothing fuzzier.
+component's `mpn` field, and matches case-insensitively with the spaces around it trimmed, and
+nothing fuzzier (`param.MPNKey`, agni issue 2476).
 
 That join is by part identity. `pin-exceeds-abs-max` and `pin-out-of-recommended` consume the finer
 per-pin join (agni issue 190). They act only on a part whose spec carries pin bindings. Every other
