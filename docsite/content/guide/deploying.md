@@ -194,6 +194,30 @@ Your platform's serve pods run `agni serve --config /etc/agni/serve.yaml --role=
 - `OTEL_EXPORTER_OTLP_ENDPOINT` names the hub, `http://agni-telemetry:4318`, so the serve pods'
   telemetry reaches the same tap.
 
+The datasheet pods paste in the same way (agni issue 2554). `--set datasheets.enabled=true --set
+'render.only={datasheets}'` renders two Deployments and their Services:
+
+- `agni-datasheets` is the workbench, on port 80 of its Service.
+- `agni-params` holds the read pods, `agnids params serve`, on port 8090.
+
+Without a bucket in `datasheets.corpus`, it also renders the `agni-corpus` claim the two share. The
+values above apply to both pods. `serviceAccount.name` and `podLabels` let a workload identity sign
+them in to a bucket corpus, as it signs in the agni pods, and `envFrom` goes in as written. Three
+values of their own apply to the datasheet pods alone:
+
+- `datasheets.image.full` names the agnids image as written, such as a digest in your own registry.
+- `datasheets.extraVolumes` and `datasheets.extraVolumeMounts` add to both pods.
+- `datasheets.connectionsKey` names where the workbench reads the key that seals people's
+  connections, `file:<path>` or `env:<NAME>`, as `agni serve --connections-key` takes it. With it
+  set, the pods mount no chart Secret, so a key your platform's secrets driver mounts can stand in.
+
+Your platform's agni pods then read the read pods and link to the workbench. In `serve.yaml` that is
+`datasheets: [http://agni-params:8090]` and `workbench_url:`, the address people open the workbench
+at. To serve the workbench on agni's own host, as `datasheets.sameHost` does, route the path prefix
+`/datasheets/` to `agni-datasheets` on port 80. agni's session cookie then reaches it, so one
+sign-in covers both. A route on a host of its own works too, and then a person signs in there as
+well.
+
 The image runs as uid 10001, so a pod that sets only `runAsNonRoot` starts. `make -C exercises
 platform-chart` runs this on kind, with a stand-in platform chart. Each step a mission ticket still
 has to fix prints `WAIT #N`.

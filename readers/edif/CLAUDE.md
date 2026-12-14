@@ -6,7 +6,7 @@ This file covers the EDIF reader, `.edn` netlists and `.eds` schematic exports, 
 - **A new keyword lookup needs an entry in `keywords`.** `TestEveryLookedUpKeywordIsCanonicalized` fails when one is missing.
 - **When no instance in a file carries a designator, each instance's name becomes its ref-des.** Altium writes no `(designator ...)` and names each instance by its ref-des.
 - **A `portRef` maps to a pin number through the instance's `portInstance` first** and the cell port's own `(designator ...)` second (agni 1193).
-- **A part is keyed by the designator that `instanceBackAnnotate` gives it, in both reads** (agni 1228, `readers/edif/backannotate.go`). An export can renumber parts after layout. The page then draws `R4` while the netlist and the design's `viewMap` say `R1001`.
+- **A part is keyed by the designator that `instanceBackAnnotate` gives it, in both reads** (agni 1228, `readers/edif/backannotate.go`). An export can renumber parts after layout. The page then draws `R4` while the netlist and the `viewMap` say `R1001`. The `viewMap` sits under `design` or in the top cell, where Xpedition writes it (agni 2555).
 - **Back-annotation maps only a top-level instance.** A block's page is drawn once however often the block is placed (#154). `SchematicGeometry.back_annotated` lists every placement relabelled.
 - **A `.eds` is read as a netlist and as geometry, so a fix to one read alone only moves a mismatch.**
 - **A `.eds` netlist is not the `.edn`'s.** An EDIF schematic export registers both a `Design` and a `Geometry` reader. Its nets join portRefs in the same grammar, so any tool parses it as a netlist without complaint. It counts drawn instances and per-sheet segments rather than resolved nets, so its net count runs far higher.
