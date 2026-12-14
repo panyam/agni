@@ -415,6 +415,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -435,6 +436,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -455,6 +457,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -475,6 +478,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -495,6 +499,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -515,6 +520,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -535,6 +541,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -555,6 +562,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -575,6 +583,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -595,6 +604,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -615,6 +625,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -635,6 +646,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -655,6 +667,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -675,6 +688,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -695,6 +709,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -715,6 +730,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -757,6 +773,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "component",
@@ -781,6 +798,7 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -797,6 +815,7 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -813,6 +832,7 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -829,6 +849,7 @@
    ],
    "Witness": null,
    "Reason": "C261 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -845,6 +866,7 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -861,6 +883,7 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -877,6 +900,7 @@
    ],
    "Witness": null,
    "Reason": "C38 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -893,6 +917,7 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -924,6 +949,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -955,6 +981,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -986,6 +1013,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1011,6 +1039,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1036,6 +1065,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1069,6 +1099,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1094,6 +1125,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1119,6 +1151,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1144,6 +1177,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1177,6 +1211,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1210,6 +1245,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1235,6 +1271,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1268,6 +1305,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1293,6 +1331,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1318,6 +1357,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1351,6 +1391,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1376,6 +1417,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1409,6 +1451,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1434,6 +1477,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1459,6 +1503,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1484,6 +1529,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1517,6 +1563,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1542,6 +1589,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1567,6 +1615,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1600,6 +1649,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1633,6 +1683,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1666,6 +1717,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1699,6 +1751,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1732,6 +1785,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1765,6 +1819,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1798,6 +1853,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -1823,6 +1879,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1856,6 +1913,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1889,6 +1947,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1922,6 +1981,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1955,6 +2015,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -1988,6 +2049,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2021,6 +2083,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2054,6 +2117,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2079,6 +2143,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2104,6 +2169,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2137,6 +2203,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2162,6 +2229,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2195,6 +2263,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2228,6 +2297,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -2272,6 +2342,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2297,6 +2368,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2322,6 +2394,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2355,6 +2428,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2380,6 +2454,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2405,6 +2480,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2438,6 +2514,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2463,6 +2540,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2488,6 +2566,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2513,6 +2592,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -2557,6 +2637,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -2601,6 +2682,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -2645,6 +2727,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -2689,6 +2772,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2714,6 +2798,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2747,6 +2832,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2780,6 +2866,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -2805,6 +2892,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2838,6 +2926,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2871,6 +2960,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2904,6 +2994,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -2937,6 +3028,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -2981,6 +3073,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3006,6 +3099,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3039,6 +3133,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3072,6 +3167,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3097,6 +3193,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3122,6 +3219,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3155,6 +3253,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3180,6 +3279,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3213,6 +3313,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3246,6 +3347,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3279,6 +3381,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3304,6 +3407,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3337,6 +3441,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3370,6 +3475,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3403,6 +3509,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3428,6 +3535,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3461,6 +3569,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3494,6 +3603,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3527,6 +3637,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3560,6 +3671,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3593,6 +3705,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3626,6 +3739,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3651,6 +3765,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3684,6 +3799,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3717,6 +3833,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3750,6 +3867,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "pin",
@@ -3783,6 +3901,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -3827,6 +3946,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -3871,6 +3991,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": [
     {
      "Kind": "component",
@@ -3899,6 +4020,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3919,6 +4041,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3939,6 +4062,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3959,6 +4083,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3979,6 +4104,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -3999,6 +4125,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4019,6 +4146,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4039,6 +4167,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4059,6 +4188,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4079,6 +4209,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4099,6 +4230,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4119,6 +4251,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4139,6 +4272,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4159,6 +4293,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4179,6 +4314,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4199,6 +4335,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4219,6 +4356,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4239,6 +4377,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4259,6 +4398,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4279,6 +4419,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4299,6 +4440,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4319,6 +4461,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4339,6 +4482,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4359,6 +4503,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4379,6 +4524,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4399,6 +4545,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4419,6 +4566,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4439,6 +4587,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4459,6 +4608,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4479,6 +4629,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4499,6 +4650,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4519,6 +4671,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4539,6 +4692,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4559,6 +4713,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4579,6 +4734,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4599,6 +4755,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4619,6 +4776,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4639,6 +4797,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4661,6 +4820,7 @@
    ],
    "Witness": null,
    "Reason": "Q5 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4677,6 +4837,7 @@
    ],
    "Witness": null,
    "Reason": "the net carries a passive part, which may be the pull that fixes it or a series element hiding the driver, so it is not provably floating",
+   "Missing": null,
    "Context": [
     {
      "Kind": "component",
@@ -4714,6 +4875,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4730,6 +4892,7 @@
    ],
    "Witness": null,
    "Reason": "every logic input on the net belongs to a part marked do-not-populate, so nothing on the assembled board listens to it",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4746,6 +4909,7 @@
    ],
    "Witness": null,
    "Reason": "the net carries a passive part, which may be the pull that fixes it or a series element hiding the driver, so it is not provably floating",
+   "Missing": null,
    "Context": [
     {
      "Kind": "component",
@@ -4774,6 +4938,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4794,6 +4959,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4814,6 +4980,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4834,6 +5001,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4854,6 +5022,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4874,6 +5043,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4894,6 +5064,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4914,6 +5085,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4934,6 +5106,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4954,6 +5127,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4974,6 +5148,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -4994,6 +5169,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5014,6 +5190,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5034,6 +5211,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5054,6 +5232,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5074,6 +5253,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5094,6 +5274,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5114,6 +5295,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5134,6 +5316,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5154,6 +5337,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5174,6 +5358,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5194,6 +5379,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5214,6 +5400,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5234,6 +5421,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5254,6 +5442,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5274,6 +5463,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5294,6 +5484,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5314,6 +5505,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5334,6 +5526,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5354,6 +5547,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5374,6 +5568,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5394,6 +5589,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5414,6 +5610,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5434,6 +5631,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5454,6 +5652,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5474,6 +5673,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5494,6 +5694,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5514,6 +5715,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5534,6 +5736,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5554,6 +5757,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5574,6 +5778,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5594,6 +5799,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5614,6 +5820,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5647,6 +5854,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5680,6 +5888,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5713,6 +5922,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5746,6 +5956,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5779,6 +5990,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5812,6 +6024,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5845,6 +6058,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5878,6 +6092,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5911,6 +6126,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5944,6 +6160,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -5977,6 +6194,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6010,6 +6228,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6043,6 +6262,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6076,6 +6296,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6109,6 +6330,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6142,6 +6364,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6175,6 +6398,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6208,6 +6432,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6241,6 +6466,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6274,6 +6500,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6290,6 +6517,7 @@
    ],
    "Witness": null,
    "Reason": "the net carries no via, so there is no drill to compare",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6306,6 +6534,7 @@
    ],
    "Witness": null,
    "Reason": "the net carries no via, so there is no drill to compare",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6339,6 +6568,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6372,6 +6602,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6388,6 +6619,7 @@
    ],
    "Witness": null,
    "Reason": "the net carries no via, so there is no drill to compare",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6421,6 +6653,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6454,6 +6687,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6487,6 +6721,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6520,6 +6755,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6553,6 +6789,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6573,6 +6810,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6593,6 +6831,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6613,6 +6852,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6633,6 +6873,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6653,6 +6894,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6673,6 +6915,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6693,6 +6936,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6713,6 +6957,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6733,6 +6978,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6753,6 +6999,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6773,6 +7020,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6793,6 +7041,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6813,6 +7062,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6833,6 +7083,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6853,6 +7104,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6873,6 +7125,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6893,6 +7146,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6909,6 +7163,7 @@
    ],
    "Witness": null,
    "Reason": "every power-input pin on the net belongs to a part marked do-not-populate, so nothing on the assembled board draws from it",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -6938,6 +7193,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -6984,6 +7240,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7021,6 +7278,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7041,6 +7299,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7061,6 +7320,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7081,6 +7341,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7101,6 +7362,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7121,6 +7383,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7141,6 +7404,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7161,6 +7425,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7181,6 +7446,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7201,6 +7467,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7221,6 +7488,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7241,6 +7509,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7261,6 +7530,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7281,6 +7551,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7301,6 +7572,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7321,6 +7593,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7341,6 +7614,89 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "rail-nominal-out-of-recommended",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U6",
+     "Pin": "1",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a recommended operating supply row",
+   "Missing": {
+    "MPN": "LTC4412IS6#TRMPBF",
+    "Manufacturer": "",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "rail-nominal-out-of-recommended",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U6",
+     "Pin": "2",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a recommended operating supply row",
+   "Missing": {
+    "MPN": "LTC4412IS6#TRMPBF",
+    "Manufacturer": "",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "rail-nominal-out-of-recommended",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U61",
+     "Pin": "1",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "U61 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "rail-nominal-out-of-recommended",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U61",
+     "Pin": "2",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "U61 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7357,6 +7713,7 @@
    ],
    "Witness": null,
    "Reason": "the name declares 3.3V but the design types no power-input pin on the net, so the second channel this rule needs is absent and the name alone could equally be a signal that swings at 3.3V",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7382,6 +7739,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7407,6 +7765,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7432,6 +7791,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7474,6 +7834,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7516,6 +7877,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7541,6 +7903,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7566,6 +7929,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7591,6 +7955,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7616,6 +7981,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7641,6 +8007,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7666,6 +8033,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7691,6 +8059,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7733,6 +8102,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7775,6 +8145,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7817,6 +8188,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -7859,6 +8231,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7884,6 +8257,89 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "supply-exceeds-abs-max",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U6",
+     "Pin": "1",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a absolute-maximum supply row",
+   "Missing": {
+    "MPN": "LTC4412IS6#TRMPBF",
+    "Manufacturer": "",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "supply-exceeds-abs-max",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U6",
+     "Pin": "2",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a absolute-maximum supply row",
+   "Missing": {
+    "MPN": "LTC4412IS6#TRMPBF",
+    "Manufacturer": "",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "supply-exceeds-abs-max",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U61",
+     "Pin": "1",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "U61 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "supply-exceeds-abs-max",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "pin",
+     "Ref": "U61",
+     "Pin": "2",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "U61 is marked do-not-populate, so the assembled board has no such part to judge",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7913,6 +8369,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7942,6 +8399,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -7971,6 +8429,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8000,6 +8459,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8029,6 +8489,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8058,6 +8519,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8087,6 +8549,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8116,6 +8579,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8145,6 +8609,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8174,6 +8639,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8203,6 +8669,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8223,6 +8690,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8243,6 +8711,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -8280,6 +8749,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": {
     "Severity": "",
@@ -8317,6 +8787,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8337,6 +8808,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8357,6 +8829,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8377,6 +8850,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8397,6 +8871,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8417,6 +8892,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8437,6 +8913,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8457,6 +8934,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8477,6 +8955,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8497,6 +8976,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8517,6 +8997,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8537,6 +9018,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8557,6 +9039,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8577,6 +9060,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8597,6 +9081,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8617,6 +9102,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8637,6 +9123,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8657,6 +9144,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8677,6 +9165,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8697,6 +9186,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8717,6 +9207,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8737,6 +9228,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8757,6 +9249,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8777,6 +9270,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8797,6 +9291,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8817,6 +9312,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8837,6 +9333,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8857,6 +9354,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8877,6 +9375,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8897,6 +9396,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8917,6 +9417,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8937,6 +9438,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8957,6 +9459,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -8977,6 +9480,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9002,6 +9506,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9027,6 +9532,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9052,6 +9558,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9077,6 +9584,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9102,6 +9610,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9127,6 +9636,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9152,6 +9662,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9177,6 +9688,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9202,6 +9714,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9227,6 +9740,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9252,6 +9766,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9277,6 +9792,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9302,6 +9818,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9327,6 +9844,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9352,6 +9870,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9377,6 +9896,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9402,6 +9922,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9427,6 +9948,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9452,6 +9974,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9472,6 +9995,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9492,6 +10016,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9512,6 +10037,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9532,6 +10058,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9552,6 +10079,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9572,6 +10100,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9592,6 +10121,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9612,6 +10142,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9632,6 +10163,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9652,6 +10184,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9672,6 +10205,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9692,6 +10226,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9712,6 +10247,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9732,6 +10268,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9752,6 +10289,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9772,6 +10310,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9792,6 +10331,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9812,6 +10352,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9832,6 +10373,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9852,6 +10394,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9872,6 +10415,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9892,6 +10436,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9912,6 +10457,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9932,6 +10478,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9952,6 +10499,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9972,6 +10520,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -9992,6 +10541,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10012,6 +10562,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10032,6 +10583,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10052,6 +10604,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10072,6 +10625,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10092,6 +10646,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10112,6 +10667,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10132,6 +10688,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10152,6 +10709,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10172,6 +10730,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10192,6 +10751,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10212,6 +10772,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10232,6 +10793,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10252,6 +10814,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10272,6 +10835,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10292,6 +10856,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10312,6 +10877,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10332,6 +10898,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10352,6 +10919,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10372,6 +10940,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10392,6 +10961,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10412,6 +10982,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10432,6 +11003,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10452,6 +11024,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10472,6 +11045,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10492,6 +11066,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10512,6 +11087,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10532,6 +11108,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10552,6 +11129,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10572,6 +11150,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -10592,6 +11171,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   }

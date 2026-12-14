@@ -434,6 +434,15 @@ func (m *irModel) PartSpec(refDes string) *parampb.PartSpec {
 	return m.specs.Lookup(m.mpn[refDes])
 }
 
+// ParamResolution asks the provider how it answered the part's symbol, when the provider resolves.
+func (m *irModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
+	r, ok := m.specs.(param.Resolutions)
+	if !ok {
+		return nil
+	}
+	return r.Resolution(m.mpn[refDes], symbol)
+}
+
 // SpecCorpus names the corpus that a spec came from, for a spec this model was given. It needs the
 // provider to say (param.Layered can), and returns "" otherwise. Run and RunVerdicts stamp it onto
 // every datasheet citation.
@@ -748,6 +757,40 @@ type UnmetDependency struct {
 	// SpecAbsent separates "no spec for this part" from "a spec that states no such symbol", because the
 	// next step differs (extract a document, versus find one fact in one already read).
 	SpecAbsent bool
+	// Source is how the datasheet tier answered when the run asked for the symbol, and Document is
+	// the part's datasheet when the tier knows one (agni issue 1207). Both are zero when the tier does
+	// not resolve.
+	Source   parampb.ResolutionSource
+	Document string
+}
+
+// MissingParams describes what a rule lacked to judge a part: the part, the symbols it looked for,
+// joined with "/" as a needs-data note joins them, and how the datasheet tier answered. A rule sets
+// it on a not-considered verdict, and a review lists it as the item's unmet dependency, whatever the
+// item's outcome (agni issue 1207).
+//
+// The tier's answers for each symbol fold into one. A person is needed when any symbol's document
+// is known and nothing automatic found it. Otherwise the first answer the tier gave stands.
+func MissingParams(m Model, refDes string, symbols []string) UnmetDependency {
+	spec := m.PartSpec(refDes)
+	d := UnmetDependency{
+		MPN: m.ComponentMPN(refDes), Manufacturer: spec.GetManufacturer(),
+		Symbol: strings.Join(symbols, "/"), SpecAbsent: spec == nil,
+	}
+	for _, s := range symbols {
+		r := m.ParamResolution(refDes, s)
+		if r == nil {
+			continue
+		}
+		if d.Document == "" {
+			d.Document = r.GetDocument()
+		}
+		if d.Source == parampb.ResolutionSource_RESOLUTION_SOURCE_UNSPECIFIED ||
+			r.GetSource() == parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON {
+			d.Source = r.GetSource()
+		}
+	}
+	return d
 }
 
 // UnseededSymbols reports the (part, symbol) pairs that SeedsAnySymbol found nothing for. It makes

@@ -18,6 +18,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -38,6 +39,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -54,6 +56,7 @@
    ],
    "Witness": null,
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -70,6 +73,7 @@
    ],
    "Witness": null,
    "Reason": "the net carries no via, so there is no drill to compare",
+   "Missing": null,
    "Context": null,
    "Finding": null
   },
@@ -90,6 +94,7 @@
     "Datasheet": null
    },
    "Reason": "",
+   "Missing": null,
    "Context": null,
    "Finding": null
   }

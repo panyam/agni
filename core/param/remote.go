@@ -38,8 +38,12 @@ type Prefetcher interface {
 type SymbolPrefetcher interface {
 	Prefetcher
 	PrefetchSymbols(ctx context.Context, mpns, symbols []string) error
-	// Resolution reports how a part's symbol was answered. It returns nil for a part never
-	// prefetched, so a caller can tell "not asked" from "asked and unresolved".
+	Resolutions
+}
+
+// Resolutions reports how a datasheet tier answered a part's symbol. Resolution returns nil for a
+// part never prefetched, so a caller can tell "not asked" from "asked and unresolved".
+type Resolutions interface {
 	Resolution(mpn, symbol string) *parampb.Resolution
 }
 

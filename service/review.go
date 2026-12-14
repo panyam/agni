@@ -626,7 +626,7 @@ func reviewParent(parent string) (string, error) {
 	return parent, nil
 }
 
-// unmetProtos carries a needs-data item's unmet dependencies onto the wire. UnseededSymbols sorted
+// unmetProtos carries an item's unmet dependencies onto the wire. UnseededSymbols sorted
 // them, and this keeps that order. The results document's byte-for-byte re-render relies on it.
 func unmetProtos(deps []check.UnmetDependency) []*checkspb.UnmetDependency {
 	if len(deps) == 0 {
@@ -636,6 +636,7 @@ func unmetProtos(deps []check.UnmetDependency) []*checkspb.UnmetDependency {
 	for _, d := range deps {
 		out = append(out, &checkspb.UnmetDependency{
 			Mpn: d.MPN, Manufacturer: d.Manufacturer, Symbol: d.Symbol, SpecAbsent: d.SpecAbsent,
+			Source: d.Source, Document: d.Document,
 		})
 	}
 	return out
