@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"os"
@@ -41,3 +42,12 @@ func sha256Hex(body string) string {
 
 // tableOf is a fixed mount table over ms, as a server started with those flags serves.
 func tableOf(ms []mounts.Mount) *mountset.Table { return mountset.NewTable(ms...) }
+
+// newOSDraftStore is a draft store over the corpus folder dir, for tests that hold a folder.
+func newOSDraftStore(dir string) *draftStore {
+	c, err := openCorpusURL(context.Background(), dir, false)
+	if err != nil {
+		panic(err)
+	}
+	return newDraftStore(c)
+}

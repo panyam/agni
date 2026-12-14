@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -13,6 +14,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
+	"github.com/panyam/agni/internal/storeurl"
 )
 
 // publishCmd publishes a draft from the corpus's store by MPN (agni issues 747, 749). It is the
@@ -37,10 +39,11 @@ an MPN again replaces its earlier published spec.
   agnids publish LM1117 --corpus params/`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := requireDir("--corpus", dir); err != nil {
+			c, err := openCorpusURL(cmd.Context(), dir, true)
+			if err != nil {
 				return err
 			}
-			p, err := newOSDraftStore(dir).Publish(cmd.Context(), args[0])
+			p, err := newDraftStore(c).Publish(cmd.Context(), args[0])
 			var refused *dsservice.PublishRefused
 			if errors.As(err, &refused) {
 				var b strings.Builder
@@ -61,7 +64,7 @@ an MPN again replaces its earlier published spec.
 			return nil
 		},
 	}
-	c.Flags().StringVar(&dir, "corpus", "", "the corpus directory holding the draft and the published specs (required)")
+	c.Flags().StringVar(&dir, "corpus", "", "the corpus holding the draft and the published specs, a folder or a bucket prefix such as s3://<bucket>/<prefix> (required)")
 	return c
 }
 
@@ -90,14 +93,15 @@ corpus does not seed yet is published from the reference alone.
   agnids merge-mux kw47-rev-b.pin_mux.yaml --corpus params/ --replace`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := requireDir("--corpus", dir); err != nil {
+			c, err := openCorpusURL(cmd.Context(), dir, true)
+			if err != nil {
 				return err
 			}
 			mux, err := os.ReadFile(args[0]) // #nosec G304 -- the reference file the user named
 			if err != nil {
 				return err
 			}
-			p, err := writePromoted(dir, func(fsys fs.FS, prev *corpus.Index) (*corpus.Promoted, error) {
+			p, err := writePromoted(cmd.Context(), c, func(fsys fs.FS, prev *corpus.Index) (*corpus.Promoted, error) {
 				return corpus.MergeMux(mux, param.PinMuxMerge{Replace: replace}, fsys, prev)
 			})
 			if err != nil {
@@ -111,20 +115,35 @@ corpus does not seed yet is published from the reference alone.
 			return nil
 		},
 	}
-	c.Flags().StringVar(&dir, "corpus", "", "the corpus directory holding the published specs (required)")
+	c.Flags().StringVar(&dir, "corpus", "", "the corpus holding the published specs, a folder or a bucket prefix (required)")
 	c.Flags().BoolVar(&replace, "replace", false, "replace a joined pin's alternates rather than adding to them, for a revised table")
 	return c
 }
 
-// requireDir reports a flag that is unset or does not name a directory.
-func requireDir(flag, dir string) error {
-	if dir == "" {
-		return fmt.Errorf("%s <dir> is required", flag)
+// openCorpusURL opens the corpus value names, a folder or a bucket prefix (agni issue 2481). A bare
+// path, or a file:// URL with a relative path, is a folder on this machine. existing refuses a folder
+// that is not there, so a mistyped path is an error rather than a new, empty corpus.
+func openCorpusURL(ctx context.Context, value string, existing bool, opts ...storeurl.Option) (*storeurl.Corpus, error) {
+	if value == "" {
+		return nil, fmt.Errorf("--corpus is required")
 	}
-	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
-		return fmt.Errorf("%s %q is not a directory", flag, dir)
+	if ctx == nil {
+		ctx = context.Background()
 	}
-	return nil
+	if dir, isFile := strings.CutPrefix(value, "file://"); isFile || !strings.Contains(value, "://") {
+		if !isFile {
+			dir = value
+		}
+		abs, err := filepath.Abs(filepath.FromSlash(dir))
+		if err != nil {
+			return nil, err
+		}
+		if fi, err := os.Stat(abs); existing && (err != nil || !fi.IsDir()) {
+			return nil, fmt.Errorf("--corpus %q is not a directory", value)
+		}
+		value = "file://" + filepath.ToSlash(abs)
+	}
+	return storeurl.OpenCorpus(ctx, "corpus", value, opts...)
 }
 
 // indexCmd rebuilds a corpus's index from its files. The files are the source of truth. Run it after
@@ -133,7 +152,7 @@ func requireDir(flag, dir string) error {
 func indexCmd() *cobra.Command {
 	var check bool
 	c := &cobra.Command{
-		Use:   "index <params dir>",
+		Use:   "index <corpus>",
 		Short: "Rebuild a corpus's index from its spec files, or check that it is current",
 		Long: `Walk a published corpus, validate every spec as LoadSet does, and rewrite its index
 (` + corpus.IndexFile + `). The generation advances only when the entries changed. A file that does not
@@ -147,10 +166,18 @@ listing each MPN that differs.
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dir := args[0]
-			if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
-				return fmt.Errorf("%q is not a directory", dir)
+			c, err := openCorpusURL(cmd.Context(), dir, true)
+			if err != nil {
+				return err
 			}
-			fsys := os.DirFS(dir)
+			fsys, err := c.FS(cmd.Context())
+			if err != nil {
+				return err
+			}
+			version, err := versionOrNone(cmd.Context(), c, corpus.IndexFile)
+			if err != nil {
+				return err
+			}
 			prev, err := readIndex(fsys)
 			if err != nil {
 				return err
@@ -174,7 +201,7 @@ listing each MPN that differs.
 				fmt.Fprintf(out, "%s unchanged: %d specs, generation %d\n", corpus.IndexFile, len(next.Entries), next.Generation)
 				return nil
 			}
-			if err := writeIndex(dir, next); err != nil {
+			if err := writeIndex(cmd.Context(), c, next, version); err != nil {
 				return err
 			}
 			fmt.Fprintf(out, "%s updated: %d specs, generation %d\n", corpus.IndexFile, len(next.Entries), next.Generation)
@@ -195,35 +222,4 @@ func readIndex(fsys fs.FS) (*corpus.Index, error) {
 		return nil, nil
 	}
 	return ix, err
-}
-
-// writeIndex writes the index into the corpus directory.
-func writeIndex(dir string, ix *corpus.Index) error {
-	b, err := ix.Marshal()
-	if err != nil {
-		return err
-	}
-	return writeAtomic(filepath.Join(dir, corpus.IndexFile), b)
-}
-
-// writeAtomic replaces path with data through a temporary file in the same directory and a rename,
-// so a reader of the corpus sees the old file or the new one and never half of either.
-func writeAtomic(path string, data []byte) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name()) // a no-op once the rename has happened
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Chmod(0o644); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), path)
 }

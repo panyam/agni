@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"github.com/panyam/goapplib/storage/mounts"
 	"os"
 	"path/filepath"
 	"testing"
@@ -10,6 +11,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -45,7 +47,7 @@ func TestOSDraftStoreCAS(t *testing.T) {
 	if v2, err := st.Save(ctx, draftFor("LM1117"), v1); err != nil || v2 == v1 {
 		t.Fatalf("cas update: %q %v", v2, err)
 	}
-	if _, err := os.Stat(filepath.Join(st.dir, "drafts", "LM1117.draft.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(st.c.Dir(), "drafts", "LM1117.draft.json")); err != nil {
 		t.Fatalf("draft not under the corpus's drafts/: %v", err)
 	}
 }
@@ -129,4 +131,42 @@ func unprovenanced(mpn string) *parampb.PartSpec {
 		panic(err)
 	}
 	return s
+}
+
+// Two workbenches over one corpus each read the index's version before they write it, so the second
+// to publish, holding a version the first moved, gets a conflict rather than writing over the
+// first's index (agni issue 2481). Over a bucket the guard is the object's version, over a folder
+// the file's hash under the folder driver's lock.
+func TestAPublicationOverAMovedIndexIsAConflict(t *testing.T) {
+	dir := draftCorpus(t)
+	if _, err := runAgnids(t, "index", dir); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	c, err := openCorpusURL(ctx, dir, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stale, err := versionOrNone(ctx, c, corpus.IndexFile)
+	if err != nil || stale == "" {
+		t.Fatalf("the indexed corpus's index version = %q, %v; want one", stale, err)
+	}
+	fsys, err := c.FS(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := readIndex(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := newDraftStore(c).Publish(ctx, "ACME-LDO-1V8"); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeIndex(ctx, c, before, stale); !errors.Is(err, mounts.ErrConflict) {
+		t.Errorf("writing the index over a version another publication moved = %v; want a conflict", err)
+	}
+	after, err := readIndex(fsys)
+	if err != nil || after.Generation <= before.Generation {
+		t.Errorf("the index after the refused write is at generation %d, %v; want the publication's, past %d", after.Generation, err, before.Generation)
+	}
 }

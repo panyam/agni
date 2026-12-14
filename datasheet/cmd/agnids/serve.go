@@ -39,7 +39,8 @@ import (
 // DatasheetService holds the workbench's whole API, including its folder tree, so agnids can be
 // hosted apart from the engine's `agni serve` (agni issue 744).
 func serveCmd() *cobra.Command {
-	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, storeURL, uploadsURL, uploadsCache string
+	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, workDir, storeURL, uploadsURL, uploadsCache string
+	var s3Endpoint, gcsEndpoint, azblobEndpoint string
 	var auth, tlsCert, tlsKey string
 	var trustedProxy, grantFlags []string
 	var grantsFile string
@@ -102,9 +103,17 @@ func serveCmd() *cobra.Command {
 				}
 			}
 			var store param.Fetcher
+			var corpusAt *storeurl.Corpus
 			if corpusDir != "" {
-				if store, err = openCorpus(corpusDir, cmd.ErrOrStderr()); err != nil {
+				if corpusAt, err = openCorpusURL(cmd.Context(), corpusDir, false, storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)); err != nil {
+					return err
+				}
+				if store, err = openCorpusStore(cmd.Context(), corpusAt, cmd.ErrOrStderr()); err != nil {
 					return fmt.Errorf("--corpus %q: %w", corpusDir, err)
+				}
+				// A folder corpus keeps what the workbench derives beside its specs, as it always has.
+				if workDir == "" {
+					workDir = corpusAt.Dir()
 				}
 			}
 			// With --connections-key a caller sees a private mount when their own connection reads its
@@ -113,7 +122,7 @@ func serveCmd() *cobra.Command {
 			if access.checks() {
 				wa.guard = service.NewAccessGuard(table, "")
 			}
-			mux := newWorkbenchMux(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusDir, store)
+			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), workDir, corpusAt, store)
 			scheme := "http"
 			if tlsCert != "" {
 				scheme = "https"
@@ -131,7 +140,11 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
 	c.Flags().StringVar(&webDir, "web-dir", "datasheet/web", "directory holding the workbench's built assets (templates/DatasheetsPage.html, static/datasheets.js, static/pdf.worker.js); the default is where a repo checkout keeps them, after `make ui`")
 	c.Flags().StringVar(&viewerURL, "viewer-url", "", "where the viewer (`agni serve`) is served, e.g. http://host:8080; the workbench's heading links home there, and is plain text when this is empty")
-	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agni params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&workDir, "work-dir", "", "a folder on this machine for what the workbench derives from a datasheet PDF, its doc-IR and its annotations, which PDF extraction writes as files. Empty is the --corpus folder, or nowhere for a bucket corpus, and then the workbench extracts nothing")
+	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus reads and writes, for an S3-compatible store such as MinIO. Empty is AWS")
+	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus reads and writes. Empty is Google's")
+	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus reads and writes, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
 	c.Flags().StringVar(&storeURL, "store", "", "agni serve's --store, as a URL such as file:///srv/agni/meta, sqlite:///srv/agni.db, postgres://agni@db/agni or datastore://project?namespace=agni; with --uploads, the workbench also serves the mounts agni serve made at runtime, such as a GitHub snapshot, and sees a new one within a second. It only reads them")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "agni serve's --uploads-cache, the local folder in front of an s3:// or gs:// --uploads, where the views are. It only reads them (agni issue 1730)")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "agni serve's --uploads, as a URL such as file:///srv/agni/files, where the runtime mounts' files are. Needs --store")
@@ -147,21 +160,35 @@ func serveCmd() *cobra.Command {
 	return c
 }
 
-// newWorkbenchMux routes everything agnids serves: the DatasheetService API, the raw PDFs the
-// workbench renders, its static bundle, the page itself, and a liveness probe. It is separate from
-// serveCmd so a test can drive the real routes without a listener.
+// newWorkbenchMux is newWorkbenchMuxFor over a corpus folder, which also holds what the workbench
+// derives, as a test holds one.
 func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, corpusDir string, corpusStore param.Fetcher) *http.ServeMux {
+	var c *storeurl.Corpus
+	if corpusDir != "" {
+		var err error
+		if c, err = openCorpusURL(context.Background(), corpusDir, false); err != nil {
+			panic(err)
+		}
+	}
+	return newWorkbenchMuxFor(ms, access, webDir, pdf2doc, viewerURL, corpusDir, c, corpusStore)
+}
+
+// newWorkbenchMuxFor routes everything agnids serves: the DatasheetService API, the raw PDFs the
+// workbench renders, its static bundle, the page itself, and a liveness probe. It is separate from
+// serveCmd so a test can drive the real routes without a listener. workDir holds what the workbench
+// derives from a PDF, and c the published corpus and its drafts.
+func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, workDir string, c *storeurl.Corpus, corpusStore param.Fetcher) *http.ServeMux {
 	mux := http.NewServeMux()
 	// Drafts live in the published corpus's store, so a server with no --corpus has none, and the
 	// draft rpcs say to start it with one.
 	var drafts dsservice.DraftStore
-	if corpusDir != "" {
-		drafts = newOSDraftStore(corpusDir)
+	if c != nil {
+		drafts = newDraftStore(c)
 	}
-	// A datasheet's doc-IR and annotations live in the corpus store, keyed by the PDF's hash, so the
+	// A datasheet's doc-IR and annotations live in the work folder, keyed by the PDF's hash, so the
 	// mounts are only read (agni issue 1734).
 	guard := access.guard
-	d := derived{mounts: ms, guard: guard, corpus: corpusDir}
+	d := derived{mounts: ms, guard: guard, corpus: workDir}
 	svc := dsservice.NewDatasheetService(&osDocLoader{derived: d}, drafts,
 		&osDocExtractor{derived: d, cmd: pdf2doc}, &osAnnotationStore{derived: d})
 	path, handler := dsapiconnect.NewDatasheetServiceHandler(svc, dsserver.CodedErrors())
@@ -217,7 +244,23 @@ func openCorpus(dir string, notes io.Writer) (param.Fetcher, error) {
 	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
 		return nil, fmt.Errorf("not a directory")
 	}
-	fsys := os.DirFS(dir)
+	c, err := openCorpusURL(context.Background(), dir, true)
+	if err != nil {
+		return nil, err
+	}
+	return openCorpusStore(context.Background(), c, notes)
+}
+
+// openCorpusStore is openCorpus over a corpus a folder or a bucket prefix holds (agni issue 2481).
+func openCorpusStore(ctx context.Context, c *storeurl.Corpus, notes io.Writer) (param.Fetcher, error) {
+	fsys, err := c.FS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	version, err := versionOrNone(ctx, c, corpus.IndexFile)
+	if err != nil {
+		return nil, err
+	}
 	prev, err := readIndex(fsys)
 	if err != nil {
 		return nil, err
@@ -227,7 +270,7 @@ func openCorpus(dir string, notes io.Writer) (param.Fetcher, error) {
 		return nil, err
 	}
 	if changed {
-		if err := writeIndex(dir, next); err != nil {
+		if err := writeIndex(ctx, c, next, version); err != nil {
 			return nil, err
 		}
 		fmt.Fprintf(notes, "note: indexed the corpus at start: %d specs, generation %d\n", len(next.Entries), next.Generation)
