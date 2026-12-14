@@ -49,6 +49,22 @@ func (l *IndexListing) Datasheets(context.Context) ([]*parampb.Datasheet, error)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", IndexFile, err)
 	}
+	out, err := ParseIndex(data)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range out {
+		d.Document = d.GetSourceUrl()
+		if l.mount != "" {
+			d.Document = "mount://" + l.mount + "/" + path.Clean(d.GetPdf())
+		}
+	}
+	return out, nil
+}
+
+// ParseIndex parses an index.yaml's documents, so a writer can refuse a listing the readers could
+// not parse. A row with no pdf is an error. No row's document is set.
+func ParseIndex(data []byte) ([]*parampb.Datasheet, error) {
 	var doc struct {
 		Documents []map[string]any `yaml:"documents"`
 	}
@@ -68,10 +84,6 @@ func (l *IndexListing) Datasheets(context.Context) ([]*parampb.Datasheet, error)
 		}
 		if d.GetPdf() == "" {
 			return nil, fmt.Errorf("%s: document %d has no pdf", IndexFile, i+1)
-		}
-		d.Document = d.GetSourceUrl()
-		if l.mount != "" {
-			d.Document = "mount://" + l.mount + "/" + path.Clean(d.GetPdf())
 		}
 		out = append(out, d)
 	}

@@ -34,6 +34,7 @@ type fakeDraftStore struct {
 	saveErr    error
 	saved      *dsapi.Draft
 	publishErr error
+	listing    []byte
 }
 
 func (f *fakeDraftStore) Get(context.Context, string) (*dsapi.Draft, bool, error) {
@@ -60,6 +61,11 @@ func (f *fakeDraftStore) Publish(context.Context, string) (*Published, error) {
 		return nil, f.publishErr
 	}
 	return &Published{Generation: 7}, nil
+}
+
+func (f *fakeDraftStore) PutListing(_ context.Context, text []byte) (uint64, error) {
+	f.listing = text
+	return 8, nil
 }
 
 // fakeDocExtractor stands in for the OS extractor. `available` drives the gate, and `doc`/`err`
@@ -383,5 +389,32 @@ func TestExtractAndAnnotateReportAMissingCorpus(t *testing.T) {
 	set := &dsapi.AnnotationSet{Author: "alice"}
 	if _, err := an.SaveAnnotations(ctx, &dsapi.SaveAnnotationsRequest{Uri: uri, Set: set}); !errors.Is(err, ErrNoCorpus) {
 		t.Errorf("SaveAnnotations with no corpus = %v, want ErrNoCorpus", err)
+	}
+}
+
+// A listing the read servers could not parse is refused before anything is written, and so is one
+// that would unlist every document (agni issue 2516).
+func TestPutListingWritesOnlyAListingThatParses(t *testing.T) {
+	ctx := context.Background()
+	store := &fakeDraftStore{}
+	svc := NewDatasheetService(nil, store, nil, nil)
+	for name, bad := range map[string]string{"not yaml": "documents: [", "no pdf": "documents:\n  - vendor: ti\n", "empty": "documents: []\n"} {
+		if _, err := svc.PutListing(ctx, &dsapi.PutListingRequest{IndexYaml: bad}); !errors.Is(err, service.ErrInvalidArgument) {
+			t.Errorf("%s: PutListing = %v; want InvalidArgument", name, err)
+		}
+	}
+	if store.listing != nil {
+		t.Fatalf("a refused listing was written: %q", store.listing)
+	}
+	good := "documents:\n  - pdf: ti/LM1117.pdf\n    variants: [LM1117]\n  - pdf: ti/TPS54331.pdf\n    variants: [TPS54331DR]\n"
+	resp, err := svc.PutListing(ctx, &dsapi.PutListingRequest{IndexYaml: good})
+	if err != nil || resp.GetDocuments() != 2 || resp.GetGeneration() != 8 {
+		t.Fatalf("PutListing = %v, %v; want 2 documents at the store's generation", resp, err)
+	}
+	if string(store.listing) != good {
+		t.Errorf("the store was handed %q; want the request's text", store.listing)
+	}
+	if _, err := NewDatasheetService(nil, nil, nil, nil).PutListing(ctx, &dsapi.PutListingRequest{IndexYaml: good}); !errors.Is(err, ErrNoCorpus) {
+		t.Errorf("PutListing with no corpus = %v; want ErrNoCorpus", err)
 	}
 }

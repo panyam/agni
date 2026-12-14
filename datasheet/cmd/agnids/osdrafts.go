@@ -204,6 +204,40 @@ func writePromoted(ctx context.Context, c *storeurl.Corpus, decide func(fs.FS, *
 	return p, nil
 }
 
+// PutListing writes the corpus's index.yaml over whatever is there, then moves the generation in
+// the corpus index, guarded by the version it read, so a server caching resolutions asks again
+// (agni issue 2516). It holds the publish lock, so a publication and a listing never race on the
+// index.
+func (s *draftStore) PutListing(ctx context.Context, text []byte) (uint64, error) {
+	s.publish.Lock()
+	defer s.publish.Unlock()
+	fsys, err := s.c.FS(ctx)
+	if err != nil {
+		return 0, err
+	}
+	indexVersion, err := versionOrNone(ctx, s.c, corpus.IndexFile)
+	if err != nil {
+		return 0, err
+	}
+	prev, err := readIndex(fsys)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := s.c.Put(ctx, param.IndexFile, text, mounts.AnyVersion); err != nil {
+		return 0, err
+	}
+	// A read server answers an unindexed corpus at generation 1 (param.DirFetcher), so the first index
+	// starts past it.
+	ix := &corpus.Index{Generation: 2}
+	if prev != nil {
+		ix = &corpus.Index{Generation: prev.Generation + 1, Entries: prev.Entries}
+	}
+	if err := writeIndex(ctx, s.c, ix, indexVersion); err != nil {
+		return 0, fmt.Errorf("%s was written but the generation did not move, so run `agnids index %s`: %w", param.IndexFile, s.c, err)
+	}
+	return ix.Generation, nil
+}
+
 // versionOrNone is the store's version of the file at p, or "" when there is none.
 func versionOrNone(ctx context.Context, c *storeurl.Corpus, p string) (mounts.FileVersion, error) {
 	v, err := c.Stat(ctx, p)

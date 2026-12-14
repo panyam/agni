@@ -170,3 +170,36 @@ func TestAPublicationOverAMovedIndexIsAConflict(t *testing.T) {
 		t.Errorf("the index after the refused write is at generation %d, %v; want the publication's, past %d", after.Generation, err, before.Generation)
 	}
 }
+
+// A listing the workbench writes reaches a read server, and moves the generation the read server
+// answers at, so an engine caching resolutions asks again (agni issue 2516).
+func TestAWrittenListingMovesTheGeneration(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	store := newOSDraftStore(dir)
+	read, err := param.NewDirFetcher(os.DirFS(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := read.Generation(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := []byte("documents:\n  - pdf: ti/LM1117.pdf\n    variants: [LM1117]\n")
+	gen, err := store.PutListing(ctx, text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := read.Generation(ctx)
+	if err != nil || after != gen || after <= before {
+		t.Errorf("the read server's generation went %d -> %d (%v); want it to move to %d", before, after, err, gen)
+	}
+	rows, err := param.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
+	if err != nil || len(rows) != 1 {
+		t.Errorf("the corpus lists %v, %v; want the one row written", rows, err)
+	}
+	again, err := store.PutListing(ctx, text)
+	if err != nil || again != gen+1 {
+		t.Errorf("a second write = %d, %v; want generation %d", again, err, gen+1)
+	}
+}

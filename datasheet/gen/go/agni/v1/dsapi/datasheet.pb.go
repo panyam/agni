@@ -75,7 +75,7 @@ func (x ValidationProblem_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ValidationProblem_Kind.Descriptor instead.
 func (ValidationProblem_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{13, 0}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{15, 0}
 }
 
 type GetDocumentRequest struct {
@@ -658,6 +658,105 @@ func (x *SaveDraftResponse) GetProblems() []*ValidationProblem {
 	return nil
 }
 
+type PutListingRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// index_yaml is the listing's text, in the corpus tooling's index.yaml shape.
+	IndexYaml     string `protobuf:"bytes,1,opt,name=index_yaml,json=indexYaml,proto3" json:"index_yaml,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutListingRequest) Reset() {
+	*x = PutListingRequest{}
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutListingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutListingRequest) ProtoMessage() {}
+
+func (x *PutListingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutListingRequest.ProtoReflect.Descriptor instead.
+func (*PutListingRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *PutListingRequest) GetIndexYaml() string {
+	if x != nil {
+		return x.IndexYaml
+	}
+	return ""
+}
+
+type PutListingResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// documents is how many rows the listing holds.
+	Documents int32 `protobuf:"varint,1,opt,name=documents,proto3" json:"documents,omitempty"`
+	// generation is the corpus generation after the write.
+	Generation    uint64 `protobuf:"varint,2,opt,name=generation,proto3" json:"generation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutListingResponse) Reset() {
+	*x = PutListingResponse{}
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutListingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutListingResponse) ProtoMessage() {}
+
+func (x *PutListingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutListingResponse.ProtoReflect.Descriptor instead.
+func (*PutListingResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *PutListingResponse) GetDocuments() int32 {
+	if x != nil {
+		return x.Documents
+	}
+	return 0
+}
+
+func (x *PutListingResponse) GetGeneration() uint64 {
+	if x != nil {
+		return x.Generation
+	}
+	return 0
+}
+
 type PublishDraftRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Mpn           string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
@@ -667,7 +766,7 @@ type PublishDraftRequest struct {
 
 func (x *PublishDraftRequest) Reset() {
 	*x = PublishDraftRequest{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[11]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -679,7 +778,7 @@ func (x *PublishDraftRequest) String() string {
 func (*PublishDraftRequest) ProtoMessage() {}
 
 func (x *PublishDraftRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[11]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -692,7 +791,7 @@ func (x *PublishDraftRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishDraftRequest.ProtoReflect.Descriptor instead.
 func (*PublishDraftRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PublishDraftRequest) GetMpn() string {
@@ -719,7 +818,7 @@ type PublishDraftResponse struct {
 
 func (x *PublishDraftResponse) Reset() {
 	*x = PublishDraftResponse{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[12]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -731,7 +830,7 @@ func (x *PublishDraftResponse) String() string {
 func (*PublishDraftResponse) ProtoMessage() {}
 
 func (x *PublishDraftResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[12]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -744,7 +843,7 @@ func (x *PublishDraftResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PublishDraftResponse.ProtoReflect.Descriptor instead.
 func (*PublishDraftResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PublishDraftResponse) GetPublished() bool {
@@ -798,7 +897,7 @@ type ValidationProblem struct {
 
 func (x *ValidationProblem) Reset() {
 	*x = ValidationProblem{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[13]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -810,7 +909,7 @@ func (x *ValidationProblem) String() string {
 func (*ValidationProblem) ProtoMessage() {}
 
 func (x *ValidationProblem) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[13]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -823,7 +922,7 @@ func (x *ValidationProblem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationProblem.ProtoReflect.Descriptor instead.
 func (*ValidationProblem) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ValidationProblem) GetKind() ValidationProblem_Kind {
@@ -872,7 +971,7 @@ type RegionAnnotation struct {
 
 func (x *RegionAnnotation) Reset() {
 	*x = RegionAnnotation{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[14]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -884,7 +983,7 @@ func (x *RegionAnnotation) String() string {
 func (*RegionAnnotation) ProtoMessage() {}
 
 func (x *RegionAnnotation) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[14]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -897,7 +996,7 @@ func (x *RegionAnnotation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegionAnnotation.ProtoReflect.Descriptor instead.
 func (*RegionAnnotation) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RegionAnnotation) GetRegionId() string {
@@ -971,7 +1070,7 @@ type AnnotationSet struct {
 
 func (x *AnnotationSet) Reset() {
 	*x = AnnotationSet{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[15]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -983,7 +1082,7 @@ func (x *AnnotationSet) String() string {
 func (*AnnotationSet) ProtoMessage() {}
 
 func (x *AnnotationSet) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[15]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1095,7 @@ func (x *AnnotationSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnnotationSet.ProtoReflect.Descriptor instead.
 func (*AnnotationSet) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *AnnotationSet) GetDocId() string {
@@ -1030,7 +1129,7 @@ type GetAnnotationsRequest struct {
 
 func (x *GetAnnotationsRequest) Reset() {
 	*x = GetAnnotationsRequest{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[16]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1042,7 +1141,7 @@ func (x *GetAnnotationsRequest) String() string {
 func (*GetAnnotationsRequest) ProtoMessage() {}
 
 func (x *GetAnnotationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[16]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1055,7 +1154,7 @@ func (x *GetAnnotationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnnotationsRequest.ProtoReflect.Descriptor instead.
 func (*GetAnnotationsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetAnnotationsRequest) GetUri() string {
@@ -1076,7 +1175,7 @@ type GetAnnotationsResponse struct {
 
 func (x *GetAnnotationsResponse) Reset() {
 	*x = GetAnnotationsResponse{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[17]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1088,7 +1187,7 @@ func (x *GetAnnotationsResponse) String() string {
 func (*GetAnnotationsResponse) ProtoMessage() {}
 
 func (x *GetAnnotationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[17]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1101,7 +1200,7 @@ func (x *GetAnnotationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAnnotationsResponse.ProtoReflect.Descriptor instead.
 func (*GetAnnotationsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetAnnotationsResponse) GetSets() []*AnnotationSet {
@@ -1124,7 +1223,7 @@ type SaveAnnotationsRequest struct {
 
 func (x *SaveAnnotationsRequest) Reset() {
 	*x = SaveAnnotationsRequest{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[18]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1136,7 +1235,7 @@ func (x *SaveAnnotationsRequest) String() string {
 func (*SaveAnnotationsRequest) ProtoMessage() {}
 
 func (x *SaveAnnotationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[18]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1149,7 +1248,7 @@ func (x *SaveAnnotationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveAnnotationsRequest.ProtoReflect.Descriptor instead.
 func (*SaveAnnotationsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SaveAnnotationsRequest) GetSet() *AnnotationSet {
@@ -1174,7 +1273,7 @@ type SaveAnnotationsResponse struct {
 
 func (x *SaveAnnotationsResponse) Reset() {
 	*x = SaveAnnotationsResponse{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[19]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1186,7 +1285,7 @@ func (x *SaveAnnotationsResponse) String() string {
 func (*SaveAnnotationsResponse) ProtoMessage() {}
 
 func (x *SaveAnnotationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[19]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1199,7 +1298,7 @@ func (x *SaveAnnotationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveAnnotationsResponse.ProtoReflect.Descriptor instead.
 func (*SaveAnnotationsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{21}
 }
 
 var File_agni_v1_dsapi_datasheet_proto protoreflect.FileDescriptor
@@ -1236,7 +1335,15 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\fbase_version\x18\x02 \x01(\tR\vbaseVersion\"k\n" +
 	"\x11SaveDraftResponse\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12<\n" +
-	"\bproblems\x18\x02 \x03(\v2 .agni.v1.dsapi.ValidationProblemR\bproblems\"'\n" +
+	"\bproblems\x18\x02 \x03(\v2 .agni.v1.dsapi.ValidationProblemR\bproblems\"2\n" +
+	"\x11PutListingRequest\x12\x1d\n" +
+	"\n" +
+	"index_yaml\x18\x01 \x01(\tR\tindexYaml\"R\n" +
+	"\x12PutListingResponse\x12\x1c\n" +
+	"\tdocuments\x18\x01 \x01(\x05R\tdocuments\x12\x1e\n" +
+	"\n" +
+	"generation\x18\x02 \x01(\x04R\n" +
+	"generation\"'\n" +
 	"\x13PublishDraftRequest\x12\x10\n" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\"\xc6\x01\n" +
 	"\x14PublishDraftResponse\x12\x1c\n" +
@@ -1277,14 +1384,16 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\x16SaveAnnotationsRequest\x12.\n" +
 	"\x03set\x18\x01 \x01(\v2\x1c.agni.v1.dsapi.AnnotationSetR\x03set\x12\x10\n" +
 	"\x03uri\x18\x02 \x01(\tR\x03uri\"\x19\n" +
-	"\x17SaveAnnotationsResponse2\xcb\x05\n" +
+	"\x17SaveAnnotationsResponse2\x9e\x06\n" +
 	"\x10DatasheetService\x12T\n" +
 	"\vGetDocument\x12!.agni.v1.dsapi.GetDocumentRequest\x1a\".agni.v1.dsapi.GetDocumentResponse\x12K\n" +
 	"\bGetDraft\x12\x1e.agni.v1.dsapi.GetDraftRequest\x1a\x1f.agni.v1.dsapi.GetDraftResponse\x12Q\n" +
 	"\n" +
 	"ListDrafts\x12 .agni.v1.dsapi.ListDraftsRequest\x1a!.agni.v1.dsapi.ListDraftsResponse\x12N\n" +
 	"\tSaveDraft\x12\x1f.agni.v1.dsapi.SaveDraftRequest\x1a .agni.v1.dsapi.SaveDraftResponse\x12W\n" +
-	"\fPublishDraft\x12\".agni.v1.dsapi.PublishDraftRequest\x1a#.agni.v1.dsapi.PublishDraftResponse\x12W\n" +
+	"\fPublishDraft\x12\".agni.v1.dsapi.PublishDraftRequest\x1a#.agni.v1.dsapi.PublishDraftResponse\x12Q\n" +
+	"\n" +
+	"PutListing\x12 .agni.v1.dsapi.PutListingRequest\x1a!.agni.v1.dsapi.PutListingResponse\x12W\n" +
 	"\fExtractDocIR\x12\".agni.v1.dsapi.ExtractDocIRRequest\x1a#.agni.v1.dsapi.ExtractDocIRResponse\x12]\n" +
 	"\x0eGetAnnotations\x12$.agni.v1.dsapi.GetAnnotationsRequest\x1a%.agni.v1.dsapi.GetAnnotationsResponse\x12`\n" +
 	"\x0fSaveAnnotations\x12%.agni.v1.dsapi.SaveAnnotationsRequest\x1a&.agni.v1.dsapi.SaveAnnotationsResponseB7Z5github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapib\x06proto3"
@@ -1302,7 +1411,7 @@ func file_agni_v1_dsapi_datasheet_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_dsapi_datasheet_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_dsapi_datasheet_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_agni_v1_dsapi_datasheet_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_agni_v1_dsapi_datasheet_proto_goTypes = []any{
 	(ValidationProblem_Kind)(0),     // 0: agni.v1.dsapi.ValidationProblem.Kind
 	(*GetDocumentRequest)(nil),      // 1: agni.v1.dsapi.GetDocumentRequest
@@ -1316,53 +1425,57 @@ var file_agni_v1_dsapi_datasheet_proto_goTypes = []any{
 	(*ListDraftsResponse)(nil),      // 9: agni.v1.dsapi.ListDraftsResponse
 	(*SaveDraftRequest)(nil),        // 10: agni.v1.dsapi.SaveDraftRequest
 	(*SaveDraftResponse)(nil),       // 11: agni.v1.dsapi.SaveDraftResponse
-	(*PublishDraftRequest)(nil),     // 12: agni.v1.dsapi.PublishDraftRequest
-	(*PublishDraftResponse)(nil),    // 13: agni.v1.dsapi.PublishDraftResponse
-	(*ValidationProblem)(nil),       // 14: agni.v1.dsapi.ValidationProblem
-	(*RegionAnnotation)(nil),        // 15: agni.v1.dsapi.RegionAnnotation
-	(*AnnotationSet)(nil),           // 16: agni.v1.dsapi.AnnotationSet
-	(*GetAnnotationsRequest)(nil),   // 17: agni.v1.dsapi.GetAnnotationsRequest
-	(*GetAnnotationsResponse)(nil),  // 18: agni.v1.dsapi.GetAnnotationsResponse
-	(*SaveAnnotationsRequest)(nil),  // 19: agni.v1.dsapi.SaveAnnotationsRequest
-	(*SaveAnnotationsResponse)(nil), // 20: agni.v1.dsapi.SaveAnnotationsResponse
-	(*doc.Document)(nil),            // 21: agni.v1.doc.Document
-	(*param.PartSpec)(nil),          // 22: agni.v1.param.PartSpec
-	(*doc.BBox)(nil),                // 23: agni.v1.doc.BBox
-	(*param.Parameter)(nil),         // 24: agni.v1.param.Parameter
+	(*PutListingRequest)(nil),       // 12: agni.v1.dsapi.PutListingRequest
+	(*PutListingResponse)(nil),      // 13: agni.v1.dsapi.PutListingResponse
+	(*PublishDraftRequest)(nil),     // 14: agni.v1.dsapi.PublishDraftRequest
+	(*PublishDraftResponse)(nil),    // 15: agni.v1.dsapi.PublishDraftResponse
+	(*ValidationProblem)(nil),       // 16: agni.v1.dsapi.ValidationProblem
+	(*RegionAnnotation)(nil),        // 17: agni.v1.dsapi.RegionAnnotation
+	(*AnnotationSet)(nil),           // 18: agni.v1.dsapi.AnnotationSet
+	(*GetAnnotationsRequest)(nil),   // 19: agni.v1.dsapi.GetAnnotationsRequest
+	(*GetAnnotationsResponse)(nil),  // 20: agni.v1.dsapi.GetAnnotationsResponse
+	(*SaveAnnotationsRequest)(nil),  // 21: agni.v1.dsapi.SaveAnnotationsRequest
+	(*SaveAnnotationsResponse)(nil), // 22: agni.v1.dsapi.SaveAnnotationsResponse
+	(*doc.Document)(nil),            // 23: agni.v1.doc.Document
+	(*param.PartSpec)(nil),          // 24: agni.v1.param.PartSpec
+	(*doc.BBox)(nil),                // 25: agni.v1.doc.BBox
+	(*param.Parameter)(nil),         // 26: agni.v1.param.Parameter
 }
 var file_agni_v1_dsapi_datasheet_proto_depIdxs = []int32{
-	21, // 0: agni.v1.dsapi.GetDocumentResponse.document:type_name -> agni.v1.doc.Document
-	21, // 1: agni.v1.dsapi.ExtractDocIRResponse.document:type_name -> agni.v1.doc.Document
-	22, // 2: agni.v1.dsapi.Draft.spec:type_name -> agni.v1.param.PartSpec
+	23, // 0: agni.v1.dsapi.GetDocumentResponse.document:type_name -> agni.v1.doc.Document
+	23, // 1: agni.v1.dsapi.ExtractDocIRResponse.document:type_name -> agni.v1.doc.Document
+	24, // 2: agni.v1.dsapi.Draft.spec:type_name -> agni.v1.param.PartSpec
 	5,  // 3: agni.v1.dsapi.GetDraftResponse.draft:type_name -> agni.v1.dsapi.Draft
 	5,  // 4: agni.v1.dsapi.ListDraftsResponse.drafts:type_name -> agni.v1.dsapi.Draft
 	5,  // 5: agni.v1.dsapi.SaveDraftRequest.draft:type_name -> agni.v1.dsapi.Draft
-	14, // 6: agni.v1.dsapi.SaveDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
-	14, // 7: agni.v1.dsapi.PublishDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
+	16, // 6: agni.v1.dsapi.SaveDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
+	16, // 7: agni.v1.dsapi.PublishDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
 	0,  // 8: agni.v1.dsapi.ValidationProblem.kind:type_name -> agni.v1.dsapi.ValidationProblem.Kind
-	23, // 9: agni.v1.dsapi.RegionAnnotation.bbox:type_name -> agni.v1.doc.BBox
-	24, // 10: agni.v1.dsapi.RegionAnnotation.draft_params:type_name -> agni.v1.param.Parameter
-	15, // 11: agni.v1.dsapi.AnnotationSet.annotations:type_name -> agni.v1.dsapi.RegionAnnotation
-	16, // 12: agni.v1.dsapi.GetAnnotationsResponse.sets:type_name -> agni.v1.dsapi.AnnotationSet
-	16, // 13: agni.v1.dsapi.SaveAnnotationsRequest.set:type_name -> agni.v1.dsapi.AnnotationSet
+	25, // 9: agni.v1.dsapi.RegionAnnotation.bbox:type_name -> agni.v1.doc.BBox
+	26, // 10: agni.v1.dsapi.RegionAnnotation.draft_params:type_name -> agni.v1.param.Parameter
+	17, // 11: agni.v1.dsapi.AnnotationSet.annotations:type_name -> agni.v1.dsapi.RegionAnnotation
+	18, // 12: agni.v1.dsapi.GetAnnotationsResponse.sets:type_name -> agni.v1.dsapi.AnnotationSet
+	18, // 13: agni.v1.dsapi.SaveAnnotationsRequest.set:type_name -> agni.v1.dsapi.AnnotationSet
 	1,  // 14: agni.v1.dsapi.DatasheetService.GetDocument:input_type -> agni.v1.dsapi.GetDocumentRequest
 	6,  // 15: agni.v1.dsapi.DatasheetService.GetDraft:input_type -> agni.v1.dsapi.GetDraftRequest
 	8,  // 16: agni.v1.dsapi.DatasheetService.ListDrafts:input_type -> agni.v1.dsapi.ListDraftsRequest
 	10, // 17: agni.v1.dsapi.DatasheetService.SaveDraft:input_type -> agni.v1.dsapi.SaveDraftRequest
-	12, // 18: agni.v1.dsapi.DatasheetService.PublishDraft:input_type -> agni.v1.dsapi.PublishDraftRequest
-	3,  // 19: agni.v1.dsapi.DatasheetService.ExtractDocIR:input_type -> agni.v1.dsapi.ExtractDocIRRequest
-	17, // 20: agni.v1.dsapi.DatasheetService.GetAnnotations:input_type -> agni.v1.dsapi.GetAnnotationsRequest
-	19, // 21: agni.v1.dsapi.DatasheetService.SaveAnnotations:input_type -> agni.v1.dsapi.SaveAnnotationsRequest
-	2,  // 22: agni.v1.dsapi.DatasheetService.GetDocument:output_type -> agni.v1.dsapi.GetDocumentResponse
-	7,  // 23: agni.v1.dsapi.DatasheetService.GetDraft:output_type -> agni.v1.dsapi.GetDraftResponse
-	9,  // 24: agni.v1.dsapi.DatasheetService.ListDrafts:output_type -> agni.v1.dsapi.ListDraftsResponse
-	11, // 25: agni.v1.dsapi.DatasheetService.SaveDraft:output_type -> agni.v1.dsapi.SaveDraftResponse
-	13, // 26: agni.v1.dsapi.DatasheetService.PublishDraft:output_type -> agni.v1.dsapi.PublishDraftResponse
-	4,  // 27: agni.v1.dsapi.DatasheetService.ExtractDocIR:output_type -> agni.v1.dsapi.ExtractDocIRResponse
-	18, // 28: agni.v1.dsapi.DatasheetService.GetAnnotations:output_type -> agni.v1.dsapi.GetAnnotationsResponse
-	20, // 29: agni.v1.dsapi.DatasheetService.SaveAnnotations:output_type -> agni.v1.dsapi.SaveAnnotationsResponse
-	22, // [22:30] is the sub-list for method output_type
-	14, // [14:22] is the sub-list for method input_type
+	14, // 18: agni.v1.dsapi.DatasheetService.PublishDraft:input_type -> agni.v1.dsapi.PublishDraftRequest
+	12, // 19: agni.v1.dsapi.DatasheetService.PutListing:input_type -> agni.v1.dsapi.PutListingRequest
+	3,  // 20: agni.v1.dsapi.DatasheetService.ExtractDocIR:input_type -> agni.v1.dsapi.ExtractDocIRRequest
+	19, // 21: agni.v1.dsapi.DatasheetService.GetAnnotations:input_type -> agni.v1.dsapi.GetAnnotationsRequest
+	21, // 22: agni.v1.dsapi.DatasheetService.SaveAnnotations:input_type -> agni.v1.dsapi.SaveAnnotationsRequest
+	2,  // 23: agni.v1.dsapi.DatasheetService.GetDocument:output_type -> agni.v1.dsapi.GetDocumentResponse
+	7,  // 24: agni.v1.dsapi.DatasheetService.GetDraft:output_type -> agni.v1.dsapi.GetDraftResponse
+	9,  // 25: agni.v1.dsapi.DatasheetService.ListDrafts:output_type -> agni.v1.dsapi.ListDraftsResponse
+	11, // 26: agni.v1.dsapi.DatasheetService.SaveDraft:output_type -> agni.v1.dsapi.SaveDraftResponse
+	15, // 27: agni.v1.dsapi.DatasheetService.PublishDraft:output_type -> agni.v1.dsapi.PublishDraftResponse
+	13, // 28: agni.v1.dsapi.DatasheetService.PutListing:output_type -> agni.v1.dsapi.PutListingResponse
+	4,  // 29: agni.v1.dsapi.DatasheetService.ExtractDocIR:output_type -> agni.v1.dsapi.ExtractDocIRResponse
+	20, // 30: agni.v1.dsapi.DatasheetService.GetAnnotations:output_type -> agni.v1.dsapi.GetAnnotationsResponse
+	22, // 31: agni.v1.dsapi.DatasheetService.SaveAnnotations:output_type -> agni.v1.dsapi.SaveAnnotationsResponse
+	23, // [23:32] is the sub-list for method output_type
+	14, // [14:23] is the sub-list for method input_type
 	14, // [14:14] is the sub-list for extension type_name
 	14, // [14:14] is the sub-list for extension extendee
 	0,  // [0:14] is the sub-list for field type_name
@@ -1373,14 +1486,14 @@ func file_agni_v1_dsapi_datasheet_proto_init() {
 	if File_agni_v1_dsapi_datasheet_proto != nil {
 		return
 	}
-	file_agni_v1_dsapi_datasheet_proto_msgTypes[14].OneofWrappers = []any{}
+	file_agni_v1_dsapi_datasheet_proto_msgTypes[16].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_dsapi_datasheet_proto_rawDesc), len(file_agni_v1_dsapi_datasheet_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

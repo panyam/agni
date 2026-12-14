@@ -48,6 +48,9 @@ const (
 	// DatasheetServicePublishDraftProcedure is the fully-qualified name of the DatasheetService's
 	// PublishDraft RPC.
 	DatasheetServicePublishDraftProcedure = "/agni.v1.dsapi.DatasheetService/PublishDraft"
+	// DatasheetServicePutListingProcedure is the fully-qualified name of the DatasheetService's
+	// PutListing RPC.
+	DatasheetServicePutListingProcedure = "/agni.v1.dsapi.DatasheetService/PutListing"
 	// DatasheetServiceExtractDocIRProcedure is the fully-qualified name of the DatasheetService's
 	// ExtractDocIR RPC.
 	DatasheetServiceExtractDocIRProcedure = "/agni.v1.dsapi.DatasheetService/ExtractDocIR"
@@ -88,6 +91,11 @@ type DatasheetServiceClient interface {
 	// not published, and the response lists every problem. The draft is kept as the start of the
 	// next edit.
 	PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error)
+	// PutListing replaces the corpus's index.yaml, the listing of which document covers which part
+	// (agni issue 2516). The corpus tooling writes the whole file, so the last write wins. A file that
+	// does not parse as a listing is refused (Connect InvalidArgument) and nothing is written. A
+	// listing written moves the corpus generation, so a server caching resolutions asks again.
+	PutListing(context.Context, *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error)
 	// ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
 	// the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
 	// the auto-detected regions immediately, as the "first pass" for the human to review. It is
@@ -152,6 +160,12 @@ func NewDatasheetServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(datasheetServiceMethods.ByName("PublishDraft")),
 			connect.WithClientOptions(opts...),
 		),
+		putListing: connect.NewClient[dsapi.PutListingRequest, dsapi.PutListingResponse](
+			httpClient,
+			baseURL+DatasheetServicePutListingProcedure,
+			connect.WithSchema(datasheetServiceMethods.ByName("PutListing")),
+			connect.WithClientOptions(opts...),
+		),
 		extractDocIR: connect.NewClient[dsapi.ExtractDocIRRequest, dsapi.ExtractDocIRResponse](
 			httpClient,
 			baseURL+DatasheetServiceExtractDocIRProcedure,
@@ -180,6 +194,7 @@ type datasheetServiceClient struct {
 	listDrafts      *connect.Client[dsapi.ListDraftsRequest, dsapi.ListDraftsResponse]
 	saveDraft       *connect.Client[dsapi.SaveDraftRequest, dsapi.SaveDraftResponse]
 	publishDraft    *connect.Client[dsapi.PublishDraftRequest, dsapi.PublishDraftResponse]
+	putListing      *connect.Client[dsapi.PutListingRequest, dsapi.PutListingResponse]
 	extractDocIR    *connect.Client[dsapi.ExtractDocIRRequest, dsapi.ExtractDocIRResponse]
 	getAnnotations  *connect.Client[dsapi.GetAnnotationsRequest, dsapi.GetAnnotationsResponse]
 	saveAnnotations *connect.Client[dsapi.SaveAnnotationsRequest, dsapi.SaveAnnotationsResponse]
@@ -224,6 +239,15 @@ func (c *datasheetServiceClient) SaveDraft(ctx context.Context, req *dsapi.SaveD
 // PublishDraft calls agni.v1.dsapi.DatasheetService.PublishDraft.
 func (c *datasheetServiceClient) PublishDraft(ctx context.Context, req *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error) {
 	response, err := c.publishDraft.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// PutListing calls agni.v1.dsapi.DatasheetService.PutListing.
+func (c *datasheetServiceClient) PutListing(ctx context.Context, req *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error) {
+	response, err := c.putListing.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -286,6 +310,11 @@ type DatasheetServiceHandler interface {
 	// not published, and the response lists every problem. The draft is kept as the start of the
 	// next edit.
 	PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error)
+	// PutListing replaces the corpus's index.yaml, the listing of which document covers which part
+	// (agni issue 2516). The corpus tooling writes the whole file, so the last write wins. A file that
+	// does not parse as a listing is refused (Connect InvalidArgument) and nothing is written. A
+	// listing written moves the corpus generation, so a server caching resolutions asks again.
+	PutListing(context.Context, *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error)
 	// ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
 	// the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
 	// the auto-detected regions immediately, as the "first pass" for the human to review. It is
@@ -346,6 +375,12 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 		connect.WithSchema(datasheetServiceMethods.ByName("PublishDraft")),
 		connect.WithHandlerOptions(opts...),
 	)
+	datasheetServicePutListingHandler := connect.NewUnaryHandlerSimple(
+		DatasheetServicePutListingProcedure,
+		svc.PutListing,
+		connect.WithSchema(datasheetServiceMethods.ByName("PutListing")),
+		connect.WithHandlerOptions(opts...),
+	)
 	datasheetServiceExtractDocIRHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceExtractDocIRProcedure,
 		svc.ExtractDocIR,
@@ -376,6 +411,8 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 			datasheetServiceSaveDraftHandler.ServeHTTP(w, r)
 		case DatasheetServicePublishDraftProcedure:
 			datasheetServicePublishDraftHandler.ServeHTTP(w, r)
+		case DatasheetServicePutListingProcedure:
+			datasheetServicePutListingHandler.ServeHTTP(w, r)
 		case DatasheetServiceExtractDocIRProcedure:
 			datasheetServiceExtractDocIRHandler.ServeHTTP(w, r)
 		case DatasheetServiceGetAnnotationsProcedure:
@@ -409,6 +446,10 @@ func (UnimplementedDatasheetServiceHandler) SaveDraft(context.Context, *dsapi.Sa
 
 func (UnimplementedDatasheetServiceHandler) PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.PublishDraft is not implemented"))
+}
+
+func (UnimplementedDatasheetServiceHandler) PutListing(context.Context, *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.PutListing is not implemented"))
 }
 
 func (UnimplementedDatasheetServiceHandler) ExtractDocIR(context.Context, *dsapi.ExtractDocIRRequest) (*dsapi.ExtractDocIRResponse, error) {

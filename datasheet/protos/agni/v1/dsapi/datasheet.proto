@@ -59,6 +59,12 @@ service DatasheetService {
   // next edit.
   rpc PublishDraft(PublishDraftRequest) returns (PublishDraftResponse);
 
+  // PutListing replaces the corpus's index.yaml, the listing of which document covers which part
+  // (agni issue 2516). The corpus tooling writes the whole file, so the last write wins. A file that
+  // does not parse as a listing is refused (Connect InvalidArgument) and nothing is written. A
+  // listing written moves the corpus generation, so a server caching resolutions asks again.
+  rpc PutListing(PutListingRequest) returns (PutListingResponse);
+
   // ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
   // the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
   // the auto-detected regions immediately, as the "first pass" for the human to review. It is
@@ -167,6 +173,18 @@ message SaveDraftResponse {
   //
   // Empty means the draft would publish today.
   repeated ValidationProblem problems = 2;
+}
+
+message PutListingRequest {
+  // index_yaml is the listing's text, in the corpus tooling's index.yaml shape.
+  string index_yaml = 1;
+}
+
+message PutListingResponse {
+  // documents is how many rows the listing holds.
+  int32 documents = 1;
+  // generation is the corpus generation after the write.
+  uint64 generation = 2;
 }
 
 message PublishDraftRequest {
