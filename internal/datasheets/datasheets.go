@@ -111,6 +111,14 @@ func (l onMachine) Lookup(mpn string) *parampb.PartSpec {
 	return l.Remote.Lookup(mpn)
 }
 
+// Candidates fetches as Lookup does, then answers every maker's entry for the part number (agni issue
+// 2503). Without it the embedded Remote's would answer only what was prefetched, and a read would
+// find no entry for a part Lookup finds.
+func (l onMachine) Candidates(mpn string) []*parampb.PartSpec {
+	_ = l.Prefetch(context.Background(), []string{mpn})
+	return l.Remote.Candidates(mpn)
+}
+
 // Pool opens datasheet services and keeps one client per service, so every project and request that
 // names the same URI shares one cache and, for a folder, one child process. Close stops the children.
 // A Pool is safe for concurrent use.
