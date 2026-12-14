@@ -45,7 +45,7 @@ import { findEntries, litCount, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
-import { designViewClient, checksClient, lexiconClient, diffClient, queryClient, reviewClient, workspaceClient,
+import { designViewClient, checksClient, lexiconClient, propertyClient, diffClient, queryClient, reviewClient, workspaceClient,
   projectClient, tableClient, snapshots,
 } from "./api.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -941,6 +941,9 @@ class AppRoot extends BaseComponent {
         return { verdicts: (r.resp.verdicts ?? []).map(verdictItem), notAsked: r.notAsked };
       },
       checkKey: () => presenter.checkKey(),
+      // Each selected net's, part's or pin's claims come from PropertyService (agni issue 2424).
+      explain: async (uri, subject) =>
+        propertyClient().explainEntity({ snapshot: await snapshots().of(uri, presenter.overlayConfig()), subject: { kind: subject.kind, ref: subject.ref, pin: subject.pin } }),
       // An area of parts reads how far apart they sit from the features the measuring tool reads, in
       // the page (agni issue 2177). A design with no board gives none.
       boardFeatures: () => presenter.designBoardFeatures().catch(() => null),
