@@ -31,7 +31,7 @@ import (
 
 // IndexFile is the index's name inside the corpus directory. LoadSet reads only *.textproto, so the
 // index never reaches a check as if it were a spec.
-const IndexFile = "corpus.index.json"
+const IndexFile = param.CorpusIndexFile
 
 // ErrNoIndex is what Read reports for a corpus that has never been indexed.
 var ErrNoIndex = errors.New("the corpus has no index")
