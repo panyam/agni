@@ -40,6 +40,51 @@ func (m *irModel) buildMPN() {
 	m.maker = PartMakers(m.d)
 }
 
+// Unnumbered lists the designators of the placements PartNumbers has no part number for, in
+// designator order, so R2 comes before R10 (agni issue 2503). No datasheet entry joins to them, so no
+// rule that needs a rating judges them.
+func Unnumbered(d *ir.Design) []string {
+	numbered := PartNumbers(d)
+	var out []string
+	for _, c := range d.GetComponents() {
+		if _, ok := numbered[c.GetRefDes()]; !ok && c.GetRefDes() != "" {
+			out = append(out, c.GetRefDes())
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return refDesLess(out[i], out[j]) })
+	return out
+}
+
+// refDesLess orders designators by their letters, then by the number after them, then as text.
+func refDesLess(a, b string) bool {
+	pa, na := splitRefDes(a)
+	pb, nb := splitRefDes(b)
+	if pa != pb {
+		return pa < pb
+	}
+	if na != nb {
+		return na < nb
+	}
+	return a < b
+}
+
+// splitRefDes splits a designator into its leading letters and the number after them, -1 for none.
+func splitRefDes(r string) (string, int) {
+	i := strings.IndexFunc(r, func(c rune) bool { return c >= '0' && c <= '9' })
+	if i < 0 {
+		return r, -1
+	}
+	j := i
+	for j < len(r) && r[j] >= '0' && r[j] <= '9' {
+		j++
+	}
+	n, err := strconv.Atoi(r[i:j])
+	if err != nil {
+		return r, -1
+	}
+	return r[:i], n
+}
+
 // PartNumbers maps each ref_des to the part number the datasheet tier joins on: the BOM line's MPN
 // where a BOM covers the ref_des, else the component's own mpn. A ref_des with neither is absent. A
 // model's ComponentMPN answers from it, and a server prefetches its corpus from it, so a part whose

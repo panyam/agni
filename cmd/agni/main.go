@@ -524,6 +524,16 @@ func statsCmd() *cobra.Command {
 			if len(d.Bom) > 0 {
 				fmt.Fprintf(w, "bom lines:           %d\n", len(d.Bom))
 			}
+			// The placements no datasheet entry can join to (agni issue 2503). --format json lists
+			// them all as unnumbered_parts.
+			if none := check.Unnumbered(d); len(none) > 0 {
+				shown := none[:min(len(none), 12)]
+				more := ""
+				if len(none) > len(shown) {
+					more = fmt.Sprintf(", and %d more", len(none)-len(shown))
+				}
+				fmt.Fprintf(w, "no part number:      %d (%s%s)\n", len(none), strings.Join(shown, ", "), more)
+			}
 			return nil
 		},
 	}
