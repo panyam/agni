@@ -7,5 +7,5 @@ A connection the server reads repos through, with the token sealed in the store:
   agni connections add hw --seal --github-token env:HW_TOKEN --remote {{ .Values.publicURL }}
 {{- if .Values.datasheets.enabled }}
 
-The datasheet workbench answers at https://{{ .Values.datasheets.host }}.
+The datasheet workbench answers at {{ if .Values.datasheets.sameHost }}{{ .Values.publicURL }}/datasheets/{{ else }}https://{{ .Values.datasheets.host }}{{ end }}.
 {{- end }}
