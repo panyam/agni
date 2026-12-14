@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `8f05d7574`.
+Last pruned 2026-12-14, at `cca52df38`.
 
 ## At a glance
 
@@ -26,8 +26,14 @@ Last pruned 2026-12-14, at `8f05d7574`.
   2488), and `ProposeCandidates` offers a cited value from the datasheet's doc-IR (PR 2517, #261's
   first half). #1715 closed: agni-samples v0.1.24 carries RP Micro, an RP2040 board, and pins the
   RP2040 datasheet by URL and sha256, never committed; `make samples-oracle` fetches it. IOVDD is a
-  supply alias (PR 2520). Next is #2516's listing service, which mission #2505's session is building
-  in PR 2508, then #261's workbench half, then the datasheets exercise on RP Micro.
+  supply alias (PR 2520). #2516's listing merged in PR 2508. Next is #261's workbench half, which
+  finds a part's document through `DatasheetListingService`, then the datasheets exercise on RP Micro.
+- **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
+  #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
+  workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
+  `make -C exercises corpus` passed 17, waited 1 (#2503), failed 0 on the merged code with
+  agni-samples PR 42's branch. Next: merge agni-samples PR 42 and pin it, then #2523 (agni reads
+  facts only as a service client) or #2503. Follow-ups are on #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run (datasheets): PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
@@ -41,7 +47,7 @@ Last pruned 2026-12-14, at `8f05d7574`.
 - **PR 2449 changed every Go Connect call** (agni 2448). A branch cut before ed219d1 drops `connect.NewRequest(...)` and `.Msg` at its new call sites when it merges main, and a Delete RPC now returns `*emptypb.Empty`. Two PRs can each pass CI and still break main together: #2445 merged after it with one old-style call, and #2447's merge fixed it.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.34, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
+- **agni is on goapplib v0.8.35, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
   ci-actions v0.1.6.** v0.18.3 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.

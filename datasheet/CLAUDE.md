@@ -21,6 +21,8 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 
 - **A workbench draft is a DRAFT that no check reads.** It is saved unvalidated on purpose, keyed by MPN and citing its datasheets, at `<corpus>/drafts/<MPN>.draft.json` under `agnids serve --corpus`.
 - `PublishDraft` or `agnids publish <mpn> --corpus <dir>` validates a draft into `<mpn>.textproto` (agni 749).
+- **A refused publish answers 200 with a `reason`**, so a script reads the answer, never the status (`deploy/team/seed.sh`, agni 2502).
+- **The listing's contract is rows.** `PutListing` takes `Datasheet` rows, and `param.IndexListing` keeps them as `index.yaml`, the corpus tooling's file (agni 2516). `agnids params listing` turns that file into rows. Code a command calls bridges YAML through `structpb`, never `encoding/json` (C31's `TestNoCommandCallsAHandRolledEncoderInAnotherPackage`).
 - **Never read drafts in `LoadSet`.** A half-finished transcription would fail the whole all-or-nothing load.
 - **agnids never writes into a mount.** A PDF's doc-IR and annotations go in the corpus at `derived/<sha256 of the PDF>/` (`osderived.go`, agni 1734), a folder or a bucket (agni 2516). pdf2doc writes into a temp folder, and the doc-IR is copied in once it validates. One written beside the PDF by `make pdf2doc` is still read when the store has none. Nothing under the corpus may end in `.textproto` unless it is a PartSpec, since `param.LoadSet` reads every one, so the stored doc-IR is `doc.txtpb`.
 - **agnids reads `agni serve`'s runtime mounts** from `--store` and `--uploads` through a read-only `mountset.Table` over goapplib's mounts registry, and never makes one (agni 1735, 1759). Every adapter resolves through the table, never a `[]mounts.Mount` taken at startup.
@@ -34,6 +36,6 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 ## A shared corpus
 
 - **The engine reaches a SHARED corpus only through the contract's `PartSpecService`** (`protos/agni/v1/param/service.proto`).
-- **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>`, in the root module, is the read side the chart runs as pods, and `agnids serve --corpus` still answers reads for one machine. `agni serve --params-url` reads either through `param.Remote`.
+- **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>` is the read side the chart runs as pods, from the datasheet image, and `agnids serve --corpus` still answers reads for one machine. The datasheet service is agnids, read and write, and agni is only its client (agni 2523 removes agni's own folder reads). `agni serve --params-url` reads either through `param.Remote`.
 - `Lookup` returns no error, so a remote provider is a `param.Prefetcher`. `service.BuildModel` fetches the design's MPNs through `Prefetch`, and an unreachable corpus then returns `ErrUnavailable` rather than reading every part as unseeded.
 - A new model-building path that skips `Prefetch` gets no datasheet tier.
