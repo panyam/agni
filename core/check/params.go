@@ -830,8 +830,9 @@ type UnmetDependency struct {
 	// number from other makers than the part's (agni issue 2551). The fix is then a lexicon entry, not a
 	// document. PartMaker is the part's maker as the design states it, and DatasheetMakers the makers
 	// the entries name.
-	PartMaker       string
-	DatasheetMakers []string
+	// Both are left out of JSON when empty, so a results record made before them reads unchanged.
+	PartMaker       string   `json:",omitempty"`
+	DatasheetMakers []string `json:",omitempty"`
 	// Source is how the datasheet tier answered when the run asked for the symbol, and Document is
 	// the part's datasheet when the tier knows one (agni issue 1207). Both are zero when the tier does
 	// not resolve.
