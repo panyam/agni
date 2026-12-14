@@ -82,7 +82,9 @@ rule below is here because it cost real work at least once.
 `make testall` is the full gate. CI runs exactly it, as parallel jobs (agni 1147). Its parts are
 `testall-test`, `testall-scan`, `testall-docs` and `browser-test`, and `testall-core` runs the first
 three. CI splits `testall-test` into `testall-go`, `testall-web`, `testall-dist` and `testall-stores`, and runs
-`browser-test` as five shards (`make browser-test SHARD=i/5`). Each CI job runs one `make ci-<group>`
+`browser-test` as five shards (`make browser-test SHARD=i/5`). A PR push skips `browser-test`. It
+runs on devci's merge-queue batches (`mq/batch-<sha>`) and on main, so add the `queue` label to merge
+a PR (panyam/devloop#122). Run `make browser-test` yourself when a change touches the viewer. Each CI job runs one `make ci-<group>`
 from `scripts/ci.sh`, and `make ci` runs every Linux group on your machine. The stores group needs Docker running. The Windows job, in `windows.yml`, runs on
 GitHub alone. `make hooks` installs local-ci's pre-push hook, which runs `make prepush`, the browser
 suite. Read `docsite/content/build/the-gate.md` before trusting a run. It lists three ways to misread
