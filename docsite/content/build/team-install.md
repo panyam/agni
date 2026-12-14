@@ -39,6 +39,30 @@ and an overlay `design.yaml` is added to the copy's own. That is how Glasgow rev
 reconcile against its schematic. Once seeding has pushed every folder, it waits until no operation
 is queued or running, and then names any that failed. A seed should leave none.
 
+## The datasheet side
+
+```bash
+make team-ds-up      # read pods and a workbench over one corpus, beside agni
+make team-seed       # now also publishes agni-samples' team/corpus first
+make team-ds-down    # agni stops reading the corpus, then the datasheet side goes
+make team-ds-reset   # down, delete the corpus, up
+```
+
+`team-ds-up` installs the chart's datasheet piece as a release of its own, `agni-ds` in
+`agni-team-ds`, as a company would run one datasheet service for several teams' installs. Two read
+pods of `agni params serve` and the workbench share a corpus under the team bucket's `datasheets/`
+prefix. The workbench answers at `https://ds.localhost:9443` under the team's CA, and checks the same
+tokens agni does, since it reads agni's Postgres. Then agni's pods read the read pods' corpus with
+`params.url`. At `AGNI_VERSION=dev` the workbench runs this checkout's agnids in the agni image, with
+PDF extraction off, so it serves its API without the page. A release tag runs that release's agnids
+image.
+
+`team-seed` publishes each spec in agni-samples' `team/corpus` through the workbench's API, as a draft
+and then a publication, before it pushes a board. The Jetson baseboard's SiC431 regulators read as
+regulators from that corpus. `make -C exercises corpus` walks the rest: a fact published in the
+workbench reaches both serve pods, and the board's class layer, with no restart and no board packed
+again.
+
 ## Change it and look again
 
 At `AGNI_VERSION=dev`, the default, the pods run a binary and web assets from `TEAM_DATA/node/dev`

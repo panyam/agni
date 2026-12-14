@@ -522,19 +522,26 @@ agni params LM1117 --design boards/gateway/gateway.kicad_sch
 agni params LM1117 --params seed/ --format json
 ```
 
-### `params serve <dir>`
+### `params serve <corpus>`
 
-Serve every `PartSpec` in a folder over `PartSpecService`, for `agni serve --params-url`. The folder
-is a path or a `file://` URL, and it loads all or nothing, as `--params` does. A folder with a
-`corpus.index.json` answers at the index's generation and reloads its specs when the generation
-moves. A folder without one answers at generation 1. It has no sign-in.
+Serve every `PartSpec` in a corpus over `PartSpecService`, for `agni serve --params-url`. The corpus
+is a folder, as a path or a `file://` URL, or a bucket prefix, `s3://<bucket>/<prefix>`,
+`gs://<bucket>/<prefix>` or `azblob://<account>/<container>/<prefix>`, which the datasheet workbench
+writes (agni issue 2481). A bucket signs in with the server's own credentials, as `serve`'s
+`--uploads` does. The corpus loads all or nothing, as `--params` does. One with a `corpus.index.json`
+answers at the index's generation and reloads its specs when the generation moves. One without
+answers at generation 1. It has no sign-in, and it answers `/healthz` while its corpus answers.
 
 | flag | what it does |
 |---|---|
 | `--addr <addr>` | the address to listen on, `127.0.0.1:8090` by default |
+| `--s3-endpoint <url>` | the S3 API an `s3://` corpus reads, for an S3-compatible store |
+| `--gcs-endpoint <url>` | the Cloud Storage API a `gs://` corpus reads |
+| `--azblob-endpoint <url>` | the Blob service an `azblob://` corpus reads, with `{account}` |
 
 ```
 agni params serve examples/properties-project/params
+agni params serve s3://datasheets/corpus --addr :8090
 agni serve --params-url http://127.0.0.1:8090
 ```
 

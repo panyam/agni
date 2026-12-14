@@ -116,8 +116,14 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   writes them into serve.yaml's `cache:` section.
 - `connectionSecrets` names a Secret mounted at `/run/agni/connections`, for tokens the server reads
   itself, as the bundle's `AGNI_CONNECTION_SECRETS` folder is.
-- `--set datasheets.enabled=true --set datasheets.host=ds.example.com` adds the datasheet workbench
-  on its own host.
+- `--set datasheets.enabled=true --set datasheets.host=ds.example.com` adds the datasheet side: the
+  workbench on its own host, and read pods of `agni params serve` that the agni pods read datasheet
+  facts from (agni issue 2481). `datasheets.corpus` names a bucket prefix, such as
+  `s3://datasheets/corpus`, which the workbench writes and the read pods read, and then
+  `datasheets.params.replicas` can run more than one read pod. Without it the corpus sits on the
+  workbench's claim, which one read pod shares. A release that renders the datasheet piece alone
+  (`render.only={datasheets}`) serves several agni releases, each of which sets `params.url` to its
+  read Service, `http://<release>-params.<namespace>.svc:8090`.
 - `--set replicas=3` runs three agni pods behind the Service. They share the store and the uploads,
   so the chart needs `store` on postgres or Datastore and `uploads` in a bucket, and refuses to render
   without both. It then makes no claim, and each pod keeps its uploads cache in a folder of its own.

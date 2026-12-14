@@ -230,8 +230,7 @@ each in the design's manifest, a `PartsManifest`. A manifest entry holds:
 - `inputs`, a SHA-256 over the producer's version, the style, the design record's config, packs and
   flattening, each library's content hash, and each file of the artifacts the producer's tiers read.
   A pack keeps its name when its files change, so its hash makes the parts again (agni issue 2259).
-  A rule set changes a part only through its datasheet params, which set the classes a board's
-  bodies carry, so it goes in by those alone, and a rule set with none stays out (agni issue 2476);
+  A rule set says what to check for and changes no drawing, so it stays out (agni issue 2501);
 - the state, `BUILDING`, `DONE` or `FAILED`, and the catalog, which is written as a part too;
 - how many parts the catalog names, when the build finished and how long it took;
 - `building`, set while a newer build runs or after one failed. Readers keep reading `catalog` until
@@ -239,21 +238,44 @@ each in the design's manifest, a `PartsManifest`. A manifest entry holds:
 
 The Preparer passes over a producer whose inputs and version match a done entry. So writing the same
 files again makes nothing, and a new board file makes the board's parts again and leaves the sheets'
-as they were.
+as they were. The inputs name artifacts by their file hashes and not their paths, since every write
+serves the design from a new revision's folder. Parts are named by their bytes, so a sheet that did
+not change keeps its part, and only the changed sheet's part is new.
+
+## Drawings, and the class layer that follows the corpus
+
+A drawing reads the design's files and its library, never a datasheet corpus. An auto-layout picks
+each part's glyph from the library's classes, and the board's geometry reads the board file alone
+(agni issue 2501). So publishing a datasheet fact changes no drawing that is already prepared.
+
+The board's stack keys, each part body's class and colour, are the one drawn thing that follows the
+corpus. They are a producer of their own, `boardclasses`. The board producer writes the stack's keys
+with no classes, only the drills' nets, which the files decide. The class producer reads that part
+and the stack part, joins each body's class from the design and from the server's corpus under the
+project's params, and writes the class layer. It prefetches the design's parts from a corpus fetched
+over a network, so the layer is the same on every server and every call.
+
+Its manifest inputs come in two halves, joined by `+`. The first names the files, as every producer's
+does. The second names what it read from corpora: each rule set's params, and the version of every
+corpus that can move. A serve role compares the first half alone and keeps no copy. So after a publish
+it serves the last class layer it has, rather than refusing the design, until ingest makes the next.
+`GetBoardCatalog`, `GetBoardKeys` and `GetParts` join the board's catalog and the class layer into one,
+and `keys_key` hashes the board's layer keys with the class layer's hash, the same way from parts and
+from the kept board.
 
 A design's inputs also move without a write to the design. Say a team attaches a rule set that holds
-params to a project, or edits a library. The design's manifest stays done, made from the old inputs,
-and a serve replica refuses the design as not prepared. So the ingest role hears every write to its
-projects, series, libraries and rule sets. After a half-second with no further write it runs
-`Preparer.Recheck` over the stored designs, which queues each design whose inputs moved. A design
-whose inputs are unchanged gets no operation (agni issue 2476).
+params to a project, edits a library, or publishes a fact in the workbench. The design's manifest
+stays done, made from the old inputs. So the ingest role hears every write to its projects, series,
+libraries and rule sets, and asks a `--params-url` corpus its generation every few seconds. After a
+half-second with no further write, or when the generation moves, it runs `Preparer.Recheck` over the
+stored designs, which queues each design whose inputs moved. A design whose inputs are unchanged gets
+no operation, and a design whose class layer alone moved makes that layer alone (agni issues 2476,
+2501).
 
 A producer prepares only what it can make. The board producer reads its tier's file, which for a
 design with no board companion is the design's entry. It prepares nothing when no board reader opens
 that file, such as an OrCAD Capture `.dsn`, so the design's operation doesn't fail on a board it
-never had. The inputs name artifacts by their file hashes and not their paths, since every write
-serves the design from a new revision's folder. Parts are named by their bytes, so a sheet that did
-not change keeps its part, and only the changed sheet's part is new.
+never had.
 
 `ImportDesignFiles`, `UpdateArtifact` and `BatchUpdateArtifacts` take `wait_prepared`. The write then
 answers once the Preparer is done with the design, or once `--prepare-wait` has passed, a minute by

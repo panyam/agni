@@ -724,14 +724,36 @@ which caches by corpus generation.
 `PartSpecService` has two rpcs, `BatchGetPartSpecs` and `GetGeneration`. On the Go side they are
 `param.Fetcher`'s `BatchGet` and `Generation`, and `service.PartSpecService` serves any `Fetcher` over
 Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
-2474). It answers at the folder's `corpus.index.json` generation, or 1 without one, and reloads when the
-generation moves. `agni params serve <dir>` serves it, so `--params-url` and the viewer run end to end
-with no datasheet module, and a test can count the fetches a design makes.
+2474). It answers at the corpus's `corpus.index.json` generation, or 1 without one, and reloads when
+the generation moves. `agni params serve <corpus>` serves it, so `--params-url` and the viewer run end
+to end with no datasheet module, and a test can count the fetches a design makes.
 
-A real source replaces the stub by answering the same two rpcs. `agnids serve --corpus` does so today,
-through the same `service.PartSpecService`. An extraction pipeline or a reviewer's queue would publish
-specs into a corpus and move its generation, and the engine changes nothing. Splitting the read side
-into pods of its own, over a corpus in object storage, is agni issue 2481.
+### One corpus, a workbench and read servers
+
+A team keeps one corpus, since a part's facts hold on every board that places it (agni issue 2481).
+The corpus is a folder or a bucket prefix, `s3://`, `gs://` or `azblob://`, which
+`storeurl.OpenCorpus` opens as a live mount. `agnids serve --corpus <url>` is the workbench, the write
+side. It saves drafts and publishes specs and the index there, each write guarded by the version it
+read, so two workbenches get a conflict rather than overwriting each other. What it derives from a
+PDF goes in a local work folder, since PDF extraction writes files. `agni params serve <url>` is the read
+side. It holds no state, ships in the agni image, and runs as many copies as the serve pods need, so
+a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
+its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
+read pods with `--params-url` (`params.url`).
+
+### Where a corpus's facts reach
+
+A check, a query, `explain` and the Properties panel read the corpus on every request. A model
+prefetches the design's parts, then joins their facts. A drawing reads no corpus: an auto-layout
+draws from the library's classes, and the board's geometry from its file. The one drawn thing that
+follows the corpus is the board's class layer, each body's class and colour, which ingest makes again
+when the corpus's generation moves ([parts](../parts/#drawings-and-the-class-layer-that-follows-the-corpus),
+agni issue 2501). A server's design read keeps a fetched corpus out, so a read cached before a
+publish holds no class that the publish changed.
+
+A part's facts are keyed by its MPN, upper-cased with surrounding spaces trimmed (`param.MPNKey`).
+Choosing among several makers' entries for one MPN, and a BOM's approved alternates, is agni issue
+2503.
 
 A user-facing walkthrough is in [the datasheets guide](../../guide/datasheets/), and the map from
 software concepts to the hardware nouns used here is in
