@@ -246,8 +246,13 @@ up() {
     pids=()
   fi
   # The datasheet side goes first, since agni serve refuses to start over a corpus it can't reach.
-  ds_install
-  touch "$ds_on"
+  if ds_fits; then
+    ds_install
+    touch "$ds_on"
+  else
+    rm -f "$ds_on"
+    echo "note: $version's chart predates the workbench on agni's host (agni issue 2528), so up brings up agni alone"
+  fi
   step "agni at $version"
   agni_release
   local ok=0
@@ -358,12 +363,17 @@ watch() {
 # refuses to start over a corpus it can't reach, so the read pods answer first.
 ds_up() {
   has_namespace || die "no agni install; make team-up first"
+  ds_fits || die "$version's chart predates the workbench on agni's host (agni issue 2528); run a later release"
   ds_install
   step "agni reads the corpus at $ds_params_url"
   touch "$ds_on"
   agni_release
   pass "the workbench is at $ds_url/, and agni's pods read its corpus"
 }
+
+# ds_fits says whether the chart serves the workbench under /datasheets/ on agni's host. A release
+# tagged before it has no datasheets.sameHost, and its chart would ask for a host of its own.
+ds_fits() { grep -q '^  sameHost:' "$(chart)/values.yaml"; }
 
 # ds_install installs or upgrades the datasheet release and waits until the workbench answers. It
 # needs what kindstack makes in agni's namespace, and not agni's own release.
