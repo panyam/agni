@@ -68,8 +68,8 @@ type resolvingSet struct {
 
 func (r resolvingSet) Resolution(mpn, symbol string) *parampb.Resolution { return r.res[mpn] }
 
-// twoLDODesign puts U1 (ACME-33) and U2 (AMS1117) on +3V3, with R1 beside them. R1 has an MPN and
-// no supply pin.
+// twoLDODesign puts U1 (ACME-33) and U2 (AMS1117) on +3V3, with R1 beside them, and J1, a connector
+// whose library types its pin power_in. R1 and J1 have MPNs and no specs.
 func twoLDODesign(dnp ...string) *ir.Design {
 	d := supplyDesign("+3V3", false, "ACME-33")
 	u2 := proto.Clone(d.Components[0]).(*ir.Component)
@@ -77,7 +77,11 @@ func twoLDODesign(dnp ...string) *ir.Design {
 	d.Components = append(d.Components, u2, &ir.Component{
 		RefDes: "R1", Mpn: "RC0603", Attributes: map[string]string{}, Prov: &ir.Provenance{SourceFile: "t"},
 	})
-	d.Nets[0].Connections = append(d.Nets[0].Connections, &ir.Connection{ComponentRef: "U2", PinRef: "1"})
+	j1 := proto.Clone(d.Components[0]).(*ir.Component)
+	j1.RefDes, j1.Mpn = "J1", "CONN-2"
+	d.Components = append(d.Components, j1)
+	d.Nets[0].Connections = append(d.Nets[0].Connections,
+		&ir.Connection{ComponentRef: "U2", PinRef: "1"}, &ir.Connection{ComponentRef: "J1", PinRef: "1"})
 	for _, c := range d.Components {
 		if slices.Contains(dnp, c.RefDes) {
 			c.Attributes = map[string]string{"dnp": "yes"}
@@ -87,8 +91,8 @@ func twoLDODesign(dnp ...string) *ir.Design {
 }
 
 // U1 is judged and passes. U2 has no datasheet value, so the item still passes and names U2 as what
-// it could not judge, with the document a person should open. R1 has no supply pin and is never
-// named (agni issue 1207).
+// it could not judge, with the document a person should open. R1 has no supply pin, and J1 is a
+// connector, which draws no supply, so neither is named (agni issue 1207).
 func TestARailItemNamesThePartsItCouldNotJudge(t *testing.T) {
 	provider := resolvingSet{
 		ParamSet: param.ParamSet{"ACME-33": ldoRecommendedSpec("ACME-33", 3.0, 3.6)},

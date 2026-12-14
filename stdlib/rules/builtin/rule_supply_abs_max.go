@@ -3,6 +3,7 @@ package builtin
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/classify"
@@ -155,9 +156,14 @@ func aliasSupplyVerdicts(
 			rows    []*parampb.Parameter
 		)
 		if spec == nil {
-			// A supply terminal on a part with no datasheet value is a subject the rule could not
+			// A connector, a passive or a diode-family part draws no supply, so with no spec it is
+			// not a subject, as before. Nobody writes a supply rating for one.
+			if !drawsSupply(m, c.RefDes) {
+				continue
+			}
+			// A part that draws supply with no datasheet value is a subject the rule could not
 			// judge, and the review names what it lacked (agni issue 1207).
-			cannot = "no datasheet spec for " + mpn + " states a " + kindName + " row"
+			cannot = "there is no datasheet spec for " + strings.TrimSpace(mpn) + ", so no " + kindName + " row to compare"
 		} else {
 			// A spec with pin bindings belongs to the per-pin rules, which emit their own verdicts
 			// over the same pins.
@@ -213,6 +219,12 @@ func aliasSupplyVerdicts(
 		}
 	}
 	return out
+}
+
+// drawsSupply reports whether a part can be a supply load, the part a supply rating is written for.
+// check.LoadPin asks the same of a pin.
+func drawsSupply(m check.Model, refDes string) bool {
+	return !check.IsVirtualRef(refDes) && !m.HasClass(refDes, check.ClassConnector) && !check.DrawsNoSupply(m, refDes)
 }
 
 // supplyPins returns the designators of a part's supply terminals, in pin order.

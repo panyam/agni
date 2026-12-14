@@ -7630,7 +7630,7 @@
     }
    ],
    "Witness": null,
-   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a recommended operating supply row",
+   "Reason": "there is no datasheet spec for LTC4412IS6#TRMPBF, so no recommended operating supply row to compare",
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
@@ -7654,7 +7654,7 @@
     }
    ],
    "Witness": null,
-   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a recommended operating supply row",
+   "Reason": "there is no datasheet spec for LTC4412IS6#TRMPBF, so no recommended operating supply row to compare",
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
@@ -8273,7 +8273,7 @@
     }
    ],
    "Witness": null,
-   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a absolute-maximum supply row",
+   "Reason": "there is no datasheet spec for LTC4412IS6#TRMPBF, so no absolute-maximum supply row to compare",
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
@@ -8297,7 +8297,7 @@
     }
    ],
    "Witness": null,
-   "Reason": "no datasheet spec for LTC4412IS6#TRMPBF states a absolute-maximum supply row",
+   "Reason": "there is no datasheet spec for LTC4412IS6#TRMPBF, so no absolute-maximum supply row to compare",
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",

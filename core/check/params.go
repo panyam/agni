@@ -774,7 +774,7 @@ type UnmetDependency struct {
 func MissingParams(m Model, refDes string, symbols []string) UnmetDependency {
 	spec := m.PartSpec(refDes)
 	d := UnmetDependency{
-		MPN: m.ComponentMPN(refDes), Manufacturer: spec.GetManufacturer(),
+		MPN: strings.TrimSpace(m.ComponentMPN(refDes)), Manufacturer: spec.GetManufacturer(),
 		Symbol: strings.Join(symbols, "/"), SpecAbsent: spec == nil,
 	}
 	for _, s := range symbols {
