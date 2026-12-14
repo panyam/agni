@@ -7145,6 +7145,9 @@ impl serde::Serialize for RunConfig {
         if self.ratified_floor != 0. {
             len += 1;
         }
+        if !self.datasheets_left_out.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.RunConfig", len)?;
         if self.params {
             struct_ser.serialize_field("params", &self.params)?;
@@ -7160,6 +7163,9 @@ impl serde::Serialize for RunConfig {
         }
         if self.ratified_floor != 0. {
             struct_ser.serialize_field("ratifiedFloor", &self.ratified_floor)?;
+        }
+        if !self.datasheets_left_out.is_empty() {
+            struct_ser.serialize_field("datasheetsLeftOut", &self.datasheets_left_out)?;
         }
         struct_ser.end()
     }
@@ -7177,6 +7183,8 @@ impl<'de> serde::Deserialize<'de> for RunConfig {
             "conventions",
             "ratified_floor",
             "ratifiedFloor",
+            "datasheets_left_out",
+            "datasheetsLeftOut",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7186,6 +7194,7 @@ impl<'de> serde::Deserialize<'de> for RunConfig {
             Intent,
             Conventions,
             RatifiedFloor,
+            DatasheetsLeftOut,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7212,6 +7221,7 @@ impl<'de> serde::Deserialize<'de> for RunConfig {
                             "intent" => Ok(GeneratedField::Intent),
                             "conventions" => Ok(GeneratedField::Conventions),
                             "ratifiedFloor" | "ratified_floor" => Ok(GeneratedField::RatifiedFloor),
+                            "datasheetsLeftOut" | "datasheets_left_out" => Ok(GeneratedField::DatasheetsLeftOut),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7236,6 +7246,7 @@ impl<'de> serde::Deserialize<'de> for RunConfig {
                 let mut intent__ = None;
                 let mut conventions__ = None;
                 let mut ratified_floor__ = None;
+                let mut datasheets_left_out__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Params => {
@@ -7270,6 +7281,12 @@ impl<'de> serde::Deserialize<'de> for RunConfig {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::DatasheetsLeftOut => {
+                            if datasheets_left_out__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheetsLeftOut"));
+                            }
+                            datasheets_left_out__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(RunConfig {
@@ -7278,6 +7295,7 @@ impl<'de> serde::Deserialize<'de> for RunConfig {
                     intent: intent__.unwrap_or_default(),
                     conventions: conventions__.unwrap_or_default(),
                     ratified_floor: ratified_floor__.unwrap_or_default(),
+                    datasheets_left_out: datasheets_left_out__.unwrap_or_default(),
                 })
             }
         }

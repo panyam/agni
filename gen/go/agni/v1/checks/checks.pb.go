@@ -2432,8 +2432,12 @@ type RunConfig struct {
 	// means the engine defaults.
 	Conventions   string  `protobuf:"bytes,4,opt,name=conventions,proto3" json:"conventions,omitempty"`
 	RatifiedFloor float64 `protobuf:"fixed64,5,opt,name=ratified_floor,json=ratifiedFloor,proto3" json:"ratified_floor,omitempty"` // review only: the datasheet-confidence floor for a ratified fail
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// datasheets_left_out names each datasheet service the config named and the host could not open,
+	// such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+	// no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+	DatasheetsLeftOut []string `protobuf:"bytes,6,rep,name=datasheets_left_out,json=datasheetsLeftOut,proto3" json:"datasheets_left_out,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *RunConfig) Reset() {
@@ -2499,6 +2503,13 @@ func (x *RunConfig) GetRatifiedFloor() float64 {
 		return x.RatifiedFloor
 	}
 	return 0
+}
+
+func (x *RunConfig) GetDatasheetsLeftOut() []string {
+	if x != nil {
+		return x.DatasheetsLeftOut
+	}
+	return nil
 }
 
 // SkippedRule is one selected rule that could not evaluate, and the reason the rule itself gave.
@@ -2928,13 +2939,14 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\tDesignRef\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12!\n" +
 	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\x12R\n" +
-	"\x14unexpanded_hierarchy\x18\x03 \x03(\v2\x1f.agni.v1.ir.UnexpandedHierarchyR\x13unexpandedHierarchy\"\xa0\x01\n" +
+	"\x14unexpanded_hierarchy\x18\x03 \x03(\v2\x1f.agni.v1.ir.UnexpandedHierarchyR\x13unexpandedHierarchy\"\xd0\x01\n" +
 	"\tRunConfig\x12\x16\n" +
 	"\x06params\x18\x01 \x01(\bR\x06params\x12\x1a\n" +
 	"\bprofiles\x18\x02 \x01(\bR\bprofiles\x12\x16\n" +
 	"\x06intent\x18\x03 \x01(\bR\x06intent\x12 \n" +
 	"\vconventions\x18\x04 \x01(\tR\vconventions\x12%\n" +
-	"\x0eratified_floor\x18\x05 \x01(\x01R\rratifiedFloor\"9\n" +
+	"\x0eratified_floor\x18\x05 \x01(\x01R\rratifiedFloor\x12.\n" +
+	"\x13datasheets_left_out\x18\x06 \x03(\tR\x11datasheetsLeftOut\"9\n" +
 	"\vSkippedRule\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xc9\x01\n" +

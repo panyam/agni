@@ -397,18 +397,20 @@ class DesignRef(_message.Message):
     def __init__(self, source: _Optional[str] = ..., content_hash: _Optional[str] = ..., unexpanded_hierarchy: _Optional[_Iterable[_Union[_ir_pb2.UnexpandedHierarchy, _Mapping]]] = ...) -> None: ...
 
 class RunConfig(_message.Message):
-    __slots__ = ("params", "profiles", "intent", "conventions", "ratified_floor")
+    __slots__ = ("params", "profiles", "intent", "conventions", "ratified_floor", "datasheets_left_out")
     PARAMS_FIELD_NUMBER: _ClassVar[int]
     PROFILES_FIELD_NUMBER: _ClassVar[int]
     INTENT_FIELD_NUMBER: _ClassVar[int]
     CONVENTIONS_FIELD_NUMBER: _ClassVar[int]
     RATIFIED_FLOOR_FIELD_NUMBER: _ClassVar[int]
+    DATASHEETS_LEFT_OUT_FIELD_NUMBER: _ClassVar[int]
     params: bool
     profiles: bool
     intent: bool
     conventions: str
     ratified_floor: float
-    def __init__(self, params: _Optional[bool] = ..., profiles: _Optional[bool] = ..., intent: _Optional[bool] = ..., conventions: _Optional[str] = ..., ratified_floor: _Optional[float] = ...) -> None: ...
+    datasheets_left_out: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, params: _Optional[bool] = ..., profiles: _Optional[bool] = ..., intent: _Optional[bool] = ..., conventions: _Optional[str] = ..., ratified_floor: _Optional[float] = ..., datasheets_left_out: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class SkippedRule(_message.Message):
     __slots__ = ("name", "reason")

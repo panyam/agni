@@ -794,6 +794,11 @@ pub struct RunConfig {
     /// review only: the datasheet-confidence floor for a ratified fail
     #[prost(double, tag="5")]
     pub ratified_floor: f64,
+    /// datasheets_left_out names each datasheet service the config named and the host could not open,
+    /// such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+    /// no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+    #[prost(string, repeated, tag="6")]
+    pub datasheets_left_out: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// SkippedRule is one selected rule that could not evaluate, and the reason the rule itself gave.
 ///
