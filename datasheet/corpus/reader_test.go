@@ -1,8 +1,10 @@
 package corpus
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -97,5 +99,47 @@ func TestReaderRereadsAChangedIndex(t *testing.T) {
 	}
 	if gen != 2 || len(specs) != 1 {
 		t.Errorf("after promotion: %d specs at generation %d; want the promoted part at generation 2", len(specs), gen)
+	}
+}
+
+// One part number from two makers (agni issue 2503): the index holds both entries, the Reader answers
+// both, and the index's diff names the file it added.
+func TestReaderAnswersEveryMakersEntryForAPartNumber(t *testing.T) {
+	fsys := twoSpecCorpus(t)
+	fairchild := fixtureBytes(t, "bss138.textproto")
+	onsemi := bytes.Replace(fairchild, []byte(`manufacturer: "Fairchild Semiconductor"`), []byte(`manufacturer: "onsemi"`), 1)
+	if bytes.Equal(onsemi, fairchild) {
+		t.Fatal("the fixture names no Fairchild, so the second maker's entry is a copy (the control)")
+	}
+	fsys["onsemi/bss.textproto"] = &fstest.MapFile{Data: onsemi}
+	before, err := Build(twoSpecCorpus(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ix, _, err := Refresh(fsys, before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(ix.All("bss138")); got != 2 {
+		t.Fatalf("the index holds %d entries for BSS138; want both makers'", got)
+	}
+	if d := Diff(before, ix); len(d) != 1 || !strings.Contains(d[0], "onsemi/bss.textproto") {
+		t.Errorf("Diff = %v; want the one added file", d)
+	}
+	b, err := ix.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	fsys[IndexFile] = &fstest.MapFile{Data: b, ModTime: time.Unix(1, 0)}
+	r, err := NewReader(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	specs, _, err := r.BatchGet(context.Background(), []string{"BSS138"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(specs) != 2 || specs[0].GetManufacturer() == specs[1].GetManufacturer() {
+		t.Errorf("BatchGet(BSS138) = %v; want each maker's entry", specs)
 	}
 }
