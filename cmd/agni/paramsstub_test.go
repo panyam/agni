@@ -10,7 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/internal/paramtest"
+
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
@@ -88,7 +89,7 @@ func TestParamsURLOverTheStubMatchesTheProjectsParams(t *testing.T) {
 // engine test can be a datasheet service's client without the datasheet module.
 func folderCorpus(t *testing.T, dir string) *httptest.Server {
 	t.Helper()
-	store, err := param.NewDirFetcher(os.DirFS(dir))
+	store, err := paramtest.NewFolder(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}

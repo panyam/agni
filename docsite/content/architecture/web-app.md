@@ -101,7 +101,7 @@ for the part, and its Candidates panel proposes that symbol's value (agni issue 
 is built from its own package, `datasheet/web`, in the pnpm workspace beside this `web/`. The two
 share only the plain
 TS modules in `web-shared/` (URIs, recents, pan and zoom maths, the workbench's URL format, and the
-pruned-mount note), and the landing page links the workbench only when `agni serve --datasheets-url`
+pruned-mount note), and the landing page links the workbench only when `agni serve --workbench-url`
 names where it runs.
 
 The `/mounts/` space holds three pages behind one pattern, split by the trailing `/view` or `/load`,

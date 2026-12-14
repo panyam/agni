@@ -395,3 +395,25 @@ func TestTheServeRoleStillRefusesATypedIngestFlag(t *testing.T) {
 		t.Errorf("serve --role serve --poll 5m = %v; want it refused", err)
 	}
 }
+
+// --workbench-url names where the datasheet workbench is, so it reads apart from --datasheets, the
+// service agni reads facts from (agni issue 2536). --datasheets-url, its old name, still sets the same
+// link and says it is deprecated, on the command line and as datasheets_url in a --config file.
+func TestTheWorkbenchLinkIsWorkbenchURL(t *testing.T) {
+	cmd, _, err := configured(t, "workbench_url: https://wb.example.com\n")
+	if err != nil || flagString(t, cmd, "workbench-url") != "https://wb.example.com" {
+		t.Fatalf("workbench_url set --workbench-url=%q, %v", flagString(t, cmd, "workbench-url"), err)
+	}
+	cmd, _, err = configured(t, "", "--datasheets-url", "https://old.example.com")
+	if err != nil || flagString(t, cmd, "workbench-url") != "https://old.example.com" {
+		t.Errorf("--datasheets-url set the link to %q, %v; want the old name to still work", flagString(t, cmd, "workbench-url"), err)
+	}
+	old := cmd.Flags().Lookup("datasheets-url")
+	if old.Deprecated == "" || !old.Hidden || !strings.Contains(old.Deprecated, "--workbench-url") {
+		t.Errorf("--datasheets-url is deprecated %q, hidden %v; want it hidden, naming --workbench-url", old.Deprecated, old.Hidden)
+	}
+	cmd, _, err = configured(t, "datasheets_url: https://old.example.com\n")
+	if err != nil || flagString(t, cmd, "workbench-url") != "https://old.example.com" {
+		t.Errorf("datasheets_url in a config file set the link to %q, %v", flagString(t, cmd, "workbench-url"), err)
+	}
+}

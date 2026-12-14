@@ -19,7 +19,7 @@ import (
 // limit_kind names that resolve to agni.v1.param.LimitKind values, and symbol rules that
 // name a symbol. Its mux-table
 // rules need a layout and at least one function column. The load is all-or-nothing,
-// like param.LoadSet, so a broken recipe fails the load rather than shrinking the corpus.
+// like folder.LoadSet, so a broken recipe fails the load rather than shrinking the corpus.
 func LoadRecipes(fsys fs.FS) ([]*derivepb.Recipe, error) {
 	var out []*derivepb.Recipe
 	err := walkTextprotos(fsys, func(path string, data []byte) error {

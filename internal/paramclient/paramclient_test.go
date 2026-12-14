@@ -7,7 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/internal/paramtest"
+
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/service"
@@ -40,7 +41,7 @@ func serve(t *testing.T, h paramconnect.PartSpecServiceHandler) *Client {
 // Resolve reaches ResolvePartSpecs, and over a server that predates it, answers the same pairs from
 // BatchGetPartSpecs, so an older corpus still names what it cannot answer (agni issue 1207).
 func TestResolveAnswersOverANewAndAnOldServer(t *testing.T) {
-	d, err := param.NewDirFetcher(os.DirFS("../../core/param/testdata"))
+	d, err := paramtest.NewFolder(os.DirFS("../../core/param/testdata"))
 	if err != nil {
 		t.Fatal(err)
 	}

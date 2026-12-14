@@ -135,7 +135,7 @@ cite it. Nothing is written until the author confirms an MPN, so browsing writes
 the workbench is described in [Web app](../web-app/).
 
 A draft is saved without validation, so work is never lost. No check reads it, because
-`param.LoadSet` loads `*.textproto` only and drafts are `drafts/<MPN>.draft.json`. A draft reaches
+`folder.LoadSet` loads `*.textproto` only and drafts are `drafts/<MPN>.draft.json`. A draft reaches
 the engine through [publishing](../../guide/datasheets/#publishing-a-workbench-draft), with
 `PublishDraft` or `agnids publish`. Publishing runs `param.Validate`, refuses a draft that fails,
 writes `<mpn>.textproto` into the corpus, and records it in the corpus's index. The draft is kept as
@@ -800,7 +800,7 @@ browser engine, leaves a folder out and notes it.
 stub that does not derive answers it from its specs, as [How a run asks](#how-a-run-asks) says.
 `ListPartSpecs` pages through the whole corpus, `param.Lister`'s `List`, which `agni query
 --speclib` reads.
-`service.PartSpecService` serves any `Fetcher` over Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
+`service.PartSpecService` serves any `Fetcher` over Connect. `folder.DirFetcher`, in the datasheet module, is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
 2474). It answers at the corpus's `corpus.index.json` generation, or 1 without one, and reloads when
 the generation moves. `agnids params serve <corpus>` serves it, so `--datasheets` and the viewer run end
 to end with no datasheet module, and a test can count the fetches a design makes.
@@ -819,13 +819,13 @@ over a bucket corpus. `agnids params serve <url>` is the read
 side. It holds no state, ships in the agni image, and runs as many copies as the serve pods need, so
 a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
 its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
-read pods with `--datasheets` (`params.url`).
+read pods with `--datasheets` (`datasheets.url`).
 
 ### Which document covers a part
 
 A corpus lists its documents, one `Datasheet` row per document (agni issue 2516). The contract is
 `DatasheetListingService` for reads and the workbench's `PutListing` for writes, and both carry rows,
-never a file. `param.Listing` is the port a server reads through. Its one store, `param.IndexListing`,
+never a file. `param.Listing` is the port a server reads through. Its one store, `folder.IndexListing` in the datasheet module,
 keeps the rows as an `index.yaml` beside the specs, in a folder or a bucket. That is the file the
 corpus tooling writes, since the file's keys are the message's field names, so the tooling's output
 parses as the message and a key the message lacks is skipped. Another store, such as a table, would
@@ -835,7 +835,7 @@ the sheet prints, and its `variants` are the ordering codes it names. A part mat
 variant alone, compared as `param.MPNKey` compares, since a near-miss part number is a different part.
 
 `DatasheetListingService` serves the rows, beside `PartSpecService`. `ListDatasheets` filters by an
-ordering code, and `GetDatasheet` reads one row by its `pdf` path. `param.IndexListing` reads the file
+ordering code, and `GetDatasheet` reads one row by its `pdf` path. `folder.IndexListing` reads the file
 on every call, and both `agnids params serve` and `agnids serve` serve it from the corpus they read.
 
 A run resolves through the listing. `param.Listed` answers a pair the published specs miss, for a part

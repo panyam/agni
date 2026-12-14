@@ -9,6 +9,8 @@ import (
 	"testing/fstest"
 	"time"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni"
@@ -84,7 +86,7 @@ func derivingStore(t *testing.T, published fstest.MapFS) *DerivingStore {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := param.NewDirFetcher(published)
+	store, err := folder.NewDirFetcher(published)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +106,7 @@ func listingOf(docs map[string]string) param.Listing {
 	for mpn, doc := range docs {
 		fmt.Fprintf(&b, "  - pdf: %s\n    kind: datasheet\n    variants: [%s]\n", strings.TrimPrefix(doc, "mount://datasheets/"), mpn)
 	}
-	return param.NewIndexListing(fstest.MapFS{param.IndexFile: {Data: []byte(b.String())}}, "datasheets")
+	return folder.NewIndexListing(fstest.MapFS{folder.IndexFile: {Data: []byte(b.String())}}, "datasheets")
 }
 
 func resolutionsByKey(res []*parampb.Resolution) map[string]*parampb.Resolution {

@@ -130,7 +130,7 @@ brand:
   note: "The team install on this machine, at $version"
 VALUES
   if [ -f "$ds_on" ]; then
-    printf 'params:\n  url: %s\n' "$ds_params_url"
+    printf 'datasheets:\n  url: %s\n' "$ds_params_url"
   fi
   if [ "$version" = dev ]; then
     cat <<VALUES

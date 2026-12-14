@@ -1,10 +1,12 @@
-package param
+package folder
 
 import (
 	"context"
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/panyam/agni/core/param"
 
 	"google.golang.org/protobuf/proto"
 
@@ -57,13 +59,13 @@ func TestAnIndexListsADatasheetByOrderingCodeAlone(t *testing.T) {
 	if first.GetPages() != 32 || !first.GetHasElectrical() || len(first.GetCovers()) != 2 || first.GetDocIr() == "" {
 		t.Errorf("the first row lost a column: %v", first)
 	}
-	if got := ListedFor(rows, " max20403afla/vy "); len(got) != 2 {
+	if got := param.ListedFor(rows, " max20403afla/vy "); len(got) != 2 {
 		t.Errorf("rows for MAX20403AFLA/VY = %d; want both, matched as MPNKey matches", len(got))
 	}
-	if got := ListedFor(rows, "MAX20403AFLB/VY"); len(got) != 1 || got[0].GetPdf() != first.GetPdf() {
+	if got := param.ListedFor(rows, "MAX20403AFLB/VY"); len(got) != 1 || got[0].GetPdf() != first.GetPdf() {
 		t.Errorf("rows for MAX20403AFLB/VY = %v; want the datasheet alone", got)
 	}
-	if got := ListedFor(rows, "MAX20404"); len(got) != 0 {
+	if got := param.ListedFor(rows, "MAX20404"); len(got) != 0 {
 		t.Errorf("a designation the sheet covers listed %d rows; want none, since covers never match", len(got))
 	}
 }
@@ -111,7 +113,7 @@ func TestAListedPartWithNoSpecNeedsAPersonWithItsDatasheet(t *testing.T) {
 	published.specs["LM1117"].Parameters = []*parampb.Parameter{{Symbol: "VIN"}}
 	asked := []string{"MAX20403AFLA/VY", "LM1117", "NOPE-1"}
 
-	_, _, bare, err := Listed{Fetcher: published}.Resolve(ctx, asked, []string{"VIN"})
+	_, _, bare, err := param.Listed{Fetcher: published}.Resolve(ctx, asked, []string{"VIN"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +121,7 @@ func TestAListedPartWithNoSpecNeedsAPersonWithItsDatasheet(t *testing.T) {
 		t.Fatalf("with no listing MAX20403AFLA/VY = %v; want UNRESOLVED (the control)", got)
 	}
 
-	_, _, res, err := Listed{Fetcher: published, Listing: listingOf(t, index, "")}.Resolve(ctx, asked, []string{"VIN"})
+	_, _, res, err := param.Listed{Fetcher: published, Listing: listingOf(t, index, "")}.Resolve(ctx, asked, []string{"VIN"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +145,7 @@ func TestAListedPartWithNoSpecNeedsAPersonWithItsDatasheet(t *testing.T) {
 }
 
 func TestAListingThatCannotBeReadFailsTheResolve(t *testing.T) {
-	_, _, _, err := Listed{Fetcher: corpusOf(), Listing: listingOf(t, "documents: [", "")}.Resolve(context.Background(), []string{"LM1117"}, []string{"VIN"})
+	_, _, _, err := param.Listed{Fetcher: corpusOf(), Listing: listingOf(t, "documents: [", "")}.Resolve(context.Background(), []string{"LM1117"}, []string{"VIN"})
 	if err == nil {
 		t.Error("a broken index resolved; want an error, so it never reads as an empty listing")
 	}
@@ -170,7 +172,7 @@ func TestAPartsDocumentIsItsDatasheetBeforeAnErratum(t *testing.T) {
     source_url: https://example.com/sheet.pdf
     variants: [ACME-1]
 `
-	docs, err := DocumentsFor(context.Background(), listingOf(t, errataFirst, ""), []string{"acme-1"})
+	docs, err := param.DocumentsFor(context.Background(), listingOf(t, errataFirst, ""), []string{"acme-1"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,4 +242,27 @@ func TestAnUnquotedDateInTheIndexReadsAsItsText(t *testing.T) {
 	if !strings.Contains(string(text), "pages: 32\n") {
 		t.Errorf("pages was written as\n%s\nwant pages: 32", text)
 	}
+}
+
+// fakeCorpus answers from specs keyed by upper-cased MPN, at generation 1.
+type fakeCorpus struct{ specs map[string]*parampb.PartSpec }
+
+func (f *fakeCorpus) BatchGet(_ context.Context, mpns []string) ([]*parampb.PartSpec, uint64, error) {
+	var out []*parampb.PartSpec
+	for _, m := range mpns {
+		if s, ok := f.specs[strings.ToUpper(m)]; ok {
+			out = append(out, s)
+		}
+	}
+	return out, 1, nil
+}
+
+func (f *fakeCorpus) Generation(context.Context) (uint64, error) { return 1, nil }
+
+func corpusOf(mpns ...string) *fakeCorpus {
+	f := &fakeCorpus{specs: map[string]*parampb.PartSpec{}}
+	for _, m := range mpns {
+		f.specs[m] = &parampb.PartSpec{Mpn: m}
+	}
+	return f
 }

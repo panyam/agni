@@ -22,11 +22,13 @@ type Checklist struct {
 	LinksWithheld string
 	// HierarchyNote is Report.HierarchyNote for the read this checklist scored (agni issue 717).
 	HierarchyNote string
-	Summary       string // the one-line tally, rendered by the caller so both surfaces read alike
-	Covered       int
-	Answered      int
-	Total         int
-	Areas         []ChecklistArea
+	// DatasheetsNote is Report.DatasheetsNote for the run this checklist scored (agni issue 2536).
+	DatasheetsNote string
+	Summary        string // the one-line tally, rendered by the caller so both surfaces read alike
+	Covered        int
+	Answered       int
+	Total          int
+	Areas          []ChecklistArea
 }
 
 // ChecklistArea is one group of items, in manifest order. Areas are NOT sorted by severity, unlike

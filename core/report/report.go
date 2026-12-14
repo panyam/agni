@@ -40,7 +40,10 @@ type Report struct {
 	// HierarchyNote says the read left out hierarchical blocks (HierarchyNote's sentence), so every
 	// count on the page covers the top level alone. Empty for a flat design (agni issue 717).
 	HierarchyNote string
-	Totals        Totals
+	// DatasheetsNote says the run read no facts from datasheet services its config named
+	// (DatasheetsNote's sentence). Empty when it left none out (agni issue 2536).
+	DatasheetsNote string
+	Totals         Totals
 	// PinMaps are the design intent's IO map, one section per device, each row a declared pin beside
 	// what the netlist has there (agni issues 1188, 1189). Empty when the run checked no map.
 	PinMaps []PinMap

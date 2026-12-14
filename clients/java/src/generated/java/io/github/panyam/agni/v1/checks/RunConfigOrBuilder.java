@@ -73,4 +73,53 @@ public interface RunConfigOrBuilder extends
    * @return The ratifiedFloor.
    */
   double getRatifiedFloor();
+
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @return A list containing the datasheetsLeftOut.
+   */
+  java.util.List<java.lang.String>
+      getDatasheetsLeftOutList();
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @return The count of datasheetsLeftOut.
+   */
+  int getDatasheetsLeftOutCount();
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetsLeftOut at the given index.
+   */
+  java.lang.String getDatasheetsLeftOut(int index);
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetsLeftOut at the given index.
+   */
+  com.google.protobuf.ByteString
+      getDatasheetsLeftOutBytes(int index);
 }

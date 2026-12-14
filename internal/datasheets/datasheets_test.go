@@ -11,6 +11,8 @@ import (
 	"testing/fstest"
 	"time"
 
+	"github.com/panyam/agni/internal/paramtest"
+
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/internal/datasheets/agnidstest"
 )
@@ -233,7 +235,7 @@ func TestAFoldersServiceAnswersEveryMakersEntryOnLookup(t *testing.T) {
 		"a.textproto": {Data: []byte(two)},
 		"b.textproto": {Data: []byte(strings.Replace(two, "onsemi", "Nexperia", 1))},
 	}
-	d, err := param.NewDirFetcher(fsys)
+	d, err := paramtest.NewFolder(fsys)
 	if err != nil {
 		t.Fatal(err)
 	}

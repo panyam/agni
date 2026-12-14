@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/candidate"
 	candpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/candidate"
@@ -307,7 +309,7 @@ func (s *DatasheetService) PutListing(ctx context.Context, req *dsapi.PutListing
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("%w: the listing has no documents", service.ErrInvalidArgument)
 	}
-	if err := param.CheckListing(rows); err != nil {
+	if err := folder.CheckListing(rows); err != nil {
 		return nil, fmt.Errorf("%w: %v", service.ErrInvalidArgument, err)
 	}
 	gen, err := s.drafts.PutListing(ctx, rows)

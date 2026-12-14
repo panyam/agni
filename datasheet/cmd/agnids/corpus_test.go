@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -57,14 +59,14 @@ func runAgnids(t *testing.T, args ...string) (string, error) {
 // draft.
 func TestPublishedDraftIsSeededAndIndexed(t *testing.T) {
 	dir := draftCorpus(t)
-	if set, err := param.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("ACME-LDO-1V8") != nil {
+	if set, err := folder.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("ACME-LDO-1V8") != nil {
 		t.Fatalf("before publishing: err %v, or the draft was seeded", err)
 	}
 	out, err := runAgnids(t, "publish", "acme-ldo-1v8", "--corpus", dir)
 	if err != nil || !strings.Contains(out, "published acme-ldo-1v8") || !strings.Contains(out, "index generation 1") {
 		t.Fatalf("publish: %q, %v", out, err)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil || set.Lookup("ACME-LDO-1V8") == nil {
 		t.Fatalf("after publishing LoadSet does not seed the part: %v", err)
 	}
@@ -107,6 +109,34 @@ func TestRefusedPublishWritesNothing(t *testing.T) {
 
 // A corpus repository's CI runs --check. A missing or a stale index fails and says what to run, and a
 // rebuild makes it pass.
+// A corpus's listing is checked when its index is: a listing a server could not key fails the rebuild,
+// names the problem, and writes no index. Without a listing, or with a good one, the rebuild runs
+// (agni issue 2536).
+func TestIndexRefusesAListingItCannotKey(t *testing.T) {
+	dir := draftCorpus(t)
+	good := "documents:\n  - pdf: acme/ldo.pdf\n    variants: [ACME-LDO-1V8]\n"
+	twice := good + "  - pdf: acme/./ldo.pdf\n    variants: [ACME-LDO-1V8]\n"
+	listing := filepath.Join(dir, folder.IndexFile)
+	index := filepath.Join(dir, corpus.IndexFile)
+	for name, yaml := range map[string]string{"no pdf": "documents:\n  - kind: datasheet\n", "a pdf listed twice": twice, "not yaml": "documents: ["} {
+		if err := os.WriteFile(listing, []byte(yaml), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := runAgnids(t, "index", dir); err == nil || !strings.Contains(err.Error(), folder.IndexFile) {
+			t.Errorf("%s: index = %v; want a refusal naming %s", name, err, folder.IndexFile)
+		}
+		if _, err := os.Stat(index); !os.IsNotExist(err) {
+			t.Fatalf("%s: the refused rebuild wrote %s", name, corpus.IndexFile)
+		}
+	}
+	if err := os.WriteFile(listing, []byte(good), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 1") {
+		t.Errorf("with a good listing, index = %q, %v; want generation 1 (the control)", out, err)
+	}
+}
+
 func TestIndexCheckCatchesAHandEdit(t *testing.T) {
 	dir := draftCorpus(t)
 	if _, err := runAgnids(t, "index", dir, "--check"); err == nil || !strings.Contains(err.Error(), "has no "+corpus.IndexFile) {
@@ -173,7 +203,7 @@ func TestMergeMuxRewritesThePublishedSpec(t *testing.T) {
 	if len(files) != 1 {
 		t.Fatalf("the corpus must still hold one spec file, got %v", files)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +230,7 @@ func TestMergeMuxJoinsUnlessToldToReplace(t *testing.T) {
 	}
 	ptb3 := func() []string {
 		t.Helper()
-		set, err := param.LoadSet(os.DirFS(dir))
+		set, err := folder.LoadSet(os.DirFS(dir))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -252,7 +282,7 @@ pins:
 	if !strings.Contains(out, "published KW47.textproto for KW47") {
 		t.Errorf("output: %q", out)
 	}
-	if set, err := param.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("KW47") == nil {
+	if set, err := folder.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("KW47") == nil {
 		t.Errorf("the reference must be seeded: %v", err)
 	}
 }

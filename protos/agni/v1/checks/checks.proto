@@ -686,6 +686,10 @@ message RunConfig {
   // means the engine defaults.
   string conventions = 4;
   double ratified_floor = 5; // review only: the datasheet-confidence floor for a ratified fail
+  // datasheets_left_out names each datasheet service the config named and the host could not open,
+  // such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+  // no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+  repeated string datasheets_left_out = 6;
 }
 
 // SkippedRule is one selected rule that could not evaluate, and the reason the rule itself gave.

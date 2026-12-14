@@ -1,4 +1,4 @@
-package param
+package folder
 
 import (
 	"os"
@@ -9,7 +9,7 @@ import (
 
 func fixtureBytes(t *testing.T, name string) []byte {
 	t.Helper()
-	b, err := os.ReadFile("testdata/" + name)
+	b, err := os.ReadFile("../../core/param/testdata/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

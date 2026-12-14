@@ -1,6 +1,7 @@
 package param
 
 import (
+	"bytes"
 	"context"
 	"testing"
 	"time"
@@ -11,10 +12,11 @@ import (
 // A folder answers what its specs state, and names every other part and symbol as unresolved, so a
 // run can report what it asked for and did not get (agni issue 1207).
 func TestResolveStoredNamesEveryAskedPair(t *testing.T) {
-	d, err := NewDirFetcher(testdataFS(t, "lm1117.textproto"))
+	spec, err := Load(bytes.NewReader(fixtureBytes(t, "lm1117.textproto")))
 	if err != nil {
 		t.Fatal(err)
 	}
+	d := setFetcher{ParamSet{MPNKey(spec.Mpn): spec}}
 	specs, gen, res, err := ResolveStored(context.Background(), d, []string{"lm1117", "LM1117 ", "AMS1117"}, []string{"V_IN", "IQ"})
 	if err != nil {
 		t.Fatal(err)
@@ -267,3 +269,19 @@ func TestAskingKeepsTheCorpusVersion(t *testing.T) {
 		t.Errorf("VersionOf the asking corpus = %q; want the Remote's %q", got, want)
 	}
 }
+
+// setFetcher answers from a ParamSet at generation 1, matching MPNs as ParamSet.Lookup does, as a
+// folder of specs answers.
+type setFetcher struct{ set ParamSet }
+
+func (f setFetcher) BatchGet(_ context.Context, mpns []string) ([]*parampb.PartSpec, uint64, error) {
+	var out []*parampb.PartSpec
+	for _, m := range mpns {
+		if s := f.set.Lookup(m); s != nil {
+			out = append(out, s)
+		}
+	}
+	return out, 1, nil
+}
+
+func (setFetcher) Generation(context.Context) (uint64, error) { return 1, nil }
