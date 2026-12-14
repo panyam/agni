@@ -3,12 +3,16 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
+
+	"connectrpc.com/connect"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -176,5 +180,37 @@ func TestPutTypeRefusesFilesOfAnotherType(t *testing.T) {
 	out, err = runDesigns(t, srv.URL, "replace", "ty", "x", dir, "--type", "bom")
 	if err == nil || !strings.Contains(err.Error(), "--type takes schematic, board, netlist, symbols, params or other") {
 		t.Errorf("put --type bom = %v\n%s; want a refusal listing the types put takes", err, out)
+	}
+}
+
+// A push whose import the server answers UNAVAILABLE, as when its bucket reset a connection, makes
+// the import again rather than failing the push, and gives up after unavailableTries (agni issue
+// 2476). Any other answer is returned at once.
+func TestRetryUploadMakesAnUnavailableWriteAgain(t *testing.T) {
+	pause := unavailablePause
+	unavailablePause = time.Millisecond
+	t.Cleanup(func() { unavailablePause = pause })
+	write := func(fails int, code connect.Code) (func() (string, error), *int) {
+		calls := 0
+		return func() (string, error) {
+			calls++
+			if calls <= fails {
+				return "", connect.NewError(code, errors.New("mounts: source unavailable: s3://agni/uploads: connection reset by peer"))
+			}
+			return "imported", nil
+		}, &calls
+	}
+	ctx := context.Background()
+	w, calls := write(2, connect.CodeUnavailable)
+	if out, err := retryUpload(ctx, nil, fileSet{}, w); err != nil || out != "imported" || *calls != 3 {
+		t.Errorf("two UNAVAILABLE answers then success = %q, %v after %d calls; want imported after 3", out, err, *calls)
+	}
+	w, calls = write(unavailableTries+5, connect.CodeUnavailable)
+	if _, err := retryUpload(ctx, nil, fileSet{}, w); connect.CodeOf(err) != connect.CodeUnavailable || *calls != unavailableTries {
+		t.Errorf("a server that stays UNAVAILABLE = %v after %d calls; want UNAVAILABLE after %d", err, *calls, unavailableTries)
+	}
+	w, calls = write(1, connect.CodeInvalidArgument)
+	if _, err := retryUpload(ctx, nil, fileSet{}, w); connect.CodeOf(err) != connect.CodeInvalidArgument || *calls != 1 {
+		t.Errorf("an INVALID_ARGUMENT answer = %v after %d calls; want it returned after 1", err, *calls)
 	}
 }

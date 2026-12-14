@@ -71,6 +71,10 @@ func ConnectError(err error) *connect.Error {
 		}
 		return ce
 	}
+	// A storage error that reached here untranslated, such as a bucket that reset the connection
+	// during an import, keeps its meaning rather than reading as the caller's mistake (agni issue
+	// 2476).
+	err = service.FromMounts(err)
 	switch {
 	case errors.Is(err, service.ErrNotFound):
 		return connect.NewError(connect.CodeNotFound, err)

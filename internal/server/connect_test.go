@@ -51,6 +51,11 @@ func TestToConnectErr(t *testing.T) {
 		{fmt.Errorf("check: %w", &service.SnapshotError{Name: "snapshots/old", Stale: true, Changed: []string{"mount://m/d.edn", "mount://m/d.kicad_pcb"}}), connect.CodeFailedPrecondition,
 			&webapi.SnapshotUnavailable{Name: "snapshots/old", Reason: webapi.SnapshotUnavailable_REASON_STALE, Changed: []string{"mount://m/d.edn", "mount://m/d.kicad_pcb"}}},
 		{fmt.Errorf("%w: snapshots/taken", service.ErrAlreadyExists), connect.CodeAlreadyExists, nil},
+		// A storage error that reached the service untranslated keeps its meaning. A bucket that
+		// reset the connection is one a client retries (agni issue 2476).
+		{fmt.Errorf("import: %w: s3://agni/uploads/sha256/ab: connection reset by peer", mounts.ErrUnavailable), connect.CodeUnavailable, nil},
+		{fmt.Errorf("import: %w: s3://agni/uploads/sha256/ab", mounts.ErrNotFound), connect.CodeNotFound, nil},
+		{fmt.Errorf("import: %w: s3://agni/uploads", mounts.ErrPermissionDenied), connect.CodePermissionDenied, nil},
 	}
 	for _, c := range cases {
 		ce := ConnectError(c.err)

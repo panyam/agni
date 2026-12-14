@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/panyam/goapplib/storage/mounts"
 
@@ -1148,17 +1149,38 @@ func walkLocal(dir string) ([]string, error) {
 	return out, err
 }
 
+// unavailableTries is how many times retryUpload makes a write the server answers UNAVAILABLE, and
+// unavailablePause the pause after the first, which doubles after each.
+var (
+	unavailableTries = 4
+	unavailablePause = 500 * time.Millisecond
+)
+
 // retryUpload makes a write, and when the server answers that it lacks contents, uploads them from
 // have and makes the write again. A write may name its contents in rounds, as ImportPackFiles asks
 // for project.yaml before the files it names, so it repeats while each answer asks for contents not
-// sent yet.
+// sent yet. A write the server answers UNAVAILABLE, as when its bucket reset a connection, is made
+// again after a pause, up to unavailableTries in all, since a write replaces what it names and
+// repeating one changes nothing more (agni issue 2476).
 func retryUpload[T any](ctx context.Context, c *designsClient, have fileSet, write func() (T, error)) (T, error) {
 	sent := map[string]bool{}
+	tries := 0
 	for {
 		out, err := write()
 		var ce *connect.Error
 		if err == nil || !errors.As(err, &ce) {
 			return out, err
+		}
+		if ce.Code() == connect.CodeUnavailable {
+			if tries++; tries >= unavailableTries {
+				return out, err
+			}
+			select {
+			case <-ctx.Done():
+				return out, err
+			case <-time.After(unavailablePause << (tries - 1)):
+			}
+			continue
 		}
 		var missing []string
 		for _, d := range ce.Details() {
