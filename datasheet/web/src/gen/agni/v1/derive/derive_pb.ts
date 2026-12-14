@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/derive/derive.proto.
  */
 export const file_agni_v1_derive_derive: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL2Rlcml2ZS9kZXJpdmUucHJvdG8SDmFnbmkudjEuZGVyaXZlIq8CCgZSZWNpcGUSDAoEbmFtZRgBIAEoCRIZChFkb2NfdGl0bGVfcGF0dGVybhgCIAEoCRIpCgZ0YWJsZXMYAyADKAsyGS5hZ25pLnYxLmRlcml2ZS5UYWJsZVJ1bGUSMAoKcGluX3RhYmxlcxgEIAMoCzIcLmFnbmkudjEuZGVyaXZlLlBpblRhYmxlUnVsZRIwCgptdXhfdGFibGVzGAUgAygLMhwuYWduaS52MS5kZXJpdmUuTXV4VGFibGVSdWxlEjoKCmF0dHJpYnV0ZXMYDiADKAsyJi5hZ25pLnYxLmRlcml2ZS5SZWNpcGUuQXR0cmlidXRlc0VudHJ5GjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImMKCVRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEhIKCmxpbWl0X2tpbmQYAiABKAkSKwoHc3ltYm9scxgDIAMoCzIaLmFnbmkudjEuZGVyaXZlLlN5bWJvbFJ1bGUiMgoKU3ltYm9sUnVsZRIUCgxuYW1lX3BhdHRlcm4YASABKAkSDgoGc3ltYm9sGAIgASgJIlkKDFBpblRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEjIKC2NvbHVtbl9heGlzGAIgASgOMh0uYWduaS52MS5kZXJpdmUuUGluQ29sdW1uQXhpcyL1AQoMTXV4VGFibGVSdWxlEhUKDXRpdGxlX3BhdHRlcm4YASABKAkSKQoGbGF5b3V0GAIgASgOMhkuYWduaS52MS5kZXJpdmUuTXV4TGF5b3V0EhMKC25hbWVfY29sdW1uGAMgASgJEjcKDm51bWJlcl9jb2x1bW5zGAQgAygLMh8uYWduaS52MS5kZXJpdmUuTXV4TnVtYmVyQ29sdW1uEjsKEGZ1bmN0aW9uX2NvbHVtbnMYBSADKAsyIS5hZ25pLnYxLmRlcml2ZS5NdXhGdW5jdGlvbkNvbHVtbhIYChBwaW5fc3RhcnRfY29sdW1uGAYgASgJIjIKD011eE51bWJlckNvbHVtbhIOCgZoZWFkZXIYASABKAkSDwoHcGFja2FnZRgCIAEoCSI6ChFNdXhGdW5jdGlvbkNvbHVtbhIOCgZoZWFkZXIYASABKAkSFQoNbGFiZWxfcGF0dGVybhgCIAEoCSKRAQoFUGF0Y2gSDAoEbmFtZRgBIAEoCRIYChBkb2NfY29udGVudF9oYXNoGAIgASgJEhoKEnRhYmxlX2NvbnRlbnRfaGFzaBgDIAEoCRILCgNyb3cYBCABKAUSCwoDY29sGAUgASgFEgwKBHRleHQYBiABKAkSDAoEbm90ZRgHIAEoCRIOCgZhdXRob3IYCCABKAkixgIKC1J1bk1hbmlmZXN0EhgKEGRvY19jb250ZW50X2hhc2gYASABKAkSFAoMZG9jX3Byb2R1Y2VyGAIgASgJEhYKDmRlcml2ZV92ZXJzaW9uGAMgASgJEgsKA21wbhgEIAEoCRIUCgxtYW51ZmFjdHVyZXIYBSABKAkSDwoHcmVjaXBlcxgGIAMoCRIXCg9wYXRjaGVzX2FwcGxpZWQYByADKAkSGgoScGFyYW1ldGVyc19lbWl0dGVkGAggASgFEhQKDHBpbnNfZW1pdHRlZBgMIAEoBRIYChBwYWNrYWdlc19lbWl0dGVkGA0gASgFEhcKD2Vuc2VtYmxlX2FncmVlZBgJIAEoBRIaChJlbnNlbWJsZV9kaXNhZ3JlZWQYCiABKAUSIQoEZ2FwcxgLIAMoCzITLmFnbmkudjEuZGVyaXZlLkdhcCIzCgNHYXASDAoEa2luZBgBIAEoCRIOCgZyZWdpb24YAiABKAkSDgoGZGV0YWlsGAMgASgJKmoKDVBpbkNvbHVtbkF4aXMSHwobUElOX0NPTFVNTl9BWElTX1VOU1BFQ0lGSUVEEAASGwoXUElOX0NPTFVNTl9BWElTX1BBQ0tBR0UQARIbChdQSU5fQ09MVU1OX0FYSVNfVkFSSUFOVBACKmIKCU11eExheW91dBIaChZNVVhfTEFZT1VUX1VOU1BFQ0lGSUVEEAASGAoUTVVYX0xBWU9VVF9DRUxMX0xJU1QQARIfChtNVVhfTEFZT1VUX1JPV19QRVJfRlVOQ1RJT04QAkI4WjZnaXRodWIuY29tL3BhbnlhbS9hZ25pL2RhdGFzaGVldC9nZW4vZ28vYWduaS92MS9kZXJpdmViBnByb3RvMw");
+  fileDesc("ChthZ25pL3YxL2Rlcml2ZS9kZXJpdmUucHJvdG8SDmFnbmkudjEuZGVyaXZlIq8CCgZSZWNpcGUSDAoEbmFtZRgBIAEoCRIZChFkb2NfdGl0bGVfcGF0dGVybhgCIAEoCRIpCgZ0YWJsZXMYAyADKAsyGS5hZ25pLnYxLmRlcml2ZS5UYWJsZVJ1bGUSMAoKcGluX3RhYmxlcxgEIAMoCzIcLmFnbmkudjEuZGVyaXZlLlBpblRhYmxlUnVsZRIwCgptdXhfdGFibGVzGAUgAygLMhwuYWduaS52MS5kZXJpdmUuTXV4VGFibGVSdWxlEjoKCmF0dHJpYnV0ZXMYDiADKAsyJi5hZ25pLnYxLmRlcml2ZS5SZWNpcGUuQXR0cmlidXRlc0VudHJ5GjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImMKCVRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEhIKCmxpbWl0X2tpbmQYAiABKAkSKwoHc3ltYm9scxgDIAMoCzIaLmFnbmkudjEuZGVyaXZlLlN5bWJvbFJ1bGUiMgoKU3ltYm9sUnVsZRIUCgxuYW1lX3BhdHRlcm4YASABKAkSDgoGc3ltYm9sGAIgASgJIlkKDFBpblRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEjIKC2NvbHVtbl9heGlzGAIgASgOMh0uYWduaS52MS5kZXJpdmUuUGluQ29sdW1uQXhpcyL1AQoMTXV4VGFibGVSdWxlEhUKDXRpdGxlX3BhdHRlcm4YASABKAkSKQoGbGF5b3V0GAIgASgOMhkuYWduaS52MS5kZXJpdmUuTXV4TGF5b3V0EhMKC25hbWVfY29sdW1uGAMgASgJEjcKDm51bWJlcl9jb2x1bW5zGAQgAygLMh8uYWduaS52MS5kZXJpdmUuTXV4TnVtYmVyQ29sdW1uEjsKEGZ1bmN0aW9uX2NvbHVtbnMYBSADKAsyIS5hZ25pLnYxLmRlcml2ZS5NdXhGdW5jdGlvbkNvbHVtbhIYChBwaW5fc3RhcnRfY29sdW1uGAYgASgJIjIKD011eE51bWJlckNvbHVtbhIOCgZoZWFkZXIYASABKAkSDwoHcGFja2FnZRgCIAEoCSI6ChFNdXhGdW5jdGlvbkNvbHVtbhIOCgZoZWFkZXIYASABKAkSFQoNbGFiZWxfcGF0dGVybhgCIAEoCSKRAQoFUGF0Y2gSDAoEbmFtZRgBIAEoCRIYChBkb2NfY29udGVudF9oYXNoGAIgASgJEhoKEnRhYmxlX2NvbnRlbnRfaGFzaBgDIAEoCRILCgNyb3cYBCABKAUSCwoDY29sGAUgASgFEgwKBHRleHQYBiABKAkSDAoEbm90ZRgHIAEoCRIOCgZhdXRob3IYCCABKAkiggMKC1J1bk1hbmlmZXN0EhgKEGRvY19jb250ZW50X2hhc2gYASABKAkSFAoMZG9jX3Byb2R1Y2VyGAIgASgJEhYKDmRlcml2ZV92ZXJzaW9uGAMgASgJEgsKA21wbhgEIAEoCRIUCgxtYW51ZmFjdHVyZXIYBSABKAkSDwoHcmVjaXBlcxgGIAMoCRIXCg9wYXRjaGVzX2FwcGxpZWQYByADKAkSGgoScGFyYW1ldGVyc19lbWl0dGVkGAggASgFEhQKDHBpbnNfZW1pdHRlZBgMIAEoBRIYChBwYWNrYWdlc19lbWl0dGVkGA0gASgFEhcKD2Vuc2VtYmxlX2FncmVlZBgJIAEoBRIaChJlbnNlbWJsZV9kaXNhZ3JlZWQYCiABKAUSIQoEZ2FwcxgLIAMoCzITLmFnbmkudjEuZGVyaXZlLkdhcBI6ChFwYXJhbWV0ZXJfcmVnaW9ucxgOIAMoCzIfLmFnbmkudjEuZGVyaXZlLlBhcmFtZXRlclJlZ2lvbiJLCg9QYXJhbWV0ZXJSZWdpb24SDAoEcGFnZRgBIAEoBRIQCgh0YWJsZV9pZBgCIAEoCRILCgNyb3cYAyABKAUSCwoDY29sGAQgASgFIjMKA0dhcBIMCgRraW5kGAEgASgJEg4KBnJlZ2lvbhgCIAEoCRIOCgZkZXRhaWwYAyABKAkqagoNUGluQ29sdW1uQXhpcxIfChtQSU5fQ09MVU1OX0FYSVNfVU5TUEVDSUZJRUQQABIbChdQSU5fQ09MVU1OX0FYSVNfUEFDS0FHRRABEhsKF1BJTl9DT0xVTU5fQVhJU19WQVJJQU5UEAIqYgoJTXV4TGF5b3V0EhoKFk1VWF9MQVlPVVRfVU5TUEVDSUZJRUQQABIYChRNVVhfTEFZT1VUX0NFTExfTElTVBABEh8KG01VWF9MQVlPVVRfUk9XX1BFUl9GVU5DVElPThACQjhaNmdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZGF0YXNoZWV0L2dlbi9nby9hZ25pL3YxL2Rlcml2ZWIGcHJvdG8z");
 
 /**
  * Recipe is one doc-family's extraction rules. It says how to classify this family's
@@ -465,6 +465,15 @@ export type RunManifest = Message<"agni.v1.derive.RunManifest"> & {
    * @generated from field: repeated agni.v1.derive.Gap gaps = 11;
    */
   gaps: Gap[];
+
+  /**
+   * parameter_regions says where each emitted parameter was read, one entry per
+   * PartSpec.parameters entry and in the same order (agni issue 261). A proposal cites the
+   * exact cell, so a person checks it against the page at a glance.
+   *
+   * @generated from field: repeated agni.v1.derive.ParameterRegion parameter_regions = 14;
+   */
+  parameterRegions: ParameterRegion[];
 };
 
 /**
@@ -473,6 +482,45 @@ export type RunManifest = Message<"agni.v1.derive.RunManifest"> & {
  */
 export const RunManifestSchema: GenMessage<RunManifest> = /*@__PURE__*/
   messageDesc(file_agni_v1_derive_derive, 8);
+
+/**
+ * ParameterRegion locates the cell a derived parameter's value came from.
+ *
+ * @generated from message agni.v1.derive.ParameterRegion
+ */
+export type ParameterRegion = Message<"agni.v1.derive.ParameterRegion"> & {
+  /**
+   * @generated from field: int32 page = 1;
+   */
+  page: number;
+
+  /**
+   * table_id is the doc-IR Table.id.
+   *
+   * @generated from field: string table_id = 2;
+   */
+  tableId: string;
+
+  /**
+   * row and col name the cell holding the value: the max column when the row states one,
+   * else the min, the typ, or the ratings column.
+   *
+   * @generated from field: int32 row = 3;
+   */
+  row: number;
+
+  /**
+   * @generated from field: int32 col = 4;
+   */
+  col: number;
+};
+
+/**
+ * Describes the message agni.v1.derive.ParameterRegion.
+ * Use `create(ParameterRegionSchema)` to create a new message.
+ */
+export const ParameterRegionSchema: GenMessage<ParameterRegion> = /*@__PURE__*/
+  messageDesc(file_agni_v1_derive_derive, 9);
 
 /**
  * Gap is one thing the run saw and did not extract, with enough locator to act on
@@ -509,7 +557,7 @@ export type Gap = Message<"agni.v1.derive.Gap"> & {
  * Use `create(GapSchema)` to create a new message.
  */
 export const GapSchema: GenMessage<Gap> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 9);
+  messageDesc(file_agni_v1_derive_derive, 10);
 
 /**
  * PinColumnAxis says what the SUB-COLUMNS under a pin table's banded "PIN" header

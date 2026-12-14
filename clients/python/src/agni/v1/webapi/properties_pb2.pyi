@@ -37,16 +37,18 @@ CLAIM_LAYER_FORMAT: ClaimLayer
 CLAIM_LAYER_INFERRED: ClaimLayer
 
 class Claim(_message.Message):
-    __slots__ = ("property", "layer", "layer_name", "counts")
+    __slots__ = ("property", "layer", "layer_name", "counts", "assignment")
     PROPERTY_FIELD_NUMBER: _ClassVar[int]
     LAYER_FIELD_NUMBER: _ClassVar[int]
     LAYER_NAME_FIELD_NUMBER: _ClassVar[int]
     COUNTS_FIELD_NUMBER: _ClassVar[int]
+    ASSIGNMENT_FIELD_NUMBER: _ClassVar[int]
     property: _ir_pb2.Property
     layer: ClaimLayer
     layer_name: str
     counts: bool
-    def __init__(self, property: _Optional[_Union[_ir_pb2.Property, _Mapping]] = ..., layer: _Optional[_Union[ClaimLayer, str]] = ..., layer_name: _Optional[str] = ..., counts: _Optional[bool] = ...) -> None: ...
+    assignment: str
+    def __init__(self, property: _Optional[_Union[_ir_pb2.Property, _Mapping]] = ..., layer: _Optional[_Union[ClaimLayer, str]] = ..., layer_name: _Optional[str] = ..., counts: _Optional[bool] = ..., assignment: _Optional[str] = ...) -> None: ...
 
 class ClaimAgreement(_message.Message):
     __slots__ = ("key", "agrees", "kinds", "producers", "first", "second", "statement")
@@ -129,3 +131,91 @@ class CompareAssignmentsResponse(_message.Message):
     TABLES_FIELD_NUMBER: _ClassVar[int]
     tables: _containers.RepeatedCompositeFieldContainer[_tables_pb2.Table]
     def __init__(self, tables: _Optional[_Iterable[_Union[_tables_pb2.Table, _Mapping]]] = ...) -> None: ...
+
+class GetAssignmentRequest(_message.Message):
+    __slots__ = ("snapshot", "assignment")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    ASSIGNMENT_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    assignment: str
+    def __init__(self, snapshot: _Optional[str] = ..., assignment: _Optional[str] = ...) -> None: ...
+
+class ListAssignmentsRequest(_message.Message):
+    __slots__ = ("snapshot",)
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
+
+class ListAssignmentsResponse(_message.Message):
+    __slots__ = ("assignments",)
+    ASSIGNMENTS_FIELD_NUMBER: _ClassVar[int]
+    assignments: _containers.RepeatedCompositeFieldContainer[EffectiveAssignment]
+    def __init__(self, assignments: _Optional[_Iterable[_Union[EffectiveAssignment, _Mapping]]] = ...) -> None: ...
+
+class EffectiveAssignment(_message.Message):
+    __slots__ = ("assignment", "layer", "layer_name", "library", "patterns")
+    ASSIGNMENT_FIELD_NUMBER: _ClassVar[int]
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    LAYER_NAME_FIELD_NUMBER: _ClassVar[int]
+    LIBRARY_FIELD_NUMBER: _ClassVar[int]
+    PATTERNS_FIELD_NUMBER: _ClassVar[int]
+    assignment: _naming_pb2.Assignment
+    layer: ClaimLayer
+    layer_name: str
+    library: str
+    patterns: _containers.RepeatedCompositeFieldContainer[AssignmentPattern]
+    def __init__(self, assignment: _Optional[_Union[_naming_pb2.Assignment, _Mapping]] = ..., layer: _Optional[_Union[ClaimLayer, str]] = ..., layer_name: _Optional[str] = ..., library: _Optional[str] = ..., patterns: _Optional[_Iterable[_Union[AssignmentPattern, _Mapping]]] = ...) -> None: ...
+
+class AssignmentPattern(_message.Message):
+    __slots__ = ("pattern", "layer")
+    PATTERN_FIELD_NUMBER: _ClassVar[int]
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    pattern: str
+    layer: ClaimLayer
+    def __init__(self, pattern: _Optional[str] = ..., layer: _Optional[_Union[ClaimLayer, str]] = ...) -> None: ...
+
+class ListLensKeysRequest(_message.Message):
+    __slots__ = ("snapshot",)
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
+
+class ListLensKeysResponse(_message.Message):
+    __slots__ = ("keys",)
+    KEYS_FIELD_NUMBER: _ClassVar[int]
+    keys: _containers.RepeatedCompositeFieldContainer[LensKey]
+    def __init__(self, keys: _Optional[_Iterable[_Union[LensKey, _Mapping]]] = ...) -> None: ...
+
+class LensKey(_message.Message):
+    __slots__ = ("key", "nets", "values")
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    key: str
+    nets: int
+    values: int
+    def __init__(self, key: _Optional[str] = ..., nets: _Optional[int] = ..., values: _Optional[int] = ...) -> None: ...
+
+class ListKeyValuesRequest(_message.Message):
+    __slots__ = ("snapshot", "key")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    key: str
+    def __init__(self, snapshot: _Optional[str] = ..., key: _Optional[str] = ...) -> None: ...
+
+class ListKeyValuesResponse(_message.Message):
+    __slots__ = ("nets",)
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    nets: _containers.RepeatedCompositeFieldContainer[NetValue]
+    def __init__(self, nets: _Optional[_Iterable[_Union[NetValue, _Mapping]]] = ...) -> None: ...
+
+class NetValue(_message.Message):
+    __slots__ = ("net", "value", "disagrees")
+    NET_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    DISAGREES_FIELD_NUMBER: _ClassVar[int]
+    net: str
+    value: str
+    disagrees: bool
+    def __init__(self, net: _Optional[str] = ..., value: _Optional[str] = ..., disagrees: _Optional[bool] = ...) -> None: ...

@@ -552,6 +552,15 @@
     .canvas-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; pointer-events: none; }
     .canvas-tools > * { pointer-events: auto; }
     .canvas-keys { flex: none; }
+    /* agni issue 2425: the colour-by lens, its key picker and legend beside the find box. A hatched
+       swatch marks the nets whose claims disagree, as the drawing stripes them. */
+    .lens { display: flex; flex-direction: column; gap: 2px; font: 12px system-ui, sans-serif; background: rgba(var(--glass), 0.95); border: 1px solid var(--line-cbd5e1); border-radius: 4px; padding: 3px 6px; }
+    .lens-legend { list-style: none; margin: 0; padding: 0; }
+    .lens-row { display: flex; align-items: center; gap: 4px; }
+    .lens-swatch { display: inline-block; width: 12px; height: 8px; border-radius: 2px; }
+    .lens-swatch-hatch { background-image: repeating-linear-gradient(90deg, transparent 0 3px, var(--fg-fff) 3px 6px) !important; }
+    .lens-count { color: var(--fg-777); }
+    .lens-error { color: var(--fg-a16207); }
     .net-labels { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 5; }
     .net-labels text { font-family: system-ui, sans-serif; font-weight: 600; fill: var(--fg-fff); stroke: rgba(0, 0, 0, 0.75); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; }
     /* agni issue 2035: the find box, in the canvas's top column under the controls */
@@ -832,6 +841,17 @@
     .lex-source { color: var(--fg-666); }
     .lex-row-replaced .lex-value { text-decoration: line-through; color: var(--fg-999); }
     .lex-row-edited .lex-source { color: var(--fg-b45309); font-weight: 600; }
+    /* The Pack panel (agni issue 2423): a part the draft changes or removes is marked, an
+       assignment a claim's source opened is outlined, and the ranks editor wraps under its row. */
+    .pack-row { flex-wrap: wrap; }
+    .pack-row-put .pack-edited, .pack-row-remove .pack-edited { color: var(--fg-b45309); font-weight: 600; }
+    .pack-row-remove .lex-value { text-decoration: line-through; }
+    .pack-row-focus { outline: 1px solid var(--fg-2563eb); }
+    .pack-ranks { display: flex; gap: 6px; flex-basis: 100%; padding-left: 12px; font-size: 11px; }
+    .pack-ranks input { width: 9em; }
+    .pack-add { display: flex; gap: 4px; padding: 2px 0 4px 12px; }
+    .pack-results { padding: 4px 0; }
+    .pack-change { cursor: pointer; }
     .lex-remove { border: none; background: none; color: var(--fg-b00); cursor: pointer; padding: 0 4px; }
     .lex-add { display: flex; gap: 4px; padding: 3px 0 3px 12px; }
     .lex-add input { font: inherit; font-family: ui-monospace, Menlo, monospace; flex: 1 1 auto; min-width: 60px; padding: 1px 4px; }
@@ -1420,6 +1440,16 @@
     .pr-ds-no-corpus, .pr-ds-no-mpn { color: var(--fg-777); }
     .pr-ds-no-spec { color: var(--fg-a16207); }
     .pr-group { border-top: 1px solid var(--line-f0f0f0); padding: 2px 0; }
+    /* The claims section (agni issue 2424): one row per claim, a beaten one dimmed, and the
+       agreement lines under them, a disagreement in the warning colour. */
+    .pr-claim-table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    .pr-claim-table td { padding: 1px 6px 1px 0; vertical-align: top; overflow-wrap: anywhere; }
+    .pr-claim-beaten { color: var(--fg-777); }
+    .pr-claim-key { font-weight: 600; }
+    .pr-claim-link { background: none; border: none; padding: 0; color: inherit; text-decoration: underline dotted; cursor: pointer; font: inherit; }
+    .pr-claim-overlap { color: var(--fg-a16207); }
+    .pr-agreement { padding: 2px 0; }
+    .pr-disagreement { color: var(--fg-a16207); }
     .pr-group > summary { cursor: pointer; color: var(--fg-444); padding: 2px 0; }
     .pr-count { color: var(--fg-999); }
     .pr-refs { list-style: none; margin: 0; padding: 0 0 4px 14px; }

@@ -283,4 +283,121 @@ public interface RuleSetConfigOrBuilder extends
    */
   io.github.panyam.agni.v1.config.NamingRuleOrBuilder getNamingRulesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  int getEdgeClassesCount();
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  boolean containsEdgeClasses(
+      java.lang.String key);
+  /**
+   * Use {@link #getEdgeClassesMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
+  getEdgeClasses();
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
+  getEdgeClassesMap();
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  /* nullable */
+io.github.panyam.agni.v1.config.EdgeClass getEdgeClassesOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.EdgeClass defaultValue);
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  io.github.panyam.agni.v1.config.EdgeClass getEdgeClassesOrThrow(
+      java.lang.String key);
+
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  int getGroupKindsCount();
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  boolean containsGroupKinds(
+      java.lang.String key);
+  /**
+   * Use {@link #getGroupKindsMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
+  getGroupKinds();
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
+  getGroupKindsMap();
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  /* nullable */
+io.github.panyam.agni.v1.config.GroupKind getGroupKindsOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.GroupKind defaultValue);
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  io.github.panyam.agni.v1.config.GroupKind getGroupKindsOrThrow(
+      java.lang.String key);
+
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.config.Assert> 
+      getAssertsList();
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  io.github.panyam.agni.v1.config.Assert getAsserts(int index);
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  int getAssertsCount();
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.config.AssertOrBuilder> 
+      getAssertsOrBuilderList();
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  io.github.panyam.agni.v1.config.AssertOrBuilder getAssertsOrBuilder(
+      int index);
 }

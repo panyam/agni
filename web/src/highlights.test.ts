@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DEFAULT_HIGHLIGHT_COLOR, boardNetAlpha, highlightSheet, frameFloor, frameStroke, frameStrokeAlpha, HighlightShape, circleRing, circleTriangles, rectRing, entityBounds, entityFrame, normalizePathAlpha, pathQuads, rectTriangles, resolveHighlights, withFocusShape, type HighlightSpec } from "./highlights.js";
+import { DEFAULT_HIGHLIGHT_COLOR, boardNetAlpha, highlightSheet, frameFloor, frameStroke, frameStrokeAlpha, HighlightShape, circleRing, circleTriangles, rectRing, entityBounds, entityFrame, normalizePathAlpha, pathQuads, hatchQuads, HATCH_DASH_FACTOR, rectTriangles, resolveHighlights, withFocusShape, type HighlightSpec } from "./highlights.js";
 import { KIND_LINE_STRIP, type Primitive, type PrimitiveKey } from "./packed.js";
 
 // The fixture mirrors core/render/highlight_test.go, with R1 (rect prim 2, pins 3/4), U1 (rect 5,
@@ -451,4 +451,19 @@ describe("the highlight twin", () => {
       expect([...g.primitives].sort((a, b) => a - b)).toEqual(c.primitives);
     });
   }
+});
+
+describe("hatchQuads", () => {
+  // A 10-unit wire at half-width 1 dashes every 3 units: on 0 to 3, off to 6, on 6 to 9, off to 10,
+  // the same dash and gap core/render/highlight.go writes as stroke-dasharray (agni issue 2425).
+  it("dashes a wire as the SVG overlay's stroke-dasharray does, and carries the phase across segments", () => {
+    const straight = hatchQuads(new Int32Array([0, 0, 10, 0]), [{ firstVertex: 0, count: 2 } as never], [0], 1);
+    expect(straight).toHaveLength(2 * 12);
+    const xs = (tris: number[]) => [...new Set(tris.filter((_, i) => i % 2 === 0))].sort((a, b) => a - b);
+    expect(xs(straight)).toEqual([0, 3, 6, 9]);
+    // Two segments, 0 to 4 and 4 to 10: the dash 0 to 3 ends in the first, and 6 to 9 sits in the second.
+    const bent = hatchQuads(new Int32Array([0, 0, 4, 0, 10, 0]), [{ firstVertex: 0, count: 3 } as never], [0], 1);
+    expect(xs(bent)).toEqual([0, 3, 6, 9]);
+    expect(HATCH_DASH_FACTOR).toBe(1.5);
+  });
 });

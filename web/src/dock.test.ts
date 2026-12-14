@@ -197,7 +197,7 @@ describe("the viewer's dock", () => {
     expect(chips()).toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement"]);
 
     v.dock.place("lexicon", { kind: "drawer", edge: "right", drawer: "lexicon" });
-    expect(chips(), "a new drawer gets a chip of its own").toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement", "lexicon:Lexicon"]);
+    expect(chips(), "a new drawer gets a chip of its own").toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement", "lexicon:Pack"]);
 
     v.dock.place("lexicon", { kind: "grid" });
     expect(chips(), "an emptied drawer takes its chip with it").toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement"]);

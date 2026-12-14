@@ -42,6 +42,18 @@ const (
 	// PropertyServiceCompareAssignmentsProcedure is the fully-qualified name of the PropertyService's
 	// CompareAssignments RPC.
 	PropertyServiceCompareAssignmentsProcedure = "/agni.v1.webapi.PropertyService/CompareAssignments"
+	// PropertyServiceGetAssignmentProcedure is the fully-qualified name of the PropertyService's
+	// GetAssignment RPC.
+	PropertyServiceGetAssignmentProcedure = "/agni.v1.webapi.PropertyService/GetAssignment"
+	// PropertyServiceListAssignmentsProcedure is the fully-qualified name of the PropertyService's
+	// ListAssignments RPC.
+	PropertyServiceListAssignmentsProcedure = "/agni.v1.webapi.PropertyService/ListAssignments"
+	// PropertyServiceListLensKeysProcedure is the fully-qualified name of the PropertyService's
+	// ListLensKeys RPC.
+	PropertyServiceListLensKeysProcedure = "/agni.v1.webapi.PropertyService/ListLensKeys"
+	// PropertyServiceListKeyValuesProcedure is the fully-qualified name of the PropertyService's
+	// ListKeyValues RPC.
+	PropertyServiceListKeyValuesProcedure = "/agni.v1.webapi.PropertyService/ListKeyValues"
 )
 
 // PropertyServiceClient is a client for the agni.v1.webapi.PropertyService service.
@@ -57,6 +69,23 @@ type PropertyServiceClient interface {
 	// catalog over both reads, and returns the claims, roles and findings that change. The change is a
 	// value, so nothing is stored, and it runs in the browser engine as on a server.
 	CompareAssignments(context.Context, *webapi.CompareAssignmentsRequest) (*webapi.CompareAssignmentsResponse, error)
+	// GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+	// names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+	// answers for every layer, the default pack's included, so it works in the browser engine as on a
+	// server. An assignment the snapshot does not have is NOT_FOUND.
+	GetAssignment(context.Context, *webapi.GetAssignmentRequest) (*webapi.EffectiveAssignment, error)
+	// ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+	// the order the read applies them.
+	ListAssignments(context.Context, *webapi.ListAssignmentsRequest) (*webapi.ListAssignmentsResponse, error)
+	// ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+	// counting claim for, except a voltage or a current, with how many nets carry it and how many
+	// values they take (agni issue 2425).
+	ListLensKeys(context.Context, *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error)
+	// ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+	// ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+	// claim for the key has an empty value. A key the lens does not offer, such as volts, is
+	// INVALID_ARGUMENT.
+	ListKeyValues(context.Context, *webapi.ListKeyValuesRequest) (*webapi.ListKeyValuesResponse, error)
 }
 
 // NewPropertyServiceClient constructs a client for the agni.v1.webapi.PropertyService service. By
@@ -88,6 +117,30 @@ func NewPropertyServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(propertyServiceMethods.ByName("CompareAssignments")),
 			connect.WithClientOptions(opts...),
 		),
+		getAssignment: connect.NewClient[webapi.GetAssignmentRequest, webapi.EffectiveAssignment](
+			httpClient,
+			baseURL+PropertyServiceGetAssignmentProcedure,
+			connect.WithSchema(propertyServiceMethods.ByName("GetAssignment")),
+			connect.WithClientOptions(opts...),
+		),
+		listAssignments: connect.NewClient[webapi.ListAssignmentsRequest, webapi.ListAssignmentsResponse](
+			httpClient,
+			baseURL+PropertyServiceListAssignmentsProcedure,
+			connect.WithSchema(propertyServiceMethods.ByName("ListAssignments")),
+			connect.WithClientOptions(opts...),
+		),
+		listLensKeys: connect.NewClient[webapi.ListLensKeysRequest, webapi.ListLensKeysResponse](
+			httpClient,
+			baseURL+PropertyServiceListLensKeysProcedure,
+			connect.WithSchema(propertyServiceMethods.ByName("ListLensKeys")),
+			connect.WithClientOptions(opts...),
+		),
+		listKeyValues: connect.NewClient[webapi.ListKeyValuesRequest, webapi.ListKeyValuesResponse](
+			httpClient,
+			baseURL+PropertyServiceListKeyValuesProcedure,
+			connect.WithSchema(propertyServiceMethods.ByName("ListKeyValues")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -96,6 +149,10 @@ type propertyServiceClient struct {
 	explainEntity      *connect.Client[webapi.ExplainEntityRequest, webapi.ExplainEntityResponse]
 	listClaims         *connect.Client[webapi.ListClaimsRequest, webapi.ListClaimsResponse]
 	compareAssignments *connect.Client[webapi.CompareAssignmentsRequest, webapi.CompareAssignmentsResponse]
+	getAssignment      *connect.Client[webapi.GetAssignmentRequest, webapi.EffectiveAssignment]
+	listAssignments    *connect.Client[webapi.ListAssignmentsRequest, webapi.ListAssignmentsResponse]
+	listLensKeys       *connect.Client[webapi.ListLensKeysRequest, webapi.ListLensKeysResponse]
+	listKeyValues      *connect.Client[webapi.ListKeyValuesRequest, webapi.ListKeyValuesResponse]
 }
 
 // ExplainEntity calls agni.v1.webapi.PropertyService.ExplainEntity.
@@ -125,6 +182,42 @@ func (c *propertyServiceClient) CompareAssignments(ctx context.Context, req *web
 	return nil, err
 }
 
+// GetAssignment calls agni.v1.webapi.PropertyService.GetAssignment.
+func (c *propertyServiceClient) GetAssignment(ctx context.Context, req *webapi.GetAssignmentRequest) (*webapi.EffectiveAssignment, error) {
+	response, err := c.getAssignment.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListAssignments calls agni.v1.webapi.PropertyService.ListAssignments.
+func (c *propertyServiceClient) ListAssignments(ctx context.Context, req *webapi.ListAssignmentsRequest) (*webapi.ListAssignmentsResponse, error) {
+	response, err := c.listAssignments.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListLensKeys calls agni.v1.webapi.PropertyService.ListLensKeys.
+func (c *propertyServiceClient) ListLensKeys(ctx context.Context, req *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error) {
+	response, err := c.listLensKeys.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListKeyValues calls agni.v1.webapi.PropertyService.ListKeyValues.
+func (c *propertyServiceClient) ListKeyValues(ctx context.Context, req *webapi.ListKeyValuesRequest) (*webapi.ListKeyValuesResponse, error) {
+	response, err := c.listKeyValues.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // PropertyServiceHandler is an implementation of the agni.v1.webapi.PropertyService service.
 type PropertyServiceHandler interface {
 	// ExplainEntity returns every claim on one net, pin or component, with its source and layer, and
@@ -138,6 +231,23 @@ type PropertyServiceHandler interface {
 	// catalog over both reads, and returns the claims, roles and findings that change. The change is a
 	// value, so nothing is stored, and it runs in the browser engine as on a server.
 	CompareAssignments(context.Context, *webapi.CompareAssignmentsRequest) (*webapi.CompareAssignmentsResponse, error)
+	// GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+	// names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+	// answers for every layer, the default pack's included, so it works in the browser engine as on a
+	// server. An assignment the snapshot does not have is NOT_FOUND.
+	GetAssignment(context.Context, *webapi.GetAssignmentRequest) (*webapi.EffectiveAssignment, error)
+	// ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+	// the order the read applies them.
+	ListAssignments(context.Context, *webapi.ListAssignmentsRequest) (*webapi.ListAssignmentsResponse, error)
+	// ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+	// counting claim for, except a voltage or a current, with how many nets carry it and how many
+	// values they take (agni issue 2425).
+	ListLensKeys(context.Context, *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error)
+	// ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+	// ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+	// claim for the key has an empty value. A key the lens does not offer, such as volts, is
+	// INVALID_ARGUMENT.
+	ListKeyValues(context.Context, *webapi.ListKeyValuesRequest) (*webapi.ListKeyValuesResponse, error)
 }
 
 // NewPropertyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -165,6 +275,30 @@ func NewPropertyServiceHandler(svc PropertyServiceHandler, opts ...connect.Handl
 		connect.WithSchema(propertyServiceMethods.ByName("CompareAssignments")),
 		connect.WithHandlerOptions(opts...),
 	)
+	propertyServiceGetAssignmentHandler := connect.NewUnaryHandlerSimple(
+		PropertyServiceGetAssignmentProcedure,
+		svc.GetAssignment,
+		connect.WithSchema(propertyServiceMethods.ByName("GetAssignment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	propertyServiceListAssignmentsHandler := connect.NewUnaryHandlerSimple(
+		PropertyServiceListAssignmentsProcedure,
+		svc.ListAssignments,
+		connect.WithSchema(propertyServiceMethods.ByName("ListAssignments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	propertyServiceListLensKeysHandler := connect.NewUnaryHandlerSimple(
+		PropertyServiceListLensKeysProcedure,
+		svc.ListLensKeys,
+		connect.WithSchema(propertyServiceMethods.ByName("ListLensKeys")),
+		connect.WithHandlerOptions(opts...),
+	)
+	propertyServiceListKeyValuesHandler := connect.NewUnaryHandlerSimple(
+		PropertyServiceListKeyValuesProcedure,
+		svc.ListKeyValues,
+		connect.WithSchema(propertyServiceMethods.ByName("ListKeyValues")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.PropertyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PropertyServiceExplainEntityProcedure:
@@ -173,6 +307,14 @@ func NewPropertyServiceHandler(svc PropertyServiceHandler, opts ...connect.Handl
 			propertyServiceListClaimsHandler.ServeHTTP(w, r)
 		case PropertyServiceCompareAssignmentsProcedure:
 			propertyServiceCompareAssignmentsHandler.ServeHTTP(w, r)
+		case PropertyServiceGetAssignmentProcedure:
+			propertyServiceGetAssignmentHandler.ServeHTTP(w, r)
+		case PropertyServiceListAssignmentsProcedure:
+			propertyServiceListAssignmentsHandler.ServeHTTP(w, r)
+		case PropertyServiceListLensKeysProcedure:
+			propertyServiceListLensKeysHandler.ServeHTTP(w, r)
+		case PropertyServiceListKeyValuesProcedure:
+			propertyServiceListKeyValuesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -192,4 +334,20 @@ func (UnimplementedPropertyServiceHandler) ListClaims(context.Context, *webapi.L
 
 func (UnimplementedPropertyServiceHandler) CompareAssignments(context.Context, *webapi.CompareAssignmentsRequest) (*webapi.CompareAssignmentsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PropertyService.CompareAssignments is not implemented"))
+}
+
+func (UnimplementedPropertyServiceHandler) GetAssignment(context.Context, *webapi.GetAssignmentRequest) (*webapi.EffectiveAssignment, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PropertyService.GetAssignment is not implemented"))
+}
+
+func (UnimplementedPropertyServiceHandler) ListAssignments(context.Context, *webapi.ListAssignmentsRequest) (*webapi.ListAssignmentsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PropertyService.ListAssignments is not implemented"))
+}
+
+func (UnimplementedPropertyServiceHandler) ListLensKeys(context.Context, *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PropertyService.ListLensKeys is not implemented"))
+}
+
+func (UnimplementedPropertyServiceHandler) ListKeyValues(context.Context, *webapi.ListKeyValuesRequest) (*webapi.ListKeyValuesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PropertyService.ListKeyValues is not implemented"))
 }

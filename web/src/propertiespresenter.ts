@@ -28,6 +28,8 @@ import { type PartGap, partGaps } from "./partdistance.js";
 import type { BoardPart, FootprintState } from "./footprint.js";
 import type { SubjectRef } from "./router.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
+import type { ExplainEntityResponse } from "@panyam/agni-client/gen/agni/v1/webapi/properties_pb";
+import { type ClaimsState, claimsState } from "./claims.js";
 
 export interface PropertiesSources {
   // getSummary calls DesignViewService.GetSummary for the design that uri names, on whichever engine
@@ -62,6 +64,9 @@ export interface PropertiesSources {
   // how big it is (agni issue 2173). It answers null until the page has opened the board. Absent, the
   // panel gives no sizes.
   boardParts?: () => Promise<BoardPart[] | null>;
+  // explain asks PropertyService.ExplainEntity about a selected net, part or pin, so the panel lists
+  // its claims (agni issue 2424). Absent, or failing, the panel shows no claims section.
+  explain?: (uri: string, subject: SubjectRef) => Promise<ExplainEntityResponse>;
 }
 
 // subjectOf returns the subject to ask a selection's checks about. It returns null for a bus, since
@@ -132,6 +137,8 @@ export class PropertiesPresenter {
   // located is where the selected entity is drawn, for the selection it was asked for, so an answer
   // that arrives after the reader moved on is dropped rather than shown against the new selection.
   private located: { sel: Selection; sheets: string[] } | null = null;
+  // explained holds the claims the engine gave for a selection, kept until another is selected.
+  private explained: { sel: Selection; claims: ClaimsState } | null = null;
   // checked is the selection's own check answer, kept with the selection and the rules it was asked
   // about. An answer is never shown once the reader has left its selection or the rules have
   // changed.
@@ -234,6 +241,7 @@ export class PropertiesPresenter {
     if (focus.level === "entity") {
       void this.loadServed();
       void this.locate(focus.sel);
+      void this.explain(focus.sel);
       void this.check(focus.sel);
       void this.measureApart(focus.sel);
       void this.measureFootprint(focus.sel);
@@ -267,6 +275,23 @@ export class PropertiesPresenter {
   // activeSheetId is the sheet on screen, as the sheet channel last said.
   activeSheetId(): string {
     return this.activeSheet;
+  }
+
+  // explain asks for a selected net's, part's or pin's claims. A bus and an area have none of their
+  // own.
+  private async explain(sel: Selection): Promise<void> {
+    if (this.explained && sameSelection(this.explained.sel, sel)) return;
+    this.explained = null;
+    const subject = subjectOf(sel);
+    if (!this.src.explain || !this.mount || !this.path || !subject) return;
+    try {
+      const resp = await this.src.explain(artifactUri(this.mount, this.path), subject);
+      if (!this.isSelected(sel)) return;
+      this.explained = { sel, claims: claimsState(resp, subject.ref) };
+    } catch {
+      return;
+    }
+    this.push();
   }
 
   // locate asks where a selected part or net is drawn. A pin is described under its part and a bus by
@@ -448,8 +473,7 @@ export class PropertiesPresenter {
   }
 
   private push(): void {
-    this.view.setState(
-      propertiesFor({
+    const state = propertiesFor({
         focus: this.focus,
         designName: this.designName || this.path.split("/").pop() || "",
         summary: this.summary,
@@ -464,8 +488,11 @@ export class PropertiesPresenter {
         checks: this.checks(),
         partGaps: this.partGaps(),
         footprint: this.footprintState(),
-      }),
-    );
+      });
+    if (this.explained && this.focus.level === "entity" && sameSelection(this.explained.sel, this.focus.sel)) {
+      state.claims = this.explained.claims;
+    }
+    this.view.setState(state);
   }
 }
 

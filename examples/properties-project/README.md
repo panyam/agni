@@ -78,3 +78,11 @@ claims from the served folder.
 bin/agni params serve examples/properties-project/params
 bin/agni serve --params-url http://127.0.0.1:8090
 ```
+
+The project's `keys:` block declares `domain` and `type`, the two keys its assignments set beyond the
+engine's own (agni issue 2413). Without it the project fails to load, naming `rail-volts` and the key.
+A name's voltage is a range by its key's tolerance, so PMIC_IO_1V8's name claims 1.71 to 1.89 V.
+
+In the viewer, Properties lists a selected net's claims, and a claim's source opens its assignment in
+the Pack panel (agni issues 2423 and 2424). There, giving `rail-prefix` a `yields_to` and pressing Try
+lists the claims that change, as `CompareAssignments` does. `web/browser/pack-walk.spec.ts` walks both.

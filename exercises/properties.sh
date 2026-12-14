@@ -180,6 +180,8 @@ step 6 "rule names and verdicts on rev 1 match today's agni check through the de
 # The project's elephant assignment makes that net a rail, and the ESD rules skip rails, so the
 # baseline leaves those two out. intent/voltage-domain-mismatch on VBAT is pass rather than
 # not-considered, since that rule decides presence now and volts-agreement the voltage (agni 2416).
+# rail-nominal-out-of-recommended and supply-exceeds-abs-max are not-considered on U1.1, U4.1 and
+# U4.16, since a part with no datasheet spec is reported rather than skipped (agni issue 1207).
 "$agni" check "$rev1" --verdicts --format csv -o "$out/verdicts-raw.csv" >"$out/verdicts.log" 2>&1 || true
 # A rule added since the baseline adds rows of its own, so only the baseline's rules are compared.
 baseline=$root/exercises/properties-rev1-verdicts.csv
@@ -198,7 +200,17 @@ else
 fi
 
 step 7 "a browser walk reads PMIC_IO_1V8's claims on rev 2b, its domain lens, and a Pack panel draft"
-waits "2423 2424 2425" "the Pack panel, the claims section and the colour-by lens are not built, and the walk is not written"
+# web/browser/pack-walk.spec.ts walks it in a browser against this checkout's pages, which `make ui`
+# builds (agni issues 2423, 2424 and 2425): PMIC_IO_1V8's claims on rev 2b with the disagreement, rev
+# 1 coloured by domain with its 1.8 V and 3.3 V nets in two colours and PMIC_IO_1V8 hatched on rev
+# 2b, and a Pack panel draft whose Try matches CompareAssignments row for row.
+if [ ! -f "$root/web/static/app.js" ]; then
+  no "the viewer's pages are not built: run make ui, then this step again"
+elif (cd "$root/web" && pnpm exec vitest run --config vitest.browser.config.ts browser/pack-walk.spec.ts) >"$out/walk.log" 2>&1; then
+  pass "the browser walk read PMIC_IO_1V8's claims, coloured rev 1 by domain and hatched rev 2b's PMIC_IO_1V8, and tried a Pack panel draft; see $out/walk.log"
+else
+  no "the browser walk failed: $(grep -m1 -E 'FAIL|Error' "$out/walk.log" | sed 's/^ *//'); see $out/walk.log"
+fi
 
 {
   echo "# make -C exercises properties"

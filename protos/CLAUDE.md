@@ -22,3 +22,4 @@ This file covers the proto toolchain and how to regenerate code after a proto ch
   such as a parity test, takes `//lint:ignore SA1019 <reason>`. `architecture/web-services.md` has
   the policy (agni 2420).
 - **Removing a field before agni has public clients** skips the deprecation release. Scope a `breaking.ignore_only` in the root `buf.yaml` to the rule IDs and the one file, reserve the number and name, and take the ignore out at the next release tag. `proto-check` passes `--exclude-imports`, or the datasheet module re-checks the engine's imported protos where the ignore does not reach. `docsite/content/build/compatibility.md` has the rule (agni 1660).
+- **Never name a field `assert`, or another C or C++ macro or keyword.** The C++ client turns a field into a method of its name, and `assert()` collides with the standard macro, so only the `clients` check fails. `RuleSetAssert.assertion` is the precedent (agni 2491).

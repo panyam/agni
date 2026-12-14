@@ -6,6 +6,9 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"maps"
+	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -219,7 +222,8 @@ func (l layerReader) claims(props []*ir.Property) []*webapi.Claim {
 	out := make([]*webapi.Claim, 0, len(props))
 	for _, p := range props {
 		layer, name := l.layer(p)
-		out = append(out, &webapi.Claim{Property: proto.Clone(p).(*ir.Property), Layer: layer, LayerName: name, Counts: classify.Counts(p)})
+		out = append(out, &webapi.Claim{Property: proto.Clone(p).(*ir.Property), Layer: layer, LayerName: name, Counts: classify.Counts(p),
+			Assignment: assignmentOf(p)})
 	}
 	return out
 }
@@ -598,4 +602,168 @@ func underSnapshot(acc, t *webapi.Table, snapshot string) *webapi.Table {
 		acc.Rows = append(acc.Rows, row)
 	}
 	return acc
+}
+
+// assignmentOf names the assignment that made a claim, from its producer "assign:<name>", or "" for a
+// claim no assignment made.
+func assignmentOf(p *ir.Property) string {
+	name, _ := strings.CutPrefix(p.GetSource().GetProducer(), classify.ProducerAssign)
+	if name == p.GetSource().GetProducer() {
+		return ""
+	}
+	return name
+}
+
+// effectiveAssignments lists the snapshot's assignments with the layer each is defined in.
+func (s *PropertyService) effectiveAssignments(ctx context.Context, name string) ([]*webapi.EffectiveAssignment, error) {
+	_, snap, err := s.checks.projects.Snapshot(ctx, name)
+	if err != nil {
+		return nil, err
+	}
+	conv, _ := conventionOf(snap)
+	layers := newLayerReader(snap)
+	library := ""
+	if layers.tier == webapi.ClaimLayer_CLAIM_LAYER_LIBRARY {
+		library = conventionLibrary(snap)
+	}
+	var out []*webapi.EffectiveAssignment
+	for _, v := range classify.AssignmentViews(conv.GetLexicon()) {
+		e := &webapi.EffectiveAssignment{Assignment: v.Assignment, Layer: webapi.ClaimLayer_CLAIM_LAYER_BUILTIN}
+		if !v.Builtin {
+			e.Layer, e.LayerName, e.Library = layers.tier, layers.convention, library
+		}
+		for i, pat := range v.Assignment.GetMatch() {
+			p := &webapi.AssignmentPattern{Pattern: pat, Layer: webapi.ClaimLayer_CLAIM_LAYER_BUILTIN}
+			if v.FromConvention[i] {
+				p.Layer = layers.tier
+			}
+			e.Patterns = append(e.Patterns, p)
+		}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
+// conventionLibrary is the stored library whose lexicon the snapshot reads under: the last library it
+// was read under that declares one, as a later library's convention replaces an earlier one's.
+func conventionLibrary(snap Snap) string {
+	name := ""
+	for _, p := range snap.Packs {
+		if strings.HasPrefix(p.GetName(), "libraries/") && p.GetConfig().GetConventions().GetLexicon() != nil {
+			name = p.GetName()
+		}
+	}
+	return name
+}
+
+// GetAssignment returns one assignment in effect on the snapshot.
+func (s *PropertyService) GetAssignment(ctx context.Context, req *webapi.GetAssignmentRequest) (*webapi.EffectiveAssignment, error) {
+	all, err := s.effectiveAssignments(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range all {
+		if e.GetAssignment().GetName() == req.GetAssignment() {
+			return e, nil
+		}
+	}
+	return nil, fmt.Errorf("%w: %s has no assignment %q", ErrNotFound, req.GetSnapshot(), req.GetAssignment())
+}
+
+// ListAssignments returns every assignment in effect on the snapshot, the default pack's first.
+func (s *PropertyService) ListAssignments(ctx context.Context, req *webapi.ListAssignmentsRequest) (*webapi.ListAssignmentsResponse, error) {
+	all, err := s.effectiveAssignments(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	return &webapi.ListAssignmentsResponse{Assignments: all}, nil
+}
+
+// lensKey reports whether the colour-by lens offers key under the snapshot's convention: a voltage or
+// a current is not offered, since a lens colours by a closed set of values (agni issue 2425).
+func lensKey(snap Snap, key string) bool {
+	conv, _ := conventionOf(snap)
+	return !classify.Measured(classify.KeyType(conv.GetLexicon(), key))
+}
+
+// netDisagrees reports whether a net's counting claims of different kinds disagree on any compared
+// key, as volts-agreement reports.
+func netDisagrees(claims []*ir.Property) bool {
+	for _, key := range classify.ComparedKeys {
+		if a, ok := classify.Agree(claims, key); ok && !a.Agrees() {
+			return true
+		}
+	}
+	return false
+}
+
+// ListLensKeys returns the keys the lens offers on the snapshot, in name order.
+func (s *PropertyService) ListLensKeys(ctx context.Context, req *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error) {
+	snap, m, err := s.claimModel(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	byKey := map[string][]*ir.Property{}
+	nets := map[string]int{}
+	values := map[string]map[string]bool{}
+	for _, n := range m.Nets() {
+		claims := m.NetClaims(n)
+		seen := map[string]bool{}
+		for _, p := range claims {
+			if !classify.Counts(p) {
+				continue
+			}
+			byKey[p.GetKey()] = append(byKey[p.GetKey()], p)
+			if seen[p.GetKey()] {
+				continue
+			}
+			seen[p.GetKey()] = true
+			nets[p.GetKey()]++
+			if r, ok := classify.ReadProperty(claims, p.GetKey(), classify.ReadEffective); ok {
+				if values[p.GetKey()] == nil {
+					values[p.GetKey()] = map[string]bool{}
+				}
+				values[p.GetKey()][r.Text] = true
+			}
+		}
+	}
+	out := &webapi.ListLensKeysResponse{}
+	for _, key := range slices.Sorted(maps.Keys(byKey)) {
+		if !lensKey(snap, key) {
+			continue
+		}
+		out.Keys = append(out.Keys, &webapi.LensKey{Key: key, Nets: clamp32(nets[key]), Values: clamp32(len(values[key]))})
+	}
+	return out, nil
+}
+
+// ListKeyValues returns every net with its effective value of the key and whether its claims
+// disagree.
+func (s *PropertyService) ListKeyValues(ctx context.Context, req *webapi.ListKeyValuesRequest) (*webapi.ListKeyValuesResponse, error) {
+	key := req.GetKey()
+	if key == "" {
+		return nil, fmt.Errorf("%w: ListKeyValues needs a key", ErrInvalidArgument)
+	}
+	snap, m, err := s.claimModel(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	if !lensKey(snap, key) {
+		return nil, fmt.Errorf("%w: %s is a voltage or a current, and the lens colours by a key with a closed set of values", ErrInvalidArgument, key)
+	}
+	out := &webapi.ListKeyValuesResponse{}
+	for _, n := range m.Nets() {
+		claims := m.NetClaims(n)
+		v := &webapi.NetValue{Net: n.GetName(), Disagrees: netDisagrees(claims)}
+		if r, ok := classify.ReadProperty(claims, key, classify.ReadEffective); ok {
+			v.Value = r.Text
+		}
+		out.Nets = append(out.Nets, v)
+	}
+	return out, nil
+}
+
+// clamp32 is n as an int32, capped.
+func clamp32(n int) int32 {
+	return int32(min(n, math.MaxInt32)) // #nosec G115 -- clamped
 }

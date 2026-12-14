@@ -1,0 +1,156 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/config/naming.proto";
+import "agni/v1/config/packs.proto";
+import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/operations.proto";
+import "agni/v1/webapi/tables.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// PackDraftService keeps changes to a pack before they are committed (agni issue 2422). Trying a
+// change is a value, CompareAssignments, and stores nothing. Keeping it is a resource: a draft has a
+// URL, so a reviewer opens someone else's draft, sees what it changes and comments before it reaches
+// every design that attaches the pack.
+//
+// A library's draft lives at "libraries/{library}/drafts/{draft}" and a rule set's at
+// "rulesets/{rule_set}/drafts/{draft}". A library's draft changes its assignments and keys, and a
+// rule set's its edge classes, group kinds and asserts. An operation of the other kind is
+// INVALID_ARGUMENT.
+service PackDraftService {
+  // CreatePackDraft keeps a new draft of the pack parent names, based on the pack as it is now. The
+  // caller becomes its owner. A draft_id the pack already has is ALREADY_EXISTS.
+  rpc CreatePackDraft(CreatePackDraftRequest) returns (PackDraft);
+  rpc GetPackDraft(GetPackDraftRequest) returns (PackDraft);
+  // ListPackDrafts lists a pack's drafts by name. A draft untouched for 30 days is listed with stale
+  // set. The server never deletes a draft on its own.
+  rpc ListPackDrafts(ListPackDraftsRequest) returns (ListPackDraftsResponse);
+  // UpdatePackDraft changes a draft's title or operations, as update_mask names. Each operation must
+  // apply to the draft's base, or the update is INVALID_ARGUMENT and names the operation.
+  rpc UpdatePackDraft(UpdatePackDraftRequest) returns (PackDraft);
+  rpc DeletePackDraft(DeletePackDraftRequest) returns (google.protobuf.Empty);
+  // TryPackDraft reads every stored design that attaches the pack, as it is and with the draft
+  // applied, and keeps what changes on the draft as last_try. It returns at once with an operation of
+  // kind "try-draft", which WaitOperation follows, so closing a tab does not stop it.
+  rpc TryPackDraft(TryPackDraftRequest) returns (Operation);
+  // CommitPackDraft writes the pack's next version as one write. When the pack moved since the
+  // draft's base, the operations apply again on the new version, and one on a part someone else
+  // changed stops the commit as FAILED_PRECONDITION naming the part. A linked pack is never written:
+  // the response carries the pack as YAML for its repo. A committed draft is deleted.
+  rpc CommitPackDraft(CommitPackDraftRequest) returns (CommitPackDraftResponse);
+}
+
+// PackDraft is a pack's change, kept until it is committed or deleted.
+message PackDraft {
+  string name = 1; // "libraries/{library}/drafts/{draft}" or "rulesets/{rule_set}/drafts/{draft}"
+  string title = 2;
+  // base_hash is the pack's hash the operations were written against. Output only.
+  string base_hash = 3;
+  // operations change named parts, in order.
+  repeated PackOperation operations = 4;
+  // owner is the caller who created the draft. Output only.
+  string owner = 5;
+  // update_time is when the draft last changed. Output only.
+  google.protobuf.Timestamp update_time = 6;
+  // stale is true for a draft untouched for 30 days. Output only.
+  bool stale = 7;
+  // last_try is what the last TryPackDraft found. Output only.
+  DraftTry last_try = 8;
+}
+
+// PackOperation puts or removes one named part.
+message PackOperation {
+  oneof op {
+    agni.v1.config.Assignment put_assignment = 1;
+    string remove_assignment = 2;
+    NamedKey put_key = 3;
+    string remove_key = 4;
+    NamedEdgeClass put_edge_class = 5;
+    string remove_edge_class = 6;
+    NamedGroupKind put_group_kind = 7;
+    string remove_group_kind = 8;
+    agni.v1.config.Assert put_assert = 9;
+    string remove_assert = 10;
+  }
+}
+
+message NamedKey {
+  string name = 1;
+  agni.v1.config.KeySpec spec = 2;
+}
+
+message NamedEdgeClass {
+  string name = 1;
+  agni.v1.config.EdgeClass edge_class = 2;
+}
+
+message NamedGroupKind {
+  string name = 1;
+  agni.v1.config.GroupKind group_kind = 2;
+}
+
+// DraftTry is what one TryPackDraft found.
+message DraftTry {
+  // designs are the designs it read, each "designs/{design}".
+  repeated string designs = 1;
+  // base_hash is the pack's hash it compared against.
+  string base_hash = 2;
+  google.protobuf.Timestamp try_time = 3;
+  // tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
+  // column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+  repeated Table tables = 4;
+}
+
+message CreatePackDraftRequest {
+  string parent = 1; // "libraries/{library}" or "rulesets/{rule_set}"
+  string draft_id = 2;
+  PackDraft draft = 3;
+}
+
+message GetPackDraftRequest {
+  string name = 1;
+}
+
+message ListPackDraftsRequest {
+  string parent = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListPackDraftsResponse {
+  repeated PackDraft drafts = 1;
+  string next_page_token = 2;
+}
+
+message UpdatePackDraftRequest {
+  PackDraft draft = 1;
+  // update_mask names "title", "operations" or both. An empty mask changes both.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeletePackDraftRequest {
+  string name = 1;
+}
+
+message TryPackDraftRequest {
+  string name = 1;
+}
+
+message CommitPackDraftRequest {
+  string name = 1;
+}
+
+message CommitPackDraftResponse {
+  // pack names the pack the draft changed.
+  string pack = 1;
+  // hash is the pack's new hash, when the commit wrote it.
+  string hash = 2;
+  // rendered is the pack as YAML with the draft applied, for a linked pack the server does not
+  // write. Commit it to the pack's repo, and the next sync brings it in.
+  RenderedPack rendered = 3;
+}

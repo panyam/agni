@@ -115,7 +115,7 @@ public final class IntentProto extends com.google.protobuf.GeneratedFile {
       "re\030\001 \001(\tR\010exposure\"t\n\014IntentModule\022\022\n\004na" +
       "me\030\001 \001(\tR\004name\022\024\n\005class\030\002 \001(\tR\005class\022\020\n\003" +
       "mpn\030\003 \001(\tR\003mpn\022\024\n\005count\030\004 \001(\005R\005count\022\022\n\004" +
-      "nets\030\005 \003(\tR\004nets\"\355\002\n\tNetIntent\022\035\n\007nomina" +
+      "nets\030\005 \003(\tR\004nets\"\334\003\n\tNetIntent\022\035\n\007nomina" +
       "l\030\001 \001(\001H\000R\007nominal\210\001\001\022\026\n\006domain\030\002 \001(\tR\006d" +
       "omain\022\027\n\004peak\030\003 \001(\001H\001R\004peak\210\001\001\022\030\n\007protec" +
       "t\030\004 \003(\tR\007protect\022\024\n\005reset\030\005 \001(\tR\005reset\022\024" +
@@ -124,27 +124,29 @@ public final class IntentProto extends com.google.protobuf.GeneratedFile {
       "_coupled\030\t \001(\010R\tacCoupled\022+\n\022pull_up_rea" +
       "ch_hops\030\n \001(\005R\017pullUpReachHops\0223\n\006select" +
       "\030\013 \001(\0132\033.agni.v1.config.NetSelectorR\006sel" +
-      "ectB\n\n\010_nominalB\007\n\005_peak\"\037\n\013NetSelector\022" +
-      "\020\n\003pin\030\001 \001(\tR\003pin\"t\n\rPowerSequence\022\022\n\004na" +
-      "me\030\001 \001(\tR\004name\022\032\n\010relation\030\002 \001(\tR\010relati" +
-      "on\0223\n\005order\030\003 \003(\0132\035.agni.v1.config.Seque" +
-      "nceStageR\005order\"O\n\rSequenceStage\022\022\n\004rail" +
-      "\030\001 \001(\tR\004rail\022\022\n\004good\030\002 \001(\tR\004good\022\026\n\006enab" +
-      "le\030\003 \001(\tR\006enable\"\216\001\n\nStrapGroup\022\022\n\004name\030" +
-      "\001 \001(\tR\004name\022\026\n\006device\030\002 \001(\tR\006device\022\022\n\004n" +
-      "ets\030\003 \003(\tR\004nets\022\024\n\005value\030\004 \001(\005R\005value\022\020\n" +
-      "\003bus\030\005 \001(\tR\003bus\022\030\n\007default\030\006 \001(\tR\007defaul" +
-      "t\"\224\001\n\rPinAssignment\022\020\n\003net\030\001 \001(\tR\003net\022\026\n" +
-      "\006device\030\002 \001(\tR\006device\022\020\n\003pin\030\003 \001(\tR\003pin\022" +
-      "\032\n\010function\030\004 \001(\tR\010function\022+\n\002to\030\005 \001(\0132" +
-      "\033.agni.v1.config.PinEndpointR\002to\"7\n\013PinE" +
-      "ndpoint\022\026\n\006device\030\001 \001(\tR\006device\022\020\n\003pin\030\002" +
-      " \001(\tR\003pinB\266\001\n\037io.github.panyam.agni.v1.c" +
-      "onfigB\013IntentProtoP\001Z,github.com/panyam/" +
-      "agni/gen/go/agni/v1/config\242\002\003AVC\252\002\016Agni." +
-      "V1.Config\312\002\016Agni\\V1\\Config\342\002\032Agni\\V1\\Con" +
-      "fig\\GPBMetadata\352\002\020Agni::V1::Configb\006prot" +
-      "o3"
+      "ect\022\025\n\003min\030\014 \001(\001H\002R\003min\210\001\001\022\025\n\003max\030\r \001(\001H" +
+      "\003R\003max\210\001\001\022!\n\ttolerance\030\016 \001(\001H\004R\ttoleranc" +
+      "e\210\001\001B\n\n\010_nominalB\007\n\005_peakB\006\n\004_minB\006\n\004_ma" +
+      "xB\014\n\n_tolerance\"\037\n\013NetSelector\022\020\n\003pin\030\001 " +
+      "\001(\tR\003pin\"t\n\rPowerSequence\022\022\n\004name\030\001 \001(\tR" +
+      "\004name\022\032\n\010relation\030\002 \001(\tR\010relation\0223\n\005ord" +
+      "er\030\003 \003(\0132\035.agni.v1.config.SequenceStageR" +
+      "\005order\"O\n\rSequenceStage\022\022\n\004rail\030\001 \001(\tR\004r" +
+      "ail\022\022\n\004good\030\002 \001(\tR\004good\022\026\n\006enable\030\003 \001(\tR" +
+      "\006enable\"\216\001\n\nStrapGroup\022\022\n\004name\030\001 \001(\tR\004na" +
+      "me\022\026\n\006device\030\002 \001(\tR\006device\022\022\n\004nets\030\003 \003(\t" +
+      "R\004nets\022\024\n\005value\030\004 \001(\005R\005value\022\020\n\003bus\030\005 \001(" +
+      "\tR\003bus\022\030\n\007default\030\006 \001(\tR\007default\"\224\001\n\rPin" +
+      "Assignment\022\020\n\003net\030\001 \001(\tR\003net\022\026\n\006device\030\002" +
+      " \001(\tR\006device\022\020\n\003pin\030\003 \001(\tR\003pin\022\032\n\010functi" +
+      "on\030\004 \001(\tR\010function\022+\n\002to\030\005 \001(\0132\033.agni.v1" +
+      ".config.PinEndpointR\002to\"7\n\013PinEndpoint\022\026" +
+      "\n\006device\030\001 \001(\tR\006device\022\020\n\003pin\030\002 \001(\tR\003pin" +
+      "B\266\001\n\037io.github.panyam.agni.v1.configB\013In" +
+      "tentProtoP\001Z,github.com/panyam/agni/gen/" +
+      "go/agni/v1/config\242\002\003AVC\252\002\016Agni.V1.Config" +
+      "\312\002\016Agni\\V1\\Config\342\002\032Agni\\V1\\Config\\GPBMe" +
+      "tadata\352\002\020Agni::V1::Configb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -185,7 +187,7 @@ public final class IntentProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_config_NetIntent_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_config_NetIntent_descriptor,
-        new java.lang.String[] { "Nominal", "Domain", "Peak", "Protect", "Reset", "Strap", "MinOhms", "MaxOhms", "AcCoupled", "PullUpReachHops", "Select", });
+        new java.lang.String[] { "Nominal", "Domain", "Peak", "Protect", "Reset", "Strap", "MinOhms", "MaxOhms", "AcCoupled", "PullUpReachHops", "Select", "Min", "Max", "Tolerance", });
     internal_static_agni_v1_config_NetSelector_descriptor =
       getDescriptor().getMessageType(4);
     internal_static_agni_v1_config_NetSelector_fieldAccessorTable = new

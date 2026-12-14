@@ -16,11 +16,13 @@ class HighlightShape(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     HIGHLIGHT_SHAPE_BOUNDING_RECT: _ClassVar[HighlightShape]
     HIGHLIGHT_SHAPE_BOUNDING_CIRCLE: _ClassVar[HighlightShape]
     HIGHLIGHT_SHAPE_PATH: _ClassVar[HighlightShape]
+    HIGHLIGHT_SHAPE_HATCH: _ClassVar[HighlightShape]
 HIGHLIGHT_SHAPE_UNSPECIFIED: HighlightShape
 HIGHLIGHT_SHAPE_OUTLINE: HighlightShape
 HIGHLIGHT_SHAPE_BOUNDING_RECT: HighlightShape
 HIGHLIGHT_SHAPE_BOUNDING_CIRCLE: HighlightShape
 HIGHLIGHT_SHAPE_PATH: HighlightShape
+HIGHLIGHT_SHAPE_HATCH: HighlightShape
 
 class PrimitiveKey(_message.Message):
     __slots__ = ("primitive", "ref_des", "net", "pin", "net_id", "bus_id", "placement")

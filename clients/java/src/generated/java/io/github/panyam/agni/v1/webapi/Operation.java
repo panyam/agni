@@ -39,6 +39,7 @@ private static final long serialVersionUID = 0L;
     kind_ = "";
     state_ = 0;
     error_ = "";
+    draft_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -159,7 +160,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object kind_ = "";
   /**
    * <pre>
-   * kind says what the work is. "prepare" is the only kind today.
+   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -180,7 +181,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * kind says what the work is. "prepare" is the only kind today.
+   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -398,6 +399,55 @@ private static final long serialVersionUID = 0L;
     return doneTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : doneTime_;
   }
 
+  public static final int DRAFT_FIELD_NUMBER = 12;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object draft_ = "";
+  /**
+   * <pre>
+   * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+   * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+   * </pre>
+   *
+   * <code>string draft = 12 [json_name = "draft"];</code>
+   * @return The draft.
+   */
+  @java.lang.Override
+  public java.lang.String getDraft() {
+    java.lang.Object ref = draft_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      draft_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+   * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+   * </pre>
+   *
+   * <code>string draft = 12 [json_name = "draft"];</code>
+   * @return The bytes for draft.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getDraftBytes() {
+    java.lang.Object ref = draft_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      draft_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -445,6 +495,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(11, getDoneTime());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(draft_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 12, draft_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -488,6 +541,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getDoneTime());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(draft_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(12, draft_);
     }
     return size;
   }
@@ -543,6 +599,8 @@ private static final long serialVersionUID = 0L;
       if (!getDoneTime()
           .equals(other.getDoneTime())) return false;
     }
+    if (!getDraft()
+        .equals(other.getDraft())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -583,6 +641,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + DONE_TIME_FIELD_NUMBER;
       hash = (53 * hash) + getDoneTime().hashCode();
     }
+    hash = (37 * hash) + DRAFT_FIELD_NUMBER;
+    hash = (53 * hash) + getDraft().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -751,6 +811,7 @@ private static final long serialVersionUID = 0L;
         doneTimeBuilder_.dispose();
         doneTimeBuilder_ = null;
       }
+      draft_ = "";
       return this;
     }
 
@@ -827,6 +888,9 @@ private static final long serialVersionUID = 0L;
             : doneTimeBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.draft_ = draft_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -882,6 +946,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasDoneTime()) {
         mergeDoneTime(other.getDoneTime());
+      }
+      if (!other.getDraft().isEmpty()) {
+        draft_ = other.draft_;
+        bitField0_ |= 0x00000800;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -968,6 +1037,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 98: {
+              draft_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1172,7 +1246,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object kind_ = "";
     /**
      * <pre>
-     * kind says what the work is. "prepare" is the only kind today.
+     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1192,7 +1266,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is. "prepare" is the only kind today.
+     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1213,7 +1287,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is. "prepare" is the only kind today.
+     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1230,7 +1304,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is. "prepare" is the only kind today.
+     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1244,7 +1318,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is. "prepare" is the only kind today.
+     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1919,6 +1993,103 @@ private static final long serialVersionUID = 0L;
         doneTime_ = null;
       }
       return doneTimeBuilder_;
+    }
+
+    private java.lang.Object draft_ = "";
+    /**
+     * <pre>
+     * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+     * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+     * </pre>
+     *
+     * <code>string draft = 12 [json_name = "draft"];</code>
+     * @return The draft.
+     */
+    public java.lang.String getDraft() {
+      java.lang.Object ref = draft_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        draft_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+     * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+     * </pre>
+     *
+     * <code>string draft = 12 [json_name = "draft"];</code>
+     * @return The bytes for draft.
+     */
+    public com.google.protobuf.ByteString
+        getDraftBytes() {
+      java.lang.Object ref = draft_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        draft_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+     * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+     * </pre>
+     *
+     * <code>string draft = 12 [json_name = "draft"];</code>
+     * @param value The draft to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDraft(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      draft_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+     * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+     * </pre>
+     *
+     * <code>string draft = 12 [json_name = "draft"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDraft() {
+      draft_ = getDefaultInstance().getDraft();
+      bitField0_ = (bitField0_ & ~0x00000800);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+     * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+     * </pre>
+     *
+     * <code>string draft = 12 [json_name = "draft"];</code>
+     * @param value The bytes for draft to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDraftBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      draft_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.Operation)

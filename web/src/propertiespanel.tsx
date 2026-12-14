@@ -3,6 +3,7 @@ import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { EventBus } from "@panyam/tsappkit";
 import { type Crumb, type Datasheet, type Focus, type PropertiesState, type Ref, reportLines } from "./properties.js";
 import type { EntityQueryItem } from "./query.js";
+import type { ClaimsState } from "./claims.js";
 import type { Selection } from "./selection.js";
 import type { WalkKindItem } from "./walk.js";
 
@@ -33,6 +34,8 @@ export interface PropertiesHandlers {
   // onMark keeps a mark with a note on the selected part, pin or net (agni issue 1594). Absent, the
   // panel offers no mark.
   onMark?: (sel: Selection, note: string) => void;
+  // onAssignment opens the assignment behind a claim in the Pack panel (agni issue 2424).
+  onAssignment?: (name: string) => void;
 }
 
 // MarkForm takes a mark's note. Enter keeps it, and Escape closes the form.
@@ -71,6 +74,62 @@ function datasheetLine(d: Datasheet): string {
     case "spec":
       return `${d.mpn}, ${d.spec.parameters.length} parameters${d.corpus ? `, from the ${d.corpus} corpus` : ""}`;
   }
+}
+
+// ClaimsSection lists a selection's claims, each with its source and layer, the claims it beat, and
+// the agreement between kinds (agni issue 2424). A source an assignment made opens it in the Pack
+// panel.
+function ClaimsSection(props: { claims: ClaimsState; onAssignment?: (name: string) => void }) {
+  return (
+    <details class="pr-group pr-claims" data-group="claims" open>
+      <summary>
+        claims <span class="pr-count">({props.claims.rows.length})</span>
+      </summary>
+      <table class="pr-claim-table">
+        <tbody>
+          <For each={props.claims.rows}>
+            {(r) => (
+              <tr class={r.counts ? "pr-claim" : "pr-claim pr-claim-beaten"} data-claim={`${r.key}=${r.producer}`}>
+                <td class="pr-claim-key">{r.key}</td>
+                <td class="pr-claim-value">{r.value}</td>
+                <td class="pr-claim-kind">{r.kind}</td>
+                <td class="pr-claim-source">
+                  <Show when={r.assignment && props.onAssignment} fallback={r.producer}>
+                    <button type="button" class="pr-claim-link" title={`open ${r.assignment} in the Pack panel`} onClick={() => props.onAssignment?.(r.assignment)}>
+                      {r.producer}
+                    </button>
+                  </Show>
+                  <Show when={r.selector}>
+                    <span class="pr-claim-selector" title="the intent row found this net by a selector, not by its name">
+                      {" "}
+                      (row {r.selector})
+                    </span>
+                  </Show>
+                </td>
+                <td class="pr-claim-layer">{r.layer}</td>
+                <td class={r.overlap ? "pr-claim-standing pr-claim-overlap" : "pr-claim-standing"}>
+                  {r.standing}
+                  <Show when={r.shadowed.length > 0}>
+                    <span class="pr-claim-shadowed" title={r.shadowed.join("\n")}>
+                      {" "}
+                      over {r.shadowed.length}
+                    </span>
+                  </Show>
+                </td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+      <For each={props.claims.agreements}>
+        {(a) => (
+          <div class={a.agrees ? "pr-agreement" : "pr-agreement pr-disagreement"} data-agreement={a.key}>
+            {a.text}
+          </div>
+        )}
+      </For>
+    </details>
+  );
 }
 
 function RefList(props: {
@@ -210,6 +269,9 @@ function PropertiesPanel(props: { state: () => PropertiesState; handlers: Proper
             <span class="pr-section">datasheet</span> {datasheetLine(d())}
           </div>
         )}
+      </Show>
+      <Show when={s().claims}>
+        {(c) => <ClaimsSection claims={c()} onAssignment={props.handlers.onAssignment} />}
       </Show>
       <For each={s().groups}>
         {(g) => (

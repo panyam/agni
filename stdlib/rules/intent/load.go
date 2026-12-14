@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/panyam/agni/core/classify"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/internal/yamlpb"
 	"gopkg.in/yaml.v3"
@@ -250,6 +251,18 @@ func buildNets(name string, nets map[string]*configpb.NetIntent, d *Declaration)
 				d.Selectors = map[string]string{}
 			}
 			d.Selectors[net] = sel.GetPin()
+		}
+		if err := checkVoltageRange(name, net, nd); err != nil {
+			return err
+		}
+		if nd.Min != nil || nd.Max != nil {
+			declared = true
+		}
+		if r, ok := voltageRange(nd); ok {
+			if d.VoltageRanges == nil {
+				d.VoltageRanges = map[string]VoltageRange{}
+			}
+			d.VoltageRanges[net] = r
 		}
 		if nd.Nominal != nil {
 			declared = true
@@ -506,4 +519,43 @@ func Load(r io.Reader) (Declaration, error) {
 		return Declaration{}, err
 	}
 	return Parse(b)
+}
+
+// checkVoltageRange checks a row's min, max and tolerance (agni 2413). A tolerance widens a nominal,
+// so it needs one and takes no bounds beside it. Bounds are positive volts, and min is at most max.
+func checkVoltageRange(name, net string, nd *configpb.NetIntent) error {
+	if nd.Tolerance != nil {
+		switch t := nd.GetTolerance(); {
+		case nd.Nominal == nil:
+			return fmt.Errorf("intent %q: net %q gives a tolerance with no nominal to widen", name, net)
+		case nd.Min != nil || nd.Max != nil:
+			return fmt.Errorf("intent %q: net %q gives a tolerance and min or max; give one or the other", name, net)
+		case t < 0 || t >= 1:
+			return fmt.Errorf("intent %q: net %q's tolerance %g is not a fraction from 0 up to 1", name, net, t)
+		}
+	}
+	for _, b := range []struct {
+		field string
+		v     *float64
+	}{{"min", nd.Min}, {"max", nd.Max}} {
+		if b.v != nil && *b.v <= 0 {
+			return fmt.Errorf("intent %q: net %q needs a positive %q voltage (got %g)", name, net, b.field, *b.v)
+		}
+	}
+	if nd.Min != nil && nd.Max != nil && nd.GetMin() > nd.GetMax() {
+		return fmt.Errorf("intent %q: net %q's min %g is above its max %g", name, net, nd.GetMin(), nd.GetMax())
+	}
+	return nil
+}
+
+// voltageRange is a row's declared range: its bounds, or its nominal widened by its tolerance.
+func voltageRange(nd *configpb.NetIntent) (VoltageRange, bool) {
+	if nd.Tolerance != nil && nd.Nominal != nil {
+		lo, hi := classify.WidenBy(nd.GetNominal(), nd.GetTolerance())
+		return VoltageRange{Min: &lo, Max: &hi}, true
+	}
+	if nd.Min != nil || nd.Max != nil {
+		return VoltageRange{Min: nd.Min, Max: nd.Max}, true
+	}
+	return VoltageRange{}, false
 }

@@ -343,7 +343,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	// issue 2420).
 	ask("CompareAssignments", func(c parityClients) (proto.Message, error) {
 		r, err := c.prop.CompareAssignments(ctx, &webapi.CompareAssignmentsRequest{Snapshots: []string{snapOn(c)},
-			Operations: []*webapi.AssignmentOperation{{Op: &webapi.AssignmentOperation_Put{Put: &configpb.Assignment{Name: "parity", Match: []string{"^GND"}, Sets: map[string]string{"domain": "return"}}}}}})
+			Operations: []*webapi.AssignmentOperation{{Op: &webapi.AssignmentOperation_Put{Put: &configpb.Assignment{Name: "parity", Match: []string{"^GND"}, Sets: map[string]string{"bus": "return"}}}}}})
 		// Each host names its snapshot its own way, so the snapshot column is left out.
 		for _, t := range r.GetTables() {
 			for _, row := range t.GetRows() {
@@ -363,6 +363,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		return msgOf(r, err)
 	})
 	ask("RenderConvention", func(c parityClients) (proto.Message, error) {
+		//lint:ignore SA1019 the deprecated rpc answers until its removal trigger, and both hosts must agree on it
 		r, err := c.lex.RenderConvention(ctx, &webapi.RenderConventionRequest{
 			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}})
 		return msgOf(r, err)

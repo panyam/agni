@@ -9,40 +9,28 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `be0a404bd`.
+Last pruned 2026-12-14, at `8f05d7574`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2191, inspect a board quickly with no more server memory** (51 of 60). Its exercise last ran
-  11 merged PRs ago, so run it before picking a ticket. PR 2484 (#2480) writes a board's features
-  and analysis copper one layer at a time: the pour board's ingest peak fell from 256 to 259 MiB to
-  185 to 189, and every part keeps its bytes. A cold viewer's peak now comes from the rule step, at
-  222 to 232 MiB, which no ticket tracks yet. Next on memory: #2478 holds the parsed board as lean
-  (about 56 of the 128.7 MiB the ingest step still keeps), and its worktree has the measuring
-  program. #2486 (P3): parts with float fields hash differently on arm64 and amd64. #2464 (wasm
-  without protobuf) can start, with its size measurement first.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (11 of 21, active). PR 2483 closed #2474: every `params:` folder loads,
-  and `agni params serve <dir>` serves PartSpecs for `--params-url` with no datasheet module.
-  Exercise steps 0 to 6 pass, and 7 waits on #2423 to #2425. Next is #2421 (P3), which unblocks 3.
-  #2473 holds the PropertyService follow-ups. #2453 waits on #1709's template tickets. #2481 (P2,
-  on #1711) runs the stub as the chart's read pod.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
-  9 controls pass, and every other step waits on its ticket. Next is #2397 (P1), team
-  acknowledgements, then #1594. Each of those tickets has a comment on what the page decided.
+  9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
 - **#1711, datasheets** (0 of 11, active since 2026-12-13). Its exercise cannot run until #1715
   finds a datasheet PDF that agni-samples may carry. PR 2488 (#1207) makes a run ask the corpus for
   what its rules read. agnids derives a value from the part's doc-IR, and a value derive cannot
   prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
   #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
   (upload) comes next, then #2481, whose read pods serve no derivation.
-- This run: PR 2487 merged and closed #1612 and #1613. The markup exercise ran on the cut and on
-  Jetson before the merge. A wasmengine flake went on #2325.
+- Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
+  #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
+- This run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
+  Later lines went to #1806's Later list. The stackup mission #2493 exists and is not active.
 
 ## Across threads
 
@@ -54,7 +42,7 @@ Last pruned 2026-12-13, at `be0a404bd`.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
-  authoring) waits on #2409's tickets. #2161
+  authoring) took #2419, #193 and #2500 from #2409. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
 

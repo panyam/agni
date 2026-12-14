@@ -34,6 +34,7 @@ private static final long serialVersionUID = 0L;
   private Claim() {
     layer_ = 0;
     layerName_ = "";
+    assignment_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -191,6 +192,55 @@ private static final long serialVersionUID = 0L;
     return counts_;
   }
 
+  public static final int ASSIGNMENT_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object assignment_ = "";
+  /**
+   * <pre>
+   * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+   * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+   * </pre>
+   *
+   * <code>string assignment = 5 [json_name = "assignment"];</code>
+   * @return The assignment.
+   */
+  @java.lang.Override
+  public java.lang.String getAssignment() {
+    java.lang.Object ref = assignment_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      assignment_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+   * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+   * </pre>
+   *
+   * <code>string assignment = 5 [json_name = "assignment"];</code>
+   * @return The bytes for assignment.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getAssignmentBytes() {
+    java.lang.Object ref = assignment_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      assignment_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -217,6 +267,9 @@ private static final long serialVersionUID = 0L;
     if (counts_ != false) {
       output.writeBool(4, counts_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(assignment_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, assignment_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -235,6 +288,9 @@ private static final long serialVersionUID = 0L;
     if (counts_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(4, counts_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(assignment_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(5, assignment_);
     }
     return size;
   }
@@ -270,6 +326,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getLayerName())) return false;
     if (getCounts()
         != other.getCounts()) return false;
+    if (!getAssignment()
+        .equals(other.getAssignment())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -292,6 +350,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + COUNTS_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getCounts());
+    hash = (37 * hash) + ASSIGNMENT_FIELD_NUMBER;
+    hash = (53 * hash) + getAssignment().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -441,6 +501,7 @@ private static final long serialVersionUID = 0L;
       layer_ = 0;
       layerName_ = "";
       counts_ = false;
+      assignment_ = "";
       return this;
     }
 
@@ -490,6 +551,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.counts_ = counts_;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.assignment_ = assignment_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -518,6 +582,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getCounts() != false) {
         setCounts(other.getCounts());
+      }
+      if (!other.getAssignment().isEmpty()) {
+        assignment_ = other.assignment_;
+        bitField0_ |= 0x00000010;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -565,6 +634,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 32
+            case 42: {
+              assignment_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -968,6 +1042,103 @@ private static final long serialVersionUID = 0L;
     public Builder clearCounts() {
       bitField0_ = (bitField0_ & ~0x00000008);
       counts_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object assignment_ = "";
+    /**
+     * <pre>
+     * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+     * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+     * </pre>
+     *
+     * <code>string assignment = 5 [json_name = "assignment"];</code>
+     * @return The assignment.
+     */
+    public java.lang.String getAssignment() {
+      java.lang.Object ref = assignment_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        assignment_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+     * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+     * </pre>
+     *
+     * <code>string assignment = 5 [json_name = "assignment"];</code>
+     * @return The bytes for assignment.
+     */
+    public com.google.protobuf.ByteString
+        getAssignmentBytes() {
+      java.lang.Object ref = assignment_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        assignment_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+     * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+     * </pre>
+     *
+     * <code>string assignment = 5 [json_name = "assignment"];</code>
+     * @param value The assignment to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAssignment(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      assignment_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+     * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+     * </pre>
+     *
+     * <code>string assignment = 5 [json_name = "assignment"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAssignment() {
+      assignment_ = getDefaultInstance().getAssignment();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+     * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+     * </pre>
+     *
+     * <code>string assignment = 5 [json_name = "assignment"];</code>
+     * @param value The bytes for assignment to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAssignmentBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      assignment_ = value;
+      bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }

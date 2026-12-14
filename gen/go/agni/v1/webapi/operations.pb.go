@@ -88,7 +88,7 @@ type Operation struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// design is the design the work is on, "designs/{design}".
 	Design string `protobuf:"bytes,2,opt,name=design,proto3" json:"design,omitempty"`
-	// kind says what the work is. "prepare" is the only kind today.
+	// kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
 	Kind  string         `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
 	State OperationState `protobuf:"varint,4,opt,name=state,proto3,enum=agni.v1.webapi.OperationState" json:"state,omitempty"`
 	// producers_done and producers count the design's producers, such as the board and the sheets,
@@ -102,7 +102,10 @@ type Operation struct {
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
-	DoneTime      *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=done_time,json=doneTime,proto3" json:"done_time,omitempty"`
+	DoneTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=done_time,json=doneTime,proto3" json:"done_time,omitempty"`
+	// draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+	// rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+	Draft         string `protobuf:"bytes,12,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -212,6 +215,13 @@ func (x *Operation) GetDoneTime() *timestamppb.Timestamp {
 		return x.DoneTime
 	}
 	return nil
+}
+
+func (x *Operation) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
 }
 
 type GetOperationRequest struct {
@@ -428,7 +438,7 @@ var File_agni_v1_webapi_operations_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_operations_proto_rawDesc = "" +
 	"\n" +
-	"\x1fagni/v1/webapi/operations.proto\x12\x0eagni.v1.webapi\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x03\n" +
+	"\x1fagni/v1/webapi/operations.proto\x12\x0eagni.v1.webapi\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\x03\n" +
 	"\tOperation\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06design\x18\x02 \x01(\tR\x06design\x12\x12\n" +
@@ -445,7 +455,8 @@ const file_agni_v1_webapi_operations_proto_rawDesc = "" +
 	"\vupdate_time\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x127\n" +
-	"\tdone_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\bdoneTime\")\n" +
+	"\tdone_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\bdoneTime\x12\x14\n" +
+	"\x05draft\x18\f \x01(\tR\x05draft\")\n" +
 	"\x13GetOperationRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"k\n" +
 	"\x15ListOperationsRequest\x12\x1b\n" +

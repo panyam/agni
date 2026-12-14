@@ -108,6 +108,130 @@ public final class PropertyServiceGrpc {
     return getCompareAssignmentsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.EffectiveAssignment> getGetAssignmentMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetAssignment",
+      requestType = io.github.panyam.agni.v1.webapi.GetAssignmentRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.EffectiveAssignment.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.EffectiveAssignment> getGetAssignmentMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetAssignmentRequest, io.github.panyam.agni.v1.webapi.EffectiveAssignment> getGetAssignmentMethod;
+    if ((getGetAssignmentMethod = PropertyServiceGrpc.getGetAssignmentMethod) == null) {
+      synchronized (PropertyServiceGrpc.class) {
+        if ((getGetAssignmentMethod = PropertyServiceGrpc.getGetAssignmentMethod) == null) {
+          PropertyServiceGrpc.getGetAssignmentMethod = getGetAssignmentMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetAssignmentRequest, io.github.panyam.agni.v1.webapi.EffectiveAssignment>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetAssignment"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetAssignmentRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.EffectiveAssignment.getDefaultInstance()))
+              .setSchemaDescriptor(new PropertyServiceMethodDescriptorSupplier("GetAssignment"))
+              .build();
+        }
+      }
+    }
+    return getGetAssignmentMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.ListAssignmentsResponse> getListAssignmentsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListAssignments",
+      requestType = io.github.panyam.agni.v1.webapi.ListAssignmentsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListAssignmentsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.ListAssignmentsResponse> getListAssignmentsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListAssignmentsRequest, io.github.panyam.agni.v1.webapi.ListAssignmentsResponse> getListAssignmentsMethod;
+    if ((getListAssignmentsMethod = PropertyServiceGrpc.getListAssignmentsMethod) == null) {
+      synchronized (PropertyServiceGrpc.class) {
+        if ((getListAssignmentsMethod = PropertyServiceGrpc.getListAssignmentsMethod) == null) {
+          PropertyServiceGrpc.getListAssignmentsMethod = getListAssignmentsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListAssignmentsRequest, io.github.panyam.agni.v1.webapi.ListAssignmentsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListAssignments"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListAssignmentsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListAssignmentsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PropertyServiceMethodDescriptorSupplier("ListAssignments"))
+              .build();
+        }
+      }
+    }
+    return getListAssignmentsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLensKeysRequest,
+      io.github.panyam.agni.v1.webapi.ListLensKeysResponse> getListLensKeysMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListLensKeys",
+      requestType = io.github.panyam.agni.v1.webapi.ListLensKeysRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListLensKeysResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLensKeysRequest,
+      io.github.panyam.agni.v1.webapi.ListLensKeysResponse> getListLensKeysMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLensKeysRequest, io.github.panyam.agni.v1.webapi.ListLensKeysResponse> getListLensKeysMethod;
+    if ((getListLensKeysMethod = PropertyServiceGrpc.getListLensKeysMethod) == null) {
+      synchronized (PropertyServiceGrpc.class) {
+        if ((getListLensKeysMethod = PropertyServiceGrpc.getListLensKeysMethod) == null) {
+          PropertyServiceGrpc.getListLensKeysMethod = getListLensKeysMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListLensKeysRequest, io.github.panyam.agni.v1.webapi.ListLensKeysResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListLensKeys"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLensKeysRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLensKeysResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PropertyServiceMethodDescriptorSupplier("ListLensKeys"))
+              .build();
+        }
+      }
+    }
+    return getListLensKeysMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListKeyValuesRequest,
+      io.github.panyam.agni.v1.webapi.ListKeyValuesResponse> getListKeyValuesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListKeyValues",
+      requestType = io.github.panyam.agni.v1.webapi.ListKeyValuesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListKeyValuesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListKeyValuesRequest,
+      io.github.panyam.agni.v1.webapi.ListKeyValuesResponse> getListKeyValuesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListKeyValuesRequest, io.github.panyam.agni.v1.webapi.ListKeyValuesResponse> getListKeyValuesMethod;
+    if ((getListKeyValuesMethod = PropertyServiceGrpc.getListKeyValuesMethod) == null) {
+      synchronized (PropertyServiceGrpc.class) {
+        if ((getListKeyValuesMethod = PropertyServiceGrpc.getListKeyValuesMethod) == null) {
+          PropertyServiceGrpc.getListKeyValuesMethod = getListKeyValuesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListKeyValuesRequest, io.github.panyam.agni.v1.webapi.ListKeyValuesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListKeyValues"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListKeyValuesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListKeyValuesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PropertyServiceMethodDescriptorSupplier("ListKeyValues"))
+              .build();
+        }
+      }
+    }
+    return getListKeyValuesMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -208,6 +332,55 @@ public final class PropertyServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.CompareAssignmentsResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCompareAssignmentsMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+     * names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+     * answers for every layer, the default pack's included, so it works in the browser engine as on a
+     * server. An assignment the snapshot does not have is NOT_FOUND.
+     * </pre>
+     */
+    default void getAssignment(io.github.panyam.agni.v1.webapi.GetAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.EffectiveAssignment> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetAssignmentMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+     * the order the read applies them.
+     * </pre>
+     */
+    default void listAssignments(io.github.panyam.agni.v1.webapi.ListAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListAssignmentsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+     * counting claim for, except a voltage or a current, with how many nets carry it and how many
+     * values they take (agni issue 2425).
+     * </pre>
+     */
+    default void listLensKeys(io.github.panyam.agni.v1.webapi.ListLensKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLensKeysResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListLensKeysMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+     * ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+     * claim for the key has an empty value. A key the lens does not offer, such as volts, is
+     * INVALID_ARGUMENT.
+     * </pre>
+     */
+    default void listKeyValues(io.github.panyam.agni.v1.webapi.ListKeyValuesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListKeyValuesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListKeyValuesMethod(), responseObserver);
+    }
   }
 
   /**
@@ -280,6 +453,59 @@ public final class PropertyServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getCompareAssignmentsMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+     * names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+     * answers for every layer, the default pack's included, so it works in the browser engine as on a
+     * server. An assignment the snapshot does not have is NOT_FOUND.
+     * </pre>
+     */
+    public void getAssignment(io.github.panyam.agni.v1.webapi.GetAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.EffectiveAssignment> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetAssignmentMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+     * the order the read applies them.
+     * </pre>
+     */
+    public void listAssignments(io.github.panyam.agni.v1.webapi.ListAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListAssignmentsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+     * counting claim for, except a voltage or a current, with how many nets carry it and how many
+     * values they take (agni issue 2425).
+     * </pre>
+     */
+    public void listLensKeys(io.github.panyam.agni.v1.webapi.ListLensKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLensKeysResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListLensKeysMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+     * ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+     * claim for the key has an empty value. A key the lens does not offer, such as volts, is
+     * INVALID_ARGUMENT.
+     * </pre>
+     */
+    public void listKeyValues(io.github.panyam.agni.v1.webapi.ListKeyValuesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListKeyValuesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListKeyValuesMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -335,6 +561,55 @@ public final class PropertyServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getCompareAssignmentsMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+     * names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+     * answers for every layer, the default pack's included, so it works in the browser engine as on a
+     * server. An assignment the snapshot does not have is NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.EffectiveAssignment getAssignment(io.github.panyam.agni.v1.webapi.GetAssignmentRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+     * the order the read applies them.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListAssignmentsResponse listAssignments(io.github.panyam.agni.v1.webapi.ListAssignmentsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+     * counting claim for, except a voltage or a current, with how many nets carry it and how many
+     * values they take (agni issue 2425).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListLensKeysResponse listLensKeys(io.github.panyam.agni.v1.webapi.ListLensKeysRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListLensKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+     * ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+     * claim for the key has an empty value. A key the lens does not offer, such as volts, is
+     * INVALID_ARGUMENT.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListKeyValuesResponse listKeyValues(io.github.panyam.agni.v1.webapi.ListKeyValuesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListKeyValuesMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -389,6 +664,55 @@ public final class PropertyServiceGrpc {
     public io.github.panyam.agni.v1.webapi.CompareAssignmentsResponse compareAssignments(io.github.panyam.agni.v1.webapi.CompareAssignmentsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getCompareAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+     * names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+     * answers for every layer, the default pack's included, so it works in the browser engine as on a
+     * server. An assignment the snapshot does not have is NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.EffectiveAssignment getAssignment(io.github.panyam.agni.v1.webapi.GetAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+     * the order the read applies them.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListAssignmentsResponse listAssignments(io.github.panyam.agni.v1.webapi.ListAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+     * counting claim for, except a voltage or a current, with how many nets carry it and how many
+     * values they take (agni issue 2425).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListLensKeysResponse listLensKeys(io.github.panyam.agni.v1.webapi.ListLensKeysRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListLensKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+     * ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+     * claim for the key has an empty value. A key the lens does not offer, such as volts, is
+     * INVALID_ARGUMENT.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListKeyValuesResponse listKeyValues(io.github.panyam.agni.v1.webapi.ListKeyValuesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListKeyValuesMethod(), getCallOptions(), request);
     }
   }
 
@@ -448,11 +772,68 @@ public final class PropertyServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getCompareAssignmentsMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+     * names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+     * answers for every layer, the default pack's included, so it works in the browser engine as on a
+     * server. An assignment the snapshot does not have is NOT_FOUND.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.EffectiveAssignment> getAssignment(
+        io.github.panyam.agni.v1.webapi.GetAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetAssignmentMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+     * the order the read applies them.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListAssignmentsResponse> listAssignments(
+        io.github.panyam.agni.v1.webapi.ListAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListAssignmentsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+     * counting claim for, except a voltage or a current, with how many nets carry it and how many
+     * values they take (agni issue 2425).
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListLensKeysResponse> listLensKeys(
+        io.github.panyam.agni.v1.webapi.ListLensKeysRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListLensKeysMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+     * ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+     * claim for the key has an empty value. A key the lens does not offer, such as volts, is
+     * INVALID_ARGUMENT.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListKeyValuesResponse> listKeyValues(
+        io.github.panyam.agni.v1.webapi.ListKeyValuesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListKeyValuesMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_EXPLAIN_ENTITY = 0;
   private static final int METHODID_LIST_CLAIMS = 1;
   private static final int METHODID_COMPARE_ASSIGNMENTS = 2;
+  private static final int METHODID_GET_ASSIGNMENT = 3;
+  private static final int METHODID_LIST_ASSIGNMENTS = 4;
+  private static final int METHODID_LIST_LENS_KEYS = 5;
+  private static final int METHODID_LIST_KEY_VALUES = 6;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -482,6 +863,22 @@ public final class PropertyServiceGrpc {
         case METHODID_COMPARE_ASSIGNMENTS:
           serviceImpl.compareAssignments((io.github.panyam.agni.v1.webapi.CompareAssignmentsRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.CompareAssignmentsResponse>) responseObserver);
+          break;
+        case METHODID_GET_ASSIGNMENT:
+          serviceImpl.getAssignment((io.github.panyam.agni.v1.webapi.GetAssignmentRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.EffectiveAssignment>) responseObserver);
+          break;
+        case METHODID_LIST_ASSIGNMENTS:
+          serviceImpl.listAssignments((io.github.panyam.agni.v1.webapi.ListAssignmentsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListAssignmentsResponse>) responseObserver);
+          break;
+        case METHODID_LIST_LENS_KEYS:
+          serviceImpl.listLensKeys((io.github.panyam.agni.v1.webapi.ListLensKeysRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLensKeysResponse>) responseObserver);
+          break;
+        case METHODID_LIST_KEY_VALUES:
+          serviceImpl.listKeyValues((io.github.panyam.agni.v1.webapi.ListKeyValuesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListKeyValuesResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -522,6 +919,34 @@ public final class PropertyServiceGrpc {
               io.github.panyam.agni.v1.webapi.CompareAssignmentsRequest,
               io.github.panyam.agni.v1.webapi.CompareAssignmentsResponse>(
                 service, METHODID_COMPARE_ASSIGNMENTS)))
+        .addMethod(
+          getGetAssignmentMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetAssignmentRequest,
+              io.github.panyam.agni.v1.webapi.EffectiveAssignment>(
+                service, METHODID_GET_ASSIGNMENT)))
+        .addMethod(
+          getListAssignmentsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListAssignmentsRequest,
+              io.github.panyam.agni.v1.webapi.ListAssignmentsResponse>(
+                service, METHODID_LIST_ASSIGNMENTS)))
+        .addMethod(
+          getListLensKeysMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListLensKeysRequest,
+              io.github.panyam.agni.v1.webapi.ListLensKeysResponse>(
+                service, METHODID_LIST_LENS_KEYS)))
+        .addMethod(
+          getListKeyValuesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListKeyValuesRequest,
+              io.github.panyam.agni.v1.webapi.ListKeyValuesResponse>(
+                service, METHODID_LIST_KEY_VALUES)))
         .build();
   }
 
@@ -573,6 +998,10 @@ public final class PropertyServiceGrpc {
               .addMethod(getExplainEntityMethod())
               .addMethod(getListClaimsMethod())
               .addMethod(getCompareAssignmentsMethod())
+              .addMethod(getGetAssignmentMethod())
+              .addMethod(getListAssignmentsMethod())
+              .addMethod(getListLensKeysMethod())
+              .addMethod(getListKeyValuesMethod())
               .build();
         }
       }

@@ -77,7 +77,8 @@ type overlapPair struct {
 // The other nets fail on the same evidence and carry no finding, as aliasSupplyVerdicts does for a
 // part's extra supply terminals.
 func assignmentOverlapVerdicts(ctx context.Context, m check.Model) []check.Verdict {
-	nets := check.ScopedNets(ctx, m)
+	// A copy, since ScopedNets may answer the model's own slice, which other rules read meanwhile.
+	nets := slices.Clone(check.ScopedNets(ctx, m))
 	slices.SortFunc(nets, func(x, y *ir.Net) int { return strings.Compare(x.GetName(), y.GetName()) })
 	var out []check.Verdict
 	pairs := map[[2]string]*overlapPair{}

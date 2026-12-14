@@ -31,6 +31,10 @@ import { conventionBarIsland } from "./conventionbar.js";
 import { lexiconPanelIsland } from "./lexiconpanel.js";
 import { marksPanelIsland } from "./markspanel.js";
 import { LexiconPresenter } from "./lexicon.js";
+import { packPanelIsland } from "./packpanel.js";
+import { lensControlIsland } from "./lenspanel.js";
+import { LensPresenter } from "./lens.js";
+import { PackPresenter } from "./pack.js";
 import { projectBarIsland } from "./projectbar.js";
 import { partsPanelIsland } from "./partspanel.js";
 import { type ReviewTourHost, startReviewTour } from "./reviewtour.js";
@@ -46,8 +50,8 @@ import { findEntries, litCount, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
-import { designViewClient, checksClient, marksClient, lexiconClient, diffClient, queryClient, reviewClient, workspaceClient,
-  projectClient, tableClient, snapshots,
+import { designViewClient, checksClient, marksClient, lexiconClient, propertyClient, diffClient, queryClient, reviewClient, workspaceClient,
+  projectClient, tableClient, snapshots, libraryClient, ruleSetClient, packDraftClient, operationsClient,
 } from "./api.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
 import type { WasmEngine } from "./wasm/client.js";
@@ -169,6 +173,7 @@ class AppRoot extends BaseComponent {
     const propertiesEl = document.getElementById("properties-panel");
     const lexiconEl = document.getElementById("lexicon-panel");
     const marksEl = document.getElementById("marks-panel");
+    const packEl = document.getElementById("pack-panel");
     const sheetTabsEl = document.getElementById("sheet-tabs");
     if (!canvasEl || !pickerEl || !compareTreeEl || !svgEl || !controlsEl || !findingsEl || !rulesEl || !sheetTabsEl)
       return children;
@@ -600,6 +605,19 @@ class AppRoot extends BaseComponent {
       },
     });
     tools.append(findBox.element);
+    // The colour-by lens (agni issue 2425) colours nets by one key's value under every other
+    // highlight, and on a board adds the value to each net's name.
+    const lensEl = document.createElement("div");
+    tools.append(lensEl);
+    const lens = lensControlIsland(lensEl, this._eventBus, { onChoose: (key) => void lensPresenter.choose(key) });
+    const lensPresenter = new LensPresenter(lens.view, {
+      snapshot: () => presenter.checkedSnapshot(),
+      listLensKeys: (snapshot) => propertyClient().listLensKeys({ snapshot }),
+      listKeyValues: (snapshot, key) => propertyClient().listKeyValues({ snapshot, key }),
+      draw: (specs) => void presenter.setLens(specs),
+      values: (byNet) => surface.netLabels.setLens(byNet),
+      storage: () => (typeof localStorage === "undefined" ? null : localStorage),
+    });
     // The page's keys, and the list of them that ? or the keys button shows (agni issues 2178 and
     // 2184). The board keys act on the board under the pointer: a board view's, or the canvas's.
     const keys = new KeyboardShortcutManager({ helpTitle: "Keyboard shortcuts" });
@@ -880,6 +898,11 @@ class AppRoot extends BaseComponent {
       },
       // A verdict in the selection's checks shows its proof, as a verdict row in the checks panel does.
       onVerdict: (id) => void presenter.locateVerdict(id),
+      // A claim's source opens its assignment in the Pack panel (agni issue 2424).
+      onAssignment: (name) => {
+        void packPresenter.focusAssignment(name);
+        viewerDock?.reveal("lexicon");
+      },
       // A part names only its ref-des, so the trace field then lists that part's pins to pick from.
       onTrace: (end, sel) => {
         // The tab comes forward first. Focusing the field opens its list, and a hidden field takes
@@ -957,6 +980,9 @@ class AppRoot extends BaseComponent {
         return { verdicts: (r.resp.verdicts ?? []).map(verdictItem), notAsked: r.notAsked };
       },
       checkKey: () => presenter.checkKey(),
+      // Each selected net's, part's or pin's claims come from PropertyService (agni issue 2424).
+      explain: async (uri, subject) =>
+        propertyClient().explainEntity({ snapshot: await snapshots().of(uri, presenter.overlayConfig()), subject: { kind: subject.kind, ref: subject.ref, pin: subject.pin } }),
       // An area of parts reads how far apart they sit from the features the measuring tool reads, in
       // the page (agni issue 2177). A design with no board gives none.
       boardFeatures: () => presenter.designBoardFeatures().catch(() => null),
@@ -1372,6 +1398,39 @@ class AppRoot extends BaseComponent {
         if (sel) propertiesPresenter.selectEntity(sel);
       },
     });
+    // The Pack panel (agni issue 2423) reads a pack part by part and edits a draft of it. A row of its
+    // comparison selects what it names, as the vocabularies' does.
+    const pack = packPanelIsland(packEl as HTMLElement, this._eventBus, {
+      onOpen: (name) => void packPresenter.open(name),
+      onRanks: (name, overrides, yieldsTo) => packPresenter.setRanks(name, overrides, yieldsTo),
+      onAddAssignment: (name, pattern, sets) => packPresenter.addAssignment(name, pattern, sets),
+      onAddKey: (name, type, values) => packPresenter.addKey(name, type, values),
+      onRemove: (kind, name) => packPresenter.remove(kind, name),
+      onTryHere: () => void packPresenter.tryHere(),
+      onTryEverywhere: () => void packPresenter.tryEverywhere(),
+      onCommit: () => void packPresenter.commit(),
+      onSave: () => void packPresenter.save(),
+      onDiscard: () => packPresenter.discard(),
+      onLocate: (kind, subject) => {
+        void presenter.locateEntity(kind, subject);
+        const sel = selectionFromCell(kind, subject);
+        if (sel) propertiesPresenter.selectEntity(sel);
+      },
+    });
+    const packPresenter = new PackPresenter(
+      { property: propertyClient(), library: libraryClient(), ruleSet: ruleSetClient(), drafts: packDraftClient(), operations: operationsClient() },
+      pack.view,
+      {
+        snapshot: () => presenter.checkedSnapshot(),
+        convention: async () => {
+          const snapshot = await presenter.checkedSnapshot();
+          return snapshot ? ((await lexiconClient().getLexicon({ snapshot })).convention ?? null) : null;
+        },
+        download: saveFile,
+        storage: () => (typeof localStorage === "undefined" ? null : localStorage),
+        committed: () => lexiconPresenter.reload(),
+      },
+    );
     const lexiconPresenter = new LexiconPresenter(lexiconClient(), lexicon.view, {
       snapshot: () => presenter.checkedSnapshot(),
       download: saveFile,
@@ -1511,6 +1570,8 @@ class AppRoot extends BaseComponent {
         vocabulary: {
           changed: () => {
             lexiconPresenter.reload();
+            void lensPresenter.reload();
+            void packPresenter.reload();
             propertiesPresenter.reloadInventory();
           },
         },
@@ -1581,6 +1642,8 @@ class AppRoot extends BaseComponent {
       conventionBar.island,
       lexicon.island,
       marksPanel.island,
+      pack.island,
+      lens.island,
       projectBar.island,
       parts.island,
       properties.island,

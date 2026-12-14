@@ -45,7 +45,7 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   { id: "checks", title: "Checks", defaultPlacement: CHECKS },
   { id: "review", title: "Review", defaultPlacement: REVIEW },
   { id: "rules", title: "Rules", defaultPlacement: CHECKS },
-  { id: "lexicon", title: "Lexicon", defaultPlacement: CHECKS },
+  { id: "lexicon", title: "Pack", defaultPlacement: CHECKS },
   { id: "coverage", title: "Coverage", defaultPlacement: CHECKS },
   // The marks on the design's series, beside the findings they sit with (agni issue 1594).
   { id: "marks", title: "Marks", defaultPlacement: CHECKS },

@@ -29,6 +29,10 @@ Corpus -->> Check: derived VIN row, NEEDS_PERSON, mount://datasheets/ti/LM1117.p
 Check -->> Person: unmet: LM1117 VIN, open the datasheet
 ```
 
+## The workbench proposes the value, citing its cell {#propose}
+
+> The person opens the datasheet the review named and asks for LM1117's VIN. DatasheetService.ProposeCandidates offers each row derive reads, citing the cell its value came from and quoting it. A proposal whose quote is not in that cell is refused, so nothing is offered that the page does not say.
+
 ## A person confirms the row, and the check judges the part {#confirmed}
 
 > A person reads page 4, judges the note boilerplate, and publishes the row as unconditional and verified. The same run now reads the published value and fires on the 16 V rail.

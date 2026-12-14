@@ -1227,6 +1227,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).
 	snapshots := checkSvc.Snapshots().ReadsBoardAsParts(o.parts)
+	if o.parts && o.role != roleServe {
+		// Ingesting a design prepares its parts, so the open that follows restores them rather than
+		// waiting on their build (agni issue 2509). A serve replica builds none, so it skips this.
+		snapshots.PreparesWith(designView.PrepareSnapshot)
+	}
 	// They place their answers on sheets from the sheets' index part too, never restoring the
 	// drawing (agni issue 2334).
 	var boardParts service.BoardPartsReader
@@ -1400,6 +1405,19 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			spawn(func() { ingestAtStart(f) })
 		}
 	}
+	// Pack drafts are kept in --store beside the packs, or in memory without one, and a Try reads the
+	// stored designs that attach the pack as an operation (agni issue 2422).
+	var drafts service.DraftStore
+	if o.store != nil {
+		recs, err := storeRecords(o.store, storeDraftsDir)
+		if err != nil {
+			return err
+		}
+		drafts = service.DraftsIn(operationRecords{recs})
+	}
+	librarySvc, ruleSetSvc := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets)
+	draftSvc := service.NewPackDraftService(drafts, librarySvc, ruleSetSvc).
+		WithTry(life, service.NewPropertyService(checkSvc), designSvc, snapshots, ops)
 	answerCache := server.NewAnswerCache(copies)
 	if o.onCaches != nil {
 		o.onCaches(cache, answerCache)
@@ -1410,8 +1428,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Workspace:    workspace,
 		Project:      projectSvc,
 		Design:       designSvc,
-		Library:      service.NewLibraryService(packSvc.libraries),
-		RuleSet:      service.NewRuleSetService(packSvc.ruleSets),
+		Library:      librarySvc,
+		RuleSet:      ruleSetSvc,
+		PackDraft:    draftSvc,
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   snapshots,
@@ -1733,9 +1752,11 @@ const (
 	// storeLibrariesDir and storeRuleSetsDir hold the libraries and rule sets (agni issue 2451).
 	storeLibrariesDir = "libraries"
 	storeRuleSetsDir  = "rulesets"
-	storeReportsDir   = "reports"
-	storeReviewsDir   = "reviews"
-	storeMountsDir    = mountset.RecordsDir
+	// storeDraftsDir holds the pack drafts, each under its pack's name (agni issue 2422).
+	storeDraftsDir  = "drafts"
+	storeReportsDir = "reports"
+	storeReviewsDir = "reviews"
+	storeMountsDir  = mountset.RecordsDir
 	// storeDevicesDir holds the device sign-ins agni login has started and not finished.
 	storeDevicesDir = "signins/devices"
 	// storeLeasesDir holds the leases replicas take turns through, such as the poll's.

@@ -91,7 +91,7 @@ func maxVolts(m check.Model, net string) (float64, string, bool) {
 		if !ok {
 			return 0, "", false
 		}
-		return r.Value, classify.DescribeClaim(r.Claim), true
+		return r.Value, classify.DescribeReading(r.Claim), true
 	}
 	return 0, "", false
 }

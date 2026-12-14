@@ -386,6 +386,8 @@ export class ViewerPresenter {
   // components/nets/pins and its color/alpha. The WebGL canvas resolves them locally against
   // the packed keys; SVG mode composites a server-rendered overlay (HighlightSheet).
   private highlights: HighlightSpec[] = [];
+  // lensSpecs are the colour-by lens's layers, drawn under highlights (agni issue 2425).
+  private lensSpecs: HighlightSpec[] = [];
   // The active user focus-highlighter style (WS9-044), or undefined for the built-in look.
   private highlightStyle: FocusStyle | undefined;
 
@@ -2591,13 +2593,28 @@ export class ViewerPresenter {
   // document and composites it above the sheet. Native mode shows the format's own golden document,
   // which the overlay cannot frame-match, so highlights are not drawn there until the next switch
   // to WebGL/SVG.
+  // setLens lays the colour-by lens's layers under every other highlight (agni issue 2425). An empty
+  // list turns the lens off. The lens stays across a highlight change, since it is view state.
+  async setLens(specs: HighlightSpec[]): Promise<void> {
+    this.lensSpecs = specs;
+    this.canvas.setHighlights(this.drawnHighlights());
+    await this.refreshSvgOverlay();
+  }
+
+  // drawnHighlights is what the canvas lights: the lens's layers, then the page's. The SVG overlay of a
+  // board leaves the lens out, as the WebGL canvas does, since a board's net labels carry it.
+  private drawnHighlights(forOverlay = false): HighlightSpec[] {
+    if (!this.lensSpecs.length || (forOverlay && this.currentSheet === "board")) return this.highlights;
+    return [...this.lensSpecs, ...this.highlights];
+  }
+
   async setHighlights(specs: HighlightSpec[]): Promise<void> {
     this.highlights = specs;
     // Any change to the highlight drops the focused verdict, because every path that replaces the
     // highlight invalidates the claim the URL makes. locateVerdict re-sets it AFTER calling this,
     // so the one path that owns a proof keeps it.
     this.focusedVerdict = "";
-    this.canvas.setHighlights(specs);
+    this.canvas.setHighlights(this.drawnHighlights());
     // Pushed HERE rather than at each of the seven call sites, because every one has to update the
     // clear control's enabled state.
     this.pushControls();
@@ -2623,7 +2640,7 @@ export class ViewerPresenter {
   // and must be re-fetched with the base document.
   private async refreshSvgOverlay(): Promise<void> {
     if (this.mode !== "svg" || !this.currentSheet) return;
-    if (this.highlights.length === 0) {
+    if (this.drawnHighlights(true).length === 0) {
       this.render.setSvgOverlay("");
       return;
     }
@@ -2634,7 +2651,7 @@ export class ViewerPresenter {
         layout: this.currentLayout,
         symbols: this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH,
         format: SheetFormat.SVG,
-        specs: this.highlights,
+        specs: this.drawnHighlights(true).map(({ offBoard: _, ...spec }) => spec),
       });
       this.render.setSvgOverlay(resp.content.case === "svg" ? resp.content.value : "");
     } catch {

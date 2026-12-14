@@ -243,7 +243,7 @@ func TestExplainCLIPrintsClaimsAndTheirDisagreement(t *testing.T) {
 	}
 	for _, want := range []*regexp.Regexp{
 		regexp.MustCompile(`(?m)^PMIC_IO_1V8, a net$`),
-		regexp.MustCompile(`(?m)^  volts +1\.8 +name +assign:rail-volts +project \(properties\) +counts$`),
+		regexp.MustCompile(`(?m)^  volts +1\.8 \(1\.71 to 1\.89\) +name +assign:rail-volts +project \(properties\) +counts$`),
 		regexp.MustCompile(`(?m)^  volts +3 \(2\.94 to 3\.06\) +datasheet +datasheet:SYN-LDO-3V0 +datasheet \(SYN-LDO-3V0\) +counts$`),
 		regexp.MustCompile(`(?m)^  volts +1\.8 +declared +intent:io_rail +intent +counts$`),
 		regexp.MustCompile(`(?m)^  volts disagrees: the design declares 1\.8 V \(intent:io_rail\), and the datasheet says 2\.94 to 3\.06 V`),

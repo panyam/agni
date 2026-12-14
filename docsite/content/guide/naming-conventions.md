@@ -117,7 +117,26 @@ rule stopped running (the same caution as above).
 Switching discards the findings already on screen rather than keeping them, since they were computed
 by asking a different question.
 
-The **Lexicon** panel sits in a tab beside Rules. It lists each vocabulary the run uses to read
+The **Pack** panel sits in a tab beside Rules (agni issue 2423). Its top half reads a pack part by part:
+the open design's assignments, each with the layer it is defined in, or a library's assignments and
+keys, or a rule set's edge classes, group kinds and asserts, when the server keeps them. An edit goes
+into a draft that the page keeps across a reload: an assignment's `overrides` and `yields_to`, a new
+assignment or key, or a part taken out. **Try here** runs the draft on the open design through
+`CompareAssignments`, and **Try on every design** runs a stored pack's draft on every stored design that
+attaches it. Each changed claim, role or finding is a row that selects its entity. **Commit** writes a
+stored pack's next version, or downloads a linked pack's YAML for its repo, and **Save YAML** writes the
+pack as a project.yaml. In Properties, a claim's source opens its assignment here.
+
+**Colour by**, beside the find box, colours the drawing by one key (agni issue 2425). Pick `domain`
+and each net's path takes the colour of its effective domain, with a legend under the control. The
+eight most common values take a colour each and the rest share "other", a net with no value is grey,
+and a net whose claims disagree, such as rev 2b's `PMIC_IO_1V8` in the properties example, is hatched
+over its colour. The lens offers every key a net has a claim for except a voltage or a current, and
+the page keeps your choice for the next design. On a board it colours the net names, which the N key
+shows, as `PMIC_IO_1V8 · io`, and leaves the copper alone.
+
+Below the pack sit the vocabularies, which edit their patterns, since `CompareAssignments` does not
+change a vocabulary's patterns yet (agni issue 2473). They list each vocabulary the run uses to read
 names, and where each entry came from. It edits a draft of the convention as written, so the draft
 keeps the convention's rules. Add an entry, take one out, turn a vocabulary off or switch the rail
 inference, and the list updates. When you take a single built-in out, the panel writes that
@@ -283,7 +302,8 @@ lexicon:
 ```
 
 Each named group sets the key it is named for, and the text it matched is the value. A group named
-`volts` reads its text as a voltage, so `1V8` is 1.8 V. `sets` adds the same value to every net the
+`volts` reads its text as a voltage, so `1V8` is 1.8 V, widened into 1.71 to 1.89 V by its key's
+tolerance. `sets` adds the same value to every net the
 assignment selects. `name_is` selects one net by its exact name, in place of `match`. `exclude` takes
 a name out, as on a vocabulary. `tokens: true` matches each token of the name rather than the whole
 leaf, as the default pack's `voltage` does.
@@ -337,6 +357,35 @@ info severity. `examples/can-transceiver-project` shows one.
 A loading error names the assignment for a missing name, a group or key that is not lowercase
 letters, digits and `_`, a `role` that is not a net role, a `volts` that does not read, and an
 override or a yield that names no assignment. Only nets are selected today.
+
+### Keys: what an assignment may set
+
+A key an assignment sets has to be declared, with its type (agni issue 2413). The engine declares the
+keys its rules and views read: `role`, `volts`, `bus`, `pair`, `interface`, `signal` and `channel`. A
+lexicon's `keys:` block adds the house's own:
+
+```yaml
+lexicon:
+  keys:
+    domain: {type: string}
+    type: {type: enum, values: [IO, CORE, AUX]}
+```
+
+A key's type is `string`, `enum`, `voltage` or `current`. An enum lists its values, and a value reads
+without regard to case and takes the spelling the key declares. A voltage or a current reads a name's
+spelling, and its point widens into a range by the key's `tolerance`, a fraction that is 0.05 unless a
+pack sets one. So `PMIC_CORE_3V3` claims 3.135 to 3.465 V, and that range is what `volts-agreement`
+compares with an intent row or a datasheet. A pack may set an engine key's tolerance, and may not
+change its type.
+
+An assignment that sets an undeclared key fails to load, and so does a value that is not of its key's
+type. The error names the assignment and the key:
+
+```
+assignment rail-volts: sets key domain, which no keys block declares; declare it under keys: with its type
+```
+
+An intent row declares a range too: `min` and `max`, or a `nominal` and its `tolerance`.
 
 ### Component classes
 

@@ -43,7 +43,12 @@ type RuleSetConfig struct {
 	// acme/signal-net-naming. The naming lexicon they read is a library's.
 	NamingNamespace string `protobuf:"bytes,6,opt,name=naming_namespace,json=namingNamespace,proto3" json:"naming_namespace,omitempty"`
 	// naming_rules are the naming rules, `conventions.rules` in project.yaml.
-	NamingRules   []*config.NamingRule `protobuf:"bytes,7,rep,name=naming_rules,json=namingRules,proto3" json:"naming_rules,omitempty"`
+	NamingRules []*config.NamingRule `protobuf:"bytes,7,rep,name=naming_rules,json=namingRules,proto3" json:"naming_rules,omitempty"`
+	// edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+	// key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+	EdgeClasses   map[string]*config.EdgeClass `protobuf:"bytes,8,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	GroupKinds    map[string]*config.GroupKind `protobuf:"bytes,9,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Asserts       []*config.Assert             `protobuf:"bytes,10,rep,name=asserts,proto3" json:"asserts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,6 +128,27 @@ func (x *RuleSetConfig) GetNamingNamespace() string {
 func (x *RuleSetConfig) GetNamingRules() []*config.NamingRule {
 	if x != nil {
 		return x.NamingRules
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetEdgeClasses() map[string]*config.EdgeClass {
+	if x != nil {
+		return x.EdgeClasses
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetGroupKinds() map[string]*config.GroupKind {
+	if x != nil {
+		return x.GroupKinds
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetAsserts() []*config.Assert {
+	if x != nil {
+		return x.Asserts
 	}
 	return nil
 }
@@ -836,11 +862,489 @@ func (x *SyncRuleSetResponse) GetChanged() bool {
 	return false
 }
 
+type ListRuleSetPartsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "rulesets/{rule_set}"
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRuleSetPartsRequest) Reset() {
+	*x = ListRuleSetPartsRequest{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRuleSetPartsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRuleSetPartsRequest) ProtoMessage() {}
+
+func (x *ListRuleSetPartsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRuleSetPartsRequest.ProtoReflect.Descriptor instead.
+func (*ListRuleSetPartsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListRuleSetPartsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListRuleSetPartsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListRuleSetPartsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type GetRuleSetPartRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // such as "rulesets/{rule_set}/group-kinds/{kind}"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetRuleSetPartRequest) Reset() {
+	*x = GetRuleSetPartRequest{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRuleSetPartRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRuleSetPartRequest) ProtoMessage() {}
+
+func (x *GetRuleSetPartRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetRuleSetPartRequest.ProtoReflect.Descriptor instead.
+func (*GetRuleSetPartRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetRuleSetPartRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type RuleSetEdgeClass struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "rulesets/{rule_set}/edge-classes/{class}"
+	EdgeClass     *config.EdgeClass      `protobuf:"bytes,2,opt,name=edge_class,json=edgeClass,proto3" json:"edge_class,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuleSetEdgeClass) Reset() {
+	*x = RuleSetEdgeClass{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuleSetEdgeClass) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuleSetEdgeClass) ProtoMessage() {}
+
+func (x *RuleSetEdgeClass) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuleSetEdgeClass.ProtoReflect.Descriptor instead.
+func (*RuleSetEdgeClass) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RuleSetEdgeClass) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RuleSetEdgeClass) GetEdgeClass() *config.EdgeClass {
+	if x != nil {
+		return x.EdgeClass
+	}
+	return nil
+}
+
+type RuleSetGroupKind struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "rulesets/{rule_set}/group-kinds/{kind}"
+	GroupKind     *config.GroupKind      `protobuf:"bytes,2,opt,name=group_kind,json=groupKind,proto3" json:"group_kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuleSetGroupKind) Reset() {
+	*x = RuleSetGroupKind{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuleSetGroupKind) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuleSetGroupKind) ProtoMessage() {}
+
+func (x *RuleSetGroupKind) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuleSetGroupKind.ProtoReflect.Descriptor instead.
+func (*RuleSetGroupKind) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RuleSetGroupKind) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RuleSetGroupKind) GetGroupKind() *config.GroupKind {
+	if x != nil {
+		return x.GroupKind
+	}
+	return nil
+}
+
+type RuleSetAssert struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "rulesets/{rule_set}/asserts/{assert}"
+	// assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+	Assertion     *config.Assert `protobuf:"bytes,2,opt,name=assertion,proto3" json:"assertion,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuleSetAssert) Reset() {
+	*x = RuleSetAssert{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuleSetAssert) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuleSetAssert) ProtoMessage() {}
+
+func (x *RuleSetAssert) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuleSetAssert.ProtoReflect.Descriptor instead.
+func (*RuleSetAssert) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RuleSetAssert) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RuleSetAssert) GetAssertion() *config.Assert {
+	if x != nil {
+		return x.Assertion
+	}
+	return nil
+}
+
+type ListRuleSetEdgeClassesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EdgeClasses   []*RuleSetEdgeClass    `protobuf:"bytes,1,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRuleSetEdgeClassesResponse) Reset() {
+	*x = ListRuleSetEdgeClassesResponse{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRuleSetEdgeClassesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRuleSetEdgeClassesResponse) ProtoMessage() {}
+
+func (x *ListRuleSetEdgeClassesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRuleSetEdgeClassesResponse.ProtoReflect.Descriptor instead.
+func (*ListRuleSetEdgeClassesResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ListRuleSetEdgeClassesResponse) GetEdgeClasses() []*RuleSetEdgeClass {
+	if x != nil {
+		return x.EdgeClasses
+	}
+	return nil
+}
+
+func (x *ListRuleSetEdgeClassesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type ListRuleSetGroupKindsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupKinds    []*RuleSetGroupKind    `protobuf:"bytes,1,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRuleSetGroupKindsResponse) Reset() {
+	*x = ListRuleSetGroupKindsResponse{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRuleSetGroupKindsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRuleSetGroupKindsResponse) ProtoMessage() {}
+
+func (x *ListRuleSetGroupKindsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRuleSetGroupKindsResponse.ProtoReflect.Descriptor instead.
+func (*ListRuleSetGroupKindsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ListRuleSetGroupKindsResponse) GetGroupKinds() []*RuleSetGroupKind {
+	if x != nil {
+		return x.GroupKinds
+	}
+	return nil
+}
+
+func (x *ListRuleSetGroupKindsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type ListRuleSetAssertsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Asserts       []*RuleSetAssert       `protobuf:"bytes,1,rep,name=asserts,proto3" json:"asserts,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRuleSetAssertsResponse) Reset() {
+	*x = ListRuleSetAssertsResponse{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRuleSetAssertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRuleSetAssertsResponse) ProtoMessage() {}
+
+func (x *ListRuleSetAssertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRuleSetAssertsResponse.ProtoReflect.Descriptor instead.
+func (*ListRuleSetAssertsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ListRuleSetAssertsResponse) GetAsserts() []*RuleSetAssert {
+	if x != nil {
+		return x.Asserts
+	}
+	return nil
+}
+
+func (x *ListRuleSetAssertsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type RenderRuleSetRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// name is a stored rule set, "rulesets/{rule_set}". Give it or config.
+	Name          string         `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Config        *RuleSetConfig `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
+	Title         string         `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenderRuleSetRequest) Reset() {
+	*x = RenderRuleSetRequest{}
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenderRuleSetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenderRuleSetRequest) ProtoMessage() {}
+
+func (x *RenderRuleSetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_rulesets_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenderRuleSetRequest.ProtoReflect.Descriptor instead.
+func (*RenderRuleSetRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_rulesets_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *RenderRuleSetRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RenderRuleSetRequest) GetConfig() *RuleSetConfig {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *RenderRuleSetRequest) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
 var File_agni_v1_webapi_rulesets_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/rulesets.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x02\n" +
+	"\x1dagni/v1/webapi/rulesets.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x05\n" +
 	"\rRuleSetConfig\x12\x1b\n" +
 	"\trule_uris\x18\x01 \x03(\tR\bruleUris\x12$\n" +
 	"\x0equery_set_uris\x18\x02 \x03(\tR\fquerySetUris\x12!\n" +
@@ -851,7 +1355,18 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"checklists\x18\x05 \x03(\v2\x1e.agni.v1.webapi.NamedChecklistR\n" +
 	"checklists\x12)\n" +
 	"\x10naming_namespace\x18\x06 \x01(\tR\x0fnamingNamespace\x12=\n" +
-	"\fnaming_rules\x18\a \x03(\v2\x1a.agni.v1.config.NamingRuleR\vnamingRules\"\xb9\x02\n" +
+	"\fnaming_rules\x18\a \x03(\v2\x1a.agni.v1.config.NamingRuleR\vnamingRules\x12Q\n" +
+	"\fedge_classes\x18\b \x03(\v2..agni.v1.webapi.RuleSetConfig.EdgeClassesEntryR\vedgeClasses\x12N\n" +
+	"\vgroup_kinds\x18\t \x03(\v2-.agni.v1.webapi.RuleSetConfig.GroupKindsEntryR\n" +
+	"groupKinds\x120\n" +
+	"\aasserts\x18\n" +
+	" \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x1aY\n" +
+	"\x10EdgeClassesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
+	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.EdgeClassR\x05value:\x028\x01\x1aX\n" +
+	"\x0fGroupKindsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
+	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.GroupKindR\x05value:\x028\x01\"\xb9\x02\n" +
 	"\aRuleSet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x125\n" +
@@ -898,7 +1413,39 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\ffrom_version\x18\x02 \x01(\tR\vfromVersion\x12\x1d\n" +
 	"\n" +
 	"to_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n" +
-	"\achanged\x18\x04 \x01(\bR\achanged2\xf2\x05\n" +
+	"\achanged\x18\x04 \x01(\bR\achanged\"m\n" +
+	"\x17ListRuleSetPartsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"+\n" +
+	"\x15GetRuleSetPartRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"`\n" +
+	"\x10RuleSetEdgeClass\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x128\n" +
+	"\n" +
+	"edge_class\x18\x02 \x01(\v2\x19.agni.v1.config.EdgeClassR\tedgeClass\"`\n" +
+	"\x10RuleSetGroupKind\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x128\n" +
+	"\n" +
+	"group_kind\x18\x02 \x01(\v2\x19.agni.v1.config.GroupKindR\tgroupKind\"Y\n" +
+	"\rRuleSetAssert\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x124\n" +
+	"\tassertion\x18\x02 \x01(\v2\x16.agni.v1.config.AssertR\tassertion\"\x8d\x01\n" +
+	"\x1eListRuleSetEdgeClassesResponse\x12C\n" +
+	"\fedge_classes\x18\x01 \x03(\v2 .agni.v1.webapi.RuleSetEdgeClassR\vedgeClasses\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8a\x01\n" +
+	"\x1dListRuleSetGroupKindsResponse\x12A\n" +
+	"\vgroup_kinds\x18\x01 \x03(\v2 .agni.v1.webapi.RuleSetGroupKindR\n" +
+	"groupKinds\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"}\n" +
+	"\x1aListRuleSetAssertsResponse\x127\n" +
+	"\aasserts\x18\x01 \x03(\v2\x1d.agni.v1.webapi.RuleSetAssertR\aasserts\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"w\n" +
+	"\x14RenderRuleSetRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
+	"\x06config\x18\x02 \x01(\v2\x1d.agni.v1.webapi.RuleSetConfigR\x06config\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title2\xb0\v\n" +
 	"\x0eRuleSetService\x12N\n" +
 	"\rCreateRuleSet\x12$.agni.v1.webapi.CreateRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12H\n" +
 	"\n" +
@@ -909,7 +1456,14 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\x12ImportRuleSetFiles\x12).agni.v1.webapi.ImportRuleSetFilesRequest\x1a\x17.agni.v1.webapi.RuleSet\x12J\n" +
 	"\vLinkRuleSet\x12\".agni.v1.webapi.LinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12N\n" +
 	"\rUnlinkRuleSet\x12$.agni.v1.webapi.UnlinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12V\n" +
-	"\vSyncRuleSet\x12\".agni.v1.webapi.SyncRuleSetRequest\x1a#.agni.v1.webapi.SyncRuleSetResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\vSyncRuleSet\x12\".agni.v1.webapi.SyncRuleSetRequest\x1a#.agni.v1.webapi.SyncRuleSetResponse\x12q\n" +
+	"\x16ListRuleSetEdgeClasses\x12'.agni.v1.webapi.ListRuleSetPartsRequest\x1a..agni.v1.webapi.ListRuleSetEdgeClassesResponse\x12^\n" +
+	"\x13GetRuleSetEdgeClass\x12%.agni.v1.webapi.GetRuleSetPartRequest\x1a .agni.v1.webapi.RuleSetEdgeClass\x12o\n" +
+	"\x15ListRuleSetGroupKinds\x12'.agni.v1.webapi.ListRuleSetPartsRequest\x1a-.agni.v1.webapi.ListRuleSetGroupKindsResponse\x12^\n" +
+	"\x13GetRuleSetGroupKind\x12%.agni.v1.webapi.GetRuleSetPartRequest\x1a .agni.v1.webapi.RuleSetGroupKind\x12i\n" +
+	"\x12ListRuleSetAsserts\x12'.agni.v1.webapi.ListRuleSetPartsRequest\x1a*.agni.v1.webapi.ListRuleSetAssertsResponse\x12X\n" +
+	"\x10GetRuleSetAssert\x12%.agni.v1.webapi.GetRuleSetPartRequest\x1a\x1d.agni.v1.webapi.RuleSetAssert\x12S\n" +
+	"\rRenderRuleSet\x12$.agni.v1.webapi.RenderRuleSetRequest\x1a\x1c.agni.v1.webapi.RenderedPackB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_rulesets_proto_rawDescOnce sync.Once
@@ -923,66 +1477,107 @@ func file_agni_v1_webapi_rulesets_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_rulesets_proto_rawDescData
 }
 
-var file_agni_v1_webapi_rulesets_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_agni_v1_webapi_rulesets_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_agni_v1_webapi_rulesets_proto_goTypes = []any{
-	(*RuleSetConfig)(nil),             // 0: agni.v1.webapi.RuleSetConfig
-	(*RuleSet)(nil),                   // 1: agni.v1.webapi.RuleSet
-	(*CreateRuleSetRequest)(nil),      // 2: agni.v1.webapi.CreateRuleSetRequest
-	(*GetRuleSetRequest)(nil),         // 3: agni.v1.webapi.GetRuleSetRequest
-	(*ListRuleSetsRequest)(nil),       // 4: agni.v1.webapi.ListRuleSetsRequest
-	(*ListRuleSetsResponse)(nil),      // 5: agni.v1.webapi.ListRuleSetsResponse
-	(*UpdateRuleSetRequest)(nil),      // 6: agni.v1.webapi.UpdateRuleSetRequest
-	(*DeleteRuleSetRequest)(nil),      // 7: agni.v1.webapi.DeleteRuleSetRequest
-	(*ImportRuleSetFilesRequest)(nil), // 8: agni.v1.webapi.ImportRuleSetFilesRequest
-	(*LinkRuleSetRequest)(nil),        // 9: agni.v1.webapi.LinkRuleSetRequest
-	(*UnlinkRuleSetRequest)(nil),      // 10: agni.v1.webapi.UnlinkRuleSetRequest
-	(*SyncRuleSetRequest)(nil),        // 11: agni.v1.webapi.SyncRuleSetRequest
-	(*SyncRuleSetResponse)(nil),       // 12: agni.v1.webapi.SyncRuleSetResponse
-	(*NamedChecklist)(nil),            // 13: agni.v1.webapi.NamedChecklist
-	(*config.NamingRule)(nil),         // 14: agni.v1.config.NamingRule
-	(*SnapshotFile)(nil),              // 15: agni.v1.webapi.SnapshotFile
-	(*timestamppb.Timestamp)(nil),     // 16: google.protobuf.Timestamp
-	(*ArtifactSource)(nil),            // 17: agni.v1.webapi.ArtifactSource
-	(*fieldmaskpb.FieldMask)(nil),     // 18: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),             // 19: google.protobuf.Empty
+	(*RuleSetConfig)(nil),                  // 0: agni.v1.webapi.RuleSetConfig
+	(*RuleSet)(nil),                        // 1: agni.v1.webapi.RuleSet
+	(*CreateRuleSetRequest)(nil),           // 2: agni.v1.webapi.CreateRuleSetRequest
+	(*GetRuleSetRequest)(nil),              // 3: agni.v1.webapi.GetRuleSetRequest
+	(*ListRuleSetsRequest)(nil),            // 4: agni.v1.webapi.ListRuleSetsRequest
+	(*ListRuleSetsResponse)(nil),           // 5: agni.v1.webapi.ListRuleSetsResponse
+	(*UpdateRuleSetRequest)(nil),           // 6: agni.v1.webapi.UpdateRuleSetRequest
+	(*DeleteRuleSetRequest)(nil),           // 7: agni.v1.webapi.DeleteRuleSetRequest
+	(*ImportRuleSetFilesRequest)(nil),      // 8: agni.v1.webapi.ImportRuleSetFilesRequest
+	(*LinkRuleSetRequest)(nil),             // 9: agni.v1.webapi.LinkRuleSetRequest
+	(*UnlinkRuleSetRequest)(nil),           // 10: agni.v1.webapi.UnlinkRuleSetRequest
+	(*SyncRuleSetRequest)(nil),             // 11: agni.v1.webapi.SyncRuleSetRequest
+	(*SyncRuleSetResponse)(nil),            // 12: agni.v1.webapi.SyncRuleSetResponse
+	(*ListRuleSetPartsRequest)(nil),        // 13: agni.v1.webapi.ListRuleSetPartsRequest
+	(*GetRuleSetPartRequest)(nil),          // 14: agni.v1.webapi.GetRuleSetPartRequest
+	(*RuleSetEdgeClass)(nil),               // 15: agni.v1.webapi.RuleSetEdgeClass
+	(*RuleSetGroupKind)(nil),               // 16: agni.v1.webapi.RuleSetGroupKind
+	(*RuleSetAssert)(nil),                  // 17: agni.v1.webapi.RuleSetAssert
+	(*ListRuleSetEdgeClassesResponse)(nil), // 18: agni.v1.webapi.ListRuleSetEdgeClassesResponse
+	(*ListRuleSetGroupKindsResponse)(nil),  // 19: agni.v1.webapi.ListRuleSetGroupKindsResponse
+	(*ListRuleSetAssertsResponse)(nil),     // 20: agni.v1.webapi.ListRuleSetAssertsResponse
+	(*RenderRuleSetRequest)(nil),           // 21: agni.v1.webapi.RenderRuleSetRequest
+	nil,                                    // 22: agni.v1.webapi.RuleSetConfig.EdgeClassesEntry
+	nil,                                    // 23: agni.v1.webapi.RuleSetConfig.GroupKindsEntry
+	(*NamedChecklist)(nil),                 // 24: agni.v1.webapi.NamedChecklist
+	(*config.NamingRule)(nil),              // 25: agni.v1.config.NamingRule
+	(*config.Assert)(nil),                  // 26: agni.v1.config.Assert
+	(*SnapshotFile)(nil),                   // 27: agni.v1.webapi.SnapshotFile
+	(*timestamppb.Timestamp)(nil),          // 28: google.protobuf.Timestamp
+	(*ArtifactSource)(nil),                 // 29: agni.v1.webapi.ArtifactSource
+	(*fieldmaskpb.FieldMask)(nil),          // 30: google.protobuf.FieldMask
+	(*config.EdgeClass)(nil),               // 31: agni.v1.config.EdgeClass
+	(*config.GroupKind)(nil),               // 32: agni.v1.config.GroupKind
+	(*emptypb.Empty)(nil),                  // 33: google.protobuf.Empty
+	(*RenderedPack)(nil),                   // 34: agni.v1.webapi.RenderedPack
 }
 var file_agni_v1_webapi_rulesets_proto_depIdxs = []int32{
-	13, // 0: agni.v1.webapi.RuleSetConfig.checklists:type_name -> agni.v1.webapi.NamedChecklist
-	14, // 1: agni.v1.webapi.RuleSetConfig.naming_rules:type_name -> agni.v1.config.NamingRule
-	0,  // 2: agni.v1.webapi.RuleSet.config:type_name -> agni.v1.webapi.RuleSetConfig
-	15, // 3: agni.v1.webapi.RuleSet.files:type_name -> agni.v1.webapi.SnapshotFile
-	16, // 4: agni.v1.webapi.RuleSet.update_time:type_name -> google.protobuf.Timestamp
-	17, // 5: agni.v1.webapi.RuleSet.source:type_name -> agni.v1.webapi.ArtifactSource
-	1,  // 6: agni.v1.webapi.CreateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
-	1,  // 7: agni.v1.webapi.ListRuleSetsResponse.rule_sets:type_name -> agni.v1.webapi.RuleSet
-	1,  // 8: agni.v1.webapi.UpdateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
-	18, // 9: agni.v1.webapi.UpdateRuleSetRequest.update_mask:type_name -> google.protobuf.FieldMask
-	15, // 10: agni.v1.webapi.ImportRuleSetFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
-	17, // 11: agni.v1.webapi.LinkRuleSetRequest.source:type_name -> agni.v1.webapi.ArtifactSource
-	1,  // 12: agni.v1.webapi.SyncRuleSetResponse.rule_set:type_name -> agni.v1.webapi.RuleSet
-	2,  // 13: agni.v1.webapi.RuleSetService.CreateRuleSet:input_type -> agni.v1.webapi.CreateRuleSetRequest
-	3,  // 14: agni.v1.webapi.RuleSetService.GetRuleSet:input_type -> agni.v1.webapi.GetRuleSetRequest
-	4,  // 15: agni.v1.webapi.RuleSetService.ListRuleSets:input_type -> agni.v1.webapi.ListRuleSetsRequest
-	6,  // 16: agni.v1.webapi.RuleSetService.UpdateRuleSet:input_type -> agni.v1.webapi.UpdateRuleSetRequest
-	7,  // 17: agni.v1.webapi.RuleSetService.DeleteRuleSet:input_type -> agni.v1.webapi.DeleteRuleSetRequest
-	8,  // 18: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:input_type -> agni.v1.webapi.ImportRuleSetFilesRequest
-	9,  // 19: agni.v1.webapi.RuleSetService.LinkRuleSet:input_type -> agni.v1.webapi.LinkRuleSetRequest
-	10, // 20: agni.v1.webapi.RuleSetService.UnlinkRuleSet:input_type -> agni.v1.webapi.UnlinkRuleSetRequest
-	11, // 21: agni.v1.webapi.RuleSetService.SyncRuleSet:input_type -> agni.v1.webapi.SyncRuleSetRequest
-	1,  // 22: agni.v1.webapi.RuleSetService.CreateRuleSet:output_type -> agni.v1.webapi.RuleSet
-	1,  // 23: agni.v1.webapi.RuleSetService.GetRuleSet:output_type -> agni.v1.webapi.RuleSet
-	5,  // 24: agni.v1.webapi.RuleSetService.ListRuleSets:output_type -> agni.v1.webapi.ListRuleSetsResponse
-	1,  // 25: agni.v1.webapi.RuleSetService.UpdateRuleSet:output_type -> agni.v1.webapi.RuleSet
-	19, // 26: agni.v1.webapi.RuleSetService.DeleteRuleSet:output_type -> google.protobuf.Empty
-	1,  // 27: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:output_type -> agni.v1.webapi.RuleSet
-	1,  // 28: agni.v1.webapi.RuleSetService.LinkRuleSet:output_type -> agni.v1.webapi.RuleSet
-	1,  // 29: agni.v1.webapi.RuleSetService.UnlinkRuleSet:output_type -> agni.v1.webapi.RuleSet
-	12, // 30: agni.v1.webapi.RuleSetService.SyncRuleSet:output_type -> agni.v1.webapi.SyncRuleSetResponse
-	22, // [22:31] is the sub-list for method output_type
-	13, // [13:22] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	24, // 0: agni.v1.webapi.RuleSetConfig.checklists:type_name -> agni.v1.webapi.NamedChecklist
+	25, // 1: agni.v1.webapi.RuleSetConfig.naming_rules:type_name -> agni.v1.config.NamingRule
+	22, // 2: agni.v1.webapi.RuleSetConfig.edge_classes:type_name -> agni.v1.webapi.RuleSetConfig.EdgeClassesEntry
+	23, // 3: agni.v1.webapi.RuleSetConfig.group_kinds:type_name -> agni.v1.webapi.RuleSetConfig.GroupKindsEntry
+	26, // 4: agni.v1.webapi.RuleSetConfig.asserts:type_name -> agni.v1.config.Assert
+	0,  // 5: agni.v1.webapi.RuleSet.config:type_name -> agni.v1.webapi.RuleSetConfig
+	27, // 6: agni.v1.webapi.RuleSet.files:type_name -> agni.v1.webapi.SnapshotFile
+	28, // 7: agni.v1.webapi.RuleSet.update_time:type_name -> google.protobuf.Timestamp
+	29, // 8: agni.v1.webapi.RuleSet.source:type_name -> agni.v1.webapi.ArtifactSource
+	1,  // 9: agni.v1.webapi.CreateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
+	1,  // 10: agni.v1.webapi.ListRuleSetsResponse.rule_sets:type_name -> agni.v1.webapi.RuleSet
+	1,  // 11: agni.v1.webapi.UpdateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
+	30, // 12: agni.v1.webapi.UpdateRuleSetRequest.update_mask:type_name -> google.protobuf.FieldMask
+	27, // 13: agni.v1.webapi.ImportRuleSetFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
+	29, // 14: agni.v1.webapi.LinkRuleSetRequest.source:type_name -> agni.v1.webapi.ArtifactSource
+	1,  // 15: agni.v1.webapi.SyncRuleSetResponse.rule_set:type_name -> agni.v1.webapi.RuleSet
+	31, // 16: agni.v1.webapi.RuleSetEdgeClass.edge_class:type_name -> agni.v1.config.EdgeClass
+	32, // 17: agni.v1.webapi.RuleSetGroupKind.group_kind:type_name -> agni.v1.config.GroupKind
+	26, // 18: agni.v1.webapi.RuleSetAssert.assertion:type_name -> agni.v1.config.Assert
+	15, // 19: agni.v1.webapi.ListRuleSetEdgeClassesResponse.edge_classes:type_name -> agni.v1.webapi.RuleSetEdgeClass
+	16, // 20: agni.v1.webapi.ListRuleSetGroupKindsResponse.group_kinds:type_name -> agni.v1.webapi.RuleSetGroupKind
+	17, // 21: agni.v1.webapi.ListRuleSetAssertsResponse.asserts:type_name -> agni.v1.webapi.RuleSetAssert
+	0,  // 22: agni.v1.webapi.RenderRuleSetRequest.config:type_name -> agni.v1.webapi.RuleSetConfig
+	31, // 23: agni.v1.webapi.RuleSetConfig.EdgeClassesEntry.value:type_name -> agni.v1.config.EdgeClass
+	32, // 24: agni.v1.webapi.RuleSetConfig.GroupKindsEntry.value:type_name -> agni.v1.config.GroupKind
+	2,  // 25: agni.v1.webapi.RuleSetService.CreateRuleSet:input_type -> agni.v1.webapi.CreateRuleSetRequest
+	3,  // 26: agni.v1.webapi.RuleSetService.GetRuleSet:input_type -> agni.v1.webapi.GetRuleSetRequest
+	4,  // 27: agni.v1.webapi.RuleSetService.ListRuleSets:input_type -> agni.v1.webapi.ListRuleSetsRequest
+	6,  // 28: agni.v1.webapi.RuleSetService.UpdateRuleSet:input_type -> agni.v1.webapi.UpdateRuleSetRequest
+	7,  // 29: agni.v1.webapi.RuleSetService.DeleteRuleSet:input_type -> agni.v1.webapi.DeleteRuleSetRequest
+	8,  // 30: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:input_type -> agni.v1.webapi.ImportRuleSetFilesRequest
+	9,  // 31: agni.v1.webapi.RuleSetService.LinkRuleSet:input_type -> agni.v1.webapi.LinkRuleSetRequest
+	10, // 32: agni.v1.webapi.RuleSetService.UnlinkRuleSet:input_type -> agni.v1.webapi.UnlinkRuleSetRequest
+	11, // 33: agni.v1.webapi.RuleSetService.SyncRuleSet:input_type -> agni.v1.webapi.SyncRuleSetRequest
+	13, // 34: agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses:input_type -> agni.v1.webapi.ListRuleSetPartsRequest
+	14, // 35: agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass:input_type -> agni.v1.webapi.GetRuleSetPartRequest
+	13, // 36: agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds:input_type -> agni.v1.webapi.ListRuleSetPartsRequest
+	14, // 37: agni.v1.webapi.RuleSetService.GetRuleSetGroupKind:input_type -> agni.v1.webapi.GetRuleSetPartRequest
+	13, // 38: agni.v1.webapi.RuleSetService.ListRuleSetAsserts:input_type -> agni.v1.webapi.ListRuleSetPartsRequest
+	14, // 39: agni.v1.webapi.RuleSetService.GetRuleSetAssert:input_type -> agni.v1.webapi.GetRuleSetPartRequest
+	21, // 40: agni.v1.webapi.RuleSetService.RenderRuleSet:input_type -> agni.v1.webapi.RenderRuleSetRequest
+	1,  // 41: agni.v1.webapi.RuleSetService.CreateRuleSet:output_type -> agni.v1.webapi.RuleSet
+	1,  // 42: agni.v1.webapi.RuleSetService.GetRuleSet:output_type -> agni.v1.webapi.RuleSet
+	5,  // 43: agni.v1.webapi.RuleSetService.ListRuleSets:output_type -> agni.v1.webapi.ListRuleSetsResponse
+	1,  // 44: agni.v1.webapi.RuleSetService.UpdateRuleSet:output_type -> agni.v1.webapi.RuleSet
+	33, // 45: agni.v1.webapi.RuleSetService.DeleteRuleSet:output_type -> google.protobuf.Empty
+	1,  // 46: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:output_type -> agni.v1.webapi.RuleSet
+	1,  // 47: agni.v1.webapi.RuleSetService.LinkRuleSet:output_type -> agni.v1.webapi.RuleSet
+	1,  // 48: agni.v1.webapi.RuleSetService.UnlinkRuleSet:output_type -> agni.v1.webapi.RuleSet
+	12, // 49: agni.v1.webapi.RuleSetService.SyncRuleSet:output_type -> agni.v1.webapi.SyncRuleSetResponse
+	18, // 50: agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses:output_type -> agni.v1.webapi.ListRuleSetEdgeClassesResponse
+	15, // 51: agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass:output_type -> agni.v1.webapi.RuleSetEdgeClass
+	19, // 52: agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds:output_type -> agni.v1.webapi.ListRuleSetGroupKindsResponse
+	16, // 53: agni.v1.webapi.RuleSetService.GetRuleSetGroupKind:output_type -> agni.v1.webapi.RuleSetGroupKind
+	20, // 54: agni.v1.webapi.RuleSetService.ListRuleSetAsserts:output_type -> agni.v1.webapi.ListRuleSetAssertsResponse
+	17, // 55: agni.v1.webapi.RuleSetService.GetRuleSetAssert:output_type -> agni.v1.webapi.RuleSetAssert
+	34, // 56: agni.v1.webapi.RuleSetService.RenderRuleSet:output_type -> agni.v1.webapi.RenderedPack
+	41, // [41:57] is the sub-list for method output_type
+	25, // [25:41] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_rulesets_proto_init() }
@@ -999,7 +1594,7 @@ func file_agni_v1_webapi_rulesets_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_rulesets_proto_rawDesc), len(file_agni_v1_webapi_rulesets_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -61,6 +61,8 @@ private static final long serialVersionUID = 0L;
         return internalGetClass_();
       case 4:
         return internalGetValueUnit();
+      case 7:
+        return internalGetKeys();
       default:
         throw new RuntimeException(
             "Invalid map field number: " + number);
@@ -466,6 +468,113 @@ java.lang.String defaultValue) {
     return assign_.get(index);
   }
 
+  public static final int KEYS_FIELD_NUMBER = 7;
+  private static final class KeysDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, io.github.panyam.agni.v1.config.KeySpec> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>newDefaultInstance(
+                io.github.panyam.agni.v1.config.NamingProto.internal_static_agni_v1_config_NamingLexicon_KeysEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.MESSAGE,
+                io.github.panyam.agni.v1.config.KeySpec.getDefaultInstance());
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, io.github.panyam.agni.v1.config.KeySpec> keys_;
+  private com.google.protobuf.MapField<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>
+  internalGetKeys() {
+    if (keys_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          KeysDefaultEntryHolder.defaultEntry);
+    }
+    return keys_;
+  }
+  public int getKeysCount() {
+    return internalGetKeys().getMap().size();
+  }
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  @java.lang.Override
+  public boolean containsKeys(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    return internalGetKeys().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getKeysMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> getKeys() {
+    return getKeysMap();
+  }
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> getKeysMap() {
+    return internalGetKeys().getMap();
+  }
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  @java.lang.Override
+  public /* nullable */
+io.github.panyam.agni.v1.config.KeySpec getKeysOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.KeySpec defaultValue) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> map =
+        internalGetKeys().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.KeySpec getKeysOrThrow(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> map =
+        internalGetKeys().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -504,6 +613,12 @@ java.lang.String defaultValue) {
     for (int i = 0; i < assign_.size(); i++) {
       output.writeMessage(6, assign_.get(i));
     }
+    com.google.protobuf.GeneratedMessage
+      .serializeStringMapTo(
+        output,
+        internalGetKeys(),
+        KeysDefaultEntryHolder.defaultEntry,
+        7);
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -549,6 +664,16 @@ java.lang.String defaultValue) {
           }
           size += 1 * count;
         }
+    for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> entry
+         : internalGetKeys().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>
+      keys__ = KeysDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .buildPartial();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(7, keys__);
+    }
     return size;
   }
   @java.lang.Override
@@ -594,6 +719,8 @@ java.lang.String defaultValue) {
     }
     if (!getAssignList()
         .equals(other.getAssignList())) return false;
+    if (!internalGetKeys().equals(
+        other.internalGetKeys())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -628,6 +755,10 @@ java.lang.String defaultValue) {
     if (getAssignCount() > 0) {
       hash = (37 * hash) + ASSIGN_FIELD_NUMBER;
       hash = (53 * hash) + getAssignList().hashCode();
+    }
+    if (!internalGetKeys().getMap().isEmpty()) {
+      hash = (37 * hash) + KEYS_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetKeys().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -757,6 +888,8 @@ java.lang.String defaultValue) {
           return internalGetClass_();
         case 4:
           return internalGetValueUnit();
+        case 7:
+          return internalGetKeys();
         default:
           throw new RuntimeException(
               "Invalid map field number: " + number);
@@ -770,6 +903,8 @@ java.lang.String defaultValue) {
           return internalGetMutableClass_();
         case 4:
           return internalGetMutableValueUnit();
+        case 7:
+          return internalGetMutableKeys();
         default:
           throw new RuntimeException(
               "Invalid map field number: " + number);
@@ -830,6 +965,7 @@ java.lang.String defaultValue) {
         assignBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000020);
+      internalGetMutableKeys().clear();
       return this;
     }
 
@@ -902,6 +1038,9 @@ java.lang.String defaultValue) {
             : attributeBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.keys_ = internalGetKeys().build(KeysDefaultEntryHolder.defaultEntry);
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -958,6 +1097,9 @@ java.lang.String defaultValue) {
           }
         }
       }
+      internalGetMutableKeys().mergeFrom(
+          other.internalGetKeys());
+      bitField0_ |= 0x00000040;
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1034,6 +1176,15 @@ java.lang.String defaultValue) {
               }
               break;
             } // case 50
+            case 58: {
+              com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>
+              keys__ = input.readMessage(
+                  KeysDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableKeys().ensureBuilderMap().put(
+                  keys__.getKey(), keys__.getValue());
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2211,6 +2362,216 @@ java.lang.String defaultValue) {
         assign_ = null;
       }
       return assignBuilder_;
+    }
+
+    private static final class KeysConverter implements com.google.protobuf.MapFieldBuilder.Converter<java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder, io.github.panyam.agni.v1.config.KeySpec> {
+      @java.lang.Override
+      public io.github.panyam.agni.v1.config.KeySpec build(io.github.panyam.agni.v1.config.KeySpecOrBuilder val) {
+        if (val instanceof io.github.panyam.agni.v1.config.KeySpec) { return (io.github.panyam.agni.v1.config.KeySpec) val; }
+        return ((io.github.panyam.agni.v1.config.KeySpec.Builder) val).build();
+      }
+
+      @java.lang.Override
+      public com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> defaultEntry() {
+        return KeysDefaultEntryHolder.defaultEntry;
+      }
+    };
+    private static final KeysConverter keysConverter = new KeysConverter();
+
+    private com.google.protobuf.MapFieldBuilder<
+        java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder, io.github.panyam.agni.v1.config.KeySpec, io.github.panyam.agni.v1.config.KeySpec.Builder> keys_;
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder, io.github.panyam.agni.v1.config.KeySpec, io.github.panyam.agni.v1.config.KeySpec.Builder>
+        internalGetKeys() {
+      if (keys_ == null) {
+        return new com.google.protobuf.MapFieldBuilder<>(keysConverter);
+      }
+      return keys_;
+    }
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder, io.github.panyam.agni.v1.config.KeySpec, io.github.panyam.agni.v1.config.KeySpec.Builder>
+        internalGetMutableKeys() {
+      if (keys_ == null) {
+        keys_ = new com.google.protobuf.MapFieldBuilder<>(keysConverter);
+      }
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return keys_;
+    }
+    public int getKeysCount() {
+      return internalGetKeys().ensureBuilderMap().size();
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    @java.lang.Override
+    public boolean containsKeys(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      return internalGetKeys().ensureBuilderMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getKeysMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> getKeys() {
+      return getKeysMap();
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> getKeysMap() {
+      return internalGetKeys().getImmutableMap();
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+io.github.panyam.agni.v1.config.KeySpec getKeysOrDefault(
+        java.lang.String key,
+        /* nullable */
+io.github.panyam.agni.v1.config.KeySpec defaultValue) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder> map = internalGetMutableKeys().ensureBuilderMap();
+      return map.containsKey(key) ? keysConverter.build(map.get(key)) : defaultValue;
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.KeySpec getKeysOrThrow(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder> map = internalGetMutableKeys().ensureBuilderMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return keysConverter.build(map.get(key));
+    }
+    public Builder clearKeys() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      internalGetMutableKeys().clear();
+      return this;
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    public Builder removeKeys(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      internalGetMutableKeys().ensureBuilderMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>
+        getMutableKeys() {
+      bitField0_ |= 0x00000040;
+      return internalGetMutableKeys().ensureMessageMap();
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    public Builder putKeys(
+        java.lang.String key,
+        io.github.panyam.agni.v1.config.KeySpec value) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Objects.requireNonNull(value, "map value");
+      internalGetMutableKeys().ensureBuilderMap()
+          .put(key, value);
+      bitField0_ |= 0x00000040;
+      return this;
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    public Builder putAllKeys(
+        java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> values) {
+      for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.KeySpec> e : values.entrySet()) {
+        java.util.Objects.requireNonNull(e.getKey());
+        java.util.Objects.requireNonNull(e.getValue());
+      }
+      internalGetMutableKeys().ensureBuilderMap()
+          .putAll(values);
+      bitField0_ |= 0x00000040;
+      return this;
+    }
+    /**
+     * <pre>
+     * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+     * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+     * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+     * fails at load and names the assignment and the key.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+     */
+    public io.github.panyam.agni.v1.config.KeySpec.Builder putKeysBuilderIfAbsent(
+        java.lang.String key) {
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpecOrBuilder> builderMap = internalGetMutableKeys().ensureBuilderMap();
+      io.github.panyam.agni.v1.config.KeySpecOrBuilder entry = builderMap.get(key);
+      if (entry == null) {
+        entry = io.github.panyam.agni.v1.config.KeySpec.newBuilder();
+        builderMap.put(key, entry);
+      }
+      if (entry instanceof io.github.panyam.agni.v1.config.KeySpec) {
+        entry = ((io.github.panyam.agni.v1.config.KeySpec) entry).toBuilder();
+        builderMap.put(key, entry);
+      }
+      return (io.github.panyam.agni.v1.config.KeySpec.Builder) entry;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.NamingLexicon)

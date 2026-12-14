@@ -7634,7 +7634,7 @@
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
-    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD",
     "SpecAbsent": true,
     "Source": 0,
     "Document": ""
@@ -7658,7 +7658,7 @@
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
-    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD",
     "SpecAbsent": true,
     "Source": 0,
     "Document": ""
@@ -8277,7 +8277,7 @@
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
-    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD",
     "SpecAbsent": true,
     "Source": 0,
     "Document": ""
@@ -8301,7 +8301,7 @@
    "Missing": {
     "MPN": "LTC4412IS6#TRMPBF",
     "Manufacturer": "",
-    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+",
+    "Symbol": "VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD",
     "SpecAbsent": true,
     "Source": 0,
     "Document": ""
