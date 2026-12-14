@@ -40,6 +40,8 @@ private static final long serialVersionUID = 0L;
     hierarchyNote_ = "";
     drawingNote_ = "";
     backAnnotatedNote_ = "";
+    unnumberedParts_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -846,6 +848,71 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int UNNUMBERED_PARTS_FIELD_NUMBER = 17;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList unnumberedParts_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @return A list containing the unnumberedParts.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getUnnumberedPartsList() {
+    return unnumberedParts_;
+  }
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @return The count of unnumberedParts.
+   */
+  public int getUnnumberedPartsCount() {
+    return unnumberedParts_.size();
+  }
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @param index The index of the element to return.
+   * @return The unnumberedParts at the given index.
+   */
+  public java.lang.String getUnnumberedParts(int index) {
+    return unnumberedParts_.get(index);
+  }
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the unnumberedParts at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getUnnumberedPartsBytes(int index) {
+    return unnumberedParts_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -907,6 +974,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(backAnnotatedNote_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 16, backAnnotatedNote_);
+    }
+    for (int i = 0; i < unnumberedParts_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 17, unnumberedParts_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -988,6 +1058,14 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(backAnnotatedNote_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(16, backAnnotatedNote_);
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < unnumberedParts_.size(); i++) {
+        dataSize += computeStringSizeNoTag(unnumberedParts_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getUnnumberedPartsList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -1047,6 +1125,8 @@ private static final long serialVersionUID = 0L;
         != other.getFlattenReadsMore()) return false;
     if (!getBackAnnotatedNote()
         .equals(other.getBackAnnotatedNote())) return false;
+    if (!getUnnumberedPartsList()
+        .equals(other.getUnnumberedPartsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1102,6 +1182,10 @@ private static final long serialVersionUID = 0L;
         getFlattenReadsMore());
     hash = (37 * hash) + BACK_ANNOTATED_NOTE_FIELD_NUMBER;
     hash = (53 * hash) + getBackAnnotatedNote().hashCode();
+    if (getUnnumberedPartsCount() > 0) {
+      hash = (37 * hash) + UNNUMBERED_PARTS_FIELD_NUMBER;
+      hash = (53 * hash) + getUnnumberedPartsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1281,6 +1365,8 @@ private static final long serialVersionUID = 0L;
       drawingNote_ = "";
       flattenReadsMore_ = false;
       backAnnotatedNote_ = "";
+      unnumberedParts_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -1388,6 +1474,10 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
         result.backAnnotatedNote_ = backAnnotatedNote_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
+        unnumberedParts_.makeImmutable();
+        result.unnumberedParts_ = unnumberedParts_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1542,6 +1632,16 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00008000;
         onChanged();
       }
+      if (!other.unnumberedParts_.isEmpty()) {
+        if (unnumberedParts_.isEmpty()) {
+          unnumberedParts_ = other.unnumberedParts_;
+          bitField0_ |= 0x00010000;
+        } else {
+          ensureUnnumberedPartsIsMutable();
+          unnumberedParts_.addAll(other.unnumberedParts_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1672,6 +1772,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00008000;
               break;
             } // case 130
+            case 138: {
+              ensureUnnumberedPartsIsMutable();
+              unnumberedParts_.add(input.readStringRequireUtf8());
+              break;
+            } // case 138
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4098,6 +4203,180 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       backAnnotatedNote_ = value;
       bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList unnumberedParts_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureUnnumberedPartsIsMutable() {
+      if (!unnumberedParts_.isModifiable()) {
+        unnumberedParts_ = new com.google.protobuf.LazyStringArrayList(unnumberedParts_);
+      }
+      bitField0_ |= 0x00010000;
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @return A list containing the unnumberedParts.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getUnnumberedPartsList() {
+      unnumberedParts_.makeImmutable();
+      return unnumberedParts_;
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @return The count of unnumberedParts.
+     */
+    public int getUnnumberedPartsCount() {
+      return unnumberedParts_.size();
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @param index The index of the element to return.
+     * @return The unnumberedParts at the given index.
+     */
+    public java.lang.String getUnnumberedParts(int index) {
+      return unnumberedParts_.get(index);
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the unnumberedParts at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getUnnumberedPartsBytes(int index) {
+      return unnumberedParts_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @param index The index to set the value at.
+     * @param value The unnumberedParts to set.
+     * @return This builder for chaining.
+     */
+    public Builder setUnnumberedParts(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureUnnumberedPartsIsMutable();
+      unnumberedParts_.set(index, value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @param value The unnumberedParts to add.
+     * @return This builder for chaining.
+     */
+    public Builder addUnnumberedParts(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureUnnumberedPartsIsMutable();
+      unnumberedParts_.add(value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @param values The unnumberedParts to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllUnnumberedParts(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureUnnumberedPartsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, unnumberedParts_);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearUnnumberedParts() {
+      unnumberedParts_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00010000);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unnumbered_parts are the designators of the placements that name no part number, in designator
+     * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+     * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+     * geometry-only file.
+     * </pre>
+     *
+     * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+     * @param value The bytes of the unnumberedParts to add.
+     * @return This builder for chaining.
+     */
+    public Builder addUnnumberedPartsBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureUnnumberedPartsIsMutable();
+      unnumberedParts_.add(value);
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }

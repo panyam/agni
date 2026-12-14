@@ -511,4 +511,57 @@ public interface GetSummaryResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getBackAnnotatedNoteBytes();
+
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @return A list containing the unnumberedParts.
+   */
+  java.util.List<java.lang.String>
+      getUnnumberedPartsList();
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @return The count of unnumberedParts.
+   */
+  int getUnnumberedPartsCount();
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @param index The index of the element to return.
+   * @return The unnumberedParts at the given index.
+   */
+  java.lang.String getUnnumberedParts(int index);
+  /**
+   * <pre>
+   * unnumbered_parts are the designators of the placements that name no part number, in designator
+   * order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+   * judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+   * geometry-only file.
+   * </pre>
+   *
+   * <code>repeated string unnumbered_parts = 17 [json_name = "unnumberedParts"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the unnumberedParts at the given index.
+   */
+  com.google.protobuf.ByteString
+      getUnnumberedPartsBytes(int index);
 }
