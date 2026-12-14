@@ -23,7 +23,9 @@
 # `agni native render/open` shells out to, and the datasheets workbench with the Python/docling
 # stack behind its Extract action. Both are large, so they have images of their own:
 # Dockerfile.nattools for the tool host, and Dockerfile.agnids for the datasheet service, which is
-# a separate binary and deployment since agni issue 744.
+# a separate binary and deployment since agni issue 744. The agnids binary itself is here, beside
+# agni, because agni starts `agnids params serve` for a project's `datasheets: [file://./params]`
+# folder, and that needs only the Go binary (agni issue 2553).
 
 # ---------------------------------------------------------------------------------------------
 # Stage 1: the browser bundle. Node is needed only to produce web/static/*.js, which is a
@@ -74,6 +76,8 @@ WORKDIR /src
 # Module files first, so `go mod download` caches independently of source edits.
 COPY go.mod go.sum ./
 RUN go mod download
+COPY datasheet/go.mod datasheet/go.sum datasheet/
+RUN cd datasheet && go mod download
 COPY . .
 # TARGETARCH/TARGETOS are supplied by buildx per target platform. They are the ONLY thing that
 # differs between a linux/amd64 and a linux/arm64 build of this image, since everything else it
@@ -83,6 +87,9 @@ ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -trimpath \
       -ldflags "-X github.com/panyam/agni/internal/version.stamped=${VERSION}" \
       -o /out/agni ./cmd/agni
+RUN cd datasheet && CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -trimpath \
+      -ldflags "-X github.com/panyam/agni/internal/version.stamped=${VERSION}" \
+      -o /out/agnids ./cmd/agnids
 
 # ---------------------------------------------------------------------------------------------
 # Stage 3: the symbol libraries. These are DATA, not tools: --symbol-path wants directories of
@@ -133,6 +140,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build   /out/agni            /usr/local/bin/agni
+COPY --from=build   /out/agnids          /usr/local/bin/agnids
 COPY --from=symbols /symbols             /usr/share/agni/symbols
 # serve's positional argument is the web ASSETS dir: the server-rendered templates plus the built
 # bundle. checkWebAssets validates both at startup, so a broken copy here fails fast and by name

@@ -10,7 +10,9 @@
 # workflow exists to prevent (an image whose tag and binary disagree).
 #
 # agni: run the catalog over a demo board baked into the image, so a broken symbol path or a missing
-# asset fails here rather than for a user.
+# asset fails here rather than for a user. Then query examples/properties-project, whose
+# `datasheets: [file://./params]` makes agni start the image's agnids, and require a datasheet row
+# (agni issue 2553).
 #
 # agnids: serve the workbench over a mounted folder holding the synthetic warm-up PDF, then call
 # ExtractDocIR and require the doc-IR sibling on disk. That exercises everything the image adds over
@@ -41,6 +43,12 @@ case "$kind" in
 agni)
 	out="$(docker run --rm "$img" check /workspace/demo/showcase.fires.kicad_pro)"
 	first_lines 5 "$out"
+	here="$(cd "$(dirname "$0")/.." && pwd)"
+	out="$(docker run --rm -v "$here/examples/properties-project:/workspace/props:ro" "$img" \
+		query /workspace/props/boards/rev-1 'component.mpn(?r,?m), param.max(?m,?s,?v)')"
+	first_lines 3 "$out"
+	grep -q 'SYN-BUCK-3V3  *VIN' <<<"$out" \
+		|| { echo "::error::the image read no datasheet facts from a file:// datasheets folder"; exit 1; }
 	;;
 agnids)
 	here="$(cd "$(dirname "$0")/.." && pwd)"
