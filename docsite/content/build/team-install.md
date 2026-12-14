@@ -60,7 +60,7 @@ make team-ds-reset   # down, delete the corpus, up
 `agni-team-ds`, as a company would run one datasheet service for several teams' installs. It goes in
 before agni, since agni serve refuses to start over a corpus it can't reach. Two read pods of
 `agnids params serve` and the workbench share a corpus under the team bucket's `datasheets/` prefix.
-Then agni's pods read the read pods' corpus with `params.url`.
+Then agni's pods read the read pods' corpus with `datasheets.url`.
 
 The workbench answers under `/datasheets/` on agni's host, with agni's certificate, through the
 chart's `datasheets.sameHost`. agni's session cookie reaches it there. With no session, it sends the

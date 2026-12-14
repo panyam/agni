@@ -42,6 +42,8 @@ func (s *ReviewService) RenderReviewReport(ctx context.Context, req *webapi.Rend
 		// The document's record of what the read left out, in the sentence the CLI prints (agni issue
 		// 717).
 		HierarchyNote: report.HierarchyNote(doc.GetDesign().GetSource(), doc.GetDesign().GetUnexpandedHierarchy()),
+		// The datasheet services the run left out, as its RunConfig names them (agni issue 2536).
+		DatasheetsNote: report.DatasheetsNote(doc.GetRun().GetDatasheetsLeftOut()),
 	}
 	var buf bytes.Buffer
 	if err := report.ChecklistHTML(&buf, ChecklistOf(doc, meta)); err != nil {

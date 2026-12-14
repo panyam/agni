@@ -321,32 +321,34 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
       "\001 \001(\tR\006source\022!\n\014content_hash\030\002 \001(\tR\013con" +
       "tentHash\022R\n\024unexpanded_hierarchy\030\003 \003(\0132\037" +
       ".agni.v1.ir.UnexpandedHierarchyR\023unexpan" +
-      "dedHierarchy\"\240\001\n\tRunConfig\022\026\n\006params\030\001 \001" +
+      "dedHierarchy\"\320\001\n\tRunConfig\022\026\n\006params\030\001 \001" +
       "(\010R\006params\022\032\n\010profiles\030\002 \001(\010R\010profiles\022\026" +
       "\n\006intent\030\003 \001(\010R\006intent\022 \n\013conventions\030\004 " +
       "\001(\tR\013conventions\022%\n\016ratified_floor\030\005 \001(\001" +
-      "R\rratifiedFloor\"9\n\013SkippedRule\022\022\n\004name\030\001" +
-      " \001(\tR\004name\022\026\n\006reason\030\002 \001(\tR\006reason\"\311\001\n\nR" +
-      "uleRecord\022\022\n\004name\030\001 \001(\tR\004name\022\032\n\010severit" +
-      "y\030\002 \001(\tR\010severity\022\030\n\007summary\030\003 \001(\tR\007summ" +
-      "ary\0228\n\004tags\030\004 \003(\0132$.agni.v1.checks.RuleR" +
-      "ecord.TagsEntryR\004tags\0327\n\tTagsEntry\022\020\n\003ke" +
-      "y\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001*\376" +
-      "\001\n\014LocateReason\022\035\n\031LOCATE_REASON_UNSPECI" +
-      "FIED\020\000\022 \n\034LOCATE_REASON_VIRTUAL_SYMBOL\020\001" +
-      "\022$\n LOCATE_REASON_POWER_RAIL_NO_WIRE\020\002\022\037" +
-      "\n\033LOCATE_REASON_NOT_IN_DESIGN\020\003\022\035\n\031LOCAT" +
-      "E_REASON_NO_GEOMETRY\020\004\022\037\n\033LOCATE_REASON_" +
-      "BUS_NOT_DRAWN\020\005\022&\n\"LOCATE_REASON_SCHEMAT" +
-      "IC_UNREADABLE\020\006*\222\001\n\007Outcome\022\027\n\023OUTCOME_U" +
-      "NSPECIFIED\020\000\022\020\n\014OUTCOME_PASS\020\001\022\020\n\014OUTCOM" +
-      "E_FAIL\020\002\022\024\n\020OUTCOME_NO_LIMIT\020\003\022\032\n\026OUTCOM" +
-      "E_NOT_CONSIDERED\020\004\022\030\n\024OUTCOME_INCONCLUSI" +
-      "VE\020\005B\266\001\n\037io.github.panyam.agni.v1.checks" +
-      "B\013ChecksProtoP\001Z,github.com/panyam/agni/" +
-      "gen/go/agni/v1/checks\242\002\003AVC\252\002\016Agni.V1.Ch" +
-      "ecks\312\002\016Agni\\V1\\Checks\342\002\032Agni\\V1\\Checks\\G" +
-      "PBMetadata\352\002\020Agni::V1::Checksb\006proto3"
+      "R\rratifiedFloor\022.\n\023datasheets_left_out\030\006" +
+      " \003(\tR\021datasheetsLeftOut\"9\n\013SkippedRule\022\022" +
+      "\n\004name\030\001 \001(\tR\004name\022\026\n\006reason\030\002 \001(\tR\006reas" +
+      "on\"\311\001\n\nRuleRecord\022\022\n\004name\030\001 \001(\tR\004name\022\032\n" +
+      "\010severity\030\002 \001(\tR\010severity\022\030\n\007summary\030\003 \001" +
+      "(\tR\007summary\0228\n\004tags\030\004 \003(\0132$.agni.v1.chec" +
+      "ks.RuleRecord.TagsEntryR\004tags\0327\n\tTagsEnt" +
+      "ry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005val" +
+      "ue:\0028\001*\376\001\n\014LocateReason\022\035\n\031LOCATE_REASON" +
+      "_UNSPECIFIED\020\000\022 \n\034LOCATE_REASON_VIRTUAL_" +
+      "SYMBOL\020\001\022$\n LOCATE_REASON_POWER_RAIL_NO_" +
+      "WIRE\020\002\022\037\n\033LOCATE_REASON_NOT_IN_DESIGN\020\003\022" +
+      "\035\n\031LOCATE_REASON_NO_GEOMETRY\020\004\022\037\n\033LOCATE" +
+      "_REASON_BUS_NOT_DRAWN\020\005\022&\n\"LOCATE_REASON" +
+      "_SCHEMATIC_UNREADABLE\020\006*\222\001\n\007Outcome\022\027\n\023O" +
+      "UTCOME_UNSPECIFIED\020\000\022\020\n\014OUTCOME_PASS\020\001\022\020" +
+      "\n\014OUTCOME_FAIL\020\002\022\024\n\020OUTCOME_NO_LIMIT\020\003\022\032" +
+      "\n\026OUTCOME_NOT_CONSIDERED\020\004\022\030\n\024OUTCOME_IN" +
+      "CONCLUSIVE\020\005B\266\001\n\037io.github.panyam.agni.v" +
+      "1.checksB\013ChecksProtoP\001Z,github.com/pany" +
+      "am/agni/gen/go/agni/v1/checks\242\002\003AVC\252\002\016Ag" +
+      "ni.V1.Checks\312\002\016Agni\\V1\\Checks\342\002\032Agni\\V1\\" +
+      "Checks\\GPBMetadata\352\002\020Agni::V1::Checksb\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -527,7 +529,7 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_checks_RunConfig_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_RunConfig_descriptor,
-        new java.lang.String[] { "Params", "Profiles", "Intent", "Conventions", "RatifiedFloor", });
+        new java.lang.String[] { "Params", "Profiles", "Intent", "Conventions", "RatifiedFloor", "DatasheetsLeftOut", });
     internal_static_agni_v1_checks_SkippedRule_descriptor =
       getDescriptor().getMessageType(27);
     internal_static_agni_v1_checks_SkippedRule_fieldAccessorTable = new

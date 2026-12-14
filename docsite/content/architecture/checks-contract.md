@@ -174,6 +174,12 @@ server genuinely ran both, so `Overlay.Provenance` UNIONS the deployment's tiers
 The naming convention is the exception and does not union. By then a request-supplied convention
 has already REPLACED whatever was in place, so the deployment's name is only the fallback.
 
+`run.datasheets_left_out` names each datasheet service the config named and the host could not
+open. A server serves no `file://` folder a project names, and the browser engine holds none. So a
+pushed project's folder is left out, `params` reads false unless another corpus answered, and the
+field says which folder the run read nothing from. The HTML report says the same in a sentence beside
+the hierarchy note (agni issue 2536).
+
 <details>
 <summary>Why the flags travel on the config rather than being derived from the sources</summary>
 

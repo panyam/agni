@@ -1,4 +1,4 @@
-package param
+package folder
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"sync"
 
+	"github.com/panyam/agni/core/param"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
@@ -30,7 +31,7 @@ type DirFetcher struct {
 
 	mu         sync.Mutex
 	gen        uint64
-	specs      ParamSet
+	specs      param.ParamSet
 	batchCalls int
 	genCalls   int
 }

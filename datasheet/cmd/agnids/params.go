@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	skhttp "github.com/panyam/servicekit/http"
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -132,14 +134,14 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 	if dir == "" {
 		dir = corpus.String()
 	}
-	store, err := param.NewDirFetcher(fsys)
+	store, err := folder.NewDirFetcher(fsys)
 	if err != nil {
 		return nil, "", fmt.Errorf("%s: %w", dir, err)
 	}
 	// The corpus's index.yaml names each part's datasheet, so a part with no spec resolves NEEDS_PERSON
 	// with the sheet to open rather than UNRESOLVED (agni issue 2516). The read pods mount no PDFs, so
 	// a row's document is where it was downloaded from.
-	listing := param.NewIndexListing(fsys, "")
+	listing := folder.NewIndexListing(fsys, "")
 	mux := http.NewServeMux()
 	mux.Handle(paramconnect.NewPartSpecServiceHandler(service.NewPartSpecService(param.Listed{Fetcher: store, Listing: listing}), server.CodedErrors()))
 	mux.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
@@ -172,11 +174,11 @@ or two rows with one pdf, is an error, as PutListing refuses them.
 			if err != nil {
 				return err
 			}
-			rows, err := param.ParseIndex(data)
+			rows, err := folder.ParseIndex(data)
 			if err != nil {
 				return fmt.Errorf("%s: %w", args[0], err)
 			}
-			if err := param.CheckListing(rows); err != nil {
+			if err := folder.CheckListing(rows); err != nil {
 				return fmt.Errorf("%s: %w", args[0], err)
 			}
 			out, err := protojson.MarshalOptions{Multiline: true, Indent: "  "}.Marshal(&parampb.ListDatasheetsResponse{Datasheets: rows})

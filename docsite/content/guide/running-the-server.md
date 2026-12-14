@@ -89,7 +89,7 @@ agnids serve --addr :8090 --mount ds=~/datasheets --corpus ~/corpus --web-dir /p
 
 Its web assets are its own, `datasheet/web`, built by `make ui`, so a workbench deployment needs no
 part of the viewer's `web/`. From a checkout, `make dsserve DATASHEET_DIR=~/datasheets` runs it. The
-two link to each other only when told where the other is: `agni serve --datasheets-url
+two link to each other only when told where the other is: `agni serve --workbench-url
 http://host:8090` shows the landing page's Datasheets card, and `agnids serve --viewer-url
 http://host:8080` makes the workbench's heading link home. The same service can also serve a
 published corpus of PartSpecs with `--corpus <dir>`. `agni serve --datasheets http://host:8090`

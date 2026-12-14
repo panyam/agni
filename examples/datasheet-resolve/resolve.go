@@ -8,6 +8,8 @@ import (
 	"testing/fstest"
 	"time"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni"
@@ -122,13 +124,13 @@ func reviewRail(published fstest.MapFS) (review.ItemResult, error) {
 	if err != nil {
 		return review.ItemResult{}, err
 	}
-	store, err := param.NewDirFetcher(published)
+	store, err := folder.NewDirFetcher(published)
 	if err != nil {
 		return review.ItemResult{}, err
 	}
 	// The corpus's index.yaml names LM1117's datasheet by its ordering code, under the mount that
 	// holds the PDFs.
-	listing := param.NewIndexListing(fstest.MapFS{param.IndexFile: {Data: []byte("documents:\n  - pdf: ti/LM1117.pdf\n    kind: datasheet\n    variants: [LM1117]\n")}}, "datasheets")
+	listing := folder.NewIndexListing(fstest.MapFS{folder.IndexFile: {Data: []byte("documents:\n  - pdf: ti/LM1117.pdf\n    kind: datasheet\n    variants: [LM1117]\n")}}, "datasheets")
 	corpus := dsservice.NewDerivingStore(store, docs{d}, listing, recipes, nil)
 	// What agni serve --datasheets builds: the engine asks the corpus for every datasheet symbol
 	// its rules declare whenever a model build prefetches.

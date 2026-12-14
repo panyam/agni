@@ -813,7 +813,7 @@ STORE_FLAGS := $(if $(strip $(STORE)),--store file://$(abspath $(STORE)))
 # landing page links its Datasheets card there. Empty hides the card.
 #   make serve DATASHEETS_URL=http://localhost:8090
 DATASHEETS_URL ?=
-DATASHEETS_FLAG := $(if $(strip $(DATASHEETS_URL)),--datasheets-url $(DATASHEETS_URL))
+DATASHEETS_FLAG := $(if $(strip $(DATASHEETS_URL)),--workbench-url $(DATASHEETS_URL))
 serve: ui
 	$(GO) run ./cmd/agni serve --addr $(ADDR) $(MOUNTS) $(EXTRA_MOUNTS) $(NATIVE_FLAGS) $(SYMBOL_FLAGS) $(OVERLAY_FLAGS) $(STORE_FLAGS) $(DATASHEETS_FLAG)
 

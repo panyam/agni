@@ -227,7 +227,7 @@ func MachineComparable(p *parampb.Parameter) bool {
 // must resolve to two distinct pins. None of these can be a valid work-in-progress state, unlike
 // completenessProblems.
 //
-// The workbench's draft save is not gated on it, and param.LoadSet reads only *.textproto, so a draft
+// The workbench's draft save is not gated on it, and the datasheet module's folder.LoadSet reads only *.textproto, so a draft
 // cannot reach the corpus by sitting on disk. The editor mirrors these rules in TS for live feedback,
 // so a change here wants the same change there.
 func structuralProblems(spec *parampb.PartSpec) []error {

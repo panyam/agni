@@ -3,15 +3,16 @@ package main
 import (
 	"context"
 	"errors"
-	"github.com/panyam/goapplib/storage/mounts"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/panyam/agni/datasheet/folder"
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -102,7 +103,7 @@ func TestOSDraftStorePublishes(t *testing.T) {
 	if err != nil || p.Generation != 2 || p.Replaced {
 		t.Fatalf("Publish = %+v, %v; want generation 2, not a replacement", p, err)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil || set.Lookup("ACME-LDO-1V8") == nil {
 		t.Fatalf("the published spec does not load: %v", err)
 	}
@@ -179,7 +180,7 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	store := newOSDraftStore(dir)
-	read, err := param.NewDirFetcher(os.DirFS(dir))
+	read, err := folder.NewDirFetcher(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -196,7 +197,7 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	if err != nil || after != gen || after <= before {
 		t.Errorf("the read server's generation went %d -> %d (%v); want it to move to %d", before, after, err, gen)
 	}
-	listed, err := param.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
+	listed, err := folder.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
 	if err != nil || len(listed) != 1 || listed[0].GetVariants()[0] != "LM1117" {
 		t.Errorf("the corpus lists %v, %v; want the one row written", listed, err)
 	}
@@ -237,7 +238,7 @@ func TestTwoMakersDraftsForOnePartNumberPublishApart(t *testing.T) {
 	if _, err := st.Publish(ctx, "ACME-LDO-1V8", "Second Source Co"); err != nil {
 		t.Fatalf("publishing the second maker's draft: %v", err)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +249,7 @@ func TestTwoMakersDraftsForOnePartNumberPublishApart(t *testing.T) {
 	if err != nil || !p.Replaced {
 		t.Errorf("republishing the first maker's draft = %+v, %v; want it to replace its own entry", p, err)
 	}
-	if set, err = param.LoadSet(os.DirFS(dir)); err != nil || len(set.Candidates("ACME-LDO-1V8")) != 2 {
+	if set, err = folder.LoadSet(os.DirFS(dir)); err != nil || len(set.Candidates("ACME-LDO-1V8")) != 2 {
 		t.Errorf("after the republish the corpus loads %v with %d entries; want still two", err, len(set.Candidates("ACME-LDO-1V8")))
 	}
 }

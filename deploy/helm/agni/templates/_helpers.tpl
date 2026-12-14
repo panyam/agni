@@ -128,10 +128,11 @@ or otel.endpoint (agni issue 2356). */}}
 {{- end }}
 {{- end -}}
 
-{{/* agni.paramsURL is the PartSpecService the agni pods read datasheet facts from: params.url, or this
-release's read pods when it runs the datasheet piece (agni issue 2481), or "" for none. */}}
+{{/* agni.paramsURL is the PartSpecService the agni pods read datasheet facts from: datasheets.url, or
+params.url, its old name (agni issue 2536), or this release's read pods when it runs the datasheet
+piece (agni issue 2481), or "" for none. */}}
 {{- define "agni.paramsURL" -}}
-{{- with (.Values.params | default dict).url -}}
+{{- with (.Values.datasheets.url | default (.Values.params | default dict).url) -}}
 {{- . -}}
 {{- else -}}
 {{- if .Values.datasheets.enabled -}}

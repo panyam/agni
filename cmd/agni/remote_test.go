@@ -106,6 +106,13 @@ func TestRemoteAnswersAsTheLocalCommandDoes(t *testing.T) {
 			// 2523). The facts agree, and only that name differs.
 			cited := len(sharedCorpus.FindAllString(remote, -1))
 			remote = sharedCorpus.ReplaceAllString(remote, `"corpus":${1}"project"`)
+			// The server serves no folder the project names, so a review's RunConfig names the project's
+			// datasheets folder as left out, where the local run opened it (agni issue 2536). Only the
+			// review's JSON carries a RunConfig, and it has to name that folder.
+			if leftOut := projectFolderLeftOut.FindAllString(remote, -1); strings.Contains(c.name, "review json") && len(leftOut) != 1 {
+				t.Errorf("the remote review names the project's folder as left out %d times; want once", len(leftOut))
+			}
+			remote = projectFolderLeftOut.ReplaceAllString(remote, `"datasheetsLeftOut":${1}[]`)
 			if local != remote {
 				t.Errorf("--remote printed something else.\n--- local\n%s\n--- remote\n%s", local, remote)
 			}
@@ -118,6 +125,10 @@ func TestRemoteAnswersAsTheLocalCommandDoes(t *testing.T) {
 
 // sharedCorpus matches a citation's corpus name in JSON, whatever spacing protojson chose.
 var sharedCorpus = regexp.MustCompile(`"corpus":(\s*)"shared"`)
+
+// projectFolderLeftOut matches a RunConfig naming the tutorial project's datasheets folder alone as left
+// out, whatever spacing protojson chose.
+var projectFolderLeftOut = regexp.MustCompile(`"datasheetsLeftOut":(\s*)\[\s*"mount://tut/params"\s*\]`)
 
 // TestRemoteRefusesWhatItCannotSend holds the two refusals --remote makes rather than answering from
 // somewhere else. It refuses a flag that configures this process's engine. It also refuses a design

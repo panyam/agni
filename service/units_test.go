@@ -8,7 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/internal/paramtest"
+
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -34,7 +35,7 @@ func TestComparingTwoDeclaredUnitsIsRefused(t *testing.T) {
 // row says why, through RunQuery and through the table every csv encodes.
 func TestAnAbsentAggregateSaysWhy(t *testing.T) {
 	project := filepath.Join("..", "examples", "tutorial-project")
-	specs, err := param.LoadSet(os.DirFS(filepath.Join(project, "params")))
+	specs, err := paramtest.LoadDir(os.DirFS(filepath.Join(project, "params")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +76,7 @@ func TestAnAbsentAggregateSaysWhy(t *testing.T) {
 // relation gets no such warning.
 func TestAQueryOverAnUnconvertedValueWarns(t *testing.T) {
 	project := filepath.Join("..", "examples", "tutorial-project")
-	specs, err := param.LoadSet(os.DirFS(filepath.Join(project, "params")))
+	specs, err := paramtest.LoadDir(os.DirFS(filepath.Join(project, "params")))
 	if err != nil {
 		t.Fatal(err)
 	}

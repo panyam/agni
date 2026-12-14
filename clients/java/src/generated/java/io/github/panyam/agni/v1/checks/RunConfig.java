@@ -40,6 +40,8 @@ private static final long serialVersionUID = 0L;
   }
   private RunConfig() {
     conventions_ = "";
+    datasheetsLeftOut_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -171,6 +173,67 @@ private static final long serialVersionUID = 0L;
     return ratifiedFloor_;
   }
 
+  public static final int DATASHEETS_LEFT_OUT_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList datasheetsLeftOut_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @return A list containing the datasheetsLeftOut.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getDatasheetsLeftOutList() {
+    return datasheetsLeftOut_;
+  }
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @return The count of datasheetsLeftOut.
+   */
+  public int getDatasheetsLeftOutCount() {
+    return datasheetsLeftOut_.size();
+  }
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetsLeftOut at the given index.
+   */
+  public java.lang.String getDatasheetsLeftOut(int index) {
+    return datasheetsLeftOut_.get(index);
+  }
+  /**
+   * <pre>
+   * datasheets_left_out names each datasheet service the config named and the host could not open,
+   * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+   * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+   * </pre>
+   *
+   * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetsLeftOut at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getDatasheetsLeftOutBytes(int index) {
+    return datasheetsLeftOut_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -200,6 +263,9 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToRawLongBits(ratifiedFloor_) != 0) {
       output.writeDouble(5, ratifiedFloor_);
     }
+    for (int i = 0; i < datasheetsLeftOut_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 6, datasheetsLeftOut_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -222,6 +288,14 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToRawLongBits(ratifiedFloor_) != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(5, ratifiedFloor_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < datasheetsLeftOut_.size(); i++) {
+        dataSize += computeStringSizeNoTag(datasheetsLeftOut_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getDatasheetsLeftOutList().size();
     }
     return size;
   }
@@ -258,6 +332,8 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToLongBits(getRatifiedFloor())
         != java.lang.Double.doubleToLongBits(
             other.getRatifiedFloor())) return false;
+    if (!getDatasheetsLeftOutList()
+        .equals(other.getDatasheetsLeftOutList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -283,6 +359,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + RATIFIED_FLOOR_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         java.lang.Double.doubleToLongBits(getRatifiedFloor()));
+    if (getDatasheetsLeftOutCount() > 0) {
+      hash = (37 * hash) + DATASHEETS_LEFT_OUT_FIELD_NUMBER;
+      hash = (53 * hash) + getDatasheetsLeftOutList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -430,6 +510,8 @@ private static final long serialVersionUID = 0L;
       intent_ = false;
       conventions_ = "";
       ratifiedFloor_ = 0D;
+      datasheetsLeftOut_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -478,6 +560,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.ratifiedFloor_ = ratifiedFloor_;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        datasheetsLeftOut_.makeImmutable();
+        result.datasheetsLeftOut_ = datasheetsLeftOut_;
+      }
     }
 
     @java.lang.Override
@@ -508,6 +594,16 @@ private static final long serialVersionUID = 0L;
       }
       if (java.lang.Double.doubleToRawLongBits(other.getRatifiedFloor()) != 0) {
         setRatifiedFloor(other.getRatifiedFloor());
+      }
+      if (!other.datasheetsLeftOut_.isEmpty()) {
+        if (datasheetsLeftOut_.isEmpty()) {
+          datasheetsLeftOut_ = other.datasheetsLeftOut_;
+          bitField0_ |= 0x00000020;
+        } else {
+          ensureDatasheetsLeftOutIsMutable();
+          datasheetsLeftOut_.addAll(other.datasheetsLeftOut_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -558,6 +654,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 41
+            case 50: {
+              ensureDatasheetsLeftOutIsMutable();
+              datasheetsLeftOut_.add(input.readStringRequireUtf8());
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -849,6 +950,171 @@ private static final long serialVersionUID = 0L;
     public Builder clearRatifiedFloor() {
       bitField0_ = (bitField0_ & ~0x00000010);
       ratifiedFloor_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList datasheetsLeftOut_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureDatasheetsLeftOutIsMutable() {
+      if (!datasheetsLeftOut_.isModifiable()) {
+        datasheetsLeftOut_ = new com.google.protobuf.LazyStringArrayList(datasheetsLeftOut_);
+      }
+      bitField0_ |= 0x00000020;
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @return A list containing the datasheetsLeftOut.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getDatasheetsLeftOutList() {
+      datasheetsLeftOut_.makeImmutable();
+      return datasheetsLeftOut_;
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @return The count of datasheetsLeftOut.
+     */
+    public int getDatasheetsLeftOutCount() {
+      return datasheetsLeftOut_.size();
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @param index The index of the element to return.
+     * @return The datasheetsLeftOut at the given index.
+     */
+    public java.lang.String getDatasheetsLeftOut(int index) {
+      return datasheetsLeftOut_.get(index);
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the datasheetsLeftOut at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getDatasheetsLeftOutBytes(int index) {
+      return datasheetsLeftOut_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @param index The index to set the value at.
+     * @param value The datasheetsLeftOut to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDatasheetsLeftOut(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetsLeftOutIsMutable();
+      datasheetsLeftOut_.set(index, value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @param value The datasheetsLeftOut to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetsLeftOut(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetsLeftOutIsMutable();
+      datasheetsLeftOut_.add(value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @param values The datasheetsLeftOut to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllDatasheetsLeftOut(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureDatasheetsLeftOutIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, datasheetsLeftOut_);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDatasheetsLeftOut() {
+      datasheetsLeftOut_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000020);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheets_left_out names each datasheet service the config named and the host could not open,
+     * such as a file:// folder on a server or the browser engine, which holds no folder. The run read
+     * no facts from it, so params reads false when nothing else was attached (agni issue 2536).
+     * </pre>
+     *
+     * <code>repeated string datasheets_left_out = 6 [json_name = "datasheetsLeftOut"];</code>
+     * @param value The bytes of the datasheetsLeftOut to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetsLeftOutBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureDatasheetsLeftOutIsMutable();
+      datasheetsLeftOut_.add(value);
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }
