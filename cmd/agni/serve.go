@@ -1228,6 +1228,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).
 	snapshots := checkSvc.Snapshots().ReadsBoardAsParts(o.parts)
+	if o.parts && o.role != roleServe {
+		// Ingesting a design prepares its parts, so the open that follows restores them rather than
+		// waiting on their build (agni issue 2509). A serve replica builds none, so it skips this.
+		snapshots.PreparesWith(designView.PrepareSnapshot)
+	}
 	// They place their answers on sheets from the sheets' index part too, never restoring the
 	// drawing (agni issue 2334).
 	var boardParts service.BoardPartsReader

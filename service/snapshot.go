@@ -393,6 +393,26 @@ type SnapshotService struct {
 	baseConvention string
 	// boardAsParts is set by ReadsBoardAsParts.
 	boardAsParts bool
+	// prepare makes a design's parts before Ingest answers (PreparesWith).
+	prepare func(ctx context.Context, name string) error
+}
+
+// PreparesWith has Ingest call prepare with the snapshot's name before it answers, so the design's
+// parts are written when the open that follows asks for them (agni issue 2509). `agni serve --parts`
+// passes DesignViewService.PrepareSnapshot. A prepare that fails leaves Ingest's answer as it was,
+// since the request that needs those parts builds them again and reports the error itself. The
+// Preparer ingests under its own marker and makes the parts itself, so Ingest skips the call there.
+func (s *SnapshotService) PreparesWith(prepare func(ctx context.Context, name string) error) *SnapshotService {
+	s.prepare = prepare
+	return s
+}
+
+// prepared runs the prepare PreparesWith set for name, then answers out.
+func (s *SnapshotService) prepared(ctx context.Context, name string, out *webapi.Snapshot) (*webapi.Snapshot, error) {
+	if s.prepare != nil && ctx.Value(preparingKey{}) == nil {
+		_ = s.prepare(ctx, name)
+	}
+	return out, nil
 }
 
 // ReadsBoardAsParts makes read_board build no model on a host that serves the board from its parts
@@ -468,7 +488,7 @@ func (s *SnapshotService) Ingest(ctx context.Context, req *webapi.IngestRequest)
 				return nil, fmt.Errorf("%w: %s holds a different definition; update it instead", ErrAlreadyExists, name)
 			}
 			if !req.GetReadBoard() && !s.designMoved(ctx, e, def) && !s.packsMoved(ctx, e, def) {
-				return e.out(), nil
+				return s.prepared(ctx, name, e.out())
 			}
 		}
 	} else {
@@ -482,7 +502,7 @@ func (s *SnapshotService) Ingest(ctx context.Context, req *webapi.IngestRequest)
 		return nil, err
 	}
 	s.projects.registry().put(name, e)
-	return e.out(), nil
+	return s.prepared(ctx, name, e.out())
 }
 
 // GetSnapshot returns a snapshot's definition and what it resolved to.
