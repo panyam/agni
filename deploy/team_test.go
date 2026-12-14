@@ -321,9 +321,16 @@ func TestTeamUpRefusesToSwitchWhereTheFilesLive(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
+		// A CI runner has make, docker and go in /usr/bin, so stubs that fail stand first on PATH, and an
+		// up that gets past the check stops at once instead of building the image.
+		stubs := t.TempDir()
+		for _, name := range []string{"make", "docker", "kind", "kubectl", "go", "helm"} {
+			if err := os.WriteFile(filepath.Join(stubs, name), []byte("#!/bin/sh\nexit 1\n"), 0o700); err != nil { // #nosec G306 -- a test stub
+				t.Fatal(err)
+			}
+		}
 		cmd := exec.Command("bash", filepath.Join("team", "team.sh"), "up") // #nosec G204 -- the repo's own script
-		// PATH holds no docker, kind or make, so an up that gets past the check fails at once.
-		cmd.Env = []string{"HOME=" + t.TempDir(), "PATH=/usr/bin:/bin", "TEAM_DATA=" + dir, "TEAM_BLOBS=" + blobs, "TEAM_CLUSTER=agni-team-test-none"}
+		cmd.Env = []string{"HOME=" + t.TempDir(), "PATH=" + stubs + ":/usr/bin:/bin", "TEAM_DATA=" + dir, "TEAM_BLOBS=" + blobs, "TEAM_CLUSTER=agni-team-test-none"}
 		out, err := cmd.CombinedOutput()
 		return string(out), err
 	}
@@ -335,8 +342,8 @@ func TestTeamUpRefusesToSwitchWhereTheFilesLive(t *testing.T) {
 		t.Errorf("the refusal came after up started building:\n%s", out)
 	}
 	for _, c := range []struct{ recorded, blobs string }{{"folder", "folder"}, {"", "folder"}} {
-		if out, _ := up(c.recorded, c.blobs); strings.Contains(out, "make team-reset") {
-			t.Errorf("recorded %q, TEAM_BLOBS=%s: up refused:\n%s", c.recorded, c.blobs, out)
+		if out, _ := up(c.recorded, c.blobs); strings.Contains(out, "make team-reset") || !strings.Contains(out, "== the image") {
+			t.Errorf("recorded %q, TEAM_BLOBS=%s: up refused or stopped before the image:\n%s", c.recorded, c.blobs, out)
 		}
 	}
 }
