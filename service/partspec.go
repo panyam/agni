@@ -30,6 +30,23 @@ func (s *PartSpecService) BatchGetPartSpecs(ctx context.Context, req *parampb.Ba
 	return &parampb.BatchGetPartSpecsResponse{Specs: specs, Generation: gen}, nil
 }
 
+// ResolvePartSpecs answers the parameters a run asks for (agni issue 1207). A store that is a
+// param.Resolver answers itself. Any other store answers from its published specs, so every pair
+// they do not state is RESOLUTION_SOURCE_UNRESOLVED, and nothing is derived.
+func (s *PartSpecService) ResolvePartSpecs(ctx context.Context, req *parampb.ResolvePartSpecsRequest) (*parampb.ResolvePartSpecsResponse, error) {
+	resolve := func(ctx context.Context, mpns, symbols []string) ([]*parampb.PartSpec, uint64, []*parampb.Resolution, error) {
+		return param.ResolveStored(ctx, s.store, mpns, symbols)
+	}
+	if r, ok := s.store.(param.Resolver); ok {
+		resolve = r.Resolve
+	}
+	specs, gen, res, err := resolve(ctx, req.GetMpns(), req.GetSymbols())
+	if err != nil {
+		return nil, err
+	}
+	return &parampb.ResolvePartSpecsResponse{Specs: specs, Generation: gen, Resolutions: res}, nil
+}
+
 // GetGeneration returns the store's corpus generation.
 func (s *PartSpecService) GetGeneration(ctx context.Context, _ *parampb.GetGenerationRequest) (*parampb.GetGenerationResponse, error) {
 	gen, err := s.store.Generation(ctx)

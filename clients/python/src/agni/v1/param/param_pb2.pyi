@@ -43,6 +43,14 @@ class ConditionCoverage(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CONDITION_COVERAGE_COMPLETE: _ClassVar[ConditionCoverage]
     CONDITION_COVERAGE_PARTIAL: _ClassVar[ConditionCoverage]
     CONDITION_COVERAGE_UNCONDITIONAL: _ClassVar[ConditionCoverage]
+
+class ResolutionSource(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    RESOLUTION_SOURCE_UNSPECIFIED: _ClassVar[ResolutionSource]
+    RESOLUTION_SOURCE_CACHE: _ClassVar[ResolutionSource]
+    RESOLUTION_SOURCE_RECIPE: _ClassVar[ResolutionSource]
+    RESOLUTION_SOURCE_NEEDS_PERSON: _ClassVar[ResolutionSource]
+    RESOLUTION_SOURCE_UNRESOLVED: _ClassVar[ResolutionSource]
 PIN_FUNCTION_UNSPECIFIED: PinFunction
 PIN_FUNCTION_POWER_INPUT: PinFunction
 PIN_FUNCTION_POWER_OUTPUT: PinFunction
@@ -65,6 +73,11 @@ CONDITION_COVERAGE_UNSPECIFIED: ConditionCoverage
 CONDITION_COVERAGE_COMPLETE: ConditionCoverage
 CONDITION_COVERAGE_PARTIAL: ConditionCoverage
 CONDITION_COVERAGE_UNCONDITIONAL: ConditionCoverage
+RESOLUTION_SOURCE_UNSPECIFIED: ResolutionSource
+RESOLUTION_SOURCE_CACHE: ResolutionSource
+RESOLUTION_SOURCE_RECIPE: ResolutionSource
+RESOLUTION_SOURCE_NEEDS_PERSON: ResolutionSource
+RESOLUTION_SOURCE_UNRESOLVED: ResolutionSource
 
 class PartSpec(_message.Message):
     __slots__ = ("mpn", "manufacturer", "device_class", "docs", "parameters", "packages", "pins", "relations", "attributes")

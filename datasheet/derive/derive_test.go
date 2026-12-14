@@ -80,8 +80,8 @@ func TestRunEmitsValidatedSpec(t *testing.T) {
 		t.Errorf("derive must not assert a document identity it cannot read, got title %q", spec.Docs[0].Title)
 	}
 	for _, p := range spec.Parameters {
-		if p.Prov.GetMethod() != "derive/v0" || p.Prov.GetConfidence() >= 1 {
-			t.Errorf("%s: derived provenance must be method derive/v0 with confidence < 1 (only humans get 1.0), got %+v", p.Symbol, p.Prov)
+		if p.Prov.GetMethod() != Version || p.Prov.GetConfidence() >= 1 {
+			t.Errorf("%s: derived provenance must be method %s with confidence < 1 (only humans get 1.0), got %+v", p.Symbol, Version, p.Prov)
 		}
 	}
 }
@@ -263,6 +263,83 @@ func TestExtractSymbollessTable(t *testing.T) {
 	p := spec.Parameters[0]
 	if p.Name != "Maximum input voltage (VIN to GND)" || p.Symbol != "" || p.Value.GetMax() != 20 || p.Unit != "V" {
 		t.Errorf("symbol-less row mis-extracted: %+v", p)
+	}
+}
+
+// A recipe names the symbol of a row the table prints without one (agni issue 1207). The first
+// rule that matches the row's name wins, a row no rule matches keeps an empty symbol, and a
+// relation in parentheses is not read as a symbol.
+func TestRecipeNamesASymbollessRow(t *testing.T) {
+	d := &docpb.Document{
+		ContentHash: "sha256:test", Producer: "hand", PageCount: 1, Title: "TI SHAPE",
+		Pages: []*docpb.Page{{
+			Number: 1, Width: 612, Height: 792,
+			Tables: []*docpb.Table{{
+				Id: "p1.t1", Title: "Recommended Operating Conditions",
+				Bbox: &docpb.BBox{X: 10, Y: 10, Width: 100, Height: 50},
+				Rows: 4, Cols: 4, Confidence: 1,
+				Cells: []*docpb.Cell{
+					{Row: 0, Col: 1, Text: "MIN", IsHeader: true},
+					{Row: 0, Col: 2, Text: "MAX", IsHeader: true},
+					{Row: 0, Col: 3, Text: "UNIT", IsHeader: true},
+					{Row: 1, Col: 0, Text: "Input voltage (VIN to GND)"},
+					{Row: 1, Col: 2, Text: "15"},
+					{Row: 1, Col: 3, Text: "V"},
+					{Row: 2, Col: 0, Text: "Dropout voltage (VIN - VOUT)"},
+					{Row: 2, Col: 2, Text: "1.3"},
+					{Row: 2, Col: 3, Text: "V"},
+					{Row: 3, Col: 0, Text: "Junction temperature"},
+					{Row: 3, Col: 1, Text: "0"},
+					{Row: 3, Col: 2, Text: "125"},
+					{Row: 3, Col: 3, Text: "C"},
+				},
+			}},
+		}},
+	}
+	d.Pages[0].Tables[0].ContentHash = doc.TableHash(d.Pages[0].Tables[0])
+	recipes := []*derivepb.Recipe{{
+		Name: "ti", DocTitlePattern: "TI SHAPE",
+		Tables: []*derivepb.TableRule{{
+			TitlePattern: "Recommended Operating", LimitKind: "LIMIT_KIND_RECOMMENDED_OPERATING",
+			Symbols: []*derivepb.SymbolRule{
+				{NamePattern: "(?i)^input voltage", Symbol: "VIN"},
+				{NamePattern: "(?i)voltage", Symbol: "WRONG"},
+				{NamePattern: "(?i)^junction temperature", Symbol: "TJ"},
+			},
+		}},
+	}}
+	spec, _, err := Run(d, recipes, nil, Identity{MPN: "LM1117"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, p := range spec.Parameters {
+		got[p.Name] = p.Symbol
+	}
+	want := map[string]string{
+		"Input voltage (VIN to GND)":   "VIN",
+		"Dropout voltage (VIN - VOUT)": "WRONG", // the recipe author's broad rule, applied as written
+		"Junction temperature":         "TJ",
+	}
+	if len(got) != len(want) {
+		t.Fatalf("parameters = %v, want %v", got, want)
+	}
+	for name, sym := range want {
+		if got[name] != sym {
+			t.Errorf("%q: symbol %q, want %q", name, got[name], sym)
+		}
+	}
+}
+
+// A symbol rule with no symbol, or a pattern that does not compile, fails the recipe load.
+func TestLoadRecipesRejectsABadSymbolRule(t *testing.T) {
+	for name, body := range map[string]string{
+		"no symbol":   `name: "r" doc_title_pattern: "x" tables { title_pattern: "t" limit_kind: "LIMIT_KIND_ABSOLUTE_MAX" symbols { name_pattern: "(?i)input" } }`,
+		"bad pattern": `name: "r" doc_title_pattern: "x" tables { title_pattern: "t" limit_kind: "LIMIT_KIND_ABSOLUTE_MAX" symbols { name_pattern: "(" symbol: "VIN" } }`,
+	} {
+		if _, err := LoadRecipes(fstest.MapFS{"r.textproto": {Data: []byte(body)}}); err == nil {
+			t.Errorf("%s: loaded, want an error", name)
+		}
 	}
 }
 

@@ -303,3 +303,16 @@ func structuralProblems(spec *parampb.PartSpec) []error {
 	}
 	return errs
 }
+
+// SymbolKey reduces a parameter symbol to its uppercase letters and digits. A datasheet prints one
+// symbol in several spellings (V_ESD, V(ESD), VESD), and all of them collapse to one key, so a rule
+// and a spec match on the key rather than on the printed text.
+func SymbolKey(s string) string {
+	var b strings.Builder
+	for _, r := range strings.ToUpper(s) {
+		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}

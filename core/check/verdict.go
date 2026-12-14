@@ -39,6 +39,11 @@ type Verdict struct {
 	// rule-specific. The engine requires only that the reason EXISTS.
 	Reason string
 
+	// Missing names the datasheet value a NotConsidered verdict lacked, when that is why the subject
+	// went unjudged (agni issue 1207). A review lists it as the item's unmet dependency, whatever the
+	// item's outcome. It stays off the wire: ReviewItem.unmet carries it, once per part and symbol.
+	Missing *UnmetDependency
+
 	// Context lists design entities that the verdict's proof NAMES. The verdict is not ABOUT them.
 	// They are typed so a consumer can highlight them, such as the resistor and rail a pull-up passes
 	// through, or the rail under a pin. Ordered, and Role is the author's word for the part each plays.

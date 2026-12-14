@@ -680,6 +680,48 @@ impl ConditionCoverage {
         }
     }
 }
+/// ResolutionSource is where a datasheet tier's answer for one part and symbol came from, in the
+/// order a resolver tries them (agni issue 1207). PartSpecService.ResolvePartSpecs reports it, and a
+/// check's unmet dependency carries it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ResolutionSource {
+    Unspecified = 0,
+    /// A published spec states the parameter, or an earlier derivation did.
+    Cache = 1,
+    /// This call derived the parameter from the part's document through a recipe.
+    Recipe = 2,
+    /// The part has a document, and nothing automatic found the parameter in it. A person has to.
+    NeedsPerson = 3,
+    /// The server knows no document for the part, so nothing could look.
+    Unresolved = 4,
+}
+impl ResolutionSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RESOLUTION_SOURCE_UNSPECIFIED",
+            Self::Cache => "RESOLUTION_SOURCE_CACHE",
+            Self::Recipe => "RESOLUTION_SOURCE_RECIPE",
+            Self::NeedsPerson => "RESOLUTION_SOURCE_NEEDS_PERSON",
+            Self::Unresolved => "RESOLUTION_SOURCE_UNRESOLVED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RESOLUTION_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "RESOLUTION_SOURCE_CACHE" => Some(Self::Cache),
+            "RESOLUTION_SOURCE_RECIPE" => Some(Self::Recipe),
+            "RESOLUTION_SOURCE_NEEDS_PERSON" => Some(Self::NeedsPerson),
+            "RESOLUTION_SOURCE_UNRESOLVED" => Some(Self::Unresolved),
+            _ => None,
+        }
+    }
+}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BatchGetPartSpecsRequest {
     #[prost(string, repeated, tag="1")]
@@ -703,6 +745,44 @@ pub struct GetGenerationRequest {
 pub struct GetGenerationResponse {
     #[prost(uint64, tag="1")]
     pub generation: u64,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResolvePartSpecsRequest {
+    #[prost(string, repeated, tag="1")]
+    pub mpns: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// symbols are the parameter symbols the run's rules read, such as VIN. They match a parameter's
+    /// symbol ignoring case and anything but letters and digits. Empty asks for each part as a whole,
+    /// and the answer then holds one resolution per part, with an empty symbol.
+    #[prost(string, repeated, tag="2")]
+    pub symbols: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ResolvePartSpecsResponse {
+    /// specs holds one spec per requested part number that has one, in no particular order. A spec may
+    /// mix published parameters with derived ones, and each parameter's provenance says which.
+    #[prost(message, repeated, tag="1")]
+    pub specs: ::prost::alloc::vec::Vec<PartSpec>,
+    /// generation is the corpus generation the published part of the answer was read at.
+    #[prost(uint64, tag="2")]
+    pub generation: u64,
+    /// resolutions holds one entry per requested part number and symbol.
+    #[prost(message, repeated, tag="3")]
+    pub resolutions: ::prost::alloc::vec::Vec<Resolution>,
+}
+/// Resolution says how one asked-for parameter of one part was answered.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Resolution {
+    #[prost(string, tag="1")]
+    pub mpn: ::prost::alloc::string::String,
+    /// symbol is the symbol as the request asked it, or empty for a whole-part ask.
+    #[prost(string, tag="2")]
+    pub symbol: ::prost::alloc::string::String,
+    #[prost(enumeration="ResolutionSource", tag="3")]
+    pub source: i32,
+    /// document is the mount URI of the part's datasheet, when the server knows one. It is set for
+    /// RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
+    #[prost(string, tag="4")]
+    pub document: ::prost::alloc::string::String,
 }
 include!("agni.v1.param.serde.rs");
 include!("agni.v1.param.tonic.rs");

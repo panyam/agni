@@ -1172,7 +1172,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		markStore = recordsMarkStore{recs: recs}
 	}
-	checkSvc, reviewSvc, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
+	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
 	if err != nil {
 		return err
 	}
@@ -1840,27 +1840,29 @@ type serveLoader = agni.RuleLoader
 // Both come from one catalog because every overlay knob is config for the whole server. If a rule
 // were missing from the check panel's catalog, it would look like a rule that ran and found nothing
 // (WS3-109). The function returns the services rather than the catalog. A caller never holds the
-// catalog, so it cannot hand the two surfaces different ones.
+// catalog, so it cannot hand the two surfaces different ones. It also returns specs as the engine
+// wraps it to ask for the catalog's datasheet symbols, for the query service, so a query resolves
+// what a check would (agni issue 1207).
 //
 // conventions may be the zero Config, which contributes nothing. Its lexicon is NOT applied here.
 // Installing a lexicon is process-global and happens once at startup. Tests call this function, so
 // installing it here would leak one test's vocabulary into the next.
-func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, profilePath string, conventions *configpb.NamingConvention, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, error) {
+func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, profilePath string, conventions *configpb.NamingConvention, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, param.ParamProvider, error) {
 	overlay, err := loadOverlayProfiles(profilePath)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	var extra []check.RuleSource
 	if len(conventions.GetRules()) > 0 {
 		src, err := naming.Source(conventions)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		extra = append(extra, src)
 	}
 	e, err := newEngine(overlay, extra, agni.WithProjectResolver(projects))
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if notes != nil {
 		noteSupersededRules(notes, e.Catalog())
@@ -1874,7 +1876,7 @@ func serveRuleServices(loader serveLoader, store service.ReviewStore, specs para
 		Specs:          specs,
 		BaseConvention: conventions.GetName(),
 	})
-	return checkSvc, reviewSvc, nil
+	return checkSvc, reviewSvc, e.AskingSpecs(specs), nil
 }
 
 // serveURLs turns a listen address into URLs a human can click. The default ":8080" alone would

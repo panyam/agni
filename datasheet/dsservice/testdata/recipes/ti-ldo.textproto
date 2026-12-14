@@ -1,0 +1,16 @@
+# Recipe for TI linear-regulator sheets. Their ratings tables name each row in an unlabeled first
+# column and print no symbol, so the symbol rules name the supply rows the rail rules read.
+name: "ti-ldo"
+doc_title_pattern: "(?i)lm1117|low-dropout linear regulator"
+tables {
+  title_pattern: "(?i)absolute maximum"
+  limit_kind: "LIMIT_KIND_ABSOLUTE_MAX"
+  symbols { name_pattern: "(?i)input voltage" symbol: "VIN" }
+  symbols { name_pattern: "(?i)junction temperature" symbol: "TJ" }
+}
+tables {
+  title_pattern: "(?i)recommended operating"
+  limit_kind: "LIMIT_KIND_RECOMMENDED_OPERATING"
+  symbols { name_pattern: "(?i)^input voltage" symbol: "VIN" }
+  symbols { name_pattern: "(?i)junction temperature" symbol: "TJ" }
+}

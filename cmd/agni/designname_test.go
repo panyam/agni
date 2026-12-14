@@ -50,7 +50,7 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSvc, reviewSvc, err := serveRuleServices(loader, nil, nil, "", nil, resolver, io.Discard)
+	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, nil, "", nil, resolver, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}

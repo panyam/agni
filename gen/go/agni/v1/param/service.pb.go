@@ -201,6 +201,197 @@ func (x *GetGenerationResponse) GetGeneration() uint64 {
 	return 0
 }
 
+type ResolvePartSpecsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Mpns  []string               `protobuf:"bytes,1,rep,name=mpns,proto3" json:"mpns,omitempty"`
+	// symbols are the parameter symbols the run's rules read, such as VIN. They match a parameter's
+	// symbol ignoring case and anything but letters and digits. Empty asks for each part as a whole,
+	// and the answer then holds one resolution per part, with an empty symbol.
+	Symbols       []string `protobuf:"bytes,2,rep,name=symbols,proto3" json:"symbols,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolvePartSpecsRequest) Reset() {
+	*x = ResolvePartSpecsRequest{}
+	mi := &file_agni_v1_param_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolvePartSpecsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolvePartSpecsRequest) ProtoMessage() {}
+
+func (x *ResolvePartSpecsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_param_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolvePartSpecsRequest.ProtoReflect.Descriptor instead.
+func (*ResolvePartSpecsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_param_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ResolvePartSpecsRequest) GetMpns() []string {
+	if x != nil {
+		return x.Mpns
+	}
+	return nil
+}
+
+func (x *ResolvePartSpecsRequest) GetSymbols() []string {
+	if x != nil {
+		return x.Symbols
+	}
+	return nil
+}
+
+type ResolvePartSpecsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// specs holds one spec per requested part number that has one, in no particular order. A spec may
+	// mix published parameters with derived ones, and each parameter's provenance says which.
+	Specs []*PartSpec `protobuf:"bytes,1,rep,name=specs,proto3" json:"specs,omitempty"`
+	// generation is the corpus generation the published part of the answer was read at.
+	Generation uint64 `protobuf:"varint,2,opt,name=generation,proto3" json:"generation,omitempty"`
+	// resolutions holds one entry per requested part number and symbol.
+	Resolutions   []*Resolution `protobuf:"bytes,3,rep,name=resolutions,proto3" json:"resolutions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolvePartSpecsResponse) Reset() {
+	*x = ResolvePartSpecsResponse{}
+	mi := &file_agni_v1_param_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolvePartSpecsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolvePartSpecsResponse) ProtoMessage() {}
+
+func (x *ResolvePartSpecsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_param_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolvePartSpecsResponse.ProtoReflect.Descriptor instead.
+func (*ResolvePartSpecsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_param_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ResolvePartSpecsResponse) GetSpecs() []*PartSpec {
+	if x != nil {
+		return x.Specs
+	}
+	return nil
+}
+
+func (x *ResolvePartSpecsResponse) GetGeneration() uint64 {
+	if x != nil {
+		return x.Generation
+	}
+	return 0
+}
+
+func (x *ResolvePartSpecsResponse) GetResolutions() []*Resolution {
+	if x != nil {
+		return x.Resolutions
+	}
+	return nil
+}
+
+// Resolution says how one asked-for parameter of one part was answered.
+type Resolution struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Mpn   string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	// symbol is the symbol as the request asked it, or empty for a whole-part ask.
+	Symbol string           `protobuf:"bytes,2,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Source ResolutionSource `protobuf:"varint,3,opt,name=source,proto3,enum=agni.v1.param.ResolutionSource" json:"source,omitempty"`
+	// document is the mount URI of the part's datasheet, when the server knows one. It is set for
+	// RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
+	Document      string `protobuf:"bytes,4,opt,name=document,proto3" json:"document,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Resolution) Reset() {
+	*x = Resolution{}
+	mi := &file_agni_v1_param_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Resolution) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Resolution) ProtoMessage() {}
+
+func (x *Resolution) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_param_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Resolution.ProtoReflect.Descriptor instead.
+func (*Resolution) Descriptor() ([]byte, []int) {
+	return file_agni_v1_param_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Resolution) GetMpn() string {
+	if x != nil {
+		return x.Mpn
+	}
+	return ""
+}
+
+func (x *Resolution) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *Resolution) GetSource() ResolutionSource {
+	if x != nil {
+		return x.Source
+	}
+	return ResolutionSource_RESOLUTION_SOURCE_UNSPECIFIED
+}
+
+func (x *Resolution) GetDocument() string {
+	if x != nil {
+		return x.Document
+	}
+	return ""
+}
+
 var File_agni_v1_param_service_proto protoreflect.FileDescriptor
 
 const file_agni_v1_param_service_proto_rawDesc = "" +
@@ -217,10 +408,26 @@ const file_agni_v1_param_service_proto_rawDesc = "" +
 	"\x15GetGenerationResponse\x12\x1e\n" +
 	"\n" +
 	"generation\x18\x01 \x01(\x04R\n" +
-	"generation2\xd5\x01\n" +
+	"generation\"G\n" +
+	"\x17ResolvePartSpecsRequest\x12\x12\n" +
+	"\x04mpns\x18\x01 \x03(\tR\x04mpns\x12\x18\n" +
+	"\asymbols\x18\x02 \x03(\tR\asymbols\"\xa6\x01\n" +
+	"\x18ResolvePartSpecsResponse\x12-\n" +
+	"\x05specs\x18\x01 \x03(\v2\x17.agni.v1.param.PartSpecR\x05specs\x12\x1e\n" +
+	"\n" +
+	"generation\x18\x02 \x01(\x04R\n" +
+	"generation\x12;\n" +
+	"\vresolutions\x18\x03 \x03(\v2\x19.agni.v1.param.ResolutionR\vresolutions\"\x8b\x01\n" +
+	"\n" +
+	"Resolution\x12\x10\n" +
+	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x16\n" +
+	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x127\n" +
+	"\x06source\x18\x03 \x01(\x0e2\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n" +
+	"\bdocument\x18\x04 \x01(\tR\bdocument2\xba\x02\n" +
 	"\x0fPartSpecService\x12f\n" +
 	"\x11BatchGetPartSpecs\x12'.agni.v1.param.BatchGetPartSpecsRequest\x1a(.agni.v1.param.BatchGetPartSpecsResponse\x12Z\n" +
-	"\rGetGeneration\x12#.agni.v1.param.GetGenerationRequest\x1a$.agni.v1.param.GetGenerationResponseB-Z+github.com/panyam/agni/gen/go/agni/v1/paramb\x06proto3"
+	"\rGetGeneration\x12#.agni.v1.param.GetGenerationRequest\x1a$.agni.v1.param.GetGenerationResponse\x12c\n" +
+	"\x10ResolvePartSpecs\x12&.agni.v1.param.ResolvePartSpecsRequest\x1a'.agni.v1.param.ResolvePartSpecsResponseB-Z+github.com/panyam/agni/gen/go/agni/v1/paramb\x06proto3"
 
 var (
 	file_agni_v1_param_service_proto_rawDescOnce sync.Once
@@ -234,25 +441,34 @@ func file_agni_v1_param_service_proto_rawDescGZIP() []byte {
 	return file_agni_v1_param_service_proto_rawDescData
 }
 
-var file_agni_v1_param_service_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_agni_v1_param_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_agni_v1_param_service_proto_goTypes = []any{
 	(*BatchGetPartSpecsRequest)(nil),  // 0: agni.v1.param.BatchGetPartSpecsRequest
 	(*BatchGetPartSpecsResponse)(nil), // 1: agni.v1.param.BatchGetPartSpecsResponse
 	(*GetGenerationRequest)(nil),      // 2: agni.v1.param.GetGenerationRequest
 	(*GetGenerationResponse)(nil),     // 3: agni.v1.param.GetGenerationResponse
-	(*PartSpec)(nil),                  // 4: agni.v1.param.PartSpec
+	(*ResolvePartSpecsRequest)(nil),   // 4: agni.v1.param.ResolvePartSpecsRequest
+	(*ResolvePartSpecsResponse)(nil),  // 5: agni.v1.param.ResolvePartSpecsResponse
+	(*Resolution)(nil),                // 6: agni.v1.param.Resolution
+	(*PartSpec)(nil),                  // 7: agni.v1.param.PartSpec
+	(ResolutionSource)(0),             // 8: agni.v1.param.ResolutionSource
 }
 var file_agni_v1_param_service_proto_depIdxs = []int32{
-	4, // 0: agni.v1.param.BatchGetPartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
-	0, // 1: agni.v1.param.PartSpecService.BatchGetPartSpecs:input_type -> agni.v1.param.BatchGetPartSpecsRequest
-	2, // 2: agni.v1.param.PartSpecService.GetGeneration:input_type -> agni.v1.param.GetGenerationRequest
-	1, // 3: agni.v1.param.PartSpecService.BatchGetPartSpecs:output_type -> agni.v1.param.BatchGetPartSpecsResponse
-	3, // 4: agni.v1.param.PartSpecService.GetGeneration:output_type -> agni.v1.param.GetGenerationResponse
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	7, // 0: agni.v1.param.BatchGetPartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
+	7, // 1: agni.v1.param.ResolvePartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
+	6, // 2: agni.v1.param.ResolvePartSpecsResponse.resolutions:type_name -> agni.v1.param.Resolution
+	8, // 3: agni.v1.param.Resolution.source:type_name -> agni.v1.param.ResolutionSource
+	0, // 4: agni.v1.param.PartSpecService.BatchGetPartSpecs:input_type -> agni.v1.param.BatchGetPartSpecsRequest
+	2, // 5: agni.v1.param.PartSpecService.GetGeneration:input_type -> agni.v1.param.GetGenerationRequest
+	4, // 6: agni.v1.param.PartSpecService.ResolvePartSpecs:input_type -> agni.v1.param.ResolvePartSpecsRequest
+	1, // 7: agni.v1.param.PartSpecService.BatchGetPartSpecs:output_type -> agni.v1.param.BatchGetPartSpecsResponse
+	3, // 8: agni.v1.param.PartSpecService.GetGeneration:output_type -> agni.v1.param.GetGenerationResponse
+	5, // 9: agni.v1.param.PartSpecService.ResolvePartSpecs:output_type -> agni.v1.param.ResolvePartSpecsResponse
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_param_service_proto_init() }
@@ -267,7 +483,7 @@ func file_agni_v1_param_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_param_service_proto_rawDesc), len(file_agni_v1_param_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

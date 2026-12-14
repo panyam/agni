@@ -25,6 +25,18 @@ service PartSpecService {
   // GetGeneration returns the corpus generation alone, so a cache can check it is current without
   // fetching any spec.
   rpc GetGeneration(GetGenerationRequest) returns (GetGenerationResponse);
+
+  // ResolvePartSpecs answers the datasheet parameters a run asks for (agni issue 1207). A run sends
+  // every part number on its design, and every symbol its rules read. The answer holds a spec for
+  // each part that has one, as BatchGetPartSpecs does. It also holds one resolution for each part
+  // and symbol, which says where the value came from or why there is none.
+  //
+  // A server may fill a symbol the published spec lacks by deriving it from the part's document.
+  // A derived parameter carries its own provenance and a confidence below 1, so it never reads as
+  // verified. A server with nothing to derive from answers what it has published, and every other
+  // pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
+  // published.
+  rpc ResolvePartSpecs(ResolvePartSpecsRequest) returns (ResolvePartSpecsResponse);
 }
 
 message BatchGetPartSpecsRequest {
@@ -44,4 +56,33 @@ message GetGenerationRequest {}
 
 message GetGenerationResponse {
   uint64 generation = 1;
+}
+
+message ResolvePartSpecsRequest {
+  repeated string mpns = 1;
+  // symbols are the parameter symbols the run's rules read, such as VIN. They match a parameter's
+  // symbol ignoring case and anything but letters and digits. Empty asks for each part as a whole,
+  // and the answer then holds one resolution per part, with an empty symbol.
+  repeated string symbols = 2;
+}
+
+message ResolvePartSpecsResponse {
+  // specs holds one spec per requested part number that has one, in no particular order. A spec may
+  // mix published parameters with derived ones, and each parameter's provenance says which.
+  repeated PartSpec specs = 1;
+  // generation is the corpus generation the published part of the answer was read at.
+  uint64 generation = 2;
+  // resolutions holds one entry per requested part number and symbol.
+  repeated Resolution resolutions = 3;
+}
+
+// Resolution says how one asked-for parameter of one part was answered.
+message Resolution {
+  string mpn = 1;
+  // symbol is the symbol as the request asked it, or empty for a whole-part ask.
+  string symbol = 2;
+  ResolutionSource source = 3;
+  // document is the mount URI of the part's datasheet, when the server knows one. It is set for
+  // RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
+  string document = 4;
 }

@@ -75,7 +75,9 @@ With ratings available, `supply-exceeds-abs-max` can compare them against the ra
 
 `U1` sits on 12 V against a 36 V maximum and passes. `U2` sits on the 3.3 V rail against a 3 V maximum and fails.
 
-Both verdicts state both numbers. That is the EE5 habit in miniature. "Exceeds its rating" is unactionable. "3.3 V exceeds the absolute maximum of 3 V" can be checked against the document by anyone.
+`U3`, `U4` and `U5` have supply pins and no seeded spec. The rule cannot judge them, and it says so for each pin rather than skipping the part. A review lists them as the datasheet values it lacked.
+
+Both judged verdicts state both numbers. That is the EE5 habit in miniature. "Exceeds its rating" is unactionable. "3.3 V exceeds the absolute maximum of 3 V" can be checked against the document by anyone.
 
 ## Where did the number come from? (EE5)
 

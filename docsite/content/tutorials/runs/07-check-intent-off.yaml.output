@@ -13,4 +13,4 @@ findings by rule:
   test-point-coverage    29
 
 438 finding(s) total
-32831 subject(s) considered by 46 rule(s), 1509 not considered (--verdicts for the detail)
+32831 subject(s) considered by 48 rule(s), 1779 not considered (--verdicts for the detail)

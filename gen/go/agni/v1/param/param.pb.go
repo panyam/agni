@@ -333,6 +333,68 @@ func (ConditionCoverage) EnumDescriptor() ([]byte, []int) {
 	return file_agni_v1_param_param_proto_rawDescGZIP(), []int{4}
 }
 
+// ResolutionSource is where a datasheet tier's answer for one part and symbol came from, in the
+// order a resolver tries them (agni issue 1207). PartSpecService.ResolvePartSpecs reports it, and a
+// check's unmet dependency carries it.
+type ResolutionSource int32
+
+const (
+	ResolutionSource_RESOLUTION_SOURCE_UNSPECIFIED ResolutionSource = 0
+	// A published spec states the parameter, or an earlier derivation did.
+	ResolutionSource_RESOLUTION_SOURCE_CACHE ResolutionSource = 1
+	// This call derived the parameter from the part's document through a recipe.
+	ResolutionSource_RESOLUTION_SOURCE_RECIPE ResolutionSource = 2
+	// The part has a document, and nothing automatic found the parameter in it. A person has to.
+	ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON ResolutionSource = 3
+	// The server knows no document for the part, so nothing could look.
+	ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED ResolutionSource = 4
+)
+
+// Enum value maps for ResolutionSource.
+var (
+	ResolutionSource_name = map[int32]string{
+		0: "RESOLUTION_SOURCE_UNSPECIFIED",
+		1: "RESOLUTION_SOURCE_CACHE",
+		2: "RESOLUTION_SOURCE_RECIPE",
+		3: "RESOLUTION_SOURCE_NEEDS_PERSON",
+		4: "RESOLUTION_SOURCE_UNRESOLVED",
+	}
+	ResolutionSource_value = map[string]int32{
+		"RESOLUTION_SOURCE_UNSPECIFIED":  0,
+		"RESOLUTION_SOURCE_CACHE":        1,
+		"RESOLUTION_SOURCE_RECIPE":       2,
+		"RESOLUTION_SOURCE_NEEDS_PERSON": 3,
+		"RESOLUTION_SOURCE_UNRESOLVED":   4,
+	}
+)
+
+func (x ResolutionSource) Enum() *ResolutionSource {
+	p := new(ResolutionSource)
+	*p = x
+	return p
+}
+
+func (x ResolutionSource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ResolutionSource) Descriptor() protoreflect.EnumDescriptor {
+	return file_agni_v1_param_param_proto_enumTypes[5].Descriptor()
+}
+
+func (ResolutionSource) Type() protoreflect.EnumType {
+	return &file_agni_v1_param_param_proto_enumTypes[5]
+}
+
+func (x ResolutionSource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ResolutionSource.Descriptor instead.
+func (ResolutionSource) EnumDescriptor() ([]byte, []int) {
+	return file_agni_v1_param_param_proto_rawDescGZIP(), []int{5}
+}
+
 // PartSpec is the root message: every extracted parameter for one part, with the
 // source documents they came from. One PartSpec per part per corpus; fixture files
 // hold one PartSpec each.
@@ -1784,7 +1846,13 @@ const file_agni_v1_param_param_proto_rawDesc = "" +
 	"\x1eCONDITION_COVERAGE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bCONDITION_COVERAGE_COMPLETE\x10\x01\x12\x1e\n" +
 	"\x1aCONDITION_COVERAGE_PARTIAL\x10\x02\x12$\n" +
-	" CONDITION_COVERAGE_UNCONDITIONAL\x10\x03B-Z+github.com/panyam/agni/gen/go/agni/v1/paramb\x06proto3"
+	" CONDITION_COVERAGE_UNCONDITIONAL\x10\x03*\xb6\x01\n" +
+	"\x10ResolutionSource\x12!\n" +
+	"\x1dRESOLUTION_SOURCE_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17RESOLUTION_SOURCE_CACHE\x10\x01\x12\x1c\n" +
+	"\x18RESOLUTION_SOURCE_RECIPE\x10\x02\x12\"\n" +
+	"\x1eRESOLUTION_SOURCE_NEEDS_PERSON\x10\x03\x12 \n" +
+	"\x1cRESOLUTION_SOURCE_UNRESOLVED\x10\x04B-Z+github.com/panyam/agni/gen/go/agni/v1/paramb\x06proto3"
 
 var (
 	file_agni_v1_param_param_proto_rawDescOnce sync.Once
@@ -1798,7 +1866,7 @@ func file_agni_v1_param_param_proto_rawDescGZIP() []byte {
 	return file_agni_v1_param_param_proto_rawDescData
 }
 
-var file_agni_v1_param_param_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_agni_v1_param_param_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_agni_v1_param_param_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_agni_v1_param_param_proto_goTypes = []any{
 	(PinFunction)(0),        // 0: agni.v1.param.PinFunction
@@ -1806,50 +1874,51 @@ var file_agni_v1_param_param_proto_goTypes = []any{
 	(Modality)(0),           // 2: agni.v1.param.Modality
 	(LimitKind)(0),          // 3: agni.v1.param.LimitKind
 	(ConditionCoverage)(0),  // 4: agni.v1.param.ConditionCoverage
-	(*PartSpec)(nil),        // 5: agni.v1.param.PartSpec
-	(*Package)(nil),         // 6: agni.v1.param.Package
-	(*PinNumber)(nil),       // 7: agni.v1.param.PinNumber
-	(*Pin)(nil),             // 8: agni.v1.param.Pin
-	(*PinAlternate)(nil),    // 9: agni.v1.param.PinAlternate
-	(*PinRelation)(nil),     // 10: agni.v1.param.PinRelation
-	(*SourceDoc)(nil),       // 11: agni.v1.param.SourceDoc
-	(*RangeValue)(nil),      // 12: agni.v1.param.RangeValue
-	(*Condition)(nil),       // 13: agni.v1.param.Condition
-	(*Parameter)(nil),       // 14: agni.v1.param.Parameter
-	(*Verification)(nil),    // 15: agni.v1.param.Verification
-	(*ParamProvenance)(nil), // 16: agni.v1.param.ParamProvenance
-	nil,                     // 17: agni.v1.param.PartSpec.AttributesEntry
-	nil,                     // 18: agni.v1.param.Package.AttributesEntry
-	nil,                     // 19: agni.v1.param.Pin.AttributesEntry
-	nil,                     // 20: agni.v1.param.PinRelation.AttributesEntry
-	nil,                     // 21: agni.v1.param.Parameter.AttributesEntry
+	(ResolutionSource)(0),   // 5: agni.v1.param.ResolutionSource
+	(*PartSpec)(nil),        // 6: agni.v1.param.PartSpec
+	(*Package)(nil),         // 7: agni.v1.param.Package
+	(*PinNumber)(nil),       // 8: agni.v1.param.PinNumber
+	(*Pin)(nil),             // 9: agni.v1.param.Pin
+	(*PinAlternate)(nil),    // 10: agni.v1.param.PinAlternate
+	(*PinRelation)(nil),     // 11: agni.v1.param.PinRelation
+	(*SourceDoc)(nil),       // 12: agni.v1.param.SourceDoc
+	(*RangeValue)(nil),      // 13: agni.v1.param.RangeValue
+	(*Condition)(nil),       // 14: agni.v1.param.Condition
+	(*Parameter)(nil),       // 15: agni.v1.param.Parameter
+	(*Verification)(nil),    // 16: agni.v1.param.Verification
+	(*ParamProvenance)(nil), // 17: agni.v1.param.ParamProvenance
+	nil,                     // 18: agni.v1.param.PartSpec.AttributesEntry
+	nil,                     // 19: agni.v1.param.Package.AttributesEntry
+	nil,                     // 20: agni.v1.param.Pin.AttributesEntry
+	nil,                     // 21: agni.v1.param.PinRelation.AttributesEntry
+	nil,                     // 22: agni.v1.param.Parameter.AttributesEntry
 }
 var file_agni_v1_param_param_proto_depIdxs = []int32{
-	11, // 0: agni.v1.param.PartSpec.docs:type_name -> agni.v1.param.SourceDoc
-	14, // 1: agni.v1.param.PartSpec.parameters:type_name -> agni.v1.param.Parameter
-	6,  // 2: agni.v1.param.PartSpec.packages:type_name -> agni.v1.param.Package
-	8,  // 3: agni.v1.param.PartSpec.pins:type_name -> agni.v1.param.Pin
-	10, // 4: agni.v1.param.PartSpec.relations:type_name -> agni.v1.param.PinRelation
-	17, // 5: agni.v1.param.PartSpec.attributes:type_name -> agni.v1.param.PartSpec.AttributesEntry
-	18, // 6: agni.v1.param.Package.attributes:type_name -> agni.v1.param.Package.AttributesEntry
+	12, // 0: agni.v1.param.PartSpec.docs:type_name -> agni.v1.param.SourceDoc
+	15, // 1: agni.v1.param.PartSpec.parameters:type_name -> agni.v1.param.Parameter
+	7,  // 2: agni.v1.param.PartSpec.packages:type_name -> agni.v1.param.Package
+	9,  // 3: agni.v1.param.PartSpec.pins:type_name -> agni.v1.param.Pin
+	11, // 4: agni.v1.param.PartSpec.relations:type_name -> agni.v1.param.PinRelation
+	18, // 5: agni.v1.param.PartSpec.attributes:type_name -> agni.v1.param.PartSpec.AttributesEntry
+	19, // 6: agni.v1.param.Package.attributes:type_name -> agni.v1.param.Package.AttributesEntry
 	0,  // 7: agni.v1.param.Pin.function:type_name -> agni.v1.param.PinFunction
-	7,  // 8: agni.v1.param.Pin.numbers:type_name -> agni.v1.param.PinNumber
-	9,  // 9: agni.v1.param.Pin.alternates:type_name -> agni.v1.param.PinAlternate
-	19, // 10: agni.v1.param.Pin.attributes:type_name -> agni.v1.param.Pin.AttributesEntry
-	16, // 11: agni.v1.param.Pin.prov:type_name -> agni.v1.param.ParamProvenance
+	8,  // 8: agni.v1.param.Pin.numbers:type_name -> agni.v1.param.PinNumber
+	10, // 9: agni.v1.param.Pin.alternates:type_name -> agni.v1.param.PinAlternate
+	20, // 10: agni.v1.param.Pin.attributes:type_name -> agni.v1.param.Pin.AttributesEntry
+	17, // 11: agni.v1.param.Pin.prov:type_name -> agni.v1.param.ParamProvenance
 	1,  // 12: agni.v1.param.PinRelation.kind:type_name -> agni.v1.param.PinRelationKind
-	12, // 13: agni.v1.param.PinRelation.difference:type_name -> agni.v1.param.RangeValue
+	13, // 13: agni.v1.param.PinRelation.difference:type_name -> agni.v1.param.RangeValue
 	2,  // 14: agni.v1.param.PinRelation.modality:type_name -> agni.v1.param.Modality
-	13, // 15: agni.v1.param.PinRelation.conditions:type_name -> agni.v1.param.Condition
-	20, // 16: agni.v1.param.PinRelation.attributes:type_name -> agni.v1.param.PinRelation.AttributesEntry
-	16, // 17: agni.v1.param.PinRelation.prov:type_name -> agni.v1.param.ParamProvenance
+	14, // 15: agni.v1.param.PinRelation.conditions:type_name -> agni.v1.param.Condition
+	21, // 16: agni.v1.param.PinRelation.attributes:type_name -> agni.v1.param.PinRelation.AttributesEntry
+	17, // 17: agni.v1.param.PinRelation.prov:type_name -> agni.v1.param.ParamProvenance
 	3,  // 18: agni.v1.param.Parameter.limit_kind:type_name -> agni.v1.param.LimitKind
-	12, // 19: agni.v1.param.Parameter.value:type_name -> agni.v1.param.RangeValue
-	13, // 20: agni.v1.param.Parameter.conditions:type_name -> agni.v1.param.Condition
+	13, // 19: agni.v1.param.Parameter.value:type_name -> agni.v1.param.RangeValue
+	14, // 20: agni.v1.param.Parameter.conditions:type_name -> agni.v1.param.Condition
 	4,  // 21: agni.v1.param.Parameter.condition_coverage:type_name -> agni.v1.param.ConditionCoverage
-	21, // 22: agni.v1.param.Parameter.attributes:type_name -> agni.v1.param.Parameter.AttributesEntry
-	16, // 23: agni.v1.param.Parameter.prov:type_name -> agni.v1.param.ParamProvenance
-	15, // 24: agni.v1.param.Parameter.verification:type_name -> agni.v1.param.Verification
+	22, // 22: agni.v1.param.Parameter.attributes:type_name -> agni.v1.param.Parameter.AttributesEntry
+	17, // 23: agni.v1.param.Parameter.prov:type_name -> agni.v1.param.ParamProvenance
+	16, // 24: agni.v1.param.Parameter.verification:type_name -> agni.v1.param.Verification
 	25, // [25:25] is the sub-list for method output_type
 	25, // [25:25] is the sub-list for method input_type
 	25, // [25:25] is the sub-list for extension type_name
@@ -1869,7 +1938,7 @@ func file_agni_v1_param_param_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_param_param_proto_rawDesc), len(file_agni_v1_param_param_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   0,

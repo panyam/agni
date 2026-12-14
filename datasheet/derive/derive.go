@@ -29,7 +29,7 @@ import (
 
 // Version is the derive stage's toolchain pin, recorded in every RunManifest. Bump
 // it on any behavior change; the golden agreement tests are the regression gate.
-const Version = "derive/v0"
+const Version = "derive/v1"
 
 // Confidence is stamped on every derived parameter. It is below 1 because only a human
 // verification (param.MarkVerified) sets 1.0.
@@ -102,10 +102,11 @@ func Run(d *docpb.Document, recipes []*derivepb.Recipe, patches []*derivepb.Patc
 	for _, pg := range work.Pages {
 		for _, t := range pg.Tables {
 			kind := parampb.LimitKind_LIMIT_KIND_UNSPECIFIED
+			var symbols []compiledSymbol
 			candidates := candidateTitles(pg, t)
 			for _, title := range candidates {
-				if k := classify(title, rules); k != parampb.LimitKind_LIMIT_KIND_UNSPECIFIED {
-					kind, t.Title = k, title
+				if r, ok := classify(title, rules); ok {
+					kind, symbols, t.Title = r.kind, r.symbols, title
 					break
 				}
 			}
@@ -150,7 +151,7 @@ func Run(d *docpb.Document, recipes []*derivepb.Recipe, patches []*derivepb.Patc
 				})
 				continue
 			}
-			extractTable(spec, manifest, pg, t, kind)
+			extractTable(spec, manifest, pg, t, kind, symbols)
 		}
 	}
 	manifest.ParametersEmitted = num.Int32(len(spec.Parameters))
@@ -242,8 +243,49 @@ func findHeaderRow(t *docpb.Table) int32 {
 // compiledRule is one recipe table rule with its pattern compiled and its limit-kind
 // name resolved.
 type compiledRule struct {
-	re   *regexp.Regexp
-	kind parampb.LimitKind
+	re      *regexp.Regexp
+	kind    parampb.LimitKind
+	symbols []compiledSymbol
+}
+
+// compiledSymbol is a SymbolRule with its pattern compiled.
+type compiledSymbol struct {
+	re     *regexp.Regexp
+	symbol string
+}
+
+// compileTableRule compiles a TableRule's patterns and resolves its limit kind.
+func compileTableRule(tr *derivepb.TableRule) (compiledRule, error) {
+	re, err := regexp.Compile(tr.TitlePattern)
+	if err != nil {
+		return compiledRule{}, fmt.Errorf("title_pattern %q: %w", tr.TitlePattern, err)
+	}
+	kind, ok := parampb.LimitKind_value[tr.LimitKind]
+	if !ok || kind == 0 {
+		return compiledRule{}, fmt.Errorf("unknown limit_kind %q", tr.LimitKind)
+	}
+	c := compiledRule{re: re, kind: parampb.LimitKind(kind)}
+	for _, sr := range tr.Symbols {
+		if sr.Symbol == "" {
+			return compiledRule{}, fmt.Errorf("symbol rule %q names no symbol", sr.NamePattern)
+		}
+		sre, err := regexp.Compile(sr.NamePattern)
+		if err != nil {
+			return compiledRule{}, fmt.Errorf("symbol name_pattern %q: %w", sr.NamePattern, err)
+		}
+		c.symbols = append(c.symbols, compiledSymbol{sre, sr.Symbol})
+	}
+	return c, nil
+}
+
+// symbolFor returns the symbol the first rule whose pattern matches name gives, or "".
+func symbolFor(name string, rules []compiledSymbol) string {
+	for _, r := range rules {
+		if r.re.MatchString(name) {
+			return r.symbol
+		}
+	}
+	return ""
 }
 
 func matchRecipes(title string, recipes []*derivepb.Recipe, manifest *derivepb.RunManifest) ([]compiledRule, []compiledPinRule, []compiledMuxRule, error) {
@@ -263,15 +305,11 @@ func matchRecipes(title string, recipes []*derivepb.Recipe, manifest *derivepb.R
 		}
 		manifest.Recipes = append(manifest.Recipes, r.Name)
 		for _, tr := range r.Tables {
-			re, err := regexp.Compile(tr.TitlePattern)
+			c, err := compileTableRule(tr)
 			if err != nil {
-				return nil, nil, nil, fmt.Errorf("derive: recipe %s: title_pattern %q: %w", r.Name, tr.TitlePattern, err)
+				return nil, nil, nil, fmt.Errorf("derive: recipe %s: %w", r.Name, err)
 			}
-			kind, ok := parampb.LimitKind_value[tr.LimitKind]
-			if !ok || kind == 0 {
-				return nil, nil, nil, fmt.Errorf("derive: recipe %s: unknown limit_kind %q", r.Name, tr.LimitKind)
-			}
-			rules = append(rules, compiledRule{re, parampb.LimitKind(kind)})
+			rules = append(rules, c)
 		}
 		for _, pr := range r.PinTables {
 			re, err := regexp.Compile(pr.TitlePattern)
@@ -309,13 +347,14 @@ func classifyPin(title string, rules []compiledPinRule) (derivepb.PinColumnAxis,
 	return derivepb.PinColumnAxis_PIN_COLUMN_AXIS_UNSPECIFIED, false
 }
 
-func classify(title string, rules []compiledRule) parampb.LimitKind {
+// classify returns the first table rule whose pattern matches title.
+func classify(title string, rules []compiledRule) (compiledRule, bool) {
 	for _, r := range rules {
 		if r.re.MatchString(title) {
-			return r.kind
+			return r, true
 		}
 	}
-	return parampb.LimitKind_LIMIT_KIND_UNSPECIFIED
+	return compiledRule{}, false
 }
 
 // applyPatches overwrites cell text for every patch whose (doc hash, pre-patch table
@@ -398,7 +437,7 @@ func detectColumns(t *docpb.Table, headerRow int32) columns {
 // extractTable turns one classified table's rows into parameters. A merged cell is
 // copied down through its span, such as a symbol spanning its condition-set rows.
 // Rows that yield no value bound go into gaps, never as empty parameters.
-func extractTable(spec *parampb.PartSpec, manifest *derivepb.RunManifest, pg *docpb.Page, t *docpb.Table, kind parampb.LimitKind) {
+func extractTable(spec *parampb.PartSpec, manifest *derivepb.RunManifest, pg *docpb.Page, t *docpb.Table, kind parampb.LimitKind, symbols []compiledSymbol) {
 	headerRow := findHeaderRow(t)
 	cols := detectColumns(t, headerRow)
 	// Band texts other than the chosen title are table-level conditions ("TA = 25C
@@ -452,6 +491,9 @@ func extractTable(spec *parampb.PartSpec, manifest *derivepb.RunManifest, pg *do
 	for row := headerRow + 1; row < t.Rows; row++ {
 		symbol := normalizeSymbol(text(row, cols.symbol))
 		name := text(row, cols.name)
+		if symbol == "" && name != "" {
+			symbol = symbolFor(name, symbols)
+		}
 		if symbol == "" && name == "" {
 			continue
 		}

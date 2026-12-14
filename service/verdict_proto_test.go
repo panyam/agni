@@ -81,7 +81,9 @@ func TestVerdictFieldCensus(t *testing.T) {
 	// Finding is knowingly absent from the wire, because a failing verdict's finding is sent in
 	// CheckDesignResponse.findings, and sending it here too would put one defect on the wire twice.
 	wire := []string{"Context", "Outcome", "Reason", "Rule", "Subjects", "Witness"}
-	goOnly := []string{"Finding"}
+	// Missing is knowingly absent too, because ReviewItem.unmet carries it once per part and symbol,
+	// and the verdict's Reason already says in prose what the subject lacked (agni issue 1207).
+	goOnly := []string{"Finding", "Missing"}
 
 	var got []string
 	rt := reflect.TypeOf(check.Verdict{})

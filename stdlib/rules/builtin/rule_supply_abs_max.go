@@ -3,6 +3,7 @@ package builtin
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/classify"
@@ -15,13 +16,14 @@ import (
 // It was the first datasheet-backed rule (WS10-003). It is Go rather than a spec because the join
 // is not spec vocabulary yet, and it is silent without a seeded set.
 var supplyExceedsAbsMax = &check.Rule{
-	Name:       "supply-exceeds-abs-max",
-	Severity:   "error",
-	Summary:    "A power-input pin sits on a rail whose nominal voltage exceeds the part's absolute-maximum supply rating.",
-	Impact:     "Exceeding an absolute-maximum rating is outside the vendor's stress envelope: the part may be damaged immediately or degrade in the field. Unlike a heuristic, this limit is the vendor's own number, with the page it came from.",
-	Remedy:     "Feed the part from a rail inside its rated supply range, or change the part for one rated to the rail it sits on. An absolute maximum is a damage threshold rather than a tolerance to design against.",
-	Primitives: []string{"select", "traverse", "pin-role", "param-join"},
-	Reads:      []string{"param.supply_abs_max", "pin.electrical_type", "net.property", "on_net"},
+	Name:         "supply-exceeds-abs-max",
+	Severity:     "error",
+	Summary:      "A power-input pin sits on a rail whose nominal voltage exceeds the part's absolute-maximum supply rating.",
+	Impact:       "Exceeding an absolute-maximum rating is outside the vendor's stress envelope: the part may be damaged immediately or degrade in the field. Unlike a heuristic, this limit is the vendor's own number, with the page it came from.",
+	Remedy:       "Feed the part from a rail inside its rated supply range, or change the part for one rated to the rail it sits on. An absolute maximum is a damage threshold rather than a tolerance to design against.",
+	Primitives:   []string{"select", "traverse", "pin-role", "param-join"},
+	Reads:        []string{"param.supply_abs_max", "pin.electrical_type", "net.property", "on_net", "component.dnp"},
+	ParamSymbols: check.SupplySymbols(),
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryDatasheet,
 		check.KeyTier:         "R",
@@ -139,30 +141,55 @@ func aliasSupplyVerdicts(
 ) []check.Verdict {
 	var out []check.Verdict
 	for _, c := range m.Components() {
+		pins := supplyPins(m, c.RefDes)
+		if len(pins) == 0 {
+			continue // no supply terminal, so not a subject of these rules
+		}
+		mpn := m.ComponentMPN(c.RefDes)
+		if mpn == "" {
+			continue // no part identity, so there is no datasheet to join and no subject
+		}
 		spec := m.PartSpec(c.RefDes)
+		var (
+			binding *parampb.Parameter
+			cannot  string
+			rows    []*parampb.Parameter
+		)
 		if spec == nil {
-			continue // no seeded datasheet, so no rating to compare against and not a subject
+			// A connector, a passive or a diode-family part draws no supply, so with no spec it is
+			// not a subject, as before. Nobody writes a supply rating for one.
+			if !drawsSupply(m, c.RefDes) {
+				continue
+			}
+			// A part that draws supply with no datasheet value is a subject the rule could not
+			// judge, and the review names what it lacked (agni issue 1207).
+			cannot = "there is no datasheet spec for " + strings.TrimSpace(mpn) + ", so no " + kindName + " row to compare"
+		} else {
+			// A spec with pin bindings belongs to the per-pin rules, which emit their own verdicts
+			// over the same pins.
+			if pinBoundSpec(m, c.RefDes) != nil {
+				continue
+			}
+			rows = limitsOf(spec)
+			binding, cannot = pickBinding(rows, bindingOf, kindName)
 		}
-		// A spec with pin bindings belongs to the per-pin rules, which emit their own verdicts over
-		// the same pins.
-		if pinBoundSpec(m, c.RefDes) != nil {
-			continue
+		// No row of this kind is a missing value. Several rows with nothing to pick one is not.
+		var missing *check.UnmetDependency
+		if len(rows) == 0 {
+			d := check.MissingParams(m, c.RefDes, check.SupplySymbols())
+			missing = &d
 		}
-		binding, cannot := pickBinding(limitsOf(spec), bindingOf, kindName)
 
 		seen := map[string]bool{} // rails this part has already filed a finding about
-		for _, pin := range m.Pins() {
-			if pin.Component.RefDes != c.RefDes || !check.SupplyRatedPin(m, c.RefDes, pin.Designator) {
-				continue // not a supply terminal, so not a subject of these rules
-			}
-			ev := aliasSupplyEvent{comp: c, pin: pin.Designator, spec: spec}
-			v := check.Verdict{Subjects: []check.Entity{check.Entity{Kind: check.KindPin, Ref: c.RefDes, Pin: pin.Designator}}}
+		for _, pin := range pins {
+			ev := aliasSupplyEvent{comp: c, pin: pin, spec: spec}
+			v := check.Verdict{Subjects: []check.Entity{check.Entity{Kind: check.KindPin, Ref: c.RefDes, Pin: pin}}}
 			if cannot != "" {
-				v.Outcome, v.Reason = check.NotConsidered, cannot
+				v.Outcome, v.Reason, v.Missing = check.NotConsidered, cannot, missing
 				out = append(out, v)
 				continue
 			}
-			ev.net = m.PinNetName(c.RefDes, pin.Designator)
+			ev.net = m.PinNetName(c.RefDes, pin)
 			if ev.net == "" {
 				v.Outcome, v.Reason = check.NotConsidered, "pin is not connected to a net"
 				out = append(out, v)
@@ -189,6 +216,23 @@ func aliasSupplyVerdicts(
 				v.Finding = findingFor(ev, binding, b)
 			}
 			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// drawsSupply reports whether a part can be a supply load, the part a supply rating is written for.
+// check.LoadPin asks the same of a pin.
+func drawsSupply(m check.Model, refDes string) bool {
+	return !check.IsVirtualRef(refDes) && !m.HasClass(refDes, check.ClassConnector) && !check.DrawsNoSupply(m, refDes)
+}
+
+// supplyPins returns the designators of a part's supply terminals, in pin order.
+func supplyPins(m check.Model, refDes string) []string {
+	var out []string
+	for _, pin := range m.Pins() {
+		if pin.Component.RefDes == refDes && check.SupplyRatedPin(m, refDes, pin.Designator) {
+			out = append(out, pin.Designator)
 		}
 	}
 	return out

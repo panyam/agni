@@ -434,6 +434,15 @@ func (m *irModel) PartSpec(refDes string) *parampb.PartSpec {
 	return m.specs.Lookup(m.mpn[refDes])
 }
 
+// ParamResolution asks the provider how it answered the part's symbol, when the provider resolves.
+func (m *irModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
+	r, ok := m.specs.(param.Resolutions)
+	if !ok {
+		return nil
+	}
+	return r.Resolution(m.mpn[refDes], symbol)
+}
+
 // SpecCorpus names the corpus that a spec came from, for a spec this model was given. It needs the
 // provider to say (param.Layered can), and returns "" otherwise. Run and RunVerdicts stamp it onto
 // every datasheet citation.
@@ -457,6 +466,18 @@ func (m *irModel) SpecCorpus(spec *parampb.PartSpec) string {
 var supplySymbols = map[string]bool{
 	"VIN": true, "VDD": true, "VCC": true, "VDDA": true,
 	"VBAT": true, "VSUP": true, "V+": true,
+}
+
+// supplySymbolNames lists the supply alias set in the order a note prints it, for Rule.ParamSymbols.
+// TestSupplySymbolsCoverTheAliasSet holds it to supplySymbols.
+var supplySymbolNames = []string{"VIN", "VCC", "VDD", "VDDA", "VBAT", "VSUP", "V+"}
+
+// SupplySymbols returns the supply-voltage alias set for Rule.ParamSymbols (agni issue 1207). A run
+// asks the datasheet tier for these symbols on every part, so a supply value no published spec states
+// can be derived before the rail rules read it. A review also reads them to tell "every rail is in
+// range" from "nothing on this design states a supply rating".
+func SupplySymbols() []string {
+	return slices.Clone(supplySymbolNames)
 }
 
 // fetBreakdownSymbols is the alias set for a MOSFET's drain-source breakdown voltage. VGSS is excluded
@@ -683,7 +704,7 @@ func OutputCurrentSymbols() []string {
 func OutputCurrentLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 	var out []*parampb.Parameter
 	for _, p := range spec.Parameters {
-		if !slices.Contains(outputCurrentSymbols, alnumUpper(p.Symbol)) {
+		if !slices.Contains(outputCurrentSymbols, param.SymbolKey(p.Symbol)) {
 			continue
 		}
 		q, ok := param.InBaseUnit(p)
@@ -709,7 +730,7 @@ func SeedsAnySymbol(m Model, syms []string) bool {
 	}
 	want := make(map[string]bool, len(syms))
 	for _, s := range syms {
-		want[alnumUpper(s)] = true
+		want[param.SymbolKey(s)] = true
 	}
 	for _, c := range m.Components() {
 		spec := m.PartSpec(c.RefDes)
@@ -717,7 +738,7 @@ func SeedsAnySymbol(m Model, syms []string) bool {
 			continue
 		}
 		for _, p := range spec.GetParameters() {
-			if want[alnumUpper(p.GetSymbol())] {
+			if want[param.SymbolKey(p.GetSymbol())] {
 				return true
 			}
 		}
@@ -736,6 +757,40 @@ type UnmetDependency struct {
 	// SpecAbsent separates "no spec for this part" from "a spec that states no such symbol", because the
 	// next step differs (extract a document, versus find one fact in one already read).
 	SpecAbsent bool
+	// Source is how the datasheet tier answered when the run asked for the symbol, and Document is
+	// the part's datasheet when the tier knows one (agni issue 1207). Both are zero when the tier does
+	// not resolve.
+	Source   parampb.ResolutionSource
+	Document string
+}
+
+// MissingParams describes what a rule lacked to judge a part: the part, the symbols it looked for,
+// joined with "/" as a needs-data note joins them, and how the datasheet tier answered. A rule sets
+// it on a not-considered verdict, and a review lists it as the item's unmet dependency, whatever the
+// item's outcome (agni issue 1207).
+//
+// The tier's answers for each symbol fold into one. A person is needed when any symbol's document
+// is known and nothing automatic found it. Otherwise the first answer the tier gave stands.
+func MissingParams(m Model, refDes string, symbols []string) UnmetDependency {
+	spec := m.PartSpec(refDes)
+	d := UnmetDependency{
+		MPN: strings.TrimSpace(m.ComponentMPN(refDes)), Manufacturer: spec.GetManufacturer(),
+		Symbol: strings.Join(symbols, "/"), SpecAbsent: spec == nil,
+	}
+	for _, s := range symbols {
+		r := m.ParamResolution(refDes, s)
+		if r == nil {
+			continue
+		}
+		if d.Document == "" {
+			d.Document = r.GetDocument()
+		}
+		if d.Source == parampb.ResolutionSource_RESOLUTION_SOURCE_UNSPECIFIED ||
+			r.GetSource() == parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON {
+			d.Source = r.GetSource()
+		}
+	}
+	return d
 }
 
 // UnseededSymbols reports the (part, symbol) pairs that SeedsAnySymbol found nothing for. It makes
@@ -763,13 +818,13 @@ func UnseededSymbols(m Model, syms []string, classes []string) []UnmetDependency
 		spec := m.PartSpec(c.RefDes)
 		have := map[string]bool{}
 		for _, prm := range spec.GetParameters() {
-			have[alnumUpper(prm.GetSymbol())] = true
+			have[param.SymbolKey(prm.GetSymbol())] = true
 		}
 		for _, s := range syms {
-			if s == "" || have[alnumUpper(s)] {
+			if s == "" || have[param.SymbolKey(s)] {
 				continue
 			}
-			key := strings.ToUpper(mpn) + "\x00" + alnumUpper(s)
+			key := strings.ToUpper(mpn) + "\x00" + param.SymbolKey(s)
 			if seen[key] {
 				continue
 			}
@@ -807,7 +862,7 @@ func UnconvertedSymbols(m Model, syms []string, classes []string) []UnconvertedP
 	}
 	want := make(map[string]bool, len(syms))
 	for _, s := range syms {
-		want[alnumUpper(s)] = true
+		want[param.SymbolKey(s)] = true
 	}
 	return unconverted(m, want, classes)
 }
@@ -842,7 +897,7 @@ func unconverted(m Model, want map[string]bool, classes []string) []UnconvertedP
 		}
 		spec := m.PartSpec(c.RefDes)
 		for _, p := range spec.GetParameters() {
-			if want != nil && !want[alnumUpper(p.GetSymbol())] {
+			if want != nil && !want[param.SymbolKey(p.GetSymbol())] {
 				continue
 			}
 			unit, bad := param.UnconvertedUnit(p)
@@ -898,7 +953,7 @@ const icEsdFloorVolts = 2000
 func EsdRatingLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 	var out []*parampb.Parameter
 	for _, p := range spec.Parameters {
-		sym := alnumUpper(p.Symbol)
+		sym := param.SymbolKey(p.Symbol)
 		if !esdSymbols[sym] {
 			continue
 		}
@@ -930,19 +985,7 @@ var esdSystemLevelModels = map[string]bool{"IEC": true, "CONTACT": true, "AIR": 
 // a DECLARED attribute (esd_test_model = iec | hbm | cdm | ...), never parsed from the Name text, and
 // an unstated or handling-model rating does not credit (WS3-077).
 func esdIsSystemLevel(p *parampb.Parameter) bool {
-	return esdSystemLevelModels[alnumUpper(p.Attributes["esd_test_model"])]
-}
-
-// alnumUpper reduces a symbol to its uppercase alphanumeric characters. A datasheet prints one symbol
-// in several spellings (V_ESD, V(ESD), VESD), and all of them collapse to one key.
-func alnumUpper(s string) string {
-	var b strings.Builder
-	for _, r := range strings.ToUpper(s) {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
+	return esdSystemLevelModels[param.SymbolKey(p.Attributes["esd_test_model"])]
 }
 
 // SupplyInputPin reports whether a pin consumes a supply rail, format-neutrally. Both datasheet rail

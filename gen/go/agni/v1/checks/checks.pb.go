@@ -8,6 +8,7 @@ package checks
 
 import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	param "github.com/panyam/agni/gen/go/agni/v1/param"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -1730,7 +1731,15 @@ type UnmetDependency struct {
 	// symbol. The next steps differ. One means extracting a document, and the other means finding one
 	// fact in a document already extracted. One boolean rather than two message types, because the
 	// pair is exhaustive.
-	SpecAbsent    bool `protobuf:"varint,4,opt,name=spec_absent,json=specAbsent,proto3" json:"spec_absent,omitempty"`
+	SpecAbsent bool `protobuf:"varint,4,opt,name=spec_absent,json=specAbsent,proto3" json:"spec_absent,omitempty"`
+	// How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+	// RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+	// value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+	// tier does not resolve, such as a --params folder.
+	Source param.ResolutionSource `protobuf:"varint,5,opt,name=source,proto3,enum=agni.v1.param.ResolutionSource" json:"source,omitempty"`
+	// The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+	// document the value should come from.
+	Document      string `protobuf:"bytes,6,opt,name=document,proto3" json:"document,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1791,6 +1800,20 @@ func (x *UnmetDependency) GetSpecAbsent() bool {
 		return x.SpecAbsent
 	}
 	return false
+}
+
+func (x *UnmetDependency) GetSource() param.ResolutionSource {
+	if x != nil {
+		return x.Source
+	}
+	return param.ResolutionSource(0)
+}
+
+func (x *UnmetDependency) GetDocument() string {
+	if x != nil {
+		return x.Document
+	}
+	return ""
 }
 
 // ReviewArea groups an area's item outcomes (the wire form of review.AreaResult).
@@ -2738,7 +2761,7 @@ var File_agni_v1_checks_checks_proto protoreflect.FileDescriptor
 
 const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/checks/checks.proto\x12\x0eagni.v1.checks\x1a\x13agni/v1/ir/ir.proto\"o\n" +
+	"\x1bagni/v1/checks/checks.proto\x12\x0eagni.v1.checks\x1a\x13agni/v1/ir/ir.proto\x1a\x19agni/v1/param/param.proto\"o\n" +
 	"\aSubject\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x10\n" +
 	"\x03ref\x18\x02 \x01(\tR\x03ref\x12\x10\n" +
@@ -2855,13 +2878,15 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\n" +
 	"dependency\x18\x01 \x01(\v2\x1f.agni.v1.checks.UnmetDependencyR\n" +
 	"dependency\x12\x18\n" +
-	"\ablocked\x18\x02 \x03(\tR\ablocked\"\x80\x01\n" +
+	"\ablocked\x18\x02 \x03(\tR\ablocked\"\xd5\x01\n" +
 	"\x0fUnmetDependency\x12\x10\n" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\"\n" +
 	"\fmanufacturer\x18\x02 \x01(\tR\fmanufacturer\x12\x16\n" +
 	"\x06symbol\x18\x03 \x01(\tR\x06symbol\x12\x1f\n" +
 	"\vspec_absent\x18\x04 \x01(\bR\n" +
-	"specAbsent\"R\n" +
+	"specAbsent\x127\n" +
+	"\x06source\x18\x05 \x01(\x0e2\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n" +
+	"\bdocument\x18\x06 \x01(\tR\bdocument\"R\n" +
 	"\n" +
 	"ReviewArea\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
@@ -2988,7 +3013,8 @@ var file_agni_v1_checks_checks_proto_goTypes = []any{
 	(*CheckReport_RuleGroup)(nil),       // 32: agni.v1.checks.CheckReport.RuleGroup
 	nil,                                 // 33: agni.v1.checks.RuleRecord.TagsEntry
 	(*ir.Provenance)(nil),               // 34: agni.v1.ir.Provenance
-	(*ir.UnexpandedHierarchy)(nil),      // 35: agni.v1.ir.UnexpandedHierarchy
+	(param.ResolutionSource)(0),         // 35: agni.v1.param.ResolutionSource
+	(*ir.UnexpandedHierarchy)(nil),      // 36: agni.v1.ir.UnexpandedHierarchy
 }
 var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	2,  // 0: agni.v1.checks.ContextSubject.subject:type_name -> agni.v1.checks.Subject
@@ -3015,28 +3041,29 @@ var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	20, // 21: agni.v1.checks.ReviewItem.unmet:type_name -> agni.v1.checks.UnmetDependency
 	23, // 22: agni.v1.checks.ReviewItem.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
 	20, // 23: agni.v1.checks.WorkItem.dependency:type_name -> agni.v1.checks.UnmetDependency
-	18, // 24: agni.v1.checks.ReviewArea.items:type_name -> agni.v1.checks.ReviewItem
-	26, // 25: agni.v1.checks.CheckResults.meta:type_name -> agni.v1.checks.ResultsMeta
-	27, // 26: agni.v1.checks.CheckResults.design:type_name -> agni.v1.checks.DesignRef
-	28, // 27: agni.v1.checks.CheckResults.run:type_name -> agni.v1.checks.RunConfig
-	30, // 28: agni.v1.checks.CheckResults.catalog:type_name -> agni.v1.checks.RuleRecord
-	29, // 29: agni.v1.checks.CheckResults.skipped:type_name -> agni.v1.checks.SkippedRule
-	5,  // 30: agni.v1.checks.CheckResults.findings:type_name -> agni.v1.checks.Finding
-	21, // 31: agni.v1.checks.CheckResults.areas:type_name -> agni.v1.checks.ReviewArea
-	24, // 32: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
-	10, // 33: agni.v1.checks.CheckResults.manifest_snapshot:type_name -> agni.v1.checks.ReviewManifest
-	23, // 34: agni.v1.checks.CheckResults.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
-	1,  // 35: agni.v1.checks.VerdictOutcome.outcome:type_name -> agni.v1.checks.Outcome
-	25, // 36: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
-	35, // 37: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	33, // 38: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
-	32, // 39: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
-	5,  // 40: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
-	41, // [41:41] is the sub-list for method output_type
-	41, // [41:41] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	35, // 24: agni.v1.checks.UnmetDependency.source:type_name -> agni.v1.param.ResolutionSource
+	18, // 25: agni.v1.checks.ReviewArea.items:type_name -> agni.v1.checks.ReviewItem
+	26, // 26: agni.v1.checks.CheckResults.meta:type_name -> agni.v1.checks.ResultsMeta
+	27, // 27: agni.v1.checks.CheckResults.design:type_name -> agni.v1.checks.DesignRef
+	28, // 28: agni.v1.checks.CheckResults.run:type_name -> agni.v1.checks.RunConfig
+	30, // 29: agni.v1.checks.CheckResults.catalog:type_name -> agni.v1.checks.RuleRecord
+	29, // 30: agni.v1.checks.CheckResults.skipped:type_name -> agni.v1.checks.SkippedRule
+	5,  // 31: agni.v1.checks.CheckResults.findings:type_name -> agni.v1.checks.Finding
+	21, // 32: agni.v1.checks.CheckResults.areas:type_name -> agni.v1.checks.ReviewArea
+	24, // 33: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
+	10, // 34: agni.v1.checks.CheckResults.manifest_snapshot:type_name -> agni.v1.checks.ReviewManifest
+	23, // 35: agni.v1.checks.CheckResults.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
+	1,  // 36: agni.v1.checks.VerdictOutcome.outcome:type_name -> agni.v1.checks.Outcome
+	25, // 37: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
+	36, // 38: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	33, // 39: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
+	32, // 40: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
+	5,  // 41: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
+	42, // [42:42] is the sub-list for method output_type
+	42, // [42:42] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_checks_checks_proto_init() }
