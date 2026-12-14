@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `df1fbf504`.
+Last pruned 2026-12-14, at `b0e57fbb8`.
 
 ## At a glance
 
@@ -37,8 +37,9 @@ Last pruned 2026-12-14, at `df1fbf504`.
   folders it left out, and `datasheets.url` and `--workbench-url` replace the old names. Main's
   browser shards 1 and 5 fail on #2542. The records-store corpus is #2537. PR 2547 (593fa2aca) closed
   #2546: `team-up` keeps its files in `TEAM_DATA/node/blobs` by default through the chart's
-  `sharedFiles`, with no SeaweedFS; `TEAM_BLOBS=s3` and the exercises keep the bucket. Follow-ups are
-  on #2515.
+  `sharedFiles`, with no SeaweedFS; `TEAM_BLOBS=s3` and the exercises keep the bucket. PR 2550
+  (b0e57fbb8) closed #2549: `team-up` records the mode in `state/blobs.mode` and refuses a switch
+  that would leave the designs' files behind. Follow-ups are on #2515.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
@@ -46,7 +47,7 @@ Last pruned 2026-12-14, at `df1fbf504`.
   on step 3 (local PR CI through devci).
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+- This run (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
 - Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
