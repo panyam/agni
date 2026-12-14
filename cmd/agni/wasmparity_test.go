@@ -79,7 +79,7 @@ func servedAPIFor(t *testing.T, cli, ms []mounts.Mount) server.API {
 	})
 	loader := &osLoader{mounts: tableOf(ms), loader: newLoader()}
 	resolver := &service.ProjectResolver{Store: projects.NewFSStore(projectTrees(ms)...), Config: &osProjectConfig{mounts: tableOf(ms)}, Uploads: uploadedHost}
-	check, review, err := serveRuleServices(loader, nil, nil, "", nil, resolver, nil)
+	check, review, _, err := serveRuleServices(loader, nil, nil, "", nil, resolver, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

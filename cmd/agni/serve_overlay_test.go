@@ -71,7 +71,7 @@ func servedRuleNames(t *testing.T, profileDir, conventionsPath string) []string 
 		}
 		cfg = loaded
 	}
-	svc, _, err := serveRuleServices(nil, service.NewMemReviewStore(), nil, profileDir, cfg, nil, nil)
+	svc, _, _, err := serveRuleServices(nil, service.NewMemReviewStore(), nil, profileDir, cfg, nil, nil)
 	if err != nil {
 		t.Fatalf("serveRuleServices: %v", err)
 	}
@@ -148,7 +148,7 @@ func TestServeReviewServiceGetsEveryOverlayTier(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, reviewSvc, err := serveRuleServices(&localLoader{loader: newLoader()}, service.NewMemReviewStore(), nil,
+	_, reviewSvc, _, err := serveRuleServices(&localLoader{loader: newLoader()}, service.NewMemReviewStore(), nil,
 		"testdata/review/profiles", cfg, nil, nil)
 	if err != nil {
 		t.Fatalf("serveRuleServices: %v", err)
@@ -256,7 +256,7 @@ func TestServedRequestConventionReplacesTheStartupOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSvc, _, err := serveRuleServices(&localLoader{loader: newLoader()}, service.NewMemReviewStore(), nil, "", house, nil, nil)
+	checkSvc, _, _, err := serveRuleServices(&localLoader{loader: newLoader()}, service.NewMemReviewStore(), nil, "", house, nil, nil)
 	if err != nil {
 		t.Fatalf("serveRuleServices: %v", err)
 	}
