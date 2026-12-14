@@ -14,8 +14,8 @@ import (
 
 // DerivingStore is a published corpus that also resolves (agni issue 1207). A run asks it for the
 // symbols its rules read. A symbol the published spec states answers from the corpus. A symbol it
-// does not state is derived from the part's datasheet: the corpus's parts.json names the document,
-// DocLoader reads its doc-IR, and derive.Run classifies it through the recipes. Only the doc-IR is
+// does not state is derived from the part's datasheet: the corpus's listing names the document by
+// the part's ordering code (agni issue 2516), DocLoader reads its doc-IR, and derive.Run classifies it through the recipes. Only the doc-IR is
 // read, so nothing extracts a PDF during a run.
 //
 // A derived value waits for a person unless derive could prove its conditions. Derive keeps its
@@ -31,15 +31,16 @@ import (
 type DerivingStore struct {
 	param.Fetcher
 	docs    DocLoader
-	parts   func() (map[string]string, error)
+	listing param.Listing
 	recipes []*derivepb.Recipe
 	patches []*derivepb.Patch
 }
 
-// NewDerivingStore resolves over published, the corpus's published specs. parts returns each part's
-// datasheet URI by param.MPNKey, read fresh on every call so a new entry needs no restart.
-func NewDerivingStore(published param.Fetcher, docs DocLoader, parts func() (map[string]string, error), recipes []*derivepb.Recipe, patches []*derivepb.Patch) *DerivingStore {
-	return &DerivingStore{Fetcher: published, docs: docs, parts: parts, recipes: recipes, patches: patches}
+// NewDerivingStore resolves over published, the corpus's published specs. listing names each part's
+// datasheet, and is read on every call, so a new row needs no restart. A row whose document is not a
+// mount URI, such as a source_url, has no doc-IR to derive from, so its part needs a person.
+func NewDerivingStore(published param.Fetcher, docs DocLoader, listing param.Listing, recipes []*derivepb.Recipe, patches []*derivepb.Patch) *DerivingStore {
+	return &DerivingStore{Fetcher: published, docs: docs, listing: listing, recipes: recipes, patches: patches}
 }
 
 var _ param.Resolver = (*DerivingStore)(nil)
@@ -48,7 +49,7 @@ var _ param.Resolver = (*DerivingStore)(nil)
 // doc-IR. A part whose document has no doc-IR yet, whose doc-IR the recipes find nothing in, or
 // whose derived row cannot be compared unattended needs a person, and its resolution names the
 // document. A part with no document is unresolved. A
-// corpus that cannot be read, or a parts.json that does not parse, is an error.
+// corpus that cannot be read, or a listing that does not parse, is an error.
 func (s *DerivingStore) Resolve(ctx context.Context, mpns, symbols []string) ([]*parampb.PartSpec, uint64, []*parampb.Resolution, error) {
 	asked := distinct(mpns)
 	keys := make([]string, len(asked))
@@ -59,7 +60,7 @@ func (s *DerivingStore) Resolve(ctx context.Context, mpns, symbols []string) ([]
 	if err != nil {
 		return nil, 0, nil, err
 	}
-	docs, err := s.parts()
+	docs, err := param.DocumentsFor(ctx, s.listing, asked)
 	if err != nil {
 		return nil, 0, nil, err
 	}

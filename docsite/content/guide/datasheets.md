@@ -173,22 +173,32 @@ server restarts. Serving an unvalidated file would hand out a spec nobody checke
 Picture a board with an LM1117 on a 16 V rail, and a corpus that holds LM1117's datasheet but no
 spec for it. Before each check, `agni serve` asks the corpus for every datasheet symbol its rules
 read, such as VIN. With `--recipes`, agnids looks for the value in the datasheet's doc-IR. The
-corpus's `parts.json` says which datasheet belongs to which part:
+corpus's `index.yaml` lists each document, one row per document, with the ordering codes it names:
 
 ```
-{"parts": [{"mpn": "LM1117", "document": "mount://ds/ti/LM1117.pdf"}]}
+documents:
+  - pdf: ti/LM1117.pdf
+    kind: datasheet
+    source_url: https://www.ti.com/lit/ds/symlink/lm1117.pdf
+    covers: [LM1117]
+    variants: [LM1117]
 ```
 
 ```
-agnids serve --addr :8090 --mount ds=~/datasheets --corpus params/ --recipes recipes/
+agnids serve --addr :8090 --mount ds=~/datasheets --documents-mount ds --corpus params/ --recipes recipes/
 ```
+
+A part matches a row by one of its `variants`, the ordering codes a BOM carries. The `covers`, the
+designations printed on the sheet, never match, since a near-miss part number is a different part.
+The documents-mount flag names the mount that holds the PDFs at their `pdf` paths.
 
 A value found this way is a candidate. TI prints "over operating free-air temperature range" over
 its ratings tables, and agni cannot prove that note changes nothing, so the value waits for you.
 The check reads as blocked rather than passing, and the review lists LM1117, the symbols it
 needed and the datasheet to open. Once you confirm the value in the workbench and publish it, the
-next check judges the part. A part with no datasheet in `parts.json` is listed too, as one nothing
-could look up. `examples/datasheet-resolve` walks the LM1117 case end to end.
+next check judges the part. A part `index.yaml` does not list is listed too, as one nothing
+could look up. A server that mounts no PDFs, such as `agni params serve`, derives nothing, and names
+each listed part's `source_url` as the datasheet to open. `examples/datasheet-resolve` walks the LM1117 case end to end.
 
 `agni params serve <dir>` is a light stand-in for `agnids`. It serves a folder of specs over the
 same `PartSpecService`, with no workbench and no datasheet module. A folder with a

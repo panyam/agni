@@ -700,9 +700,9 @@ Each answer says where a part's symbol came from, as a `ResolutionSource`.
 | `NEEDS_PERSON` | The part has a datasheet, and nothing automatic produced a value a rule may compare |
 | `UNRESOLVED` | The corpus knows no datasheet for the part |
 
-`agnids serve --corpus --recipes` answers through `dsservice.DerivingStore`. The corpus's
-`parts.json` names each part's datasheet, `{"parts": [{"mpn": "LM1117", "document":
-"mount://datasheets/ti/LM1117.pdf"}]}`, so a part can resolve before anyone writes its spec. The store
+`agnids serve --corpus --recipes` answers through `dsservice.DerivingStore`. The corpus's listing
+names each part's datasheet, so a part can resolve before anyone writes its spec
+([the listing](#which-document-covers-a-part)). The store
 reads the datasheet's doc-IR and runs `derive.Run` over it. A TI ratings table prints no symbol
 column, so a recipe's table rule names its rows' symbols with `symbols { name_pattern symbol }`.
 
@@ -783,6 +783,29 @@ side. It holds no state, ships in the agni image, and runs as many copies as the
 a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
 its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
 read pods with `--params-url` (`params.url`).
+
+### Which document covers a part
+
+A corpus keeps an `index.yaml` beside its specs, one row per document (agni issue 2516). The corpus
+tooling writes it, and its keys are the `Datasheet` message's field names, so the tooling's output
+parses as the message and a key the message lacks is skipped. A row's `covers` are the designations
+the sheet prints, and its `variants` are the ordering codes it names. A part matches a row by a
+variant alone, compared as `param.MPNKey` compares, since a near-miss part number is a different part.
+
+`DatasheetListingService` serves the rows, beside `PartSpecService`. `ListDatasheets` filters by an
+ordering code, and `GetDatasheet` reads one row by its `pdf` path. `param.IndexListing` reads the file
+on every call, and both `agni params serve` and `agnids serve` serve it from the corpus they read.
+
+A run resolves through the listing. `param.Listed` answers a pair the published specs miss, for a part
+the listing names, as `NEEDS_PERSON` with the row's document. A row's document is the PDF's mount URI
+on a server that mounts the PDFs, which agnids serve's documents-mount flag names, and its
+`source_url` otherwise. So
+a team's read pods, which hold no PDFs, name where to download the sheet. Only agnids derives a value,
+and only from a mounted document's doc-IR. A row whose kind is `datasheet` comes before an erratum
+for the same part.
+
+`param.Remote` keeps a resolution until the corpus generation moves, so a new row reaches a running
+server at the next publish.
 
 ### Where a corpus's facts reach
 

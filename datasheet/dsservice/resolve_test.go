@@ -2,6 +2,7 @@ package dsservice
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -91,10 +92,19 @@ func derivingStore(t *testing.T, published fstest.MapFS) *DerivingStore {
 		Name: "acme", DocTitlePattern: "ACME REG",
 		Tables: []*derivepb.TableRule{{TitlePattern: "Recommended", LimitKind: "LIMIT_KIND_RECOMMENDED_OPERATING"}},
 	})
-	parts := func() (map[string]string, error) {
-		return map[string]string{"LM1117": lm1117Doc, "AMS1117": ams1117Doc, "ACME-REG": acmeRegDoc}, nil
+	listing := listingOf(map[string]string{"LM1117": lm1117Doc, "AMS1117": ams1117Doc, "ACME-REG": acmeRegDoc})
+	return NewDerivingStore(store, fixtureDocs{lm1117Doc: d, acmeRegDoc: acmeRegDocIR()}, listing, recipes, nil)
+}
+
+// listingOf is a corpus listing whose rows give each part, by ordering code, its document under the
+// datasheets mount.
+func listingOf(docs map[string]string) param.Listing {
+	var b strings.Builder
+	b.WriteString("documents:\n")
+	for mpn, doc := range docs {
+		fmt.Fprintf(&b, "  - pdf: %s\n    kind: datasheet\n    variants: [%s]\n", strings.TrimPrefix(doc, "mount://datasheets/"), mpn)
 	}
-	return NewDerivingStore(store, fixtureDocs{lm1117Doc: d, acmeRegDoc: acmeRegDocIR()}, parts, recipes, nil)
+	return param.NewIndexListing(fstest.MapFS{param.IndexFile: {Data: []byte(b.String())}}, "datasheets")
 }
 
 func resolutionsByKey(res []*parampb.Resolution) map[string]*parampb.Resolution {
