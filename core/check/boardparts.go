@@ -28,8 +28,100 @@ type BoardPieces struct {
 // back from several layers comes back in the board's order. A net the board lists twice keeps its
 // first place and its last copper, as the eager model keeps it.
 func SplitBoard(bg *geom.BoardGeometry) BoardPieces {
+	p := BoardPiecesWithoutCopper(bg)
+	_ = EachBoardLayerCopper(bg, func(l *geom.BoardLayerCopper) error {
+		p.Layers = append(p.Layers, l)
+		return nil
+	})
+	return p
+}
+
+// BoardPiecesWithoutCopper is SplitBoard with no Layers: the net index, the drills and the placements.
+// They share the board's messages, so they copy no copper.
+func BoardPiecesWithoutCopper(bg *geom.BoardGeometry) BoardPieces {
 	index, placements := BoardIndexPieces(bg)
 	p := BoardPieces{Index: index, Drills: &geom.BoardDrills{}, Placements: placements}
+	order, last := netsInOrder(bg)
+	for _, name := range order {
+		if vias := last[name].GetVias(); len(vias) > 0 {
+			p.Drills.Nets = append(p.Drills.Nets, &geom.NetVias{Net: name, Vias: vias})
+		}
+	}
+	return p
+}
+
+// EachBoardLayerCopper calls yield with each layer's copper, as SplitBoard's Layers holds it and in
+// the same order. It builds one layer at a time, so a host that writes each layer and drops it never
+// holds every layer's chords at once (agni issue 2480). It stops at yield's first error and returns
+// it.
+func EachBoardLayerCopper(bg *geom.BoardGeometry, yield func(*geom.BoardLayerCopper) error) error {
+	order, last := netsInOrder(bg)
+	// starts holds where each segment's chords start among its net's pieces, so a layer numbers its
+	// chords as SplitBoard would without cutting the other layers' arcs again.
+	starts := map[string][]uint32{}
+	var layers []string
+	reached := map[string]bool{}
+	reach := func(layer string) {
+		if !reached[layer] {
+			reached[layer] = true
+			layers = append(layers, layer)
+		}
+	}
+	for _, name := range order {
+		nc := last[name]
+		var seq uint32
+		st := make([]uint32, len(nc.GetSegments()))
+		for i, s := range nc.GetSegments() {
+			reach(s.GetLayer())
+			st[i] = seq
+			seq += uint32(len(geomath.TrackPath(s)) - 1)
+		}
+		starts[name] = st
+		for _, sh := range nc.GetShapes() {
+			reach(sh.GetLayer())
+		}
+	}
+	for _, layer := range layers {
+		l := &geom.BoardLayerCopper{Layer: layer}
+		for _, name := range order {
+			nc := last[name]
+			var lc *geom.LayerNetCopper
+			on := func() *geom.LayerNetCopper {
+				if lc == nil {
+					lc = &geom.LayerNetCopper{Net: name}
+					l.Nets = append(l.Nets, lc)
+				}
+				return lc
+			}
+			for i, s := range nc.GetSegments() {
+				if s.GetLayer() != layer {
+					continue
+				}
+				pts := geomath.TrackPath(s)
+				run := geomath.TrackLength(s) / float64(len(pts)-1)
+				c := on()
+				seq := starts[name][i]
+				for j := 1; j < len(pts); j++ {
+					c.Segments = append(c.Segments, &geom.AnalysisSegment{A: pts[j-1], B: pts[j], Width: s.GetWidth(), Run: run, Seq: seq})
+					seq++
+				}
+			}
+			for i, sh := range nc.GetShapes() {
+				if sh.GetLayer() == layer {
+					on().Shapes = append(on().Shapes, &geom.AnalysisShape{Shape: sh, Seq: uint32(i)})
+				}
+			}
+		}
+		if err := yield(l); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// netsInOrder lists the board's net names in the order they first appear, with the last copper the
+// board lists for each.
+func netsInOrder(bg *geom.BoardGeometry) ([]string, map[string]*geom.NetCopper) {
 	last := map[string]*geom.NetCopper{}
 	var order []string
 	for _, nc := range bg.GetNets() {
@@ -38,41 +130,7 @@ func SplitBoard(bg *geom.BoardGeometry) BoardPieces {
 		}
 		last[nc.GetNet()] = nc
 	}
-	byLayer := map[string]*geom.BoardLayerCopper{}
-	on := func(layer, net string) *geom.LayerNetCopper {
-		l := byLayer[layer]
-		if l == nil {
-			l = &geom.BoardLayerCopper{Layer: layer}
-			byLayer[layer] = l
-			p.Layers = append(p.Layers, l)
-		}
-		if n := len(l.Nets); n > 0 && l.Nets[n-1].Net == net {
-			return l.Nets[n-1]
-		}
-		lc := &geom.LayerNetCopper{Net: net}
-		l.Nets = append(l.Nets, lc)
-		return lc
-	}
-	for _, name := range order {
-		nc := last[name]
-		var seq uint32
-		for _, s := range nc.GetSegments() {
-			pts := geomath.TrackPath(s)
-			run := geomath.TrackLength(s) / float64(len(pts)-1)
-			lc := on(s.GetLayer(), name)
-			for i := 1; i < len(pts); i++ {
-				lc.Segments = append(lc.Segments, &geom.AnalysisSegment{A: pts[i-1], B: pts[i], Width: s.GetWidth(), Run: run, Seq: seq})
-				seq++
-			}
-		}
-		for i, sh := range nc.GetShapes() {
-			on(sh.GetLayer(), name).Shapes = append(on(sh.GetLayer(), name).Shapes, &geom.AnalysisShape{Shape: sh, Seq: uint32(i)})
-		}
-		if len(nc.GetVias()) > 0 {
-			p.Drills.Nets = append(p.Drills.Nets, &geom.NetVias{Net: name, Vias: nc.GetVias()})
-		}
-	}
-	return p
+	return order, last
 }
 
 // BoardIndexPieces is the part of SplitBoard a board index reads: the net index and the placements.
