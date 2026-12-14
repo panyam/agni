@@ -10,7 +10,10 @@
 # copies go. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes `series:` into the
 # folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
 # project folder copies its project.yaml beside the design's copy and points the copy's design.yaml
-# at it with `extends`, so push keeps the project as a library and a rule set.
+# at it with `extends`, so push keeps the project as a library and a rule set. The project checks
+# under that rule set from its first push on, so its later revisions are prepared under it. Files in
+# team/overlay/<design folder>/ go into the copy too, and an overlay design.yaml is appended to the
+# copy's own, as Glasgow revC3's BOM is added.
 set -euo pipefail
 
 agni=${AGNI:-bin/agni}
@@ -52,9 +55,15 @@ while IFS="|" read -r project config series folder <&3; do
   rm -rf "$copy"
   mkdir -p "$work"
   cp -R "$samples/$folder" "$copy"
+  overlay=$samples/team/overlay/$folder
+  if [ -d "$overlay" ]; then
+    (cd "$overlay" && find . -type f ! -path ./design.yaml -exec sh -c 'mkdir -p "$(dirname "$1/$2")" && cp "$2" "$1/$2"' _ "$copy" {} \;)
+    [ ! -f "$overlay/design.yaml" ] || { echo; cat "$overlay/design.yaml"; } >>"$copy/design.yaml"
+  fi
   args=(--series "$series" --yes --append --remote "$remote")
   if [ "$config" != - ]; then
-    cp "$samples/$config/project.yaml" "$work/project.yaml"
+    # The project's own folders, such as params/, profiles/ and queries/, go beside its project.yaml.
+    rm -rf "$work/project.yaml" && cp -R "$samples/$config/." "$work/"
     printf '\nextends: ../project.yaml\n' >>"$copy/design.yaml"
   else
     args+=(--no-project)
@@ -68,17 +77,17 @@ while IFS="|" read -r project config series folder <&3; do
     sleep 5
   done
   pushed=$((pushed + 1))
-  [ "$config" = - ] || printf '%s|%s\n' "$project" "$config" >>"$seen"
+  # A project.yaml's push keeps a rule set under the project.yaml's name. The project checks under it
+  # by default from its first push on, so a check of any of its designs by name applies its rules.
+  if [ "$config" != - ] && ! grep -qxF "$project" "$seen"; then
+    name=$(sed -n 's/^name:[[:space:]]*//p' "$samples/$config/project.yaml" | head -1)
+    "$agni" projects rulesets "$project" "$name" --remote "$remote" </dev/null >/dev/null
+    printf '%s\n' "$project" >>"$seen"
+  fi
 done 3<"$manifest"
 
 [ "$pushed" -gt 0 ] || { echo "$manifest names no design folder ${only:-at all}" >&2; exit 1; }
 
-# A project.yaml's push keeps a rule set under the project.yaml's name. The project checks under it
-# by default, so a check of any of its designs by name applies the project's rules.
-while IFS='|' read -r project config; do
-  name=$(sed -n 's/^name:[[:space:]]*//p' "$samples/$config/project.yaml" | head -1)
-  "$agni" projects rulesets "$project" "$name" --remote "$remote" </dev/null >/dev/null
-done < <(sort -u "$seen")
 # The server prepares each revision's parts after its push. A serve replica answers only for a
 # prepared design, so seeding waits until nothing is queued or running, as an engineer would wait
 # before checking a design.
