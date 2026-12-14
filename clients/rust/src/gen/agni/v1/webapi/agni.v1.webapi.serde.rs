@@ -615,6 +615,15 @@ impl serde::Serialize for AnalysisConfig {
         if self.bom.is_some() {
             len += 1;
         }
+        if !self.edge_classes.is_empty() {
+            len += 1;
+        }
+        if !self.group_kinds.is_empty() {
+            len += 1;
+        }
+        if !self.asserts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.AnalysisConfig", len)?;
         if let Some(v) = self.conventions.as_ref() {
             struct_ser.serialize_field("conventions", v)?;
@@ -655,6 +664,15 @@ impl serde::Serialize for AnalysisConfig {
         if let Some(v) = self.bom.as_ref() {
             struct_ser.serialize_field("bom", v)?;
         }
+        if !self.edge_classes.is_empty() {
+            struct_ser.serialize_field("edgeClasses", &self.edge_classes)?;
+        }
+        if !self.group_kinds.is_empty() {
+            struct_ser.serialize_field("groupKinds", &self.group_kinds)?;
+        }
+        if !self.asserts.is_empty() {
+            struct_ser.serialize_field("asserts", &self.asserts)?;
+        }
         struct_ser.end()
     }
 }
@@ -686,6 +704,11 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             "library_docs",
             "libraryDocs",
             "bom",
+            "edge_classes",
+            "edgeClasses",
+            "group_kinds",
+            "groupKinds",
+            "asserts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -703,6 +726,9 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             LibraryModules,
             LibraryDocs,
             Bom,
+            EdgeClasses,
+            GroupKinds,
+            Asserts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -737,6 +763,9 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             "libraryModules" | "library_modules" => Ok(GeneratedField::LibraryModules),
                             "libraryDocs" | "library_docs" => Ok(GeneratedField::LibraryDocs),
                             "bom" => Ok(GeneratedField::Bom),
+                            "edgeClasses" | "edge_classes" => Ok(GeneratedField::EdgeClasses),
+                            "groupKinds" | "group_kinds" => Ok(GeneratedField::GroupKinds),
+                            "asserts" => Ok(GeneratedField::Asserts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -769,6 +798,9 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                 let mut library_modules__ = None;
                 let mut library_docs__ = None;
                 let mut bom__ = None;
+                let mut edge_classes__ = None;
+                let mut group_kinds__ = None;
+                let mut asserts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Conventions => {
@@ -851,6 +883,28 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             }
                             bom__ = map_.next_value()?;
                         }
+                        GeneratedField::EdgeClasses => {
+                            if edge_classes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("edgeClasses"));
+                            }
+                            edge_classes__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
+                        GeneratedField::GroupKinds => {
+                            if group_kinds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("groupKinds"));
+                            }
+                            group_kinds__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
+                        GeneratedField::Asserts => {
+                            if asserts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("asserts"));
+                            }
+                            asserts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(AnalysisConfig {
@@ -867,6 +921,9 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                     library_modules: library_modules__.unwrap_or_default(),
                     library_docs: library_docs__.unwrap_or_default(),
                     bom: bom__,
+                    edge_classes: edge_classes__.unwrap_or_default(),
+                    group_kinds: group_kinds__.unwrap_or_default(),
+                    asserts: asserts__.unwrap_or_default(),
                 })
             }
         }
@@ -38290,6 +38347,15 @@ impl serde::Serialize for RuleSetConfig {
         if !self.naming_rules.is_empty() {
             len += 1;
         }
+        if !self.edge_classes.is_empty() {
+            len += 1;
+        }
+        if !self.group_kinds.is_empty() {
+            len += 1;
+        }
+        if !self.asserts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.RuleSetConfig", len)?;
         if !self.rule_uris.is_empty() {
             struct_ser.serialize_field("ruleUris", &self.rule_uris)?;
@@ -38311,6 +38377,15 @@ impl serde::Serialize for RuleSetConfig {
         }
         if !self.naming_rules.is_empty() {
             struct_ser.serialize_field("namingRules", &self.naming_rules)?;
+        }
+        if !self.edge_classes.is_empty() {
+            struct_ser.serialize_field("edgeClasses", &self.edge_classes)?;
+        }
+        if !self.group_kinds.is_empty() {
+            struct_ser.serialize_field("groupKinds", &self.group_kinds)?;
+        }
+        if !self.asserts.is_empty() {
+            struct_ser.serialize_field("asserts", &self.asserts)?;
         }
         struct_ser.end()
     }
@@ -38335,6 +38410,11 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
             "namingNamespace",
             "naming_rules",
             "namingRules",
+            "edge_classes",
+            "edgeClasses",
+            "group_kinds",
+            "groupKinds",
+            "asserts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -38346,6 +38426,9 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
             Checklists,
             NamingNamespace,
             NamingRules,
+            EdgeClasses,
+            GroupKinds,
+            Asserts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -38374,6 +38457,9 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                             "checklists" => Ok(GeneratedField::Checklists),
                             "namingNamespace" | "naming_namespace" => Ok(GeneratedField::NamingNamespace),
                             "namingRules" | "naming_rules" => Ok(GeneratedField::NamingRules),
+                            "edgeClasses" | "edge_classes" => Ok(GeneratedField::EdgeClasses),
+                            "groupKinds" | "group_kinds" => Ok(GeneratedField::GroupKinds),
+                            "asserts" => Ok(GeneratedField::Asserts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -38400,6 +38486,9 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                 let mut checklists__ = None;
                 let mut naming_namespace__ = None;
                 let mut naming_rules__ = None;
+                let mut edge_classes__ = None;
+                let mut group_kinds__ = None;
+                let mut asserts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RuleUris => {
@@ -38444,6 +38533,28 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                             }
                             naming_rules__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::EdgeClasses => {
+                            if edge_classes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("edgeClasses"));
+                            }
+                            edge_classes__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
+                        GeneratedField::GroupKinds => {
+                            if group_kinds__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("groupKinds"));
+                            }
+                            group_kinds__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
+                        GeneratedField::Asserts => {
+                            if asserts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("asserts"));
+                            }
+                            asserts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(RuleSetConfig {
@@ -38454,6 +38565,9 @@ impl<'de> serde::Deserialize<'de> for RuleSetConfig {
                     checklists: checklists__.unwrap_or_default(),
                     naming_namespace: naming_namespace__.unwrap_or_default(),
                     naming_rules: naming_rules__.unwrap_or_default(),
+                    edge_classes: edge_classes__.unwrap_or_default(),
+                    group_kinds: group_kinds__.unwrap_or_default(),
+                    asserts: asserts__.unwrap_or_default(),
                 })
             }
         }

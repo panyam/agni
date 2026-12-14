@@ -43,7 +43,12 @@ type RuleSetConfig struct {
 	// acme/signal-net-naming. The naming lexicon they read is a library's.
 	NamingNamespace string `protobuf:"bytes,6,opt,name=naming_namespace,json=namingNamespace,proto3" json:"naming_namespace,omitempty"`
 	// naming_rules are the naming rules, `conventions.rules` in project.yaml.
-	NamingRules   []*config.NamingRule `protobuf:"bytes,7,rep,name=naming_rules,json=namingRules,proto3" json:"naming_rules,omitempty"`
+	NamingRules []*config.NamingRule `protobuf:"bytes,7,rep,name=naming_rules,json=namingRules,proto3" json:"naming_rules,omitempty"`
+	// edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+	// key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+	EdgeClasses   map[string]*config.EdgeClass `protobuf:"bytes,8,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	GroupKinds    map[string]*config.GroupKind `protobuf:"bytes,9,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Asserts       []*config.Assert             `protobuf:"bytes,10,rep,name=asserts,proto3" json:"asserts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,6 +128,27 @@ func (x *RuleSetConfig) GetNamingNamespace() string {
 func (x *RuleSetConfig) GetNamingRules() []*config.NamingRule {
 	if x != nil {
 		return x.NamingRules
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetEdgeClasses() map[string]*config.EdgeClass {
+	if x != nil {
+		return x.EdgeClasses
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetGroupKinds() map[string]*config.GroupKind {
+	if x != nil {
+		return x.GroupKinds
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetAsserts() []*config.Assert {
+	if x != nil {
+		return x.Asserts
 	}
 	return nil
 }
@@ -840,7 +866,7 @@ var File_agni_v1_webapi_rulesets_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/rulesets.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x02\n" +
+	"\x1dagni/v1/webapi/rulesets.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x05\n" +
 	"\rRuleSetConfig\x12\x1b\n" +
 	"\trule_uris\x18\x01 \x03(\tR\bruleUris\x12$\n" +
 	"\x0equery_set_uris\x18\x02 \x03(\tR\fquerySetUris\x12!\n" +
@@ -851,7 +877,18 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"checklists\x18\x05 \x03(\v2\x1e.agni.v1.webapi.NamedChecklistR\n" +
 	"checklists\x12)\n" +
 	"\x10naming_namespace\x18\x06 \x01(\tR\x0fnamingNamespace\x12=\n" +
-	"\fnaming_rules\x18\a \x03(\v2\x1a.agni.v1.config.NamingRuleR\vnamingRules\"\xb9\x02\n" +
+	"\fnaming_rules\x18\a \x03(\v2\x1a.agni.v1.config.NamingRuleR\vnamingRules\x12Q\n" +
+	"\fedge_classes\x18\b \x03(\v2..agni.v1.webapi.RuleSetConfig.EdgeClassesEntryR\vedgeClasses\x12N\n" +
+	"\vgroup_kinds\x18\t \x03(\v2-.agni.v1.webapi.RuleSetConfig.GroupKindsEntryR\n" +
+	"groupKinds\x120\n" +
+	"\aasserts\x18\n" +
+	" \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x1aY\n" +
+	"\x10EdgeClassesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
+	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.EdgeClassR\x05value:\x028\x01\x1aX\n" +
+	"\x0fGroupKindsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
+	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.GroupKindR\x05value:\x028\x01\"\xb9\x02\n" +
 	"\aRuleSet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x125\n" +
@@ -923,7 +960,7 @@ func file_agni_v1_webapi_rulesets_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_rulesets_proto_rawDescData
 }
 
-var file_agni_v1_webapi_rulesets_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_agni_v1_webapi_rulesets_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_agni_v1_webapi_rulesets_proto_goTypes = []any{
 	(*RuleSetConfig)(nil),             // 0: agni.v1.webapi.RuleSetConfig
 	(*RuleSet)(nil),                   // 1: agni.v1.webapi.RuleSet
@@ -938,51 +975,61 @@ var file_agni_v1_webapi_rulesets_proto_goTypes = []any{
 	(*UnlinkRuleSetRequest)(nil),      // 10: agni.v1.webapi.UnlinkRuleSetRequest
 	(*SyncRuleSetRequest)(nil),        // 11: agni.v1.webapi.SyncRuleSetRequest
 	(*SyncRuleSetResponse)(nil),       // 12: agni.v1.webapi.SyncRuleSetResponse
-	(*NamedChecklist)(nil),            // 13: agni.v1.webapi.NamedChecklist
-	(*config.NamingRule)(nil),         // 14: agni.v1.config.NamingRule
-	(*SnapshotFile)(nil),              // 15: agni.v1.webapi.SnapshotFile
-	(*timestamppb.Timestamp)(nil),     // 16: google.protobuf.Timestamp
-	(*ArtifactSource)(nil),            // 17: agni.v1.webapi.ArtifactSource
-	(*fieldmaskpb.FieldMask)(nil),     // 18: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),             // 19: google.protobuf.Empty
+	nil,                               // 13: agni.v1.webapi.RuleSetConfig.EdgeClassesEntry
+	nil,                               // 14: agni.v1.webapi.RuleSetConfig.GroupKindsEntry
+	(*NamedChecklist)(nil),            // 15: agni.v1.webapi.NamedChecklist
+	(*config.NamingRule)(nil),         // 16: agni.v1.config.NamingRule
+	(*config.Assert)(nil),             // 17: agni.v1.config.Assert
+	(*SnapshotFile)(nil),              // 18: agni.v1.webapi.SnapshotFile
+	(*timestamppb.Timestamp)(nil),     // 19: google.protobuf.Timestamp
+	(*ArtifactSource)(nil),            // 20: agni.v1.webapi.ArtifactSource
+	(*fieldmaskpb.FieldMask)(nil),     // 21: google.protobuf.FieldMask
+	(*config.EdgeClass)(nil),          // 22: agni.v1.config.EdgeClass
+	(*config.GroupKind)(nil),          // 23: agni.v1.config.GroupKind
+	(*emptypb.Empty)(nil),             // 24: google.protobuf.Empty
 }
 var file_agni_v1_webapi_rulesets_proto_depIdxs = []int32{
-	13, // 0: agni.v1.webapi.RuleSetConfig.checklists:type_name -> agni.v1.webapi.NamedChecklist
-	14, // 1: agni.v1.webapi.RuleSetConfig.naming_rules:type_name -> agni.v1.config.NamingRule
-	0,  // 2: agni.v1.webapi.RuleSet.config:type_name -> agni.v1.webapi.RuleSetConfig
-	15, // 3: agni.v1.webapi.RuleSet.files:type_name -> agni.v1.webapi.SnapshotFile
-	16, // 4: agni.v1.webapi.RuleSet.update_time:type_name -> google.protobuf.Timestamp
-	17, // 5: agni.v1.webapi.RuleSet.source:type_name -> agni.v1.webapi.ArtifactSource
-	1,  // 6: agni.v1.webapi.CreateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
-	1,  // 7: agni.v1.webapi.ListRuleSetsResponse.rule_sets:type_name -> agni.v1.webapi.RuleSet
-	1,  // 8: agni.v1.webapi.UpdateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
-	18, // 9: agni.v1.webapi.UpdateRuleSetRequest.update_mask:type_name -> google.protobuf.FieldMask
-	15, // 10: agni.v1.webapi.ImportRuleSetFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
-	17, // 11: agni.v1.webapi.LinkRuleSetRequest.source:type_name -> agni.v1.webapi.ArtifactSource
-	1,  // 12: agni.v1.webapi.SyncRuleSetResponse.rule_set:type_name -> agni.v1.webapi.RuleSet
-	2,  // 13: agni.v1.webapi.RuleSetService.CreateRuleSet:input_type -> agni.v1.webapi.CreateRuleSetRequest
-	3,  // 14: agni.v1.webapi.RuleSetService.GetRuleSet:input_type -> agni.v1.webapi.GetRuleSetRequest
-	4,  // 15: agni.v1.webapi.RuleSetService.ListRuleSets:input_type -> agni.v1.webapi.ListRuleSetsRequest
-	6,  // 16: agni.v1.webapi.RuleSetService.UpdateRuleSet:input_type -> agni.v1.webapi.UpdateRuleSetRequest
-	7,  // 17: agni.v1.webapi.RuleSetService.DeleteRuleSet:input_type -> agni.v1.webapi.DeleteRuleSetRequest
-	8,  // 18: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:input_type -> agni.v1.webapi.ImportRuleSetFilesRequest
-	9,  // 19: agni.v1.webapi.RuleSetService.LinkRuleSet:input_type -> agni.v1.webapi.LinkRuleSetRequest
-	10, // 20: agni.v1.webapi.RuleSetService.UnlinkRuleSet:input_type -> agni.v1.webapi.UnlinkRuleSetRequest
-	11, // 21: agni.v1.webapi.RuleSetService.SyncRuleSet:input_type -> agni.v1.webapi.SyncRuleSetRequest
-	1,  // 22: agni.v1.webapi.RuleSetService.CreateRuleSet:output_type -> agni.v1.webapi.RuleSet
-	1,  // 23: agni.v1.webapi.RuleSetService.GetRuleSet:output_type -> agni.v1.webapi.RuleSet
-	5,  // 24: agni.v1.webapi.RuleSetService.ListRuleSets:output_type -> agni.v1.webapi.ListRuleSetsResponse
-	1,  // 25: agni.v1.webapi.RuleSetService.UpdateRuleSet:output_type -> agni.v1.webapi.RuleSet
-	19, // 26: agni.v1.webapi.RuleSetService.DeleteRuleSet:output_type -> google.protobuf.Empty
-	1,  // 27: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:output_type -> agni.v1.webapi.RuleSet
-	1,  // 28: agni.v1.webapi.RuleSetService.LinkRuleSet:output_type -> agni.v1.webapi.RuleSet
-	1,  // 29: agni.v1.webapi.RuleSetService.UnlinkRuleSet:output_type -> agni.v1.webapi.RuleSet
-	12, // 30: agni.v1.webapi.RuleSetService.SyncRuleSet:output_type -> agni.v1.webapi.SyncRuleSetResponse
-	22, // [22:31] is the sub-list for method output_type
-	13, // [13:22] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	15, // 0: agni.v1.webapi.RuleSetConfig.checklists:type_name -> agni.v1.webapi.NamedChecklist
+	16, // 1: agni.v1.webapi.RuleSetConfig.naming_rules:type_name -> agni.v1.config.NamingRule
+	13, // 2: agni.v1.webapi.RuleSetConfig.edge_classes:type_name -> agni.v1.webapi.RuleSetConfig.EdgeClassesEntry
+	14, // 3: agni.v1.webapi.RuleSetConfig.group_kinds:type_name -> agni.v1.webapi.RuleSetConfig.GroupKindsEntry
+	17, // 4: agni.v1.webapi.RuleSetConfig.asserts:type_name -> agni.v1.config.Assert
+	0,  // 5: agni.v1.webapi.RuleSet.config:type_name -> agni.v1.webapi.RuleSetConfig
+	18, // 6: agni.v1.webapi.RuleSet.files:type_name -> agni.v1.webapi.SnapshotFile
+	19, // 7: agni.v1.webapi.RuleSet.update_time:type_name -> google.protobuf.Timestamp
+	20, // 8: agni.v1.webapi.RuleSet.source:type_name -> agni.v1.webapi.ArtifactSource
+	1,  // 9: agni.v1.webapi.CreateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
+	1,  // 10: agni.v1.webapi.ListRuleSetsResponse.rule_sets:type_name -> agni.v1.webapi.RuleSet
+	1,  // 11: agni.v1.webapi.UpdateRuleSetRequest.rule_set:type_name -> agni.v1.webapi.RuleSet
+	21, // 12: agni.v1.webapi.UpdateRuleSetRequest.update_mask:type_name -> google.protobuf.FieldMask
+	18, // 13: agni.v1.webapi.ImportRuleSetFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
+	20, // 14: agni.v1.webapi.LinkRuleSetRequest.source:type_name -> agni.v1.webapi.ArtifactSource
+	1,  // 15: agni.v1.webapi.SyncRuleSetResponse.rule_set:type_name -> agni.v1.webapi.RuleSet
+	22, // 16: agni.v1.webapi.RuleSetConfig.EdgeClassesEntry.value:type_name -> agni.v1.config.EdgeClass
+	23, // 17: agni.v1.webapi.RuleSetConfig.GroupKindsEntry.value:type_name -> agni.v1.config.GroupKind
+	2,  // 18: agni.v1.webapi.RuleSetService.CreateRuleSet:input_type -> agni.v1.webapi.CreateRuleSetRequest
+	3,  // 19: agni.v1.webapi.RuleSetService.GetRuleSet:input_type -> agni.v1.webapi.GetRuleSetRequest
+	4,  // 20: agni.v1.webapi.RuleSetService.ListRuleSets:input_type -> agni.v1.webapi.ListRuleSetsRequest
+	6,  // 21: agni.v1.webapi.RuleSetService.UpdateRuleSet:input_type -> agni.v1.webapi.UpdateRuleSetRequest
+	7,  // 22: agni.v1.webapi.RuleSetService.DeleteRuleSet:input_type -> agni.v1.webapi.DeleteRuleSetRequest
+	8,  // 23: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:input_type -> agni.v1.webapi.ImportRuleSetFilesRequest
+	9,  // 24: agni.v1.webapi.RuleSetService.LinkRuleSet:input_type -> agni.v1.webapi.LinkRuleSetRequest
+	10, // 25: agni.v1.webapi.RuleSetService.UnlinkRuleSet:input_type -> agni.v1.webapi.UnlinkRuleSetRequest
+	11, // 26: agni.v1.webapi.RuleSetService.SyncRuleSet:input_type -> agni.v1.webapi.SyncRuleSetRequest
+	1,  // 27: agni.v1.webapi.RuleSetService.CreateRuleSet:output_type -> agni.v1.webapi.RuleSet
+	1,  // 28: agni.v1.webapi.RuleSetService.GetRuleSet:output_type -> agni.v1.webapi.RuleSet
+	5,  // 29: agni.v1.webapi.RuleSetService.ListRuleSets:output_type -> agni.v1.webapi.ListRuleSetsResponse
+	1,  // 30: agni.v1.webapi.RuleSetService.UpdateRuleSet:output_type -> agni.v1.webapi.RuleSet
+	24, // 31: agni.v1.webapi.RuleSetService.DeleteRuleSet:output_type -> google.protobuf.Empty
+	1,  // 32: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:output_type -> agni.v1.webapi.RuleSet
+	1,  // 33: agni.v1.webapi.RuleSetService.LinkRuleSet:output_type -> agni.v1.webapi.RuleSet
+	1,  // 34: agni.v1.webapi.RuleSetService.UnlinkRuleSet:output_type -> agni.v1.webapi.RuleSet
+	12, // 35: agni.v1.webapi.RuleSetService.SyncRuleSet:output_type -> agni.v1.webapi.SyncRuleSetResponse
+	27, // [27:36] is the sub-list for method output_type
+	18, // [18:27] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_rulesets_proto_init() }
@@ -999,7 +1046,7 @@ func file_agni_v1_webapi_rulesets_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_rulesets_proto_rawDesc), len(file_agni_v1_webapi_rulesets_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

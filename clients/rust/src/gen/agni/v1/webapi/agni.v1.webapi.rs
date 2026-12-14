@@ -134,6 +134,14 @@ pub struct AnalysisConfig {
     /// and quantities. A nearer declaration replaces a further one, as with the convention.
     #[prost(message, optional, tag="16")]
     pub bom: ::core::option::Option<super::config::BomMapping>,
+    /// edge_classes, group_kinds and asserts say what to check, as a rule set does (agni 2491). They
+    /// load and are checked, and nothing evaluates them yet.
+    #[prost(map="string, message", tag="17")]
+    pub edge_classes: ::std::collections::HashMap<::prost::alloc::string::String, super::config::EdgeClass>,
+    #[prost(map="string, message", tag="18")]
+    pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
+    #[prost(message, repeated, tag="19")]
+    pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
 }
 /// NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
 /// that name.
@@ -6070,6 +6078,14 @@ pub struct RuleSetConfig {
     /// naming_rules are the naming rules, `conventions.rules` in project.yaml.
     #[prost(message, repeated, tag="7")]
     pub naming_rules: ::prost::alloc::vec::Vec<super::config::NamingRule>,
+    /// edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+    /// key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+    #[prost(map="string, message", tag="8")]
+    pub edge_classes: ::std::collections::HashMap<::prost::alloc::string::String, super::config::EdgeClass>,
+    #[prost(map="string, message", tag="9")]
+    pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
+    #[prost(message, repeated, tag="10")]
+    pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
 }
 /// RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".
 #[derive(Clone, PartialEq, ::prost::Message)]

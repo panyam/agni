@@ -12,13 +12,15 @@ import type { DesignIntent } from "../config/intent_pb";
 import { file_agni_v1_config_intent } from "../config/intent_pb";
 import type { NamingConvention } from "../config/naming_pb";
 import { file_agni_v1_config_naming } from "../config/naming_pb";
+import type { Assert, EdgeClass, GroupKind } from "../config/packs_pb";
+import { file_agni_v1_config_packs } from "../config/packs_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file agni/v1/webapi/config.proto.
  */
 export const file_agni_v1_webapi_config: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3dlYmFwaS9jb25maWcucHJvdG8SDmFnbmkudjEud2ViYXBpItkECg5BbmFseXNpc0NvbmZpZxI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24SFAoMcHJvZmlsZV91cmlzGAMgAygJEhIKCnBhcmFtX3VyaXMYBCADKAkSMgoKY2hlY2tsaXN0cxgMIAMoCzIeLmFnbmkudjEud2ViYXBpLk5hbWVkQ2hlY2tsaXN0EiwKBmludGVudBgNIAEoCzIcLmFnbmkudjEuY29uZmlnLkRlc2lnbkludGVudBIPCgdleHRlbmRzGAcgASgJEhgKEHN5bWJvbF9wYXRoX3VyaXMYCCADKAkSFAoMbGlicmFyeV91cmlzGAkgAygJEhYKDnF1ZXJ5X3NldF91cmlzGA4gAygJEhEKCXJ1bGVfdXJpcxgPIAMoCRI2Cg9saWJyYXJ5X21vZHVsZXMYCiADKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5TW9kdWxlEkUKDGxpYnJhcnlfZG9jcxgLIAMoCzIvLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnLkxpYnJhcnlEb2NzRW50cnkSJwoDYm9tGBAgASgLMhouYWduaS52MS5jb25maWcuQm9tTWFwcGluZxoyChBMaWJyYXJ5RG9jc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFKBAgCEANKBAgFEAZKBAgGEAdSD2NvbnZlbnRpb25zX3VyaVINY2hlY2tsaXN0X3VyaVIKaW50ZW50X3VyaSJnCg5OYW1lZENoZWNrbGlzdBIMCgRuYW1lGAEgASgJEjAKCG1hbmlmZXN0GAIgASgLMh4uYWduaS52MS5jaGVja3MuUmV2aWV3TWFuaWZlc3QSFQoNaXRlbXNfZGlyX3VyaRgDIAEoCSJNCg1MaWJyYXJ5TW9kdWxlEgwKBHBhdGgYASABKAkSEAoIbGFuZ3VhZ2UYAiABKAkSDAoEdGV4dBgDIAEoCRIOCgZzb3VyY2UYBCABKAkiYwoNT3ZlcmxheUNvbmZpZxIuCgZjb25maWcYBCABKAsyHi5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZxIWCg5pZ25vcmVfcHJvamVjdBgDIAEoCEoECAEQAkoECAIQA0IuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_checks_checks, file_agni_v1_config_bom, file_agni_v1_config_intent, file_agni_v1_config_naming]);
+  fileDesc("ChthZ25pL3YxL3dlYmFwaS9jb25maWcucHJvdG8SDmFnbmkudjEud2ViYXBpIqsHCg5BbmFseXNpc0NvbmZpZxI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24SFAoMcHJvZmlsZV91cmlzGAMgAygJEhIKCnBhcmFtX3VyaXMYBCADKAkSMgoKY2hlY2tsaXN0cxgMIAMoCzIeLmFnbmkudjEud2ViYXBpLk5hbWVkQ2hlY2tsaXN0EiwKBmludGVudBgNIAEoCzIcLmFnbmkudjEuY29uZmlnLkRlc2lnbkludGVudBIPCgdleHRlbmRzGAcgASgJEhgKEHN5bWJvbF9wYXRoX3VyaXMYCCADKAkSFAoMbGlicmFyeV91cmlzGAkgAygJEhYKDnF1ZXJ5X3NldF91cmlzGA4gAygJEhEKCXJ1bGVfdXJpcxgPIAMoCRI2Cg9saWJyYXJ5X21vZHVsZXMYCiADKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5TW9kdWxlEkUKDGxpYnJhcnlfZG9jcxgLIAMoCzIvLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnLkxpYnJhcnlEb2NzRW50cnkSJwoDYm9tGBAgASgLMhouYWduaS52MS5jb25maWcuQm9tTWFwcGluZxJFCgxlZGdlX2NsYXNzZXMYESADKAsyLy5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZy5FZGdlQ2xhc3Nlc0VudHJ5EkMKC2dyb3VwX2tpbmRzGBIgAygLMi4uYWduaS52MS53ZWJhcGkuQW5hbHlzaXNDb25maWcuR3JvdXBLaW5kc0VudHJ5EicKB2Fzc2VydHMYEyADKAsyFi5hZ25pLnYxLmNvbmZpZy5Bc3NlcnQaMgoQTGlicmFyeURvY3NFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBGk0KEEVkZ2VDbGFzc2VzRW50cnkSCwoDa2V5GAEgASgJEigKBXZhbHVlGAIgASgLMhkuYWduaS52MS5jb25maWcuRWRnZUNsYXNzOgI4ARpMCg9Hcm91cEtpbmRzRW50cnkSCwoDa2V5GAEgASgJEigKBXZhbHVlGAIgASgLMhkuYWduaS52MS5jb25maWcuR3JvdXBLaW5kOgI4AUoECAIQA0oECAUQBkoECAYQB1IPY29udmVudGlvbnNfdXJpUg1jaGVja2xpc3RfdXJpUgppbnRlbnRfdXJpImcKDk5hbWVkQ2hlY2tsaXN0EgwKBG5hbWUYASABKAkSMAoIbWFuaWZlc3QYAiABKAsyHi5hZ25pLnYxLmNoZWNrcy5SZXZpZXdNYW5pZmVzdBIVCg1pdGVtc19kaXJfdXJpGAMgASgJIk0KDUxpYnJhcnlNb2R1bGUSDAoEcGF0aBgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBnNvdXJjZRgEIAEoCSJjCg1PdmVybGF5Q29uZmlnEi4KBmNvbmZpZxgEIAEoCzIeLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnEhYKDmlnbm9yZV9wcm9qZWN0GAMgASgISgQIARACSgQIAhADQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_config_bom, file_agni_v1_config_intent, file_agni_v1_config_naming, file_agni_v1_config_packs]);
 
 /**
  * This file defines AnalysisConfig. It is the one shape for the config that decides WHAT a design is
@@ -208,6 +210,24 @@ export type AnalysisConfig = Message<"agni.v1.webapi.AnalysisConfig"> & {
    * @generated from field: agni.v1.config.BomMapping bom = 16;
    */
   bom?: BomMapping | undefined;
+
+  /**
+   * edge_classes, group_kinds and asserts say what to check, as a rule set does (agni 2491). They
+   * load and are checked, and nothing evaluates them yet.
+   *
+   * @generated from field: map<string, agni.v1.config.EdgeClass> edge_classes = 17;
+   */
+  edgeClasses: { [key: string]: EdgeClass };
+
+  /**
+   * @generated from field: map<string, agni.v1.config.GroupKind> group_kinds = 18;
+   */
+  groupKinds: { [key: string]: GroupKind };
+
+  /**
+   * @generated from field: repeated agni.v1.config.Assert asserts = 19;
+   */
+  asserts: Assert[];
 };
 
 /**

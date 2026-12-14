@@ -1,6 +1,7 @@
 import datetime
 
 from agni.v1.config import naming_pb2 as _naming_pb2
+from agni.v1.config import packs_pb2 as _packs_pb2
 from agni.v1.webapi import config_pb2 as _config_pb2
 from agni.v1.webapi import designs_pb2 as _designs_pb2
 from agni.v1.webapi import snapshot_pb2 as _snapshot_pb2
@@ -16,7 +17,21 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class RuleSetConfig(_message.Message):
-    __slots__ = ("rule_uris", "query_set_uris", "profile_uris", "param_uris", "checklists", "naming_namespace", "naming_rules")
+    __slots__ = ("rule_uris", "query_set_uris", "profile_uris", "param_uris", "checklists", "naming_namespace", "naming_rules", "edge_classes", "group_kinds", "asserts")
+    class EdgeClassesEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _packs_pb2.EdgeClass
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_packs_pb2.EdgeClass, _Mapping]] = ...) -> None: ...
+    class GroupKindsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _packs_pb2.GroupKind
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_packs_pb2.GroupKind, _Mapping]] = ...) -> None: ...
     RULE_URIS_FIELD_NUMBER: _ClassVar[int]
     QUERY_SET_URIS_FIELD_NUMBER: _ClassVar[int]
     PROFILE_URIS_FIELD_NUMBER: _ClassVar[int]
@@ -24,6 +39,9 @@ class RuleSetConfig(_message.Message):
     CHECKLISTS_FIELD_NUMBER: _ClassVar[int]
     NAMING_NAMESPACE_FIELD_NUMBER: _ClassVar[int]
     NAMING_RULES_FIELD_NUMBER: _ClassVar[int]
+    EDGE_CLASSES_FIELD_NUMBER: _ClassVar[int]
+    GROUP_KINDS_FIELD_NUMBER: _ClassVar[int]
+    ASSERTS_FIELD_NUMBER: _ClassVar[int]
     rule_uris: _containers.RepeatedScalarFieldContainer[str]
     query_set_uris: _containers.RepeatedScalarFieldContainer[str]
     profile_uris: _containers.RepeatedScalarFieldContainer[str]
@@ -31,7 +49,10 @@ class RuleSetConfig(_message.Message):
     checklists: _containers.RepeatedCompositeFieldContainer[_config_pb2.NamedChecklist]
     naming_namespace: str
     naming_rules: _containers.RepeatedCompositeFieldContainer[_naming_pb2.NamingRule]
-    def __init__(self, rule_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[_config_pb2.NamedChecklist, _Mapping]]] = ..., naming_namespace: _Optional[str] = ..., naming_rules: _Optional[_Iterable[_Union[_naming_pb2.NamingRule, _Mapping]]] = ...) -> None: ...
+    edge_classes: _containers.MessageMap[str, _packs_pb2.EdgeClass]
+    group_kinds: _containers.MessageMap[str, _packs_pb2.GroupKind]
+    asserts: _containers.RepeatedCompositeFieldContainer[_packs_pb2.Assert]
+    def __init__(self, rule_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[_config_pb2.NamedChecklist, _Mapping]]] = ..., naming_namespace: _Optional[str] = ..., naming_rules: _Optional[_Iterable[_Union[_naming_pb2.NamingRule, _Mapping]]] = ..., edge_classes: _Optional[_Mapping[str, _packs_pb2.EdgeClass]] = ..., group_kinds: _Optional[_Mapping[str, _packs_pb2.GroupKind]] = ..., asserts: _Optional[_Iterable[_Union[_packs_pb2.Assert, _Mapping]]] = ...) -> None: ...
 
 class RuleSet(_message.Message):
     __slots__ = ("name", "title", "config", "files", "uri", "hash", "update_time", "source")

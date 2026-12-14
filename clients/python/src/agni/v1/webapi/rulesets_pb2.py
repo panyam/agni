@@ -23,6 +23,7 @@ _sym_db = _symbol_database.Default()
 
 
 from agni.v1.config import naming_pb2 as agni_dot_v1_dot_config_dot_naming__pb2
+from agni.v1.config import packs_pb2 as agni_dot_v1_dot_config_dot_packs__pb2
 from agni.v1.webapi import config_pb2 as agni_dot_v1_dot_webapi_dot_config__pb2
 from agni.v1.webapi import designs_pb2 as agni_dot_v1_dot_webapi_dot_designs__pb2
 from agni.v1.webapi import snapshot_pb2 as agni_dot_v1_dot_webapi_dot_snapshot__pb2
@@ -31,7 +32,7 @@ from google.protobuf import field_mask_pb2 as google_dot_protobuf_dot_field__mas
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1d\x61gni/v1/webapi/rulesets.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/config/naming.proto\x1a\x1b\x61gni/v1/webapi/config.proto\x1a\x1c\x61gni/v1/webapi/designs.proto\x1a\x1d\x61gni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x02\n\rRuleSetConfig\x12\x1b\n\trule_uris\x18\x01 \x03(\tR\x08ruleUris\x12$\n\x0equery_set_uris\x18\x02 \x03(\tR\x0cquerySetUris\x12!\n\x0cprofile_uris\x18\x03 \x03(\tR\x0bprofileUris\x12\x1d\n\nparam_uris\x18\x04 \x03(\tR\tparamUris\x12>\n\nchecklists\x18\x05 \x03(\x0b\x32\x1e.agni.v1.webapi.NamedChecklistR\nchecklists\x12)\n\x10naming_namespace\x18\x06 \x01(\tR\x0fnamingNamespace\x12=\n\x0cnaming_rules\x18\x07 \x03(\x0b\x32\x1a.agni.v1.config.NamingRuleR\x0bnamingRules\"\xb9\x02\n\x07RuleSet\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x35\n\x06\x63onfig\x18\x03 \x01(\x0b\x32\x1d.agni.v1.webapi.RuleSetConfigR\x06\x63onfig\x12\x32\n\x05\x66iles\x18\x04 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x10\n\x03uri\x18\x05 \x01(\tR\x03uri\x12\x12\n\x04hash\x18\x06 \x01(\tR\x04hash\x12;\n\x0bupdate_time\x18\x07 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x36\n\x06source\x18\x08 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\"j\n\x14\x43reateRuleSetRequest\x12\x1e\n\x0brule_set_id\x18\x01 \x01(\tR\truleSetId\x12\x32\n\x08rule_set\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x07ruleSet\"\'\n\x11GetRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"i\n\x13ListRuleSetsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"t\n\x14ListRuleSetsResponse\x12\x34\n\trule_sets\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x08ruleSets\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x87\x01\n\x14UpdateRuleSetRequest\x12\x32\n\x08rule_set\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x07ruleSet\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"*\n\x14\x44\x65leteRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\x85\x01\n\x19ImportRuleSetFilesRequest\x12\x1e\n\x0brule_set_id\x18\x01 \x01(\tR\truleSetId\x12\x32\n\x05\x66iles\x18\x02 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"\x82\x01\n\x12LinkRuleSetRequest\x12\x1e\n\x0brule_set_id\x18\x01 \x01(\tR\truleSetId\x12\x36\n\x06source\x18\x02 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"*\n\x14UnlinkRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"(\n\x12SyncRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\xa5\x01\n\x13SyncRuleSetResponse\x12\x32\n\x08rule_set\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x07ruleSet\x12!\n\x0c\x66rom_version\x18\x02 \x01(\tR\x0b\x66romVersion\x12\x1d\n\nto_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n\x07\x63hanged\x18\x04 \x01(\x08R\x07\x63hanged2\xf2\x05\n\x0eRuleSetService\x12N\n\rCreateRuleSet\x12$.agni.v1.webapi.CreateRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12H\n\nGetRuleSet\x12!.agni.v1.webapi.GetRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12Y\n\x0cListRuleSets\x12#.agni.v1.webapi.ListRuleSetsRequest\x1a$.agni.v1.webapi.ListRuleSetsResponse\x12N\n\rUpdateRuleSet\x12$.agni.v1.webapi.UpdateRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12M\n\rDeleteRuleSet\x12$.agni.v1.webapi.DeleteRuleSetRequest\x1a\x16.google.protobuf.Empty\x12X\n\x12ImportRuleSetFiles\x12).agni.v1.webapi.ImportRuleSetFilesRequest\x1a\x17.agni.v1.webapi.RuleSet\x12J\n\x0bLinkRuleSet\x12\".agni.v1.webapi.LinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12N\n\rUnlinkRuleSet\x12$.agni.v1.webapi.UnlinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12V\n\x0bSyncRuleSet\x12\".agni.v1.webapi.SyncRuleSetRequest\x1a#.agni.v1.webapi.SyncRuleSetResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1d\x61gni/v1/webapi/rulesets.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/config/naming.proto\x1a\x1a\x61gni/v1/config/packs.proto\x1a\x1b\x61gni/v1/webapi/config.proto\x1a\x1c\x61gni/v1/webapi/designs.proto\x1a\x1d\x61gni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x05\n\rRuleSetConfig\x12\x1b\n\trule_uris\x18\x01 \x03(\tR\x08ruleUris\x12$\n\x0equery_set_uris\x18\x02 \x03(\tR\x0cquerySetUris\x12!\n\x0cprofile_uris\x18\x03 \x03(\tR\x0bprofileUris\x12\x1d\n\nparam_uris\x18\x04 \x03(\tR\tparamUris\x12>\n\nchecklists\x18\x05 \x03(\x0b\x32\x1e.agni.v1.webapi.NamedChecklistR\nchecklists\x12)\n\x10naming_namespace\x18\x06 \x01(\tR\x0fnamingNamespace\x12=\n\x0cnaming_rules\x18\x07 \x03(\x0b\x32\x1a.agni.v1.config.NamingRuleR\x0bnamingRules\x12Q\n\x0c\x65\x64ge_classes\x18\x08 \x03(\x0b\x32..agni.v1.webapi.RuleSetConfig.EdgeClassesEntryR\x0b\x65\x64geClasses\x12N\n\x0bgroup_kinds\x18\t \x03(\x0b\x32-.agni.v1.webapi.RuleSetConfig.GroupKindsEntryR\ngroupKinds\x12\x30\n\x07\x61sserts\x18\n \x03(\x0b\x32\x16.agni.v1.config.AssertR\x07\x61sserts\x1aY\n\x10\x45\x64geClassesEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12/\n\x05value\x18\x02 \x01(\x0b\x32\x19.agni.v1.config.EdgeClassR\x05value:\x02\x38\x01\x1aX\n\x0fGroupKindsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12/\n\x05value\x18\x02 \x01(\x0b\x32\x19.agni.v1.config.GroupKindR\x05value:\x02\x38\x01\"\xb9\x02\n\x07RuleSet\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x35\n\x06\x63onfig\x18\x03 \x01(\x0b\x32\x1d.agni.v1.webapi.RuleSetConfigR\x06\x63onfig\x12\x32\n\x05\x66iles\x18\x04 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x10\n\x03uri\x18\x05 \x01(\tR\x03uri\x12\x12\n\x04hash\x18\x06 \x01(\tR\x04hash\x12;\n\x0bupdate_time\x18\x07 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x36\n\x06source\x18\x08 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\"j\n\x14\x43reateRuleSetRequest\x12\x1e\n\x0brule_set_id\x18\x01 \x01(\tR\truleSetId\x12\x32\n\x08rule_set\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x07ruleSet\"\'\n\x11GetRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"i\n\x13ListRuleSetsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"t\n\x14ListRuleSetsResponse\x12\x34\n\trule_sets\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x08ruleSets\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x87\x01\n\x14UpdateRuleSetRequest\x12\x32\n\x08rule_set\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x07ruleSet\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"*\n\x14\x44\x65leteRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\x85\x01\n\x19ImportRuleSetFilesRequest\x12\x1e\n\x0brule_set_id\x18\x01 \x01(\tR\truleSetId\x12\x32\n\x05\x66iles\x18\x02 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"\x82\x01\n\x12LinkRuleSetRequest\x12\x1e\n\x0brule_set_id\x18\x01 \x01(\tR\truleSetId\x12\x36\n\x06source\x18\x02 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"*\n\x14UnlinkRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"(\n\x12SyncRuleSetRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\xa5\x01\n\x13SyncRuleSetResponse\x12\x32\n\x08rule_set\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.RuleSetR\x07ruleSet\x12!\n\x0c\x66rom_version\x18\x02 \x01(\tR\x0b\x66romVersion\x12\x1d\n\nto_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n\x07\x63hanged\x18\x04 \x01(\x08R\x07\x63hanged2\xf2\x05\n\x0eRuleSetService\x12N\n\rCreateRuleSet\x12$.agni.v1.webapi.CreateRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12H\n\nGetRuleSet\x12!.agni.v1.webapi.GetRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12Y\n\x0cListRuleSets\x12#.agni.v1.webapi.ListRuleSetsRequest\x1a$.agni.v1.webapi.ListRuleSetsResponse\x12N\n\rUpdateRuleSet\x12$.agni.v1.webapi.UpdateRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12M\n\rDeleteRuleSet\x12$.agni.v1.webapi.DeleteRuleSetRequest\x1a\x16.google.protobuf.Empty\x12X\n\x12ImportRuleSetFiles\x12).agni.v1.webapi.ImportRuleSetFilesRequest\x1a\x17.agni.v1.webapi.RuleSet\x12J\n\x0bLinkRuleSet\x12\".agni.v1.webapi.LinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12N\n\rUnlinkRuleSet\x12$.agni.v1.webapi.UnlinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12V\n\x0bSyncRuleSet\x12\".agni.v1.webapi.SyncRuleSetRequest\x1a#.agni.v1.webapi.SyncRuleSetResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,32 +40,40 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'agni.v1.webapi.rulesets_pb2
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/webapi'
-  _globals['_RULESETCONFIG']._serialized_start=265
-  _globals['_RULESETCONFIG']._serialized_end=583
-  _globals['_RULESET']._serialized_start=586
-  _globals['_RULESET']._serialized_end=899
-  _globals['_CREATERULESETREQUEST']._serialized_start=901
-  _globals['_CREATERULESETREQUEST']._serialized_end=1007
-  _globals['_GETRULESETREQUEST']._serialized_start=1009
-  _globals['_GETRULESETREQUEST']._serialized_end=1048
-  _globals['_LISTRULESETSREQUEST']._serialized_start=1050
-  _globals['_LISTRULESETSREQUEST']._serialized_end=1155
-  _globals['_LISTRULESETSRESPONSE']._serialized_start=1157
-  _globals['_LISTRULESETSRESPONSE']._serialized_end=1273
-  _globals['_UPDATERULESETREQUEST']._serialized_start=1276
-  _globals['_UPDATERULESETREQUEST']._serialized_end=1411
-  _globals['_DELETERULESETREQUEST']._serialized_start=1413
-  _globals['_DELETERULESETREQUEST']._serialized_end=1455
-  _globals['_IMPORTRULESETFILESREQUEST']._serialized_start=1458
-  _globals['_IMPORTRULESETFILESREQUEST']._serialized_end=1591
-  _globals['_LINKRULESETREQUEST']._serialized_start=1594
-  _globals['_LINKRULESETREQUEST']._serialized_end=1724
-  _globals['_UNLINKRULESETREQUEST']._serialized_start=1726
-  _globals['_UNLINKRULESETREQUEST']._serialized_end=1768
-  _globals['_SYNCRULESETREQUEST']._serialized_start=1770
-  _globals['_SYNCRULESETREQUEST']._serialized_end=1810
-  _globals['_SYNCRULESETRESPONSE']._serialized_start=1813
-  _globals['_SYNCRULESETRESPONSE']._serialized_end=1978
-  _globals['_RULESETSERVICE']._serialized_start=1981
-  _globals['_RULESETSERVICE']._serialized_end=2735
+  _globals['_RULESETCONFIG_EDGECLASSESENTRY']._loaded_options = None
+  _globals['_RULESETCONFIG_EDGECLASSESENTRY']._serialized_options = b'8\001'
+  _globals['_RULESETCONFIG_GROUPKINDSENTRY']._loaded_options = None
+  _globals['_RULESETCONFIG_GROUPKINDSENTRY']._serialized_options = b'8\001'
+  _globals['_RULESETCONFIG']._serialized_start=293
+  _globals['_RULESETCONFIG']._serialized_end=1005
+  _globals['_RULESETCONFIG_EDGECLASSESENTRY']._serialized_start=826
+  _globals['_RULESETCONFIG_EDGECLASSESENTRY']._serialized_end=915
+  _globals['_RULESETCONFIG_GROUPKINDSENTRY']._serialized_start=917
+  _globals['_RULESETCONFIG_GROUPKINDSENTRY']._serialized_end=1005
+  _globals['_RULESET']._serialized_start=1008
+  _globals['_RULESET']._serialized_end=1321
+  _globals['_CREATERULESETREQUEST']._serialized_start=1323
+  _globals['_CREATERULESETREQUEST']._serialized_end=1429
+  _globals['_GETRULESETREQUEST']._serialized_start=1431
+  _globals['_GETRULESETREQUEST']._serialized_end=1470
+  _globals['_LISTRULESETSREQUEST']._serialized_start=1472
+  _globals['_LISTRULESETSREQUEST']._serialized_end=1577
+  _globals['_LISTRULESETSRESPONSE']._serialized_start=1579
+  _globals['_LISTRULESETSRESPONSE']._serialized_end=1695
+  _globals['_UPDATERULESETREQUEST']._serialized_start=1698
+  _globals['_UPDATERULESETREQUEST']._serialized_end=1833
+  _globals['_DELETERULESETREQUEST']._serialized_start=1835
+  _globals['_DELETERULESETREQUEST']._serialized_end=1877
+  _globals['_IMPORTRULESETFILESREQUEST']._serialized_start=1880
+  _globals['_IMPORTRULESETFILESREQUEST']._serialized_end=2013
+  _globals['_LINKRULESETREQUEST']._serialized_start=2016
+  _globals['_LINKRULESETREQUEST']._serialized_end=2146
+  _globals['_UNLINKRULESETREQUEST']._serialized_start=2148
+  _globals['_UNLINKRULESETREQUEST']._serialized_end=2190
+  _globals['_SYNCRULESETREQUEST']._serialized_start=2192
+  _globals['_SYNCRULESETREQUEST']._serialized_end=2232
+  _globals['_SYNCRULESETRESPONSE']._serialized_start=2235
+  _globals['_SYNCRULESETRESPONSE']._serialized_end=2400
+  _globals['_RULESETSERVICE']._serialized_start=2403
+  _globals['_RULESETSERVICE']._serialized_end=3157
 # @@protoc_insertion_point(module_scope)
