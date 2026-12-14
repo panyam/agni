@@ -5,7 +5,15 @@
 # datasheet side as a release of its own beside agni (agni issue 2502).
 ROOT := $(abspath ../..)
 
-.PHONY: up down delete reset status seed reload watch ca ds-up ds-down ds-reset
+.PHONY: help up down delete reset status seed reload watch ca ds-up ds-down ds-reset
+
+# help lists the targets as make team-<target>, from team.sh's header, which stays their one list.
+help:
+	@echo "A team's install on this machine. Run each target from the repo root:"
+	@echo
+	@sed -n -e 's/^#   team\.sh \([a-z-]*\)/  make team-\1  /p' -e 's/^#                     /                        /p' team.sh
+	@echo
+	@echo "The guide: https://panyam.github.io/agni/build/team-install/"
 
 up down delete reset status reload watch ca ds-up ds-down ds-reset:
 	./team.sh $@

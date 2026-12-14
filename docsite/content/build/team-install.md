@@ -15,6 +15,7 @@ and keeps it running so you can walk it like a customer (agni issue 2472).
 make team-up        # the cluster, Postgres, the bucket and agni at this checkout
 make team-seed      # projects, series and revisions from ../agni-samples
 make team-ca        # prints the one command that makes your browser trust it
+make team-help      # lists every team target
 ```
 
 `team-up` and `team-status` end by saying whether this machine trusts the install's CA. When it
