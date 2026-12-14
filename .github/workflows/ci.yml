@@ -16,9 +16,13 @@ name: ci
 # a pull request that touches anything else still runs everything. CLAUDE.md, CONSTRAINTS.md,
 # CONTRIBUTING.md and RELEASING.md are not listed, since tests or scripts read them, and neither is
 # docsite/**, since its tests read every page.
+#
+# devci's merge queue (panyam/devloop#122) merges queued PRs onto main and pushes the result to
+# mq/batch-<sha>. This workflow tests that branch, and devci moves main to the commit once every
+# check on it passes.
 on:
   push:
-    branches: [main]
+    branches: [main, "mq/**"]
     paths-ignore:
       - README.md
       - CHANGELOG.md
