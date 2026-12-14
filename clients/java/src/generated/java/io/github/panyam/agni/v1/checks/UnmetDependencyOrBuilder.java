@@ -133,4 +133,55 @@ public interface UnmetDependencyOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDocumentBytes();
+
+  /**
+   * <pre>
+   * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+   * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+   * entry joining the two names, not a document. part_maker is the part's maker as the design states
+   * it, and datasheet_makers the makers the entries name.
+   * </pre>
+   *
+   * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+   * @return The partMaker.
+   */
+  java.lang.String getPartMaker();
+  /**
+   * <pre>
+   * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+   * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+   * entry joining the two names, not a document. part_maker is the part's maker as the design states
+   * it, and datasheet_makers the makers the entries name.
+   * </pre>
+   *
+   * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+   * @return The bytes for partMaker.
+   */
+  com.google.protobuf.ByteString
+      getPartMakerBytes();
+
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @return A list containing the datasheetMakers.
+   */
+  java.util.List<java.lang.String>
+      getDatasheetMakersList();
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @return The count of datasheetMakers.
+   */
+  int getDatasheetMakersCount();
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetMakers at the given index.
+   */
+  java.lang.String getDatasheetMakers(int index);
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetMakers at the given index.
+   */
+  com.google.protobuf.ByteString
+      getDatasheetMakersBytes(int index);
 }

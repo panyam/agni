@@ -17671,12 +17671,18 @@ impl serde::Serialize for GetLexiconRequest {
         if self.candidate.is_some() {
             len += 1;
         }
+        if self.maker_misses {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetLexiconRequest", len)?;
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
         }
         if let Some(v) = self.candidate.as_ref() {
             struct_ser.serialize_field("candidate", v)?;
+        }
+        if self.maker_misses {
+            struct_ser.serialize_field("makerMisses", &self.maker_misses)?;
         }
         struct_ser.end()
     }
@@ -17690,12 +17696,15 @@ impl<'de> serde::Deserialize<'de> for GetLexiconRequest {
         const FIELDS: &[&str] = &[
             "snapshot",
             "candidate",
+            "maker_misses",
+            "makerMisses",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Snapshot,
             Candidate,
+            MakerMisses,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -17719,6 +17728,7 @@ impl<'de> serde::Deserialize<'de> for GetLexiconRequest {
                         match value {
                             "snapshot" => Ok(GeneratedField::Snapshot),
                             "candidate" => Ok(GeneratedField::Candidate),
+                            "makerMisses" | "maker_misses" => Ok(GeneratedField::MakerMisses),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -17740,6 +17750,7 @@ impl<'de> serde::Deserialize<'de> for GetLexiconRequest {
             {
                 let mut snapshot__ = None;
                 let mut candidate__ = None;
+                let mut maker_misses__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Snapshot => {
@@ -17754,11 +17765,18 @@ impl<'de> serde::Deserialize<'de> for GetLexiconRequest {
                             }
                             candidate__ = map_.next_value()?;
                         }
+                        GeneratedField::MakerMisses => {
+                            if maker_misses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("makerMisses"));
+                            }
+                            maker_misses__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetLexiconRequest {
                     snapshot: snapshot__.unwrap_or_default(),
                     candidate: candidate__,
+                    maker_misses: maker_misses__.unwrap_or_default(),
                 })
             }
         }
@@ -17782,6 +17800,9 @@ impl serde::Serialize for GetLexiconResponse {
         if self.convention.is_some() {
             len += 1;
         }
+        if !self.maker_misses.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetLexiconResponse", len)?;
         if !self.entries.is_empty() {
             struct_ser.serialize_field("entries", &self.entries)?;
@@ -17791,6 +17812,9 @@ impl serde::Serialize for GetLexiconResponse {
         }
         if let Some(v) = self.convention.as_ref() {
             struct_ser.serialize_field("convention", v)?;
+        }
+        if !self.maker_misses.is_empty() {
+            struct_ser.serialize_field("makerMisses", &self.maker_misses)?;
         }
         struct_ser.end()
     }
@@ -17805,6 +17829,8 @@ impl<'de> serde::Deserialize<'de> for GetLexiconResponse {
             "entries",
             "effective",
             "convention",
+            "maker_misses",
+            "makerMisses",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -17812,6 +17838,7 @@ impl<'de> serde::Deserialize<'de> for GetLexiconResponse {
             Entries,
             Effective,
             Convention,
+            MakerMisses,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -17836,6 +17863,7 @@ impl<'de> serde::Deserialize<'de> for GetLexiconResponse {
                             "entries" => Ok(GeneratedField::Entries),
                             "effective" => Ok(GeneratedField::Effective),
                             "convention" => Ok(GeneratedField::Convention),
+                            "makerMisses" | "maker_misses" => Ok(GeneratedField::MakerMisses),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -17858,6 +17886,7 @@ impl<'de> serde::Deserialize<'de> for GetLexiconResponse {
                 let mut entries__ = None;
                 let mut effective__ = None;
                 let mut convention__ = None;
+                let mut maker_misses__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Entries => {
@@ -17878,12 +17907,19 @@ impl<'de> serde::Deserialize<'de> for GetLexiconResponse {
                             }
                             convention__ = map_.next_value()?;
                         }
+                        GeneratedField::MakerMisses => {
+                            if maker_misses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("makerMisses"));
+                            }
+                            maker_misses__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetLexiconResponse {
                     entries: entries__.unwrap_or_default(),
                     effective: effective__,
                     convention: convention__,
+                    maker_misses: maker_misses__.unwrap_or_default(),
                 })
             }
         }
@@ -32031,6 +32067,151 @@ impl<'de> serde::Deserialize<'de> for LocateSubjectsResponse {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.LocateSubjectsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MakerMiss {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.mpn.is_empty() {
+            len += 1;
+        }
+        if !self.part_maker.is_empty() {
+            len += 1;
+        }
+        if !self.datasheet_makers.is_empty() {
+            len += 1;
+        }
+        if !self.ref_des.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.MakerMiss", len)?;
+        if !self.mpn.is_empty() {
+            struct_ser.serialize_field("mpn", &self.mpn)?;
+        }
+        if !self.part_maker.is_empty() {
+            struct_ser.serialize_field("partMaker", &self.part_maker)?;
+        }
+        if !self.datasheet_makers.is_empty() {
+            struct_ser.serialize_field("datasheetMakers", &self.datasheet_makers)?;
+        }
+        if !self.ref_des.is_empty() {
+            struct_ser.serialize_field("refDes", &self.ref_des)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MakerMiss {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "mpn",
+            "part_maker",
+            "partMaker",
+            "datasheet_makers",
+            "datasheetMakers",
+            "ref_des",
+            "refDes",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Mpn,
+            PartMaker,
+            DatasheetMakers,
+            RefDes,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "mpn" => Ok(GeneratedField::Mpn),
+                            "partMaker" | "part_maker" => Ok(GeneratedField::PartMaker),
+                            "datasheetMakers" | "datasheet_makers" => Ok(GeneratedField::DatasheetMakers),
+                            "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MakerMiss;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.MakerMiss")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MakerMiss, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut mpn__ = None;
+                let mut part_maker__ = None;
+                let mut datasheet_makers__ = None;
+                let mut ref_des__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Mpn => {
+                            if mpn__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mpn"));
+                            }
+                            mpn__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PartMaker => {
+                            if part_maker__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partMaker"));
+                            }
+                            part_maker__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DatasheetMakers => {
+                            if datasheet_makers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheetMakers"));
+                            }
+                            datasheet_makers__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RefDes => {
+                            if ref_des__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDes"));
+                            }
+                            ref_des__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(MakerMiss {
+                    mpn: mpn__.unwrap_or_default(),
+                    part_maker: part_maker__.unwrap_or_default(),
+                    datasheet_makers: datasheet_makers__.unwrap_or_default(),
+                    ref_des: ref_des__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.MakerMiss", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Mark {

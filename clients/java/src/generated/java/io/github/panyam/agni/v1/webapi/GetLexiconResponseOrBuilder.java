@@ -124,4 +124,53 @@ public interface GetLexiconResponseOrBuilder extends
    * <code>.agni.v1.config.NamingConvention convention = 3 [json_name = "convention"];</code>
    */
   io.github.panyam.agni.v1.config.NamingConventionOrBuilder getConventionOrBuilder();
+
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.MakerMiss> 
+      getMakerMissesList();
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.MakerMiss getMakerMisses(int index);
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  int getMakerMissesCount();
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.MakerMissOrBuilder> 
+      getMakerMissesOrBuilderList();
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.MakerMissOrBuilder getMakerMissesOrBuilder(
+      int index);
 }

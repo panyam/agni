@@ -51,6 +51,9 @@ private static final long serialVersionUID = 0L;
     symbol_ = "";
     source_ = 0;
     document_ = "";
+    partMaker_ = "";
+    datasheetMakers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -315,6 +318,96 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int PART_MAKER_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object partMaker_ = "";
+  /**
+   * <pre>
+   * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+   * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+   * entry joining the two names, not a document. part_maker is the part's maker as the design states
+   * it, and datasheet_makers the makers the entries name.
+   * </pre>
+   *
+   * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+   * @return The partMaker.
+   */
+  @java.lang.Override
+  public java.lang.String getPartMaker() {
+    java.lang.Object ref = partMaker_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      partMaker_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+   * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+   * entry joining the two names, not a document. part_maker is the part's maker as the design states
+   * it, and datasheet_makers the makers the entries name.
+   * </pre>
+   *
+   * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+   * @return The bytes for partMaker.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getPartMakerBytes() {
+    java.lang.Object ref = partMaker_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      partMaker_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int DATASHEET_MAKERS_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList datasheetMakers_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @return A list containing the datasheetMakers.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getDatasheetMakersList() {
+    return datasheetMakers_;
+  }
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @return The count of datasheetMakers.
+   */
+  public int getDatasheetMakersCount() {
+    return datasheetMakers_.size();
+  }
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetMakers at the given index.
+   */
+  public java.lang.String getDatasheetMakers(int index) {
+    return datasheetMakers_.get(index);
+  }
+  /**
+   * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetMakers at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getDatasheetMakersBytes(int index) {
+    return datasheetMakers_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -347,6 +440,12 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(document_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 6, document_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(partMaker_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, partMaker_);
+    }
+    for (int i = 0; i < datasheetMakers_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, datasheetMakers_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -370,6 +469,17 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(document_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(6, document_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(partMaker_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, partMaker_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < datasheetMakers_.size(); i++) {
+        dataSize += computeStringSizeNoTag(datasheetMakers_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getDatasheetMakersList().size();
     }
     return size;
   }
@@ -406,6 +516,10 @@ private static final long serialVersionUID = 0L;
     if (source_ != other.source_) return false;
     if (!getDocument()
         .equals(other.getDocument())) return false;
+    if (!getPartMaker()
+        .equals(other.getPartMaker())) return false;
+    if (!getDatasheetMakersList()
+        .equals(other.getDatasheetMakersList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -430,6 +544,12 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + source_;
     hash = (37 * hash) + DOCUMENT_FIELD_NUMBER;
     hash = (53 * hash) + getDocument().hashCode();
+    hash = (37 * hash) + PART_MAKER_FIELD_NUMBER;
+    hash = (53 * hash) + getPartMaker().hashCode();
+    if (getDatasheetMakersCount() > 0) {
+      hash = (37 * hash) + DATASHEET_MAKERS_FIELD_NUMBER;
+      hash = (53 * hash) + getDatasheetMakersList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -585,6 +705,9 @@ private static final long serialVersionUID = 0L;
       specAbsent_ = false;
       source_ = 0;
       document_ = "";
+      partMaker_ = "";
+      datasheetMakers_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -636,6 +759,13 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.document_ = document_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.partMaker_ = partMaker_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        datasheetMakers_.makeImmutable();
+        result.datasheetMakers_ = datasheetMakers_;
+      }
     }
 
     @java.lang.Override
@@ -674,6 +804,21 @@ private static final long serialVersionUID = 0L;
       if (!other.getDocument().isEmpty()) {
         document_ = other.document_;
         bitField0_ |= 0x00000020;
+        onChanged();
+      }
+      if (!other.getPartMaker().isEmpty()) {
+        partMaker_ = other.partMaker_;
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      if (!other.datasheetMakers_.isEmpty()) {
+        if (datasheetMakers_.isEmpty()) {
+          datasheetMakers_ = other.datasheetMakers_;
+          bitField0_ |= 0x00000080;
+        } else {
+          ensureDatasheetMakersIsMutable();
+          datasheetMakers_.addAll(other.datasheetMakers_);
+        }
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -730,6 +875,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 50
+            case 58: {
+              partMaker_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
+            case 66: {
+              ensureDatasheetMakersIsMutable();
+              datasheetMakers_.add(input.readStringRequireUtf8());
+              break;
+            } // case 66
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1266,6 +1421,224 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       document_ = value;
       bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object partMaker_ = "";
+    /**
+     * <pre>
+     * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+     * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+     * entry joining the two names, not a document. part_maker is the part's maker as the design states
+     * it, and datasheet_makers the makers the entries name.
+     * </pre>
+     *
+     * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+     * @return The partMaker.
+     */
+    public java.lang.String getPartMaker() {
+      java.lang.Object ref = partMaker_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        partMaker_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+     * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+     * entry joining the two names, not a document. part_maker is the part's maker as the design states
+     * it, and datasheet_makers the makers the entries name.
+     * </pre>
+     *
+     * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+     * @return The bytes for partMaker.
+     */
+    public com.google.protobuf.ByteString
+        getPartMakerBytes() {
+      java.lang.Object ref = partMaker_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        partMaker_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+     * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+     * entry joining the two names, not a document. part_maker is the part's maker as the design states
+     * it, and datasheet_makers the makers the entries name.
+     * </pre>
+     *
+     * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+     * @param value The partMaker to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPartMaker(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      partMaker_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+     * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+     * entry joining the two names, not a document. part_maker is the part's maker as the design states
+     * it, and datasheet_makers the makers the entries name.
+     * </pre>
+     *
+     * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPartMaker() {
+      partMaker_ = getDefaultInstance().getPartMaker();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+     * part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+     * entry joining the two names, not a document. part_maker is the part's maker as the design states
+     * it, and datasheet_makers the makers the entries name.
+     * </pre>
+     *
+     * <code>string part_maker = 7 [json_name = "partMaker"];</code>
+     * @param value The bytes for partMaker to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPartMakerBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      partMaker_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList datasheetMakers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureDatasheetMakersIsMutable() {
+      if (!datasheetMakers_.isModifiable()) {
+        datasheetMakers_ = new com.google.protobuf.LazyStringArrayList(datasheetMakers_);
+      }
+      bitField0_ |= 0x00000080;
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @return A list containing the datasheetMakers.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getDatasheetMakersList() {
+      datasheetMakers_.makeImmutable();
+      return datasheetMakers_;
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @return The count of datasheetMakers.
+     */
+    public int getDatasheetMakersCount() {
+      return datasheetMakers_.size();
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @param index The index of the element to return.
+     * @return The datasheetMakers at the given index.
+     */
+    public java.lang.String getDatasheetMakers(int index) {
+      return datasheetMakers_.get(index);
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the datasheetMakers at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getDatasheetMakersBytes(int index) {
+      return datasheetMakers_.getByteString(index);
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @param index The index to set the value at.
+     * @param value The datasheetMakers to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDatasheetMakers(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetMakersIsMutable();
+      datasheetMakers_.set(index, value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @param value The datasheetMakers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetMakers(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetMakersIsMutable();
+      datasheetMakers_.add(value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @param values The datasheetMakers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllDatasheetMakers(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureDatasheetMakersIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, datasheetMakers_);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDatasheetMakers() {
+      datasheetMakers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000080);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated string datasheet_makers = 8 [json_name = "datasheetMakers"];</code>
+     * @param value The bytes of the datasheetMakers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetMakersBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureDatasheetMakersIsMutable();
+      datasheetMakers_.add(value);
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }

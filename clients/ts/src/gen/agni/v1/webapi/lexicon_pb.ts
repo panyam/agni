@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/lexicon.proto.
  */
 export const file_agni_v1_webapi_lexicon: GenFile = /*@__PURE__*/
-  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9sZXhpY29uLnByb3RvEg5hZ25pLnYxLndlYmFwaSKUAQoMTGV4aWNvbkVudHJ5EhIKCnZvY2FidWxhcnkYASABKAkSDAoEa2luZBgCIAEoCRINCgV2YWx1ZRgDIAEoCRItCgZzb3VyY2UYBCABKA4yHS5hZ25pLnYxLndlYmFwaS5MZXhpY29uU291cmNlEhIKCmNvbnZlbnRpb24YBSABKAkSEAoIcmVwbGFjZWQYBiABKAgiWgoRR2V0TGV4aWNvblJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSMwoJY2FuZGlkYXRlGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbiKrAQoSR2V0TGV4aWNvblJlc3BvbnNlEi0KB2VudHJpZXMYASADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSMAoJZWZmZWN0aXZlGAIgASgLMh0uYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbhI0Cgpjb252ZW50aW9uGAMgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbiIyChFFeHBsYWluTmV0UmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRILCgNuZXQYAiABKAkimgEKEkV4cGxhaW5OZXRSZXNwb25zZRILCgNuZXQYASABKAkSIgoFcm9sZXMYAiADKAsyEy5hZ25pLnYxLmlyLk5ldFJvbGUSLQoHbWF0Y2hlcxgDIAMoCzIcLmFnbmkudjEud2ViYXBpLkxleGljb25FbnRyeRIkCgZjbGFpbXMYBCADKAsyFC5hZ25pLnYxLmlyLlByb3BlcnR5ImEKFkNvbXBhcmVMZXhpY29uc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSNQoLY29udmVudGlvbnMYAiABKAsyIC5hZ25pLnYxLmNvbmZpZy5OYW1pbmdDb252ZW50aW9uIkAKF0NvbXBhcmVMZXhpY29uc1Jlc3BvbnNlEiUKBnRhYmxlcxgBIAMoCzIVLmFnbmkudjEud2ViYXBpLlRhYmxlIlAKF1JlbmRlckNvbnZlbnRpb25SZXF1ZXN0EjUKC2NvbnZlbnRpb25zGAEgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbiJTChhSZW5kZXJDb252ZW50aW9uUmVzcG9uc2USDwoHY29udGVudBgBIAEoDBIUCgxjb250ZW50X3R5cGUYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkq1QEKDUxleGljb25Tb3VyY2USHgoaTEVYSUNPTl9TT1VSQ0VfVU5TUEVDSUZJRUQQABIaChZMRVhJQ09OX1NPVVJDRV9CVUlMVElOEAESGQoVTEVYSUNPTl9TT1VSQ0VfU0VSVkVSEAISGgoWTEVYSUNPTl9TT1VSQ0VfUFJPSkVDVBADEhkKFUxFWElDT05fU09VUkNFX0RFU0lHThAEEhoKFkxFWElDT05fU09VUkNFX1JFUVVFU1QQBRIaChZMRVhJQ09OX1NPVVJDRV9MSUJSQVJZEAYyhQMKDkxleGljb25TZXJ2aWNlElMKCkdldExleGljb24SIS5hZ25pLnYxLndlYmFwaS5HZXRMZXhpY29uUmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLkdldExleGljb25SZXNwb25zZRJTCgpFeHBsYWluTmV0EiEuYWduaS52MS53ZWJhcGkuRXhwbGFpbk5ldFJlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5FeHBsYWluTmV0UmVzcG9uc2USYgoPQ29tcGFyZUxleGljb25zEiYuYWduaS52MS53ZWJhcGkuQ29tcGFyZUxleGljb25zUmVxdWVzdBonLmFnbmkudjEud2ViYXBpLkNvbXBhcmVMZXhpY29uc1Jlc3BvbnNlEmUKEFJlbmRlckNvbnZlbnRpb24SJy5hZ25pLnYxLndlYmFwaS5SZW5kZXJDb252ZW50aW9uUmVxdWVzdBooLmFnbmkudjEud2ViYXBpLlJlbmRlckNvbnZlbnRpb25SZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
+  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9sZXhpY29uLnByb3RvEg5hZ25pLnYxLndlYmFwaSKUAQoMTGV4aWNvbkVudHJ5EhIKCnZvY2FidWxhcnkYASABKAkSDAoEa2luZBgCIAEoCRINCgV2YWx1ZRgDIAEoCRItCgZzb3VyY2UYBCABKA4yHS5hZ25pLnYxLndlYmFwaS5MZXhpY29uU291cmNlEhIKCmNvbnZlbnRpb24YBSABKAkSEAoIcmVwbGFjZWQYBiABKAgicAoRR2V0TGV4aWNvblJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSMwoJY2FuZGlkYXRlGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbhIUCgxtYWtlcl9taXNzZXMYAyABKAgiVwoJTWFrZXJNaXNzEgsKA21wbhgBIAEoCRISCgpwYXJ0X21ha2VyGAIgASgJEhgKEGRhdGFzaGVldF9tYWtlcnMYAyADKAkSDwoHcmVmX2RlcxgEIAMoCSLcAQoSR2V0TGV4aWNvblJlc3BvbnNlEi0KB2VudHJpZXMYASADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSMAoJZWZmZWN0aXZlGAIgASgLMh0uYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbhI0Cgpjb252ZW50aW9uGAMgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbhIvCgxtYWtlcl9taXNzZXMYBCADKAsyGS5hZ25pLnYxLndlYmFwaS5NYWtlck1pc3MiMgoRRXhwbGFpbk5ldFJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSCwoDbmV0GAIgASgJIpoBChJFeHBsYWluTmV0UmVzcG9uc2USCwoDbmV0GAEgASgJEiIKBXJvbGVzGAIgAygLMhMuYWduaS52MS5pci5OZXRSb2xlEi0KB21hdGNoZXMYAyADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSJAoGY2xhaW1zGAQgAygLMhQuYWduaS52MS5pci5Qcm9wZXJ0eSJhChZDb21wYXJlTGV4aWNvbnNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEjUKC2NvbnZlbnRpb25zGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbiJAChdDb21wYXJlTGV4aWNvbnNSZXNwb25zZRIlCgZ0YWJsZXMYASADKAsyFS5hZ25pLnYxLndlYmFwaS5UYWJsZSJQChdSZW5kZXJDb252ZW50aW9uUmVxdWVzdBI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24iUwoYUmVuZGVyQ29udmVudGlvblJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAwSFAoMY29udGVudF90eXBlGAIgASgJEhAKCGZpbGVuYW1lGAMgASgJKtUBCg1MZXhpY29uU291cmNlEh4KGkxFWElDT05fU09VUkNFX1VOU1BFQ0lGSUVEEAASGgoWTEVYSUNPTl9TT1VSQ0VfQlVJTFRJThABEhkKFUxFWElDT05fU09VUkNFX1NFUlZFUhACEhoKFkxFWElDT05fU09VUkNFX1BST0pFQ1QQAxIZChVMRVhJQ09OX1NPVVJDRV9ERVNJR04QBBIaChZMRVhJQ09OX1NPVVJDRV9SRVFVRVNUEAUSGgoWTEVYSUNPTl9TT1VSQ0VfTElCUkFSWRAGMoUDCg5MZXhpY29uU2VydmljZRJTCgpHZXRMZXhpY29uEiEuYWduaS52MS53ZWJhcGkuR2V0TGV4aWNvblJlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5HZXRMZXhpY29uUmVzcG9uc2USUwoKRXhwbGFpbk5ldBIhLmFnbmkudjEud2ViYXBpLkV4cGxhaW5OZXRSZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuRXhwbGFpbk5ldFJlc3BvbnNlEmIKD0NvbXBhcmVMZXhpY29ucxImLmFnbmkudjEud2ViYXBpLkNvbXBhcmVMZXhpY29uc1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5Db21wYXJlTGV4aWNvbnNSZXNwb25zZRJlChBSZW5kZXJDb252ZW50aW9uEicuYWduaS52MS53ZWJhcGkuUmVuZGVyQ29udmVudGlvblJlcXVlc3QaKC5hZ25pLnYxLndlYmFwaS5SZW5kZXJDb252ZW50aW9uUmVzcG9uc2VCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
 
 /**
  * LexiconEntry is one pattern, exclusion, prefix, family or switch of the effective lexicon.
@@ -93,6 +93,14 @@ export type GetLexiconRequest = Message<"agni.v1.webapi.GetLexiconRequest"> & {
    * @generated from field: agni.v1.config.NamingConvention candidate = 2;
    */
   candidate?: NamingConvention | undefined;
+
+  /**
+   * maker_misses asks for the response's maker_misses. Working them out reads the design and its
+   * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+   *
+   * @generated from field: bool maker_misses = 3;
+   */
+  makerMisses: boolean;
 };
 
 /**
@@ -101,6 +109,48 @@ export type GetLexiconRequest = Message<"agni.v1.webapi.GetLexiconRequest"> & {
  */
 export const GetLexiconRequestSchema: GenMessage<GetLexiconRequest> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_lexicon, 1);
+
+/**
+ * A MakerMiss is a maker a design names for a part number that the datasheets have only from other
+ * makers, so the parts are judged against no entry (agni issue 2551). A manufacturer entry in the
+ * lexicon, naming part_maker as one of a datasheet maker's keys, joins them.
+ *
+ * @generated from message agni.v1.webapi.MakerMiss
+ */
+export type MakerMiss = Message<"agni.v1.webapi.MakerMiss"> & {
+  /**
+   * @generated from field: string mpn = 1;
+   */
+  mpn: string;
+
+  /**
+   * part_maker is the maker as the design states it.
+   *
+   * @generated from field: string part_maker = 2;
+   */
+  partMaker: string;
+
+  /**
+   * datasheet_makers are the makers the part number's entries name, sorted. Empty when none names one.
+   *
+   * @generated from field: repeated string datasheet_makers = 3;
+   */
+  datasheetMakers: string[];
+
+  /**
+   * ref_des are the parts that name part_maker for mpn, in designator order.
+   *
+   * @generated from field: repeated string ref_des = 4;
+   */
+  refDes: string[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.MakerMiss.
+ * Use `create(MakerMissSchema)` to create a new message.
+ */
+export const MakerMissSchema: GenMessage<MakerMiss> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 2);
 
 /**
  * @generated from message agni.v1.webapi.GetLexiconResponse
@@ -131,6 +181,14 @@ export type GetLexiconResponse = Message<"agni.v1.webapi.GetLexiconResponse"> & 
    * @generated from field: agni.v1.config.NamingConvention convention = 3;
    */
   convention?: NamingConvention | undefined;
+
+  /**
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   *
+   * @generated from field: repeated agni.v1.webapi.MakerMiss maker_misses = 4;
+   */
+  makerMisses: MakerMiss[];
 };
 
 /**
@@ -138,7 +196,7 @@ export type GetLexiconResponse = Message<"agni.v1.webapi.GetLexiconResponse"> & 
  * Use `create(GetLexiconResponseSchema)` to create a new message.
  */
 export const GetLexiconResponseSchema: GenMessage<GetLexiconResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 2);
+  messageDesc(file_agni_v1_webapi_lexicon, 3);
 
 /**
  * @generated from message agni.v1.webapi.ExplainNetRequest
@@ -164,7 +222,7 @@ export type ExplainNetRequest = Message<"agni.v1.webapi.ExplainNetRequest"> & {
  * Use `create(ExplainNetRequestSchema)` to create a new message.
  */
 export const ExplainNetRequestSchema: GenMessage<ExplainNetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 3);
+  messageDesc(file_agni_v1_webapi_lexicon, 4);
 
 /**
  * @generated from message agni.v1.webapi.ExplainNetResponse
@@ -207,7 +265,7 @@ export type ExplainNetResponse = Message<"agni.v1.webapi.ExplainNetResponse"> & 
  * Use `create(ExplainNetResponseSchema)` to create a new message.
  */
 export const ExplainNetResponseSchema: GenMessage<ExplainNetResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 4);
+  messageDesc(file_agni_v1_webapi_lexicon, 5);
 
 /**
  * @generated from message agni.v1.webapi.CompareLexiconsRequest
@@ -233,7 +291,7 @@ export type CompareLexiconsRequest = Message<"agni.v1.webapi.CompareLexiconsRequ
  * Use `create(CompareLexiconsRequestSchema)` to create a new message.
  */
 export const CompareLexiconsRequestSchema: GenMessage<CompareLexiconsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 5);
+  messageDesc(file_agni_v1_webapi_lexicon, 6);
 
 /**
  * @generated from message agni.v1.webapi.CompareLexiconsResponse
@@ -255,7 +313,7 @@ export type CompareLexiconsResponse = Message<"agni.v1.webapi.CompareLexiconsRes
  * Use `create(CompareLexiconsResponseSchema)` to create a new message.
  */
 export const CompareLexiconsResponseSchema: GenMessage<CompareLexiconsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 6);
+  messageDesc(file_agni_v1_webapi_lexicon, 7);
 
 /**
  * @generated from message agni.v1.webapi.RenderConventionRequest
@@ -272,7 +330,7 @@ export type RenderConventionRequest = Message<"agni.v1.webapi.RenderConventionRe
  * Use `create(RenderConventionRequestSchema)` to create a new message.
  */
 export const RenderConventionRequestSchema: GenMessage<RenderConventionRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 7);
+  messageDesc(file_agni_v1_webapi_lexicon, 8);
 
 /**
  * @generated from message agni.v1.webapi.RenderConventionResponse
@@ -303,7 +361,7 @@ export type RenderConventionResponse = Message<"agni.v1.webapi.RenderConventionR
  * Use `create(RenderConventionResponseSchema)` to create a new message.
  */
 export const RenderConventionResponseSchema: GenMessage<RenderConventionResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_lexicon, 8);
+  messageDesc(file_agni_v1_webapi_lexicon, 9);
 
 /**
  * LexiconSource says where a lexicon entry came from.

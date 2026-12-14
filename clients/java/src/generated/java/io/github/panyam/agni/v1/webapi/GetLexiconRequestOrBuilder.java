@@ -59,4 +59,15 @@ public interface GetLexiconRequestOrBuilder extends
    * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
    */
   io.github.panyam.agni.v1.config.NamingConventionOrBuilder getCandidateOrBuilder();
+
+  /**
+   * <pre>
+   * maker_misses asks for the response's maker_misses. Working them out reads the design and its
+   * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+   * </pre>
+   *
+   * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
+   * @return The makerMisses.
+   */
+  boolean getMakerMisses();
 }

@@ -44,22 +44,38 @@ class LexiconEntry(_message.Message):
     def __init__(self, vocabulary: _Optional[str] = ..., kind: _Optional[str] = ..., value: _Optional[str] = ..., source: _Optional[_Union[LexiconSource, str]] = ..., convention: _Optional[str] = ..., replaced: _Optional[bool] = ...) -> None: ...
 
 class GetLexiconRequest(_message.Message):
-    __slots__ = ("snapshot", "candidate")
+    __slots__ = ("snapshot", "candidate", "maker_misses")
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
     CANDIDATE_FIELD_NUMBER: _ClassVar[int]
+    MAKER_MISSES_FIELD_NUMBER: _ClassVar[int]
     snapshot: str
     candidate: _naming_pb2.NamingConvention
-    def __init__(self, snapshot: _Optional[str] = ..., candidate: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ...) -> None: ...
+    maker_misses: bool
+    def __init__(self, snapshot: _Optional[str] = ..., candidate: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ..., maker_misses: _Optional[bool] = ...) -> None: ...
+
+class MakerMiss(_message.Message):
+    __slots__ = ("mpn", "part_maker", "datasheet_makers", "ref_des")
+    MPN_FIELD_NUMBER: _ClassVar[int]
+    PART_MAKER_FIELD_NUMBER: _ClassVar[int]
+    DATASHEET_MAKERS_FIELD_NUMBER: _ClassVar[int]
+    REF_DES_FIELD_NUMBER: _ClassVar[int]
+    mpn: str
+    part_maker: str
+    datasheet_makers: _containers.RepeatedScalarFieldContainer[str]
+    ref_des: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, mpn: _Optional[str] = ..., part_maker: _Optional[str] = ..., datasheet_makers: _Optional[_Iterable[str]] = ..., ref_des: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class GetLexiconResponse(_message.Message):
-    __slots__ = ("entries", "effective", "convention")
+    __slots__ = ("entries", "effective", "convention", "maker_misses")
     ENTRIES_FIELD_NUMBER: _ClassVar[int]
     EFFECTIVE_FIELD_NUMBER: _ClassVar[int]
     CONVENTION_FIELD_NUMBER: _ClassVar[int]
+    MAKER_MISSES_FIELD_NUMBER: _ClassVar[int]
     entries: _containers.RepeatedCompositeFieldContainer[LexiconEntry]
     effective: _naming_pb2.NamingLexicon
     convention: _naming_pb2.NamingConvention
-    def __init__(self, entries: _Optional[_Iterable[_Union[LexiconEntry, _Mapping]]] = ..., effective: _Optional[_Union[_naming_pb2.NamingLexicon, _Mapping]] = ..., convention: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ...) -> None: ...
+    maker_misses: _containers.RepeatedCompositeFieldContainer[MakerMiss]
+    def __init__(self, entries: _Optional[_Iterable[_Union[LexiconEntry, _Mapping]]] = ..., effective: _Optional[_Union[_naming_pb2.NamingLexicon, _Mapping]] = ..., convention: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ..., maker_misses: _Optional[_Iterable[_Union[MakerMiss, _Mapping]]] = ...) -> None: ...
 
 class ExplainNetRequest(_message.Message):
     __slots__ = ("snapshot", "net")

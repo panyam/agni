@@ -1750,9 +1750,15 @@ type UnmetDependency struct {
 	Source param.ResolutionSource `protobuf:"varint,5,opt,name=source,proto3,enum=agni.v1.param.ResolutionSource" json:"source,omitempty"`
 	// The mount URI of the part's datasheet, when the tier knows one, so a person can open the
 	// document the value should come from.
-	Document      string `protobuf:"bytes,6,opt,name=document,proto3" json:"document,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Document string `protobuf:"bytes,6,opt,name=document,proto3" json:"document,omitempty"`
+	// part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+	// part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+	// entry joining the two names, not a document. part_maker is the part's maker as the design states
+	// it, and datasheet_makers the makers the entries name.
+	PartMaker       string   `protobuf:"bytes,7,opt,name=part_maker,json=partMaker,proto3" json:"part_maker,omitempty"`
+	DatasheetMakers []string `protobuf:"bytes,8,rep,name=datasheet_makers,json=datasheetMakers,proto3" json:"datasheet_makers,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *UnmetDependency) Reset() {
@@ -1825,6 +1831,20 @@ func (x *UnmetDependency) GetDocument() string {
 		return x.Document
 	}
 	return ""
+}
+
+func (x *UnmetDependency) GetPartMaker() string {
+	if x != nil {
+		return x.PartMaker
+	}
+	return ""
+}
+
+func (x *UnmetDependency) GetDatasheetMakers() []string {
+	if x != nil {
+		return x.DatasheetMakers
+	}
+	return nil
 }
 
 // ReviewArea groups an area's item outcomes (the wire form of review.AreaResult).
@@ -2902,7 +2922,7 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\n" +
 	"dependency\x18\x01 \x01(\v2\x1f.agni.v1.checks.UnmetDependencyR\n" +
 	"dependency\x12\x18\n" +
-	"\ablocked\x18\x02 \x03(\tR\ablocked\"\xd5\x01\n" +
+	"\ablocked\x18\x02 \x03(\tR\ablocked\"\x9f\x02\n" +
 	"\x0fUnmetDependency\x12\x10\n" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\"\n" +
 	"\fmanufacturer\x18\x02 \x01(\tR\fmanufacturer\x12\x16\n" +
@@ -2910,7 +2930,10 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\vspec_absent\x18\x04 \x01(\bR\n" +
 	"specAbsent\x127\n" +
 	"\x06source\x18\x05 \x01(\x0e2\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n" +
-	"\bdocument\x18\x06 \x01(\tR\bdocument\"R\n" +
+	"\bdocument\x18\x06 \x01(\tR\bdocument\x12\x1d\n" +
+	"\n" +
+	"part_maker\x18\a \x01(\tR\tpartMaker\x12)\n" +
+	"\x10datasheet_makers\x18\b \x03(\tR\x0fdatasheetMakers\"R\n" +
 	"\n" +
 	"ReviewArea\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +

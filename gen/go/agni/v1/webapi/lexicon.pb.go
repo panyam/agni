@@ -191,7 +191,10 @@ type GetLexiconRequest struct {
 	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
 	// candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
 	// It reads nothing of the design.
-	Candidate     *config.NamingConvention `protobuf:"bytes,2,opt,name=candidate,proto3" json:"candidate,omitempty"`
+	Candidate *config.NamingConvention `protobuf:"bytes,2,opt,name=candidate,proto3" json:"candidate,omitempty"`
+	// maker_misses asks for the response's maker_misses. Working them out reads the design and its
+	// datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+	MakerMisses   bool `protobuf:"varint,3,opt,name=maker_misses,json=makerMisses,proto3" json:"maker_misses,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -240,6 +243,87 @@ func (x *GetLexiconRequest) GetCandidate() *config.NamingConvention {
 	return nil
 }
 
+func (x *GetLexiconRequest) GetMakerMisses() bool {
+	if x != nil {
+		return x.MakerMisses
+	}
+	return false
+}
+
+// A MakerMiss is a maker a design names for a part number that the datasheets have only from other
+// makers, so the parts are judged against no entry (agni issue 2551). A manufacturer entry in the
+// lexicon, naming part_maker as one of a datasheet maker's keys, joins them.
+type MakerMiss struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Mpn   string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	// part_maker is the maker as the design states it.
+	PartMaker string `protobuf:"bytes,2,opt,name=part_maker,json=partMaker,proto3" json:"part_maker,omitempty"`
+	// datasheet_makers are the makers the part number's entries name, sorted. Empty when none names one.
+	DatasheetMakers []string `protobuf:"bytes,3,rep,name=datasheet_makers,json=datasheetMakers,proto3" json:"datasheet_makers,omitempty"`
+	// ref_des are the parts that name part_maker for mpn, in designator order.
+	RefDes        []string `protobuf:"bytes,4,rep,name=ref_des,json=refDes,proto3" json:"ref_des,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MakerMiss) Reset() {
+	*x = MakerMiss{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MakerMiss) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MakerMiss) ProtoMessage() {}
+
+func (x *MakerMiss) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MakerMiss.ProtoReflect.Descriptor instead.
+func (*MakerMiss) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *MakerMiss) GetMpn() string {
+	if x != nil {
+		return x.Mpn
+	}
+	return ""
+}
+
+func (x *MakerMiss) GetPartMaker() string {
+	if x != nil {
+		return x.PartMaker
+	}
+	return ""
+}
+
+func (x *MakerMiss) GetDatasheetMakers() []string {
+	if x != nil {
+		return x.DatasheetMakers
+	}
+	return nil
+}
+
+func (x *MakerMiss) GetRefDes() []string {
+	if x != nil {
+		return x.RefDes
+	}
+	return nil
+}
+
 type GetLexiconResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// entries are in vocabulary order (net, then pin, then class). Each list has its built-in entries
@@ -252,14 +336,17 @@ type GetLexiconResponse struct {
 	// and otherwise the snapshot's own. Absent when the design reads the built-ins alone. An editor
 	// starts from this field. CompareLexicons replaces rules as well as the lexicon. A candidate built
 	// from `effective` would have no rules, and the convention's rules would stop running.
-	Convention    *config.NamingConvention `protobuf:"bytes,3,opt,name=convention,proto3" json:"convention,omitempty"`
+	Convention *config.NamingConvention `protobuf:"bytes,3,opt,name=convention,proto3" json:"convention,omitempty"`
+	// maker_misses are set when the request asks for them: one per part number and part maker, in
+	// part-number order.
+	MakerMisses   []*MakerMiss `protobuf:"bytes,4,rep,name=maker_misses,json=makerMisses,proto3" json:"maker_misses,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetLexiconResponse) Reset() {
 	*x = GetLexiconResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[2]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -271,7 +358,7 @@ func (x *GetLexiconResponse) String() string {
 func (*GetLexiconResponse) ProtoMessage() {}
 
 func (x *GetLexiconResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[2]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -284,7 +371,7 @@ func (x *GetLexiconResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLexiconResponse.ProtoReflect.Descriptor instead.
 func (*GetLexiconResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{2}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetLexiconResponse) GetEntries() []*LexiconEntry {
@@ -308,6 +395,13 @@ func (x *GetLexiconResponse) GetConvention() *config.NamingConvention {
 	return nil
 }
 
+func (x *GetLexiconResponse) GetMakerMisses() []*MakerMiss {
+	if x != nil {
+		return x.MakerMisses
+	}
+	return nil
+}
+
 type ExplainNetRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Snapshot string                 `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
@@ -321,7 +415,7 @@ type ExplainNetRequest struct {
 
 func (x *ExplainNetRequest) Reset() {
 	*x = ExplainNetRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[3]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -333,7 +427,7 @@ func (x *ExplainNetRequest) String() string {
 func (*ExplainNetRequest) ProtoMessage() {}
 
 func (x *ExplainNetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[3]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -346,7 +440,7 @@ func (x *ExplainNetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExplainNetRequest.ProtoReflect.Descriptor instead.
 func (*ExplainNetRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{3}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ExplainNetRequest) GetSnapshot() string {
@@ -382,7 +476,7 @@ type ExplainNetResponse struct {
 
 func (x *ExplainNetResponse) Reset() {
 	*x = ExplainNetResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -394,7 +488,7 @@ func (x *ExplainNetResponse) String() string {
 func (*ExplainNetResponse) ProtoMessage() {}
 
 func (x *ExplainNetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -407,7 +501,7 @@ func (x *ExplainNetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExplainNetResponse.ProtoReflect.Descriptor instead.
 func (*ExplainNetResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ExplainNetResponse) GetNet() string {
@@ -451,7 +545,7 @@ type CompareLexiconsRequest struct {
 
 func (x *CompareLexiconsRequest) Reset() {
 	*x = CompareLexiconsRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -463,7 +557,7 @@ func (x *CompareLexiconsRequest) String() string {
 func (*CompareLexiconsRequest) ProtoMessage() {}
 
 func (x *CompareLexiconsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -476,7 +570,7 @@ func (x *CompareLexiconsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompareLexiconsRequest.ProtoReflect.Descriptor instead.
 func (*CompareLexiconsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CompareLexiconsRequest) GetSnapshot() string {
@@ -506,7 +600,7 @@ type CompareLexiconsResponse struct {
 
 func (x *CompareLexiconsResponse) Reset() {
 	*x = CompareLexiconsResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -518,7 +612,7 @@ func (x *CompareLexiconsResponse) String() string {
 func (*CompareLexiconsResponse) ProtoMessage() {}
 
 func (x *CompareLexiconsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -531,7 +625,7 @@ func (x *CompareLexiconsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompareLexiconsResponse.ProtoReflect.Descriptor instead.
 func (*CompareLexiconsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CompareLexiconsResponse) GetTables() []*Table {
@@ -550,7 +644,7 @@ type RenderConventionRequest struct {
 
 func (x *RenderConventionRequest) Reset() {
 	*x = RenderConventionRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -562,7 +656,7 @@ func (x *RenderConventionRequest) String() string {
 func (*RenderConventionRequest) ProtoMessage() {}
 
 func (x *RenderConventionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -575,7 +669,7 @@ func (x *RenderConventionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenderConventionRequest.ProtoReflect.Descriptor instead.
 func (*RenderConventionRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RenderConventionRequest) GetConventions() *config.NamingConvention {
@@ -598,7 +692,7 @@ type RenderConventionResponse struct {
 
 func (x *RenderConventionResponse) Reset() {
 	*x = RenderConventionResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -610,7 +704,7 @@ func (x *RenderConventionResponse) String() string {
 func (*RenderConventionResponse) ProtoMessage() {}
 
 func (x *RenderConventionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -623,7 +717,7 @@ func (x *RenderConventionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenderConventionResponse.ProtoReflect.Descriptor instead.
 func (*RenderConventionResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RenderConventionResponse) GetContent() []byte {
@@ -662,16 +756,24 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\n" +
 	"convention\x18\x05 \x01(\tR\n" +
 	"convention\x12\x1a\n" +
-	"\breplaced\x18\x06 \x01(\bR\breplaced\"o\n" +
+	"\breplaced\x18\x06 \x01(\bR\breplaced\"\x92\x01\n" +
 	"\x11GetLexiconRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12>\n" +
-	"\tcandidate\x18\x02 \x01(\v2 .agni.v1.config.NamingConventionR\tcandidate\"\xcb\x01\n" +
+	"\tcandidate\x18\x02 \x01(\v2 .agni.v1.config.NamingConventionR\tcandidate\x12!\n" +
+	"\fmaker_misses\x18\x03 \x01(\bR\vmakerMisses\"\x80\x01\n" +
+	"\tMakerMiss\x12\x10\n" +
+	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x1d\n" +
+	"\n" +
+	"part_maker\x18\x02 \x01(\tR\tpartMaker\x12)\n" +
+	"\x10datasheet_makers\x18\x03 \x03(\tR\x0fdatasheetMakers\x12\x17\n" +
+	"\aref_des\x18\x04 \x03(\tR\x06refDes\"\x89\x02\n" +
 	"\x12GetLexiconResponse\x126\n" +
 	"\aentries\x18\x01 \x03(\v2\x1c.agni.v1.webapi.LexiconEntryR\aentries\x12;\n" +
 	"\teffective\x18\x02 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\teffective\x12@\n" +
 	"\n" +
 	"convention\x18\x03 \x01(\v2 .agni.v1.config.NamingConventionR\n" +
-	"convention\"A\n" +
+	"convention\x12<\n" +
+	"\fmaker_misses\x18\x04 \x03(\v2\x19.agni.v1.webapi.MakerMissR\vmakerMisses\"A\n" +
 	"\x11ExplainNetRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x10\n" +
 	"\x03net\x18\x02 \x01(\tR\x03net\"\xb7\x01\n" +
@@ -720,49 +822,51 @@ func file_agni_v1_webapi_lexicon_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_lexicon_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_webapi_lexicon_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_agni_v1_webapi_lexicon_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_agni_v1_webapi_lexicon_proto_goTypes = []any{
 	(LexiconSource)(0),               // 0: agni.v1.webapi.LexiconSource
 	(*LexiconEntry)(nil),             // 1: agni.v1.webapi.LexiconEntry
 	(*GetLexiconRequest)(nil),        // 2: agni.v1.webapi.GetLexiconRequest
-	(*GetLexiconResponse)(nil),       // 3: agni.v1.webapi.GetLexiconResponse
-	(*ExplainNetRequest)(nil),        // 4: agni.v1.webapi.ExplainNetRequest
-	(*ExplainNetResponse)(nil),       // 5: agni.v1.webapi.ExplainNetResponse
-	(*CompareLexiconsRequest)(nil),   // 6: agni.v1.webapi.CompareLexiconsRequest
-	(*CompareLexiconsResponse)(nil),  // 7: agni.v1.webapi.CompareLexiconsResponse
-	(*RenderConventionRequest)(nil),  // 8: agni.v1.webapi.RenderConventionRequest
-	(*RenderConventionResponse)(nil), // 9: agni.v1.webapi.RenderConventionResponse
-	(*config.NamingConvention)(nil),  // 10: agni.v1.config.NamingConvention
-	(*config.NamingLexicon)(nil),     // 11: agni.v1.config.NamingLexicon
-	(*ir.NetRole)(nil),               // 12: agni.v1.ir.NetRole
-	(*ir.Property)(nil),              // 13: agni.v1.ir.Property
-	(*Table)(nil),                    // 14: agni.v1.webapi.Table
+	(*MakerMiss)(nil),                // 3: agni.v1.webapi.MakerMiss
+	(*GetLexiconResponse)(nil),       // 4: agni.v1.webapi.GetLexiconResponse
+	(*ExplainNetRequest)(nil),        // 5: agni.v1.webapi.ExplainNetRequest
+	(*ExplainNetResponse)(nil),       // 6: agni.v1.webapi.ExplainNetResponse
+	(*CompareLexiconsRequest)(nil),   // 7: agni.v1.webapi.CompareLexiconsRequest
+	(*CompareLexiconsResponse)(nil),  // 8: agni.v1.webapi.CompareLexiconsResponse
+	(*RenderConventionRequest)(nil),  // 9: agni.v1.webapi.RenderConventionRequest
+	(*RenderConventionResponse)(nil), // 10: agni.v1.webapi.RenderConventionResponse
+	(*config.NamingConvention)(nil),  // 11: agni.v1.config.NamingConvention
+	(*config.NamingLexicon)(nil),     // 12: agni.v1.config.NamingLexicon
+	(*ir.NetRole)(nil),               // 13: agni.v1.ir.NetRole
+	(*ir.Property)(nil),              // 14: agni.v1.ir.Property
+	(*Table)(nil),                    // 15: agni.v1.webapi.Table
 }
 var file_agni_v1_webapi_lexicon_proto_depIdxs = []int32{
 	0,  // 0: agni.v1.webapi.LexiconEntry.source:type_name -> agni.v1.webapi.LexiconSource
-	10, // 1: agni.v1.webapi.GetLexiconRequest.candidate:type_name -> agni.v1.config.NamingConvention
+	11, // 1: agni.v1.webapi.GetLexiconRequest.candidate:type_name -> agni.v1.config.NamingConvention
 	1,  // 2: agni.v1.webapi.GetLexiconResponse.entries:type_name -> agni.v1.webapi.LexiconEntry
-	11, // 3: agni.v1.webapi.GetLexiconResponse.effective:type_name -> agni.v1.config.NamingLexicon
-	10, // 4: agni.v1.webapi.GetLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
-	12, // 5: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
-	1,  // 6: agni.v1.webapi.ExplainNetResponse.matches:type_name -> agni.v1.webapi.LexiconEntry
-	13, // 7: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
-	10, // 8: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	14, // 9: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
-	10, // 10: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	2,  // 11: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
-	4,  // 12: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
-	6,  // 13: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
-	8,  // 14: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
-	3,  // 15: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.GetLexiconResponse
-	5,  // 16: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
-	7,  // 17: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
-	9,  // 18: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
-	15, // [15:19] is the sub-list for method output_type
-	11, // [11:15] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	12, // 3: agni.v1.webapi.GetLexiconResponse.effective:type_name -> agni.v1.config.NamingLexicon
+	11, // 4: agni.v1.webapi.GetLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
+	3,  // 5: agni.v1.webapi.GetLexiconResponse.maker_misses:type_name -> agni.v1.webapi.MakerMiss
+	13, // 6: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
+	1,  // 7: agni.v1.webapi.ExplainNetResponse.matches:type_name -> agni.v1.webapi.LexiconEntry
+	14, // 8: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
+	11, // 9: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	15, // 10: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
+	11, // 11: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	2,  // 12: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
+	5,  // 13: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
+	7,  // 14: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
+	9,  // 15: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
+	4,  // 16: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.GetLexiconResponse
+	6,  // 17: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
+	8,  // 18: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
+	10, // 19: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
+	16, // [16:20] is the sub-list for method output_type
+	12, // [12:16] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_lexicon_proto_init() }
@@ -777,7 +881,7 @@ func file_agni_v1_webapi_lexicon_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_lexicon_proto_rawDesc), len(file_agni_v1_webapi_lexicon_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
