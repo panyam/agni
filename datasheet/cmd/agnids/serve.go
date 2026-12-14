@@ -92,7 +92,7 @@ func serveCmd() *cobra.Command {
 				}
 			}
 			// With NO web dir named and no default one present, serve the API alone, as `agni serve`
-			// does (agni 735). A deployment that only publishes a corpus for --params-url has no
+			// does (agni 735). A deployment that only publishes a corpus for agni --datasheets has no
 			// workbench to show. A named dir, or a default one that exists, must hold a built
 			// workbench. A broken one is then a mistake the operator needs to hear about.
 			if !cmd.Flags().Changed("web-dir") {
@@ -154,7 +154,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&recipesDir, "recipes", "", "a folder of derive recipes (*.textproto). With --corpus, a run that asks for a value no published spec states gets it derived from the part's doc-IR through these, when the corpus's index.yaml lists the part's datasheet in a mount. A derived value a rule cannot compare unattended waits for a person. Empty derives nothing, and such a value always waits for a person")
 	c.Flags().StringVar(&documentsMount, "documents-mount", "", "the mount that holds the PDFs the corpus's index.yaml lists, at their pdf paths, so a part's datasheet is read and derived from there. Empty names each row's source_url, and nothing is derived")
 	c.Flags().StringVar(&patchesDir, "patches", "", "a folder of derive patches (*.textproto) applied with --recipes")
-	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --datasheets`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus or --uploads reads, for an S3-compatible store such as MinIO. Empty is AWS")
 	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus or --uploads reads. Empty is Google's")
 	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus or --uploads reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
@@ -227,7 +227,7 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	}
 	wpath, whandler := webapiconnect.NewWorkspaceServiceHandler(workspace, server.CodedErrors())
 	mux.Handle(wpath, whandler)
-	// The published corpus's read side, for `agni serve --params-url`. Registered with no corpus too,
+	// The published corpus's read side, for `agni serve --datasheets`. Registered with no corpus too,
 	// so a caller is told to start agnids with --corpus rather than getting a 404.
 	ppath, phandler := paramconnect.NewPartSpecServiceHandler(dsservice.NewPartSpecService(corpusStore), dsserver.CodedErrors())
 	mux.Handle(ppath, phandler)
@@ -346,6 +346,11 @@ type corpusStore struct{ r *corpus.Reader }
 
 func (c corpusStore) BatchGet(ctx context.Context, mpns []string) ([]*parampb.PartSpec, uint64, error) {
 	specs, gen, err := c.r.BatchGet(ctx, mpns)
+	return specs, gen, classifyCorpusErr(err)
+}
+
+func (c corpusStore) List(ctx context.Context) ([]*parampb.PartSpec, uint64, error) {
+	specs, gen, err := c.r.List(ctx)
 	return specs, gen, classifyCorpusErr(err)
 }
 

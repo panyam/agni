@@ -21,6 +21,13 @@ type Fetcher interface {
 	Generation(ctx context.Context) (uint64, error)
 }
 
+// Lister is a Fetcher that can return its whole corpus, so a reader can query the corpus itself
+// rather than one design's parts (agni issue 2523). List returns every spec, in no order, with the
+// generation it read them at.
+type Lister interface {
+	List(ctx context.Context) ([]*parampb.PartSpec, uint64, error)
+}
+
 // Prefetcher is a ParamProvider that has to fetch before it can answer. Imagine a provider that
 // reaches its corpus over a network, and the service is unreachable. Lookup returns no error, so the
 // provider could only return nil. A nil reads as "this part is not seeded", and every datasheet rule

@@ -165,6 +165,18 @@ type Listed struct {
 var _ Resolver = Listed{}
 
 // Resolve answers from the published specs, then names the listed document for each pair they miss.
+// List lists the Fetcher's corpus when it is a Lister.
+func (l Listed) List(ctx context.Context) ([]*parampb.PartSpec, uint64, error) {
+	lister, ok := l.Fetcher.(Lister)
+	if !ok {
+		return nil, 0, ErrNotListable
+	}
+	return lister.List(ctx)
+}
+
+// ErrNotListable is List's error for a corpus that cannot be listed whole.
+var ErrNotListable = errors.New("this corpus cannot be listed whole")
+
 func (l Listed) Resolve(ctx context.Context, mpns, symbols []string) ([]*parampb.PartSpec, uint64, []*parampb.Resolution, error) {
 	specs, gen, res, err := ResolveStored(ctx, l.Fetcher, mpns, symbols)
 	if err != nil {

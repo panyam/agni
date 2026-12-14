@@ -66,6 +66,9 @@ var (
 	// ErrConflict is a write guarded by a version that no longer holds, such as a publish whose files
 	// changed since the client read them (agni issue 2006). The client reads again and asks again.
 	ErrConflict = errors.New("conflict")
+	// ErrUnimplemented marks an rpc this server's source cannot answer, such as a list of a corpus
+	// that cannot be listed whole (agni issue 2523).
+	ErrUnimplemented = errors.New("unimplemented")
 )
 
 // Loader materializes a design's read model from an mounts.URI. osLoader in cmd/agni is the

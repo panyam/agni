@@ -63,6 +63,16 @@ func (d *DirFetcher) BatchGet(_ context.Context, mpns []string) ([]*parampb.Part
 	return out, d.gen, nil
 }
 
+// List returns every spec the folder seeds, at the generation it read them at.
+func (d *DirFetcher) List(context.Context) ([]*parampb.PartSpec, uint64, error) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if err := d.refresh(); err != nil {
+		return nil, 0, err
+	}
+	return d.specs.AllSpecs(), d.gen, nil
+}
+
 // Generation returns the folder's generation: its index's, or 1 without an index.
 func (d *DirFetcher) Generation(context.Context) (uint64, error) {
 	d.mu.Lock()
