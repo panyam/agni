@@ -6,8 +6,8 @@ package pack
 
 import (
 	"fmt"
+	"maps"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/panyam/agni/core/model"
@@ -41,12 +41,12 @@ func (c Checks) Validate() error {
 	for _, cl := range model.ComponentClasses() {
 		classes[string(cl)] = true
 	}
-	for _, name := range sortedKeys(c.EdgeClasses) {
+	for _, name := range slices.Sorted(maps.Keys(c.EdgeClasses)) {
 		if err := checkEdgeClass(name, c.EdgeClasses[name], classes); err != nil {
 			return err
 		}
 	}
-	for _, name := range sortedKeys(c.GroupKinds) {
+	for _, name := range slices.Sorted(maps.Keys(c.GroupKinds)) {
 		if err := checkGroupKind(name, c.GroupKinds[name], c.GroupKinds); err != nil {
 			return err
 		}
@@ -115,7 +115,7 @@ func checkGroupKind(name string, g *configpb.GroupKind, kinds map[string]*config
 func (c Checks) checkAssert(a *configpb.Assert) error {
 	reads, ok := Templates[a.GetTemplate()]
 	if !ok {
-		return fmt.Errorf("assert %s: template %q is not a shipped template (%s)", a.GetName(), a.GetTemplate(), strings.Join(sortedKeys(Templates), ", "))
+		return fmt.Errorf("assert %s: template %q is not a shipped template (%s)", a.GetName(), a.GetTemplate(), strings.Join(slices.Sorted(maps.Keys(Templates)), ", "))
 	}
 	p := a.GetParams()
 	kind, ok := c.GroupKinds[p.GetKind()]
@@ -126,7 +126,7 @@ func (c Checks) checkAssert(a *configpb.Assert) error {
 		"roles": len(p.GetRoles()) > 0, "host": p.GetHost() != "", "high": p.GetHigh() != "", "low": p.GetLow() != "",
 		"clamp": p.GetClamp() != "", "to": p.GetTo() != "", "count": p.GetCount() != 0,
 	}
-	for _, field := range sortedKeys(set) {
+	for _, field := range slices.Sorted(maps.Keys(set)) {
 		if set[field] && !slices.Contains(reads, field) {
 			return fmt.Errorf("assert %s: %s takes no %s", a.GetName(), a.GetTemplate(), field)
 		}
@@ -154,13 +154,4 @@ func (c Checks) checkAssert(a *configpb.Assert) error {
 		}
 	}
 	return nil
-}
-
-func sortedKeys[V any](m map[string]V) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
 }
