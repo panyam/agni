@@ -47,7 +47,12 @@ type manifest struct {
 		Strategy struct {
 			Type string `yaml:"type"`
 		} `yaml:"strategy"`
+		TLS []struct {
+			Hosts      []string `yaml:"hosts"`
+			SecretName string   `yaml:"secretName"`
+		} `yaml:"tls"`
 		Rules []struct {
+			Host string `yaml:"host"`
 			HTTP struct {
 				Paths []struct {
 					Path     string `yaml:"path"`
@@ -1245,6 +1250,36 @@ func TestTheChartRefusesARenderOnlyItCantRender(t *testing.T) {
 		if _, err := render(t, sets...); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: helm template said %v; want an error naming %q", set, err, want)
 		}
+	}
+}
+
+// datasheets.sameHost routes the workbench under /datasheets/ on agni's own host, with agni's
+// certificate, so agni's session cookie reaches it and one sign-in covers both (agni issue 2528).
+// Without it the workbench keeps a host of its own.
+func TestTheWorkbenchCanShareAgnisHost(t *testing.T) {
+	route := func(m manifest) string {
+		var out []string
+		for _, tls := range m.Spec.TLS {
+			out = append(out, "tls "+strings.Join(tls.Hosts, ",")+" "+tls.SecretName)
+		}
+		for _, r := range m.Spec.Rules {
+			for _, p := range r.HTTP.Paths {
+				out = append(out, r.Host+" "+p.PathType+" "+p.Path+" -> "+p.Backend.Service.Name)
+			}
+		}
+		return strings.Join(out, "; ")
+	}
+	own := find(t, mustRender(t, "datasheets.enabled=true", "datasheets.host=ds.example.com"), "Ingress", "agni-datasheets")
+	if got, want := route(own), "tls ds.example.com agni-datasheets-tls; ds.example.com Prefix / -> agni-datasheets"; got != want {
+		t.Errorf("the workbench on a host of its own routes %q; want %q", got, want)
+	}
+	shared := find(t, mustRender(t, "datasheets.enabled=true", "datasheets.sameHost=true"), "Ingress", "agni-datasheets")
+	if got, want := route(shared), "tls agni.example.com agni-tls; agni.example.com Prefix /datasheets -> agni-datasheets"; got != want {
+		t.Errorf("the workbench on agni's host routes %q; want %q", got, want)
+	}
+	if _, err := render(t, "publicURL=https://agni.example.com", "github.clientID=Iv1.example", "github.allow={org:acme}",
+		"trustedProxies={10.244.0.0/16}", "datasheets.enabled=true", "datasheets.sameHost=true", "render.only={datasheets}"); err == nil || !strings.Contains(err.Error(), "set ingress.host") {
+		t.Errorf("datasheets.sameHost with no ingress.host = %v; want it to ask for ingress.host", err)
 	}
 }
 

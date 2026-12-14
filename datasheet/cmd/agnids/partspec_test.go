@@ -172,7 +172,11 @@ func TestAnAgnidsWithAuthAsksForAToken(t *testing.T) {
 	if g, err := paramclient.New(srv.URL, made.FullKey).Generation(context.Background()); err != nil || g != 1 {
 		t.Errorf("PartSpecService with a good token = %d, %v", g, err)
 	}
-	if resp, err := http.Get(srv.URL + "/healthz"); err != nil || resp.StatusCode != http.StatusOK {
-		t.Errorf("/healthz with no token = %v, %v; want 200, so a load balancer can check it", resp, err)
+	// An ingress on the viewer's host reaches agnids only under /datasheets/, so its probe needs no
+	// token there either (agni issue 2528).
+	for _, p := range []string{"/healthz", "/datasheets/healthz"} {
+		if resp, err := http.Get(srv.URL + p); err != nil || resp.StatusCode != http.StatusOK {
+			t.Errorf("%s with no token = %v, %v; want 200, so a load balancer can check it", p, resp, err)
+		}
 	}
 }
