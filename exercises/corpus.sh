@@ -30,8 +30,10 @@ out=$(cd "$out" && pwd)
 export TEAM_CLUSTER=agni-corpus-exercise TEAM_PORT=9445 TEAM_HTTP_PORT=9082 TEAM_DATA=$out/data
 export SAMPLES_DIR=$samples AGNI=$agni
 url=https://localhost:$TEAM_PORT
-# The workbench answers at its own host on the same ingress, under the team's CA.
-dsurl=https://ds.localhost:$TEAM_PORT
+# The workbench answers under /datasheets/ on agni's own host, so one sign-in covers both (agni
+# issue 2528). Its Connect services answer under dsapi.
+dsurl=$url/datasheets
+dsapi=$dsurl/api
 export AGNI_CA_FILE=$TEAM_DATA/state/ca.pem
 export KUBECONFIG=$TEAM_DATA/kubeconfig
 
@@ -115,8 +117,8 @@ catalogs() {
 # when the workbench refuses, which it answers with a reason and a 200.
 published() {
   local answer
-  rpc "$dsurl" agni.v1.dsapi.DatasheetService/SaveDraft "{\"draft\":{\"mpn\":\"$1\",\"spec\":$2}}" >/dev/null || return 1
-  answer=$(rpc "$dsurl" agni.v1.dsapi.DatasheetService/PublishDraft "{\"mpn\":\"$1\"}") || return 1
+  rpc "$dsapi" agni.v1.dsapi.DatasheetService/SaveDraft "{\"draft\":{\"mpn\":\"$1\",\"spec\":$2}}" >/dev/null || return 1
+  answer=$(rpc "$dsapi" agni.v1.dsapi.DatasheetService/PublishDraft "{\"mpn\":\"$1\"}") || return 1
   [ -z "$(jq -r '.reason // empty' <<<"$answer")" ] || { echo "the workbench refused: $answer"; return 1; }
 }
 cleanup() {
@@ -128,10 +130,9 @@ trap cleanup EXIT
 step "0. the fixtures"
 check 2502 "agni-samples at $samples carries a team corpus in team/corpus" test -d "$samples/team/corpus"
 
-step "1. bring up a team's install, and the datasheet side as its own release"
+step "1. bring up a team's install, which brings up the datasheet side as its own release"
 team up AGNI_VERSION=dev || true
 check - "the ingress answers $url/healthz over the team's own CA" healthy "$url"
-team ds-up AGNI_VERSION=dev || true
 check "2481 2502" "two read pods and one workbench pod run in the datasheet release" \
   eval '[ "$(running kubeds app.kubernetes.io/component=params)" = 2 ] && [ "$(running kubeds app.kubernetes.io/component=datasheets)" = 1 ]'
 check "2481 2502" "the agni release's serve and ingest pods read the corpus from the read service" \
@@ -152,8 +153,8 @@ step "2b. which datasheet covers a part"
 # named nothing.
 sic437=https://www.vishay.com/docs/75921/sic437.pdf
 check 2516 "the workbench lists the SiC437's datasheet by its ordering code, and not by the name it covers" \
-  eval '[ "$(rpc "$dsurl" agni.v1.param.DatasheetListingService/ListDatasheets "{\"variant\":\"SIC437AED-T1-GE3\"}" | jq ".datasheets | length")" = 1 ] &&
-        [ "$(rpc "$dsurl" agni.v1.param.DatasheetListingService/ListDatasheets "{\"variant\":\"SiC437\"}" | jq ".datasheets | length")" = 0 ]'
+  eval '[ "$(rpc "$dsapi" agni.v1.param.DatasheetListingService/ListDatasheets "{\"variant\":\"SIC437AED-T1-GE3\"}" | jq ".datasheets | length")" = 1 ] &&
+        [ "$(rpc "$dsapi" agni.v1.param.DatasheetListingService/ListDatasheets "{\"variant\":\"SiC437\"}" | jq ".datasheets | length")" = 0 ]'
 review_d3=$(as_admin review "$d3" --checklist review --format json 2>>"$out/checks.log" || true)
 check - "DV0 @3's review asks about the SiC437 (the control)" eval 'grep -q SIC437AED-T1-GE3 <<<"$review_d3"'
 check 2516 "DV0 @3's review names the SiC437's datasheet, for a part the corpus has no spec for" \
@@ -197,12 +198,27 @@ step "4. one part number from two manufacturers, and approved alternates"
 check 2503 "a 2N7002 with no maker named is judged against both makers' entries" \
   eval '[ -n "$d3" ] && [ "$(as_admin params 2N7002 --format json | jq -s length)" = 2 ]'
 
-step "5. the workbench takes the team's tokens"
+step "5. one sign-in covers agni and the workbench"
+# alice signs in at agni with her password, as a browser does, and the session cookie it sets opens
+# the workbench under /datasheets/ on the same host (agni issue 2528).
+jar=$out/alice.cookies
+signin() {
+  curl -s -o /dev/null -w '%{http_code}' --cacert "$AGNI_CA_FILE" -c "$jar" \
+    --data-urlencode username=alice --data-urlencode "password=$(cat "$TEAM_DATA/state/accounts/alice")" \
+    --data-urlencode next=/datasheets/ "$url/signin/local"
+}
+check 2528 "alice signs in at agni with her password" eval '[ "$(signin)" = 303 ]'
+check 2528 "her session opens the workbench at $dsurl/ with no second sign-in" \
+  eval 'curl -s -f --cacert "$AGNI_CA_FILE" -b "$jar" "$dsurl/" | grep -q "Agni datasheets"'
+check 2528 "with no session the workbench sends a browser to agni's sign-in (the control)" \
+  eval '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --cacert "$AGNI_CA_FILE" "$dsurl/")" = "303 $url/signin?next=%2Fdatasheets%2F" ]'
+
+step "6. the workbench takes the team's tokens"
 # The workbench reads agni's Postgres, so a token agni minted signs a person in there too.
 check 2502 "the team's token reads the workbench's drafts" \
-  eval 'rpc "$dsurl" agni.v1.dsapi.DatasheetService/GetDraft "{\"mpn\":\"NO-SUCH-PART\"}" >/dev/null'
+  eval 'rpc "$dsapi" agni.v1.dsapi.DatasheetService/GetDraft "{\"mpn\":\"NO-SUCH-PART\"}" >/dev/null'
 check 2502 "a call with no token is refused (the control)" \
-  eval '[ "$(curl -s -o /dev/null -w "%{http_code}" --cacert "$AGNI_CA_FILE" -H "Content-Type: application/json" -d "{\"mpn\":\"NO-SUCH-PART\"}" "$dsurl/agni.v1.dsapi.DatasheetService/GetDraft")" = 401 ]'
+  eval '[ "$(curl -s -o /dev/null -w "%{http_code}" --cacert "$AGNI_CA_FILE" -H "Content-Type: application/json" -d "{\"mpn\":\"NO-SUCH-PART\"}" "$dsapi/agni.v1.dsapi.DatasheetService/GetDraft")" = 401 ]'
 
 printf '\n%s pass, %s wait, %s fail. Logs: %s\n' \
   "$(printf '%s\n' "${rows[@]}" | grep -c '^PASS' || true)" "$(printf '%s\n' "${rows[@]}" | grep -c '^WAIT' || true)" \

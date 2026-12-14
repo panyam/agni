@@ -4,8 +4,9 @@
 # bucket, with local accounts for sign-in. Postgres and the bucket keep their data in TEAM_DATA on
 # this machine, so down, delete and a restart of Docker keep it. deploy/team/README.md is the guide.
 #
-#   team.sh up        make or keep the cluster, then install or upgrade agni at AGNI_VERSION
-#   team.sh down      delete the namespace, keeping the cluster and the data
+#   team.sh up        make or keep the cluster, then install or upgrade agni and the datasheet side
+#                     at AGNI_VERSION
+#   team.sh down      delete both namespaces, keeping the cluster and the data
 #   team.sh delete    delete the cluster, keeping the data
 #   team.sh reset     down, delete the data, then up: a server that holds nothing
 #   team.sh status    the pods, the URL and how to sign in
@@ -13,8 +14,8 @@
 #   team.sh reload    build this checkout into the running dev install and restart its pods
 #   team.sh watch     reload each time a Go, template or web source file changes
 #   team.sh ca        print how to make this machine's browser trust the install's CA
-#   team.sh ds-up     install the datasheet side as its own release beside agni: read pods and a
-#                     workbench over a corpus in the bucket, which agni's pods then read
+#   team.sh ds-up     install the datasheet side again, as up does: read pods and a workbench over
+#                     a corpus in the bucket, which agni's pods then read
 #   team.sh ds-down   take the datasheet side down, agni first, keeping the corpus
 #   team.sh ds-reset  ds-down, delete the corpus, then ds-up
 #
@@ -40,7 +41,10 @@ store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
 # same Postgres, so the team's tokens sign people in there too, and the same bucket.
 ds_namespace="agni-team-ds"
 ds_release="agni-ds"
-ds_url=https://ds.localhost:$port
+# The workbench answers under /datasheets/ on agni's own host, so one sign-in covers both (agni
+# issue 2528). ds_api is where its Connect services answer there.
+ds_url=$url/datasheets
+ds_api=$ds_url/api
 ds_params_url="http://$ds_release-params.$ds_namespace.svc:8090"
 
 mkdir -p "$data/state" "$data/node"
@@ -65,15 +69,17 @@ trap 'for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done' 
 cluster_up() { grep -qx "$cluster" <<<"$(kind get clusters 2>/dev/null || true)"; }
 has_namespace() { cluster_up && kubectl get namespace "$namespace" >/dev/null 2>&1; }
 
-# build_dev cross-compiles this checkout for the node into node/dev/agni and copies the viewer's
-# templates and built assets into node/dev/web. The pods mount both in place of the image's.
+# build_dev cross-compiles this checkout for the node into node/dev/agni and node/dev/agnids. It
+# copies the viewer's templates and built assets into node/dev/web, and the workbench's into
+# node/dev/ds-web. The pods mount them in place of the image's.
 build_dev() {
   local arch stamp
   arch=$(docker version -f '{{.Server.Arch}}')
   stamp=${AGNI_STAMP:-dev-$(git -C "$root" rev-parse --short HEAD)-$(date +%Y%m%d%H%M%S)}
-  mkdir -p "$node/dev/web"
-  [ -d "$root/web/node_modules" ] || make -C "$root" web-install
+  mkdir -p "$node/dev/web" "$node/dev/ds-web"
+  [ -d "$root/web/node_modules" ] && [ -d "$root/datasheet/web/node_modules" ] || make -C "$root" web-install
   (cd "$root/web" && pnpm build) >"$out/web-build.log" 2>&1 || die "the viewer didn't build; see $out/web-build.log"
+  (cd "$root/datasheet/web" && pnpm build) >"$out/ds-web-build.log" 2>&1 || die "the workbench didn't build; see $out/ds-web-build.log"
   (cd "$root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
     -ldflags "-X github.com/panyam/agni/internal/version.stamped=$stamp" -o "$node/dev/agni.new" ./cmd/agni) ||
     die "agni didn't build for linux/$arch"
@@ -84,6 +90,7 @@ build_dev() {
   mv -f "$node/dev/agni.new" "$node/dev/agni"
   mv -f "$node/dev/agnids.new" "$node/dev/agnids"
   rsync -a --delete "$root/web/templates" "$root/web/static" "$node/dev/web/"
+  rsync -a --delete "$root/datasheet/web/templates" "$root/datasheet/web/static" "$node/dev/ds-web/"
   echo "$stamp" >"$node/dev/stamp"
   pass "built $stamp for linux/$arch"
 }
@@ -158,10 +165,11 @@ env:
   - {name: AWS_ACCESS_KEY_ID, value: exercise}
   - {name: AWS_SECRET_ACCESS_KEY, value: exercise}
   - {name: AWS_REGION, value: us-east-1}
+ingress:
+  host: localhost
 datasheets:
   enabled: true
-  host: ds.localhost
-  tlsSecret: agni-ds-tls
+  sameHost: true
   corpus: s3://agni/datasheets
   params:
     replicas: 2
@@ -174,8 +182,12 @@ VALUES
   command: [/usr/local/bin/agnids]
   extraVolumes:
     - {name: dev-agnids, hostPath: {path: /team/dev/agnids, type: File}}
+    - {name: dev-ds-web, hostPath: {path: /team/dev/ds-web, type: Directory}}
   extraVolumeMounts:
     - {name: dev-agnids, mountPath: /usr/local/bin/agnids, readOnly: true}
+    # The agni image holds no workbench page, so agnids reads this checkout's at its default
+    # --web-dir, datasheet/web under the image's working directory.
+    - {name: dev-ds-web, mountPath: /srv/agni/datasheet/web, readOnly: true}
 VALUES
   fi
 }
@@ -232,6 +244,9 @@ up() {
     for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done
     pids=()
   fi
+  # The datasheet side goes first, since agni serve refuses to start over a corpus it can't reach.
+  ds_install
+  touch "$ds_on"
   step "agni at $version"
   agni_release
   local ok=0
@@ -284,7 +299,7 @@ status() {
   kubectl -n "$namespace" get pods 2>/dev/null || true
   [ -f "$ds_on" ] && kubectl -n "$ds_namespace" get pods 2>/dev/null
   [ -f "$ds_on" ] && echo "
-$ds_url       the datasheet workbench; agni's pods read its corpus at $ds_params_url"
+$ds_url/       the datasheet workbench, signed in as you are on agni; agni's pods read its corpus at $ds_params_url"
   cat <<EOF
 
 $url                  agni at $version, from cluster $cluster
@@ -303,7 +318,7 @@ EOF
 seed() {
   [ -s "$out/admin.token" ] || die "no team token; make team-up first"
   local ds=""
-  [ -f "$ds_on" ] && ds=$ds_url
+  [ -f "$ds_on" ] && ds=$ds_api
   AGNI=$agni AGNIDS=$agnids REMOTE=$url DS_URL=$ds SAMPLES_DIR=$samples SEED_DIR=$data/seed AGNI_TOKEN=$(cat "$out/admin.token") \
     "$root/deploy/team/seed.sh" ${ONE:+"$ONE"}
 }
@@ -340,6 +355,16 @@ watch() {
 # refuses to start over a corpus it can't reach, so the read pods answer first.
 ds_up() {
   has_namespace || die "no agni install; make team-up first"
+  ds_install
+  step "agni reads the corpus at $ds_params_url"
+  touch "$ds_on"
+  agni_release
+  pass "the workbench is at $ds_url/, and agni's pods read its corpus"
+}
+
+# ds_install installs or upgrades the datasheet release and waits until the workbench answers. It
+# needs what kindstack makes in agni's namespace, and not agni's own release.
+ds_install() {
   if [ "$version" != dev ]; then
     local ds_image=ghcr.io/panyam/agnids:$version arch
     docker image inspect "$ds_image" >/dev/null 2>&1 || docker pull -q "$ds_image" >/dev/null || die "no image $ds_image"
@@ -353,19 +378,12 @@ ds_up() {
   step "the datasheet side, $ds_release in $ds_namespace"
   kubectl create namespace "$ds_namespace" >/dev/null 2>&1 || true
   # The workbench checks the team's tokens and people's sealed connections, so it takes agni's
-  # Secret, and the team's CA. Its host gets a certificate from that CA.
-  kubectl -n "$namespace" get secret agni -o json | jq 'del(.metadata.namespace,.metadata.resourceVersion,.metadata.uid,.metadata.creationTimestamp)' |
-    kubectl -n "$ds_namespace" apply -f - >/dev/null
-  kubectl -n "$namespace" get configmap agni-ca -o json | jq 'del(.metadata.namespace,.metadata.resourceVersion,.metadata.uid,.metadata.creationTimestamp)' |
-    kubectl -n "$ds_namespace" apply -f - >/dev/null
-  if [ ! -s "$out/ds.pem" ]; then
-    openssl req -newkey rsa:2048 -nodes -subj "/CN=ds.localhost" -keyout "$out/ds.key" -out "$out/ds.csr" 2>/dev/null
-    printf 'subjectAltName=DNS:ds.localhost\n' >"$out/ds-san.ext"
-    openssl x509 -req -in "$out/ds.csr" -CA "$out/ca.pem" -CAkey "$out/ca.key" -CAcreateserial -days 365 \
-      -extfile "$out/ds-san.ext" -out "$out/ds.pem" 2>/dev/null || die "couldn't sign the workbench's certificate"
-  fi
-  kubectl -n "$ds_namespace" create secret tls agni-ds-tls --cert="$out/ds.pem" --key="$out/ds.key" \
-    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  # Secret, and the team's CA. It answers on agni's host, so it takes agni's certificate too.
+  local copy
+  for copy in secret/agni configmap/agni-ca secret/agni-tls; do
+    kubectl -n "$namespace" get "$copy" -o json | jq 'del(.metadata.namespace,.metadata.resourceVersion,.metadata.uid,.metadata.creationTimestamp)' |
+      kubectl -n "$ds_namespace" apply -f - >/dev/null
+  done
   ds_values >"$out/ds-values.yaml"
   helm upgrade --install "$ds_release" "$(chart)" -n "$ds_namespace" -f "$out/ds-values.yaml" \
     --wait --timeout 6m >"$out/ds-helm.log" 2>&1 || die "the datasheet release didn't install; see $out/ds-helm.log"
@@ -375,10 +393,6 @@ ds_up() {
     sleep 0.2
   done
   [ "$ok" = 1 ] || die "the workbench didn't answer at $ds_url/healthz"
-  step "agni reads the corpus at $ds_params_url"
-  touch "$ds_on"
-  agni_release
-  pass "the workbench is at $ds_url, and agni's pods read its corpus"
 }
 
 # ds_down has agni stop reading the corpus, then uninstalls the datasheet release. The corpus stays
