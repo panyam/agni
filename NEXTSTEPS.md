@@ -9,15 +9,15 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `401dfe96a`.
+Last pruned 2026-12-14, at `df1fbf504`.
 
 ## At a glance
 
 - Mission #2276 (MCP sign-in) closed 2026-12-14: `make -C exercises mcp-oauth` passes steps 1 to 5,
   and real Claude Code signed in to a local `agni serve --mcp` for step 6. It signs in with a client
   ID metadata document, which the exercise doesn't cover (#2540). #2521 moved to #1806.
-- **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
-  questions for the user, the transport first.
+- **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 merged at
+  `c00270983`, and #2168 stays open.
 - **#1611, markup** (5 of 12, active). PR 2511 (ab208f6) closed #1594 and #1616: marks, the
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
@@ -39,9 +39,14 @@ Last pruned 2026-12-14, at `401dfe96a`.
   #2546: `team-up` keeps its files in `TEAM_DATA/node/blobs` by default through the chart's
   `sharedFiles`, with no SeaweedFS; `TEAM_BLOBS=s3` and the exercises keep the bucket. Follow-ups are
   on #2515.
+- **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
+  packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
+  `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
+  cache split. Next: time a narrow PR from push to result against the 3-minute target, then decide
+  on step 3 (local PR CI through devci).
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+- This run (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
 - Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
