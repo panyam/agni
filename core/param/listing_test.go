@@ -223,3 +223,21 @@ func TestAListingWithAnUnkeyedRowIsRefused(t *testing.T) {
 		}
 	}
 }
+
+// A date the tooling writes unquoted reads as the text it printed, not as a timestamp YAML made of it.
+func TestAnUnquotedDateInTheIndexReadsAsItsText(t *testing.T) {
+	rows, err := ParseIndex([]byte("documents:\n  - pdf: a.pdf\n    revised: 2020-08-27\n    pages: 32\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rows[0].GetRevised(); got != "2020-08-27" {
+		t.Errorf("revised = %q; want 2020-08-27", got)
+	}
+	text, err := MarshalIndex(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(text), "pages: 32\n") {
+		t.Errorf("pages was written as\n%s\nwant pages: 32", text)
+	}
+}

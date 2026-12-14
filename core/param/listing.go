@@ -2,14 +2,16 @@ package param
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
+	"math"
 	"path"
+	"time"
 
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 	"gopkg.in/yaml.v3"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -75,7 +77,11 @@ func ParseIndex(data []byte) ([]*parampb.Datasheet, error) {
 	read := protojson.UnmarshalOptions{DiscardUnknown: true}
 	out := make([]*parampb.Datasheet, 0, len(doc.Documents))
 	for i, row := range doc.Documents {
-		js, err := json.Marshal(row)
+		st, err := structpb.NewStruct(plain(row).(map[string]any))
+		if err != nil {
+			return nil, fmt.Errorf("%s: document %d: %w", IndexFile, i+1, err)
+		}
+		js, err := protojson.Marshal(st)
 		if err != nil {
 			return nil, fmt.Errorf("%s: document %d: %w", IndexFile, i+1, err)
 		}
@@ -209,14 +215,59 @@ func MarshalIndex(rows []*parampb.Datasheet) ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("row %d: %w", i+1, err)
 		}
-		var row map[string]any
-		if err := json.Unmarshal(js, &row); err != nil {
+		row := &structpb.Struct{}
+		if err := protojson.Unmarshal(js, row); err != nil {
 			return nil, fmt.Errorf("row %d: %w", i+1, err)
 		}
-		docs = append(docs, row)
+		docs = append(docs, wholeNumbers(row.AsMap()).(map[string]any))
 	}
 	return yaml.Marshal(struct {
 		Version   int              `yaml:"version"`
 		Documents []map[string]any `yaml:"documents"`
 	}{Version: 1, Documents: docs})
+}
+
+// plain turns what yaml.v3 decodes into values structpb takes. A date YAML reads as a timestamp, such
+// as revised: 2020-08-27, goes back to the text it was written as.
+func plain(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(x))
+		for k, e := range x {
+			out[k] = plain(e)
+		}
+		return out
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = plain(e)
+		}
+		return out
+	case time.Time:
+		if x.Hour() == 0 && x.Minute() == 0 && x.Second() == 0 && x.Nanosecond() == 0 {
+			return x.Format(time.DateOnly)
+		}
+		return x.Format(time.RFC3339)
+	}
+	return v
+}
+
+// wholeNumbers writes a whole float, which structpb gives every number as, as an int, so pages: 32
+// stays 32 in the file.
+func wholeNumbers(v any) any {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			x[k] = wholeNumbers(e)
+		}
+	case []any:
+		for i, e := range x {
+			x[i] = wholeNumbers(e)
+		}
+	case float64:
+		if x == math.Trunc(x) && math.Abs(x) < 1<<53 {
+			return int64(x)
+		}
+	}
+	return v
 }
