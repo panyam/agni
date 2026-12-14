@@ -10,6 +10,7 @@ import (
 	"github.com/panyam/agni/core/classify"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"google.golang.org/protobuf/proto"
 )
 
 // TestSymbolOpenerRecursive points a --symbol-path at a library ROOT. gEDA/Lepton libs sort symbols
@@ -273,4 +274,55 @@ func TestIPCDeclaredNetRoleEndToEnd(t *testing.T) {
 	if len(want) > 0 {
 		t.Errorf("nets never seen in the read: %v", want)
 	}
+}
+
+// A sheet agni draws reads the design without a datasheet corpus's classes, so the drawing is the
+// same whatever the corpus holds (agni issue 2501). U1's datasheet makes it a tvs, which has a glyph
+// of its own, so a drawing that read the corpus would draw U1 as a tvs rather than an ic box. The
+// design read keeps the corpus's class, since checks and queries judge by it.
+func TestADrawingIsTheSameWithOrWithoutTheCorpus(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "d.tel")
+	tel := "$PACKAGES\n'SOT23' ! 'XQ7731' ; U1\n'R0603' ! 'RES' ; R1\n$NETS\n'VIN' ;  U1.1 R1.1\n'GND' ;  U1.2 R1.2\n$END\n"
+	if err := os.WriteFile(path, []byte(tel), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	corpus := func(mpn string) string {
+		if mpn == "XQ7731" {
+			return "tvs"
+		}
+		return ""
+	}
+	with, without := &Loader{DeviceClassFor: corpus}, &Loader{}
+	d, err := with.ReadDesign(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u1 := componentByRef(d, "U1"); u1 == nil || !slices.Contains(classify.ClassNames(u1), "tvs") {
+		t.Fatalf("the design read under the corpus gives U1 classes %v; want tvs among them, or the drawing shows nothing", classify.ClassNames(u1))
+	}
+	for _, layout := range []string{"grid", "layered"} {
+		a, err := with.ResolveGeometry(path, layout, nil, SymbolsGlyph)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := without.ResolveGeometry(path, layout, nil, SymbolsGlyph)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(a.GetSheets()) == 0 {
+			t.Fatalf("%s drew no sheet", layout)
+		}
+		if !proto.Equal(a, b) {
+			t.Errorf("the %s drawing differs with the corpus and without it; want one drawing", layout)
+		}
+	}
+}
+
+func componentByRef(d *ir.Design, ref string) *ir.Component {
+	for _, c := range d.GetComponents() {
+		if c.GetRefDes() == ref {
+			return c
+		}
+	}
+	return nil
 }

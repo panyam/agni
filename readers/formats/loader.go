@@ -402,13 +402,18 @@ func (l *Loader) FaithfulGeometry(path string) (*geom.SchematicGeometry, error) 
 
 // ResolveGeometry produces the geometry to render for the chosen layout. LayoutFaithful reads the
 // design's ingested schematic geometry. Any other value is an auto-layout computed from the netlist
-// IR, and graph.Strategies lists the set. The two paths read disjoint file types. So a mismatch
+// IR, read without DeviceClassFor, and graph.Strategies lists the set. The two paths read disjoint file types. So a mismatch
 // returns a guiding error, such as faithful on a netlist, or auto-layout on a geometry-only .eds.
 func (l *Loader) ResolveGeometry(path, layout string, reg *graph.Registry, symbols string) (*geom.SchematicGeometry, error) {
 	if layout == LayoutFaithful {
 		return l.FaithfulGeometry(path)
 	}
-	d, err := l.ReadDesign(path)
+	// The drawing reads the design without a datasheet corpus's classes, so it is the same whatever
+	// the corpus holds, and a corpus publish never changes a drawing (agni issue 2501). Checks and
+	// queries read the corpus's classes through ReadDesign as before.
+	drawing := *l
+	drawing.DeviceClassFor = nil
+	d, err := drawing.ReadDesign(path)
 	if err != nil {
 		return nil, err
 	}

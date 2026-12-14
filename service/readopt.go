@@ -24,8 +24,9 @@ type ReadOptions struct {
 	SymbolPaths []string
 	// DeviceClassFor answers a datasheet's device_class for an MPN, nil when this run has no corpus.
 	// Like the lexicon, the class is stamped into the IR at ingestion. A model built later re-runs the
-	// same additive, idempotent pass, so a corpus arriving after the read still gets the class, but
-	// only a class stamped here reaches the DRAWING (agni issue 710).
+	// same additive, idempotent pass, so a corpus arriving after the read still gets the class. No
+	// drawing reads it: an auto-layout draws from the library's classes alone, so a corpus publish
+	// changes no drawing (agni issue 2501, reversing 710's choice).
 	DeviceClassFor func(mpn string) string
 	// Intent is the design's declared intent. It is for the MODEL built from this read rather than for
 	// the read itself. BuildModel hands it to check.WithIntent, so the exposure rules know which
