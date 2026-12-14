@@ -6,7 +6,7 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 
 ## Tooling
 
-- `make setup` builds the docling venv for the datasheet tooling. Then `make pdf2doc`, `make pdf2doc-all`, `make datasheets-status` and `make dsserve` work over `DATASHEET_DIR`.
+- `make setup` builds the docling venv for the datasheet tooling. Then `make pdf2doc`, `make pdf2doc-all`, `make datasheets-status` and `make dsserve` work over `DATASHEET_DIR`. `make pdf2doc PAGES=591-591` decomposes a page range. `make -C exercises datasheets` needs the venv too.
 - The tools live in `datasheet/tools/`, so those targets `cd datasheet` first.
 - The venv is found by lookup, first a repo-local `.venv` and then the parent directory's. Worktrees sharing a root share one env, so each does not carry gigabytes of torch.
 
