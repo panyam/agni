@@ -14,7 +14,7 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 
 - **`agni params <mpn>` prints the RECORD that a query answer cannot reach.** It needs no design, because a spec library is not one.
 - The datalog relations carry what a query can BIND. `agni params` reads the rest off the `PartSpec`. That covers the conditions a value holds under, the pin bindings, the full provenance and the verification state.
-- `--params <dir>` names a corpus. `--design <path>` lets a design's PROJECT supply one, layered over `--params` per MPN through `Overlay.SpecsOver`. `--format json` emits the bare `PartSpec`.
+- `--datasheets <dir>` names a corpus. `--design <path>` lets a design's PROJECT supply one, layered over `--datasheets` per MPN through `Overlay.SpecsOver`. `--format json` emits the bare `PartSpec`.
 - **Staleness is decided on the content hash and NEVER on the printed revision.** Say someone verified a parameter, and the corpus then moved to a later revision. The parameter reports `stale` and names BOTH revisions, and the two strings are for the reader. `DECISIONS.md` records this under "A document revision is recorded for the reader, and never compared".
 
 ## Drafts and publishing
@@ -37,6 +37,6 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 ## A shared corpus
 
 - **The engine reaches a SHARED corpus only through the contract's `PartSpecService`** (`protos/agni/v1/param/service.proto`).
-- **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>` is the read side the chart runs as pods, from the datasheet image, and `agnids serve --corpus` still answers reads for one machine. The datasheet service is agnids, read and write, and agni is only its client (agni 2523 removes agni's own folder reads). `agni serve --params-url` reads either through `param.Remote`.
+- **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>` is the read side the chart runs as pods, from the datasheet image, and `agnids serve --corpus` still answers reads for one machine. The datasheet service is agnids, read and write, and agni is only its client: it starts `agnids params serve` over a project's `file://` folder and reads that too (agni 2523). `agni --datasheets` reads either through `param.Remote`.
 - `Lookup` returns no error, so a remote provider is a `param.Prefetcher`. `service.BuildModel` fetches the design's MPNs through `Prefetch`, and an unreachable corpus then returns `ErrUnavailable` rather than reading every part as unseeded.
 - A new model-building path that skips `Prefetch` gets no datasheet tier.

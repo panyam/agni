@@ -45,7 +45,7 @@ because the project reads its descriptor and finds the section:
 
 Two rules share the work. `intent/voltage-domain-mismatch` checks that each rail the intent names is
 on the board. Each row's nominal is also a declared claim on its rail, and `volts-agreement` compares
-it with the voltage the rail's name states and, with `--params`, the voltage its regulator gives.
+it with the voltage the rail's name states and, with `--datasheets`, the voltage its regulator gives.
 
 A row keyed by a net's name stops finding the rail when the rail is renamed. Key it by where the
 rail is instead, and it follows the rail (agni issue 2416):

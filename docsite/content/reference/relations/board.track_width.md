@@ -41,7 +41,7 @@ nanometre minimum is converted with `nmToMM`, shown as millimetres, and emitted 
 The board tier is EMPTY on a netlist-only design. `Model.BoardNets()` returns nothing unless the
 design was loaded with board geometry (`check.WithBoard`, fed a `.kicad_pcb` or IPC-2581 board
 sidecar). A query sees no error in that case. `board.track_width` yields zero rows on any design
-without board geometry, as the datasheet tier does without `--params`. So a query returning nothing
+without board geometry, as the datasheet tier does without `--datasheets`. So a query returning nothing
 does not mean every track is wide. It can mean the design carries no board at all.
 
 ### Datalog

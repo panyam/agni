@@ -50,7 +50,7 @@ agree.
 
 This is a datasheet-tier relation, so it is silent by construction without seeded parameters. When
 the model was built without a params set, `PartSpec` is nil for every ref, and the relation is
-empty. Run `agni` with `--params <dir>` to seed the datasheet corpus. Empty is skip, never a false
+empty. Run `agni` with `--datasheets <dir>` to seed the datasheet corpus. Empty is skip, never a false
 pass, since no row means "no datasheet class evidence", not "the part is not an eFuse".
 
 ### Datalog

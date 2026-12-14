@@ -77,7 +77,7 @@ The requirements decide how many rules there are. The signals decide what each o
 `host` takes `{attr: <key>, value: <val>}` to match a component attribute in the design
 (`interface=CAN`), or `{class: <device-class>}` to match what a part's datasheet says it is.
 Either or both, and a component matching either one is a host. The class form needs a seeded
-parameter set, so without [`--params`](../datasheets/) it finds nothing rather than guessing.
+parameter set, so without [`--datasheets`](../datasheets/) it finds nothing rather than guessing.
 
 ## The four matcher forms
 

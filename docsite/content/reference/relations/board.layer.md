@@ -39,7 +39,7 @@ layer)` row per layer.
 The board tier is EMPTY on a netlist-only design. `Model.BoardNets()` returns nothing unless the
 design was loaded with board geometry (`check.WithBoard`, fed a `.kicad_pcb` or IPC-2581 board
 sidecar). For a query this is silent by construction, so `board.layer` yields zero rows on any design
-without board geometry. The datasheet tier behaves the same way without `--params`. An empty answer
+without board geometry. The datasheet tier behaves the same way without `--datasheets`. An empty answer
 does not mean a net has no layers. It can mean the design carries no board at all.
 
 ### Datalog

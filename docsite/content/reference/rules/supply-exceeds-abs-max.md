@@ -30,7 +30,7 @@ so a reviewer checks the citation rather than trusting the tool.
 ### What it skips rather than guesses
 
 Every input that cannot be trusted is a skip, never a guess:
-- no seeded set at all -> not-applicable (`check.Available` reports that it needs `--params`);
+- no seeded set at all -> not-applicable (`check.Available` reports that it needs `--datasheets`);
 - no MPN or unseeded MPN -> silent;
 - a part whose spec binds limit rows to pins -> left to `pin-exceeds-abs-max`, which checks each
   terminal against its own row;

@@ -3,7 +3,7 @@ fixture: examples/jetson-project
 fetched: tools/samples/boards/jetson-agx-thor-baseboard
 fetched_into: boards/jetson
 script: |
-  sed -i.orig '/^params:/d' project.yaml
+  sed -i.orig '/^datasheets:/d' project.yaml
   agni review boards/jetson --min-answered 13
 capture: stderr
 match: '^error:'

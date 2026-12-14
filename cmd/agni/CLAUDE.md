@@ -43,7 +43,7 @@ This file covers the `agni` CLI, its `agni.yaml` config, its output flags and th
 - **`--remote <url>` on `query`, `check`, `trace` and `review` sends the request to a running `agni serve`** (agni 998). The command renders the response exactly as a local run does, and `TestRemoteAnswersAsTheLocalCommandDoes` holds the two byte for byte. `--server` is a different flag and only says where LINKS point.
 - **The design's files go with the request** (agni 1061). The client sends a manifest of the files `ListDesignFiles` would list, under this machine's mount names. Then it sends the contents the server reports missing, through `BlobsMissing` and `UploadBlobs`. The server needs no shared filesystem. An unreachable server is an error, never a local read.
 - **A server reads an uploaded design through a host and a cache of its own per manifest.** The upload keeps the client's mount name, so a cache keyed on the URI would serve one upload's reads for another.
-- **A remote command refuses flags that configure this process's engine** (`--params`, `--profile-path`, `--timing`) and does not ignore them. A remote review is `CreateReview` with `validate_only`, so the server stores nothing.
+- **A remote command refuses flags that configure this process's engine** (`--datasheets`, `--profile-path`, `--timing`) and does not ignore them. A remote review is `CreateReview` with `validate_only`, so the server stores nothing.
 
 ## Tests
 

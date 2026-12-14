@@ -138,8 +138,8 @@ cmp -s "$out/repos/rev-b/gateway.kicad_sch" "$out/repos/rev-c/gateway.kicad_sch"
 # The rule set starts without the datasheet parameters. A push below adds them, as a team adds the
 # parameters for a new regulator, and the next check runs the rules that read them.
 cp -R "$tutorial/project.yaml" "$tutorial/profiles" "$tutorial/lib" "$tutorial/queries" "$out/repos/pack/"
-grep -q '^params: \[params\]$' "$out/repos/pack/project.yaml" || { echo "the tutorial's project.yaml names no params folder" >&2; exit 1; }
-sed -i.bak '/^params: \[params\]$/d' "$out/repos/pack/project.yaml" && rm "$out/repos/pack/project.yaml.bak"
+grep -q '^datasheets: \[file://./params\]$' "$out/repos/pack/project.yaml" || { echo "the tutorial's project.yaml names no datasheets folder" >&2; exit 1; }
+sed -i.bak '/^datasheets: \[file:\/\/.\/params\]$/d' "$out/repos/pack/project.yaml" && rm "$out/repos/pack/project.yaml.bak"
 
 server_token=$(openssl rand -hex 20)
 # carol_github is a GitHub token that reads hw/baseboard, as carol's own GitHub account would. She
@@ -464,9 +464,17 @@ else
 fi
 
 step "a push of the regulators' datasheet parameters to hw/agni-packs moves the rule set, and the next check reads them"
-rm -rf "$out/repos/pack-2" && cp -R "$out/repos/pack" "$out/repos/pack-2" && cp -R "$tutorial/params" "$out/repos/pack-2/"
-sed -i.bak 's/^profiles: \[profiles\]$/profiles: [profiles]\
-params: [params]/' "$out/repos/pack-2/project.yaml" && rm "$out/repos/pack-2/project.yaml.bak"
+# A server reads datasheet facts from a datasheet service, never a folder a pack holds, so the push
+# names the team's service by URL (agni issue 2523). agnids serves the tutorial's params here, where
+# the server reaches $host.
+ds_port=$(python3 -c 'import socket,sys; s=socket.socket(); s.bind((sys.argv[1],0)); print(s.getsockname()[1])' "$host")
+"${AGNIDS:-$(dirname "$agni")/agnids}" params serve "$tutorial/params" --addr "$host:$ds_port" >"$out/agnids.log" 2>&1 &
+pids+=("$!")
+for _ in $(seq 1 50); do curl -sf -o /dev/null "http://$host:$ds_port/healthz" && break; sleep 0.2; done
+rm -rf "$out/repos/pack-2" && cp -R "$out/repos/pack" "$out/repos/pack-2"
+sed -i.bak "s|^profiles: \[profiles\]\$|profiles: [profiles]\\
+datasheets: [http://$host:$ds_port]|" "$out/repos/pack-2/project.yaml" && rm "$out/repos/pack-2/project.yaml.bak"
+grep -q "^datasheets: \[http://$host:$ds_port\]$" "$out/repos/pack-2/project.yaml" || { echo "the pack's project.yaml names no datasheet service" >&2; exit 1; }
 pushed=$(curl -s -X POST "$ctl/push" --data-urlencode "repo=hw/agni-packs" --data-urlencode "branch=main" \
   --data-urlencode "dir=$out/repos/pack-2" --data-urlencode "hook=$url/hooks/github" --data-urlencode "secret=$AGNI_WEBHOOK_SECRET")
 psha=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("sha",""))' "$pushed" 2>/dev/null || true)

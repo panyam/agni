@@ -161,7 +161,7 @@ A few contract details bite if missed.
   diff.
 - **Query evaluates on the server over netlist facts.** RunQuery loads the design, builds the
   model, and runs the same evaluator the CLI runs. The datasheet parameter relation answers only
-  when the server has a corpus, from `agni serve --params <dir>` or the design's own project
+  when the server has a corpus, from `agni serve --datasheets <dir>` or the design's own project
   `params/`, and returns no rows otherwise. The evaluator is the dependency-free Go of the `jaala`
   datalog module, so the in-browser engine below runs it unchanged.
 - **A design is named, a checklist is sent.** CreateReview carries the review manifest as a value,

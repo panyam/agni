@@ -4,5 +4,5 @@
 # Leaving it in would make the after-state right for two reasons and prove neither.
 fixture: examples/tutorial-project
 script: |
-  sed -i.orig '/^params:/d' project.yaml
+  sed -i.orig '/^datasheets:/d' project.yaml
   agni query boards/gateway/gateway.edn 'net.rail(?n) => ?n'

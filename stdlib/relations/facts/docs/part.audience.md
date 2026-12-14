@@ -8,7 +8,7 @@ rows; a part with no annotation emits none. The identifiers are free-form deploy
 a team name or a license id. They are parsed from the PartSpec's comma-separated `audience`
 attribute.
 
-Like `param.max`, this relation is in the datasheet tier, so it is EMPTY without `--params`. Over
+Like `param.max`, this relation is in the datasheet tier, so it is EMPTY without `--datasheets`. Over
 `--speclib` it ranges the whole seeded corpus, every part. Over a design it ranges only the parts
 joined to that design.
 

@@ -266,7 +266,7 @@ from the kept board.
 A design's inputs also move without a write to the design. Say a team attaches a rule set that holds
 params to a project, edits a library, or publishes a fact in the workbench. The design's manifest
 stays done, made from the old inputs. So the ingest role hears every write to its projects, series,
-libraries and rule sets, and asks a `--params-url` corpus its generation every few seconds. After a
+libraries and rule sets, and asks a `--datasheets` corpus its generation every few seconds. After a
 half-second with no further write, or when the generation moves, it runs `Preparer.Recheck` over the
 stored designs, which queues each design whose inputs moved. A design whose inputs are unchanged gets
 no operation, and a design whose class layer alone moved makes that layer alone (agni issues 2476,
