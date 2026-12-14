@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `d339aa1b3`.
+Last pruned 2026-12-13, at `88c0c9394`.
 
 ## At a glance
 
@@ -27,15 +27,15 @@ Last pruned 2026-12-13, at `d339aa1b3`.
   side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (9 of 21, active). PR 2463 closed #2420: `PropertyService` and `agni
-  explain` list every claim with its layer and say where volts claims disagree. Exercise step 1 runs
-  and waits only on #2462 (P2), the buck's rail claim past its inductor, which is next. #2474 (P2)
-  is a light datasheet stub. #2473 holds the PropertyService follow-ups. #2453 moves intent's
-  modules, sequences, strap groups and IO map to templates, and waits on #1709's template tickets.
+- **#2409, properties** (10 of 21, active). PR 2479 closed #2462: a buck's datasheet volts claim
+  follows SW through its inductor to the net its feedback reads. Exercise steps 0 to 6 pass, and 7
+  waits on #2423 to #2425. Next is #2474 (P2), a light datasheet stub, then #2421 (P3). #2473 holds
+  the PropertyService follow-ups. #2453 moves intent's modules, sequences, strap groups and IO map
+  to templates, and waits on #1709's template tickets.
 - **#2472, team** (0 of 6, active). `deploy/team` brings up a team's install on kind, seeded
   from agni-samples, so a release can be walked before it goes to a team. #2466 (the exercise)
   comes first, then #2468 and #2469. #2469's changes land in agni-samples.
-- This run: PR 2463 merged and closed #2420. Filed #2462, #2473 and #2474 on #2409.
+- This run: PR 2479 merged and closed #2462.
 
 ## Across threads
 
