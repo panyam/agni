@@ -307,6 +307,68 @@ func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]
 	return queued, nil
 }
 
+// Recheck queues each of names whose parts were made from other inputs than the design reads under
+// now, and answers the names it queued. A design reads under its libraries and its project's rule
+// sets, so attaching a rule set or changing a library leaves its manifest done but made from inputs a
+// serve replica no longer matches (agni issue 2476). The ingest role runs it after such a write. A
+// design whose inputs are unchanged is passed over and gets no operation, and one with no manifest
+// is left to the write or the backfill that prepares it. It stops at the first error and answers the
+// names queued so far.
+func (p *Preparer) Recheck(ctx context.Context, names []string) ([]string, error) {
+	if p == nil || p.manifests == nil {
+		return nil, nil
+	}
+	var queued []string
+	for _, name := range names {
+		moved, err := p.inputsMoved(ctx, name)
+		if err != nil {
+			return queued, err
+		}
+		if moved {
+			p.Arrived(name)
+			queued = append(queued, name)
+		}
+	}
+	return queued, nil
+}
+
+// inputsMoved reports whether a producer's entry in name's manifest was made from other inputs than
+// the design reads under now, or a producer that has something to make has no entry.
+func (p *Preparer) inputsMoved(ctx context.Context, name string) (bool, error) {
+	m, _, err := p.manifests.Get(ctx, name)
+	if err != nil || m == nil {
+		return false, err
+	}
+	ctx = preparing(unguarded(ctx))
+	ref, err := p.snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: name}, ReadBoard: true})
+	if errors.Is(err, ErrFailedPrecondition) || errors.Is(err, ErrNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	defer func() {
+		_, _ = p.snaps.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: ref.GetName()})
+	}()
+	_, snap, err := p.view.projects.Snapshot(ctx, ref.GetName())
+	if err != nil {
+		return false, err
+	}
+	rec, arts, err := p.stored(ctx, name)
+	if err != nil {
+		return false, err
+	}
+	for _, pr := range partProducers {
+		for _, v := range pr.prepare(snap) {
+			i := slices.IndexFunc(m.GetEntries(), func(e *webapi.PartsEntry) bool { return e.GetProducer() == pr.name() && e.GetVariant() == v })
+			if i < 0 || m.GetEntries()[i].GetInputs() != partInputs(p.view, snap, pr, v, rec, arts) {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
+}
+
 // PartsSettled reports whether this build has nothing left to do for m's design: each entry is done
 // by this build's producer, or its preparation failed, so waiting longer brings nothing. A serve
 // role's /readyz waits for every stored design to settle (agni issue 2373). No manifest is not

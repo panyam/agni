@@ -78,12 +78,18 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	var libStore, setStore service.KeptStore
 	var reportStore service.ReportStore
 	var seriesRecs service.SeriesRecords
+	var writes *packWrites
 	if st != nil {
+		writes = newPackWrites()
 		recs := map[string]records.Store{}
 		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storeLibrariesDir, storeRuleSetsDir, storeReportsDir, storeSnapshotsDir} {
 			r, err := storeRecords(st, name)
 			if err != nil {
 				return nil, nil, nil, err
+			}
+			// A write to these changes what a design reads under (agni issue 2476).
+			if name == storeProjectsDir || name == storeSeriesDir || name == storeLibrariesDir || name == storeRuleSetsDir {
+				r = writes.hearing(r)
 			}
 			recs[name] = r
 		}
@@ -184,6 +190,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	kept := &keepers{
 		libraries: service.NewLibraryKeeper(libStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
 		ruleSets:  service.NewRuleSetKeeper(setStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
+		writes:    writes,
 	}
 	if resolver != nil {
 		// A snapshot reads under its design's libraries and the rule sets it names (agni issue 2451).

@@ -22,6 +22,9 @@ import (
 // linked, synced and swept the same way, so a push webhook, a poll or a mount's deletion asks both.
 type keepers struct {
 	libraries, ruleSets *service.KeptService
+	// writes hears each write to the store's projects, series, libraries and rule sets, or is nil
+	// without a store.
+	writes *packWrites
 }
 
 func (k *keepers) all() []*service.KeptService {
