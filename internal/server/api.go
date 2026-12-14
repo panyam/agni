@@ -32,6 +32,9 @@ type API struct {
 	// "rulesets/{rule_set}" (agni issue 2451). Nil serves none and refuses every write.
 	Library *service.LibraryService
 	RuleSet *service.RuleSetService
+	// PackDraft keeps the libraries' and rule sets' drafts (agni issue 2422). Nil keeps them in
+	// memory, over Library and RuleSet, with no Try.
+	PackDraft *service.PackDraftService
 	// Operation answers the server's operations, "operations/{operation}" (agni issue 2318). Nil
 	// answers an empty store.
 	Operation *service.OperationService
@@ -129,6 +132,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		ruleSet = service.NewRuleSetService(nil)
 	}
 	add(webapiconnect.NewRuleSetServiceHandler(ruleSet, timed))
+	drafts := a.PackDraft
+	if drafts == nil {
+		drafts = service.NewPackDraftService(nil, library, ruleSet)
+	}
+	add(webapiconnect.NewPackDraftServiceHandler(drafts, timed))
 	conns := a.Connection
 	if conns == nil {
 		conns = service.NewConnectionService(nil, nil)
