@@ -13,13 +13,21 @@ CUT := go run ./tools/kicadcut -src tools/samples/boards/jetson-agx-thor-baseboa
 	-root jetson-agx-thor-baseboard.kicad_sch -stem jetson-cut -out $(OUT) \
 	-sheet usb_debug_pd=105,55,170,115 -sheet power=240,40,300,110
 
-.PHONY: cut odb
+.PHONY: cut revise odb
 cut:
 	cd $(ROOT) && $(CUT)
 	cd $(ROOT) && mkdir -p $(SCRATCH) && cp $(OUT)/*.kicad_* $(SCRATCH)/ && \
 		kicad-cli sch export netlist --format kicadxml -o $(SCRATCH)/net.xml $(SCRATCH)/jetson-cut.kicad_sch
 	cd $(ROOT) && $(CUT) -netlist $(SCRATCH)/net.xml
 	cd $(ROOT) && rm -f $(SCRATCH)/net.xml $(SCRATCH)/jetson-cut.* $(SCRATCH)/power.kicad_sch $(SCRATCH)/usb_debug_pd.kicad_sch && rmdir $(SCRATCH)
+	$(MAKE) revise
+
+# Regenerates boards/jetson-cut-r2, the cut's next revision for the markup walk (agni issue 1612), from
+# boards/jetson-cut. It removes C34, renames UART3_DEBUG.TX and changes C38's value, and nothing else.
+R2_OUT := examples/cross-probe-project/boards/jetson-cut-r2
+revise:
+	cd $(ROOT) && rm -f $(R2_OUT)/*.kicad_* && go run ./tools/kicadrevise -src $(OUT) -out $(R2_OUT) \
+		-drop C34 -rename UART3_DEBUG.TX=UART3_DEBUG_TXD -value C38=C_220n_0402
 
 # Regenerates boards/jetson-cut-odb from the cut's board, with kicad-cli and 7-Zip (7zz) on the
 # PATH. kicad-cli writes the job into a scratch copy under the ignored bin/, and 7-Zip packs it one

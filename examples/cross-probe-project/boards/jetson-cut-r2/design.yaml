@@ -1,0 +1,11 @@
+# The cut's next revision, for the markup walk (agni issue 1612). `make cut` makes it from the cut
+# with tools/kicadrevise, which changes three things and nothing else. R124 is removed, the net
+# UART3_DEBUG.TX is renamed UART3_DEBUG_TXD, and C38 changes from 100 nF to 220 nF. It names the
+# cut's series, so a listing shows the two as revisions of one board.
+name: jetson-cut-r2
+title: Jetson AGX Thor baseboard, cut, revised for the markup walk
+series: jetson-cut
+extends: ../../project.yaml
+entry: jetson-cut.kicad_sch
+companions:
+  - jetson-cut.kicad_pcb

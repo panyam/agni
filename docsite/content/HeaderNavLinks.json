@@ -79,6 +79,7 @@
     "children": [
       { "name": "Projects and designs", "url": "architecture/projects-and-designs/" },
       { "name": "Series and revisions", "url": "architecture/series-and-revisions/" },
+      { "name": "Marks and acknowledgements", "url": "architecture/design-marks/" },
       { "name": "Names, intent and properties", "url": "architecture/names-intent-and-properties/" },
       { "name": "Paths, interfaces and profiles", "url": "architecture/paths-and-profiles/" },
       { "name": "Properties in the viewer and the API", "url": "architecture/viewer-and-apis-for-properties/" },

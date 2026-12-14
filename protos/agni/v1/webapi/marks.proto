@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/checks/checks.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// MarkService keeps marks, notes anchored to one place in a design and read again on every revision
+// of the design's series (agni issue 1613, docsite architecture/design-marks.md). An acknowledgement
+// is a mark anchored to a finding, with a reason. It never changes the finding's verdict.
+//
+// Marks are records under agni serve --store. A server with no --store answers FAILED_PRECONDITION
+// for every method.
+service MarkService {
+  // ListMarks returns the marks on the series of the snapshot's design that the caller can see, each
+  // read against that design. A mark made on another revision of the series is listed too, with what
+  // became of its anchor in `reading`.
+  rpc ListMarks(ListMarksRequest) returns (ListMarksResponse);
+  // GetMark returns one mark by name, not read against any design. An unknown name is NOT_FOUND.
+  rpc GetMark(GetMarkRequest) returns (Mark);
+  // CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
+  // times, and records the anchor's fields from that design. An anchor the design does not hold is
+  // NOT_FOUND, since a mark on nothing could never read as anything but missing.
+  rpc CreateMark(CreateMarkRequest) returns (Mark);
+  // UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
+  // Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.
+  rpc UpdateMark(UpdateMarkRequest) returns (Mark);
+  // DeleteMark removes a mark. A mark that is already gone is NOT_FOUND.
+  rpc DeleteMark(DeleteMarkRequest) returns (google.protobuf.Empty);
+}
+
+// Mark is a note anchored to one place in a design.
+message Mark {
+  // name is "marks/{mark}". The server assigns it.
+  string name = 1;
+  // design names the design the mark was made on: "designs/{design}" for a stored design, or the
+  // mount:// URI of a design served from a mount. Output only.
+  string design = 2;
+  // series names the series the mark carries across: "series/{series}" for a stored design, or
+  // "mount://{mount}#{label}" for a folder that names a series in its design.yaml. A design in no
+  // series is its own series, and this is its design. Output only.
+  string series = 3;
+  MarkAnchor anchor = 4;
+  string note = 5;
+  MarkStatus status = 6;
+  MarkScope scope = 7;
+  // acknowledgement is set on a mark anchored to a finding that acknowledges it.
+  Acknowledgement acknowledgement = 8;
+  // author is the signed-in caller who made the mark, empty on a server with no sign-in. Output only.
+  string author = 9;
+  google.protobuf.Timestamp create_time = 10;
+  google.protobuf.Timestamp update_time = 11;
+  // recorded holds the anchor's fields when the mark was made, such as "value" or "pin 1". The page
+  // lists which fields each anchor kind records. Output only.
+  map<string, string> recorded = 12;
+  // reading is what became of the anchor on the design ListMarks read the mark against. Output only,
+  // and unset outside ListMarks.
+  MarkReading reading = 13;
+  // reading_reason names each recorded field that differs, with its old and new value, or why the
+  // anchor is missing. Output only.
+  string reading_reason = 14;
+}
+
+// MarkAnchor is the one place a mark is anchored. Each kind has a key that names it the same way on
+// every revision. Points and areas on a sheet or a board layer come with agni issue 1617, as fields 4
+// and 5.
+message MarkAnchor {
+  oneof kind {
+    // component is a part's ref-des.
+    string component = 1;
+    MarkPin pin = 2;
+    // net is a net's name.
+    string net = 3;
+    MarkFinding finding = 6;
+  }
+}
+
+// MarkPin is a pin by its part's ref-des and its pin number.
+message MarkPin {
+  string ref = 1;
+  string pin = 2;
+}
+
+// MarkFinding is a finding by its verdict id, which check.VerdictID spells from its rule and
+// subjects. rule and subject are what the finding said, kept so a reader can show the finding when
+// it is no longer raised.
+message MarkFinding {
+  string verdict_id = 1;
+  string rule = 2;
+  agni.v1.checks.Subject subject = 3;
+}
+
+// Acknowledgement accepts a finding with a reason. The finding keeps its verdict, and a viewer groups
+// it apart from the failing findings while its reading is unchanged.
+message Acknowledgement {
+  string reason = 1;
+}
+
+enum MarkStatus {
+  MARK_STATUS_UNSPECIFIED = 0;
+  MARK_STATUS_OPEN = 1;
+  MARK_STATUS_RESOLVED = 2;
+}
+
+// MarkScope says who sees a mark. A personal mark shows only to its author.
+enum MarkScope {
+  MARK_SCOPE_UNSPECIFIED = 0;
+  MARK_SCOPE_TEAM = 1;
+  MARK_SCOPE_PERSONAL = 2;
+}
+
+// MarkReading is what became of a mark's anchor on the design it was read against.
+enum MarkReading {
+  MARK_READING_UNSPECIFIED = 0;
+  // UNCHANGED: the key resolves and every recorded field is the same.
+  MARK_READING_UNCHANGED = 1;
+  // CHANGED: the key resolves and a recorded field differs.
+  MARK_READING_CHANGED = 2;
+  // MISSING: the key names nothing in the design.
+  MARK_READING_MISSING = 3;
+}
+
+message ListMarksRequest {
+  // snapshot names the snapshot whose design the marks are read against.
+  string snapshot = 1;
+}
+
+message ListMarksResponse {
+  repeated Mark marks = 1;
+}
+
+message GetMarkRequest {
+  string name = 1;
+}
+
+message CreateMarkRequest {
+  // snapshot names the snapshot whose design the mark is made on.
+  string snapshot = 1;
+  // mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
+  // by the server.
+  Mark mark = 2;
+}
+
+message UpdateMarkRequest {
+  Mark mark = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteMarkRequest {
+  string name = 1;
+}
