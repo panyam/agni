@@ -1,0 +1,107 @@
+// A person resolves a part's value in the datasheets workbench (agni issue 261). A review names
+// LM1117 and VIN as needing a person. The walk opens /datasheets/resolve/LM1117/VIN on agnids, which
+// finds the datasheet through the corpus listing. The Candidates panel proposes the derived rows,
+// each citing its cell. The walk shows one on the page, accepts it, and publishes the draft. The
+// published spec then holds the value, verified, with the proposer's method.
+//
+// The fixture is the datasheet module's LM1117 doc-IR, with its page renumbered to 1, beside a
+// one-page PDF the repo already carries. TI's PDF is not in the repo, and the walk checks the
+// workbench's wiring, never what pdf.js draws.
+
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Browser } from "playwright-core";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { launch, withPage } from "./browser.js";
+import { freePort, start, type Server } from "./childserver.js";
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const testdata = join(repoRoot, "datasheet", "dsservice", "testdata");
+
+let browser: Browser;
+let server: Server;
+let corpus: string;
+
+beforeAll(async () => {
+  const lab = mkdtempSync(join(tmpdir(), "agni-resolve-"));
+  const docs = join(lab, "docs", "ti");
+  corpus = join(lab, "corpus");
+  mkdirSync(docs, { recursive: true });
+  mkdirSync(corpus, { recursive: true });
+  copyFileSync(join(repoRoot, "datasheet", "tools", "pdf2doc", "testdata", "warmup.pdf"), join(docs, "LM1117.pdf"));
+  const docIR = readFileSync(join(testdata, "lm1117-docir.textproto"), "utf8").replace(/^  number: 4$/m, "  number: 1");
+  writeFileSync(join(docs, "LM1117.doc.textproto"), docIR);
+  writeFileSync(
+    join(corpus, "index.yaml"),
+    ["documents:", "  - pdf: ti/LM1117.pdf", "    kind: datasheet", "    title: LM1117 LDO", "    covers: [LM1117]", "    variants: [LM1117]", ""].join("\n"),
+  );
+
+  // agnids is the datasheet module's binary, which the suite's setup does not build.
+  const agnids = join(lab, "agnids");
+  execFileSync("go", ["build", "-o", agnids, "./cmd/agnids"], { cwd: join(repoRoot, "datasheet"), stdio: "inherit" });
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  server = await start({
+    what: "agnids serve (resolve a value)",
+    command: agnids,
+    args: [
+      "serve",
+      "--addr", `127.0.0.1:${port}`,
+      "--mount", `ds=${join(lab, "docs")}`,
+      "--documents-mount", "ds",
+      "--corpus", corpus,
+      "--recipes", join(testdata, "recipes"),
+      "--web-dir", join(repoRoot, "datasheet", "web"),
+    ],
+    cwd: repoRoot,
+    base,
+    health: `${base}/healthz`,
+  });
+  browser = await launch();
+}, 300_000);
+
+afterAll(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+describe("resolving a part's value in the workbench", () => {
+  it("opens the listed datasheet, accepts a cited candidate and publishes it", async () => {
+    await withPage(browser, async (page) => {
+      await page.goto(`${server.base}/datasheets/resolve/LM1117/VIN`);
+      await expect.poll(() => page.locator(".rs-note").textContent(), { timeout: 30_000 }).toBe("Opened LM1117 LDO.");
+
+      // Derive reads VIN from both tables, so two candidates carry a value, each quoting its cell.
+      // Retrieval adds passages that mention VIN, with no value and so no Accept.
+      const valued = page.locator(".cd-row").filter({ has: page.locator(".cd-accept-btn") });
+      await expect.poll(() => valued.count(), { timeout: 30_000 }).toBe(2);
+      // Found by its text, since an accepted row has no Accept button left.
+      const recommended = page.locator(".cd-row").filter({ hasText: "recommended operating" }).filter({ hasText: "max 15 V" });
+      expect(await recommended.locator(".cd-val").textContent()).toBe("max 15 V");
+      expect(await recommended.locator(".cd-quote").textContent()).toBe("15");
+
+      // The citation highlights its table on the page.
+      await recommended.locator(".cd-cite").click();
+      await expect.poll(() => page.locator(".ds-region.selected").count()).toBe(1);
+
+      await recommended.locator(".cd-accept-btn").click();
+      await recommended.locator(".cd-done").waitFor();
+      await expect.poll(() => page.locator(".tx-draft.active").textContent()).toBe("LM1117");
+
+      await page.getByRole("button", { name: "Publish LM1117" }).click();
+      await expect.poll(() => page.locator(".ds-note").textContent()).toContain("Published LM1117");
+    });
+
+    const published = join(corpus, "LM1117.textproto");
+    expect(existsSync(published)).toBe(true);
+    const spec = readFileSync(published, "utf8");
+    expect(spec).toMatch(/symbol: "VIN"/);
+    expect(spec).toMatch(/max: 15/);
+    // The proposer names itself, as derive/v1, where a hand-transcribed row says hand.
+    expect(spec).toMatch(/method: "derive\//);
+    expect(spec).toMatch(/verification: \{\s+by: "[^"]+"\s+doc_content_hash: "sha256:lm1117-snos412q-fixture"/);
+  }, 600_000);
+});
