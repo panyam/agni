@@ -1088,6 +1088,15 @@ func TestSharedFilesLetsEveryPodUseOneFolder(t *testing.T) {
 	if read := find(t, ms, "Deployment", "agni-params"); read.Spec.Replicas == nil || *read.Spec.Replicas != 2 {
 		t.Errorf("the read pods run %v replicas; want 2 over the shared folder", read.Spec.Replicas)
 	}
+	// The uploads sit in the shared folder, not on agni's claim, so no datasheet pod mounts a claim. A
+	// datasheet release in a namespace of its own has none to mount.
+	for _, name := range []string{"agni-datasheets", "agni-params"} {
+		for _, v := range find(t, ms, "Deployment", name).Spec.Template.Spec.Volumes {
+			if v.PersistentVolumeClaim != nil {
+				t.Errorf("%s mounts claim %s over a shared folder", name, v.PersistentVolumeClaim.ClaimName)
+			}
+		}
+	}
 	store := append(slices.Clone(folders), "sharedFiles=true", "store=file:///shared/meta")
 	if _, err := render(t, append(slices.Clone(required), store...)...); err == nil || !strings.Contains(err.Error(), "shares one store") {
 		t.Errorf("a file:// store with sharedFiles = %v; want it refused, since a folder store is not safe to share", err)

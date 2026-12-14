@@ -1,5 +1,7 @@
 {{- if and .Values.datasheets.enabled (include "agni.renders" (merge (dict "Piece" "datasheets") $)) }}
-{{- $onClaim := and .Values.persistence.enabled (or (hasPrefix "file://" (include "agni.store" .)) (hasPrefix "file://" (include "agni.uploads" .))) -}}
+{{- /* The workbench reads agni's claim when the store or the uploads sit on it. Uploads in a folder
+sharedFiles names sit on a volume every pod mounts instead (agni issue 2546). */ -}}
+{{- $onClaim := and .Values.persistence.enabled (or (hasPrefix "file://" (include "agni.store" .)) (and (not .Values.sharedFiles) (hasPrefix "file://" (include "agni.uploads" .)))) -}}
 {{- /* The corpus is a bucket prefix the workbench writes and any number of read pods read, or the
 workbench's claim, which one read pod shares on the workbench's node (agni issue 2481). */ -}}
 {{- $corpus := include "agni.dsCorpus" . -}}
