@@ -27,7 +27,10 @@ rm -rf "$out"
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
+# The exercise keeps the install's files in a SeaweedFS bucket, as a team's cluster keeps them in one,
+# so the bucket path stays covered while a local install defaults to a folder (agni issue 2546).
 export TEAM_CLUSTER=agni-corpus-exercise TEAM_PORT=9445 TEAM_HTTP_PORT=9082 TEAM_DATA=$out/data
+export TEAM_BLOBS=s3
 export SAMPLES_DIR=$samples AGNI=$agni
 url=https://localhost:$TEAM_PORT
 # The workbench answers under /datasheets/ on agni's own host, so one sign-in covers both (agni

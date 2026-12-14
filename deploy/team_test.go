@@ -55,8 +55,8 @@ func renderTeam(t *testing.T, version string) (map[string]teamDeployment, []mani
 }
 
 // renderTeamRelease renders the chart as release with the values `team.sh <values>` prints, values
-// or ds-values, with TEAM_DATA at dir.
-func renderTeamRelease(t *testing.T, values, release, version, dir string) (map[string]teamDeployment, []manifest) {
+// or ds-values, with TEAM_DATA at dir and env added to team.sh's environment.
+func renderTeamRelease(t *testing.T, values, release, version, dir string, env ...string) (map[string]teamDeployment, []manifest) {
 	t.Helper()
 	for _, tool := range []string{"helm", "bash", "openssl"} {
 		if _, err := exec.LookPath(tool); err != nil {
@@ -64,7 +64,7 @@ func renderTeamRelease(t *testing.T, values, release, version, dir string) (map[
 		}
 	}
 	team := exec.Command("bash", filepath.Join("team", "team.sh"), values) // #nosec G204 -- the repo's own script
-	team.Env = append(os.Environ(), "TEAM_DATA="+dir, "AGNI_VERSION="+version)
+	team.Env = append(append(os.Environ(), "TEAM_DATA="+dir, "AGNI_VERSION="+version, "TEAM_BLOBS="), env...)
 	overlay, err := team.Output()
 	if err != nil {
 		t.Fatalf("team.sh %s: %v", values, err)
@@ -185,7 +185,7 @@ func keys(ds map[string]teamDeployment) []string {
 // serve and the workbench, over a corpus under the team's bucket, in agni's namespace's Postgres. At
 // dev both run the agnids build_dev made, and the release renders no agni pod.
 func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *testing.T) {
-	ds, _ := renderTeamRelease(t, "ds-values", "agni-ds", "dev", t.TempDir())
+	ds, _ := renderTeamRelease(t, "ds-values", "agni-ds", "dev", t.TempDir(), "TEAM_BLOBS=s3")
 	if _, ok := ds["agni"]; ok {
 		t.Error("the datasheet release renders agni's own Deployment")
 	}
@@ -237,6 +237,40 @@ func TestTheTeamWorkbenchSharesAgnisHost(t *testing.T) {
 	}
 	if want := []string{"tls localhost agni-tls", "localhost /datasheets"}; !slices.Equal(got, want) {
 		t.Errorf("the team's workbench routes %v; want %v", got, want)
+	}
+}
+
+// By default the team install keeps its files in /team/blobs on the kind node, which every agni and
+// datasheet pod mounts, and runs no SeaweedFS: uploads, ingest's answers and the corpus are folders,
+// under the chart's sharedFiles (agni issue 2546).
+func TestTheTeamInstallKeepsItsFilesInAFolderEveryPodMounts(t *testing.T) {
+	agni, ms := renderTeamRelease(t, "values", "agni", "dev", t.TempDir())
+	for flag, want := range map[string]string{"--uploads": "file:///team/blobs/uploads", "--answers-store": "file:///team/blobs/answers"} {
+		if v, _ := argValue(flagsOf(t, ms, "agni"), flag); v != want {
+			t.Errorf("agni runs %s=%q; want %s", flag, v, want)
+		}
+	}
+	if v, ok := argValue(flagsOf(t, ms, "agni"), "--s3-endpoint"); ok {
+		t.Errorf("agni runs --s3-endpoint=%q with no bucket", v)
+	}
+	for _, name := range []string{"agni", "agni-ingest"} {
+		if !mountsAt(agni[name].Spec.Template.Spec.Containers[0].VolumeMounts, "/team/blobs") {
+			t.Errorf("%s does not mount /team/blobs", name)
+		}
+	}
+	ds, _ := renderTeamRelease(t, "ds-values", "agni-ds", "dev", t.TempDir())
+	for _, name := range []string{"agni-ds-params", "agni-ds-datasheets"} {
+		c := ds[name].Spec.Template.Spec.Containers[0]
+		if !mountsAt(c.VolumeMounts, "/team/blobs") || !slices.ContainsFunc(c.Args, func(a string) bool { return strings.Contains(a, "file:///team/blobs/datasheets") }) {
+			t.Errorf("%s runs %v with mounts %v; want the corpus in /team/blobs/datasheets, mounted", name, c.Args, c.VolumeMounts)
+		}
+	}
+	if read := ds["agni-ds-params"]; read.Spec.Replicas == nil || *read.Spec.Replicas != 2 {
+		t.Errorf("the read pods run %v replicas; want 2 over the shared folder", read.Spec.Replicas)
+	}
+	_, bucket := renderTeamRelease(t, "values", "agni", "dev", t.TempDir(), "TEAM_BLOBS=s3")
+	if v, _ := argValue(flagsOf(t, bucket, "agni"), "--uploads"); v != "s3://agni/uploads" {
+		t.Errorf("with TEAM_BLOBS=s3 agni runs --uploads=%q; want the bucket (the control)", v)
 	}
 }
 
