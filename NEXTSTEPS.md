@@ -27,12 +27,12 @@ Last pruned 2026-12-14, at `401dfe96a`.
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
   `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
   published, then judged. It needs `make setup` and `make samples-oracle`.
-- **#2505, shared datasheet corpus** (7 of 10, active). PR 2527 (401dfe96a) closed #2523: agni
-  reads datasheet facts only through a datasheet service. A project names `datasheets:`, a folder
-  as `file://./params`, which agni serves with `agnids`; `params:` is refused; one `--datasheets`
-  replaces `--params` and `--params-url`; `agnids` ships beside `agni`; agni-samples v0.1.26 is
-  pinned. #2503 is in PR 2532 (another session). Follow-ups are on #2536 (the folder readers' move
-  into the datasheet module, `agnids import`) and #2515.
+- **#2505, shared datasheet corpus** (8 of 10, active). PR 2527 (401dfe96a) closed #2523: agni
+  reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
+  PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
+  holds an entry per maker, and a part is judged against its maker's entry or each maker's. The
+  corpus exercise passed 24, waited 1, failed 0 on it. Next: #2503's second half, approved
+  alternates and one source for a part's MPN. Follow-ups are on #2536 and #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
