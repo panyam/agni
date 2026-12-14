@@ -65,6 +65,8 @@ deps() {
   step deps pnpm install --frozen-lockfile
   [ -z "${GITHUB_ACTIONS:-}" ] || step stable-mtimes python3 -I hack/stable_mtimes.py .
 }
+# hack/go_test.sh stamps again after the builds make runs before the tests.
+[ -z "${GITHUB_ACTIONS:-}" ] || export STABLE_MTIMES=1
 
 # --- stores ---------------------------------------------------------------------------------------
 
