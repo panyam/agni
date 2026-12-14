@@ -29,7 +29,7 @@ import (
 
 // Version is the derive stage's toolchain pin, recorded in every RunManifest. Bump
 // it on any behavior change; the golden agreement tests are the regression gate.
-const Version = "derive/v1"
+const Version = "derive/v2"
 
 // Confidence is stamped on every derived parameter. It is below 1 because only a human
 // verification (param.MarkVerified) sets 1.0.
@@ -229,7 +229,8 @@ func findHeaderRow(t *docpb.Table) int32 {
 			}
 			switch strings.ToLower(strings.TrimSpace(c.Text)) {
 			case "symbol", "parameter", "characteristic", "test conditions", "conditions",
-				"min", "min.", "typ", "typ.", "max", "max.", "units", "unit", "ratings", "rating":
+				"min", "min.", "minimum", "typ", "typ.", "typical", "max", "max.", "maximum",
+				"units", "unit", "ratings", "rating":
 				hits++
 			}
 		}
@@ -419,11 +420,11 @@ func detectColumns(t *docpb.Table, headerRow int32) columns {
 			c.name = int(cell.Col)
 		case "test conditions", "conditions":
 			c.cond = int(cell.Col)
-		case "min", "min.":
+		case "min", "min.", "minimum":
 			c.min = int(cell.Col)
-		case "typ", "typ.":
+		case "typ", "typ.", "typical":
 			c.typ = int(cell.Col)
-		case "max", "max.":
+		case "max", "max.", "maximum":
 			c.max = int(cell.Col)
 		case "units", "unit":
 			c.unit = int(cell.Col)

@@ -207,9 +207,14 @@ func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 	// error. Its Lookup cannot report one, and a nil from it reads as "not seeded", which would make
 	// every datasheet rule skip the part silently (agni issue 749).
 	if p, ok := specs.(param.Prefetcher); ok {
+		// The model joins on a BOM line's MPN before the component's own, so the prefetch asks for
+		// the same numbers. A part numbered only by its BOM was otherwise never fetched (agni issue 2524).
+		parts := check.PartNumbers(d)
 		mpns := make([]string, 0, len(d.GetComponents()))
 		for _, c := range d.GetComponents() {
-			mpns = append(mpns, c.GetMpn())
+			if mpn := parts[c.GetRefDes()]; mpn != "" {
+				mpns = append(mpns, mpn)
+			}
 		}
 		endFetch := timing.Begin(ctx, "prefetch.params")
 		err := p.Prefetch(ctx, mpns)

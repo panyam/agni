@@ -1,0 +1,6 @@
+# Recipe for the RP2040 datasheet (Raspberry Pi Ltd, RP-008371-DS-2), for the datasheets exercise
+# (agni issue 2524). Table 643, "Absolute maximum ratings for digital IO", prints a Symbol column
+# and spells out its value columns ("Minimum", "Maximum"), so it needs no symbol rules.
+name: "rp2040"
+doc_title_pattern: "(?i)rp2040"
+tables { title_pattern: "(?i)absolute maximum ratings for digital io" limit_kind: "LIMIT_KIND_ABSOLUTE_MAX" }

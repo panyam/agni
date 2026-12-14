@@ -1,5 +1,6 @@
 core/check:NewModel
 core/check:RunDesign
+core/check:PartNumbers
 core/classify:PartIndex
 core/classify:Stamp
 core/classify:StampNetRoles

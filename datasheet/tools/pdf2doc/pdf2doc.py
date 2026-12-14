@@ -54,7 +54,21 @@ def main() -> int:
     # it is slower, lower-quality than the embedded text, and is the only reason docling
     # pulls the RapidOCR model weights. Pass --ocr for the rare scanned/raster datasheet.
     ap.add_argument("--ocr", action="store_true", help="enable OCR (for scanned PDFs)")
+    # A 600-page datasheet whose one table a check reads need not be decomposed whole (agni issue
+    # 2524). Pages keep their PDF page numbers, and page_count stays the document's, since the
+    # doc-IR contract allows decomposed pages to be a subset of it.
+    ap.add_argument("--pages", metavar="FIRST-LAST",
+                    help="decompose only these PDF pages, such as 589-593, numbered from 1")
     args = ap.parse_args()
+    page_range = (1, sys.maxsize)
+    if args.pages:
+        try:
+            first, last = (int(x) for x in args.pages.split("-", 1))
+        except ValueError:
+            ap.error(f"--pages {args.pages!r}: want FIRST-LAST, such as 589-593")
+        if first < 1 or last < first:
+            ap.error(f"--pages {args.pages!r}: want 1 <= FIRST <= LAST")
+        page_range = (first, last)
 
     from docling.document_converter import DocumentConverter, PdfFormatOption
     from docling.datamodel.base_models import InputFormat
@@ -67,7 +81,7 @@ def main() -> int:
     pipeline_options.do_ocr = args.ocr
     converter = DocumentConverter(
         format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)})
-    result = converter.convert(args.pdf)
+    result = converter.convert(args.pdf, page_range=page_range)
     d = result.document
     page_sizes = {no: (pg.size.width, pg.size.height) for no, pg in d.pages.items()}
 
@@ -119,7 +133,7 @@ def main() -> int:
     title = getattr(d, "name", "") or ""
     out = [f'content_hash: "{content_hash}"', 'source_format: "pdf"',
            f'title: "{esc(title)}"',
-           f'producer: "{esc(producer)}"', f"page_count: {len(page_sizes)}", ""]
+           f'producer: "{esc(producer)}"', f"page_count: {result.input.page_count or len(page_sizes)}", ""]
 
     def emit_bbox(indent, bb):
         x, y, w, h = bb
