@@ -13,7 +13,7 @@
 #
 # It runs agnids over a corpus it builds under EXERCISE_OUT: an index.yaml listing the PDF for RP2040,
 # the doc-IR of pages 590 to 592 (pdf2doc --pages, needs docling: make setup), and no published spec.
-# agni serve reads it with --params-url, and the review goes to agni serve with --remote, as a team
+# agni serve reads it with --datasheets, and the review goes to agni serve with --remote, as a team
 # runs it. A step whose ticket is open prints WAIT #N, and FAIL once GitHub reports it closed. The
 # exercise exits 1 on any FAIL. It writes only under EXERCISE_OUT.
 set -euo pipefail
@@ -130,7 +130,7 @@ mkdir -p "$corpus/derived/$pdfsum"
   --recipes "$root/exercises/datasheets/recipes" --mount "ds=$sheets" --documents-mount ds) >"$out/agnids.log" 2>&1 &
 pids+=($!)
 wait_up "$dsurl" || { no "agnids did not answer at $dsurl (see $out/agnids.log)"; summary; exit 1; }
-(cd "$out" && exec "$agni" serve --addr "127.0.0.1:$aport" --mount "boards=$boards" --params-url "$dsurl") >"$out/serve.log" 2>&1 &
+(cd "$out" && exec "$agni" serve --addr "127.0.0.1:$aport" --mount "boards=$boards" --datasheets "$dsurl") >"$out/serve.log" 2>&1 &
 pids+=($!)
 wait_up "$url" || { no "agni serve did not answer at $url (see $out/serve.log)"; summary; exit 1; }
 
