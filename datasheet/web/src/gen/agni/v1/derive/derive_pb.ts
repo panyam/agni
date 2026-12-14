@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/derive/derive.proto.
  */
 export const file_agni_v1_derive_derive: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL2Rlcml2ZS9kZXJpdmUucHJvdG8SDmFnbmkudjEuZGVyaXZlIq8CCgZSZWNpcGUSDAoEbmFtZRgBIAEoCRIZChFkb2NfdGl0bGVfcGF0dGVybhgCIAEoCRIpCgZ0YWJsZXMYAyADKAsyGS5hZ25pLnYxLmRlcml2ZS5UYWJsZVJ1bGUSMAoKcGluX3RhYmxlcxgEIAMoCzIcLmFnbmkudjEuZGVyaXZlLlBpblRhYmxlUnVsZRIwCgptdXhfdGFibGVzGAUgAygLMhwuYWduaS52MS5kZXJpdmUuTXV4VGFibGVSdWxlEjoKCmF0dHJpYnV0ZXMYDiADKAsyJi5hZ25pLnYxLmRlcml2ZS5SZWNpcGUuQXR0cmlidXRlc0VudHJ5GjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIjYKCVRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEhIKCmxpbWl0X2tpbmQYAiABKAkiWQoMUGluVGFibGVSdWxlEhUKDXRpdGxlX3BhdHRlcm4YASABKAkSMgoLY29sdW1uX2F4aXMYAiABKA4yHS5hZ25pLnYxLmRlcml2ZS5QaW5Db2x1bW5BeGlzIvUBCgxNdXhUYWJsZVJ1bGUSFQoNdGl0bGVfcGF0dGVybhgBIAEoCRIpCgZsYXlvdXQYAiABKA4yGS5hZ25pLnYxLmRlcml2ZS5NdXhMYXlvdXQSEwoLbmFtZV9jb2x1bW4YAyABKAkSNwoObnVtYmVyX2NvbHVtbnMYBCADKAsyHy5hZ25pLnYxLmRlcml2ZS5NdXhOdW1iZXJDb2x1bW4SOwoQZnVuY3Rpb25fY29sdW1ucxgFIAMoCzIhLmFnbmkudjEuZGVyaXZlLk11eEZ1bmN0aW9uQ29sdW1uEhgKEHBpbl9zdGFydF9jb2x1bW4YBiABKAkiMgoPTXV4TnVtYmVyQ29sdW1uEg4KBmhlYWRlchgBIAEoCRIPCgdwYWNrYWdlGAIgASgJIjoKEU11eEZ1bmN0aW9uQ29sdW1uEg4KBmhlYWRlchgBIAEoCRIVCg1sYWJlbF9wYXR0ZXJuGAIgASgJIpEBCgVQYXRjaBIMCgRuYW1lGAEgASgJEhgKEGRvY19jb250ZW50X2hhc2gYAiABKAkSGgoSdGFibGVfY29udGVudF9oYXNoGAMgASgJEgsKA3JvdxgEIAEoBRILCgNjb2wYBSABKAUSDAoEdGV4dBgGIAEoCRIMCgRub3RlGAcgASgJEg4KBmF1dGhvchgIIAEoCSLGAgoLUnVuTWFuaWZlc3QSGAoQZG9jX2NvbnRlbnRfaGFzaBgBIAEoCRIUCgxkb2NfcHJvZHVjZXIYAiABKAkSFgoOZGVyaXZlX3ZlcnNpb24YAyABKAkSCwoDbXBuGAQgASgJEhQKDG1hbnVmYWN0dXJlchgFIAEoCRIPCgdyZWNpcGVzGAYgAygJEhcKD3BhdGNoZXNfYXBwbGllZBgHIAMoCRIaChJwYXJhbWV0ZXJzX2VtaXR0ZWQYCCABKAUSFAoMcGluc19lbWl0dGVkGAwgASgFEhgKEHBhY2thZ2VzX2VtaXR0ZWQYDSABKAUSFwoPZW5zZW1ibGVfYWdyZWVkGAkgASgFEhoKEmVuc2VtYmxlX2Rpc2FncmVlZBgKIAEoBRIhCgRnYXBzGAsgAygLMhMuYWduaS52MS5kZXJpdmUuR2FwIjMKA0dhcBIMCgRraW5kGAEgASgJEg4KBnJlZ2lvbhgCIAEoCRIOCgZkZXRhaWwYAyABKAkqagoNUGluQ29sdW1uQXhpcxIfChtQSU5fQ09MVU1OX0FYSVNfVU5TUEVDSUZJRUQQABIbChdQSU5fQ09MVU1OX0FYSVNfUEFDS0FHRRABEhsKF1BJTl9DT0xVTU5fQVhJU19WQVJJQU5UEAIqYgoJTXV4TGF5b3V0EhoKFk1VWF9MQVlPVVRfVU5TUEVDSUZJRUQQABIYChRNVVhfTEFZT1VUX0NFTExfTElTVBABEh8KG01VWF9MQVlPVVRfUk9XX1BFUl9GVU5DVElPThACQjhaNmdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZGF0YXNoZWV0L2dlbi9nby9hZ25pL3YxL2Rlcml2ZWIGcHJvdG8z");
+  fileDesc("ChthZ25pL3YxL2Rlcml2ZS9kZXJpdmUucHJvdG8SDmFnbmkudjEuZGVyaXZlIq8CCgZSZWNpcGUSDAoEbmFtZRgBIAEoCRIZChFkb2NfdGl0bGVfcGF0dGVybhgCIAEoCRIpCgZ0YWJsZXMYAyADKAsyGS5hZ25pLnYxLmRlcml2ZS5UYWJsZVJ1bGUSMAoKcGluX3RhYmxlcxgEIAMoCzIcLmFnbmkudjEuZGVyaXZlLlBpblRhYmxlUnVsZRIwCgptdXhfdGFibGVzGAUgAygLMhwuYWduaS52MS5kZXJpdmUuTXV4VGFibGVSdWxlEjoKCmF0dHJpYnV0ZXMYDiADKAsyJi5hZ25pLnYxLmRlcml2ZS5SZWNpcGUuQXR0cmlidXRlc0VudHJ5GjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBImMKCVRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEhIKCmxpbWl0X2tpbmQYAiABKAkSKwoHc3ltYm9scxgDIAMoCzIaLmFnbmkudjEuZGVyaXZlLlN5bWJvbFJ1bGUiMgoKU3ltYm9sUnVsZRIUCgxuYW1lX3BhdHRlcm4YASABKAkSDgoGc3ltYm9sGAIgASgJIlkKDFBpblRhYmxlUnVsZRIVCg10aXRsZV9wYXR0ZXJuGAEgASgJEjIKC2NvbHVtbl9heGlzGAIgASgOMh0uYWduaS52MS5kZXJpdmUuUGluQ29sdW1uQXhpcyL1AQoMTXV4VGFibGVSdWxlEhUKDXRpdGxlX3BhdHRlcm4YASABKAkSKQoGbGF5b3V0GAIgASgOMhkuYWduaS52MS5kZXJpdmUuTXV4TGF5b3V0EhMKC25hbWVfY29sdW1uGAMgASgJEjcKDm51bWJlcl9jb2x1bW5zGAQgAygLMh8uYWduaS52MS5kZXJpdmUuTXV4TnVtYmVyQ29sdW1uEjsKEGZ1bmN0aW9uX2NvbHVtbnMYBSADKAsyIS5hZ25pLnYxLmRlcml2ZS5NdXhGdW5jdGlvbkNvbHVtbhIYChBwaW5fc3RhcnRfY29sdW1uGAYgASgJIjIKD011eE51bWJlckNvbHVtbhIOCgZoZWFkZXIYASABKAkSDwoHcGFja2FnZRgCIAEoCSI6ChFNdXhGdW5jdGlvbkNvbHVtbhIOCgZoZWFkZXIYASABKAkSFQoNbGFiZWxfcGF0dGVybhgCIAEoCSKRAQoFUGF0Y2gSDAoEbmFtZRgBIAEoCRIYChBkb2NfY29udGVudF9oYXNoGAIgASgJEhoKEnRhYmxlX2NvbnRlbnRfaGFzaBgDIAEoCRILCgNyb3cYBCABKAUSCwoDY29sGAUgASgFEgwKBHRleHQYBiABKAkSDAoEbm90ZRgHIAEoCRIOCgZhdXRob3IYCCABKAkixgIKC1J1bk1hbmlmZXN0EhgKEGRvY19jb250ZW50X2hhc2gYASABKAkSFAoMZG9jX3Byb2R1Y2VyGAIgASgJEhYKDmRlcml2ZV92ZXJzaW9uGAMgASgJEgsKA21wbhgEIAEoCRIUCgxtYW51ZmFjdHVyZXIYBSABKAkSDwoHcmVjaXBlcxgGIAMoCRIXCg9wYXRjaGVzX2FwcGxpZWQYByADKAkSGgoScGFyYW1ldGVyc19lbWl0dGVkGAggASgFEhQKDHBpbnNfZW1pdHRlZBgMIAEoBRIYChBwYWNrYWdlc19lbWl0dGVkGA0gASgFEhcKD2Vuc2VtYmxlX2FncmVlZBgJIAEoBRIaChJlbnNlbWJsZV9kaXNhZ3JlZWQYCiABKAUSIQoEZ2FwcxgLIAMoCzITLmFnbmkudjEuZGVyaXZlLkdhcCIzCgNHYXASDAoEa2luZBgBIAEoCRIOCgZyZWdpb24YAiABKAkSDgoGZGV0YWlsGAMgASgJKmoKDVBpbkNvbHVtbkF4aXMSHwobUElOX0NPTFVNTl9BWElTX1VOU1BFQ0lGSUVEEAASGwoXUElOX0NPTFVNTl9BWElTX1BBQ0tBR0UQARIbChdQSU5fQ09MVU1OX0FYSVNfVkFSSUFOVBACKmIKCU11eExheW91dBIaChZNVVhfTEFZT1VUX1VOU1BFQ0lGSUVEEAASGAoUTVVYX0xBWU9VVF9DRUxMX0xJU1QQARIfChtNVVhfTEFZT1VUX1JPV19QRVJfRlVOQ1RJT04QAkI4WjZnaXRodWIuY29tL3BhbnlhbS9hZ25pL2RhdGFzaGVldC9nZW4vZ28vYWduaS92MS9kZXJpdmViBnByb3RvMw");
 
 /**
  * Recipe is one doc-family's extraction rules. It says how to classify this family's
@@ -99,6 +99,17 @@ export type TableRule = Message<"agni.v1.derive.TableRule"> & {
    * @generated from field: string limit_kind = 2;
    */
   limitKind: string;
+
+  /**
+   * symbols name the symbol of a row the table prints without one (agni issue 1207). A TI-shaped
+   * table labels each row in an unlabeled first column, such as "Input voltage (VIN to GND)", and has
+   * no symbol column. A rule reading VIN would never find that row. The first rule whose pattern
+   * matches the row's name sets its symbol. A row the table gives a symbol keeps it, and a row no
+   * rule matches keeps an empty symbol.
+   *
+   * @generated from field: repeated agni.v1.derive.SymbolRule symbols = 3;
+   */
+  symbols: SymbolRule[];
 };
 
 /**
@@ -107,6 +118,36 @@ export type TableRule = Message<"agni.v1.derive.TableRule"> & {
  */
 export const TableRuleSchema: GenMessage<TableRule> = /*@__PURE__*/
   messageDesc(file_agni_v1_derive_derive, 1);
+
+/**
+ * SymbolRule names the symbol for the rows whose name matches. It is declared per vendor
+ * family rather than read out of the name, because a parenthesis in a row name is as often a
+ * relation ("VIN - VOUT") as a symbol.
+ *
+ * @generated from message agni.v1.derive.SymbolRule
+ */
+export type SymbolRule = Message<"agni.v1.derive.SymbolRule"> & {
+  /**
+   * RE2 pattern over the row's name, as the table prints it.
+   *
+   * @generated from field: string name_pattern = 1;
+   */
+  namePattern: string;
+
+  /**
+   * The symbol the row takes, such as "VIN".
+   *
+   * @generated from field: string symbol = 2;
+   */
+  symbol: string;
+};
+
+/**
+ * Describes the message agni.v1.derive.SymbolRule.
+ * Use `create(SymbolRuleSchema)` to create a new message.
+ */
+export const SymbolRuleSchema: GenMessage<SymbolRule> = /*@__PURE__*/
+  messageDesc(file_agni_v1_derive_derive, 2);
 
 /**
  * PinTableRule classifies a pin function table. Unlike TableRule it has no limit kind,
@@ -133,7 +174,7 @@ export type PinTableRule = Message<"agni.v1.derive.PinTableRule"> & {
  * Use `create(PinTableRuleSchema)` to create a new message.
  */
 export const PinTableRuleSchema: GenMessage<PinTableRule> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 2);
+  messageDesc(file_agni_v1_derive_derive, 3);
 
 /**
  * MuxTableRule classifies a pin-mux table and says where its pins, numbers and
@@ -195,7 +236,7 @@ export type MuxTableRule = Message<"agni.v1.derive.MuxTableRule"> & {
  * Use `create(MuxTableRuleSchema)` to create a new message.
  */
 export const MuxTableRuleSchema: GenMessage<MuxTableRule> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 3);
+  messageDesc(file_agni_v1_derive_derive, 4);
 
 /**
  * MuxNumberColumn is one column of designators, with the package that they number. The
@@ -223,7 +264,7 @@ export type MuxNumberColumn = Message<"agni.v1.derive.MuxNumberColumn"> & {
  * Use `create(MuxNumberColumnSchema)` to create a new message.
  */
 export const MuxNumberColumnSchema: GenMessage<MuxNumberColumn> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 4);
+  messageDesc(file_agni_v1_derive_derive, 5);
 
 /**
  * MuxFunctionColumn is one column of functions.
@@ -252,7 +293,7 @@ export type MuxFunctionColumn = Message<"agni.v1.derive.MuxFunctionColumn"> & {
  * Use `create(MuxFunctionColumnSchema)` to create a new message.
  */
 export const MuxFunctionColumnSchema: GenMessage<MuxFunctionColumn> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 5);
+  messageDesc(file_agni_v1_derive_derive, 6);
 
 /**
  * Patch is one pinned human correction to one cell of one table of one exact
@@ -327,7 +368,7 @@ export type Patch = Message<"agni.v1.derive.Patch"> & {
  * Use `create(PatchSchema)` to create a new message.
  */
 export const PatchSchema: GenMessage<Patch> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 6);
+  messageDesc(file_agni_v1_derive_derive, 7);
 
 /**
  * RunManifest is the lockfile of one derivation run. Its pinned inputs are enough to
@@ -431,7 +472,7 @@ export type RunManifest = Message<"agni.v1.derive.RunManifest"> & {
  * Use `create(RunManifestSchema)` to create a new message.
  */
 export const RunManifestSchema: GenMessage<RunManifest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 7);
+  messageDesc(file_agni_v1_derive_derive, 8);
 
 /**
  * Gap is one thing the run saw and did not extract, with enough locator to act on
@@ -468,7 +509,7 @@ export type Gap = Message<"agni.v1.derive.Gap"> & {
  * Use `create(GapSchema)` to create a new message.
  */
 export const GapSchema: GenMessage<Gap> = /*@__PURE__*/
-  messageDesc(file_agni_v1_derive_derive, 8);
+  messageDesc(file_agni_v1_derive_derive, 9);
 
 /**
  * PinColumnAxis says what the SUB-COLUMNS under a pin table's banded "PIN" header
