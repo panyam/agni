@@ -2637,6 +2637,467 @@ impl<'de> serde::Deserialize<'de> for RangeValue {
         deserializer.deserialize_struct("agni.v1.param.RangeValue", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for Resolution {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.mpn.is_empty() {
+            len += 1;
+        }
+        if !self.symbol.is_empty() {
+            len += 1;
+        }
+        if self.source != 0 {
+            len += 1;
+        }
+        if !self.document.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.Resolution", len)?;
+        if !self.mpn.is_empty() {
+            struct_ser.serialize_field("mpn", &self.mpn)?;
+        }
+        if !self.symbol.is_empty() {
+            struct_ser.serialize_field("symbol", &self.symbol)?;
+        }
+        if self.source != 0 {
+            let v = ResolutionSource::try_from(self.source)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.source)))?;
+            struct_ser.serialize_field("source", &v)?;
+        }
+        if !self.document.is_empty() {
+            struct_ser.serialize_field("document", &self.document)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Resolution {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "mpn",
+            "symbol",
+            "source",
+            "document",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Mpn,
+            Symbol,
+            Source,
+            Document,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "mpn" => Ok(GeneratedField::Mpn),
+                            "symbol" => Ok(GeneratedField::Symbol),
+                            "source" => Ok(GeneratedField::Source),
+                            "document" => Ok(GeneratedField::Document),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Resolution;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.Resolution")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Resolution, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut mpn__ = None;
+                let mut symbol__ = None;
+                let mut source__ = None;
+                let mut document__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Mpn => {
+                            if mpn__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mpn"));
+                            }
+                            mpn__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Symbol => {
+                            if symbol__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("symbol"));
+                            }
+                            symbol__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value::<ResolutionSource>()? as i32);
+                        }
+                        GeneratedField::Document => {
+                            if document__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("document"));
+                            }
+                            document__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(Resolution {
+                    mpn: mpn__.unwrap_or_default(),
+                    symbol: symbol__.unwrap_or_default(),
+                    source: source__.unwrap_or_default(),
+                    document: document__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.Resolution", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ResolutionSource {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "RESOLUTION_SOURCE_UNSPECIFIED",
+            Self::Cache => "RESOLUTION_SOURCE_CACHE",
+            Self::Recipe => "RESOLUTION_SOURCE_RECIPE",
+            Self::NeedsPerson => "RESOLUTION_SOURCE_NEEDS_PERSON",
+            Self::Unresolved => "RESOLUTION_SOURCE_UNRESOLVED",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for ResolutionSource {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "RESOLUTION_SOURCE_UNSPECIFIED",
+            "RESOLUTION_SOURCE_CACHE",
+            "RESOLUTION_SOURCE_RECIPE",
+            "RESOLUTION_SOURCE_NEEDS_PERSON",
+            "RESOLUTION_SOURCE_UNRESOLVED",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ResolutionSource;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "RESOLUTION_SOURCE_UNSPECIFIED" => Ok(ResolutionSource::Unspecified),
+                    "RESOLUTION_SOURCE_CACHE" => Ok(ResolutionSource::Cache),
+                    "RESOLUTION_SOURCE_RECIPE" => Ok(ResolutionSource::Recipe),
+                    "RESOLUTION_SOURCE_NEEDS_PERSON" => Ok(ResolutionSource::NeedsPerson),
+                    "RESOLUTION_SOURCE_UNRESOLVED" => Ok(ResolutionSource::Unresolved),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ResolvePartSpecsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.mpns.is_empty() {
+            len += 1;
+        }
+        if !self.symbols.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.ResolvePartSpecsRequest", len)?;
+        if !self.mpns.is_empty() {
+            struct_ser.serialize_field("mpns", &self.mpns)?;
+        }
+        if !self.symbols.is_empty() {
+            struct_ser.serialize_field("symbols", &self.symbols)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ResolvePartSpecsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "mpns",
+            "symbols",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Mpns,
+            Symbols,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "mpns" => Ok(GeneratedField::Mpns),
+                            "symbols" => Ok(GeneratedField::Symbols),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ResolvePartSpecsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.ResolvePartSpecsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ResolvePartSpecsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut mpns__ = None;
+                let mut symbols__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Mpns => {
+                            if mpns__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mpns"));
+                            }
+                            mpns__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Symbols => {
+                            if symbols__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("symbols"));
+                            }
+                            symbols__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ResolvePartSpecsRequest {
+                    mpns: mpns__.unwrap_or_default(),
+                    symbols: symbols__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.ResolvePartSpecsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ResolvePartSpecsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.specs.is_empty() {
+            len += 1;
+        }
+        if self.generation != 0 {
+            len += 1;
+        }
+        if !self.resolutions.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.ResolvePartSpecsResponse", len)?;
+        if !self.specs.is_empty() {
+            struct_ser.serialize_field("specs", &self.specs)?;
+        }
+        if self.generation != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("generation", ToString::to_string(&self.generation).as_str())?;
+        }
+        if !self.resolutions.is_empty() {
+            struct_ser.serialize_field("resolutions", &self.resolutions)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ResolvePartSpecsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "specs",
+            "generation",
+            "resolutions",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Specs,
+            Generation,
+            Resolutions,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "specs" => Ok(GeneratedField::Specs),
+                            "generation" => Ok(GeneratedField::Generation),
+                            "resolutions" => Ok(GeneratedField::Resolutions),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ResolvePartSpecsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.ResolvePartSpecsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ResolvePartSpecsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut specs__ = None;
+                let mut generation__ = None;
+                let mut resolutions__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Specs => {
+                            if specs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("specs"));
+                            }
+                            specs__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Generation => {
+                            if generation__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("generation"));
+                            }
+                            generation__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Resolutions => {
+                            if resolutions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resolutions"));
+                            }
+                            resolutions__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ResolvePartSpecsResponse {
+                    specs: specs__.unwrap_or_default(),
+                    generation: generation__.unwrap_or_default(),
+                    resolutions: resolutions__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.ResolvePartSpecsResponse", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for SourceDoc {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

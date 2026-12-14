@@ -39,6 +39,9 @@ const (
 	// PartSpecServiceGetGenerationProcedure is the fully-qualified name of the PartSpecService's
 	// GetGeneration RPC.
 	PartSpecServiceGetGenerationProcedure = "/agni.v1.param.PartSpecService/GetGeneration"
+	// PartSpecServiceResolvePartSpecsProcedure is the fully-qualified name of the PartSpecService's
+	// ResolvePartSpecs RPC.
+	PartSpecServiceResolvePartSpecsProcedure = "/agni.v1.param.PartSpecService/ResolvePartSpecs"
 )
 
 // PartSpecServiceClient is a client for the agni.v1.param.PartSpecService service.
@@ -51,6 +54,17 @@ type PartSpecServiceClient interface {
 	// GetGeneration returns the corpus generation alone, so a cache can check it is current without
 	// fetching any spec.
 	GetGeneration(context.Context, *param.GetGenerationRequest) (*param.GetGenerationResponse, error)
+	// ResolvePartSpecs answers the datasheet parameters a run asks for (agni issue 1207). A run sends
+	// every part number on its design, and every symbol its rules read. The answer holds a spec for
+	// each part that has one, as BatchGetPartSpecs does. It also holds one resolution for each part
+	// and symbol, which says where the value came from or why there is none.
+	//
+	// A server may fill a symbol the published spec lacks by deriving it from the part's document.
+	// A derived parameter carries its own provenance and a confidence below 1, so it never reads as
+	// verified. A server with nothing to derive from answers what it has published, and every other
+	// pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
+	// published.
+	ResolvePartSpecs(context.Context, *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error)
 }
 
 // NewPartSpecServiceClient constructs a client for the agni.v1.param.PartSpecService service. By
@@ -76,6 +90,12 @@ func NewPartSpecServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(partSpecServiceMethods.ByName("GetGeneration")),
 			connect.WithClientOptions(opts...),
 		),
+		resolvePartSpecs: connect.NewClient[param.ResolvePartSpecsRequest, param.ResolvePartSpecsResponse](
+			httpClient,
+			baseURL+PartSpecServiceResolvePartSpecsProcedure,
+			connect.WithSchema(partSpecServiceMethods.ByName("ResolvePartSpecs")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -83,6 +103,7 @@ func NewPartSpecServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 type partSpecServiceClient struct {
 	batchGetPartSpecs *connect.Client[param.BatchGetPartSpecsRequest, param.BatchGetPartSpecsResponse]
 	getGeneration     *connect.Client[param.GetGenerationRequest, param.GetGenerationResponse]
+	resolvePartSpecs  *connect.Client[param.ResolvePartSpecsRequest, param.ResolvePartSpecsResponse]
 }
 
 // BatchGetPartSpecs calls agni.v1.param.PartSpecService.BatchGetPartSpecs.
@@ -103,6 +124,15 @@ func (c *partSpecServiceClient) GetGeneration(ctx context.Context, req *param.Ge
 	return nil, err
 }
 
+// ResolvePartSpecs calls agni.v1.param.PartSpecService.ResolvePartSpecs.
+func (c *partSpecServiceClient) ResolvePartSpecs(ctx context.Context, req *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error) {
+	response, err := c.resolvePartSpecs.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // PartSpecServiceHandler is an implementation of the agni.v1.param.PartSpecService service.
 type PartSpecServiceHandler interface {
 	// BatchGetPartSpecs returns the current spec for each part number that has one. A part number
@@ -113,6 +143,17 @@ type PartSpecServiceHandler interface {
 	// GetGeneration returns the corpus generation alone, so a cache can check it is current without
 	// fetching any spec.
 	GetGeneration(context.Context, *param.GetGenerationRequest) (*param.GetGenerationResponse, error)
+	// ResolvePartSpecs answers the datasheet parameters a run asks for (agni issue 1207). A run sends
+	// every part number on its design, and every symbol its rules read. The answer holds a spec for
+	// each part that has one, as BatchGetPartSpecs does. It also holds one resolution for each part
+	// and symbol, which says where the value came from or why there is none.
+	//
+	// A server may fill a symbol the published spec lacks by deriving it from the part's document.
+	// A derived parameter carries its own provenance and a confidence below 1, so it never reads as
+	// verified. A server with nothing to derive from answers what it has published, and every other
+	// pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
+	// published.
+	ResolvePartSpecs(context.Context, *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error)
 }
 
 // NewPartSpecServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -134,12 +175,20 @@ func NewPartSpecServiceHandler(svc PartSpecServiceHandler, opts ...connect.Handl
 		connect.WithSchema(partSpecServiceMethods.ByName("GetGeneration")),
 		connect.WithHandlerOptions(opts...),
 	)
+	partSpecServiceResolvePartSpecsHandler := connect.NewUnaryHandlerSimple(
+		PartSpecServiceResolvePartSpecsProcedure,
+		svc.ResolvePartSpecs,
+		connect.WithSchema(partSpecServiceMethods.ByName("ResolvePartSpecs")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.param.PartSpecService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PartSpecServiceBatchGetPartSpecsProcedure:
 			partSpecServiceBatchGetPartSpecsHandler.ServeHTTP(w, r)
 		case PartSpecServiceGetGenerationProcedure:
 			partSpecServiceGetGenerationHandler.ServeHTTP(w, r)
+		case PartSpecServiceResolvePartSpecsProcedure:
+			partSpecServiceResolvePartSpecsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -155,4 +204,8 @@ func (UnimplementedPartSpecServiceHandler) BatchGetPartSpecs(context.Context, *p
 
 func (UnimplementedPartSpecServiceHandler) GetGeneration(context.Context, *param.GetGenerationRequest) (*param.GetGenerationResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.param.PartSpecService.GetGeneration is not implemented"))
+}
+
+func (UnimplementedPartSpecServiceHandler) ResolvePartSpecs(context.Context, *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.param.PartSpecService.ResolvePartSpecs is not implemented"))
 }

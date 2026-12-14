@@ -2,8 +2,8 @@
 // @generated from file agni/v1/param/service.proto (package agni.v1.param, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PartSpec } from "./param_pb";
 import { file_agni_v1_param_param } from "./param_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/param/service.proto.
  */
 export const file_agni_v1_param_service: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3BhcmFtL3NlcnZpY2UucHJvdG8SDWFnbmkudjEucGFyYW0iKAoYQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0EgwKBG1wbnMYASADKAkiVwoZQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBCIWChRHZXRHZW5lcmF0aW9uUmVxdWVzdCIrChVHZXRHZW5lcmF0aW9uUmVzcG9uc2USEgoKZ2VuZXJhdGlvbhgBIAEoBDLVAQoPUGFydFNwZWNTZXJ2aWNlEmYKEUJhdGNoR2V0UGFydFNwZWNzEicuYWduaS52MS5wYXJhbS5CYXRjaEdldFBhcnRTcGVjc1JlcXVlc3QaKC5hZ25pLnYxLnBhcmFtLkJhdGNoR2V0UGFydFNwZWNzUmVzcG9uc2USWgoNR2V0R2VuZXJhdGlvbhIjLmFnbmkudjEucGFyYW0uR2V0R2VuZXJhdGlvblJlcXVlc3QaJC5hZ25pLnYxLnBhcmFtLkdldEdlbmVyYXRpb25SZXNwb25zZUItWitnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3BhcmFtYgZwcm90bzM", [file_agni_v1_param_param]);
+  fileDesc("ChthZ25pL3YxL3BhcmFtL3NlcnZpY2UucHJvdG8SDWFnbmkudjEucGFyYW0iKAoYQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0EgwKBG1wbnMYASADKAkiVwoZQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBCIWChRHZXRHZW5lcmF0aW9uUmVxdWVzdCIrChVHZXRHZW5lcmF0aW9uUmVzcG9uc2USEgoKZ2VuZXJhdGlvbhgBIAEoBCI4ChdSZXNvbHZlUGFydFNwZWNzUmVxdWVzdBIMCgRtcG5zGAEgAygJEg8KB3N5bWJvbHMYAiADKAkihgEKGFJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBBIuCgtyZXNvbHV0aW9ucxgDIAMoCzIZLmFnbmkudjEucGFyYW0uUmVzb2x1dGlvbiJsCgpSZXNvbHV0aW9uEgsKA21wbhgBIAEoCRIOCgZzeW1ib2wYAiABKAkSLwoGc291cmNlGAMgASgOMh8uYWduaS52MS5wYXJhbS5SZXNvbHV0aW9uU291cmNlEhAKCGRvY3VtZW50GAQgASgJKrYBChBSZXNvbHV0aW9uU291cmNlEiEKHVJFU09MVVRJT05fU09VUkNFX1VOU1BFQ0lGSUVEEAASGwoXUkVTT0xVVElPTl9TT1VSQ0VfQ0FDSEUQARIcChhSRVNPTFVUSU9OX1NPVVJDRV9SRUNJUEUQAhIiCh5SRVNPTFVUSU9OX1NPVVJDRV9ORUVEU19QRVJTT04QAxIgChxSRVNPTFVUSU9OX1NPVVJDRV9VTlJFU09MVkVEEAQyugIKD1BhcnRTcGVjU2VydmljZRJmChFCYXRjaEdldFBhcnRTcGVjcxInLmFnbmkudjEucGFyYW0uQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0GiguYWduaS52MS5wYXJhbS5CYXRjaEdldFBhcnRTcGVjc1Jlc3BvbnNlEloKDUdldEdlbmVyYXRpb24SIy5hZ25pLnYxLnBhcmFtLkdldEdlbmVyYXRpb25SZXF1ZXN0GiQuYWduaS52MS5wYXJhbS5HZXRHZW5lcmF0aW9uUmVzcG9uc2USYwoQUmVzb2x2ZVBhcnRTcGVjcxImLmFnbmkudjEucGFyYW0uUmVzb2x2ZVBhcnRTcGVjc1JlcXVlc3QaJy5hZ25pLnYxLnBhcmFtLlJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZUItWitnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3BhcmFtYgZwcm90bzM", [file_agni_v1_param_param]);
 
 /**
  * @generated from message agni.v1.param.BatchGetPartSpecsRequest
@@ -90,6 +90,151 @@ export const GetGenerationResponseSchema: GenMessage<GetGenerationResponse> = /*
   messageDesc(file_agni_v1_param_service, 3);
 
 /**
+ * @generated from message agni.v1.param.ResolvePartSpecsRequest
+ */
+export type ResolvePartSpecsRequest = Message<"agni.v1.param.ResolvePartSpecsRequest"> & {
+  /**
+   * @generated from field: repeated string mpns = 1;
+   */
+  mpns: string[];
+
+  /**
+   * symbols are the parameter symbols the run's rules read, such as VIN. They match a parameter's
+   * symbol ignoring case and anything but letters and digits. Empty asks for each part as a whole,
+   * and the answer then holds one resolution per part, with an empty symbol.
+   *
+   * @generated from field: repeated string symbols = 2;
+   */
+  symbols: string[];
+};
+
+/**
+ * Describes the message agni.v1.param.ResolvePartSpecsRequest.
+ * Use `create(ResolvePartSpecsRequestSchema)` to create a new message.
+ */
+export const ResolvePartSpecsRequestSchema: GenMessage<ResolvePartSpecsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_param_service, 4);
+
+/**
+ * @generated from message agni.v1.param.ResolvePartSpecsResponse
+ */
+export type ResolvePartSpecsResponse = Message<"agni.v1.param.ResolvePartSpecsResponse"> & {
+  /**
+   * specs holds one spec per requested part number that has one, in no particular order. A spec may
+   * mix published parameters with derived ones, and each parameter's provenance says which.
+   *
+   * @generated from field: repeated agni.v1.param.PartSpec specs = 1;
+   */
+  specs: PartSpec[];
+
+  /**
+   * generation is the corpus generation the published part of the answer was read at.
+   *
+   * @generated from field: uint64 generation = 2;
+   */
+  generation: bigint;
+
+  /**
+   * resolutions holds one entry per requested part number and symbol.
+   *
+   * @generated from field: repeated agni.v1.param.Resolution resolutions = 3;
+   */
+  resolutions: Resolution[];
+};
+
+/**
+ * Describes the message agni.v1.param.ResolvePartSpecsResponse.
+ * Use `create(ResolvePartSpecsResponseSchema)` to create a new message.
+ */
+export const ResolvePartSpecsResponseSchema: GenMessage<ResolvePartSpecsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_param_service, 5);
+
+/**
+ * Resolution says how one asked-for parameter of one part was answered.
+ *
+ * @generated from message agni.v1.param.Resolution
+ */
+export type Resolution = Message<"agni.v1.param.Resolution"> & {
+  /**
+   * @generated from field: string mpn = 1;
+   */
+  mpn: string;
+
+  /**
+   * symbol is the symbol as the request asked it, or empty for a whole-part ask.
+   *
+   * @generated from field: string symbol = 2;
+   */
+  symbol: string;
+
+  /**
+   * @generated from field: agni.v1.param.ResolutionSource source = 3;
+   */
+  source: ResolutionSource;
+
+  /**
+   * document is the mount URI of the part's datasheet, when the server knows one. It is set for
+   * RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
+   *
+   * @generated from field: string document = 4;
+   */
+  document: string;
+};
+
+/**
+ * Describes the message agni.v1.param.Resolution.
+ * Use `create(ResolutionSchema)` to create a new message.
+ */
+export const ResolutionSchema: GenMessage<Resolution> = /*@__PURE__*/
+  messageDesc(file_agni_v1_param_service, 6);
+
+/**
+ * ResolutionSource is where an answer came from, in the order a resolver tries them.
+ *
+ * @generated from enum agni.v1.param.ResolutionSource
+ */
+export enum ResolutionSource {
+  /**
+   * @generated from enum value: RESOLUTION_SOURCE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * A published spec states the parameter, or an earlier derivation did.
+   *
+   * @generated from enum value: RESOLUTION_SOURCE_CACHE = 1;
+   */
+  CACHE = 1,
+
+  /**
+   * This call derived the parameter from the part's document through a recipe.
+   *
+   * @generated from enum value: RESOLUTION_SOURCE_RECIPE = 2;
+   */
+  RECIPE = 2,
+
+  /**
+   * The part has a document, and nothing automatic found the parameter in it. A person has to.
+   *
+   * @generated from enum value: RESOLUTION_SOURCE_NEEDS_PERSON = 3;
+   */
+  NEEDS_PERSON = 3,
+
+  /**
+   * The server knows no document for the part, so nothing could look.
+   *
+   * @generated from enum value: RESOLUTION_SOURCE_UNRESOLVED = 4;
+   */
+  UNRESOLVED = 4,
+}
+
+/**
+ * Describes the enum agni.v1.param.ResolutionSource.
+ */
+export const ResolutionSourceSchema: GenEnum<ResolutionSource> = /*@__PURE__*/
+  enumDesc(file_agni_v1_param_service, 0);
+
+/**
  * PartSpecService is the READ side of a published PartSpec corpus, and part of the engine's contract
  * beside PartSpec itself (agni issue 749). It answers which spec is CURRENT for a part number and
  * nothing else. Drafts, publishing and history belong to whoever keeps the corpus (the datasheet
@@ -126,6 +271,25 @@ export const PartSpecService: GenService<{
     methodKind: "unary";
     input: typeof GetGenerationRequestSchema;
     output: typeof GetGenerationResponseSchema;
+  },
+  /**
+   * ResolvePartSpecs answers the datasheet parameters a run asks for (agni issue 1207). A run sends
+   * every part number on its design, and every symbol its rules read. The answer holds a spec for
+   * each part that has one, as BatchGetPartSpecs does. It also holds one resolution for each part
+   * and symbol, which says where the value came from or why there is none.
+   *
+   * A server may fill a symbol the published spec lacks by deriving it from the part's document.
+   * A derived parameter carries its own provenance and a confidence below 1, so it never reads as
+   * verified. A server with nothing to derive from answers what it has published, and every other
+   * pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
+   * published.
+   *
+   * @generated from rpc agni.v1.param.PartSpecService.ResolvePartSpecs
+   */
+  resolvePartSpecs: {
+    methodKind: "unary";
+    input: typeof ResolvePartSpecsRequestSchema;
+    output: typeof ResolvePartSpecsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_param_service, 0);

@@ -1,0 +1,91 @@
+package param
+
+import (
+	"context"
+
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+)
+
+// Resolver is a Fetcher that also answers which of a run's asked-for parameters it could supply, in
+// the shape of PartSpecService.ResolvePartSpecs (agni issue 1207). A run asks for the symbols its
+// rules read. A Resolver may fill a symbol no published spec states, by deriving it from the part's
+// document, and it reports a Resolution for each part and symbol either way. So a part the corpus
+// cannot answer for is named, with its document when one is known, rather than skipped.
+type Resolver interface {
+	Fetcher
+	// Resolve returns a spec for each MPN that has one, the generation the published part was read
+	// at, and one Resolution per MPN and symbol. Empty symbols asks for whole parts. An unreachable
+	// corpus is an error. A part with no answer is a Resolution, never an error.
+	Resolve(ctx context.Context, mpns, symbols []string) ([]*parampb.PartSpec, uint64, []*parampb.Resolution, error)
+}
+
+// ResolveStored answers a resolve request from published specs alone, so a Fetcher with nothing to
+// derive from serves the same contract. Every pair the specs answer is RESOLUTION_SOURCE_CACHE, and
+// every other pair is RESOLUTION_SOURCE_UNRESOLVED.
+func ResolveStored(ctx context.Context, f Fetcher, mpns, symbols []string) ([]*parampb.PartSpec, uint64, []*parampb.Resolution, error) {
+	specs, gen, err := f.BatchGet(ctx, distinctMPNs(mpns))
+	if err != nil {
+		return nil, 0, nil, err
+	}
+	return specs, gen, StoredResolutions(specs, mpns, symbols), nil
+}
+
+// StoredResolutions reports, for each distinct MPN and each symbol, whether specs states it. A spec
+// states a symbol when one of its parameters has the same SymbolKey. With no symbols it reports one
+// whole-part Resolution per MPN, answered when the MPN has a spec at all. MPNs keep the spelling
+// they were asked with, in the order asked, so a caller can match an answer to its own key.
+func StoredResolutions(specs []*parampb.PartSpec, mpns, symbols []string) []*parampb.Resolution {
+	byMPN := make(map[string]*parampb.PartSpec, len(specs))
+	for _, s := range specs {
+		byMPN[MPNKey(s.GetMpn())] = s
+	}
+	var out []*parampb.Resolution
+	seen := map[string]bool{}
+	for _, m := range mpns {
+		k := MPNKey(m)
+		if k == "" || seen[k] {
+			continue
+		}
+		seen[k] = true
+		spec := byMPN[k]
+		if len(symbols) == 0 {
+			out = append(out, &parampb.Resolution{Mpn: m, Source: storedSource(spec != nil)})
+			continue
+		}
+		have := StatedSymbols(spec)
+		for _, sym := range symbols {
+			out = append(out, &parampb.Resolution{Mpn: m, Symbol: sym, Source: storedSource(have[SymbolKey(sym)])})
+		}
+	}
+	return out
+}
+
+// StatedSymbols returns the SymbolKey of every parameter spec states. A nil spec states none.
+func StatedSymbols(spec *parampb.PartSpec) map[string]bool {
+	have := map[string]bool{}
+	for _, p := range spec.GetParameters() {
+		have[SymbolKey(p.GetSymbol())] = true
+	}
+	return have
+}
+
+// distinctMPNs returns each MPNKey once, in the order first asked, with no empty key.
+func distinctMPNs(mpns []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, m := range mpns {
+		k := MPNKey(m)
+		if k != "" && !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	return out
+}
+
+func storedSource(answered bool) parampb.ResolutionSource {
+	if answered {
+		return parampb.ResolutionSource_RESOLUTION_SOURCE_CACHE
+	}
+	return parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED
+}
