@@ -8,6 +8,25 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.1] - 2026-12-14
+
+A part whose maker matches no datasheet entry says so, agni's image carries `agnids`, the datasheet pods fit a platform's chart, and EDIF back-annotation in the top cell is read. Full write-up in [`RELEASES/v0.19.1.md`](RELEASES/v0.19.1.md).
+
+### Added
+
+- `agni lexicon --makers` and `GetLexicon`'s `maker_misses`, with the `manufacturer` entry that joins two spellings of a maker (PR 2556).
+- `agnids` in agni's image (PR 2556).
+- Platform values for the datasheet pods under `render.only={datasheets}`, `datasheets.image.full` and `datasheets.connectionsKey` (PR 2556).
+
+### Changed
+
+- A needs-data cell names both makers when a part's maker matches no entry (PR 2556).
+
+### Fixed
+
+- EDIF back-annotation in the top cell's `viewMap` (PR 2556).
+- `make team-up` refuses a `TEAM_BLOBS` switch that would leave the designs' files behind (PR 2550).
+
 ## [v0.19.0] - 2026-12-14
 
 Each push keeps a numbered revision in a series, packs split into libraries and rule sets, agni reads datasheet facts only through a datasheet service, claims carry their sources, and a reader can mark a part or acknowledge a finding across revisions. Full write-up in [`RELEASES/v0.19.0.md`](RELEASES/v0.19.0.md).
