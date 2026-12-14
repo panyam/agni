@@ -55,7 +55,12 @@ fetch_one() {
   local sum=$1 board=$2 url=$3 part
   part="$cache/.part-$sum-$$-$RANDOM"
   echo "fetch_remote: $board: $url"
-  curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors -o "$part" "$url" || {
+  # A server that stops sending without closing would hold curl forever, and a CI job with it until
+  # GitHub's six-hour limit, as two jobs did on the first fetch of the RP2040 datasheet (agni issue
+  # 1715). Under 1 KB/s for a minute is an error, which --retry retries, and a last failure names the
+  # URL.
+  curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors \
+    --connect-timeout 30 --speed-limit 1024 --speed-time 60 -o "$part" "$url" || {
     rm -f "$part"; echo "fetch_remote: download failed: $url" >&2; return 1; }
   local got
   got=$(shasum -a 256 "$part" | cut -d' ' -f1)
