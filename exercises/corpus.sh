@@ -137,7 +137,7 @@ check - "the ingress answers $url/healthz over the team's own CA" healthy "$url"
 check "2481 2502" "two read pods and one workbench pod run in the datasheet release" \
   eval '[ "$(running kubeds app.kubernetes.io/component=params)" = 2 ] && [ "$(running kubeds app.kubernetes.io/component=datasheets)" = 1 ]'
 check "2481 2502" "the agni release's serve and ingest pods read the corpus from the read service" \
-  eval 'grep -q "http://agni-ds-params.agni-team-ds.svc:8090" <<<"$(kube get configmap -o yaml)"'
+  eval 'grep -q -- "- http://[a-z0-9-]*-params\.agni-team-ds\.svc:8090" <<<"$(kube get configmap -o yaml)"'
 check 2502 "the workbench answers $dsurl over the team's CA" healthy "$dsurl"
 
 step "2. seed it, the corpus first"
@@ -195,9 +195,27 @@ check 2501 "ingest made the class layer again from the new corpus, and left the 
   eval 'read -r b0 c0 <<<"$catalogs_before"; read -r b1 c1 <<<"$(catalogs "$d3")"; [ -n "$b0" ] && [ "$b0" = "$b1" ] && [ -n "$c0" ] && [ "$c0" != "$c1" ]'
 check - "no pod restarted" eval '[ "$(restarts)" = "$restarts_before" ]'
 
-step "4. one part number from two manufacturers, and approved alternates"
-check 2503 "a 2N7002 with no maker named is judged against both makers' entries" \
-  eval '[ -n "$d3" ] && [ "$(as_admin params 2N7002 --format json | jq -s length)" = 2 ]'
+step "4. a part's maker, the parts with no part number, and approved alternates"
+# DV0 @1's SiC431s name their maker as Vishay, and the corpus's entry names Vishay Siliconix. A part is
+# judged against its own maker's entry, so the two spellings have to match, and each datasheet
+# citation names the maker whose entry it came from. DV0 places no part number several makers sell, so
+# judging a part against each maker's entry is TestAPartNamingNoMakerIsJudgedAgainstEveryMakersEntry's.
+check_d1=$(as_admin check "$d1" --format json 2>>"$out/checks.log" || true)
+check - "DV0 @1's check cites a datasheet entry (the control)" \
+  eval '[ "$(jq "[.. | objects | select(has(\"docRef\"))] | length" <<<"$check_d1")" -gt 0 ]'
+check 2503 "DV0 @1's SiC431s, which name Vishay, are judged on Vishay Siliconix's entry, and every citation names its entry's maker" \
+  eval '[ "$(jq "[.. | objects | select(has(\"docRef\")) | select(.manufacturer == \"Vishay Siliconix\")] | length" <<<"$check_d1")" -gt 0 ] &&
+        [ "$(jq "[.. | objects | select(has(\"docRef\")) | select((.manufacturer // \"\") == \"\")] | length" <<<"$check_d1")" = 0 ]'
+summary_d3() {
+  local snap
+  snap=$(rpc "$url" agni.v1.webapi.SnapshotService/Ingest "{\"snapshot\":{\"design\":\"$d3\"}}" | jq -r .name) || return 1
+  rpc "$url" agni.v1.webapi.DesignViewService/GetSummary "{\"snapshot\":\"$snap\"}"
+}
+unnumbered=$(summary_d3 | jq -r '.unnumberedParts // [] | join(" ")' || true)
+check 2503 "DV0 @3's summary lists its placements with no part number, the test points among them" \
+  eval 'grep -qw TP1 <<<"$unnumbered" && [ "$(wc -w <<<"$unnumbered")" -ge 100 ]'
+check - "U11, which names its SiC437, is not among them (the control)" eval '! grep -qw U11 <<<"$unnumbered"'
+check 2503 "the 100 nF capacitor is judged against both approved alternates" false
 
 step "5. one sign-in covers agni and the workbench"
 # alice signs in at agni with her password, as a browser does, and the session cookie it sets opens

@@ -365,7 +365,11 @@ type DatasheetCitation struct {
 	// project params/, "shared" for a corpus the project does not own (--params, --params-url), and ""
 	// when unknown. A project's corpus is layered over a shared one per MPN, so one run can cite both
 	// (agni issue 749).
-	Corpus        string `protobuf:"bytes,9,opt,name=corpus,proto3" json:"corpus,omitempty"`
+	Corpus string `protobuf:"bytes,9,opt,name=corpus,proto3" json:"corpus,omitempty"`
+	// manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+	// a part number has entries from several makers, a part that names none is judged against each,
+	// and this says which maker's figures a verdict used (agni issue 2503).
+	Manufacturer  string `protobuf:"bytes,10,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -459,6 +463,13 @@ func (x *DatasheetCitation) GetVerifiedRevision() string {
 func (x *DatasheetCitation) GetCorpus() string {
 	if x != nil {
 		return x.Corpus
+	}
+	return ""
+}
+
+func (x *DatasheetCitation) GetManufacturer() string {
+	if x != nil {
+		return x.Manufacturer
 	}
 	return ""
 }
@@ -2781,7 +2792,7 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\x06bus_id\x18\x05 \x01(\tR\x05busId\"W\n" +
 	"\x0eContextSubject\x121\n" +
 	"\asubject\x18\x01 \x01(\v2\x17.agni.v1.checks.SubjectR\asubject\x12\x12\n" +
-	"\x04role\x18\x02 \x01(\tR\x04role\"\x8d\x02\n" +
+	"\x04role\x18\x02 \x01(\tR\x04role\"\xb1\x02\n" +
 	"\x11DatasheetCitation\x12\x10\n" +
 	"\x03doc\x18\x01 \x01(\tR\x03doc\x12\x17\n" +
 	"\adoc_ref\x18\x02 \x01(\tR\x06docRef\x12\x12\n" +
@@ -2793,7 +2804,9 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"confidence\x12\"\n" +
 	"\fverification\x18\a \x01(\tR\fverification\x12+\n" +
 	"\x11verified_revision\x18\b \x01(\tR\x10verifiedRevision\x12\x16\n" +
-	"\x06corpus\x18\t \x01(\tR\x06corpus\"\xdb\x03\n" +
+	"\x06corpus\x18\t \x01(\tR\x06corpus\x12\"\n" +
+	"\fmanufacturer\x18\n" +
+	" \x01(\tR\fmanufacturer\"\xdb\x03\n" +
 	"\aFinding\x12\x12\n" +
 	"\x04rule\x18\x01 \x01(\tR\x04rule\x12\x1a\n" +
 	"\bseverity\x18\x02 \x01(\tR\bseverity\x121\n" +

@@ -9,7 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inject } from "vitest";
 
@@ -22,6 +22,8 @@ export function agniBin(): string {
   if (!built) {
     built = join(mkdtempSync(join(tmpdir(), "agni-spec-bin-")), "agni");
     execFileSync("go", ["build", "-o", built, "./cmd/agni"], { cwd: repo, stdio: "inherit" });
+    // agni starts agnids beside it for a project's datasheets folder (agni issue 2523).
+    execFileSync("go", ["build", "-o", join(dirname(built), "agnids"), "./cmd/agnids"], { cwd: join(repo, "datasheet"), stdio: "inherit" });
   }
   return built;
 }

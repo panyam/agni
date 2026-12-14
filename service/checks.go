@@ -3,8 +3,8 @@ package service
 import (
 	"context"
 	"fmt"
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/stdlib/profiles"
+	"github.com/panyam/goapplib/storage/mounts"
 	"sort"
 	"sync"
 
@@ -429,6 +429,7 @@ func datasheetCitationProto(c *check.DatasheetCitation) *checkspb.DatasheetCitat
 		Verification:     c.Verification,
 		VerifiedRevision: c.VerifiedRevision,
 		Corpus:           c.Corpus,
+		Manufacturer:     c.Manufacturer,
 	}
 }
 
@@ -662,6 +663,7 @@ func datasheetCitationsFromProto(ps []*checkspb.DatasheetCitation) []*check.Data
 			Verification:     p.GetVerification(),
 			VerifiedRevision: p.GetVerifiedRevision(),
 			Corpus:           p.GetCorpus(),
+			Manufacturer:     p.GetManufacturer(),
 		})
 	}
 	return out

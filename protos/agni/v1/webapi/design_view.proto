@@ -291,6 +291,11 @@ message GetSummaryResponse {
   // nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
   // viewer's strip shows it as sent.
   string back_annotated_note = 16;
+  // unnumbered_parts are the designators of the placements that name no part number, in designator
+  // order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+  // judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+  // geometry-only file.
+  repeated string unnumbered_parts = 17;
 }
 
 message GetSheetRequest {

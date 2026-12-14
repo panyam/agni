@@ -123,6 +123,11 @@ pub struct DatasheetCitation {
     /// (agni issue 749).
     #[prost(string, tag="9")]
     pub corpus: ::prost::alloc::string::String,
+    /// manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+    /// a part number has entries from several makers, a part that names none is judged against each,
+    /// and this says which maker's figures a verdict used (agni issue 2503).
+    #[prost(string, tag="10")]
+    pub manufacturer: ::prost::alloc::string::String,
 }
 /// Finding is one rule violation, the wire form of check.Finding. `subject` is the highlight join
 /// key. `provenance` locates the finding in the source (file, native id, span) for a source-link

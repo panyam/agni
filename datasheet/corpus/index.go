@@ -52,11 +52,15 @@ type Entry struct {
 	// Hash is the sha256 of the file's bytes as they were validated, so a file edited by hand after it
 	// was indexed no longer matches.
 	Hash string `json:"hash"`
+	// Manufacturer is the maker the spec names, so a part number with an entry per maker tells them
+	// apart (agni issue 2503).
+	Manufacturer string `json:"manufacturer,omitempty"`
 }
 
 // Build walks the corpus with folder.LoadCorpus, the walk LoadSet makes, and indexes what it finds.
 // Build is all-or-nothing for the same reason LoadSet is. A file that does not parse or Validate
-// fails the build with the file named, and so do two files claiming one MPN. The build never leaves a
+// fails the build with the file named, and so do two files claiming one MPN for one maker, as
+// folder.LoadCorpus says (agni issue 2503). The build never leaves a
 // spec out of the index. The result has generation zero, and Refresh decides the generation.
 func Build(corpus fs.FS) (*Index, error) {
 	files, err := folder.LoadCorpus(corpus)
@@ -65,7 +69,7 @@ func Build(corpus fs.FS) (*Index, error) {
 	}
 	ix := &Index{Entries: make([]Entry, 0, len(files))}
 	for _, f := range files {
-		ix.Entries = append(ix.Entries, Entry{MPN: f.Spec.GetMpn(), File: f.File, Hash: hashOf(f.Data)})
+		ix.Entries = append(ix.Entries, Entry{MPN: f.Spec.GetMpn(), File: f.File, Hash: hashOf(f.Data), Manufacturer: f.Spec.GetManufacturer()})
 	}
 	ix.sort()
 	return ix, nil
@@ -123,6 +127,17 @@ func (ix *Index) Lookup(mpn string) (Entry, bool) {
 	return Entry{}, false
 }
 
+// All returns every entry seeding an MPN, one per maker, in index order (agni issue 2503).
+func (ix *Index) All(mpn string) []Entry {
+	key := strings.ToUpper(mpn)
+	i := sort.Search(len(ix.Entries), func(i int) bool { return strings.ToUpper(ix.Entries[i].MPN) >= key })
+	var out []Entry
+	for ; i < len(ix.Entries) && strings.ToUpper(ix.Entries[i].MPN) == key; i++ {
+		out = append(out, ix.Entries[i])
+	}
+	return out
+}
+
 // Diff lists how next differs from prev, one line per MPN added, removed or changed, for a caller
 // explaining why an index is stale.
 func Diff(prev, next *Index) []string {
@@ -130,11 +145,11 @@ func Diff(prev, next *Index) []string {
 	old := map[string]Entry{}
 	if prev != nil {
 		for _, e := range prev.Entries {
-			old[strings.ToUpper(e.MPN)] = e
+			old[strings.ToUpper(e.MPN)+"\x00"+e.File] = e
 		}
 	}
 	for _, e := range next.Entries {
-		k := strings.ToUpper(e.MPN)
+		k := strings.ToUpper(e.MPN) + "\x00" + e.File
 		was, ok := old[k]
 		switch {
 		case !ok:
@@ -162,7 +177,11 @@ func (ix *Index) next() uint64 {
 
 func (ix *Index) sort() {
 	sort.Slice(ix.Entries, func(i, j int) bool {
-		return strings.ToUpper(ix.Entries[i].MPN) < strings.ToUpper(ix.Entries[j].MPN)
+		a, b := strings.ToUpper(ix.Entries[i].MPN), strings.ToUpper(ix.Entries[j].MPN)
+		if a != b {
+			return a < b
+		}
+		return ix.Entries[i].File < ix.Entries[j].File
 	})
 }
 

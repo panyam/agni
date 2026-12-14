@@ -306,16 +306,16 @@ func (o Overlay) WithFlattenHierarchy(on bool) Overlay {
 // first, and the cache would keep whichever it got. A model takes that corpus's classes after it
 // prefetches the design's parts (check.WithParamProvider), and the board's class layer does the same
 // (boardPartClasses), so a read here holds only what answers the same on every call.
-func DeviceClassLookup(specs param.ParamProvider) func(string) string {
+func DeviceClassLookup(specs param.ParamProvider) func(mpn, maker string) string {
 	specs = localSpecs(specs)
 	if specs == nil {
 		return nil
 	}
-	return func(mpn string) string {
+	return func(mpn, maker string) string {
 		if mpn == "" {
 			return ""
 		}
-		return specs.Lookup(mpn).GetDeviceClass()
+		return param.ClassFor(specs, mpn, maker, nil)
 	}
 }
 

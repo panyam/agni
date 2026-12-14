@@ -63,6 +63,8 @@ private static final long serialVersionUID = 0L;
         return internalGetValueUnit();
       case 7:
         return internalGetKeys();
+      case 8:
+        return internalGetManufacturer();
       default:
         throw new RuntimeException(
             "Invalid map field number: " + number);
@@ -575,6 +577,113 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
     return map.get(key);
   }
 
+  public static final int MANUFACTURER_FIELD_NUMBER = 8;
+  private static final class ManufacturerDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>newDefaultInstance(
+                io.github.panyam.agni.v1.config.NamingProto.internal_static_agni_v1_config_NamingLexicon_ManufacturerEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.MESSAGE,
+                io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance());
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> manufacturer_;
+  private com.google.protobuf.MapField<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>
+  internalGetManufacturer() {
+    if (manufacturer_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          ManufacturerDefaultEntryHolder.defaultEntry);
+    }
+    return manufacturer_;
+  }
+  public int getManufacturerCount() {
+    return internalGetManufacturer().getMap().size();
+  }
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  @java.lang.Override
+  public boolean containsManufacturer(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    return internalGetManufacturer().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getManufacturerMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> getManufacturer() {
+    return getManufacturerMap();
+  }
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> getManufacturerMap() {
+    return internalGetManufacturer().getMap();
+  }
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  @java.lang.Override
+  public /* nullable */
+io.github.panyam.agni.v1.config.AttributeKeys getManufacturerOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.AttributeKeys defaultValue) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> map =
+        internalGetManufacturer().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.AttributeKeys getManufacturerOrThrow(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> map =
+        internalGetManufacturer().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -619,6 +728,12 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
         internalGetKeys(),
         KeysDefaultEntryHolder.defaultEntry,
         7);
+    com.google.protobuf.GeneratedMessage
+      .serializeStringMapTo(
+        output,
+        internalGetManufacturer(),
+        ManufacturerDefaultEntryHolder.defaultEntry,
+        8);
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -674,6 +789,16 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
       size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(7, keys__);
     }
+    for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> entry
+         : internalGetManufacturer().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>
+      manufacturer__ = ManufacturerDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .buildPartial();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(8, manufacturer__);
+    }
     return size;
   }
   @java.lang.Override
@@ -721,6 +846,8 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
         .equals(other.getAssignList())) return false;
     if (!internalGetKeys().equals(
         other.internalGetKeys())) return false;
+    if (!internalGetManufacturer().equals(
+        other.internalGetManufacturer())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -759,6 +886,10 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
     if (!internalGetKeys().getMap().isEmpty()) {
       hash = (37 * hash) + KEYS_FIELD_NUMBER;
       hash = (53 * hash) + internalGetKeys().hashCode();
+    }
+    if (!internalGetManufacturer().getMap().isEmpty()) {
+      hash = (37 * hash) + MANUFACTURER_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetManufacturer().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -890,6 +1021,8 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
           return internalGetValueUnit();
         case 7:
           return internalGetKeys();
+        case 8:
+          return internalGetManufacturer();
         default:
           throw new RuntimeException(
               "Invalid map field number: " + number);
@@ -905,6 +1038,8 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
           return internalGetMutableValueUnit();
         case 7:
           return internalGetMutableKeys();
+        case 8:
+          return internalGetMutableManufacturer();
         default:
           throw new RuntimeException(
               "Invalid map field number: " + number);
@@ -966,6 +1101,7 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
       }
       bitField0_ = (bitField0_ & ~0x00000020);
       internalGetMutableKeys().clear();
+      internalGetMutableManufacturer().clear();
       return this;
     }
 
@@ -1041,6 +1177,9 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.keys_ = internalGetKeys().build(KeysDefaultEntryHolder.defaultEntry);
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.manufacturer_ = internalGetManufacturer().build(ManufacturerDefaultEntryHolder.defaultEntry);
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1100,6 +1239,9 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
       internalGetMutableKeys().mergeFrom(
           other.internalGetKeys());
       bitField0_ |= 0x00000040;
+      internalGetMutableManufacturer().mergeFrom(
+          other.internalGetManufacturer());
+      bitField0_ |= 0x00000080;
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1185,6 +1327,15 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
               bitField0_ |= 0x00000040;
               break;
             } // case 58
+            case 66: {
+              com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>
+              manufacturer__ = input.readMessage(
+                  ManufacturerDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableManufacturer().ensureBuilderMap().put(
+                  manufacturer__.getKey(), manufacturer__.getValue());
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2572,6 +2723,216 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue) {
         builderMap.put(key, entry);
       }
       return (io.github.panyam.agni.v1.config.KeySpec.Builder) entry;
+    }
+
+    private static final class ManufacturerConverter implements com.google.protobuf.MapFieldBuilder.Converter<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder, io.github.panyam.agni.v1.config.AttributeKeys> {
+      @java.lang.Override
+      public io.github.panyam.agni.v1.config.AttributeKeys build(io.github.panyam.agni.v1.config.AttributeKeysOrBuilder val) {
+        if (val instanceof io.github.panyam.agni.v1.config.AttributeKeys) { return (io.github.panyam.agni.v1.config.AttributeKeys) val; }
+        return ((io.github.panyam.agni.v1.config.AttributeKeys.Builder) val).build();
+      }
+
+      @java.lang.Override
+      public com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> defaultEntry() {
+        return ManufacturerDefaultEntryHolder.defaultEntry;
+      }
+    };
+    private static final ManufacturerConverter manufacturerConverter = new ManufacturerConverter();
+
+    private com.google.protobuf.MapFieldBuilder<
+        java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder, io.github.panyam.agni.v1.config.AttributeKeys, io.github.panyam.agni.v1.config.AttributeKeys.Builder> manufacturer_;
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder, io.github.panyam.agni.v1.config.AttributeKeys, io.github.panyam.agni.v1.config.AttributeKeys.Builder>
+        internalGetManufacturer() {
+      if (manufacturer_ == null) {
+        return new com.google.protobuf.MapFieldBuilder<>(manufacturerConverter);
+      }
+      return manufacturer_;
+    }
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder, io.github.panyam.agni.v1.config.AttributeKeys, io.github.panyam.agni.v1.config.AttributeKeys.Builder>
+        internalGetMutableManufacturer() {
+      if (manufacturer_ == null) {
+        manufacturer_ = new com.google.protobuf.MapFieldBuilder<>(manufacturerConverter);
+      }
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return manufacturer_;
+    }
+    public int getManufacturerCount() {
+      return internalGetManufacturer().ensureBuilderMap().size();
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    @java.lang.Override
+    public boolean containsManufacturer(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      return internalGetManufacturer().ensureBuilderMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getManufacturerMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> getManufacturer() {
+      return getManufacturerMap();
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> getManufacturerMap() {
+      return internalGetManufacturer().getImmutableMap();
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+io.github.panyam.agni.v1.config.AttributeKeys getManufacturerOrDefault(
+        java.lang.String key,
+        /* nullable */
+io.github.panyam.agni.v1.config.AttributeKeys defaultValue) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder> map = internalGetMutableManufacturer().ensureBuilderMap();
+      return map.containsKey(key) ? manufacturerConverter.build(map.get(key)) : defaultValue;
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.AttributeKeys getManufacturerOrThrow(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder> map = internalGetMutableManufacturer().ensureBuilderMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return manufacturerConverter.build(map.get(key));
+    }
+    public Builder clearManufacturer() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      internalGetMutableManufacturer().clear();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    public Builder removeManufacturer(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      internalGetMutableManufacturer().ensureBuilderMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>
+        getMutableManufacturer() {
+      bitField0_ |= 0x00000080;
+      return internalGetMutableManufacturer().ensureMessageMap();
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    public Builder putManufacturer(
+        java.lang.String key,
+        io.github.panyam.agni.v1.config.AttributeKeys value) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Objects.requireNonNull(value, "map value");
+      internalGetMutableManufacturer().ensureBuilderMap()
+          .put(key, value);
+      bitField0_ |= 0x00000080;
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    public Builder putAllManufacturer(
+        java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> values) {
+      for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys> e : values.entrySet()) {
+        java.util.Objects.requireNonNull(e.getKey());
+        java.util.Objects.requireNonNull(e.getValue());
+      }
+      internalGetMutableManufacturer().ensureBuilderMap()
+          .putAll(values);
+      bitField0_ |= 0x00000080;
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+     * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+     * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+     * drops the built-in names for that maker.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+     */
+    public io.github.panyam.agni.v1.config.AttributeKeys.Builder putManufacturerBuilderIfAbsent(
+        java.lang.String key) {
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder> builderMap = internalGetMutableManufacturer().ensureBuilderMap();
+      io.github.panyam.agni.v1.config.AttributeKeysOrBuilder entry = builderMap.get(key);
+      if (entry == null) {
+        entry = io.github.panyam.agni.v1.config.AttributeKeys.newBuilder();
+        builderMap.put(key, entry);
+      }
+      if (entry instanceof io.github.panyam.agni.v1.config.AttributeKeys) {
+        entry = ((io.github.panyam.agni.v1.config.AttributeKeys) entry).toBuilder();
+        builderMap.put(key, entry);
+      }
+      return (io.github.panyam.agni.v1.config.AttributeKeys.Builder) entry;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.NamingLexicon)

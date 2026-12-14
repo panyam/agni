@@ -37,7 +37,7 @@ type fakeDraftStore struct {
 	listing    []*parampb.Datasheet
 }
 
-func (f *fakeDraftStore) Get(context.Context, string) (*dsapi.Draft, bool, error) {
+func (f *fakeDraftStore) Get(context.Context, string, string) (*dsapi.Draft, bool, error) {
 	return f.draft, f.found, nil
 }
 
@@ -56,7 +56,7 @@ func (f *fakeDraftStore) Save(_ context.Context, d *dsapi.Draft, _ string) (stri
 	return "v2", nil
 }
 
-func (f *fakeDraftStore) Publish(context.Context, string) (*Published, error) {
+func (f *fakeDraftStore) Publish(context.Context, string, string) (*Published, error) {
 	if f.publishErr != nil {
 		return nil, f.publishErr
 	}

@@ -418,8 +418,13 @@ type GetSummaryResponse struct {
 	// nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
 	// viewer's strip shows it as sent.
 	BackAnnotatedNote string `protobuf:"bytes,16,opt,name=back_annotated_note,json=backAnnotatedNote,proto3" json:"back_annotated_note,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// unnumbered_parts are the designators of the placements that name no part number, in designator
+	// order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+	// judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+	// geometry-only file.
+	UnnumberedParts []string `protobuf:"bytes,17,rep,name=unnumbered_parts,json=unnumberedParts,proto3" json:"unnumbered_parts,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GetSummaryResponse) Reset() {
@@ -562,6 +567,13 @@ func (x *GetSummaryResponse) GetBackAnnotatedNote() string {
 		return x.BackAnnotatedNote
 	}
 	return ""
+}
+
+func (x *GetSummaryResponse) GetUnnumberedParts() []string {
+	if x != nil {
+		return x.UnnumberedParts
+	}
+	return nil
 }
 
 type GetSheetRequest struct {
@@ -5521,7 +5533,7 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x06layout\x18\x01 \x01(\tR\x06layout\x127\n" +
 	"\tread_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\x12\x12\n" +
 	"\x04nets\x18\x05 \x03(\tR\x04nets\x12\x17\n" +
-	"\aref_des\x18\x06 \x03(\tR\x06refDesJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x03uriR\bas_named\"\xba\x05\n" +
+	"\aref_des\x18\x06 \x03(\tR\x06refDesJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x03uriR\bas_named\"\xe5\x05\n" +
 	"\x12GetSummaryResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rsource_format\x18\x02 \x01(\tR\fsourceFormat\x12'\n" +
@@ -5539,7 +5551,8 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x0ehierarchy_note\x18\r \x01(\tR\rhierarchyNote\x12!\n" +
 	"\fdrawing_note\x18\x0e \x01(\tR\vdrawingNote\x12,\n" +
 	"\x12flatten_reads_more\x18\x0f \x01(\bR\x10flattenReadsMore\x12.\n" +
-	"\x13back_annotated_note\x18\x10 \x01(\tR\x11backAnnotatedNote\"\xdc\x02\n" +
+	"\x13back_annotated_note\x18\x10 \x01(\tR\x11backAnnotatedNote\x12)\n" +
+	"\x10unnumbered_parts\x18\x11 \x03(\tR\x0funnumberedParts\"\xdc\x02\n" +
 	"\x0fGetSheetRequest\x12\x1a\n" +
 	"\bsnapshot\x18\a \x01(\tR\bsnapshot\x12\x14\n" +
 	"\x05sheet\x18\x01 \x01(\tR\x05sheet\x12\x16\n" +

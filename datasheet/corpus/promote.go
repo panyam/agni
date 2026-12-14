@@ -83,10 +83,9 @@ func PromoteSpec(spec *parampb.PartSpec, corpus fs.FS, prev *Index) (*Promoted, 
 	if err != nil {
 		return nil, &PromoteError{Reason: fmt.Sprintf("the corpus does not load as it stands, so nothing is promoted into it: %v", err)}
 	}
-	file := SpecFileName(spec.GetMpn())
-	prevEntry, seeded := ix.Lookup(spec.GetMpn())
-	if seeded && prevEntry.File != file {
-		return nil, &PromoteError{Reason: fmt.Sprintf("the corpus already seeds %q in %s; promoting would add %s, and one MPN in two files fails every load. Edit or remove %s first", spec.GetMpn(), prevEntry.File, file, prevEntry.File)}
+	file, seeded, err := specFileFor(spec, ix)
+	if err != nil {
+		return nil, err
 	}
 	return promoted(spec, file, seeded, ix, prev)
 }
@@ -171,16 +170,16 @@ func promoted(spec *parampb.PartSpec, file string, seeded bool, ix, prev *Index)
 	if err != nil {
 		return nil, err
 	}
-	ix.upsert(Entry{MPN: spec.GetMpn(), File: file, Hash: hashOf(text)})
+	ix.upsert(Entry{MPN: spec.GetMpn(), File: file, Hash: hashOf(text), Manufacturer: spec.GetManufacturer()})
 	ix.Generation = prev.next()
 	return &Promoted{Spec: spec, Text: text, File: file, Replaces: seeded, Index: ix}, nil
 }
 
-// upsert replaces the entry for e's MPN, or adds it, keeping the entries sorted.
+// upsert replaces the entry in e's file, or adds it, keeping the entries sorted.
 func (ix *Index) upsert(e Entry) {
-	key := strings.ToUpper(e.MPN)
+	// An entry is its file, since each maker's entry for a part number has one (agni issue 2503).
 	for i := range ix.Entries {
-		if strings.ToUpper(ix.Entries[i].MPN) == key {
+		if ix.Entries[i].File == e.File {
 			ix.Entries[i] = e
 			return
 		}
@@ -192,6 +191,37 @@ func (ix *Index) upsert(e Entry) {
 // unsafeFileChars is anything outside a conservative portable file-name set. An MPN routinely carries
 // a slash ("LM1117-3.3/NOPB"), which would otherwise turn a name into a directory.
 var unsafeFileChars = regexp.MustCompile(`[^A-Za-z0-9._-]`)
+
+// specFileFor is where a promoted spec goes (agni issue 2503). A part number no entry seeds goes in
+// its plain file, and a new maker's entry for a seeded part number in a file named for the part number
+// and the maker. An entry from the spec's own maker is replaced when it is in one of those two files.
+// One in a file a person named is refused, as before, so promotion never overwrites a hand-kept file.
+// A spec naming no maker cannot be told from several makers' entries, so it is refused.
+func specFileFor(spec *parampb.PartSpec, ix *Index) (string, bool, error) {
+	mpn, maker := spec.GetMpn(), spec.GetManufacturer()
+	plain := SpecFileName(mpn)
+	own := plain
+	if k := param.MakerKey(maker); k != "" {
+		own = strings.TrimSuffix(plain, ".textproto") + "." + SpecFileName(k)
+	}
+	entries := ix.All(mpn)
+	if maker == "" && len(entries) > 1 {
+		return "", false, &PromoteError{Reason: fmt.Sprintf("the corpus seeds %q from more than one maker, and the draft names none; name the draft's manufacturer", mpn)}
+	}
+	for _, e := range entries {
+		if e.Manufacturer != "" && maker != "" && !param.SameMaker(e.Manufacturer, maker) {
+			continue
+		}
+		if e.File != plain && e.File != own {
+			return "", false, &PromoteError{Reason: fmt.Sprintf("the corpus already seeds %q in %s; promoting would add %s, and one MPN in two files fails every load. Edit or remove %s first", mpn, e.File, plain, e.File)}
+		}
+		return e.File, true, nil
+	}
+	if len(entries) == 0 {
+		return plain, false, nil
+	}
+	return own, false, nil
+}
 
 // SpecFileName is the corpus file a promoted spec is written to. The name is for people. LoadSet keys
 // a spec by the MPN inside the file, never by its name.

@@ -77,13 +77,32 @@ func (s *DerivingStore) Resolve(ctx context.Context, mpns, symbols []string) ([]
 		return nil, 0, nil, err
 	}
 	byMPN := map[string]*parampb.PartSpec{}
+	makers := map[string][]*parampb.PartSpec{}
 	for _, p := range published {
-		byMPN[param.MPNKey(p.GetMpn())] = p
+		k := param.MPNKey(p.GetMpn())
+		if byMPN[k] == nil {
+			byMPN[k] = p
+		}
+		makers[k] = append(makers[k], p)
 	}
 	var specs []*parampb.PartSpec
 	var res []*parampb.Resolution
 	for i, m := range asked {
 		k := keys[i]
+		if len(makers[k]) > 1 {
+			// A part number with an entry per maker answers per entry from what is published, each
+			// resolution naming its maker, and a value an entry lacks needs a person with the
+			// part's document (agni issue 2503). Deriving fills one spec per part number, so it
+			// waits for a part number with one maker.
+			specs = append(specs, makers[k]...)
+			for _, r := range param.StoredResolutions(makers[k], []string{m}, symbols) {
+				if r.GetSource() == parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED && docs[k] != "" {
+					r.Source, r.Document = parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON, docs[k]
+				}
+				res = append(res, r)
+			}
+			continue
+		}
 		spec, doc := byMPN[k], docs[k]
 		stated := param.StatedSymbols(spec)
 		need := map[string]bool{}

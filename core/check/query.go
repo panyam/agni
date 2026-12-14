@@ -50,13 +50,15 @@ type irModel struct {
 	classSet   map[string][]ComponentClass // ref_des -> device_classes set (specific + family tags)
 	specs      param.ParamProvider         // params tier, set only by WithParamProvider
 	mpn        map[string]string           // ref_des -> design-side MPN (BomLine, else attribute)
+	maker      map[string]string           // ref_des -> the maker named beside that MPN (PartMakers), agni 2503
+	candidate  int                         // which of a part's datasheet entries this model gives it (evalCandidates)
 	passNets   map[string][]*ir.Net        // pass-element ref_des -> the distinct nets it touches
 	lex        *classify.Lexicon           // naming vocabulary the design was READ with (nil = process defaults)
 	internal   map[string]bool             // ref_des the design's intent declares an internal connector
 	pullUpHop  map[string]int              // net name -> the pull-up reach its intent declares (pull_up_reach_hops)
 	intent     *configpb.DesignIntent      // the design's intent, whose net rows stampIntent resolves
 	intentRows map[string]intentRow        // DesignIntent.nets key -> its resolved net (agni 2416)
-	memo       sync.Map                    // key -> *memoEntry, values derived from this model once (Memo)
+	memo       *sync.Map                   // key -> *memoEntry, values derived from this model once (Memo)
 }
 
 // ModelOption configures a Model at construction. Options are applied before anything is derived.
@@ -119,6 +121,7 @@ func NewModel(d *ir.Design, opts ...ModelOption) Model {
 		nameCount: map[string]int{},
 		classSet:  map[string][]ComponentClass{},
 		passNets:  map[string][]*ir.Net{},
+		memo:      &sync.Map{},
 	}
 	// Apply options FIRST, because the device-class fallback below re-derives through the lexicon
 	// and a model built WithLexicon must already hold it.

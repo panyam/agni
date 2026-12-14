@@ -79,7 +79,7 @@ type Loader struct {
 	// It is a FUNCTION rather than the param provider itself, so this package does not take on the
 	// datasheet layer (C17). The pass needs one string per part. The corpus, its loading and its
 	// staleness rules belong to the caller.
-	DeviceClassFor func(mpn string) string
+	DeviceClassFor func(mpn, maker string) string
 	// ParseOnly makes ReadDesign stop after ParseDesign. The passes that read configuration are then
 	// left to the caller (agni issue 1061). A host sets it through a read option rather than a method
 	// of its own, so every host that reads through LoaderIn supports it without a change.
@@ -199,7 +199,7 @@ func (l *Loader) lexicon() *classify.Lexicon {
 
 // deviceClassFor is DeviceClassFor with this package's nil-loader tolerance, matching lexicon()
 // above. A nil loader means no corpus. A caller reading with the package defaults has no corpus.
-func (l *Loader) deviceClassFor() func(string) string {
+func (l *Loader) deviceClassFor() func(mpn, maker string) string {
 	if l == nil {
 		return nil
 	}
@@ -258,11 +258,14 @@ func (l *Loader) ParseDesign(path string) (*ir.Design, error) {
 // the process defaults. Then it stamps the classes a datasheet establishes, from deviceClassFor. A
 // nil deviceClassFor means no corpus. It expects a design straight from ParseDesign. Stamp replaces
 // the class set, and a second derive over its own output is not a supported input.
-func DeriveDesign(d *ir.Design, lex *classify.Lexicon, deviceClassFor func(mpn string) string) {
+func DeriveDesign(d *ir.Design, lex *classify.Lexicon, deviceClassFor func(mpn, maker string) string) {
 	// Fill ir.Component.mpn from the component's own attributes or its part type (agni issue 519),
 	// under the lexicon's attribute.mpn keys (agni 1285). The datasheet class pass joins on it, so
 	// this runs first.
 	lex.StampMPN(d)
+	// Fill ir.Component.manufacturer the same way, in the name the lexicon gives the maker, so a part
+	// number some makers share is judged against the named maker's datasheet (agni issue 2503).
+	lex.StampManufacturer(d)
 	// Device classes (WS3-071), against the read's lexicon (WS3-106). The vocabulary arrives with
 	// the read, so no install-before-read ordering can go wrong.
 	lex.Stamp(d)

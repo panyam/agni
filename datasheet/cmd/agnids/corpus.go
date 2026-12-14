@@ -24,7 +24,7 @@ import (
 // Otherwise it writes <mpn>.textproto and the index. The draft is kept as the start of the next
 // edit.
 func publishCmd() *cobra.Command {
-	var dir string
+	var dir, maker string
 	c := &cobra.Command{
 		Use:   "publish <mpn>",
 		Short: "Validate a draft and make it the published spec for its MPN",
@@ -33,9 +33,10 @@ the same corpus's published specs, where checks and PartSpecService read them, a
 index (` + corpus.IndexFile + `).
 
 A draft is saved without validation so work is never lost, and no check reads one. Publishing runs
-param.Validate and refuses a draft that fails it, listing every problem. It also refuses when another
-published file already seeds the same MPN, since one MPN in two files fails every load. Publishing
-an MPN again replaces its earlier published spec.
+param.Validate and refuses a draft that fails it, listing every problem. A part number can have an
+entry per maker: publishing a maker's draft replaces that maker's published spec, and a new maker's
+goes in a file of its own. --manufacturer picks the draft when a part number has drafts from several
+makers.
 
   agnids publish LM1117 --corpus params/`,
 		Args: cobra.ExactArgs(1),
@@ -44,7 +45,7 @@ an MPN again replaces its earlier published spec.
 			if err != nil {
 				return err
 			}
-			p, err := newDraftStore(c).Publish(cmd.Context(), args[0])
+			p, err := newDraftStore(c).Publish(cmd.Context(), args[0], maker)
 			var refused *dsservice.PublishRefused
 			if errors.As(err, &refused) {
 				var b strings.Builder
@@ -66,6 +67,7 @@ an MPN again replaces its earlier published spec.
 		},
 	}
 	c.Flags().StringVar(&dir, "corpus", "", "the corpus holding the draft and the published specs, a folder or a bucket prefix such as s3://<bucket>/<prefix> (required)")
+	c.Flags().StringVar(&maker, "manufacturer", "", "the maker whose draft to publish, when the part number has drafts from several")
 	return c
 }
 

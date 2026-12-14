@@ -286,7 +286,7 @@ func TestADrawingIsTheSameWithOrWithoutTheCorpus(t *testing.T) {
 	if err := os.WriteFile(path, []byte(tel), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	corpus := func(mpn string) string {
+	corpus := func(mpn, _ string) string {
 		if mpn == "XQ7731" {
 			return "tvs"
 		}

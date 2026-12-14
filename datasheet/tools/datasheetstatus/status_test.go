@@ -76,10 +76,10 @@ func TestAttachDraftsByCitedDocument(t *testing.T) {
 		return `{"mpn": "` + mpn + `", "spec": {"mpn": "` + mpn + `"}, "documentUris": ["` + doc + `"]}`
 	}
 	store := fstest.MapFS{
-		corpus.DraftFile("LM1117-3.3"): {Data: []byte(draft("LM1117-3.3", "mount://ds/ti/LM1117/LM1117.pdf"))},
-		corpus.DraftFile("LM1117-5.0"): {Data: []byte(draft("LM1117-5.0", "mount://ds/ti/LM1117/LM1117.pdf"))},
-		corpus.DraftFile("BSS138"):     {Data: []byte(draft("BSS138", "mount://ds/onsemi/BSS138/BSS138.pdf"))},
-		corpus.IndexFile:               {Data: []byte(`{"generation": 3, "entries": [{"mpn": "LM1117-3.3", "file": "LM1117-3.3.textproto", "hash": "sha256:x"}]}`)},
+		corpus.DraftFile("LM1117-3.3", ""): {Data: []byte(draft("LM1117-3.3", "mount://ds/ti/LM1117/LM1117.pdf"))},
+		corpus.DraftFile("LM1117-5.0", ""): {Data: []byte(draft("LM1117-5.0", "mount://ds/ti/LM1117/LM1117.pdf"))},
+		corpus.DraftFile("BSS138", ""):     {Data: []byte(draft("BSS138", "mount://ds/onsemi/BSS138/BSS138.pdf"))},
+		corpus.IndexFile:                   {Data: []byte(`{"generation": 3, "entries": [{"mpn": "LM1117-3.3", "file": "LM1117-3.3.textproto", "hash": "sha256:x"}]}`)},
 	}
 	parts := []partInfo{{name: "ti/LM1117", pdfs: []pdfInfo{{name: "LM1117.pdf", uri: "mount://ds/ti/LM1117/LM1117.pdf"}}}}
 	if err := attachDrafts(parts, store); err != nil {

@@ -41,6 +41,7 @@ private static final long serialVersionUID = 0L;
     properties_ = java.util.Collections.emptyList();
     pinProperties_ = java.util.Collections.emptyList();
     mpn_ = "";
+    manufacturer_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -520,6 +521,61 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int MANUFACTURER_FIELD_NUMBER = 10;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object manufacturer_ = "";
+  /**
+   * <pre>
+   * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+   * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+   * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+   * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+   * named here. Empty when the source names none, and then every maker's entry applies.
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  @java.lang.Override
+  public java.lang.String getManufacturer() {
+    java.lang.Object ref = manufacturer_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      manufacturer_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+   * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+   * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+   * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+   * named here. Empty when the source names none, and then every maker's entry applies.
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The bytes for manufacturer.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getManufacturerBytes() {
+    java.lang.Object ref = manufacturer_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      manufacturer_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   public static final int ATTRIBUTES_FIELD_NUMBER = 14;
   private static final class AttributesDefaultEntryHolder {
     static final com.google.protobuf.MapEntry<
@@ -679,6 +735,9 @@ java.lang.String defaultValue) {
     for (int i = 0; i < pinProperties_.size(); i++) {
       output.writeMessage(9, pinProperties_.get(i));
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(manufacturer_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 10, manufacturer_);
+    }
     com.google.protobuf.GeneratedMessage
       .serializeStringMapTo(
         output,
@@ -741,6 +800,9 @@ java.lang.String defaultValue) {
           }
           size += 1 * count;
         }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(manufacturer_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(10, manufacturer_);
+    }
     for (java.util.Map.Entry<java.lang.String, java.lang.String> entry
          : internalGetAttributes().getMap().entrySet()) {
       com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
@@ -798,6 +860,8 @@ java.lang.String defaultValue) {
     }
     if (!getMpn()
         .equals(other.getMpn())) return false;
+    if (!getManufacturer()
+        .equals(other.getManufacturer())) return false;
     if (!internalGetAttributes().equals(
         other.internalGetAttributes())) return false;
     if (hasProv() != other.hasProv()) return false;
@@ -842,6 +906,8 @@ java.lang.String defaultValue) {
     }
     hash = (37 * hash) + MPN_FIELD_NUMBER;
     hash = (53 * hash) + getMpn().hashCode();
+    hash = (37 * hash) + MANUFACTURER_FIELD_NUMBER;
+    hash = (53 * hash) + getManufacturer().hashCode();
     if (!internalGetAttributes().getMap().isEmpty()) {
       hash = (37 * hash) + ATTRIBUTES_FIELD_NUMBER;
       hash = (53 * hash) + internalGetAttributes().hashCode();
@@ -1056,6 +1122,7 @@ java.lang.String defaultValue) {
         valueBuilder_ = null;
       }
       mpn_ = "";
+      manufacturer_ = "";
       internalGetMutableAttributes().clear();
       prov_ = null;
       if (provBuilder_ != null) {
@@ -1152,10 +1219,13 @@ java.lang.String defaultValue) {
         result.mpn_ = mpn_;
       }
       if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.manufacturer_ = manufacturer_;
+      }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         result.attributes_ = internalGetAttributes();
         result.attributes_.makeImmutable();
       }
-      if (((from_bitField0_ & 0x00000200) != 0)) {
+      if (((from_bitField0_ & 0x00000400) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -1298,9 +1368,14 @@ java.lang.String defaultValue) {
         bitField0_ |= 0x00000080;
         onChanged();
       }
+      if (!other.getManufacturer().isEmpty()) {
+        manufacturer_ = other.manufacturer_;
+        bitField0_ |= 0x00000100;
+        onChanged();
+      }
       internalGetMutableAttributes().mergeFrom(
           other.internalGetAttributes());
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -1402,20 +1477,25 @@ java.lang.String defaultValue) {
               }
               break;
             } // case 74
+            case 82: {
+              manufacturer_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 82
             case 114: {
               com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
               attributes__ = input.readMessage(
                   AttributesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableAttributes().getMutableMap().put(
                   attributes__.getKey(), attributes__.getValue());
-              bitField0_ |= 0x00000100;
+              bitField0_ |= 0x00000200;
               break;
             } // case 114
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000200;
+              bitField0_ |= 0x00000400;
               break;
             } // case 130
             default: {
@@ -3128,6 +3208,118 @@ java.lang.String defaultValue) {
       return this;
     }
 
+    private java.lang.Object manufacturer_ = "";
+    /**
+     * <pre>
+     * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+     * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+     * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+     * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+     * named here. Empty when the source names none, and then every maker's entry applies.
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @return The manufacturer.
+     */
+    public java.lang.String getManufacturer() {
+      java.lang.Object ref = manufacturer_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        manufacturer_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+     * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+     * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+     * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+     * named here. Empty when the source names none, and then every maker's entry applies.
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @return The bytes for manufacturer.
+     */
+    public com.google.protobuf.ByteString
+        getManufacturerBytes() {
+      java.lang.Object ref = manufacturer_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        manufacturer_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+     * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+     * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+     * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+     * named here. Empty when the source names none, and then every maker's entry applies.
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @param value The manufacturer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setManufacturer(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      manufacturer_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+     * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+     * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+     * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+     * named here. Empty when the source names none, and then every maker's entry applies.
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearManufacturer() {
+      manufacturer_ = getDefaultInstance().getManufacturer();
+      bitField0_ = (bitField0_ & ~0x00000100);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+     * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+     * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+     * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+     * named here. Empty when the source names none, and then every maker's entry applies.
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @param value The bytes for manufacturer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setManufacturerBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      manufacturer_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+
     private com.google.protobuf.MapField<
         java.lang.String, java.lang.String> attributes_;
     private com.google.protobuf.MapField<java.lang.String, java.lang.String>
@@ -3147,7 +3339,7 @@ java.lang.String defaultValue) {
       if (!attributes_.isMutable()) {
         attributes_ = attributes_.copy();
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return attributes_;
     }
@@ -3223,7 +3415,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearAttributes() {
-      bitField0_ = (bitField0_ & ~0x00000100);
+      bitField0_ = (bitField0_ & ~0x00000200);
       internalGetMutableAttributes().getMutableMap()
           .clear();
       return this;
@@ -3248,7 +3440,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableAttributes() {
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       return internalGetMutableAttributes().getMutableMap();
     }
     /**
@@ -3265,7 +3457,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableAttributes().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       return this;
     }
     /**
@@ -3279,7 +3471,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableAttributes().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       return this;
     }
 
@@ -3291,7 +3483,7 @@ java.lang.String defaultValue) {
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000200) != 0);
+      return ((bitField0_ & 0x00000400) != 0);
     }
     /**
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
@@ -3314,7 +3506,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -3328,7 +3520,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -3337,7 +3529,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeProv(io.github.panyam.agni.v1.ir.Provenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000200) != 0) &&
+        if (((bitField0_ & 0x00000400) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.ir.Provenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -3348,7 +3540,7 @@ java.lang.String defaultValue) {
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000400;
         onChanged();
       }
       return this;
@@ -3357,7 +3549,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000200);
+      bitField0_ = (bitField0_ & ~0x00000400);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -3370,7 +3562,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.ir.Provenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }

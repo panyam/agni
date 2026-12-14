@@ -19,7 +19,7 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 
 ## Drafts and publishing
 
-- **A workbench draft is a DRAFT that no check reads.** It is saved unvalidated on purpose, keyed by MPN and citing its datasheets, at `<corpus>/drafts/<MPN>.draft.json` under `agnids serve --corpus`.
+- **A workbench draft is a DRAFT that no check reads.** It is saved unvalidated on purpose, keyed by MPN and its maker and citing its datasheets, at `<corpus>/drafts/<MPN>.<maker key>.draft.json` under `agnids serve --corpus`, or `<MPN>.draft.json` for one naming no maker (agni 2503).
 - `PublishDraft` or `agnids publish <mpn> --corpus <dir>` validates a draft into `<mpn>.textproto` (agni 749).
 - **A refused publish answers 200 with a `reason`**, so a script reads the answer, never the status (`deploy/team/seed.sh`, agni 2502).
 - **The listing's contract is rows.** `PutListing` takes `Datasheet` rows, and `folder.IndexListing` keeps them as `index.yaml`, the corpus tooling's file (agni 2516). `agnids params listing` turns that file into rows. Code a command calls bridges YAML through `structpb`, never `encoding/json` (C31's `TestNoCommandCallsAHandRolledEncoderInAnotherPackage`).

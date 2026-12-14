@@ -48,7 +48,9 @@ type DocLoader interface {
 // by MPN, and it holds the published specs and the index that the contract's PartSpecService reads.
 // The os-backed adapter (agnids) keeps both in the --corpus directory.
 //
-// Get matches an MPN case-insensitively and returns (nil, false, nil) when there is no draft.
+// Get matches an MPN case-insensitively and returns (nil, false, nil) when there is no draft. A part
+// number can have a draft per maker (agni issue 2503). maker picks one, and an empty maker picks the
+// draft naming none, or the part number's only draft. Publish picks its draft the same way.
 // ListByDocument returns the drafts citing a datasheet URI, ordered by MPN. Save is
 // compare-and-swap. baseVersion must equal the stored version, and an empty baseVersion asserts
 // absence. Otherwise Save returns ErrConflict. On success it returns the new version. Publish
@@ -56,10 +58,10 @@ type DocLoader interface {
 // the draft is not fit to publish. PutListing replaces the corpus's listing with rows the service
 // has already checked, and moves the corpus generation, which it returns.
 type DraftStore interface {
-	Get(ctx context.Context, mpn string) (*dsapi.Draft, bool, error)
+	Get(ctx context.Context, mpn, maker string) (*dsapi.Draft, bool, error)
 	ListByDocument(ctx context.Context, documentURI string) ([]*dsapi.Draft, error)
 	Save(ctx context.Context, draft *dsapi.Draft, baseVersion string) (newVersion string, err error)
-	Publish(ctx context.Context, mpn string) (*Published, error)
+	Publish(ctx context.Context, mpn, maker string) (*Published, error)
 	PutListing(ctx context.Context, rows []*parampb.Datasheet) (generation uint64, err error)
 }
 
@@ -221,7 +223,7 @@ func (s *DatasheetService) GetDraft(ctx context.Context, req *dsapi.GetDraftRequ
 	if mpn == "" {
 		return nil, fmt.Errorf("%w: GetDraft requires an mpn", service.ErrInvalidArgument)
 	}
-	d, found, err := s.drafts.Get(ctx, mpn)
+	d, found, err := s.drafts.Get(ctx, mpn, req.GetManufacturer())
 	if err != nil {
 		return nil, err
 	}
@@ -286,7 +288,7 @@ func (s *DatasheetService) PublishDraft(ctx context.Context, req *dsapi.PublishD
 	if mpn == "" {
 		return nil, fmt.Errorf("%w: PublishDraft requires an mpn", service.ErrInvalidArgument)
 	}
-	p, err := s.drafts.Publish(ctx, mpn)
+	p, err := s.drafts.Publish(ctx, mpn, req.GetManufacturer())
 	var refused *PublishRefused
 	if errors.As(err, &refused) {
 		return &dsapi.PublishDraftResponse{Reason: refused.Reason, Problems: toProblems(refused.Problems)}, nil

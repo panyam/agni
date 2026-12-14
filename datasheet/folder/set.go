@@ -25,7 +25,7 @@ func LoadSet(fsys fs.FS) (param.ParamSet, error) {
 	}
 	set := make(param.ParamSet, len(files))
 	for _, f := range files {
-		set[param.MPNKey(f.Spec.Mpn)] = f.Spec
+		set.Seed(f.Spec)
 	}
 	return set, nil
 }
@@ -41,12 +41,14 @@ type SeededFile struct {
 
 // LoadCorpus makes the same walk as LoadSet and keeps each file. It applies the same all-or-nothing
 // rules. Only *.textproto is read, and a workbench draft is never one, so a draft never seeds
-// anything. Every file must parse and Validate, and two files claiming one MPN fail the load. Files
+// anything. Every file must parse and Validate. Two files may seed one MPN only when each names its
+// manufacturer and the two are different makers (agni issue 2503). Any other pair fails the load. Files
 // come back in walk order, which is lexical by path. The datasheet service builds its corpus index
 // from LoadCorpus, so the index and every eager load agree on what the corpus holds.
 func LoadCorpus(fsys fs.FS) ([]SeededFile, error) {
 	var files []SeededFile
-	from := map[string]string{}
+	type seeded struct{ maker, path string }
+	from := map[string][]seeded{}
 	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -66,10 +68,12 @@ func LoadCorpus(fsys fs.FS) ([]SeededFile, error) {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 		key := param.MPNKey(spec.Mpn)
-		if prev, dup := from[key]; dup {
-			return fmt.Errorf("%s: duplicate spec for mpn %q (already loaded from %s)", path, spec.Mpn, prev)
+		for _, prev := range from[key] {
+			if prev.maker == "" || spec.GetManufacturer() == "" || param.SameMaker(prev.maker, spec.GetManufacturer()) {
+				return fmt.Errorf("%s: duplicate spec for mpn %q (already loaded from %s); two makers' entries for one part number each need their manufacturer", path, spec.Mpn, prev.path)
+			}
 		}
-		from[key] = path
+		from[key] = append(from[key], seeded{spec.GetManufacturer(), path})
 		files = append(files, SeededFile{Spec: spec, File: path, Data: data})
 		return nil
 	})

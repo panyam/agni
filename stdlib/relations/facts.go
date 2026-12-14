@@ -461,18 +461,20 @@ func componentMPNFacts(m check.Model) []facts.Row {
 // reads. Rows are keyed by mpn and deduped by it.
 func paramFacts(m check.Model) []facts.Row {
 	var out []facts.Row
-	seen := map[string]bool{}
+	// Every maker's entry the part is judged against, each once (agni issue 2503).
+	seen := map[*parampb.PartSpec]bool{}
 	for _, c := range m.Components() {
 		mpn := m.ComponentMPN(c.RefDes)
-		if mpn == "" || seen[mpn] {
+		if mpn == "" {
 			continue
 		}
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
+		for _, spec := range check.PartSpecs(m, c.RefDes) {
+			if seen[spec] {
+				continue
+			}
+			seen[spec] = true
+			out = append(out, specParamRows(mpn, spec)...)
 		}
-		seen[mpn] = true
-		out = append(out, specParamRows(mpn, spec)...)
 	}
 	return out
 }
@@ -628,18 +630,20 @@ func paramPinRelationFacts(m check.Model) []facts.Row {
 // describes the TYPE, so emitting per component would multiply every row by its placement count.
 func perJoinedSpec(m check.Model, rows func(string, *parampb.PartSpec) []facts.Row) []facts.Row {
 	var out []facts.Row
-	seen := map[string]bool{}
+	// Every maker's entry the part is judged against, each once (agni issue 2503).
+	seen := map[*parampb.PartSpec]bool{}
 	for _, c := range m.Components() {
 		mpn := m.ComponentMPN(c.RefDes)
-		if mpn == "" || seen[mpn] {
+		if mpn == "" {
 			continue
 		}
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
+		for _, spec := range check.PartSpecs(m, c.RefDes) {
+			if seen[spec] {
+				continue
+			}
+			seen[spec] = true
+			out = append(out, rows(mpn, spec)...)
 		}
-		seen[mpn] = true
-		out = append(out, rows(mpn, spec)...)
 	}
 	return out
 }
@@ -661,18 +665,20 @@ func specParamUnitRows(mpn string, spec *parampb.PartSpec) []facts.Row {
 // without --params.
 func paramUnitFacts(m check.Model) []facts.Row {
 	var out []facts.Row
-	seen := map[string]bool{}
+	// Every maker's entry the part is judged against, each once (agni issue 2503).
+	seen := map[*parampb.PartSpec]bool{}
 	for _, c := range m.Components() {
 		mpn := m.ComponentMPN(c.RefDes)
-		if mpn == "" || seen[mpn] {
+		if mpn == "" {
 			continue
 		}
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
+		for _, spec := range check.PartSpecs(m, c.RefDes) {
+			if seen[spec] {
+				continue
+			}
+			seen[spec] = true
+			out = append(out, specParamUnitRows(mpn, spec)...)
 		}
-		seen[mpn] = true
-		out = append(out, specParamUnitRows(mpn, spec)...)
 	}
 	return out
 }
@@ -739,18 +745,20 @@ func paramTypFacts(m check.Model) []facts.Row {
 // by MPN and empty without --params.
 func paramRangeFacts(m check.Model) []facts.Row {
 	var out []facts.Row
-	seen := map[string]bool{}
+	// Every maker's entry the part is judged against, each once (agni issue 2503).
+	seen := map[*parampb.PartSpec]bool{}
 	for _, c := range m.Components() {
 		mpn := m.ComponentMPN(c.RefDes)
-		if mpn == "" || seen[mpn] {
+		if mpn == "" {
 			continue
 		}
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
+		for _, spec := range check.PartSpecs(m, c.RefDes) {
+			if seen[spec] {
+				continue
+			}
+			seen[spec] = true
+			out = append(out, specParamRangeRows(mpn, spec)...)
 		}
-		seen[mpn] = true
-		out = append(out, specParamRangeRows(mpn, spec)...)
 	}
 	return out
 }
@@ -779,18 +787,20 @@ func specParamProvRows(mpn string, spec *parampb.PartSpec) []facts.Row {
 // empty without --params.
 func paramProvFacts(m check.Model) []facts.Row {
 	var out []facts.Row
-	seen := map[string]bool{}
+	// Every maker's entry the part is judged against, each once (agni issue 2503).
+	seen := map[*parampb.PartSpec]bool{}
 	for _, c := range m.Components() {
 		mpn := m.ComponentMPN(c.RefDes)
-		if mpn == "" || seen[mpn] {
+		if mpn == "" {
 			continue
 		}
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
+		for _, spec := range check.PartSpecs(m, c.RefDes) {
+			if seen[spec] {
+				continue
+			}
+			seen[spec] = true
+			out = append(out, specParamProvRows(mpn, spec)...)
 		}
-		seen[mpn] = true
-		out = append(out, specParamProvRows(mpn, spec)...)
 	}
 	return out
 }
@@ -799,18 +809,20 @@ func paramProvFacts(m check.Model) []facts.Row {
 // license (param.Audience, WS10-010). Record-only; nothing enforces it (WS10-011).
 func audienceFacts(m check.Model) []facts.Row {
 	var out []facts.Row
-	seen := map[string]bool{}
+	// Every maker's entry the part is judged against, each once (agni issue 2503).
+	seen := map[*parampb.PartSpec]bool{}
 	for _, c := range m.Components() {
 		mpn := m.ComponentMPN(c.RefDes)
-		if mpn == "" || seen[mpn] {
+		if mpn == "" {
 			continue
 		}
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
+		for _, spec := range check.PartSpecs(m, c.RefDes) {
+			if seen[spec] {
+				continue
+			}
+			seen[spec] = true
+			out = append(out, audienceRows(mpn, spec)...)
 		}
-		seen[mpn] = true
-		out = append(out, audienceRows(mpn, spec)...)
 	}
 	return out
 }
@@ -1174,23 +1186,28 @@ func componentDNPFacts(m check.Model) []facts.Row {
 func esdRatedFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, c := range m.Components() {
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil {
-			continue
-		}
-		limits := check.EsdRatingLimits(spec)
-		if len(limits) == 0 {
-			continue
-		}
-		// EVERY qualifying rating, not limits[0], since IEC 61000-4-2 air and contact discharge
-		// are printed separately (agni issue 546).
-		cites := make([]string, 0, len(limits))
-		for _, l := range limits {
-			if s := check.Citation(spec, l); s != "" {
-				cites = append(cites, s)
+		// A part judged against several makers' entries is rated only when every one rates it, as a
+		// check passes it only when every one passes (agni issue 2503).
+		specs := check.PartSpecs(m, c.RefDes)
+		var cites []string
+		rated := len(specs) > 0
+		for _, spec := range specs {
+			limits := check.EsdRatingLimits(spec)
+			if len(limits) == 0 {
+				rated = false
+				break
+			}
+			// EVERY qualifying rating, not limits[0], since IEC 61000-4-2 air and contact discharge
+			// are printed separately (agni issue 546).
+			for _, l := range limits {
+				if s := check.Citation(spec, l); s != "" {
+					cites = append(cites, s)
+				}
 			}
 		}
-		out = append(out, facts.Row{Relation: RelEsdRated, Subject: c.RefDes, Cites: cites})
+		if rated {
+			out = append(out, facts.Row{Relation: RelEsdRated, Subject: c.RefDes, Cites: cites})
+		}
 	}
 	return out
 }
@@ -1204,12 +1221,22 @@ func esdRatedFacts(m check.Model) []facts.Row {
 func componentDeviceClassFacts(m check.Model) []facts.Row {
 	var out []facts.Row
 	for _, c := range m.Components() {
-		spec := m.PartSpec(c.RefDes)
-		if spec == nil || spec.GetDeviceClass() == "" {
+		// The class the part's candidate entries agree on, as the read's class stamp takes it (agni
+		// issue 2503). The citation is the first entry that states it.
+		specs := check.PartSpecs(m, c.RefDes)
+		class := param.AgreedClass(specs)
+		if class == "" {
 			continue
 		}
-		cl := string(classify.NormalizeDeviceClass(spec.GetDeviceClass()))
-		out = append(out, facts.Row{Relation: RelComponentDeviceClass, Subject: c.RefDes, Value: cl, Cites: cite(specDocCite(spec))})
+		var from *parampb.PartSpec
+		for _, s := range specs {
+			if s.GetDeviceClass() != "" {
+				from = s
+				break
+			}
+		}
+		cl := string(classify.NormalizeDeviceClass(class))
+		out = append(out, facts.Row{Relation: RelComponentDeviceClass, Subject: c.RefDes, Value: cl, Cites: cite(specDocCite(from))})
 	}
 	return out
 }

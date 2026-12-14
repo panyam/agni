@@ -13,7 +13,7 @@ import (
 )
 
 // PartSpecService serves the contract's PartSpecService over a param.Fetcher (agni issue 2474).
-// `agnids params serve`, the datasheet service's read side, runs it over a param.DirFetcher, and agni
+// `agnids params serve`, the datasheet service's read side, runs it over a folder.DirFetcher, and agni
 // is its client through `agni serve --params-url`. Another source serves the same rpcs, from its own
 // Fetcher or over its own transport.
 type PartSpecService struct {

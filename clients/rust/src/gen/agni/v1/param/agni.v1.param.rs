@@ -872,6 +872,12 @@ pub struct Resolution {
     /// RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
     #[prost(string, tag="4")]
     pub document: ::prost::alloc::string::String,
+    /// manufacturer is the maker of the entry this resolution describes, when the part number has an
+    /// entry per maker (agni issue 2503). Each maker's entry has its own resolution, so a resolution
+    /// that needs a person says which maker's entry lacks the value. Empty when the entry names no maker
+    /// or the corpus has none for the part.
+    #[prost(string, tag="5")]
+    pub manufacturer: ::prost::alloc::string::String,
 }
 include!("agni.v1.param.serde.rs");
 include!("agni.v1.param.tonic.rs");

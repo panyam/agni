@@ -60,6 +60,11 @@ message NamingLexicon {
   // both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
   // fails at load and names the assignment and the key.
   map<string, KeySpec> keys = 7;
+  // manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+  // Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+  // maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+  // drops the built-in names for that maker.
+  map<string, AttributeKeys> manufacturer = 8;
 }
 
 // KeySpec is one property key's type (agni 2413).
@@ -140,6 +145,8 @@ message AttributeVocab {
   AttributeKeys value = 2;
   AttributeKeys dnp = 3;
   AttributeKeys dnp_values = 4;
+  // manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+  AttributeKeys manufacturer = 5;
 }
 
 // AttributeKeys is one list of AttributeVocab, literal strings rather than patterns.

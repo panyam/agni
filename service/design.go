@@ -15,6 +15,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
@@ -428,8 +429,10 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 	// .eds against 3980 and 1617 off its netlist. A KiCad schematic is its design's netlist, and
 	// until agni issue 1342 it reported no counts either, so `agni trial` read every KiCad design
 	// as empty.
+	var netlist *ir.Design
 	if layout != faithfulLayout || nu.String() != gu.String() || !formats.DrawnNetlist(nu.Path) {
 		if d, err := LoaderOr(snap, s.loader).Design(ctx, nu, opts...); err == nil {
+			netlist = d
 			if resp.Name == "" {
 				resp.Name = d.GetName()
 			}
@@ -442,6 +445,14 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 			resp.HierarchyNote = report.HierarchyNote(nu.Path, resp.UnexpandedHierarchy)
 			resp.FlattenReadsMore = report.FlattenReadsMore(resp.UnexpandedHierarchy)
 		}
+	}
+	// The placements no datasheet entry can join to (agni issue 2503). A drawn KiCad schematic skips
+	// the read above, so its netlist is read here, through the loader every analysis shares.
+	if netlist == nil && nu.Path != "" && formats.DrawnNetlist(nu.Path) {
+		netlist, _ = LoaderOr(snap, s.loader).Design(ctx, nu, opts...)
+	}
+	if netlist != nil {
+		resp.UnnumberedParts = check.Unnumbered(netlist)
 	}
 	return resp, nil
 }
