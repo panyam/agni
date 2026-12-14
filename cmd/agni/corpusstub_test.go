@@ -1,6 +1,7 @@
 package main
 
 import (
+	"connectrpc.com/connect"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -86,13 +87,22 @@ func boardLayerOf(t *testing.T, url, id string) boardLayer {
 		t.Fatal(err)
 	}
 	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, url)
-	cat, err := view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
-	if err != nil {
-		t.Fatalf("GetBoardCatalog: %v", err)
-	}
-	keys, err := view.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Stack: true})
-	if err != nil {
-		t.Fatalf("GetBoardKeys: %v", err)
+	// The class layer can be made again between the two reads, after a publish, and the keys key the
+	// catalog named then answers FailedPrecondition. A client reads the catalog again, and so does this.
+	var cat *webapi.GetBoardCatalogResponse
+	var keys *webapi.GetBoardKeysResponse
+	for attempt := 1; ; attempt++ {
+		cat, err = view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
+		if err != nil {
+			t.Fatalf("GetBoardCatalog: %v", err)
+		}
+		keys, err = view.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Stack: true})
+		if err == nil {
+			break
+		}
+		if connect.CodeOf(err) != connect.CodeFailedPrecondition || attempt == 3 {
+			t.Fatalf("GetBoardKeys, read %d: %v", attempt, err)
+		}
 	}
 	out := boardLayer{geometry: cat.GetGeometryKey(), keys: cat.GetKeysKey()}
 	for _, b := range keys.GetStackKeys().GetBodies() {
