@@ -15,7 +15,12 @@ and keeps it running so you can walk it like a customer (agni issue 2472).
 make team-up        # the cluster, Postgres, the bucket and agni at this checkout
 make team-seed      # projects, series and revisions from ../agni-samples
 make team-ca        # prints the one command that makes your browser trust it
+make team-help      # lists every team target
 ```
+
+`team-up` and `team-status` end by saying whether this machine trusts the install's CA. When it
+does not, they print the one command that makes it trust the CA. Run it once, and restart the browser.
+On a Mac they read the keychain, and elsewhere they always print the command.
 
 `team-up` makes a kind cluster called `agni-team`, with its ingress on port 9443, beside the
 `agni` cluster the exercises use on 443. Its context goes to `TEAM_DATA/kubeconfig`, so it never

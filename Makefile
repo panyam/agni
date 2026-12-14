@@ -461,8 +461,8 @@ kind-up: image-present
 	KIND_CLUSTER=$(KIND_CLUSTER) ./hack/kind_up.sh $(IMAGE)
 
 # A team's install on this machine (agni issue 2467): make team-up, team-seed, team-reload,
-# team-watch, team-down, team-reset, team-delete, team-status and team-ca. Each runs that target in
-# deploy/team, whose README is the guide.
+# team-watch, team-down, team-reset, team-delete, team-status, team-ca and team-help. Each runs
+# that target in deploy/team, whose README is the guide.
 team-%:
 	$(MAKE) -C deploy/team $*
 
