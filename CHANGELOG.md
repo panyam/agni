@@ -8,6 +8,75 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.0] - 2026-12-14
+
+Each push keeps a numbered revision in a series, packs split into libraries and rule sets, agni reads datasheet facts only through a datasheet service, claims carry their sources, and a reader can mark a part or acknowledge a finding across revisions. Full write-up in [`RELEASES/v0.19.0.md`](RELEASES/v0.19.0.md).
+
+### Breaking
+
+- A project's `params:` is refused. Write `datasheets: [file://./params]` or an `http(s)://` service (PR 2527).
+- `--datasheets <url|dir>` replaces `--params` and `--params-url` on every command (PR 2527).
+- A pushed project, `--remote` and the browser engine leave a `file://` datasheets entry out. Give the server `--datasheets` (PR 2527).
+- `param.LoadSet`, `DirFetcher` and the listing readers move from `core/param` to `github.com/panyam/agni/datasheet/folder` (PR 2538).
+- `Design.series` takes a series name, `series/{s}`, and `series_latest` is gone (PR 2440).
+- Deleting a design that has a successor is refused, and the upgrade makes designs that shared a series label each other's predecessors. Archive the design, or delete it with `agni designs rm --force` (PRs 2440, 2443).
+- `agni designs put` is now `agni designs replace`, and a second `push` appends a revision. Scripted pushes need `--yes`, `--series` or `--new-series` (PR 2447).
+- `Project.designs` is gone. Call `ListDesigns` with `project = "projects/p"`, and `agni projects add` moves a design's series (PR 2458).
+- `PackService` and `agni packs` are gone. Use libraries and rule sets, `--rule-set` for `--pack`, and `?ruleset=` for `?pack=` (PR 2457).
+- A `project.yaml` with `intent:` is refused. Move it to `design.yaml` (PR 2457).
+- `intent/voltage-domain-mismatch` decides presence only. Point voltage checklist items at `volts-agreement` (PR 2459).
+- Go Connect clients drop `connect.NewRequest` and `.Msg`, and set headers through `connect.NewClientContext` (PR 2449).
+- `model.Model` gains `NameVoltage`, `NetClaims` and `IntentNet` (PRs 2450, 2454, 2459).
+
+### Added
+
+- A shared datasheet corpus with read pods, a listing, and a class layer that follows it. Drawings no longer read the corpus (PR 2508).
+- `PartSpecService.ResolvePartSpecs` before each run, and rail rules that name an unjudged part's datasheet (PR 2488).
+- `DatasheetService.ProposeCandidates`, and the workbench's resolve page with cited candidates (PRs 2517, 2530).
+- The workbench under `/datasheets/` on agni's host, with one sign-in (PR 2529).
+- A part's maker, and datasheet entries per maker and part number (PR 2532).
+- `agnids index` checks the listing, and a run names each left-out datasheets folder (PR 2538).
+- Series, revisions with `@n` and predecessors, and server-assigned ids (PR 2440).
+- Archive, forced deletes that unlink, and refused deletes of a design others name (PR 2443).
+- `agni series`, names and titles as arguments, and `agni designs rm --force`, `archive`, `unarchive` and `list --archived` (PR 2447).
+- `FreezeDesign`, `GetShipDelta`, `agni designs freeze` and `agni designs since-shipped` (PR 2460).
+- Libraries and rule sets, `agni libraries push`, `agni rulesets push` and project default rule sets (PRs 2457, 2445).
+- Part reads, `RenderLibrary`, `RenderRuleSet`, `PackDraftService` and typed `keys:` (PR 2490).
+- Properties with their source, and `net.property`, `component.property` and `pin.property` (PR 2439).
+- Lexicon `assign:` rows, the default pack, and claim producers (PR 2450).
+- `assignment-overlap`, `yields_to:`, `volts-agreement` and `net.reading` (PR 2454).
+- Intent rows with `select: {pin: ...}`, and a part's pins as datasheet claims (PR 2459).
+- `PropertyService` and `agni explain` (PR 2463).
+- Acknowledged findings and `MarkService` under `--store` (PRs 2489, 2506).
+- Marks on a part, pin or net, the Marks panel, and `agni open --marks-dir` (PR 2511).
+- Library pages for projects, series and revisions (PR 2446).
+- The viewer steps between revisions and compares with the predecessor (PR 2456).
+- A Colour by lens that hatches nets whose claims disagree (PR 2519), and claims in Properties with the Pack tab (PR 2490).
+- `make team-up` and the team install targets (PRs 2475, 2526, 2529), and the chart's `sharedFiles` (PR 2547).
+
+### Changed
+
+- `net.role` no longer calls regulator internals rails (PR 2450).
+- A name's voltage is a range with a 5% default tolerance, and `supply-exceeds-abs-max` reads `volts.max` (PRs 2490, 2454).
+- A buck's datasheet volts claim follows its switch pin through the inductor (PR 2479).
+- IOVDD is a supply alias (PR 2520).
+- `Ingest` prepares a design's parts before it answers (PR 2513), and writes a board's features one layer at a time (PR 2484).
+- Lean geometry structs, and every client carries protokit's options module (PR 2477).
+- Each board is prepared once after the upgrade (PR 2508).
+- The `properties`, `series`, `markup` and `datasheets` exercises (PRs 2437, 2438, 2487, 2525), and agni-samples v0.1.26 (PRs 2520, 2522, 2527).
+- CI selects jobs with ciaffected, reuses test results, and runs the browser suite on merge-queue batches (PRs 2548, 2545, 2541).
+
+### Deprecated
+
+- `agni serve --datasheets-url` for `--workbench-url`, and the chart's `params.url` for `datasheets.url` (PR 2538).
+- `LexiconService` (PR 2463), and `RenderConvention` (PR 2490).
+
+### Fixed
+
+- A check of a prepared design, a revision made from its predecessor, a failed push and a board-less design on the team install (PR 2482).
+- A server prefetches the corpus by a part's BOM line first (PR 2525).
+- `assignment-overlap` no longer reorders a design's nets for concurrent requests (PR 2518).
+
 ## [v0.18.4] - 2026-12-12
 
 `agni serve`'s own lines reach a collector as their formats. Full write-up in [`RELEASES/v0.18.4.md`](RELEASES/v0.18.4.md).
