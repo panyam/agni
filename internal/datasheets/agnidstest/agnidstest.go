@@ -20,7 +20,7 @@ func Build(dir string) (string, error) {
 	}
 	module := filepath.Join(filepath.Dir(self), "..", "..", "..", "datasheet")
 	out := filepath.Join(dir, "agnids")
-	build := exec.Command("go", "build", "-o", out, "./cmd/agnids")
+	build := exec.Command("go", "build", "-o", out, "./cmd/agnids") // #nosec G204 -- go itself, building this checkout's agnids into a test folder
 	build.Dir = module
 	if b, err := build.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("building agnids in %s: %v\n%s", module, err, b)

@@ -63,7 +63,7 @@ func FindAgnids(named string) (string, error) {
 }
 
 func checkExecutable(p string) (string, error) {
-	info, err := os.Stat(p)
+	info, err := os.Stat(p) // #nosec G703 -- the agnids binary the person named, or found beside agni or on the PATH
 	if err != nil {
 		return "", fmt.Errorf("agnids %s: %w", p, err)
 	}
@@ -312,7 +312,7 @@ func Start(ctx context.Context, agnids, dir string) (url string, stop func() err
 func startChild(ctx context.Context, bin, dir string, log io.Writer) (*child, error) {
 	// Not CommandContext: the child outlives the call that started it, and stops at Close or when
 	// agni exits and its stdin closes.
-	cmd := exec.Command(bin, "params", "serve", dir, "--addr", "127.0.0.1:0", "--exit-with-stdin")
+	cmd := exec.Command(bin, "params", "serve", dir, "--addr", "127.0.0.1:0", "--exit-with-stdin") // #nosec G204 -- the agnids the person named, with arguments this function builds
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, err
