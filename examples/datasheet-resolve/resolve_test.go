@@ -26,6 +26,13 @@ func TestTheWalkthroughSaysWhatItNarrates(t *testing.T) {
 		!strings.Contains(itemLines(blocked), "unmet:   LM1117 needs VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ (NEEDS_PERSON), open "+lm1117Doc) {
 		t.Errorf("blocked step printed:\n%s", itemLines(blocked))
 	}
+	offered, err := proposals()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(offered) != 2 || !strings.Contains(offered[1], `RECOMMENDED_OPERATING max 15 V, page 4, p4.t2 row 2 column 2, quoting "15"`) {
+		t.Errorf("propose step printed %q", offered)
+	}
 	judged, err := reviewRail(fstest.MapFS{"lm1117.textproto": {Data: []byte(confirmedLM1117)}})
 	if err != nil {
 		t.Fatal(err)
