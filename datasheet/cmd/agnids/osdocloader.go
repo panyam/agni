@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -34,13 +36,17 @@ type osDocLoader struct {
 // a path escaping the mount, as service.ErrNotFound or ErrInvalidPath. No doc-IR returns (nil, nil).
 // An unparseable one returns a parse error, and the service classifies it as invalid.
 func (l *osDocLoader) Document(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
-	if l.derived.corpus != "" {
+	if l.derived.corpus != nil {
 		dir, err := l.derived.dir(ctx, uri)
 		if err != nil {
 			return nil, err
 		}
-		if d, err := loadDoc(filepath.Join(dir, docFile)); d != nil || err != nil {
-			return d, err
+		data, err := l.derived.read(ctx, path.Join(dir, docFile))
+		if err != nil {
+			return nil, err
+		}
+		if data != nil {
+			return doc.Load(bytes.NewReader(data))
 		}
 	}
 	abs, err := l.derived.legacy(ctx, uri, docSibling)
@@ -50,9 +56,10 @@ func (l *osDocLoader) Document(ctx context.Context, uri mounts.URI) (*docpb.Docu
 	return loadDoc(abs)
 }
 
-// loadDoc parses the doc-IR at abs. A missing file returns (nil, nil).
+// loadDoc parses the doc-IR an older layout wrote beside the PDF, at abs. A missing file returns
+// (nil, nil).
 func loadDoc(abs string) (*docpb.Document, error) {
-	f, err := os.Open(abs) // #nosec G304 -- abs is under the corpus store or comes from resolveSibling, which resolves inside the mount
+	f, err := os.Open(abs) // #nosec G304 -- abs comes from resolveSibling, which resolves inside the mount
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, nil // not yet extracted

@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -27,8 +29,9 @@ type osDocExtractor struct {
 // "Extract (first pass)" action only on a server started with --pdf2doc.
 func (e *osDocExtractor) Available() bool { return len(e.cmd) > 0 }
 
-// Extract runs the producer over the datasheet at uri, writing its doc-IR into the corpus store and
-// returning the parsed and validated Document. The source PDF resolves inside the mount through
+// Extract runs the producer over the datasheet at uri, writes its doc-IR into the corpus store once
+// it validates, and returns the parsed Document. A doc-IR that fails validation is not kept. The
+// source PDF resolves inside the mount through
 // mountset.Table.Resolve. A server with no corpus returns dsservice.ErrNoCorpus. A non-zero exit, an
 // unreadable output, or an invalid doc-IR is an error, and the service maps it to Internal.
 func (e *osDocExtractor) Extract(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
@@ -40,25 +43,31 @@ func (e *osDocExtractor) Extract(ctx context.Context, uri mounts.URI) (*docpb.Do
 	if err != nil {
 		return nil, err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil { // #nosec G301 -- the shared corpus, which the engine reads too
+	// pdf2doc writes a file, and the corpus may be a bucket, so it writes into a folder of its own
+	// and the doc-IR is copied into the corpus once it validates.
+	scratch, err := os.MkdirTemp("", "agnids-pdf2doc-")
+	if err != nil {
 		return nil, err
 	}
-	outAbs := filepath.Join(dir, docFile)
+	defer os.RemoveAll(scratch)
+	outAbs := filepath.Join(scratch, docFile)
 	args := append(append([]string{}, e.cmd[1:]...), pdfAbs, "-o", outAbs)
 	if out, err := exec.CommandContext(ctx, e.cmd[0], args...).CombinedOutput(); err != nil { // #nosec G204 -- runs the configured pdf2doc over paths mountset.Table.Resolve admitted
 		return nil, fmt.Errorf("pdf2doc %q: %v: %s", e.cmd[0], err, strings.TrimSpace(string(out)))
 	}
-	f, err := os.Open(outAbs) // #nosec G304 -- outAbs is under the corpus store
+	data, err := os.ReadFile(outAbs) // #nosec G304 -- outAbs is in this call's own temp folder
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	d, err := doc.Load(f)
+	d, err := doc.Load(bytes.NewReader(data))
 	if err != nil {
 		return nil, err
 	}
 	if err := doc.Validate(d); err != nil {
 		return nil, fmt.Errorf("produced doc-IR failed validation: %w", err)
+	}
+	if err := e.derived.write(ctx, path.Join(dir, docFile), data); err != nil {
+		return nil, err
 	}
 	return d, nil
 }

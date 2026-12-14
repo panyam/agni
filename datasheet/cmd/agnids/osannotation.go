@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -30,7 +31,7 @@ const annotationsDirSuffix = ".annotations"
 // overlay, because the author is a namespace and not an authentication.
 type osAnnotationStore struct {
 	derived derived
-	locks   sync.Map // abs author-file path -> *sync.Mutex
+	locks   sync.Map // corpus author-file path -> *sync.Mutex
 }
 
 // annotationsFolder is the annotations' folder inside a datasheet's derived folder.
@@ -72,41 +73,59 @@ func safeAuthor(author string) string {
 // the store wins over the same author's beside the PDF. For a datasheet nobody has annotated, Get
 // returns (nil, nil). That is a normal state.
 func (s *osAnnotationStore) Get(ctx context.Context, uri mounts.URI) ([]*dsapi.AnnotationSet, error) {
-	var dirs []string
-	if s.derived.corpus != "" {
+	byFile := map[string]*dsapi.AnnotationSet{}
+	add := func(name string, data []byte) error {
+		set := &dsapi.AnnotationSet{}
+		if err := protojson.Unmarshal(data, set); err != nil {
+			return err
+		}
+		byFile[name] = set
+		return nil
+	}
+	if s.derived.corpus != nil {
 		dir, err := s.derived.dir(ctx, uri)
 		if err != nil {
 			return nil, err
 		}
-		dirs = append(dirs, filepath.Join(dir, annotationsFolder))
+		folder := path.Join(dir, annotationsFolder)
+		names, err := s.derived.list(ctx, folder)
+		if err != nil {
+			return nil, err
+		}
+		for _, name := range names {
+			if !strings.HasSuffix(name, ".json") {
+				continue
+			}
+			data, err := s.derived.read(ctx, path.Join(folder, name))
+			if err != nil {
+				return nil, err
+			}
+			if data == nil {
+				continue
+			}
+			if err := add(name, data); err != nil {
+				return nil, err
+			}
+		}
 	}
 	old, err := s.derived.legacy(ctx, uri, annotationsDir)
 	if err != nil {
 		return nil, err
 	}
-	dirs = append(dirs, old)
-	byFile := map[string]*dsapi.AnnotationSet{}
-	for _, dir := range dirs {
-		entries, err := os.ReadDir(dir)
+	entries, err := os.ReadDir(old)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") || byFile[e.Name()] != nil {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(old, e.Name())) // #nosec G304 -- reads the annotation folder an older agnids wrote beside the PDF, inside the mount
 		if err != nil {
-			if errors.Is(err, fs.ErrNotExist) {
-				continue
-			}
 			return nil, err
 		}
-		for _, e := range entries {
-			if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") || byFile[e.Name()] != nil {
-				continue
-			}
-			data, err := os.ReadFile(filepath.Join(dir, e.Name())) // #nosec G304 -- reads an annotation folder under the corpus or the mount
-			if err != nil {
-				return nil, err
-			}
-			set := &dsapi.AnnotationSet{}
-			if err := protojson.Unmarshal(data, set); err != nil {
-				return nil, err
-			}
-			byFile[e.Name()] = set
+		if err := add(e.Name(), data); err != nil {
+			return nil, err
 		}
 	}
 	var sets []*dsapi.AnnotationSet
@@ -117,26 +136,20 @@ func (s *osAnnotationStore) Get(ctx context.Context, uri mounts.URI) ([]*dsapi.A
 	return sets, nil
 }
 
-// Save writes one author's overlay into the store, creating the annotation folder on first write and
-// overwriting just that author's file. A server with no corpus returns dsservice.ErrNoCorpus. The
+// Save writes one author's overlay into the store, overwriting just that author's file. A server with no corpus returns dsservice.ErrNoCorpus. The
 // per-file lock only serializes one author's concurrent writes, and there is no compare-and-swap.
 func (s *osAnnotationStore) Save(ctx context.Context, uri mounts.URI, author string, set *dsapi.AnnotationSet) error {
-	derivedDir, err := s.derived.dir(ctx, uri)
+	dir, err := s.derived.dir(ctx, uri)
 	if err != nil {
 		return err
 	}
-	dir := filepath.Join(derivedDir, annotationsFolder)
-	file := filepath.Join(dir, safeAuthor(author)+".json")
+	file := path.Join(dir, annotationsFolder, safeAuthor(author)+".json")
 	lock := s.lockFor(file)
 	lock.Lock()
 	defer lock.Unlock()
-
-	if err := os.MkdirAll(dir, 0o755); err != nil { // #nosec G301 -- the shared corpus, which the engine reads too
-		return err
-	}
 	out, err := protojson.MarshalOptions{Multiline: true, Indent: "  "}.Marshal(set)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(file, out, 0o644) // #nosec G306 -- the shared corpus, which the engine reads too
+	return s.derived.write(ctx, file, out)
 }

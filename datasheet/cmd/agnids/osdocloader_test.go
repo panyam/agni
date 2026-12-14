@@ -65,7 +65,7 @@ func TestOsDocLoaderReadsTheStoreFirst(t *testing.T) {
 	} {
 		writePDF(t, path, `content_hash: "`+hash+`" producer: "hand" page_count: 1`)
 	}
-	l := &osDocLoader{derived: derived{mounts: tableOf([]mounts.Mount{mountset.Folder("m", dir)}), corpus: corpus}}
+	l := &osDocLoader{derived: derived{mounts: tableOf([]mounts.Mount{mountset.Folder("m", dir)}), corpus: newOSDraftStore(corpus).c}}
 	for pdf, want := range map[string]string{"d.pdf": "sha256:store", "e.pdf": "sha256:beside-e"} {
 		doc, err := l.Document(context.Background(), mustURI("m", pdf))
 		if err != nil || doc.GetContentHash() != want {

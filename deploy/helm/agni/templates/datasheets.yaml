@@ -54,7 +54,6 @@ spec:
             - serve
             - --addr=:8090
             - --corpus={{ $corpus }}
-            - --work-dir=/corpus
             {{- include "agni.dsEndpoints" . | nindent 12 }}
             - --store={{ include "agni.store" . }}
             - --uploads={{ include "agni.uploads" . }}
@@ -84,8 +83,10 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 3
           volumeMounts:
+            {{- if not $bucket }}
             - name: corpus
               mountPath: /corpus
+            {{- end }}
             {{- if $onClaim }}
             - name: data
               mountPath: /var/lib/agni
@@ -105,9 +106,13 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
       volumes:
+        {{- /* A bucket corpus holds what the workbench derives too, so the workbench keeps no
+        claim (agni issue 2516). */}}
+        {{- if not $bucket }}
         - name: corpus
           persistentVolumeClaim:
             claimName: {{ include "agni.name" . }}-corpus
+        {{- end }}
         {{- if $onClaim }}
         - name: data
           persistentVolumeClaim:
@@ -262,6 +267,7 @@ spec:
     - name: http
       port: 8090
       targetPort: http
+{{- if not $bucket }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -279,6 +285,7 @@ spec:
   resources:
     requests:
       storage: {{ .Values.datasheets.corpusSize }}
+{{- end }}
 ---
 apiVersion: v1
 kind: Service

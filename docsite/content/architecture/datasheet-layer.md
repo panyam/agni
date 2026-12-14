@@ -778,7 +778,10 @@ The corpus is a folder or a bucket prefix, `s3://`, `gs://` or `azblob://`, whic
 `storeurl.OpenCorpus` opens as a live mount. `agnids serve --corpus <url>` is the workbench, the write
 side. It saves drafts and publishes specs and the index there, each write guarded by the version it
 read, so two workbenches get a conflict rather than overwriting each other. What it derives from a
-PDF goes in a local work folder, since PDF extraction writes files. `agni params serve <url>` is the read
+PDF, a doc-IR and its annotations, goes in the corpus too, under `derived/<sha256 of the PDF>/`. PDF
+extraction writes a file, so pdf2doc writes into a temp folder and the doc-IR is copied in once it
+validates. A workbench in a cluster then keeps what it derived across a restart, and needs no claim
+over a bucket corpus. `agni params serve <url>` is the read
 side. It holds no state, ships in the agni image, and runs as many copies as the serve pods need, so
 a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
 its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the

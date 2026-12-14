@@ -31,7 +31,7 @@ func TestOsDocExtractor(t *testing.T) {
 	corpus := t.TempDir()
 	writePDF(t, filepath.Join(dir, "LM1117.pdf"), "pdf-lm1117")
 	ms := []mounts.Mount{mountset.Folder("m", dir)}
-	e := &osDocExtractor{derived: derived{mounts: tableOf(ms), corpus: corpus}, cmd: []string{stub}}
+	e := &osDocExtractor{derived: derived{mounts: tableOf(ms), corpus: newOSDraftStore(corpus).c}, cmd: []string{stub}}
 	if !e.Available() {
 		t.Fatal("a configured cmd should be available")
 	}

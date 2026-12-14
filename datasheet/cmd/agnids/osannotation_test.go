@@ -32,7 +32,7 @@ func TestAnnotationsDirAndSafeAuthor(t *testing.T) {
 func TestOsAnnotationStoreUnion(t *testing.T) {
 	dir, corpus := t.TempDir(), t.TempDir()
 	writePDF(t, filepath.Join(dir, "d.pdf"), "pdf-d")
-	st := &osAnnotationStore{derived: derived{mounts: tableOf([]mounts.Mount{mountset.Folder("m", dir)}), corpus: corpus}}
+	st := &osAnnotationStore{derived: derived{mounts: tableOf([]mounts.Mount{mountset.Folder("m", dir)}), corpus: newOSDraftStore(corpus).c}}
 	ctx := context.Background()
 	region := func(id, typ string) []*dsapi.RegionAnnotation {
 		return []*dsapi.RegionAnnotation{{RegionId: id, Type: typ}}
@@ -96,7 +96,7 @@ func TestOsAnnotationStoreReadsTheOldLayout(t *testing.T) {
 		}
 	}
 	ms := []mounts.Mount{mountset.Folder("m", dir)}
-	st := &osAnnotationStore{derived: derived{mounts: tableOf(ms), corpus: corpus}}
+	st := &osAnnotationStore{derived: derived{mounts: tableOf(ms), corpus: newOSDraftStore(corpus).c}}
 	ctx := context.Background()
 	if err := st.Save(ctx, mustURI("m", "d.pdf"), "alice", &dsapi.AnnotationSet{DocId: "d", Author: "alice", Annotations: []*dsapi.RegionAnnotation{{RegionId: "new.alice"}}}); err != nil {
 		t.Fatal(err)

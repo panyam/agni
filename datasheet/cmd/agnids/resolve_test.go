@@ -43,7 +43,7 @@ func TestAgnidsResolvesAPartFromItsDocIR(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store, err := derivingStore(published, derived{mounts: table, corpus: dir}, listing, "../../dsservice/testdata/recipes", "")
+	store, err := derivingStore(published, derived{mounts: table, corpus: newOSDraftStore(dir).c}, listing, "../../dsservice/testdata/recipes", "")
 	if err != nil {
 		t.Fatal(err)
 	}

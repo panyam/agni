@@ -7,8 +7,9 @@ import (
 )
 
 // The datasheet piece runs read pods of agni params serve beside the workbench, over one corpus in a
-// bucket (agni issue 2481). The workbench writes the corpus and keeps what it derives from a PDF on
-// its claim, and the agni pods read the read pods' Service.
+// bucket (agni issue 2481). The workbench writes the corpus and keeps what it derives from a PDF in
+// it too, so no pod holds a claim for it (agni issue 2516), and the agni pods read the read pods'
+// Service.
 func TestTheDatasheetPieceRunsReadPodsOverABucketCorpus(t *testing.T) {
 	ms := mustRender(t, "datasheets.enabled=true", "datasheets.host=ds.example.com", "datasheets.corpus=s3://datasheets/corpus", "datasheets.params.replicas=2")
 	read := find(t, ms, "Deployment", "agni-params")
@@ -24,8 +25,13 @@ func TestTheDatasheetPieceRunsReadPodsOverABucketCorpus(t *testing.T) {
 	if v, _ := argValue(ds, "--corpus"); v != "s3://datasheets/corpus" {
 		t.Errorf("the workbench writes --corpus=%q; want the bucket the read pods read", v)
 	}
-	if v, _ := argValue(ds, "--work-dir"); v != "/corpus" {
-		t.Errorf("the workbench derives into --work-dir=%q; want its claim, /corpus", v)
+	if slices.Contains(names(ms), "PersistentVolumeClaim/agni-corpus") {
+		t.Errorf("a bucket corpus still makes the corpus claim: %v", names(ms))
+	}
+	for _, v := range find(t, ms, "Deployment", "agni-datasheets").Spec.Template.Spec.Volumes {
+		if v.Name == "corpus" {
+			t.Error("the workbench mounts a corpus claim beside its bucket corpus")
+		}
 	}
 	for _, name := range []string{"agni"} {
 		if v, _ := argValue(flagsOf(t, ms, name), "--params-url"); v != "http://agni-params:8090" {
@@ -38,6 +44,7 @@ func TestTheDatasheetPieceRunsReadPodsOverABucketCorpus(t *testing.T) {
 // one read pod shares it beside the workbench, and two are refused.
 func TestOneReadPodSharesTheCorpusClaimAndTwoAreRefused(t *testing.T) {
 	ms := mustRender(t, "datasheets.enabled=true", "datasheets.host=ds.example.com")
+	find(t, ms, "PersistentVolumeClaim", "agni-corpus")
 	read := find(t, ms, "Deployment", "agni-params").Spec.Template.Spec
 	if args := read.Containers[0].Args; len(args) < 3 || args[2] != "file:///corpus" {
 		t.Errorf("a read pod reads %v; want the claim's folder", args)
