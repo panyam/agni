@@ -530,7 +530,9 @@ is a folder, as a path or a `file://` URL, or a bucket prefix, `s3://<bucket>/<p
 writes (agni issue 2481). A bucket signs in with the server's own credentials, as `serve`'s
 `--uploads` does. The corpus loads all or nothing, as `--params` does. One with a `corpus.index.json`
 answers at the index's generation and reloads its specs when the generation moves. One without
-answers at generation 1. It has no sign-in, and it answers `/healthz` while its corpus answers.
+answers at generation 1. It has no sign-in, and it answers `/healthz` while its corpus answers. It
+serves the corpus's listing too, as `DatasheetListingService`, and a part with no spec that the
+listing names resolves as waiting for a person, naming the row's `source_url` (agni issue 2516).
 
 | flag | what it does |
 |---|---|
@@ -543,6 +545,16 @@ answers at generation 1. It has no sign-in, and it answers `/healthz` while its 
 agni params serve examples/properties-project/params
 agni params serve s3://datasheets/corpus --addr :8090
 agni serve --params-url http://127.0.0.1:8090
+```
+
+### `params listing <index.yaml>`
+
+Print a corpus listing file's rows as JSON, `{"datasheets": [...]}`, the rows the workbench's
+`PutListing` takes (agni issue 2516). The file is the corpus tooling's `index.yaml`, one row per
+document. A row with no `pdf`, or two rows with one `pdf`, is an error, as `PutListing` refuses them.
+
+```
+agni params listing team/corpus/index.yaml
 ```
 
 ### `results <file>`

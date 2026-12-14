@@ -799,9 +799,14 @@ read pods with `--params-url` (`params.url`).
 
 ### Which document covers a part
 
-A corpus keeps an `index.yaml` beside its specs, one row per document (agni issue 2516). The corpus
-tooling writes it, and its keys are the `Datasheet` message's field names, so the tooling's output
-parses as the message and a key the message lacks is skipped. A row's `covers` are the designations
+A corpus lists its documents, one `Datasheet` row per document (agni issue 2516). The contract is
+`DatasheetListingService` for reads and the workbench's `PutListing` for writes, and both carry rows,
+never a file. `param.Listing` is the port a server reads through. Its one store, `param.IndexListing`,
+keeps the rows as an `index.yaml` beside the specs, in a folder or a bucket. That is the file the
+corpus tooling writes, since the file's keys are the message's field names, so the tooling's output
+parses as the message and a key the message lacks is skipped. Another store, such as a table, would
+implement `param.Listing` and change no caller. `agni params listing <index.yaml>` turns such a file
+into the rows `PutListing` takes. A row's `covers` are the designations
 the sheet prints, and its `variants` are the ordering codes it names. A part matches a row by a
 variant alone, compared as `param.MPNKey` compares, since a near-miss part number is a different part.
 

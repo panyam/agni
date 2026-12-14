@@ -83,6 +83,7 @@ seeds and --params for any other, and a note on stderr says which answered.
 	c.Flags().StringVar(&designPath, "design", "", "a design whose PROJECT supplies the corpus, for a part seeded in a project rather than a loose directory")
 	c.Flags().StringVar(&format, "format", "text", "output format: text or json (json emits the PartSpec itself, the contract type)")
 	c.AddCommand(paramsServeCmd())
+	c.AddCommand(paramsListingCmd())
 	return c
 }
 
