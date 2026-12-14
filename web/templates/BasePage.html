@@ -805,6 +805,17 @@
     .lex-source { color: var(--fg-666); }
     .lex-row-replaced .lex-value { text-decoration: line-through; color: var(--fg-999); }
     .lex-row-edited .lex-source { color: var(--fg-b45309); font-weight: 600; }
+    /* The Pack panel (agni issue 2423): a part the draft changes or removes is marked, an
+       assignment a claim's source opened is outlined, and the ranks editor wraps under its row. */
+    .pack-row { flex-wrap: wrap; }
+    .pack-row-put .pack-edited, .pack-row-remove .pack-edited { color: var(--fg-b45309); font-weight: 600; }
+    .pack-row-remove .lex-value { text-decoration: line-through; }
+    .pack-row-focus { outline: 1px solid var(--fg-2563eb); }
+    .pack-ranks { display: flex; gap: 6px; flex-basis: 100%; padding-left: 12px; font-size: 11px; }
+    .pack-ranks input { width: 9em; }
+    .pack-add { display: flex; gap: 4px; padding: 2px 0 4px 12px; }
+    .pack-results { padding: 4px 0; }
+    .pack-change { cursor: pointer; }
     .lex-remove { border: none; background: none; color: var(--fg-b00); cursor: pointer; padding: 0 4px; }
     .lex-add { display: flex; gap: 4px; padding: 3px 0 3px 12px; }
     .lex-add input { font: inherit; font-family: ui-monospace, Menlo, monospace; flex: 1 1 auto; min-width: 60px; padding: 1px 4px; }
