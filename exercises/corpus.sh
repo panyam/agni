@@ -2,7 +2,8 @@
 # The shared-corpus mission's exercise (agni issues 2505, 2504). It brings up a team's install on kind
 # with deploy/team, and the datasheet side beside it as its own release: read pods and a workbench
 # over one corpus. It seeds both from agni-samples, then publishes a datasheet fact through the
-# workbench's API and follows it to every serve pod, with no restart and no design prepared again.
+# workbench's API and follows it to every serve pod, with no restart, and with only the board's class
+# layer made again.
 #
 # It runs on a cluster of its own, agni-corpus-exercise on port 9445, with TEAM_DATA under
 # EXERCISE_OUT, so it never touches the install `make team-up` keeps. At the end it deletes that
@@ -54,6 +55,7 @@ step() { printf '\n== %s\n' "$*"; }
 check() {
   local tickets=$1 what=$2 n open=()
   shift 2
+  printf '\n== %s\n' "$what" >>"$out/checks.log"
   if "$@" >>"$out/checks.log" 2>&1; then
     echo "PASS: $what"
     rows+=("PASS  $what")
@@ -82,14 +84,14 @@ rpc() { curl -s -f --cacert "$AGNI_CA_FILE" -H "Authorization: Bearer $(token)" 
 healthy() { curl -s -f -o /dev/null --cacert "$AGNI_CA_FILE" "$1/healthz"; }
 revision() { as_admin series get DV0 2>/dev/null | awk -v at="@$1;" '$0 ~ at {print $1; exit}'; }
 # board_keys DESIGN prints the design's board geometry key, its keys key, and how many of its board
-# bodies carry the class regulator, on one line.
+# bodies carry the class tvs, on one line.
 board_keys() {
   local snap cat keys
   snap=$(rpc "$url" agni.v1.webapi.SnapshotService/Ingest "{\"snapshot\":{\"design\":\"$1\"},\"readBoard\":true}" | jq -r .name) || return 1
   cat=$(rpc "$url" agni.v1.webapi.DesignViewService/GetBoardCatalog "{\"snapshot\":\"$snap\"}") || return 1
   keys=$(rpc "$url" agni.v1.webapi.DesignViewService/GetBoardKeys "{\"keysKey\":$(jq .keysKey <<<"$cat"),\"stack\":true}") || return 1
   printf '%s %s %s\n' "$(jq -r .geometryKey <<<"$cat")" "$(jq -r .keysKey <<<"$cat")" \
-    "$(jq '[.stackKeys.bodies[]? | select(.partClass == "regulator")] | length' <<<"$keys")"
+    "$(jq '[.stackKeys.bodies[]? | select(.partClass == "tvs")] | length' <<<"$keys")"
 }
 # classes_on POD DESIGN REF prints the classes a serve pod reads for one part of a design.
 classes_on() {
@@ -103,7 +105,12 @@ classes_on() {
 }
 serve_pods() { kube get pods -l app.kubernetes.io/component=server -o name --field-selector=status.phase=Running; }
 restarts() { kube get pods -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.restartCount}{"\n"}{end}{end}' | awk '{s+=$1} END {print s+0}'; }
-ops_of() { as_admin operations list 2>/dev/null | grep -c " $1 " || true; }
+# catalogs DESIGN prints the hash of the design's board catalog and of its class layer's catalog, from
+# its parts manifest.
+catalogs() {
+  rpc "$url" agni.v1.webapi.DesignService/GetPartsManifest "{\"name\":\"$1/partsManifest\"}" |
+    jq -r '[(.entries[] | select(.producer == "board") | .catalog.hash), (.entries[] | select(.producer == "boardclasses") | .catalog.hash)] | join(" ")'
+}
 cleanup() {
   [ "${EXERCISE_KEEP:-0}" = 1 ] && { echo "left $TEAM_CLUSTER up at $url and $dsurl; make team-delete TEAM_CLUSTER=$TEAM_CLUSTER removes it"; return; }
   make -C "$root" team-delete >>"$out/team-delete.log" 2>&1 || true
@@ -130,36 +137,37 @@ check 2502 "DV0 @3's six SiC431s read as regulators from the corpus" \
   eval '[ -n "$d3" ] && [ "$(as_admin query "$d3" "component.mpn(?u, ?m), str.glob(?m, \"SIC431*\"), component.class(?u, \"regulator\") => ?u" --format csv | tail -n +2 | wc -l | tr -d " ")" = 6 ]'
 
 step "3. publish a fact in the workbench, and follow it to every serve pod"
-# U7 is a TI TPS564247DRLR, a synchronous buck converter, which nothing classes a regulator before
-# the corpus says so.
+# U16 is a TI TPD4E05U06QDQARQ1, a four-channel ESD protection diode array, which the library reads
+# as a plain ic until the corpus says tvs. tvs ranks above ic, so the board's class layer shows it.
 before=$(board_keys "$d3" || true)
 restarts_before=$(restarts)
-ops_before=$(ops_of "$d3")
-check - "before the publish, U7 on DV0 @3 is not a regulator (the control)" \
-  eval '[ -n "$d3" ] && ! as_admin query "$d3" "component.class(\"U7\", \"regulator\") => \"yes\"" --format csv | grep -q yes'
+catalogs_before=$(catalogs "$d3" || true)
+check - "before the publish, U16 on DV0 @3 is not a tvs (the control)" \
+  eval '[ -n "$d3" ] && ! as_admin query "$d3" "component.class(\"U16\", \"tvs\") => \"yes\"" --format csv | grep -q yes'
 spec=$(cat <<'JSON'
-{"mpn":"TPS564247DRLR","manufacturer":"Texas Instruments","deviceClass":"regulator",
- "docs":[{"id":"slusdz5","title":"TPS56424x 4.5-V to 17-V input, 4-A synchronous step-down converter","vendor":"Texas Instruments","locator":"SLUSDZ5"}]}
+{"mpn":"TPD4E05U06QDQARQ1","manufacturer":"Texas Instruments","deviceClass":"tvs",
+ "docs":[{"id":"tpd4e05u06","title":"TPD4E05U06 datasheet","vendor":"Texas Instruments"}]}
 JSON
 )
 check "2481 2502" "the workbench saves a draft and publishes it" \
-  eval 'rpc "$dsurl" agni.v1.dsapi.DatasheetService/SaveDraft "{\"draft\":{\"mpn\":\"TPS564247DRLR\",\"spec\":$spec}}" >/dev/null &&
-        rpc "$dsurl" agni.v1.dsapi.DatasheetService/PublishDraft "{\"mpn\":\"TPS564247DRLR\"}" >/dev/null'
-# A read pod reloads when the index's generation moves, and a serve pod asks the generation at most
-# once a minute.
+  eval 'rpc "$dsurl" agni.v1.dsapi.DatasheetService/SaveDraft "{\"draft\":{\"mpn\":\"TPD4E05U06QDQARQ1\",\"spec\":$spec}}" >/dev/null &&
+        rpc "$dsurl" agni.v1.dsapi.DatasheetService/PublishDraft "{\"mpn\":\"TPD4E05U06QDQARQ1\"}" >/dev/null'
+# A read pod reloads when the index's generation moves, ingest asks the generation every few seconds,
+# and a serve pod asks it at most as often.
 seen=0
 for _ in $(seq 1 45); do
   seen=0
-  for p in $(serve_pods); do grep -qx regulator <<<"$(classes_on "$p" "$d3" U7)" && seen=$((seen + 1)); done
-  [ "$seen" -ge 2 ] && break
+  for p in $(serve_pods); do grep -qx tvs <<<"$(classes_on "$p" "$d3" U16)" && seen=$((seen + 1)); done
+  [ "$seen" -ge 2 ] && [ "$(board_keys "$d3" | cut -d' ' -f3)" != "$(cut -d' ' -f3 <<<"$before")" ] && break
   sleep 4
 done
-check "2501 2481 2502" "both serve pods read U7 as a regulator within one corpus refresh" eval '[ "$seen" -ge 2 ]'
+check "2501 2481 2502" "both serve pods read U16 as a tvs within one corpus refresh" eval '[ "$seen" -ge 2 ]'
 after=$(board_keys "$d3" || true)
-check 2501 "the board's class layer shows one more regulator, and its geometry key is unchanged" \
-  eval 'read -r g0 k0 n0 <<<"$before"; read -r g1 k1 n1 <<<"$after"; [ -n "$g0" ] && [ "$g0" = "$g1" ] && [ "$k0" != "$k1" ] && [ "$n1" = $((n0 + 1)) ]'
-check 2501 "no design was prepared again" eval '[ "$(ops_of "$d3")" = "$ops_before" ]'
-check 2501 "no pod restarted" eval '[ "$(restarts)" = "$restarts_before" ]'
+check 2501 "the board's class layer shows more tvs bodies, and its geometry key is unchanged" \
+  eval 'read -r g0 k0 n0 <<<"$before"; read -r g1 k1 n1 <<<"$after"; [ -n "$g0" ] && [ "$g0" = "$g1" ] && [ "$k0" != "$k1" ] && [ "$n1" -gt "$n0" ]'
+check 2501 "only the class layer was made again: the board's catalog is the same, its class layer's is new" \
+  eval 'read -r b0 c0 <<<"$catalogs_before"; read -r b1 c1 <<<"$(catalogs "$d3")"; [ -n "$b0" ] && [ "$b0" = "$b1" ] && [ "$c0" != "$c1" ]'
+check - "no pod restarted" eval '[ "$(restarts)" = "$restarts_before" ]'
 
 step "4. one part number from two manufacturers, and approved alternates"
 check 2503 "a 2N7002 with no maker named is judged against both makers' entries" \
@@ -167,7 +175,7 @@ check 2503 "a 2N7002 with no maker named is judged against both makers' entries"
 
 step "5. sign in to the workbench"
 check 2502 "alice's token lists the workbench's drafts" \
-  eval 'AGNI_TOKEN=$(cat "$TEAM_DATA/state/accounts/alice.token") curl -s -f --cacert "$AGNI_CA_FILE" -H "Authorization: Bearer $AGNI_TOKEN" -H "Content-Type: application/json" -d "{}" "$dsurl/agni.v1.dsapi.DatasheetService/ListDrafts" >/dev/null'
+  eval 'curl -s -f --cacert "$AGNI_CA_FILE" -H "Authorization: Bearer $(cat "$TEAM_DATA/state/accounts/alice.token")" -H "Content-Type: application/json" -d "{}" "$dsurl/agni.v1.dsapi.DatasheetService/ListDrafts" >/dev/null'
 
 printf '\n%s pass, %s wait, %s fail. Logs: %s\n' \
   "$(printf '%s\n' "${rows[@]}" | grep -c '^PASS' || true)" "$(printf '%s\n' "${rows[@]}" | grep -c '^WAIT' || true)" \
