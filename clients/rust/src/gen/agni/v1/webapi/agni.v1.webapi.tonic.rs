@@ -4546,6 +4546,58 @@ pub mod property_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn list_lens_keys(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListLensKeysRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListLensKeysResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.PropertyService/ListLensKeys",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.PropertyService", "ListLensKeys"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_key_values(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListKeyValuesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListKeyValuesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.PropertyService/ListKeyValues",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.PropertyService", "ListKeyValues"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated client implementations.

@@ -54,6 +54,16 @@ public enum HighlightShape
    * <code>HIGHLIGHT_SHAPE_PATH = 4;</code>
    */
   HIGHLIGHT_SHAPE_PATH(4),
+  /**
+   * <pre>
+   * HATCH strokes the entity's path in dashes, as wide as PATH, so a mark drawn over a coloured
+   * path reads as stripes and does not rely on colour alone (agni issue 2425). The colour-by lens
+   * hatches a net whose claims disagree.
+   * </pre>
+   *
+   * <code>HIGHLIGHT_SHAPE_HATCH = 5;</code>
+   */
+  HIGHLIGHT_SHAPE_HATCH(5),
   UNRECOGNIZED(-1),
   ;
 
@@ -90,6 +100,16 @@ public enum HighlightShape
    * <code>HIGHLIGHT_SHAPE_PATH = 4;</code>
    */
   public static final int HIGHLIGHT_SHAPE_PATH_VALUE = 4;
+  /**
+   * <pre>
+   * HATCH strokes the entity's path in dashes, as wide as PATH, so a mark drawn over a coloured
+   * path reads as stripes and does not rely on colour alone (agni issue 2425). The colour-by lens
+   * hatches a net whose claims disagree.
+   * </pre>
+   *
+   * <code>HIGHLIGHT_SHAPE_HATCH = 5;</code>
+   */
+  public static final int HIGHLIGHT_SHAPE_HATCH_VALUE = 5;
 
 
   public final int getNumber() {
@@ -121,6 +141,7 @@ public enum HighlightShape
       case 2: return HIGHLIGHT_SHAPE_BOUNDING_RECT;
       case 3: return HIGHLIGHT_SHAPE_BOUNDING_CIRCLE;
       case 4: return HIGHLIGHT_SHAPE_PATH;
+      case 5: return HIGHLIGHT_SHAPE_HATCH;
       default: return null;
     }
   }

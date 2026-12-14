@@ -6525,6 +6525,54 @@ pub struct AssignmentPattern {
     #[prost(enumeration="ClaimLayer", tag="2")]
     pub layer: i32,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLensKeysRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListLensKeysResponse {
+    /// keys are in name order.
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<LensKey>,
+}
+/// LensKey is one key the lens can colour nets by.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LensKey {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    /// nets counts the nets with a counting claim for the key.
+    #[prost(int32, tag="2")]
+    pub nets: i32,
+    /// values counts the distinct effective values those nets take.
+    #[prost(int32, tag="3")]
+    pub values: i32,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListKeyValuesRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListKeyValuesResponse {
+    /// nets are in the design's order.
+    #[prost(message, repeated, tag="1")]
+    pub nets: ::prost::alloc::vec::Vec<NetValue>,
+}
+/// NetValue is one net's effective value of the lens key.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NetValue {
+    #[prost(string, tag="1")]
+    pub net: ::prost::alloc::string::String,
+    /// value is "" for a net with no counting claim for the key.
+    #[prost(string, tag="2")]
+    pub value: ::prost::alloc::string::String,
+    /// disagrees is true when the net's claims of different kinds disagree, as volts-agreement reports.
+    #[prost(bool, tag="3")]
+    pub disagrees: bool,
+}
 /// ClaimLayer says which layer of configuration or evidence made a claim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

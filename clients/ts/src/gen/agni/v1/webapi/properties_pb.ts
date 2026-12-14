@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/properties.proto.
  */
 export const file_agni_v1_webapi_properties: GenFile = /*@__PURE__*/
-  fileDesc("Ch9hZ25pL3YxL3dlYmFwaS9wcm9wZXJ0aWVzLnByb3RvEg5hZ25pLnYxLndlYmFwaSKSAQoFQ2xhaW0SJgoIcHJvcGVydHkYASABKAsyFC5hZ25pLnYxLmlyLlByb3BlcnR5EikKBWxheWVyGAIgASgOMhouYWduaS52MS53ZWJhcGkuQ2xhaW1MYXllchISCgpsYXllcl9uYW1lGAMgASgJEg4KBmNvdW50cxgEIAEoCBISCgphc3NpZ25tZW50GAUgASgJIoEBCg5DbGFpbUFncmVlbWVudBILCgNrZXkYASABKAkSDgoGYWdyZWVzGAIgASgIEg0KBWtpbmRzGAMgASgFEhEKCXByb2R1Y2VycxgEIAMoCRINCgVmaXJzdBgFIAEoCRIOCgZzZWNvbmQYBiABKAkSEQoJc3RhdGVtZW50GAcgASgJIlIKFEV4cGxhaW5FbnRpdHlSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEigKB3N1YmplY3QYAiABKAsyFy5hZ25pLnYxLmNoZWNrcy5TdWJqZWN0IsABChVFeHBsYWluRW50aXR5UmVzcG9uc2USKAoHc3ViamVjdBgBIAEoCzIXLmFnbmkudjEuY2hlY2tzLlN1YmplY3QSJQoGY2xhaW1zGAIgAygLMhUuYWduaS52MS53ZWJhcGkuQ2xhaW0SMgoKYWdyZWVtZW50cxgDIAMoCzIeLmFnbmkudjEud2ViYXBpLkNsYWltQWdyZWVtZW50EiIKBXJvbGVzGAQgAygLMhMuYWduaS52MS5pci5OZXRSb2xlIlwKEUxpc3RDbGFpbXNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEg4KBmZpbHRlchgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJoChJMaXN0Q2xhaW1zUmVzcG9uc2USJQoGY2xhaW1zGAEgASgLMhUuYWduaS52MS53ZWJhcGkuVGFibGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhIKCnRvdGFsX3NpemUYAyABKAUiWAoTQXNzaWdubWVudE9wZXJhdGlvbhIpCgNwdXQYASABKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50SAASEAoGcmVtb3ZlGAIgASgJSABCBAoCb3AiZwoZQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBIRCglzbmFwc2hvdHMYASADKAkSNwoKb3BlcmF0aW9ucxgCIAMoCzIjLmFnbmkudjEud2ViYXBpLkFzc2lnbm1lbnRPcGVyYXRpb24iQwoaQ29tcGFyZUFzc2lnbm1lbnRzUmVzcG9uc2USJQoGdGFibGVzGAEgAygLMhUuYWduaS52MS53ZWJhcGkuVGFibGUiPAoUR2V0QXNzaWdubWVudFJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSEgoKYXNzaWdubWVudBgCIAEoCSIqChZMaXN0QXNzaWdubWVudHNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJIlMKF0xpc3RBc3NpZ25tZW50c1Jlc3BvbnNlEjgKC2Fzc2lnbm1lbnRzGAEgAygLMiMuYWduaS52MS53ZWJhcGkuRWZmZWN0aXZlQXNzaWdubWVudCLKAQoTRWZmZWN0aXZlQXNzaWdubWVudBIuCgphc3NpZ25tZW50GAEgASgLMhouYWduaS52MS5jb25maWcuQXNzaWdubWVudBIpCgVsYXllchgCIAEoDjIaLmFnbmkudjEud2ViYXBpLkNsYWltTGF5ZXISEgoKbGF5ZXJfbmFtZRgDIAEoCRIPCgdsaWJyYXJ5GAQgASgJEjMKCHBhdHRlcm5zGAUgAygLMiEuYWduaS52MS53ZWJhcGkuQXNzaWdubWVudFBhdHRlcm4iTwoRQXNzaWdubWVudFBhdHRlcm4SDwoHcGF0dGVybhgBIAEoCRIpCgVsYXllchgCIAEoDjIaLmFnbmkudjEud2ViYXBpLkNsYWltTGF5ZXIqogIKCkNsYWltTGF5ZXISGwoXQ0xBSU1fTEFZRVJfVU5TUEVDSUZJRUQQABIXChNDTEFJTV9MQVlFUl9CVUlMVElOEAESFgoSQ0xBSU1fTEFZRVJfU0VSVkVSEAISFwoTQ0xBSU1fTEFZRVJfTElCUkFSWRADEhcKE0NMQUlNX0xBWUVSX1BST0pFQ1QQBBIWChJDTEFJTV9MQVlFUl9ERVNJR04QBRIXChNDTEFJTV9MQVlFUl9SRVFVRVNUEAYSFgoSQ0xBSU1fTEFZRVJfSU5URU5UEAcSGQoVQ0xBSU1fTEFZRVJfREFUQVNIRUVUEAgSFgoSQ0xBSU1fTEFZRVJfRk9STUFUEAkSGAoUQ0xBSU1fTEFZRVJfSU5GRVJSRUQQCjLxAwoPUHJvcGVydHlTZXJ2aWNlElwKDUV4cGxhaW5FbnRpdHkSJC5hZ25pLnYxLndlYmFwaS5FeHBsYWluRW50aXR5UmVxdWVzdBolLmFnbmkudjEud2ViYXBpLkV4cGxhaW5FbnRpdHlSZXNwb25zZRJTCgpMaXN0Q2xhaW1zEiEuYWduaS52MS53ZWJhcGkuTGlzdENsYWltc1JlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5MaXN0Q2xhaW1zUmVzcG9uc2USawoSQ29tcGFyZUFzc2lnbm1lbnRzEikuYWduaS52MS53ZWJhcGkuQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBoqLmFnbmkudjEud2ViYXBpLkNvbXBhcmVBc3NpZ25tZW50c1Jlc3BvbnNlEloKDUdldEFzc2lnbm1lbnQSJC5hZ25pLnYxLndlYmFwaS5HZXRBc3NpZ25tZW50UmVxdWVzdBojLmFnbmkudjEud2ViYXBpLkVmZmVjdGl2ZUFzc2lnbm1lbnQSYgoPTGlzdEFzc2lnbm1lbnRzEiYuYWduaS52MS53ZWJhcGkuTGlzdEFzc2lnbm1lbnRzUmVxdWVzdBonLmFnbmkudjEud2ViYXBpLkxpc3RBc3NpZ25tZW50c1Jlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
+  fileDesc("Ch9hZ25pL3YxL3dlYmFwaS9wcm9wZXJ0aWVzLnByb3RvEg5hZ25pLnYxLndlYmFwaSKSAQoFQ2xhaW0SJgoIcHJvcGVydHkYASABKAsyFC5hZ25pLnYxLmlyLlByb3BlcnR5EikKBWxheWVyGAIgASgOMhouYWduaS52MS53ZWJhcGkuQ2xhaW1MYXllchISCgpsYXllcl9uYW1lGAMgASgJEg4KBmNvdW50cxgEIAEoCBISCgphc3NpZ25tZW50GAUgASgJIoEBCg5DbGFpbUFncmVlbWVudBILCgNrZXkYASABKAkSDgoGYWdyZWVzGAIgASgIEg0KBWtpbmRzGAMgASgFEhEKCXByb2R1Y2VycxgEIAMoCRINCgVmaXJzdBgFIAEoCRIOCgZzZWNvbmQYBiABKAkSEQoJc3RhdGVtZW50GAcgASgJIlIKFEV4cGxhaW5FbnRpdHlSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEigKB3N1YmplY3QYAiABKAsyFy5hZ25pLnYxLmNoZWNrcy5TdWJqZWN0IsABChVFeHBsYWluRW50aXR5UmVzcG9uc2USKAoHc3ViamVjdBgBIAEoCzIXLmFnbmkudjEuY2hlY2tzLlN1YmplY3QSJQoGY2xhaW1zGAIgAygLMhUuYWduaS52MS53ZWJhcGkuQ2xhaW0SMgoKYWdyZWVtZW50cxgDIAMoCzIeLmFnbmkudjEud2ViYXBpLkNsYWltQWdyZWVtZW50EiIKBXJvbGVzGAQgAygLMhMuYWduaS52MS5pci5OZXRSb2xlIlwKEUxpc3RDbGFpbXNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEg4KBmZpbHRlchgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJoChJMaXN0Q2xhaW1zUmVzcG9uc2USJQoGY2xhaW1zGAEgASgLMhUuYWduaS52MS53ZWJhcGkuVGFibGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhIKCnRvdGFsX3NpemUYAyABKAUiWAoTQXNzaWdubWVudE9wZXJhdGlvbhIpCgNwdXQYASABKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50SAASEAoGcmVtb3ZlGAIgASgJSABCBAoCb3AiZwoZQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBIRCglzbmFwc2hvdHMYASADKAkSNwoKb3BlcmF0aW9ucxgCIAMoCzIjLmFnbmkudjEud2ViYXBpLkFzc2lnbm1lbnRPcGVyYXRpb24iQwoaQ29tcGFyZUFzc2lnbm1lbnRzUmVzcG9uc2USJQoGdGFibGVzGAEgAygLMhUuYWduaS52MS53ZWJhcGkuVGFibGUiPAoUR2V0QXNzaWdubWVudFJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSEgoKYXNzaWdubWVudBgCIAEoCSIqChZMaXN0QXNzaWdubWVudHNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJIlMKF0xpc3RBc3NpZ25tZW50c1Jlc3BvbnNlEjgKC2Fzc2lnbm1lbnRzGAEgAygLMiMuYWduaS52MS53ZWJhcGkuRWZmZWN0aXZlQXNzaWdubWVudCLKAQoTRWZmZWN0aXZlQXNzaWdubWVudBIuCgphc3NpZ25tZW50GAEgASgLMhouYWduaS52MS5jb25maWcuQXNzaWdubWVudBIpCgVsYXllchgCIAEoDjIaLmFnbmkudjEud2ViYXBpLkNsYWltTGF5ZXISEgoKbGF5ZXJfbmFtZRgDIAEoCRIPCgdsaWJyYXJ5GAQgASgJEjMKCHBhdHRlcm5zGAUgAygLMiEuYWduaS52MS53ZWJhcGkuQXNzaWdubWVudFBhdHRlcm4iTwoRQXNzaWdubWVudFBhdHRlcm4SDwoHcGF0dGVybhgBIAEoCRIpCgVsYXllchgCIAEoDjIaLmFnbmkudjEud2ViYXBpLkNsYWltTGF5ZXIiJwoTTGlzdExlbnNLZXlzUmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCSI9ChRMaXN0TGVuc0tleXNSZXNwb25zZRIlCgRrZXlzGAEgAygLMhcuYWduaS52MS53ZWJhcGkuTGVuc0tleSI0CgdMZW5zS2V5EgsKA2tleRgBIAEoCRIMCgRuZXRzGAIgASgFEg4KBnZhbHVlcxgDIAEoBSI1ChRMaXN0S2V5VmFsdWVzUmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRILCgNrZXkYAiABKAkiPwoVTGlzdEtleVZhbHVlc1Jlc3BvbnNlEiYKBG5ldHMYASADKAsyGC5hZ25pLnYxLndlYmFwaS5OZXRWYWx1ZSI5CghOZXRWYWx1ZRILCgNuZXQYASABKAkSDQoFdmFsdWUYAiABKAkSEQoJZGlzYWdyZWVzGAMgASgIKqICCgpDbGFpbUxheWVyEhsKF0NMQUlNX0xBWUVSX1VOU1BFQ0lGSUVEEAASFwoTQ0xBSU1fTEFZRVJfQlVJTFRJThABEhYKEkNMQUlNX0xBWUVSX1NFUlZFUhACEhcKE0NMQUlNX0xBWUVSX0xJQlJBUlkQAxIXChNDTEFJTV9MQVlFUl9QUk9KRUNUEAQSFgoSQ0xBSU1fTEFZRVJfREVTSUdOEAUSFwoTQ0xBSU1fTEFZRVJfUkVRVUVTVBAGEhYKEkNMQUlNX0xBWUVSX0lOVEVOVBAHEhkKFUNMQUlNX0xBWUVSX0RBVEFTSEVFVBAIEhYKEkNMQUlNX0xBWUVSX0ZPUk1BVBAJEhgKFENMQUlNX0xBWUVSX0lORkVSUkVEEAoyqgUKD1Byb3BlcnR5U2VydmljZRJcCg1FeHBsYWluRW50aXR5EiQuYWduaS52MS53ZWJhcGkuRXhwbGFpbkVudGl0eVJlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5FeHBsYWluRW50aXR5UmVzcG9uc2USUwoKTGlzdENsYWltcxIhLmFnbmkudjEud2ViYXBpLkxpc3RDbGFpbXNSZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuTGlzdENsYWltc1Jlc3BvbnNlEmsKEkNvbXBhcmVBc3NpZ25tZW50cxIpLmFnbmkudjEud2ViYXBpLkNvbXBhcmVBc3NpZ25tZW50c1JlcXVlc3QaKi5hZ25pLnYxLndlYmFwaS5Db21wYXJlQXNzaWdubWVudHNSZXNwb25zZRJaCg1HZXRBc3NpZ25tZW50EiQuYWduaS52MS53ZWJhcGkuR2V0QXNzaWdubWVudFJlcXVlc3QaIy5hZ25pLnYxLndlYmFwaS5FZmZlY3RpdmVBc3NpZ25tZW50EmIKD0xpc3RBc3NpZ25tZW50cxImLmFnbmkudjEud2ViYXBpLkxpc3RBc3NpZ25tZW50c1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5MaXN0QXNzaWdubWVudHNSZXNwb25zZRJZCgxMaXN0TGVuc0tleXMSIy5hZ25pLnYxLndlYmFwaS5MaXN0TGVuc0tleXNSZXF1ZXN0GiQuYWduaS52MS53ZWJhcGkuTGlzdExlbnNLZXlzUmVzcG9uc2USXAoNTGlzdEtleVZhbHVlcxIkLmFnbmkudjEud2ViYXBpLkxpc3RLZXlWYWx1ZXNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdEtleVZhbHVlc1Jlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
 
 /**
  * Claim is one property of an entity, with the layer that made it.
@@ -512,6 +512,149 @@ export const AssignmentPatternSchema: GenMessage<AssignmentPattern> = /*@__PURE_
   messageDesc(file_agni_v1_webapi_properties, 13);
 
 /**
+ * @generated from message agni.v1.webapi.ListLensKeysRequest
+ */
+export type ListLensKeysRequest = Message<"agni.v1.webapi.ListLensKeysRequest"> & {
+  /**
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLensKeysRequest.
+ * Use `create(ListLensKeysRequestSchema)` to create a new message.
+ */
+export const ListLensKeysRequestSchema: GenMessage<ListLensKeysRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 14);
+
+/**
+ * @generated from message agni.v1.webapi.ListLensKeysResponse
+ */
+export type ListLensKeysResponse = Message<"agni.v1.webapi.ListLensKeysResponse"> & {
+  /**
+   * keys are in name order.
+   *
+   * @generated from field: repeated agni.v1.webapi.LensKey keys = 1;
+   */
+  keys: LensKey[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLensKeysResponse.
+ * Use `create(ListLensKeysResponseSchema)` to create a new message.
+ */
+export const ListLensKeysResponseSchema: GenMessage<ListLensKeysResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 15);
+
+/**
+ * LensKey is one key the lens can colour nets by.
+ *
+ * @generated from message agni.v1.webapi.LensKey
+ */
+export type LensKey = Message<"agni.v1.webapi.LensKey"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * nets counts the nets with a counting claim for the key.
+   *
+   * @generated from field: int32 nets = 2;
+   */
+  nets: number;
+
+  /**
+   * values counts the distinct effective values those nets take.
+   *
+   * @generated from field: int32 values = 3;
+   */
+  values: number;
+};
+
+/**
+ * Describes the message agni.v1.webapi.LensKey.
+ * Use `create(LensKeySchema)` to create a new message.
+ */
+export const LensKeySchema: GenMessage<LensKey> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 16);
+
+/**
+ * @generated from message agni.v1.webapi.ListKeyValuesRequest
+ */
+export type ListKeyValuesRequest = Message<"agni.v1.webapi.ListKeyValuesRequest"> & {
+  /**
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+
+  /**
+   * @generated from field: string key = 2;
+   */
+  key: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListKeyValuesRequest.
+ * Use `create(ListKeyValuesRequestSchema)` to create a new message.
+ */
+export const ListKeyValuesRequestSchema: GenMessage<ListKeyValuesRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 17);
+
+/**
+ * @generated from message agni.v1.webapi.ListKeyValuesResponse
+ */
+export type ListKeyValuesResponse = Message<"agni.v1.webapi.ListKeyValuesResponse"> & {
+  /**
+   * nets are in the design's order.
+   *
+   * @generated from field: repeated agni.v1.webapi.NetValue nets = 1;
+   */
+  nets: NetValue[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListKeyValuesResponse.
+ * Use `create(ListKeyValuesResponseSchema)` to create a new message.
+ */
+export const ListKeyValuesResponseSchema: GenMessage<ListKeyValuesResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 18);
+
+/**
+ * NetValue is one net's effective value of the lens key.
+ *
+ * @generated from message agni.v1.webapi.NetValue
+ */
+export type NetValue = Message<"agni.v1.webapi.NetValue"> & {
+  /**
+   * @generated from field: string net = 1;
+   */
+  net: string;
+
+  /**
+   * value is "" for a net with no counting claim for the key.
+   *
+   * @generated from field: string value = 2;
+   */
+  value: string;
+
+  /**
+   * disagrees is true when the net's claims of different kinds disagree, as volts-agreement reports.
+   *
+   * @generated from field: bool disagrees = 3;
+   */
+  disagrees: boolean;
+};
+
+/**
+ * Describes the message agni.v1.webapi.NetValue.
+ * Use `create(NetValueSchema)` to create a new message.
+ */
+export const NetValueSchema: GenMessage<NetValue> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 19);
+
+/**
  * ClaimLayer says which layer of configuration or evidence made a claim.
  *
  * @generated from enum agni.v1.webapi.ClaimLayer
@@ -663,6 +806,31 @@ export const PropertyService: GenService<{
     methodKind: "unary";
     input: typeof ListAssignmentsRequestSchema;
     output: typeof ListAssignmentsResponseSchema;
+  },
+  /**
+   * ListLensKeys returns the keys the colour-by lens offers on a snapshot: every key a net has a
+   * counting claim for, except a voltage or a current, with how many nets carry it and how many
+   * values they take (agni issue 2425).
+   *
+   * @generated from rpc agni.v1.webapi.PropertyService.ListLensKeys
+   */
+  listLensKeys: {
+    methodKind: "unary";
+    input: typeof ListLensKeysRequestSchema;
+    output: typeof ListLensKeysResponseSchema;
+  },
+  /**
+   * ListKeyValues returns every net of a snapshot with its effective value of one key, the one
+   * ReadProperty's effective reading takes, and whether its claims disagree. A net with no counting
+   * claim for the key has an empty value. A key the lens does not offer, such as volts, is
+   * INVALID_ARGUMENT.
+   *
+   * @generated from rpc agni.v1.webapi.PropertyService.ListKeyValues
+   */
+  listKeyValues: {
+    methodKind: "unary";
+    input: typeof ListKeyValuesRequestSchema;
+    output: typeof ListKeyValuesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_webapi_properties, 0);
