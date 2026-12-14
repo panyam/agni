@@ -82,7 +82,7 @@ public interface PinPointOrBuilder extends
    * symbol-local origin of the pin NAME label (nil if hidden)
    * </pre>
    *
-   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return Whether the labelOrigin field is set.
    */
   boolean hasLabelOrigin();
@@ -91,7 +91,7 @@ public interface PinPointOrBuilder extends
    * symbol-local origin of the pin NAME label (nil if hidden)
    * </pre>
    *
-   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return The labelOrigin.
    */
   io.github.panyam.agni.v1.geom.Point getLabelOrigin();
@@ -100,7 +100,7 @@ public interface PinPointOrBuilder extends
    * symbol-local origin of the pin NAME label (nil if hidden)
    * </pre>
    *
-   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin"];</code>
+   * <code>.agni.v1.geom.Point label_origin = 4 [json_name = "labelOrigin", (.protokit.core.v1.field) = { ... }</code>
    */
   io.github.panyam.agni.v1.geom.PointOrBuilder getLabelOriginOrBuilder();
 
@@ -166,7 +166,7 @@ public interface PinPointOrBuilder extends
    * the pins in a real export set this.
    * </pre>
    *
-   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return Whether the numberOrigin field is set.
    */
   boolean hasNumberOrigin();
@@ -179,7 +179,7 @@ public interface PinPointOrBuilder extends
    * the pins in a real export set this.
    * </pre>
    *
-   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
    * @return The numberOrigin.
    */
   io.github.panyam.agni.v1.geom.Point getNumberOrigin();
@@ -192,7 +192,7 @@ public interface PinPointOrBuilder extends
    * the pins in a real export set this.
    * </pre>
    *
-   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin"];</code>
+   * <code>.agni.v1.geom.Point number_origin = 8 [json_name = "numberOrigin", (.protokit.core.v1.field) = { ... }</code>
    */
   io.github.panyam.agni.v1.geom.PointOrBuilder getNumberOriginOrBuilder();
 

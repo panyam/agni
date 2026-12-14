@@ -19,6 +19,7 @@ CLIENT_PROTO_SKIP := --exclude-path ../../protos/agni/v1/store
 # 994). Under a newer local Go, proto-check then failed a branch CI passed.
 proto:
 	cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate
+	cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate --template buf.gen.lean.yaml
 	GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate datasheet/protos --template datasheet/buf.gen.yaml
 
 # Regenerate the TypeScript half. Separate command, separate config, and the half people forget:
@@ -35,7 +36,7 @@ proto-web:
 # package's own src/, which also holds hand-written code, so it cannot use buf's `clean` and removes
 # the generated subtree itself instead.
 proto-py:
-	rm -rf clients/python/src/agni/v1
+	rm -rf clients/python/src/agni/v1 clients/python/src/protokit
 	cd clients/python && buf generate ../../protos --template buf.gen.py.yaml $(CLIENT_PROTO_SKIP)
 
 # Regenerate the Rust half (agni issue 1631) into clients/rust/src/gen. The template sets `clean`,
@@ -90,6 +91,7 @@ proto-check: proto-check-rust
 	trap 'rm -rf "$$tmp"' EXIT; \
 	mkdir -p "$$tmp/protos" "$$tmp/root" "$$tmp/dsweb" "$$tmp/py" "$$tmp/ts"; \
 	(cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate -o "$$tmp/protos") || exit 1; \
+	(cd protos && GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate --template buf.gen.lean.yaml -o "$$tmp/protos") || exit 1; \
 	GOTOOLCHAIN=go$(GO_MOD_VERSION) buf generate datasheet/protos --template datasheet/buf.gen.yaml -o "$$tmp/root" || exit 1; \
 	(cd datasheet/web && buf generate ../.. --template buf.gen.web.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/dsweb") || exit 1; \
 	(cd clients/python && buf generate ../../protos --template buf.gen.py.yaml $(CLIENT_PROTO_SKIP) -o "$$tmp/py") || exit 1; \
@@ -111,11 +113,13 @@ proto-check: proto-check-rust
 		diff -rq datasheet/web/src/gen "$$tmp/dsweb/src/gen" 2>&1 | sed 's/^/  /'; \
 		fail=1; \
 	fi; \
-	if ! diff -r -x __pycache__ clients/python/src/agni/v1 "$$tmp/py/src/agni/v1" >/dev/null 2>&1; then \
-		echo "generated Python is stale — run 'make proto-py' and commit the result:"; \
-		diff -rq -x __pycache__ clients/python/src/agni/v1 "$$tmp/py/src/agni/v1" 2>&1 | sed 's/^/  /'; \
-		fail=1; \
-	fi; \
+	for d in agni/v1 protokit; do \
+		if ! diff -r -x __pycache__ clients/python/src/$$d "$$tmp/py/src/$$d" >/dev/null 2>&1; then \
+			echo "generated Python is stale — run 'make proto-py' and commit the result:"; \
+			diff -rq -x __pycache__ clients/python/src/$$d "$$tmp/py/src/$$d" 2>&1 | sed 's/^/  /'; \
+			fail=1; \
+		fi; \
+	done; \
 	if ! diff -r clients/ts/src/gen "$$tmp/ts/src/gen" >/dev/null 2>&1; then \
 		echo "generated TypeScript for the TypeScript client is stale; run 'make proto-web' and commit the result:"; \
 		diff -rq clients/ts/src/gen "$$tmp/ts/src/gen" 2>&1 | sed 's/^/  /'; \
@@ -584,6 +588,14 @@ measure-board-parts: ui agni
 	mkdir -p $(EXERCISE_OUT)/pourboard
 	$(GO) run ./tools/pourboard -meander 16 -parts -o $(EXERCISE_OUT)/pourboard/pourboard.xml
 	cd web && RUNS=$(RUNS) POURBOARD_DIR=$(abspath $(EXERCISE_OUT))/pourboard HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-parts-ab.spec.ts
+
+# Decode the pour board's geometry into protoc-gen-go's structs and into the lean ones, and print what
+# each holds, allocates and costs the collector (agni issue 2314). No server and no browser.
+.PHONY: measure-lean-geom
+measure-lean-geom:
+	mkdir -p $(EXERCISE_OUT)/pourboard
+	$(GO) run ./tools/pourboard -meander 16 -parts -o $(EXERCISE_OUT)/pourboard/pourboard.xml
+	$(GO) run ./tools/leanmeasure -board $(EXERCISE_OUT)/pourboard/pourboard.xml
 
 # WASM_BUILD_ID names the uncommitted changes, so a dirty build does not restore what another dirty
 # build of the same commit parsed into the browser's cache (wasmengine.StoreVersion, agni issue 911).

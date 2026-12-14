@@ -1,0 +1,13 @@
+version: v2
+# Lean Go structs for geom (agni issue 2314): plain structs with Point and BBox held by value, and
+# generated encoding on protokit/rt, so they link no protobuf. leanpb converts between them and the
+# protoc-gen-go types at the edges. Only geom is annotated, and lean rejects the well-known types
+# other packages use, so this template generates geom alone. It runs after buf.gen.yaml, whose
+# clean empties gen/go first, so it sets no clean of its own.
+inputs:
+  - directory: .
+    paths: [agni/v1/geom]
+plugins:
+  - local: ["go", "tool", "protoc-gen-lean"]
+    out: ../gen/go
+    opt: paths=source_relative,leanpb=true

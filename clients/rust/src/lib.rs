@@ -63,6 +63,9 @@ mod generated;
 /// The messages and gRPC clients generated from `protos/agni/v1`, one module per proto package.
 pub use generated::agni;
 
+/// protokit's annotations, which `agni.v1.geom` marks its messages with for Go (agni issue 2314).
+pub use generated::protokit;
+
 /// The package this client speaks. [`Client::connect`] refuses a server that answers another one.
 pub const API: &str = "agni.v1";
 

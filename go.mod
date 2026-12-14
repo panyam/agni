@@ -46,6 +46,8 @@ require (
 	github.com/panyam/oneauth/oauth2 v0.4.1
 	github.com/panyam/oneauth/stores/gae v0.4.0
 	github.com/panyam/oneauth/stores/gorm v0.4.0
+	github.com/panyam/protokit v0.4.1
+	github.com/panyam/protokit/rt v0.4.1
 	github.com/panyam/servicekit v0.2.10
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
@@ -147,6 +149,7 @@ require (
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/panyam/goapplib/dsmigrate v0.8.17 // indirect
 	github.com/panyam/jaala/frontends/cypher v0.1.115 // indirect
+	github.com/panyam/protokit/lean v0.4.1 // indirect
 	github.com/panyam/templar v0.1.7 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
@@ -199,5 +202,6 @@ require (
 
 tool (
 	connectrpc.com/connect/cmd/protoc-gen-connect-go
+	github.com/panyam/protokit/lean/cmd/protoc-gen-lean
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )

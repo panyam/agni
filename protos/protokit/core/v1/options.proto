@@ -1,0 +1,96 @@
+// Copyright 2025 Sri Panyam
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+
+syntax = "proto3";
+
+// Annotations that describe the data itself, so any protokit generator can read them. lean reads
+// them to decide which messages become Go values instead of pointers.
+package protokit.core.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/panyam/protokit/protos/gen/protokit/core/v1;corev1";
+
+extend google.protobuf.FileOptions {
+  FileOptions file = 70001;
+}
+
+extend google.protobuf.MessageOptions {
+  MessageOptions message = 70002;
+}
+
+extend google.protobuf.FieldOptions {
+  FieldOptions field = 70003;
+}
+
+extend google.protobuf.OneofOptions {
+  OneofOptions oneof = 70004;
+}
+
+// FileOptions sets defaults for every message in a file.
+//
+//   option (protokit.core.v1.file) = { value_default: true };
+message FileOptions {
+  // Make every message in the file a value, unless the message sets value = false.
+  bool value_default = 1;
+}
+
+// MessageOptions describes one message.
+//
+//   message Point {
+//     option (protokit.core.v1.message) = { value: true };
+//     int64 x = 1;
+//     int64 y = 2;
+//   }
+message MessageOptions {
+  // Embed the message by value: a field of this type is T, and a repeated field is []T. Use it
+  // for messages with no identity of their own, such as a point or a box. Unset falls back to
+  // the file's value_default. false overrides a value_default of true.
+  optional bool value = 1;
+
+  // Keep fields this build doesn't know about, and write them back when encoding, so a message
+  // that passes through an older binary doesn't lose a newer field. A generator that drops
+  // unknown fields by default keeps them only for messages that set this. It costs a byte slice
+  // in each message.
+  //
+  // To add a field to such a message across a rollout: set keep_unknown and ship it everywhere,
+  // then add the field and ship that, then remove keep_unknown once every binary has the field.
+  // Old binaries need keep_unknown before the new field arrives, so the first step can't be
+  // skipped. Neither setting nor removing it changes the wire format.
+  bool keep_unknown = 2;
+}
+
+// FieldOptions describes one field.
+message FieldOptions {
+  // Keep a pointer for this field even though its message is a value, because nil means
+  // something here: absent, hidden or unset. A value field can't tell absent from empty.
+  bool nullable = 1;
+}
+
+// OneofOptions describes one oneof.
+//
+//   oneof value {
+//     option (protokit.core.v1.oneof) = { flat: true };
+//     string s = 1;
+//     int64 i = 2;
+//   }
+message OneofOptions {
+  // Hold every member in its own struct field, with a kind field naming the set member, instead
+  // of an interface holding one wrapper per member. Setting a member then allocates nothing, but
+  // the struct holds space for every member at once. A member that isn't set keeps whatever it
+  // last held, and encoding, cloning and comparing read only the set member. The wire format
+  // doesn't change.
+  bool flat = 1;
+}

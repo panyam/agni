@@ -105,6 +105,7 @@ require (
 	github.com/panyam/oneauth/oauth2 v0.4.1 // indirect
 	github.com/panyam/oneauth/stores/gae v0.4.0 // indirect
 	github.com/panyam/oneauth/stores/gorm v0.4.0 // indirect
+	github.com/panyam/protokit v0.4.1 // indirect
 	github.com/panyam/templar v0.1.7 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect

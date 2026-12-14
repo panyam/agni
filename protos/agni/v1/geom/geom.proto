@@ -4,6 +4,8 @@ package agni.v1.geom;
 
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/geom";
 
+import "protokit/core/v1/options.proto";
+
 // Schematic geometry sidecar. It is a separate artifact from the core netlist IR
 // (agni.v1.ir). It references the IR by stable keys (ref_des, net name, port_ref, plus
 // provenance source_id), and the two are joined at render time. diff, rules and sim never
@@ -24,14 +26,17 @@ message Provenance {
   string source_id = 2;
 }
 
-// Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit).
+// Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit). Lean
+// structs hold it by value (agni issue 2314).
 message Point {
+  option (protokit.core.v1.message) = {value: true};
   int64 x = 1;
   int64 y = 2;
 }
 
 // BBox is an axis-aligned bounding box.
 message BBox {
+  option (protokit.core.v1.message) = {value: true};
   Point min = 1;
   Point max = 2;
 }
@@ -84,7 +89,7 @@ message PinPoint {
   string port_ref = 1;      // joins to ir.Port.designator / net PortRef.port_ref
   Point loc = 2;            // connectLocation dot
   string source_id = 3;     // EDIF port internal id (&id)
-  Point label_origin = 4;   // symbol-local origin of the pin NAME label (nil if hidden)
+  Point label_origin = 4 [(protokit.core.v1.field) = {nullable: true}]; // symbol-local origin of the pin NAME label (nil if hidden)
   string justify = 5;       // pin name label alignment, canonical "<h> <v>" (see Label.justify)
   string name = 6;          // pin name (e.g. "OUT"), distinct from the number in port_ref
   // Glyph height of the pin's label text, in source units, with the same meaning as
@@ -97,7 +102,7 @@ message PinPoint {
   // (keywordDisplay designator (display ...)). Nil means the source placed only one. A renderer
   // should then offset the number from label_origin so the two do not overlap. Roughly half
   // the pins in a real export set this.
-  Point number_origin = 8;
+  Point number_origin = 8 [(protokit.core.v1.field) = {nullable: true}];
   string number_justify = 9; // pin number alignment, canonical "<h> <v>"; empty with number_origin
   // The angle of the pin's name and number in the symbol's own frame, in degrees counter-clockwise.
   // A renderer adds the placement's rotation to it, as it does for a field. KiCad runs a vertical

@@ -7,6 +7,11 @@ clean: true
 # difference: a gate that fires on a toolchain mismatch instead of on real drift trains people to
 # ignore it. Pinning here means the version is data in go.mod rather than prose in CLAUDE.md, and
 # CI needs no separate install step because it already has the module graph.
+# protokit/ holds protokit's annotation proto, copied so every client generator finds it (agni issue
+# 2314). Go imports protokit's own generated package for it, so it is left out here.
+inputs:
+  - directory: .
+    exclude_paths: [protokit]
 plugins:
   - local: ["go", "tool", "protoc-gen-go"]
     out: ../gen/go

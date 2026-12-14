@@ -4,6 +4,8 @@ package agni.v1.geom;
 
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/geom";
 
+import "protokit/core/v1/options.proto";
+
 import "agni/v1/geom/geom.proto";
 
 // Board geometry sidecar (WS1-006). It is the physical-layout artifact, separate from the
@@ -381,7 +383,7 @@ message TrackSegment {
   Point b = 2;
   int64 width = 3;   // trace width in source units
   string layer = 4;
-  Point mid = 5;     // a point on the arc between a and b; unset for a straight run
+  Point mid = 5 [(protokit.core.v1.field) = {nullable: true}]; // a point on the arc between a and b; unset for a straight run
 }
 
 // Via is one drilled inter-layer connection. layer_from and layer_to bound the span, and a

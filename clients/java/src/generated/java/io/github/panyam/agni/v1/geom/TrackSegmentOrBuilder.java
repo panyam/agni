@@ -67,7 +67,7 @@ public interface TrackSegmentOrBuilder extends
    * a point on the arc between a and b; unset for a straight run
    * </pre>
    *
-   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
    * @return Whether the mid field is set.
    */
   boolean hasMid();
@@ -76,7 +76,7 @@ public interface TrackSegmentOrBuilder extends
    * a point on the arc between a and b; unset for a straight run
    * </pre>
    *
-   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
    * @return The mid.
    */
   io.github.panyam.agni.v1.geom.Point getMid();
@@ -85,7 +85,7 @@ public interface TrackSegmentOrBuilder extends
    * a point on the arc between a and b; unset for a straight run
    * </pre>
    *
-   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
    */
   io.github.panyam.agni.v1.geom.PointOrBuilder getMidOrBuilder();
 }

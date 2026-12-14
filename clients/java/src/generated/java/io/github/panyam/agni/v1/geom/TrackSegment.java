@@ -171,7 +171,7 @@ private static final long serialVersionUID = 0L;
    * a point on the arc between a and b; unset for a straight run
    * </pre>
    *
-   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
    * @return Whether the mid field is set.
    */
   @java.lang.Override
@@ -183,7 +183,7 @@ private static final long serialVersionUID = 0L;
    * a point on the arc between a and b; unset for a straight run
    * </pre>
    *
-   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
    * @return The mid.
    */
   @java.lang.Override
@@ -195,7 +195,7 @@ private static final long serialVersionUID = 0L;
    * a point on the arc between a and b; unset for a straight run
    * </pre>
    *
-   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+   * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
    */
   @java.lang.Override
   public io.github.panyam.agni.v1.geom.PointOrBuilder getMidOrBuilder() {
@@ -1013,7 +1013,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      * @return Whether the mid field is set.
      */
     public boolean hasMid() {
@@ -1024,7 +1024,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      * @return The mid.
      */
     public io.github.panyam.agni.v1.geom.Point getMid() {
@@ -1039,7 +1039,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder setMid(io.github.panyam.agni.v1.geom.Point value) {
       if (midBuilder_ == null) {
@@ -1057,7 +1057,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder setMid(
         io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
@@ -1075,7 +1075,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder mergeMid(io.github.panyam.agni.v1.geom.Point value) {
       if (midBuilder_ == null) {
@@ -1100,7 +1100,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     public Builder clearMid() {
       bitField0_ = (bitField0_ & ~0x00000010);
@@ -1117,7 +1117,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     public io.github.panyam.agni.v1.geom.Point.Builder getMidBuilder() {
       bitField0_ |= 0x00000010;
@@ -1129,7 +1129,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     public io.github.panyam.agni.v1.geom.PointOrBuilder getMidOrBuilder() {
       if (midBuilder_ != null) {
@@ -1144,7 +1144,7 @@ private static final long serialVersionUID = 0L;
      * a point on the arc between a and b; unset for a straight run
      * </pre>
      *
-     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid"];</code>
+     * <code>.agni.v1.geom.Point mid = 5 [json_name = "mid", (.protokit.core.v1.field) = { ... }</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> 

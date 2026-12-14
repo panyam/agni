@@ -22,7 +22,8 @@ pub struct Provenance {
     #[prost(string, tag="2")]
     pub source_id: ::prost::alloc::string::String,
 }
-/// Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit).
+/// Point is a 2D coordinate in raw source units (SchematicGeometry.unit_nm nm per unit). Lean
+/// structs hold it by value (agni issue 2314).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Point {
     #[prost(int64, tag="1")]

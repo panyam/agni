@@ -246,6 +246,8 @@ github.com/panyam/oneauth/stores/gae v0.4.0 h1:UlmXIDDfM/GhPzLR7fr4c1CKqwJyXu9RP
 github.com/panyam/oneauth/stores/gae v0.4.0/go.mod h1:lgN2ikbN4s0RCI8Xxo8fZhneeRIhY+XwTRYMJyNHlVE=
 github.com/panyam/oneauth/stores/gorm v0.4.0 h1:WIJLz4LyNsmNpCPstkvFu5O/4sZm1UTIISSHi+ZFnFE=
 github.com/panyam/oneauth/stores/gorm v0.4.0/go.mod h1:xePGeAoTKfAETkdCUMoEqNbKVNUqSktZ0q+VSvlPX/4=
+github.com/panyam/protokit v0.4.1 h1:3BITtj0SVdFT2JHOeQGrjMqTg1xLfnCUoTvKC3Hsugo=
+github.com/panyam/protokit v0.4.1/go.mod h1:Xocw0Djs7NZpLUGzuCJagUQomSoEET5pDEi2VenKYfI=
 github.com/panyam/servicekit v0.2.10 h1:cMtjl5e+UoooXeBy4nTEBmBHoVKVmmxxpnZ1rz0ihbY=
 github.com/panyam/servicekit v0.2.10/go.mod h1:YkN1guB8wmctSrKMB7eu68pSO8i/N+5Y4geW2zKO++c=
 github.com/panyam/templar v0.1.7 h1:mFuKWtReNBvacHTBpGTONt8asxaVfYEFd47LYmtvOvc=
