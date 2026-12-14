@@ -27,7 +27,7 @@ type ReadOptions struct {
 	// same additive, idempotent pass, so a corpus arriving after the read still gets the class. No
 	// drawing reads it: an auto-layout draws from the library's classes alone, so a corpus publish
 	// changes no drawing (agni issue 2501, reversing 710's choice).
-	DeviceClassFor func(mpn string) string
+	DeviceClassFor func(mpn, maker string) string
 	// Intent is the design's declared intent. It is for the MODEL built from this read rather than for
 	// the read itself. BuildModel hands it to check.WithIntent, so the exposure rules know which
 	// connectors the design declares internal (agni issue 831). It travels in the read options because
@@ -86,7 +86,7 @@ func WithSymbolPaths(dirs []string) ReadOption {
 
 // WithDeviceClasses supplies the datasheet device-class lookup for one read, so a design read inside
 // a project that declares a params tier carries the classes only its corpus can establish.
-func WithDeviceClasses(f func(mpn string) string) ReadOption {
+func WithDeviceClasses(f func(mpn, maker string) string) ReadOption {
 	return func(o *ReadOptions) { o.DeviceClassFor = f; o.fields++ }
 }
 

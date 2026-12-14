@@ -62,7 +62,7 @@
             "source": {
               "kind": "PROPERTY_SOURCE_KIND_NAME",
               "origin": "builtin",
-              "originHash": "fabb84ca5e9c",
+              "originHash": "06053f58e582",
               "rule": "the name matches the control pattern _EN$",
               "producer": "assign:control"
             },
@@ -93,5 +93,6 @@
   "hierarchyNote": "",
   "drawingNote": "",
   "flattenReadsMore": false,
-  "backAnnotatedNote": ""
+  "backAnnotatedNote": "",
+  "unnumberedParts": []
 }

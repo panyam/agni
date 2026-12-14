@@ -447,7 +447,12 @@ type Resolution struct {
 	Source ResolutionSource `protobuf:"varint,3,opt,name=source,proto3,enum=agni.v1.param.ResolutionSource" json:"source,omitempty"`
 	// document is the mount URI of the part's datasheet, when the server knows one. It is set for
 	// RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
-	Document      string `protobuf:"bytes,4,opt,name=document,proto3" json:"document,omitempty"`
+	Document string `protobuf:"bytes,4,opt,name=document,proto3" json:"document,omitempty"`
+	// manufacturer is the maker of the entry this resolution describes, when the part number has an
+	// entry per maker (agni issue 2503). Each maker's entry has its own resolution, so a resolution
+	// that needs a person says which maker's entry lacks the value. Empty when the entry names no maker
+	// or the corpus has none for the part.
+	Manufacturer  string `protobuf:"bytes,5,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -510,6 +515,13 @@ func (x *Resolution) GetDocument() string {
 	return ""
 }
 
+func (x *Resolution) GetManufacturer() string {
+	if x != nil {
+		return x.Manufacturer
+	}
+	return ""
+}
+
 var File_agni_v1_param_service_proto protoreflect.FileDescriptor
 
 const file_agni_v1_param_service_proto_rawDesc = "" +
@@ -545,13 +557,14 @@ const file_agni_v1_param_service_proto_rawDesc = "" +
 	"\n" +
 	"generation\x18\x02 \x01(\x04R\n" +
 	"generation\x12;\n" +
-	"\vresolutions\x18\x03 \x03(\v2\x19.agni.v1.param.ResolutionR\vresolutions\"\x8b\x01\n" +
+	"\vresolutions\x18\x03 \x03(\v2\x19.agni.v1.param.ResolutionR\vresolutions\"\xaf\x01\n" +
 	"\n" +
 	"Resolution\x12\x10\n" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x16\n" +
 	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x127\n" +
 	"\x06source\x18\x03 \x01(\x0e2\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n" +
-	"\bdocument\x18\x04 \x01(\tR\bdocument2\x96\x03\n" +
+	"\bdocument\x18\x04 \x01(\tR\bdocument\x12\"\n" +
+	"\fmanufacturer\x18\x05 \x01(\tR\fmanufacturer2\x96\x03\n" +
 	"\x0fPartSpecService\x12f\n" +
 	"\x11BatchGetPartSpecs\x12'.agni.v1.param.BatchGetPartSpecsRequest\x1a(.agni.v1.param.BatchGetPartSpecsResponse\x12Z\n" +
 	"\rGetGeneration\x12#.agni.v1.param.GetGenerationRequest\x1a$.agni.v1.param.GetGenerationResponse\x12c\n" +

@@ -355,8 +355,11 @@ func (x *Draft) GetVersion() string {
 }
 
 type GetDraftRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Mpn           string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Mpn   string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	// manufacturer picks one maker's draft when a part number has drafts from several (agni issue
+	// 2503). Empty answers the draft that names no maker, or the part number's only draft.
+	Manufacturer  string `protobuf:"bytes,2,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -394,6 +397,13 @@ func (*GetDraftRequest) Descriptor() ([]byte, []int) {
 func (x *GetDraftRequest) GetMpn() string {
 	if x != nil {
 		return x.Mpn
+	}
+	return ""
+}
+
+func (x *GetDraftRequest) GetManufacturer() string {
+	if x != nil {
+		return x.Manufacturer
 	}
 	return ""
 }
@@ -760,8 +770,10 @@ func (x *PutListingResponse) GetGeneration() uint64 {
 }
 
 type PublishDraftRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Mpn           string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Mpn   string                 `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	// manufacturer picks one maker's draft, as GetDraftRequest's does (agni issue 2503).
+	Manufacturer  string `protobuf:"bytes,2,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -799,6 +811,13 @@ func (*PublishDraftRequest) Descriptor() ([]byte, []int) {
 func (x *PublishDraftRequest) GetMpn() string {
 	if x != nil {
 		return x.Mpn
+	}
+	return ""
+}
+
+func (x *PublishDraftRequest) GetManufacturer() string {
+	if x != nil {
+		return x.Manufacturer
 	}
 	return ""
 }
@@ -1510,9 +1529,10 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12+\n" +
 	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.param.PartSpecR\x04spec\x12#\n" +
 	"\rdocument_uris\x18\x03 \x03(\tR\fdocumentUris\x12\x18\n" +
-	"\aversion\x18\x04 \x01(\tR\aversion\"#\n" +
+	"\aversion\x18\x04 \x01(\tR\aversion\"G\n" +
 	"\x0fGetDraftRequest\x12\x10\n" +
-	"\x03mpn\x18\x01 \x01(\tR\x03mpn\"T\n" +
+	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\"\n" +
+	"\fmanufacturer\x18\x02 \x01(\tR\fmanufacturer\"T\n" +
 	"\x10GetDraftResponse\x12\x14\n" +
 	"\x05found\x18\x01 \x01(\bR\x05found\x12*\n" +
 	"\x05draft\x18\x02 \x01(\v2\x14.agni.v1.dsapi.DraftR\x05draft\"6\n" +
@@ -1534,9 +1554,10 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\tdocuments\x18\x01 \x01(\x05R\tdocuments\x12\x1e\n" +
 	"\n" +
 	"generation\x18\x02 \x01(\x04R\n" +
-	"generation\"'\n" +
+	"generation\"K\n" +
 	"\x13PublishDraftRequest\x12\x10\n" +
-	"\x03mpn\x18\x01 \x01(\tR\x03mpn\"\xc6\x01\n" +
+	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\"\n" +
+	"\fmanufacturer\x18\x02 \x01(\tR\fmanufacturer\"\xc6\x01\n" +
 	"\x14PublishDraftResponse\x12\x1c\n" +
 	"\tpublished\x18\x01 \x01(\bR\tpublished\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12<\n" +

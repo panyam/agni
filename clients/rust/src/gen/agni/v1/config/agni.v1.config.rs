@@ -297,6 +297,12 @@ pub struct NamingLexicon {
     /// fails at load and names the assignment and the key.
     #[prost(map="string, message", tag="7")]
     pub keys: ::std::collections::HashMap<::prost::alloc::string::String, KeySpec>,
+    /// manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+    /// Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+    /// maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+    /// drops the built-in names for that maker.
+    #[prost(map="string, message", tag="8")]
+    pub manufacturer: ::std::collections::HashMap<::prost::alloc::string::String, AttributeKeys>,
 }
 /// KeySpec is one property key's type (agni 2413).
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -394,6 +400,9 @@ pub struct AttributeVocab {
     pub dnp: ::core::option::Option<AttributeKeys>,
     #[prost(message, optional, tag="4")]
     pub dnp_values: ::core::option::Option<AttributeKeys>,
+    /// manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+    #[prost(message, optional, tag="5")]
+    pub manufacturer: ::core::option::Option<AttributeKeys>,
 }
 /// AttributeKeys is one list of AttributeVocab, literal strings rather than patterns.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

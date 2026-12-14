@@ -201,6 +201,10 @@ type DatasheetCitation struct {
 	// over a shared one per MPN, so one run can cite both. A reader needs a value from outside the
 	// project flagged (agni issue 749). Run and RunVerdicts stamp it, not the rules.
 	Corpus string
+	// Manufacturer is the maker of the entry the value came from, as the entry states it. A part judged
+	// against several makers' entries cites each, and a failure names the maker whose figures failed
+	// (agni issue 2503). Run and RunVerdicts stamp it, not the rules.
+	Manufacturer string
 
 	// spec is the PartSpec the citation was built from. Run reads the corpus off it, so no rule has
 	// to pass one along.
@@ -505,7 +509,7 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 			continue
 		}
 		ruled := timing.BeginRule(ctx)
-		evaluated := r.Eval(ctx, m)
+		evaluated := evalCandidates(ctx, r, m, r.Eval(ctx, m))
 		ruled(r.Name)
 		var undecided []string
 		if lossGates && r.StatesConsideredSet {
@@ -589,8 +593,14 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 	return fs, vs, nil
 }
 
-// stampCorpus names the corpus each citation's spec came from, when the model's provider can say.
+// stampCorpus names the maker of each citation's spec, and the corpus it came from when the model's
+// provider can say.
 func stampCorpus(m Model, cs []*DatasheetCitation) {
+	for _, c := range cs {
+		if c != nil && c.spec != nil {
+			c.Manufacturer = c.spec.GetManufacturer()
+		}
+	}
 	sc, ok := m.(interface {
 		SpecCorpus(*parampb.PartSpec) string
 	})

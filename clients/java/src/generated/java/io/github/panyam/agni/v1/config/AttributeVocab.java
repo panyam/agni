@@ -163,6 +163,44 @@ private static final long serialVersionUID = 0L;
     return dnpValues_ == null ? io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance() : dnpValues_;
   }
 
+  public static final int MANUFACTURER_FIELD_NUMBER = 5;
+  private io.github.panyam.agni.v1.config.AttributeKeys manufacturer_;
+  /**
+   * <pre>
+   * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+   * </pre>
+   *
+   * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+   * @return Whether the manufacturer field is set.
+   */
+  @java.lang.Override
+  public boolean hasManufacturer() {
+    return ((bitField0_ & 0x00000010) != 0);
+  }
+  /**
+   * <pre>
+   * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+   * </pre>
+   *
+   * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.AttributeKeys getManufacturer() {
+    return manufacturer_ == null ? io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance() : manufacturer_;
+  }
+  /**
+   * <pre>
+   * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+   * </pre>
+   *
+   * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.AttributeKeysOrBuilder getManufacturerOrBuilder() {
+    return manufacturer_ == null ? io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance() : manufacturer_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -189,6 +227,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000008) != 0)) {
       output.writeMessage(4, getDnpValues());
     }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      output.writeMessage(5, getManufacturer());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -208,6 +249,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000008) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(4, getDnpValues());
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(5, getManufacturer());
     }
     return size;
   }
@@ -253,6 +298,11 @@ private static final long serialVersionUID = 0L;
       if (!getDnpValues()
           .equals(other.getDnpValues())) return false;
     }
+    if (hasManufacturer() != other.hasManufacturer()) return false;
+    if (hasManufacturer()) {
+      if (!getManufacturer()
+          .equals(other.getManufacturer())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -279,6 +329,10 @@ private static final long serialVersionUID = 0L;
     if (hasDnpValues()) {
       hash = (37 * hash) + DNP_VALUES_FIELD_NUMBER;
       hash = (53 * hash) + getDnpValues().hashCode();
+    }
+    if (hasManufacturer()) {
+      hash = (37 * hash) + MANUFACTURER_FIELD_NUMBER;
+      hash = (53 * hash) + getManufacturer().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -424,6 +478,7 @@ private static final long serialVersionUID = 0L;
         internalGetValueFieldBuilder();
         internalGetDnpFieldBuilder();
         internalGetDnpValuesFieldBuilder();
+        internalGetManufacturerFieldBuilder();
       }
     }
     @java.lang.Override
@@ -449,6 +504,11 @@ private static final long serialVersionUID = 0L;
       if (dnpValuesBuilder_ != null) {
         dnpValuesBuilder_.dispose();
         dnpValuesBuilder_ = null;
+      }
+      manufacturer_ = null;
+      if (manufacturerBuilder_ != null) {
+        manufacturerBuilder_.dispose();
+        manufacturerBuilder_ = null;
       }
       return this;
     }
@@ -508,6 +568,12 @@ private static final long serialVersionUID = 0L;
             : dnpValuesBuilder_.build();
         to_bitField0_ |= 0x00000008;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.manufacturer_ = manufacturerBuilder_ == null
+            ? manufacturer_
+            : manufacturerBuilder_.build();
+        to_bitField0_ |= 0x00000010;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -534,6 +600,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasDnpValues()) {
         mergeDnpValues(other.getDnpValues());
+      }
+      if (other.hasManufacturer()) {
+        mergeManufacturer(other.getManufacturer());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -587,6 +656,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 42: {
+              input.readMessage(
+                  internalGetManufacturerFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1078,6 +1154,161 @@ private static final long serialVersionUID = 0L;
         dnpValues_ = null;
       }
       return dnpValuesBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.config.AttributeKeys manufacturer_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.AttributeKeys, io.github.panyam.agni.v1.config.AttributeKeys.Builder, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder> manufacturerBuilder_;
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     * @return Whether the manufacturer field is set.
+     */
+    public boolean hasManufacturer() {
+      return ((bitField0_ & 0x00000010) != 0);
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     * @return The manufacturer.
+     */
+    public io.github.panyam.agni.v1.config.AttributeKeys getManufacturer() {
+      if (manufacturerBuilder_ == null) {
+        return manufacturer_ == null ? io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance() : manufacturer_;
+      } else {
+        return manufacturerBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    public Builder setManufacturer(io.github.panyam.agni.v1.config.AttributeKeys value) {
+      if (manufacturerBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        manufacturer_ = value;
+      } else {
+        manufacturerBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    public Builder setManufacturer(
+        io.github.panyam.agni.v1.config.AttributeKeys.Builder builderForValue) {
+      if (manufacturerBuilder_ == null) {
+        manufacturer_ = builderForValue.build();
+      } else {
+        manufacturerBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    public Builder mergeManufacturer(io.github.panyam.agni.v1.config.AttributeKeys value) {
+      if (manufacturerBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0) &&
+          manufacturer_ != null &&
+          manufacturer_ != io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance()) {
+          getManufacturerBuilder().mergeFrom(value);
+        } else {
+          manufacturer_ = value;
+        }
+      } else {
+        manufacturerBuilder_.mergeFrom(value);
+      }
+      if (manufacturer_ != null) {
+        bitField0_ |= 0x00000010;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    public Builder clearManufacturer() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      manufacturer_ = null;
+      if (manufacturerBuilder_ != null) {
+        manufacturerBuilder_.dispose();
+        manufacturerBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    public io.github.panyam.agni.v1.config.AttributeKeys.Builder getManufacturerBuilder() {
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return internalGetManufacturerFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    public io.github.panyam.agni.v1.config.AttributeKeysOrBuilder getManufacturerOrBuilder() {
+      if (manufacturerBuilder_ != null) {
+        return manufacturerBuilder_.getMessageOrBuilder();
+      } else {
+        return manufacturer_ == null ?
+            io.github.panyam.agni.v1.config.AttributeKeys.getDefaultInstance() : manufacturer_;
+      }
+    }
+    /**
+     * <pre>
+     * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+     * </pre>
+     *
+     * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.AttributeKeys, io.github.panyam.agni.v1.config.AttributeKeys.Builder, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder> 
+        internalGetManufacturerFieldBuilder() {
+      if (manufacturerBuilder_ == null) {
+        manufacturerBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.AttributeKeys, io.github.panyam.agni.v1.config.AttributeKeys.Builder, io.github.panyam.agni.v1.config.AttributeKeysOrBuilder>(
+                getManufacturer(),
+                getParentForChildren(),
+                isClean());
+        manufacturer_ = null;
+      }
+      return manufacturerBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.AttributeVocab)

@@ -74,4 +74,30 @@ public interface ResolutionOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDocumentBytes();
+
+  /**
+   * <pre>
+   * manufacturer is the maker of the entry this resolution describes, when the part number has an
+   * entry per maker (agni issue 2503). Each maker's entry has its own resolution, so a resolution
+   * that needs a person says which maker's entry lacks the value. Empty when the entry names no maker
+   * or the corpus has none for the part.
+   * </pre>
+   *
+   * <code>string manufacturer = 5 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  java.lang.String getManufacturer();
+  /**
+   * <pre>
+   * manufacturer is the maker of the entry this resolution describes, when the part number has an
+   * entry per maker (agni issue 2503). Each maker's entry has its own resolution, so a resolution
+   * that needs a person says which maker's entry lacks the value. Empty when the entry names no maker
+   * or the corpus has none for the part.
+   * </pre>
+   *
+   * <code>string manufacturer = 5 [json_name = "manufacturer"];</code>
+   * @return The bytes for manufacturer.
+   */
+  com.google.protobuf.ByteString
+      getManufacturerBytes();
 }

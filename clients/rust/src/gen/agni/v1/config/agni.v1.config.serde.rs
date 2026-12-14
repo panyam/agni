@@ -713,6 +713,9 @@ impl serde::Serialize for AttributeVocab {
         if self.dnp_values.is_some() {
             len += 1;
         }
+        if self.manufacturer.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.AttributeVocab", len)?;
         if let Some(v) = self.mpn.as_ref() {
             struct_ser.serialize_field("mpn", v)?;
@@ -725,6 +728,9 @@ impl serde::Serialize for AttributeVocab {
         }
         if let Some(v) = self.dnp_values.as_ref() {
             struct_ser.serialize_field("dnpValues", v)?;
+        }
+        if let Some(v) = self.manufacturer.as_ref() {
+            struct_ser.serialize_field("manufacturer", v)?;
         }
         struct_ser.end()
     }
@@ -741,6 +747,7 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
             "dnp",
             "dnp_values",
             "dnpValues",
+            "manufacturer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -749,6 +756,7 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
             Value,
             Dnp,
             DnpValues,
+            Manufacturer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -774,6 +782,7 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
                             "value" => Ok(GeneratedField::Value),
                             "dnp" => Ok(GeneratedField::Dnp),
                             "dnpValues" | "dnp_values" => Ok(GeneratedField::DnpValues),
+                            "manufacturer" => Ok(GeneratedField::Manufacturer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -797,6 +806,7 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
                 let mut value__ = None;
                 let mut dnp__ = None;
                 let mut dnp_values__ = None;
+                let mut manufacturer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mpn => {
@@ -823,6 +833,12 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
                             }
                             dnp_values__ = map_.next_value()?;
                         }
+                        GeneratedField::Manufacturer => {
+                            if manufacturer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturer"));
+                            }
+                            manufacturer__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(AttributeVocab {
@@ -830,6 +846,7 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
                     value: value__,
                     dnp: dnp__,
                     dnp_values: dnp_values__,
+                    manufacturer: manufacturer__,
                 })
             }
         }
@@ -2526,6 +2543,9 @@ impl serde::Serialize for NamingLexicon {
         if !self.keys.is_empty() {
             len += 1;
         }
+        if !self.manufacturer.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.NamingLexicon", len)?;
         if let Some(v) = self.net.as_ref() {
             struct_ser.serialize_field("net", v)?;
@@ -2548,6 +2568,9 @@ impl serde::Serialize for NamingLexicon {
         if !self.keys.is_empty() {
             struct_ser.serialize_field("keys", &self.keys)?;
         }
+        if !self.manufacturer.is_empty() {
+            struct_ser.serialize_field("manufacturer", &self.manufacturer)?;
+        }
         struct_ser.end()
     }
 }
@@ -2566,6 +2589,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
             "attribute",
             "assign",
             "keys",
+            "manufacturer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2577,6 +2601,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
             Attribute,
             Assign,
             Keys,
+            Manufacturer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2605,6 +2630,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                             "attribute" => Ok(GeneratedField::Attribute),
                             "assign" => Ok(GeneratedField::Assign),
                             "keys" => Ok(GeneratedField::Keys),
+                            "manufacturer" => Ok(GeneratedField::Manufacturer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2631,6 +2657,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                 let mut attribute__ = None;
                 let mut assign__ = None;
                 let mut keys__ = None;
+                let mut manufacturer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Net => {
@@ -2681,6 +2708,14 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                                 map_.next_value::<std::collections::HashMap<_, _>>()?
                             );
                         }
+                        GeneratedField::Manufacturer => {
+                            if manufacturer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturer"));
+                            }
+                            manufacturer__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
                     }
                 }
                 Ok(NamingLexicon {
@@ -2691,6 +2726,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                     attribute: attribute__,
                     assign: assign__.unwrap_or_default(),
                     keys: keys__.unwrap_or_default(),
+                    manufacturer: manufacturer__.unwrap_or_default(),
                 })
             }
         }

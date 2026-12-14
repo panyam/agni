@@ -17,7 +17,7 @@ class NamingConvention(_message.Message):
     def __init__(self, name: _Optional[str] = ..., lexicon: _Optional[_Union[NamingLexicon, _Mapping]] = ..., rules: _Optional[_Iterable[_Union[NamingRule, _Mapping]]] = ...) -> None: ...
 
 class NamingLexicon(_message.Message):
-    __slots__ = ("net", "pin", "value_unit", "attribute", "assign", "keys")
+    __slots__ = ("net", "pin", "value_unit", "attribute", "assign", "keys", "manufacturer")
     class ClassEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -39,6 +39,13 @@ class NamingLexicon(_message.Message):
         key: str
         value: KeySpec
         def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[KeySpec, _Mapping]] = ...) -> None: ...
+    class ManufacturerEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: AttributeKeys
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[AttributeKeys, _Mapping]] = ...) -> None: ...
     NET_FIELD_NUMBER: _ClassVar[int]
     PIN_FIELD_NUMBER: _ClassVar[int]
     CLASS_FIELD_NUMBER: _ClassVar[int]
@@ -46,13 +53,15 @@ class NamingLexicon(_message.Message):
     ATTRIBUTE_FIELD_NUMBER: _ClassVar[int]
     ASSIGN_FIELD_NUMBER: _ClassVar[int]
     KEYS_FIELD_NUMBER: _ClassVar[int]
+    MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     net: NetNameVocab
     pin: PinNameVocab
     value_unit: _containers.ScalarMap[str, str]
     attribute: AttributeVocab
     assign: _containers.RepeatedCompositeFieldContainer[Assignment]
     keys: _containers.MessageMap[str, KeySpec]
-    def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., assign: _Optional[_Iterable[_Union[Assignment, _Mapping]]] = ..., keys: _Optional[_Mapping[str, KeySpec]] = ..., **kwargs) -> None: ...
+    manufacturer: _containers.MessageMap[str, AttributeKeys]
+    def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., assign: _Optional[_Iterable[_Union[Assignment, _Mapping]]] = ..., keys: _Optional[_Mapping[str, KeySpec]] = ..., manufacturer: _Optional[_Mapping[str, AttributeKeys]] = ..., **kwargs) -> None: ...
 
 class KeySpec(_message.Message):
     __slots__ = ("type", "values", "tolerance")
@@ -104,16 +113,18 @@ class PinSelect(_message.Message):
     def __init__(self, part: _Optional[str] = ..., pin: _Optional[str] = ...) -> None: ...
 
 class AttributeVocab(_message.Message):
-    __slots__ = ("mpn", "value", "dnp", "dnp_values")
+    __slots__ = ("mpn", "value", "dnp", "dnp_values", "manufacturer")
     MPN_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     DNP_FIELD_NUMBER: _ClassVar[int]
     DNP_VALUES_FIELD_NUMBER: _ClassVar[int]
+    MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     mpn: AttributeKeys
     value: AttributeKeys
     dnp: AttributeKeys
     dnp_values: AttributeKeys
-    def __init__(self, mpn: _Optional[_Union[AttributeKeys, _Mapping]] = ..., value: _Optional[_Union[AttributeKeys, _Mapping]] = ..., dnp: _Optional[_Union[AttributeKeys, _Mapping]] = ..., dnp_values: _Optional[_Union[AttributeKeys, _Mapping]] = ...) -> None: ...
+    manufacturer: AttributeKeys
+    def __init__(self, mpn: _Optional[_Union[AttributeKeys, _Mapping]] = ..., value: _Optional[_Union[AttributeKeys, _Mapping]] = ..., dnp: _Optional[_Union[AttributeKeys, _Mapping]] = ..., dnp_values: _Optional[_Union[AttributeKeys, _Mapping]] = ..., manufacturer: _Optional[_Union[AttributeKeys, _Mapping]] = ...) -> None: ...
 
 class AttributeKeys(_message.Message):
     __slots__ = ("keys", "replace")

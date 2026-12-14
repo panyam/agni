@@ -38,7 +38,7 @@ func (s *DesignViewService) boardPartClasses(ctx context.Context, snap Snap) (re
 	for _, c := range d.GetComponents() {
 		names := classify.ClassNames(c)
 		if specs != nil && c.GetMpn() != "" {
-			for _, n := range classify.ClassesOf(classify.NormalizeDeviceClass(specs.Lookup(c.GetMpn()).GetDeviceClass())) {
+			for _, n := range classify.ClassesOf(classify.NormalizeDeviceClass(param.ClassFor(specs, c.GetMpn(), c.GetManufacturer(), nil))) {
 				if !slices.Contains(names, n) {
 					names = append(names, n)
 				}

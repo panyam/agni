@@ -111,6 +111,8 @@ type RoleVocab struct {
 	keys keySchema
 	// attrs lists the attribute keys to read a part number, a value and a do-not-populate flag from.
 	attrs attrVocab
+	// makers maps each maker's name and alias, as makerKey compares them, to the maker's name.
+	makers map[string]string
 	// assigns are the default pack's assignments and the lexicon's own, compiled (agni 2412).
 	assigns []*assignment
 	// pinAssigns are the lexicon's assignments that select one pin of a part number (agni 2417).
@@ -186,11 +188,14 @@ func defaultLexicon() *configpb.NamingLexicon {
 		// Attribute keys, each list matched without regard to case. A do-not-populate key's values
 		// include KiCad's yes and a house field's own DNP or y (HackRF One, MNT Reform).
 		Attribute: &configpb.AttributeVocab{
-			Mpn:       &configpb.AttributeKeys{Keys: append([]string{}, MPNAliases...)},
-			Value:     &configpb.AttributeKeys{Keys: append([]string{}, valueAttrKeys...)},
-			Dnp:       &configpb.AttributeKeys{Keys: []string{"dnp"}},
-			DnpValues: &configpb.AttributeKeys{Keys: []string{"yes", "true", "1", "y", "dnp"}},
+			Mpn:          &configpb.AttributeKeys{Keys: append([]string{}, MPNAliases...)},
+			Value:        &configpb.AttributeKeys{Keys: append([]string{}, valueAttrKeys...)},
+			Dnp:          &configpb.AttributeKeys{Keys: []string{"dnp"}},
+			DnpValues:    &configpb.AttributeKeys{Keys: []string{"yes", "true", "1", "y", "dnp"}},
+			Manufacturer: &configpb.AttributeKeys{Keys: append([]string{}, manufacturerAttrKeys...)},
 		},
+		// The other names a maker is stated under (agni issue 2503).
+		Manufacturer: builtinMakerVocab(),
 		Pin: &configpb.PinNameVocab{
 			// supplyPin matches a power-supply INPUT pin name by prefix (VDD covers VDDA/VDDIO/VDDQ, VCC
 			// covers VCCIO). It is stricter than rail (see the RoleVocab doc). Two families start with a
@@ -463,6 +468,7 @@ func BuildRoleVocab(over *configpb.NamingLexicon) (*RoleVocab, error) {
 	}
 	v.inferRail = net.GetInferRailFromSupplyPins()
 	v.attrs = buildAttrVocab(merged.GetAttribute())
+	v.makers = compileMakers(merged.GetManufacturer())
 	keys, err := compileKeys(defaultPack().GetKeys(), merged.GetKeys())
 	if err != nil {
 		return nil, err
@@ -537,6 +543,7 @@ func mergeLexicon(base, over *configpb.NamingLexicon) *configpb.NamingLexicon {
 		out.Net.InferRailFromSupplyPins = on.InferRailFromSupplyPins
 	}
 	out.Attribute = mergeAttributes(base.GetAttribute(), over.GetAttribute())
+	out.Manufacturer = mergeMakers(base.GetManufacturer(), over.GetManufacturer())
 	// A project's keys are added to the base's, and a key both declare takes the project's.
 	if len(base.GetKeys())+len(over.GetKeys()) > 0 {
 		out.Keys = map[string]*configpb.KeySpec{}

@@ -11,13 +11,14 @@ import (
 // attrVocab is the compiled attribute vocabulary. For each fact it lists the keys to read, in
 // preference order, and it lists the values that mark a part not fitted. See configpb.AttributeVocab.
 type attrVocab struct {
-	mpn, value, dnp, dnpValues []string
+	mpn, value, dnp, dnpValues, manufacturer []string
 }
 
 func buildAttrVocab(a *configpb.AttributeVocab) attrVocab {
 	return attrVocab{
 		mpn: a.GetMpn().GetKeys(), value: a.GetValue().GetKeys(),
 		dnp: a.GetDnp().GetKeys(), dnpValues: a.GetDnpValues().GetKeys(),
+		manufacturer: a.GetManufacturer().GetKeys(),
 	}
 }
 
@@ -110,9 +111,10 @@ func mergeKeys(base, over *configpb.AttributeKeys) *configpb.AttributeKeys {
 
 func mergeAttributes(base, over *configpb.AttributeVocab) *configpb.AttributeVocab {
 	return &configpb.AttributeVocab{
-		Mpn:       mergeKeys(base.GetMpn(), over.GetMpn()),
-		Value:     mergeKeys(base.GetValue(), over.GetValue()),
-		Dnp:       mergeKeys(base.GetDnp(), over.GetDnp()),
-		DnpValues: mergeKeys(base.GetDnpValues(), over.GetDnpValues()),
+		Mpn:          mergeKeys(base.GetMpn(), over.GetMpn()),
+		Value:        mergeKeys(base.GetValue(), over.GetValue()),
+		Dnp:          mergeKeys(base.GetDnp(), over.GetDnp()),
+		DnpValues:    mergeKeys(base.GetDnpValues(), over.GetDnpValues()),
+		Manufacturer: mergeKeys(base.GetManufacturer(), over.GetManufacturer()),
 	}
 }

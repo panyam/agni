@@ -41,6 +41,7 @@ private static final long serialVersionUID = 0L;
     verification_ = "";
     verifiedRevision_ = "";
     corpus_ = "";
+    manufacturer_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -444,6 +445,57 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int MANUFACTURER_FIELD_NUMBER = 10;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object manufacturer_ = "";
+  /**
+   * <pre>
+   * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+   * a part number has entries from several makers, a part that names none is judged against each,
+   * and this says which maker's figures a verdict used (agni issue 2503).
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  @java.lang.Override
+  public java.lang.String getManufacturer() {
+    java.lang.Object ref = manufacturer_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      manufacturer_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+   * a part number has entries from several makers, a part that names none is judged against each,
+   * and this says which maker's figures a verdict used (agni issue 2503).
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The bytes for manufacturer.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getManufacturerBytes() {
+    java.lang.Object ref = manufacturer_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      manufacturer_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -485,6 +537,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(corpus_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 9, corpus_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(manufacturer_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 10, manufacturer_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -517,6 +572,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(corpus_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(9, corpus_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(manufacturer_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(10, manufacturer_);
     }
     return size;
   }
@@ -561,6 +619,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getVerifiedRevision())) return false;
     if (!getCorpus()
         .equals(other.getCorpus())) return false;
+    if (!getManufacturer()
+        .equals(other.getManufacturer())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -591,6 +651,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getVerifiedRevision().hashCode();
     hash = (37 * hash) + CORPUS_FIELD_NUMBER;
     hash = (53 * hash) + getCorpus().hashCode();
+    hash = (37 * hash) + MANUFACTURER_FIELD_NUMBER;
+    hash = (53 * hash) + getManufacturer().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -737,6 +799,7 @@ private static final long serialVersionUID = 0L;
       verification_ = "";
       verifiedRevision_ = "";
       corpus_ = "";
+      manufacturer_ = "";
       return this;
     }
 
@@ -797,6 +860,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.corpus_ = corpus_;
       }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.manufacturer_ = manufacturer_;
+      }
     }
 
     @java.lang.Override
@@ -850,6 +916,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getCorpus().isEmpty()) {
         corpus_ = other.corpus_;
         bitField0_ |= 0x00000100;
+        onChanged();
+      }
+      if (!other.getManufacturer().isEmpty()) {
+        manufacturer_ = other.manufacturer_;
+        bitField0_ |= 0x00000200;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -921,6 +992,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 74
+            case 82: {
+              manufacturer_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 82
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1726,6 +1802,108 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       corpus_ = value;
       bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object manufacturer_ = "";
+    /**
+     * <pre>
+     * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+     * a part number has entries from several makers, a part that names none is judged against each,
+     * and this says which maker's figures a verdict used (agni issue 2503).
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @return The manufacturer.
+     */
+    public java.lang.String getManufacturer() {
+      java.lang.Object ref = manufacturer_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        manufacturer_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+     * a part number has entries from several makers, a part that names none is judged against each,
+     * and this says which maker's figures a verdict used (agni issue 2503).
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @return The bytes for manufacturer.
+     */
+    public com.google.protobuf.ByteString
+        getManufacturerBytes() {
+      java.lang.Object ref = manufacturer_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        manufacturer_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+     * a part number has entries from several makers, a part that names none is judged against each,
+     * and this says which maker's figures a verdict used (agni issue 2503).
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @param value The manufacturer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setManufacturer(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      manufacturer_ = value;
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+     * a part number has entries from several makers, a part that names none is judged against each,
+     * and this says which maker's figures a verdict used (agni issue 2503).
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearManufacturer() {
+      manufacturer_ = getDefaultInstance().getManufacturer();
+      bitField0_ = (bitField0_ & ~0x00000200);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+     * a part number has entries from several makers, a part that names none is judged against each,
+     * and this says which maker's figures a verdict used (agni issue 2503).
+     * </pre>
+     *
+     * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+     * @param value The bytes for manufacturer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setManufacturerBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      manufacturer_ = value;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }

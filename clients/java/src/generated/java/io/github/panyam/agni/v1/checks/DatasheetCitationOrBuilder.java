@@ -193,4 +193,28 @@ public interface DatasheetCitationOrBuilder extends
    */
   com.google.protobuf.ByteString
       getCorpusBytes();
+
+  /**
+   * <pre>
+   * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+   * a part number has entries from several makers, a part that names none is judged against each,
+   * and this says which maker's figures a verdict used (agni issue 2503).
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  java.lang.String getManufacturer();
+  /**
+   * <pre>
+   * manufacturer is the maker whose datasheet entry the value came from, as the entry states it. When
+   * a part number has entries from several makers, a part that names none is judged against each,
+   * and this says which maker's figures a verdict used (agni issue 2503).
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The bytes for manufacturer.
+   */
+  com.google.protobuf.ByteString
+      getManufacturerBytes();
 }

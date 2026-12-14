@@ -9,12 +9,14 @@ import (
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/service"
 )
 
 func draftFor(mpn string, docs ...string) *dsapi.Draft {
@@ -27,7 +29,7 @@ func TestOSDraftStoreCAS(t *testing.T) {
 	st := newOSDraftStore(t.TempDir())
 	ctx := context.Background()
 
-	if d, found, err := st.Get(ctx, "LM1117"); err != nil || found || d != nil {
+	if d, found, err := st.Get(ctx, "LM1117", ""); err != nil || found || d != nil {
 		t.Fatalf("absent => %v %v %v", d, found, err)
 	}
 	if _, err := st.Save(ctx, draftFor("LM1117"), "stale"); !errors.Is(err, dsservice.ErrConflict) {
@@ -37,7 +39,7 @@ func TestOSDraftStoreCAS(t *testing.T) {
 	if err != nil || v1 == "" {
 		t.Fatalf("first save: %q %v", v1, err)
 	}
-	got, found, err := st.Get(ctx, "lm1117")
+	got, found, err := st.Get(ctx, "lm1117", "")
 	if err != nil || !found || got.GetMpn() != "LM1117" || got.GetVersion() != v1 {
 		t.Fatalf("readback (case-insensitive): found=%v draft=%v err=%v; want version %q", found, got, err, v1)
 	}
@@ -82,7 +84,7 @@ func TestOSDraftStoreKeepsCollidingMPNsApart(t *testing.T) {
 	if _, err := st.Save(ctx, draftFor("A_B"), ""); err == nil {
 		t.Fatal("a draft whose file name collides with another MPN's was saved over it")
 	}
-	if _, found, _ := st.Get(ctx, "A_B"); found {
+	if _, found, _ := st.Get(ctx, "A_B", ""); found {
 		t.Error("A_B read A/B's draft")
 	}
 }
@@ -96,7 +98,7 @@ func TestOSDraftStorePublishes(t *testing.T) {
 	}
 	st := newOSDraftStore(dir)
 	ctx := context.Background()
-	p, err := st.Publish(ctx, "ACME-LDO-1V8")
+	p, err := st.Publish(ctx, "ACME-LDO-1V8", "")
 	if err != nil || p.Generation != 2 || p.Replaced {
 		t.Fatalf("Publish = %+v, %v; want generation 2, not a replacement", p, err)
 	}
@@ -108,7 +110,7 @@ func TestOSDraftStorePublishes(t *testing.T) {
 	if _, err := st.Save(ctx, &dsapi.Draft{Mpn: "EMPTY-PART", Spec: unprovenanced("EMPTY-PART")}, ""); err != nil {
 		t.Fatal(err)
 	}
-	_, err = st.Publish(ctx, "EMPTY-PART")
+	_, err = st.Publish(ctx, "EMPTY-PART", "")
 	var refused *dsservice.PublishRefused
 	if !errors.As(err, &refused) || len(refused.Problems) == 0 {
 		t.Fatalf("an empty draft published: %v", err)
@@ -116,7 +118,7 @@ func TestOSDraftStorePublishes(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "EMPTY-PART.textproto")); !errors.Is(err, os.ErrNotExist) {
 		t.Error("a refused publish wrote a spec")
 	}
-	if _, err := st.Publish(ctx, "NO-SUCH-DRAFT"); err == nil {
+	if _, err := st.Publish(ctx, "NO-SUCH-DRAFT", ""); err == nil {
 		t.Error("publishing an MPN with no draft succeeded")
 	}
 }
@@ -159,7 +161,7 @@ func TestAPublicationOverAMovedIndexIsAConflict(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := newDraftStore(c).Publish(ctx, "ACME-LDO-1V8"); err != nil {
+	if _, err := newDraftStore(c).Publish(ctx, "ACME-LDO-1V8", ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := writeIndex(ctx, c, before, stale); !errors.Is(err, mounts.ErrConflict) {
@@ -201,5 +203,52 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	again, err := store.PutListing(ctx, rows)
 	if err != nil || again != gen+1 {
 		t.Errorf("a second write = %d, %v; want generation %d", again, err, gen+1)
+	}
+}
+
+// A second maker's entry for a part number goes through the workbench as its own draft and its own
+// published file, and each maker's draft republishes in place (agni issue 2503).
+func TestTwoMakersDraftsForOnePartNumberPublishApart(t *testing.T) {
+	dir := draftCorpus(t)
+	if _, err := runAgnids(t, "index", dir); err != nil {
+		t.Fatal(err)
+	}
+	st := newOSDraftStore(dir)
+	ctx := context.Background()
+	first, found, err := st.Get(ctx, "ACME-LDO-1V8", "")
+	if err != nil || !found || first.GetSpec().GetManufacturer() == "" {
+		t.Fatalf("the first maker's draft = %v, %v, %v; want one that names its maker", first, found, err)
+	}
+	if _, err := st.Publish(ctx, "ACME-LDO-1V8", ""); err != nil {
+		t.Fatal(err)
+	}
+
+	second := proto.Clone(first.GetSpec()).(*parampb.PartSpec)
+	second.Manufacturer = "Second Source Co"
+	if _, err := st.Save(ctx, &dsapi.Draft{Mpn: "ACME-LDO-1V8", Spec: second}, ""); err != nil {
+		t.Fatalf("a second maker's first save: %v", err)
+	}
+	if _, _, err := st.Get(ctx, "acme-ldo-1v8", ""); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("Get naming no maker over two makers' drafts = %v; want an invalid argument", err)
+	}
+	if d, found, err := st.Get(ctx, "ACME-LDO-1V8", "Second Source"); err != nil || !found || d.GetSpec().GetManufacturer() != "Second Source Co" {
+		t.Fatalf("Get naming Second Source = %v, %v, %v; want its draft", d, found, err)
+	}
+	if _, err := st.Publish(ctx, "ACME-LDO-1V8", "Second Source Co"); err != nil {
+		t.Fatalf("publishing the second maker's draft: %v", err)
+	}
+	set, err := param.LoadSet(os.DirFS(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := set.Candidates("ACME-LDO-1V8"); len(got) != 2 {
+		t.Fatalf("the corpus holds %d entries for ACME-LDO-1V8; want both makers'", len(got))
+	}
+	p, err := st.Publish(ctx, "ACME-LDO-1V8", first.GetSpec().GetManufacturer())
+	if err != nil || !p.Replaced {
+		t.Errorf("republishing the first maker's draft = %+v, %v; want it to replace its own entry", p, err)
+	}
+	if set, err = param.LoadSet(os.DirFS(dir)); err != nil || len(set.Candidates("ACME-LDO-1V8")) != 2 {
+		t.Errorf("after the republish the corpus loads %v with %d entries; want still two", err, len(set.Candidates("ACME-LDO-1V8")))
 	}
 }

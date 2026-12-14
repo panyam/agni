@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -40,5 +41,26 @@ func TestStatsRefusesAMaskOnText(t *testing.T) {
 	cmd.SetArgs([]string{tutorialGateway + "gateway.edn", "--mask", "design"})
 	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "--format json") {
 		t.Errorf("err = %v, want the mask refused without --format json", err)
+	}
+}
+
+// The Jetson baseboard's test points and mounting holes name no part number, and a stats summary
+// lists them (agni issue 2503). A placement with one, such as U11, is not listed.
+func TestStatsListsThePartsWithNoPartNumber(t *testing.T) {
+	out := runCLI(t, statsCmd(), "../../tools/samples/boards/jetson-agx-thor-baseboard", "--format", "json")
+	var sum webapi.GetSummaryResponse
+	if err := protojson.Unmarshal([]byte(out), &sum); err != nil {
+		t.Fatalf("not a GetSummaryResponse: %v", err)
+	}
+	none := sum.GetUnnumberedParts()
+	if len(none) < 10 || !slices.Contains(none, "TP1") {
+		t.Fatalf("unnumbered_parts = %v; want the test points among them", none)
+	}
+	if slices.Contains(none, "U11") {
+		t.Error("U11 names its SiC431 and is listed as unnumbered (the control)")
+	}
+	text := runCLI(t, statsCmd(), "../../tools/samples/boards/jetson-agx-thor-baseboard")
+	if !strings.Contains(text, "no part number:") {
+		t.Errorf("the text summary has no part-number line:\n%s", text)
 	}
 }

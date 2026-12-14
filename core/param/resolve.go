@@ -35,10 +35,15 @@ func ResolveStored(ctx context.Context, f Fetcher, mpns, symbols []string) ([]*p
 // states a symbol when one of its parameters has the same SymbolKey. With no symbols it reports one
 // whole-part Resolution per MPN, answered when the MPN has a spec at all. MPNs keep the spelling
 // they were asked with, in the order asked, so a caller can match an answer to its own key.
+//
+// A part number with an entry per maker gets a Resolution per entry and symbol, each naming its
+// entry's maker, so one that needs a person says which maker's entry lacks the value (agni issue
+// 2503).
 func StoredResolutions(specs []*parampb.PartSpec, mpns, symbols []string) []*parampb.Resolution {
-	byMPN := make(map[string]*parampb.PartSpec, len(specs))
+	byMPN := make(map[string][]*parampb.PartSpec, len(specs))
 	for _, s := range specs {
-		byMPN[MPNKey(s.GetMpn())] = s
+		k := MPNKey(s.GetMpn())
+		byMPN[k] = append(byMPN[k], s)
 	}
 	var out []*parampb.Resolution
 	seen := map[string]bool{}
@@ -48,12 +53,18 @@ func StoredResolutions(specs []*parampb.PartSpec, mpns, symbols []string) []*par
 			continue
 		}
 		seen[k] = true
-		if len(symbols) == 0 {
-			out = append(out, storedResolution(m, "", byMPN[k]))
-			continue
+		entries := byMPN[k]
+		if len(entries) == 0 {
+			entries = []*parampb.PartSpec{nil}
 		}
-		for _, sym := range symbols {
-			out = append(out, storedResolution(m, sym, byMPN[k]))
+		for _, spec := range entries {
+			if len(symbols) == 0 {
+				out = append(out, storedResolution(m, "", spec))
+				continue
+			}
+			for _, sym := range symbols {
+				out = append(out, storedResolution(m, sym, spec))
+			}
 		}
 	}
 	return out
@@ -93,7 +104,7 @@ func storedResolution(mpn, symbol string, spec *parampb.PartSpec) *parampb.Resol
 	if answered {
 		src = parampb.ResolutionSource_RESOLUTION_SOURCE_CACHE
 	}
-	return &parampb.Resolution{Mpn: mpn, Symbol: symbol, Source: src}
+	return &parampb.Resolution{Mpn: mpn, Symbol: symbol, Source: src, Manufacturer: spec.GetManufacturer()}
 }
 
 // Asking returns p told to ask for symbols whenever it prefetches, so a caller that knows only
@@ -116,6 +127,8 @@ type asking struct {
 
 func (a asking) Lookup(mpn string) *parampb.PartSpec { return a.inner.Lookup(mpn) }
 
+func (a asking) Candidates(mpn string) []*parampb.PartSpec { return CandidatesOf(a.inner, mpn) }
+
 func (a asking) Prefetch(ctx context.Context, mpns []string) error {
 	return a.inner.PrefetchSymbols(ctx, mpns, a.symbols)
 }
@@ -124,8 +137,8 @@ func (a asking) PrefetchSymbols(ctx context.Context, mpns, symbols []string) err
 	return a.inner.PrefetchSymbols(ctx, mpns, unionSymbols(a.symbols, symbols))
 }
 
-func (a asking) Resolution(mpn, symbol string) *parampb.Resolution {
-	return a.inner.Resolution(mpn, symbol)
+func (a asking) Resolution(mpn, symbol, maker string) *parampb.Resolution {
+	return a.inner.Resolution(mpn, symbol, maker)
 }
 
 // CorpusOf passes through, so a corpus that names its layers still does when wrapped.

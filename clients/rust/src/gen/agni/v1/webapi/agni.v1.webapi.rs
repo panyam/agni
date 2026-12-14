@@ -1601,6 +1601,12 @@ pub struct GetSummaryResponse {
     /// viewer's strip shows it as sent.
     #[prost(string, tag="16")]
     pub back_annotated_note: ::prost::alloc::string::String,
+    /// unnumbered_parts are the designators of the placements that name no part number, in designator
+    /// order (agni issue 2503). No datasheet entry can be joined to them, so no rule that needs a rating
+    /// judges them. A part number from the BOM counts. Empty when every placement names one, and for a
+    /// geometry-only file.
+    #[prost(string, repeated, tag="17")]
+    pub unnumbered_parts: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetSheetRequest {

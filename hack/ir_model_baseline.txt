@@ -1,6 +1,8 @@
 core/check:NewModel
 core/check:RunDesign
 core/check:PartNumbers
+core/check:PartMakers
+core/check:Unnumbered
 core/classify:PartIndex
 core/classify:Stamp
 core/classify:StampNetRoles
@@ -8,6 +10,7 @@ core/classify:inferRails
 core/classify:StampPowerInPins
 core/classify:StampValues
 core/classify:StampMPN
+core/classify:StampManufacturer
 core/classify:StampClassesFromSpecs
 core/classify:StampProperties
 core/classify:HasClassTags

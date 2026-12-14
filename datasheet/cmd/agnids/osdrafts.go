@@ -48,16 +48,74 @@ func (s *draftStore) fs(ctx context.Context) (fs.FS, error) { return s.c.FS(ctx)
 
 // Get implements dsservice.DraftStore. Two MPNs can share a file name once unsafe characters are
 // replaced ("A/B" and "A_B"), so a file holding a different MPN is not this one's draft.
-func (s *draftStore) Get(ctx context.Context, mpn string) (*dsapi.Draft, bool, error) {
+func (s *draftStore) Get(ctx context.Context, mpn, maker string) (*dsapi.Draft, bool, error) {
 	fsys, err := s.fs(ctx)
 	if err != nil {
 		return nil, false, err
 	}
-	d, found, err := corpus.ReadDraft(fsys, corpus.DraftFile(mpn))
-	if err != nil || !found || !strings.EqualFold(d.GetMpn(), mpn) {
-		return nil, false, err
+	_, d, err := locateDraft(fsys, mpn, maker)
+	return d, d != nil, err
+}
+
+// locateDraft finds mpn's draft from maker and the file it is in (agni issue 2503). A maker's draft
+// is in the file its key names, or in the MPN's own file when an older agnids wrote it there. With no
+// maker named it is the draft naming none, else the part number's only draft. Several makers' drafts
+// with none named is an invalid argument, since which one is meant is the caller's to say. With no
+// draft it returns the file a new one goes in, and a nil draft.
+func locateDraft(fsys fs.FS, mpn, maker string) (string, *dsapi.Draft, error) {
+	read := func(p string) (*dsapi.Draft, error) {
+		d, found, err := corpus.ReadDraft(fsys, p)
+		if err != nil || !found || !strings.EqualFold(d.GetMpn(), mpn) {
+			return nil, err
+		}
+		return d, nil
 	}
-	return d, true, nil
+	plain := corpus.DraftFile(mpn, "")
+	if maker != "" {
+		p := corpus.DraftFile(mpn, maker)
+		if d, err := read(p); d != nil || err != nil {
+			return p, d, err
+		}
+		d, err := read(plain)
+		if d != nil && param.SameMaker(d.GetSpec().GetManufacturer(), maker) {
+			return plain, d, nil
+		}
+		return p, nil, err
+	}
+	if d, err := read(plain); d != nil || err != nil {
+		return plain, d, err
+	}
+	entries, err := fs.ReadDir(fsys, corpus.DraftsDir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return plain, nil, nil
+	}
+	if err != nil {
+		return "", nil, err
+	}
+	prefix := strings.TrimSuffix(path.Base(plain), corpus.DraftSuffix) + "."
+	var file string
+	var found *dsapi.Draft
+	for _, e := range entries {
+		if !strings.HasPrefix(e.Name(), prefix) || !strings.HasSuffix(e.Name(), corpus.DraftSuffix) {
+			continue
+		}
+		p := path.Join(corpus.DraftsDir, e.Name())
+		d, err := read(p)
+		if err != nil {
+			return "", nil, err
+		}
+		if d == nil {
+			continue
+		}
+		if found != nil {
+			return "", nil, fmt.Errorf("%w: %q has drafts from %s and %s; name the manufacturer", service.ErrInvalidArgument, mpn, found.GetSpec().GetManufacturer(), d.GetSpec().GetManufacturer())
+		}
+		file, found = p, d
+	}
+	if found == nil {
+		return plain, nil, nil
+	}
+	return file, found, nil
 }
 
 // ListByDocument implements dsservice.DraftStore.
@@ -83,15 +141,19 @@ func (s *draftStore) ListByDocument(ctx context.Context, documentURI string) ([]
 // equal baseVersion, then writes it guarded by the file's version in the store. An empty
 // baseVersion means "expected absent".
 func (s *draftStore) Save(ctx context.Context, d *dsapi.Draft, baseVersion string) (string, error) {
-	p := corpus.DraftFile(d.GetMpn())
-	lock := s.lockFor(p)
-	lock.Lock()
-	defer lock.Unlock()
-
 	fsys, err := s.fs(ctx)
 	if err != nil {
 		return "", err
 	}
+	// A maker's draft keeps the file it was found in, so one written under the MPN alone stays there.
+	p, _, err := locateDraft(fsys, d.GetMpn(), d.GetSpec().GetManufacturer())
+	if err != nil {
+		return "", err
+	}
+	lock := s.lockFor(p)
+	lock.Lock()
+	defer lock.Unlock()
+
 	cur, found, err := corpus.ReadDraft(fsys, p)
 	if err != nil {
 		return "", err
@@ -136,8 +198,8 @@ func (s *draftStore) versionOf(ctx context.Context, p string) (mounts.FileVersio
 }
 
 // Publish implements dsservice.DraftStore.
-func (s *draftStore) Publish(ctx context.Context, mpn string) (*dsservice.Published, error) {
-	d, found, err := s.Get(ctx, mpn)
+func (s *draftStore) Publish(ctx context.Context, mpn, maker string) (*dsservice.Published, error) {
+	d, found, err := s.Get(ctx, mpn, maker)
 	if err != nil {
 		return nil, err
 	}

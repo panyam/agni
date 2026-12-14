@@ -143,6 +143,9 @@ message Draft {
 
 message GetDraftRequest {
   string mpn = 1;
+  // manufacturer picks one maker's draft when a part number has drafts from several (agni issue
+  // 2503). Empty answers the draft that names no maker, or the part number's only draft.
+  string manufacturer = 2;
 }
 
 message GetDraftResponse {
@@ -201,6 +204,8 @@ message PutListingResponse {
 
 message PublishDraftRequest {
   string mpn = 1;
+  // manufacturer picks one maker's draft, as GetDraftRequest's does (agni issue 2503).
+  string manufacturer = 2;
 }
 
 message PublishDraftResponse {

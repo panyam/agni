@@ -71,16 +71,19 @@ func (r *Reader) BatchGet(_ context.Context, mpns []string) ([]*parampb.PartSpec
 	var out []*parampb.PartSpec
 	seen := map[string]bool{}
 	for _, m := range mpns {
-		e, ok := ix.Lookup(m)
-		if !ok || seen[e.File] {
-			continue
+		// Every maker's entry for the part number, so a part that names no maker is judged against
+		// each (agni issue 2503).
+		for _, e := range ix.All(m) {
+			if seen[e.File] {
+				continue
+			}
+			seen[e.File] = true
+			spec, err := r.spec(e)
+			if err != nil {
+				return nil, 0, err
+			}
+			out = append(out, spec)
 		}
-		seen[e.File] = true
-		spec, err := r.spec(e)
-		if err != nil {
-			return nil, 0, err
-		}
-		out = append(out, spec)
 	}
 	return out, ix.Generation, nil
 }

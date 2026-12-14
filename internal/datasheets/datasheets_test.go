@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/panyam/agni/core/param"
@@ -221,5 +222,26 @@ func TestFindAgnidsTriesTheFlagThenTheEnvironmentThenThePath(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	if _, err := FindAgnids(""); err == nil || !strings.Contains(err.Error(), "make agnids") {
 		t.Errorf("with none: %v, want an error saying how to build one", err)
+	}
+}
+
+// A folder's service answers every maker's entry for a part number it was not told to prefetch, as its
+// Lookup answers the first (agni issue 2503). Its embedded Remote alone answers none.
+func TestAFoldersServiceAnswersEveryMakersEntryOnLookup(t *testing.T) {
+	two := "mpn: \"2N7002\"\nmanufacturer: \"onsemi\"\ndevice_class: \"nmos\"\n"
+	fsys := fstest.MapFS{
+		"a.textproto": {Data: []byte(two)},
+		"b.textproto": {Data: []byte(strings.Replace(two, "onsemi", "Nexperia", 1))},
+	}
+	d, err := param.NewDirFetcher(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	remote := param.NewRemote(d, time.Minute)
+	if got := remote.Candidates("2N7002"); len(got) != 0 {
+		t.Fatalf("the Remote before any fetch answers %d entries; want none (the control)", len(got))
+	}
+	if got := (onMachine{remote}).Candidates("2N7002"); len(got) != 2 {
+		t.Errorf("the folder's service answers %d entries; want both makers'", len(got))
 	}
 }

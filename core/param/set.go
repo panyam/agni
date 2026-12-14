@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io/fs"
+	"sort"
 	"strings"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -40,12 +41,41 @@ type ParamSet map[string]*parampb.PartSpec
 // human says otherwise.
 func MPNKey(mpn string) string { return strings.ToUpper(strings.TrimSpace(mpn)) }
 
-// Lookup returns the spec seeded for an MPN, or nil, matching as MPNKey does.
+// Lookup returns the spec seeded for an MPN, or nil, matching as MPNKey does. When several makers'
+// entries seed it, Lookup answers the first loaded, and Candidates answers them all.
 func (s ParamSet) Lookup(mpn string) *parampb.PartSpec {
 	if s == nil || MPNKey(mpn) == "" {
 		return nil
 	}
 	return s[MPNKey(mpn)]
+}
+
+// makerSep joins an MPN's key to a maker's key, for each maker's entry after the first one loaded for
+// that MPN (agni issue 2503). The first entry keeps the MPN's own key, so Lookup and a hand-built
+// ParamSet keyed by MPN work as before.
+const makerSep = "\x00"
+
+// Candidates returns every maker's entry for an MPN, the first loaded first and the rest by maker.
+func (s ParamSet) Candidates(mpn string) []*parampb.PartSpec {
+	k := MPNKey(mpn)
+	if s == nil || k == "" {
+		return nil
+	}
+	var out []*parampb.PartSpec
+	if v := s[k]; v != nil {
+		out = append(out, v)
+	}
+	var others []string
+	for key := range s {
+		if strings.HasPrefix(key, k+makerSep) {
+			others = append(others, key)
+		}
+	}
+	sort.Strings(others)
+	for _, key := range others {
+		out = append(out, s[key])
+	}
+	return out
 }
 
 // LoadSet walks fsys for *.textproto PartSpecs, validates each, and indexes them by
@@ -59,7 +89,11 @@ func LoadSet(fsys fs.FS) (ParamSet, error) {
 	}
 	set := make(ParamSet, len(files))
 	for _, f := range files {
-		set[MPNKey(f.Spec.Mpn)] = f.Spec
+		k := MPNKey(f.Spec.Mpn)
+		if _, taken := set[k]; taken {
+			k += makerSep + MakerKey(f.Spec.GetManufacturer())
+		}
+		set[k] = f.Spec
 	}
 	return set, nil
 }
@@ -75,12 +109,14 @@ type SeededFile struct {
 
 // LoadCorpus makes the same walk as LoadSet and keeps each file. It applies the same all-or-nothing
 // rules. Only *.textproto is read, and a workbench draft is never one, so a draft never seeds
-// anything. Every file must parse and Validate, and two files claiming one MPN fail the load. Files
+// anything. Every file must parse and Validate. Two files may seed one MPN only when each names its
+// manufacturer and the two are different makers (agni issue 2503). Any other pair fails the load. Files
 // come back in walk order, which is lexical by path. The datasheet service builds its corpus index
 // from LoadCorpus, so the index and every eager load agree on what the corpus holds.
 func LoadCorpus(fsys fs.FS) ([]SeededFile, error) {
 	var files []SeededFile
-	from := map[string]string{}
+	type seeded struct{ maker, path string }
+	from := map[string][]seeded{}
 	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -100,10 +136,12 @@ func LoadCorpus(fsys fs.FS) ([]SeededFile, error) {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 		key := MPNKey(spec.Mpn)
-		if prev, dup := from[key]; dup {
-			return fmt.Errorf("%s: duplicate spec for mpn %q (already loaded from %s)", path, spec.Mpn, prev)
+		for _, prev := range from[key] {
+			if prev.maker == "" || spec.GetManufacturer() == "" || SameMaker(prev.maker, spec.GetManufacturer()) {
+				return fmt.Errorf("%s: duplicate spec for mpn %q (already loaded from %s); two makers' entries for one part number each need their manufacturer", path, spec.Mpn, prev.path)
+			}
 		}
-		from[key] = path
+		from[key] = append(from[key], seeded{spec.GetManufacturer(), path})
 		files = append(files, SeededFile{Spec: spec, File: path, Data: data})
 		return nil
 	})

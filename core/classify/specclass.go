@@ -18,10 +18,10 @@ import ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 // changes nothing. Both matter because two callers run it. The Loader runs it when the read has a
 // corpus, and check.Model runs it when the model is given a corpus the read did not have.
 //
-// deviceClassFor answers the vendor's device_class string for an MPN, or "" for a part with no spec
-// or no class on it. It is a function rather than the param provider so classify does not import the
-// datasheet layer.
-func StampClassesFromSpecs(d *ir.Design, deviceClassFor func(mpn string) string) {
+// deviceClassFor answers the vendor's device_class string for an MPN from the maker the part names,
+// or "" for a part with no spec or no class on it (agni issue 2503). It is a function rather than the
+// param provider so classify does not import the datasheet layer.
+func StampClassesFromSpecs(d *ir.Design, deviceClassFor func(mpn, maker string) string) {
 	if deviceClassFor == nil {
 		return
 	}
@@ -33,7 +33,7 @@ func StampClassesFromSpecs(d *ir.Design, deviceClassFor func(mpn string) string)
 		// The vendor string is free-form ("SPXO", "ceramic resonator"), so it is normalized before it
 		// is expanded. A spelling variant then gets the same family tag as the keyword path. An
 		// unrecognised value passes through as itself and sorts behind the keyword-derived class.
-		cl := NormalizeDeviceClass(deviceClassFor(mpn))
+		cl := NormalizeDeviceClass(deviceClassFor(mpn, c.GetManufacturer()))
 		for _, name := range ClassesOf(cl) {
 			AddClassTag(c, name, ir.ClassSource_CLASS_SOURCE_DATASHEET)
 		}

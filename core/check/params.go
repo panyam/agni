@@ -34,8 +34,56 @@ func WithParamProvider(specs param.ParamProvider) ModelOption {
 	return func(m *irModel) { m.specs = specs }
 }
 
-// buildMPN fills the design-side join key, as PartNumbers reads it.
-func (m *irModel) buildMPN() { m.mpn = PartNumbers(m.d) }
+// buildMPN fills the design-side join key, as PartNumbers reads it, and the maker named beside it.
+func (m *irModel) buildMPN() {
+	m.mpn = PartNumbers(m.d)
+	m.maker = PartMakers(m.d)
+}
+
+// Unnumbered lists the designators of the placements PartNumbers has no part number for, in
+// designator order, so R2 comes before R10 (agni issue 2503). No datasheet entry joins to them, so no
+// rule that needs a rating judges them.
+func Unnumbered(d *ir.Design) []string {
+	numbered := PartNumbers(d)
+	var out []string
+	for _, c := range d.GetComponents() {
+		if _, ok := numbered[c.GetRefDes()]; !ok && c.GetRefDes() != "" {
+			out = append(out, c.GetRefDes())
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return refDesLess(out[i], out[j]) })
+	return out
+}
+
+// refDesLess orders designators by their letters, then by the number after them, then as text.
+func refDesLess(a, b string) bool {
+	pa, na := splitRefDes(a)
+	pb, nb := splitRefDes(b)
+	if pa != pb {
+		return pa < pb
+	}
+	if na != nb {
+		return na < nb
+	}
+	return a < b
+}
+
+// splitRefDes splits a designator into its leading letters and the number after them, -1 for none.
+func splitRefDes(r string) (string, int) {
+	i := strings.IndexFunc(r, func(c rune) bool { return c >= '0' && c <= '9' })
+	if i < 0 {
+		return r, -1
+	}
+	j := i
+	for j < len(r) && r[j] >= '0' && r[j] <= '9' {
+		j++
+	}
+	n, err := strconv.Atoi(r[i:j])
+	if err != nil {
+		return r, -1
+	}
+	return r[:i], n
+}
 
 // PartNumbers maps each ref_des to the part number the datasheet tier joins on: the BOM line's MPN
 // where a BOM covers the ref_des, else the component's own mpn. A ref_des with neither is absent. A
@@ -413,8 +461,8 @@ func (m *irModel) stampClassesFromParams() {
 	if !classify.HasClassTags(m.d) {
 		m.lexicon().Stamp(m.d)
 	}
-	classify.StampClassesFromSpecs(m.d, func(mpn string) string {
-		return m.specs.Lookup(mpn).GetDeviceClass()
+	classify.StampClassesFromSpecs(m.d, func(mpn, maker string) string {
+		return param.ClassFor(m.specs, mpn, maker, m.lexicon().Maker)
 	})
 	// classSet was built in newModel, before this tier existed, so rebuild it from the IR rather than
 	// append. The model and the design's tags then give the same answer.
@@ -433,11 +481,19 @@ func (m *irModel) ComponentMPN(refDes string) string { return m.mpn[refDes] }
 // MPN, the MPN is unseeded, or the model was built without a provider. Rules treat nil as skip, never
 // as pass. The nil-provider guard matters because specs is an interface, and a model built without
 // WithParamProvider leaves it a nil interface that panics on a method call.
+//
+// A part number with an entry per maker answers the entry of the maker the part names, and nil when
+// that maker has none (agni issue 2503). A part naming no maker answers the entry this model's
+// candidate index picks, so a run judges it against each in turn (evalCandidates).
 func (m *irModel) PartSpec(refDes string) *parampb.PartSpec {
 	if m.specs == nil {
 		return nil
 	}
-	return m.specs.Lookup(m.mpn[refDes])
+	c := m.partCandidates()[refDes]
+	if len(c) == 0 {
+		return nil
+	}
+	return c[min(m.candidate, len(c)-1)]
 }
 
 // ParamResolution asks the provider how it answered the part's symbol, when the provider resolves.
@@ -446,7 +502,9 @@ func (m *irModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
 	if !ok {
 		return nil
 	}
-	return r.Resolution(m.mpn[refDes], symbol)
+	// The maker of the entry this model judges the part against, so a part number with an entry per
+	// maker answers how that maker's entry was resolved (agni issue 2503).
+	return r.Resolution(m.mpn[refDes], symbol, m.PartSpec(refDes).GetManufacturer())
 }
 
 // SpecCorpus names the corpus that a spec came from, for a spec this model was given. It needs the

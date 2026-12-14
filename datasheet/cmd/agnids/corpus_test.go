@@ -75,7 +75,7 @@ func TestPublishedDraftIsSeededAndIndexed(t *testing.T) {
 	if e, ok := ix.Lookup("ACME-LDO-1V8"); !ok || e.File != "ACME-LDO-1V8.textproto" || len(ix.Entries) != 2 {
 		t.Errorf("index after publishing = %+v", ix)
 	}
-	if _, found, _ := newOSDraftStore(dir).Get(context.Background(), "ACME-LDO-1V8"); !found {
+	if _, found, _ := newOSDraftStore(dir).Get(context.Background(), "ACME-LDO-1V8", ""); !found {
 		t.Error("publishing removed the draft, which is the start of the next edit")
 	}
 	if out, err := runAgnids(t, "publish", "ACME-LDO-1V8", "--corpus", dir); err != nil || !strings.Contains(out, "republished") {

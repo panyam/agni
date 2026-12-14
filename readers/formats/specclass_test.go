@@ -17,7 +17,7 @@ import (
 // after this pass, it would silently undo it.
 func TestReadDesignStampsDatasheetClasses(t *testing.T) {
 	const design = "../../cmd/agni/testdata/classproject/designs/clocks/clocks.edn"
-	l := &Loader{DeviceClassFor: func(mpn string) string {
+	l := &Loader{DeviceClassFor: func(mpn, _ string) string {
 		return map[string]string{
 			"ACME-XTAL-25M": "crystal",
 			"ACME-RESO-16M": "Ceramic Resonator",
