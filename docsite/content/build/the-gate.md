@@ -386,6 +386,12 @@ layout spec can shift on an image update with no change here. It starts its own 
 on a kernel-picked port, so it will not fight a dev server you already have. `make hooks` installs an
 opt-in pre-push hook that runs it before a push leaves your machine.
 
+**Every spec on the suite's server shares one store.** A walk that acknowledges a finding or keeps a
+mark leaves it there for every spec after it, and the run order changes with the shard. So a spec
+picks what it acts on by state, such as the first finding still open to acknowledge, never by a
+name another spec may have used (`ackform.spec.ts`). A spec that needs a store of its own starts a
+server of its own, as `marks.spec.ts` does.
+
 **A spec runs the CLI through a built binary, never `go run`.** `serve.ts` builds it, and `agniBin()`
 in `web/browser/agnibin.ts` names the binary to use. A spec points `HOME` at an empty directory to
 keep a personal `agni.yaml` out of the run. Under `go run` that also points Go's build cache at the
