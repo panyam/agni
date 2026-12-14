@@ -209,7 +209,7 @@ signin() {
 }
 check 2528 "alice signs in at agni with her password" eval '[ "$(signin)" = 303 ]'
 check 2528 "her session opens the workbench at $dsurl/ with no second sign-in" \
-  eval 'curl -s -f --cacert "$AGNI_CA_FILE" -H "Accept: text/html" -b "$jar" "$dsurl/" | grep -q "Agni datasheets"'
+  eval 'grep -q "Agni datasheets" <<<"$(curl -s -f --cacert "$AGNI_CA_FILE" -H "Accept: text/html" -b "$jar" "$dsurl/")"'
 check 2528 "with no session the workbench sends a browser to agni's sign-in (the control)" \
   eval '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --cacert "$AGNI_CA_FILE" -H "Accept: text/html" "$dsurl/")" = "303 $url/signin?next=%2Fdatasheets%2F" ]'
 
