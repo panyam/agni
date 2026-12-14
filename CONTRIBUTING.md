@@ -94,6 +94,14 @@ way a fine tree reads red. A stray `agni serve` on :8080 fails three verdict-lin
 against unmodified `main` before reporting a regression. It also covers what a run leaves behind and
 the rules for generated code.
 
+A pull request's run picks its jobs from its diff (agni issue 2544). `make ci-changes` runs
+ciaffected from panyam/devloop over the files the PR changed since its base. `ci/affected.yaml` maps
+paths and Go packages to the groups that read them. A job whose group the diff doesn't reach skips.
+`testall-go` and `testall-stores` test only the affected Go packages. A file the map doesn't name
+selects every group. A merge-queue batch and main run every group, so a miss fails a batch and never
+reaches main. `make ci-changes BASE=origin/main` prints what your branch would run, with reasons.
+`ciaffected replay --fixture ci/affected_replay.json` checks the map against past PR failures.
+
 - **From a worktree, run `make -k testall`.** A plain `make` stops at the first failure, and then
   `python-test`, `tutorial-runs-check` and `docsite-images-check` never run. Run
   `pnpm install --frozen-lockfile` in a new worktree first, or `proto-check` fails on a missing
