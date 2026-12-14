@@ -8,7 +8,8 @@
 #                     at AGNI_VERSION
 #   team.sh down      delete both namespaces, keeping the cluster and the data
 #   team.sh delete    delete the cluster, keeping the data
-#   team.sh reset     down, delete the data, then up: a server that holds nothing
+#   team.sh reset     down, delete the database, then up: a server that holds nothing, over a
+#                     bucket that keeps its files and the corpus
 #   team.sh status    the pods, the URL and how to sign in
 #   team.sh seed      push agni-samples' team/team.seed; ONE=<folder> pushes that folder alone
 #   team.sh reload    build this checkout into the running dev install and restart its pods
@@ -283,14 +284,16 @@ down() {
 
 reset() {
   down
+  # Only the database goes. The bucket keeps every file: the corpus, and the designs' files, which
+  # are kept by hash, so a seed after the reset pushes the same ones again (agni issue 2528).
   if cluster_up; then
     # Postgres's files belong to its own user in the node, so the node deletes them.
-    docker exec "$cluster-control-plane" rm -rf /team/postgres /team/s3
+    docker exec "$cluster-control-plane" rm -rf /team/postgres
   else
-    rm -rf "$node/postgres" "$node/s3"
+    rm -rf "$node/postgres"
   fi
   rm -rf "$data/seed" "$out/admin.token"
-  pass "deleted the store, the bucket and the seed copies"
+  pass "deleted the store and the seed copies; the bucket keeps its files"
   up
 }
 
