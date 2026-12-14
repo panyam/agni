@@ -18,6 +18,7 @@ import {
   entityBounds,
   entityFrame,
   pathQuads,
+  hatchQuads,
   pinMarkRadius,
   rectRing,
   rectTriangles,
@@ -910,7 +911,10 @@ export class CanvasComponent extends BaseComponent {
         continue;
       }
       const tris: number[] = [];
-      if (g.shape === HighlightShape.PATH) {
+      if (g.shape === HighlightShape.HATCH) {
+        // HATCH (agni issue 2425) draws the PATH marker's width in dashes, opaque, over the lens colour.
+        for (const entity of g.entities) for (const v of hatchQuads(sheet.vertices, sheet.primitives, entity, pathHalfWidth * g.strokeScale)) tris.push(v);
+      } else if (g.shape === HighlightShape.PATH) {
         const w = pathHalfWidth * g.strokeScale; // user width scale (WS9-044)
         // Appended one by one, because a spread passes every number as an argument, and a board's
         // ground net makes too many quads for the call stack (agni issue 1330, on Jetson's GND).

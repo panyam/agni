@@ -1,6 +1,7 @@
 package render
 
 import (
+	"fmt"
 	"math"
 	"slices"
 
@@ -274,6 +275,26 @@ func (p pathStrategy) entity(c *svg.Canvas, e *highlightEntity, fr sheetFrame, c
 	strokeEntity(c, e, fr, color, alpha, p.width)
 }
 
+// hatchStrategy strokes an entity's wires in dashes as wide as PATH, opaque by default, so drawn
+// over a coloured path it reads as stripes (agni issue 2425). A dash and a gap are each
+// hatchDashFactor widths long. TWINNED with hatchQuads in web/src/highlights.ts.
+type hatchStrategy struct{ width float64 }
+
+// hatchDashFactor is a hatch dash's length, and its gap's, in stroke widths.
+const hatchDashFactor = 1.5
+
+func (hatchStrategy) normAlpha(a float32) float64 { return highlightAlpha(a) }
+
+func (h hatchStrategy) entity(c *svg.Canvas, e *highlightEntity, fr sheetFrame, color string, alpha float64) {
+	dash := math.Round(h.width*hatchDashFactor*100) / 100
+	for _, pl := range e.polylines {
+		c.El("polyline", svg.A("fill", "none"), svg.A("stroke", color),
+			svg.F("stroke-opacity", alpha), svg.F("stroke-width", h.width),
+			svg.A("stroke-dasharray", fmt.Sprintf("%g %g", dash, dash)),
+			svg.A("points", points(pl.Points, fr.tx, fr.ty)))
+	}
+}
+
 // strokeScaleOr1 normalizes a spec's stroke_scale: 0/unset or a non-positive value means 1
 // (the default width), matching the proto3 "cannot tell unset from 0" convention.
 func strokeScaleOr1(s float32) float64 {
@@ -379,6 +400,8 @@ func strategyFor(shape geom.HighlightShape, strokeScale float32) highlightStrate
 		return boundingCircleStrategy{strokeScale: strokeScaleOr1(strokeScale)}
 	case geom.HighlightShape_HIGHLIGHT_SHAPE_PATH:
 		return pathStrategy{width: pathStrokePx * strokeScaleOr1(strokeScale)}
+	case geom.HighlightShape_HIGHLIGHT_SHAPE_HATCH:
+		return hatchStrategy{width: pathStrokePx * strokeScaleOr1(strokeScale)}
 	default:
 		return outlineStrategy{}
 	}

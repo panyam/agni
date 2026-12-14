@@ -1,6 +1,8 @@
 package render
 
 import (
+	"fmt"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -446,5 +448,25 @@ func TestHighlightSVGPaintsLayersInTheirOwnColors(t *testing.T) {
 	// the two colors are, they must not be the same one.
 	if baseColor == DefaultHighlightColor {
 		t.Fatal("the base and focus colors are identical, so the layers cannot be told apart")
+	}
+}
+
+// HATCH strokes a net's wires in dashes as wide as PATH, opaque by default, so over a coloured
+// path it reads as stripes (agni issue 2425).
+func TestHighlightSVGHatch(t *testing.T) {
+	g := highlightFixture()
+	path := HighlightSVG(g, g.Sheets[0], []*geom.HighlightSpec{{Nets: []string{"NET1"}, Shape: geom.HighlightShape_HIGHLIGHT_SHAPE_PATH}})
+	hatch := HighlightSVG(g, g.Sheets[0], []*geom.HighlightSpec{{Nets: []string{"NET1"}, Shape: geom.HighlightShape_HIGHLIGHT_SHAPE_HATCH, Color: "#222222"}})
+	pw, hw := firstPolylineWidth(t, path), firstPolylineWidth(t, hatch)
+	if hw != pw {
+		t.Errorf("HATCH stroke-width = %v, want PATH's %v", hw, pw)
+	}
+	dash := math.Round(hw*hatchDashFactor*100) / 100
+	want := fmt.Sprintf(`stroke-dasharray="%g %g"`, dash, dash)
+	if !strings.Contains(hatch, want) || !strings.Contains(hatch, `stroke-opacity="1.0"`) || !strings.Contains(hatch, `stroke="#222222"`) {
+		t.Errorf("HATCH should dash %s, opaque, in its colour:\n%s", want, hatch)
+	}
+	if strings.Contains(path, "stroke-dasharray") {
+		t.Error("PATH dashed")
 	}
 }
