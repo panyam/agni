@@ -463,14 +463,19 @@ func (m *irModel) SpecCorpus(spec *parampb.PartSpec) string {
 
 // supplySymbols is the alias set for a supply voltage, matched after upper-casing and stripping
 // spaces, since producers split subscripts.
+//
+// IOVDD is an MCU's IO supply, the rail its pins and the board share (agni issue 1715). A core
+// supply such as DVDD is left out on purpose. supply-exceeds-abs-max applies a part's tightest
+// supply row to every supply pin, so an RP2040's 1.32 V DVDD maximum would fail its IOVDD pins on
+// 3.3 V. A part with several supplies needs pin bindings, which pin-exceeds-abs-max reads.
 var supplySymbols = map[string]bool{
 	"VIN": true, "VDD": true, "VCC": true, "VDDA": true,
-	"VBAT": true, "VSUP": true, "V+": true,
+	"VBAT": true, "VSUP": true, "V+": true, "IOVDD": true,
 }
 
 // supplySymbolNames lists the supply alias set in the order a note prints it, for Rule.ParamSymbols.
 // TestSupplySymbolsCoverTheAliasSet holds it to supplySymbols.
-var supplySymbolNames = []string{"VIN", "VCC", "VDD", "VDDA", "VBAT", "VSUP", "V+"}
+var supplySymbolNames = []string{"VIN", "VCC", "VDD", "VDDA", "VBAT", "VSUP", "V+", "IOVDD"}
 
 // SupplySymbols returns the supply-voltage alias set for Rule.ParamSymbols (agni issue 1207). A run
 // asks the datasheet tier for these symbols on every part, so a supply value no published spec states

@@ -23,7 +23,7 @@ func TestTheWalkthroughSaysWhatItNarrates(t *testing.T) {
 		t.Fatal(err)
 	}
 	if blocked.Outcome == review.Pass || blocked.Outcome == review.Fail ||
-		!strings.Contains(itemLines(blocked), "unmet:   LM1117 needs VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ (NEEDS_PERSON), open "+lm1117Doc) {
+		!strings.Contains(itemLines(blocked), "unmet:   LM1117 needs VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD (NEEDS_PERSON), open "+lm1117Doc) {
 		t.Errorf("blocked step printed:\n%s", itemLines(blocked))
 	}
 	offered, err := proposals()
