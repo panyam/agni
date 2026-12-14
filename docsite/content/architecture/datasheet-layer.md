@@ -244,6 +244,13 @@ that resolves to a spec pin gets these, and its role from the pin's function, as
 `pin.property`. A pack or a design overrides one pin with an assignment that selects the part number
 and the pin name, and `pin-claims-agree` reports the override at info severity.
 
+A part's output row becomes a datasheet volts claim on the net it drives (agni issues 2418 and
+2462). An LDO's pin table names VOUT a power output, and the claim goes on that pin's net. A buck's
+table often names no output, since the buck drives its output from SW through an inductor. The
+engine then takes the switch pin, found by name, to the inductor's far side. It accepts that net when
+the same part's feedback pin sits on it or one resistor from it. `volts-agreement` compares the claim
+with the net's name and intent.
+
 ![pin resolution precedence]({{.Site.PathPrefix}}/static/images/datasheet/pin-precedence.svg)
 
 Resolution leads with the pin NAME and uses the number only to break ties. **A pin number is a fact
