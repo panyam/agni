@@ -1,13 +1,19 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
 
 // boardFolder writes a Telesis board with parts R1 up to R<n> into dir, beside design.yaml.
@@ -144,5 +150,75 @@ func TestPushOfAFolderWithNoDesignYAMLNeedsASeries(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "design.yaml")); !os.IsNotExist(err) {
 		t.Errorf("design.yaml after the pushes: %v; want none written", err)
+	}
+}
+
+// A new revision starts with its predecessor's artifacts (agni issue 2430), and reads them as the
+// predecessor does: its netlist as the entry and its board as a companion (agni issue 2476). The
+// store kept each copied artifact's type without its entry, so the revision's entry named the
+// netlist's folder, and the preparing that the copy set off failed with no reader for "" files. A
+// push of the next revision leaves no failed operation.
+func TestARevisionReadsItsPredecessorsArtifactsAsThePredecessorDoes(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	srv := serveAnswers(t, viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		answers: openAnswers(t, answersDir), answersVersion: "test-1",
+		parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: roleBoth,
+	})
+	gw := filepath.Join(tutorialProject(t), "boards", "gw")
+	out, err := runDesigns(t, srv.url, "push", gw, "--id", "gw", "--no-project", "--yes")
+	if err != nil {
+		t.Fatalf("push: %v\n%s", err, out)
+	}
+	series := regexp.MustCompile(`series/[a-z0-9]+`).FindString(out)
+	if series == "" {
+		t.Fatalf("push printed no series:\n%s", out)
+	}
+
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	d, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gw2", Design: &webapi.Design{Series: series, Predecessor: "designs/gw"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(d.GetEntryUri(), "/netlist/gateway.edn") || len(d.GetCompanionUris()) != 1 || !strings.HasSuffix(d.GetCompanionUris()[0], "/board/gateway.kicad_pcb") {
+		t.Errorf("the revision made from designs/gw = entry %q, companions %v; want its netlist file and its board", d.GetEntryUri(), d.GetCompanionUris())
+	}
+
+	writeFiles(t, gw, map[string]string{"gateway.edn": readFile(t, filepath.Join(gw, "gateway.edn")) + "\n"})
+	if out, err := runDesigns(t, srv.url, "push", gw, "--id", "gw3", "--series", series, "--yes"); err != nil {
+		t.Fatalf("push of the next revision: %v\n%s", err, out)
+	}
+	ops := webapiconnect.NewOperationServiceClient(http.DefaultClient, srv.url)
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		all, err := ops.ListOperations(ctx, &webapi.ListOperationsRequest{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		settled, failed := 0, []string{}
+		for _, o := range all.GetOperations() {
+			switch o.GetState() {
+			case webapi.OperationState_OPERATION_STATE_DONE:
+				settled++
+			case webapi.OperationState_OPERATION_STATE_FAILED:
+				settled++
+				failed = append(failed, o.GetDesign()+": "+o.GetError())
+			}
+		}
+		if settled == len(all.GetOperations()) {
+			if len(all.GetOperations()) < 3 {
+				t.Fatalf("the pushes left %d operations; want one or more for each of gw, gw2 and gw3", len(all.GetOperations()))
+			}
+			if len(failed) > 0 {
+				t.Errorf("failed operations: %v; want none", failed)
+			}
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("operations still running after 30s: %v", all.GetOperations())
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }

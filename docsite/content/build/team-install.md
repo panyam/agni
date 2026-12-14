@@ -31,6 +31,14 @@ in agni-samples changes. The Jetson baseboard at 1.1.0, 1.1.2 and 1.1.3 becomes 
 and the Jetson project checks under `rulesets/jetson`. `make team-seed ONE=boards/hackrf-one`
 pushes one folder.
 
+A project's folder goes with its `project.yaml`, so the Jetson project's datasheet params, its fan
+header profile and its bring-up query set reach the server in `rulesets/jetson`. The seeder attaches
+that rule set right after the project's first push, as a team sets a project up before its later
+revisions arrive. Files in agni-samples' `team/overlay/<design folder>/` go into that design's copy,
+and an overlay `design.yaml` is added to the copy's own. That is how Glasgow revC3 gets a BOM to
+reconcile against its schematic. Once seeding has pushed every folder, it waits until no operation
+is queued or running, and then names any that failed. A seed should leave none.
+
 ## Change it and look again
 
 At `AGNI_VERSION=dev`, the default, the pods run a binary and web assets from `TEAM_DATA/node/dev`

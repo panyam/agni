@@ -16,10 +16,13 @@ import (
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
 
+	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
@@ -398,5 +401,155 @@ func TestAnyServeReplicaAnswersABoardKeyAnotherHandedOut(t *testing.T) {
 	}
 	if _, err := view.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Layers: []string{"F.Cu"}}); err != nil {
 		t.Errorf("the second replica's GetBoardKeys for the first's keys key = %v; want the keys", err)
+	}
+}
+
+// Imagine a team pushes a board into a project, and then attaches a rule set to the project, as
+// deploy/team's seed does (agni issue 2476). Ingest prepared the board before the rule set was
+// attached. A rule set says what to check for and leaves the board's parts as they were, so the serve
+// role still opens the board from the parts ingest made.
+func TestAttachingARuleSetToAProjectKeepsItsPreparedBoardServed(t *testing.T) {
+	ctx := context.Background()
+	lab := preparedInProject(t)
+	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, lab.ingest.url)
+	strict := &webapi.RuleSet{Config: &webapi.RuleSetConfig{NamingNamespace: "strict", NamingRules: []*configpb.NamingRule{{Name: "can-first", Severity: "warning", Why: "a test convention", Allow: []string{"^CAN"}}}}}
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "strict", RuleSet: strict}); err != nil {
+		t.Fatal(err)
+	}
+	lab.attach(t, "rulesets/strict")
+	lab.checkFinds(t, "strict/can-first")
+	lab.serve.openBoard(t, &webapi.Snapshot{Design: "designs/gateway"})
+	if built, _ := lab.serve.tallies(); built["parse"] != 0 {
+		t.Errorf("the serve role parsed the board %d times; want it read from the parts ingest made", built["parse"])
+	}
+}
+
+// A rule set's datasheet params set the classes a board's bodies carry, so attaching one that holds
+// params changes the board's parts (agni issue 2476). Ingest hears the project change and prepares
+// the design again, and the serve role then checks it under the rule set. Attaching a rule set with
+// no params queues nothing.
+func TestIngestPreparesADesignAgainWhenItsProjectGainsARuleSetWithParams(t *testing.T) {
+	ctx := context.Background()
+	lab := preparedInProject(t)
+	before := lab.operations(t)
+	if len(before) == 0 {
+		t.Fatal("the design has no operation after its write; want the one that prepared it")
+	}
+	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, lab.ingest.url)
+	strict := &webapi.RuleSet{Config: &webapi.RuleSetConfig{NamingNamespace: "strict", NamingRules: []*configpb.NamingRule{{Name: "can-first", Severity: "warning", Why: "a test convention", Allow: []string{"^CAN"}}}}}
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "strict", RuleSet: strict}); err != nil {
+		t.Fatal(err)
+	}
+	lab.attach(t, "rulesets/strict")
+	time.Sleep(3 * recheckQuiet)
+	if got := lab.operations(t); len(got) != len(before) {
+		t.Errorf("after attaching a rule set with no params the design has %d operations; want %d, nothing queued", len(got), len(before))
+	}
+
+	pushProject(t, lab.ingest.url, tutorialProject(t))
+	lab.attach(t, "rulesets/strict", "rulesets/gateway")
+	deadline := time.Now().Add(30 * time.Second)
+	for {
+		ops := lab.operations(t)
+		if len(ops) > len(before) && ops[0].GetState() == webapi.OperationState_OPERATION_STATE_DONE {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("after attaching a rule set with params the design's operations are %v; want a new one, done", ops)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	lab.checkFinds(t, "gateway/")
+}
+
+// lab is a board ingest has prepared in projects/lab, as series/dv0's first revision, with an
+// ingest and a serve role over one store.
+type lab struct {
+	ingest, serve *answersServer
+	project       string
+}
+
+func preparedInProject(t *testing.T) *lab {
+	t.Helper()
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	start := func(role string) *answersServer {
+		return serveAnswers(t, viewerOpts{
+			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+			answers: openAnswers(t, answersDir), answersVersion: "test-1",
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role,
+		})
+	}
+	l := &lab{ingest: start(roleIngest), serve: start(roleServe)}
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, l.ingest.url)
+	p, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab", Project: &webapi.Project{Title: "Lab"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	l.project = p.GetName()
+	s, err := projects.CreateSeries(ctx, &webapi.CreateSeriesRequest{SeriesId: "dv0", Series: &webapi.Series{Title: "DV0", Project: p.GetName()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, l.ingest.url)
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, l.ingest.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway", Series: s.GetName()}}); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ops := webapiconnect.NewOperationServiceClient(http.DefaultClient, l.ingest.url)
+	if op, err := ops.WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000}); err != nil || op.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+		t.Fatalf("WaitOperation(%q) = %v, %v; want the board prepared", resp.GetOperation(), op, err)
+	}
+	return l
+}
+
+// attach makes sets the project's default rule sets.
+func (l *lab) attach(t *testing.T, sets ...string) {
+	t.Helper()
+	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, l.ingest.url)
+	if _, err := projects.UpdateProject(context.Background(), &webapi.UpdateProjectRequest{Project: &webapi.Project{Name: l.project, DefaultRuleSets: sets}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_rule_sets"}}}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// operations are designs/gateway's operations, newest first.
+func (l *lab) operations(t *testing.T) []*webapi.Operation {
+	t.Helper()
+	resp, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, l.ingest.url).ListOperations(context.Background(), &webapi.ListOperationsRequest{Filter: `design = "designs/gateway"`})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resp.GetOperations()
+}
+
+// checkFinds checks designs/gateway on the serve role and wants a finding whose rule starts with
+// rule.
+func (l *lab) checkFinds(t *testing.T, rule string) {
+	t.Helper()
+	ctx := context.Background()
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, l.serve.url).Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: "designs/gateway"}, ReadBoard: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check, err := webapiconnect.NewCheckServiceClient(http.DefaultClient, l.serve.url).CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap.GetName()})
+	if err != nil {
+		t.Fatalf("a check of the prepared board on the serve role = %v; want it answered", err)
+	}
+	if !slices.ContainsFunc(check.GetFindings(), func(f *checkspb.Finding) bool { return strings.HasPrefix(f.GetRule(), rule) }) {
+		t.Errorf("the check's %d findings hold none from %s; want the project's rule set applied", len(check.GetFindings()), rule)
 	}
 }

@@ -657,3 +657,26 @@ func onWire(t *testing.T, m proto.Message) proto.Message {
 	}
 	return out
 }
+
+// A design with no board companion reads its board from its entry. An entry whose format draws no
+// board, such as Parallella-I's OrCAD Capture .dsn, has no board parts to make, and preparing it
+// queued a board pass that failed every time (agni issue 2476).
+func TestBoardPartsArePreparedOnlyFromAFileABoardReaderOpens(t *testing.T) {
+	uri := func(p string) mounts.URI { return mounts.URI{Mount: "m", Path: p} }
+	cases := []struct {
+		name string
+		snap Snap
+		want int
+	}{
+		{"a Capture schematic alone", Snap{Netlist: uri("parallella_schematic.dsn")}, 0},
+		{"an EDIF netlist alone", Snap{Netlist: uri("gateway.edn")}, 0},
+		{"a KiCad board as the entry", Snap{Netlist: uri("gateway.kicad_pcb")}, 1},
+		{"a netlist with a board companion", Snap{Netlist: uri("gateway.edn"), Board: uri("gateway.kicad_pcb")}, 1},
+		{"a Capture schematic with an Allegro board", Snap{Netlist: uri("clay.dsn"), Board: uri("clay.brd")}, 1},
+	}
+	for _, c := range cases {
+		if got := (boardParts{}).prepare(c.snap); len(got) != c.want {
+			t.Errorf("%s: board parts to prepare = %v; want %d", c.name, got, c.want)
+		}
+	}
+}

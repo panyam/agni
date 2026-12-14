@@ -176,15 +176,18 @@ VALUES
   local token
   token=$(cat "$out/admin.token")
 
-  step "a serve pod refuses a write, and the ingress sends it to ingest"
+  # A serve pod takes no write itself. Since agni issue 2372 it passes one on to ingest through
+  # --ingest-url, so a client that reached it directly still makes the design.
+  step "a serve pod passes a write on to ingest, and the ingress sends one to ingest"
   local sp code
   if ! sp=$(forward "$(agni_pods | head -1)" 8080); then
     no "no port-forward to a serve pod"
   else
     code=$(curl -s -o "$out/serve-write.json" -w '%{http_code}' -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
-      -d '{"designId":"refused","design":{"title":"refused"}}' "http://127.0.0.1:$sp/agni.v1.webapi.DesignService/CreateDesign")
-    if [ "$code" = 400 ] && grep -q failed_precondition "$out/serve-write.json"; then
-      pass "a serve pod refuses CreateDesign with FAILED_PRECONDITION"
+      -d '{"designId":"forwarded","design":{"title":"forwarded"}}' "http://127.0.0.1:$sp/agni.v1.webapi.DesignService/CreateDesign")
+    if [ "$code" = 200 ] && AGNI_TOKEN=$token "$agni" designs get forwarded --remote "$url" >/dev/null 2>&1; then
+      pass "a serve pod passes CreateDesign on to ingest, and the design is there through the ingress"
+      AGNI_TOKEN=$token "$agni" designs rm forwarded --remote "$url" >/dev/null 2>&1 || true
     else
       no "a serve pod answered CreateDesign with $code: $(cat "$out/serve-write.json")"
     fi

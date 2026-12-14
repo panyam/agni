@@ -142,27 +142,8 @@ func Err(err error) error {
 	if err == nil {
 		return nil
 	}
-	for _, m := range []struct{ lib, svc error }{
-		{mounts.ErrLFS, service.ErrFailedPrecondition},
-		{mounts.ErrNotFound, service.ErrNotFound},
-		{mounts.ErrExists, service.ErrAlreadyExists},
-		{mounts.ErrInvalidArgument, service.ErrInvalidArgument},
-		{mounts.ErrInvalidPath, service.ErrInvalidPath},
-		{mounts.ErrFixed, service.ErrFailedPrecondition},
-		{mounts.ErrInUse, service.ErrFailedPrecondition},
-		{mounts.ErrReadOnly, service.ErrFailedPrecondition},
-		{mounts.ErrNotLocal, service.ErrFailedPrecondition},
-		{mounts.ErrConflict, service.ErrFailedPrecondition},
-		{mounts.ErrTooLarge, service.ErrResourceExhausted},
-		{mounts.ErrUnavailable, service.ErrUnavailable},
-		{mounts.ErrPermissionDenied, service.ErrPermissionDenied},
-	} {
-		if errors.Is(err, m.lib) && m.lib == mounts.ErrTooLarge {
-			return fmt.Errorf("%w: %w (agni serve's --mount-max-bytes and --mount-max-files set the cap)", m.svc, err)
-		}
-		if errors.Is(err, m.lib) {
-			return fmt.Errorf("%w: %w", m.svc, err)
-		}
+	if errors.Is(err, mounts.ErrTooLarge) && !errors.Is(err, service.ErrResourceExhausted) {
+		return fmt.Errorf("%w: %w (agni serve's --mount-max-bytes and --mount-max-files set the cap)", service.ErrResourceExhausted, err)
 	}
-	return err
+	return service.FromMounts(err)
 }

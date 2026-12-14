@@ -1291,6 +1291,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			lease := records.NewLease(leases, backfillLeaseKey, records.Holder(), backfillLeaseTTL)
 			spawn(func() { backfillParts(life, prep, designSvc.DesignNames, lease, lines, o.backfilled) })
 		}
+		// A design reads under its libraries and its project's rule sets, so a write to one of those
+		// can leave its parts made under others, which a serve replica refuses (agni issue 2476).
+		if packSvc.writes != nil {
+			spawn(func() { recheckParts(life, prep, designSvc.DesignNames, packSvc.writes, lines) })
+		}
 	}
 	if o.prepared != nil {
 		o.prepared(cache, prep)

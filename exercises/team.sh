@@ -77,8 +77,10 @@ team() { make -C "$root" "team-$1" "${@:2}" >>"$out/team-$1.log" 2>&1; }
 kube() { kubectl -n agni-team "$@"; }
 running() { kube get pods -l "$1" --field-selector=status.phase=Running -o name 2>/dev/null | wc -l | tr -d ' '; }
 as_admin() { AGNI_TOKEN=$(cat "$TEAM_DATA/state/admin.token") "$agni" "$@" --remote "$url"; }
-# revision N prints the design that is DV0's revision N, from agni series get.
-revision() { as_admin series get DV0 2>/dev/null | awk -v at="@$1;" '$0 ~ at {print $1; exit}'; }
+# revision N prints the design that is DV0's revision N, from agni series get, and revision_of
+# SERIES N another series' revision N.
+revision_of() { as_admin series get "$1" 2>/dev/null | awk -v at="@$2;" '$0 ~ at {print $1; exit}'; }
+revision() { revision_of DV0 "$1"; }
 latest_is() { local l; l=$(as_admin series get DV0) && grep -q "@$1\$" <<<"${l%%$'\n'*}"; }
 healthy() { curl -s -f -o /dev/null --cacert "$AGNI_CA_FILE" "$url/healthz"; }
 # series_titles prints each series title the manifest names, once.
@@ -122,6 +124,10 @@ step "3. seed it from agni-samples"
 team seed || true
 check "2469 2471" "every series the manifest names is on the server" every_series
 check "2469 2471" "DV0 holds three revisions" latest_is 3
+check 2476 "DV0's revisions are @1, @2 and @3, with no gap a failed push left" \
+  eval '[ -n "$(revision 1)" ] && [ -n "$(revision 2)" ] && [ -n "$(revision 3)" ]'
+check 2476 "seeding leaves no failed operation" \
+  eval '[ -n "$(as_admin operations list)" ] && failed=$(as_admin operations list --state failed) && [ -z "$failed" ]'
 
 step "4. sign in as alice and walk it"
 check 2467 "alice signs in with her local account" \
@@ -134,6 +140,10 @@ check 2471 "DV0 @3 diffs against @2 on the server" \
 check 2471 "the Jetson project checks under rulesets/jetson" \
   eval 'grep -q "rulesets/jetson" <<<"$(as_admin projects get "Jetson AGX Thor baseboard")"'
 check 2476 "a check of DV0 @3 by name runs on the server" eval '[ -n "$d3" ] && as_admin check "$d3" >"$out/check.txt"'
+check 2469 "the Jetson project's fan profile checks DV0 @3's fan header" \
+  eval '[ -n "$d3" ] && grep -q "considered by 2 rule(s)" <<<"$(as_admin check "$d3" --rule jetson-profiles/fan-signal-missing --rule jetson-profiles/fan-signal-dangling)"'
+check 2469 "Glasgow revC3's BOM reconciles against its schematic on the server" \
+  eval 'g=$(revision_of "Glasgow revC3" 1) && [ -n "$g" ] && grep -q "4 rule(s) run" <<<"$(as_admin check "$g" --rule bom-designator-twice --rule bom-line-not-on-board --rule bom-part-not-ordered --rule bom-quantity-mismatch)"'
 
 step "5. take it down and bring it up again"
 team down || true

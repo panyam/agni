@@ -210,12 +210,11 @@ YAML
   done
   [ "$stored" = 1 ] || { no "SeaweedFS stored no 16 MiB object within 30s"; return 1; }
   # SeaweedFS grows the bucket's own volumes on its first uploads, and a push's burst of uploads
-  # finds none writable and is refused. An install kept for days grows them once, up front.
-  if [ -n "${kindstack_volume:-}" ]; then
-    local master
-    master=$(forward deploy/s3 9333) || { no "no port-forward to SeaweedFS's master"; return 1; }
-    curl -s -f -o /dev/null "http://127.0.0.1:$master/vol/grow?collection=agni&count=8" ||
-      { no "SeaweedFS grew no volumes for the bucket"; return 1; }
-  fi
+  # finds none writable and is refused. Every install grows them up front, as an operator sizes a
+  # bucket before a team uses it (agni issue 2476).
+  local master
+  master=$(forward deploy/s3 9333) || { no "no port-forward to SeaweedFS's master"; return 1; }
+  curl -s -f -o /dev/null "http://127.0.0.1:$master/vol/grow?collection=agni&count=8" ||
+    { no "SeaweedFS grew no volumes for the bucket"; return 1; }
   store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
 }

@@ -815,7 +815,10 @@ func expected(w service.ArtifactWrite, a artifactRecord) error {
 }
 
 // keep stores an artifact's files as blobs and classifies them into its record. A typ other than
-// UNSPECIFIED is kept as the artifact's type, and the files are not classified (agni issue 2106).
+// UNSPECIFIED is kept as the artifact's type (agni issue 2106). Its entry and companions still come
+// from the files when they read as that type, so a revision that starts from its predecessor's
+// artifacts, which names each one's type, reads its netlist rather than the artifact's folder (agni
+// issue 2476).
 func (s *DirStore) keep(id string, typ webapi.ArtifactType, files map[string][]byte, now time.Time) (artifactRecord, error) {
 	paths := make([]string, 0, len(files))
 	for p := range files {
@@ -830,16 +833,19 @@ func (s *DirStore) keep(id string, typ webapi.ArtifactType, files map[string][]b
 		}
 		a.Files = append(a.Files, fileRecord{Path: p, Sha256: h, Size: int64(len(files[p]))})
 	}
-	if typ != webapi.ArtifactType_ARTIFACT_TYPE_UNSPECIFIED {
-		a.Type = typ.String()
-		return a, nil
-	}
 	role, err := classifyArtifact(id, paths, func(p string) ([]byte, error) {
 		if b, ok := files[p]; ok {
 			return b, nil
 		}
 		return nil, fs.ErrNotExist
 	})
+	if typ != webapi.ArtifactType_ARTIFACT_TYPE_UNSPECIFIED {
+		a.Type = typ.String()
+		if err == nil && role.typ == typ {
+			a.Entry, a.Companions = role.entry, role.companions
+		}
+		return a, nil
+	}
 	if err != nil {
 		return artifactRecord{}, err
 	}

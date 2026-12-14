@@ -181,8 +181,8 @@ abstract symbol to a concrete implementation.
 
 In the schema, the entry is `ir.BomLine{ref_des, mpn, manufacturer}`. The KiCad reader carries `MPN` and
 `Manufacturer` symbol properties into component attributes as the no-BOM fallback. The join is
-case-insensitive on MPN and nothing fuzzier. A near-miss MPN is a different part until a human
-says otherwise.
+case-insensitive on MPN, with the spaces around it trimmed, and nothing fuzzier. A near-miss MPN
+is a different part until a human says otherwise.
 
 ## `PartSpec` as a type stub for vendor docs
 
