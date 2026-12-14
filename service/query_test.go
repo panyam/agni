@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"github.com/panyam/goapplib/storage/mounts"
 	"os"
 	"path/filepath"
 	"slices"
@@ -12,8 +11,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/panyam/agni/internal/paramtest"
+
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"github.com/panyam/agni/core/check/naming"
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/query"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/readers/formats"
@@ -745,7 +747,7 @@ func TestExamplesEvaluate(t *testing.T) {
 func TestEntityQueriesEvaluate(t *testing.T) {
 	// The project's corpus, so the datasheet question has a spec to answer from.
 	project := filepath.Join("..", "examples", "tutorial-project")
-	specs, err := param.LoadSet(os.DirFS(filepath.Join(project, "params")))
+	specs, err := paramtest.LoadDir(os.DirFS(filepath.Join(project, "params")))
 	if err != nil {
 		t.Fatal(err)
 	}

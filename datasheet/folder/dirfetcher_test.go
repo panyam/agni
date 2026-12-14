@@ -1,4 +1,4 @@
-package param
+package folder
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"testing"
 	"testing/fstest"
 	"time"
+
+	"github.com/panyam/agni/core/param"
 )
 
 // testdataFS is the package's testdata as a MapFS, so a test can add an index or publish a file.
@@ -13,7 +15,7 @@ func testdataFS(t *testing.T, files ...string) fstest.MapFS {
 	t.Helper()
 	fsys := fstest.MapFS{}
 	for _, f := range files {
-		data, err := os.ReadFile("testdata/" + f)
+		data, err := os.ReadFile("../../core/param/testdata/" + f)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -29,7 +31,7 @@ func TestDirFetcherAnswersRemotesDemandPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, _ := remoteAt(d, time.Minute)
+	r := param.NewRemote(d, time.Minute)
 	design := []string{"LM1117", "txb0104", "NOT-SEEDED"}
 	for range 2 {
 		if err := r.Prefetch(context.Background(), design); err != nil {
@@ -48,7 +50,7 @@ func TestDirFetcherAnswersRemotesDemandPath(t *testing.T) {
 }
 
 // A folder with a corpus index answers at the index's generation. A publish adds a spec and moves the
-// generation, and the next fetch after maxAge sees it without a restart.
+// generation, and the next fetch after the generation check sees it without a restart.
 func TestDirFetcherFollowsTheIndexGeneration(t *testing.T) {
 	fsys := testdataFS(t, "lm1117.textproto")
 	fsys[CorpusIndexFile] = &fstest.MapFile{Data: []byte(`{"generation": 7, "entries": []}`)}
@@ -59,7 +61,7 @@ func TestDirFetcherFollowsTheIndexGeneration(t *testing.T) {
 	if g, _ := d.Generation(context.Background()); g != 7 {
 		t.Errorf("generation = %d, want the index's 7", g)
 	}
-	r, now := remoteAt(d, time.Minute)
+	r := param.NewRemote(d, time.Minute)
 	if err := r.Prefetch(context.Background(), []string{"TXB0104"}); err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +71,10 @@ func TestDirFetcherFollowsTheIndexGeneration(t *testing.T) {
 	published := testdataFS(t, "txb0104.textproto")
 	fsys["txb0104.textproto"] = published["txb0104.textproto"]
 	fsys[CorpusIndexFile] = &fstest.MapFile{Data: []byte(`{"generation": 8, "entries": []}`)}
-	*now = now.Add(2 * time.Minute)
+	// Refresh asks the generation as a fetch after maxAge does.
+	if _, err := r.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
 	if err := r.Prefetch(context.Background(), []string{"TXB0104"}); err != nil {
 		t.Fatal(err)
 	}

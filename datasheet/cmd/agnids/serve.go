@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	skmw "github.com/panyam/servicekit/middleware"
 
 	"github.com/spf13/cobra"
@@ -351,7 +353,7 @@ func corpusListing(ctx context.Context, c *storeurl.Corpus, mount string) (param
 	if err != nil {
 		return nil, fmt.Errorf("--corpus %q: %w", c, err)
 	}
-	return param.NewIndexListing(fsys, mount), nil
+	return folder.NewIndexListing(fsys, mount), nil
 }
 
 // corpusStore classifies a corpus.Reader's errors for the service.

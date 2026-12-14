@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -57,14 +59,14 @@ func runAgnids(t *testing.T, args ...string) (string, error) {
 // draft.
 func TestPublishedDraftIsSeededAndIndexed(t *testing.T) {
 	dir := draftCorpus(t)
-	if set, err := param.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("ACME-LDO-1V8") != nil {
+	if set, err := folder.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("ACME-LDO-1V8") != nil {
 		t.Fatalf("before publishing: err %v, or the draft was seeded", err)
 	}
 	out, err := runAgnids(t, "publish", "acme-ldo-1v8", "--corpus", dir)
 	if err != nil || !strings.Contains(out, "published acme-ldo-1v8") || !strings.Contains(out, "index generation 1") {
 		t.Fatalf("publish: %q, %v", out, err)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil || set.Lookup("ACME-LDO-1V8") == nil {
 		t.Fatalf("after publishing LoadSet does not seed the part: %v", err)
 	}
@@ -173,7 +175,7 @@ func TestMergeMuxRewritesThePublishedSpec(t *testing.T) {
 	if len(files) != 1 {
 		t.Fatalf("the corpus must still hold one spec file, got %v", files)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +202,7 @@ func TestMergeMuxJoinsUnlessToldToReplace(t *testing.T) {
 	}
 	ptb3 := func() []string {
 		t.Helper()
-		set, err := param.LoadSet(os.DirFS(dir))
+		set, err := folder.LoadSet(os.DirFS(dir))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -252,7 +254,7 @@ pins:
 	if !strings.Contains(out, "published KW47.textproto for KW47") {
 		t.Errorf("output: %q", out)
 	}
-	if set, err := param.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("KW47") == nil {
+	if set, err := folder.LoadSet(os.DirFS(dir)); err != nil || set.Lookup("KW47") == nil {
 		t.Errorf("the reference must be seeded: %v", err)
 	}
 }

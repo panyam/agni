@@ -1,9 +1,6 @@
 package param
 
 import (
-	"bytes"
-	"fmt"
-	"io/fs"
 	"strings"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -46,69 +43,4 @@ func (s ParamSet) Lookup(mpn string) *parampb.PartSpec {
 		return nil
 	}
 	return s[MPNKey(mpn)]
-}
-
-// LoadSet walks fsys for *.textproto PartSpecs, validates each, and indexes them by
-// MPN. It is all-or-nothing. Any file that fails to parse or Validate, and any two
-// files claiming the same MPN, fail the whole load with the offending file named, so a
-// bad spec never silently shrinks the corpus.
-func LoadSet(fsys fs.FS) (ParamSet, error) {
-	files, err := LoadCorpus(fsys)
-	if err != nil {
-		return nil, err
-	}
-	set := make(ParamSet, len(files))
-	for _, f := range files {
-		set[MPNKey(f.Spec.Mpn)] = f.Spec
-	}
-	return set, nil
-}
-
-// SeededFile is one corpus file as LoadCorpus read it. It holds the spec, its path within the corpus,
-// and the bytes it was parsed from. A caller that keeps an index of the corpus can then hash exactly
-// what was validated rather than reading the file a second time.
-type SeededFile struct {
-	Spec *parampb.PartSpec
-	File string
-	Data []byte
-}
-
-// LoadCorpus makes the same walk as LoadSet and keeps each file. It applies the same all-or-nothing
-// rules. Only *.textproto is read, and a workbench draft is never one, so a draft never seeds
-// anything. Every file must parse and Validate, and two files claiming one MPN fail the load. Files
-// come back in walk order, which is lexical by path. The datasheet service builds its corpus index
-// from LoadCorpus, so the index and every eager load agree on what the corpus holds.
-func LoadCorpus(fsys fs.FS) ([]SeededFile, error) {
-	var files []SeededFile
-	from := map[string]string{}
-	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() || !strings.HasSuffix(path, ".textproto") {
-			return nil
-		}
-		data, err := fs.ReadFile(fsys, path)
-		if err != nil {
-			return err
-		}
-		spec, err := Load(bytes.NewReader(data))
-		if err != nil {
-			return fmt.Errorf("%s: %w", path, err)
-		}
-		if err := Validate(spec); err != nil {
-			return fmt.Errorf("%s: %w", path, err)
-		}
-		key := MPNKey(spec.Mpn)
-		if prev, dup := from[key]; dup {
-			return fmt.Errorf("%s: duplicate spec for mpn %q (already loaded from %s)", path, spec.Mpn, prev)
-		}
-		from[key] = path
-		files = append(files, SeededFile{Spec: spec, File: path, Data: data})
-		return nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return files, nil
 }

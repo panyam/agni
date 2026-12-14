@@ -3,14 +3,15 @@ package main
 import (
 	"context"
 	"errors"
-	"github.com/panyam/goapplib/storage/mounts"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/panyam/agni/datasheet/folder"
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"google.golang.org/protobuf/encoding/protojson"
 
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -100,7 +101,7 @@ func TestOSDraftStorePublishes(t *testing.T) {
 	if err != nil || p.Generation != 2 || p.Replaced {
 		t.Fatalf("Publish = %+v, %v; want generation 2, not a replacement", p, err)
 	}
-	set, err := param.LoadSet(os.DirFS(dir))
+	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil || set.Lookup("ACME-LDO-1V8") == nil {
 		t.Fatalf("the published spec does not load: %v", err)
 	}
@@ -177,7 +178,7 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	store := newOSDraftStore(dir)
-	read, err := param.NewDirFetcher(os.DirFS(dir))
+	read, err := folder.NewDirFetcher(os.DirFS(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +195,7 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	if err != nil || after != gen || after <= before {
 		t.Errorf("the read server's generation went %d -> %d (%v); want it to move to %d", before, after, err, gen)
 	}
-	listed, err := param.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
+	listed, err := folder.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
 	if err != nil || len(listed) != 1 || listed[0].GetVariants()[0] != "LM1117" {
 		t.Errorf("the corpus lists %v, %v; want the one row written", listed, err)
 	}

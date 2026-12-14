@@ -26,12 +26,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/folder"
 )
 
 // IndexFile is the index's name inside the corpus directory. LoadSet reads only *.textproto, so the
 // index never reaches a check as if it were a spec.
-const IndexFile = param.CorpusIndexFile
+const IndexFile = folder.CorpusIndexFile
 
 // ErrNoIndex is what Read reports for a corpus that has never been indexed.
 var ErrNoIndex = errors.New("the corpus has no index")
@@ -54,12 +54,12 @@ type Entry struct {
 	Hash string `json:"hash"`
 }
 
-// Build walks the corpus with param.LoadCorpus, the walk LoadSet makes, and indexes what it finds.
+// Build walks the corpus with folder.LoadCorpus, the walk LoadSet makes, and indexes what it finds.
 // Build is all-or-nothing for the same reason LoadSet is. A file that does not parse or Validate
 // fails the build with the file named, and so do two files claiming one MPN. The build never leaves a
 // spec out of the index. The result has generation zero, and Refresh decides the generation.
 func Build(corpus fs.FS) (*Index, error) {
-	files, err := param.LoadCorpus(corpus)
+	files, err := folder.LoadCorpus(corpus)
 	if err != nil {
 		return nil, err
 	}

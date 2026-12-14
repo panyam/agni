@@ -9,7 +9,7 @@
 // Two lookups get conflated once a retrieval index exists, and conflating them puts a confident
 // wrong answer in front of a design review:
 //
-//   - A FACT lookup is exact, keyed by part and symbol. param.LoadSet refuses a near-miss MPN,
+//   - A FACT lookup is exact, keyed by part and symbol. folder.LoadSet refuses a near-miss MPN,
 //     because a near-miss is a different part until a human says otherwise.
 //   - PASSAGE retrieval is fuzzy by construction, and puts a person or an extractor in front of
 //     the right paragraph.

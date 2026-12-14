@@ -31,7 +31,7 @@ type Lister interface {
 // Prefetcher is a ParamProvider that has to fetch before it can answer. Imagine a provider that
 // reaches its corpus over a network, and the service is unreachable. Lookup returns no error, so the
 // provider could only return nil. A nil reads as "this part is not seeded", and every datasheet rule
-// skips the part silently. LoadSet's all-or-nothing rule exists to prevent that shrink. So whoever
+// skips the part silently. folder.LoadSet's all-or-nothing rule exists to prevent that shrink. So whoever
 // builds a model calls Prefetch with every MPN the design names, where a context and an error exist.
 // Lookup then answers from what was fetched.
 type Prefetcher interface {

@@ -7,6 +7,8 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -49,7 +51,7 @@ func TestPromoteWritesAValidDraftAsASeededSpec(t *testing.T) {
 		t.Errorf("File = %q, Replaces = %v; want LM1117.textproto into an empty corpus", got.File, got.Replaces)
 	}
 	// What was written loads back through the same path every check uses, and is the same spec.
-	set, err := param.LoadSet(fstest.MapFS{got.File: {Data: got.Text}})
+	set, err := folder.LoadSet(fstest.MapFS{got.File: {Data: got.Text}})
 	if err != nil {
 		t.Fatalf("the promoted text does not load: %v", err)
 	}

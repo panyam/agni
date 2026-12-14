@@ -10,11 +10,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -190,7 +191,7 @@ func writePromoted(ctx context.Context, c *storeurl.Corpus, decide func(fs.FS, *
 	if _, err := c.Put(ctx, p.File, p.Text, mounts.AnyVersion); err != nil {
 		return nil, err
 	}
-	if _, err := param.LoadSet(fsys); err != nil {
+	if _, err := folder.LoadSet(fsys); err != nil {
 		if prevErr == nil {
 			_, _ = c.Put(context.WithoutCancel(ctx), p.File, prevText, mounts.AnyVersion)
 		} else {
@@ -209,7 +210,7 @@ func writePromoted(ctx context.Context, c *storeurl.Corpus, decide func(fs.FS, *
 // (agni issue 2516). It holds the publish lock, so a publication and a listing never race on the
 // index.
 func (s *draftStore) PutListing(ctx context.Context, rows []*parampb.Datasheet) (uint64, error) {
-	text, err := param.MarshalIndex(rows)
+	text, err := folder.MarshalIndex(rows)
 	if err != nil {
 		return 0, err
 	}
@@ -227,17 +228,17 @@ func (s *draftStore) PutListing(ctx context.Context, rows []*parampb.Datasheet) 
 	if err != nil {
 		return 0, err
 	}
-	if _, err := s.c.Put(ctx, param.IndexFile, text, mounts.AnyVersion); err != nil {
+	if _, err := s.c.Put(ctx, folder.IndexFile, text, mounts.AnyVersion); err != nil {
 		return 0, err
 	}
-	// A read server answers an unindexed corpus at generation 1 (param.DirFetcher), so the first index
+	// A read server answers an unindexed corpus at generation 1 (folder.DirFetcher), so the first index
 	// starts past it.
 	ix := &corpus.Index{Generation: 2}
 	if prev != nil {
 		ix = &corpus.Index{Generation: prev.Generation + 1, Entries: prev.Entries}
 	}
 	if err := writeIndex(ctx, s.c, ix, indexVersion); err != nil {
-		return 0, fmt.Errorf("%s was written but the generation did not move, so run `agnids index %s`: %w", param.IndexFile, s.c, err)
+		return 0, fmt.Errorf("%s was written but the generation did not move, so run `agnids index %s`: %w", folder.IndexFile, s.c, err)
 	}
 	return ix.Generation, nil
 }

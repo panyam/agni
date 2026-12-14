@@ -3,9 +3,10 @@ package dsservice
 import (
 	"context"
 	"errors"
-	"github.com/panyam/goapplib/storage/mounts"
 	"strings"
 	"testing"
+
+	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/core/param"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
@@ -287,7 +288,7 @@ func TestSaveAndGetAnnotations(t *testing.T) {
 // author's work. Without this rule, every mutation path would have to preserve an invariant or
 // strand the document.
 //
-// Nothing downstream needs the gate. A draft is saved as drafts/<MPN>.draft.json and param.LoadSet
+// Nothing downstream needs the gate. A draft is saved as drafts/<MPN>.draft.json and folder.LoadSet
 // reads *.textproto, so a draft cannot reach the corpus by sitting on disk. Publishing is a
 // separate step, and param.Validate belongs there.
 func TestSaveDraftRecordsWhateverTheAuthorHas(t *testing.T) {

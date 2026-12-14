@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/panyam/agni/datasheet/folder"
+
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/core/param"
@@ -35,7 +37,7 @@ func TestAgnidsResolvesAPartFromItsDocIR(t *testing.T) {
 	}
 	writePDF(t, filepath.Join(dir, derivedDir, sha256Hex("pdf-lm1117"), docFile), string(docIR))
 	const doc = "mount://datasheets/ti/LM1117.pdf"
-	writePDF(t, filepath.Join(dir, param.IndexFile), "documents:\n  - pdf: ti/LM1117.pdf\n    kind: datasheet\n    variants: [LM1117]\n")
+	writePDF(t, filepath.Join(dir, folder.IndexFile), "documents:\n  - pdf: ti/LM1117.pdf\n    kind: datasheet\n    variants: [LM1117]\n")
 
 	published, err := openCorpus(dir, io.Discard)
 	if err != nil {
