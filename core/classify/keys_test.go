@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
@@ -120,3 +121,25 @@ func TestParseAmps(t *testing.T) {
 }
 
 func ptr(f float64) *float64 { return &f }
+
+// A name's tolerance widens it for agreement only: volts.max and volts.min read the name's point, so
+// supply-exceeds-abs-max judges the voltage a name states. A datasheet's range still reads whole.
+func TestAMaxReadingTakesANamesPoint(t *testing.T) {
+	v, err := BuildRoleVocab(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var props []*ir.Property
+	for _, c := range v.NetNameClaims("+24V") {
+		props = append(props, claimProperty(c, &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME}))
+	}
+	if r, ok := ReadProperty(props, PropVolts, ReadMax); !ok || r.Value != 24 {
+		t.Errorf("+24V's max reading = %v, %v, want the name's 24 V, not its widened 25.2", r.Value, ok)
+	}
+	lo, hi := 23.0, 26.0
+	props = append(props, &ir.Property{Key: PropVolts, Value: "24", Num: ptr(24), Min: &lo, Max: &hi,
+		Source: &ir.PropertySource{Kind: ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DATASHEET}})
+	if r, _ := ReadProperty(props, PropVolts, ReadMax); r.Value != 26 {
+		t.Errorf("max reading with a datasheet range = %v, want its 26", r.Value)
+	}
+}
