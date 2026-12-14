@@ -168,6 +168,17 @@ it rather than treating every part as unseeded. Suppose instead someone edits a 
 running server's index. The server refuses that file until `agnids index` is run over it, or the
 server restarts. Serving an unvalidated file would hand out a spec nobody checked.
 
+`agni params serve <dir>` is a light stand-in for `agnids`. It serves a folder of specs over the
+same `PartSpecService`, with no workbench and no datasheet module. A folder with a
+`corpus.index.json` answers at its generation and reloads when it moves, and a folder without one
+answers at generation 1. It has no sign-in, so it listens on localhost unless `--addr` says
+otherwise.
+
+```
+agni params serve examples/properties-project/params
+agni serve --mount boards=~/boards --params-url http://127.0.0.1:8090
+```
+
 A project's own `params/` sits over the shared corpus, part by part. The project's spec answers for
 every MPN it seeds and the shared corpus answers for the rest, the same way over `--params`. Every
 datasheet citation says which corpus it came from: a verdict's citation carries `corpus` as

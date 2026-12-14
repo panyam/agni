@@ -522,6 +522,22 @@ agni params LM1117 --design boards/gateway/gateway.kicad_sch
 agni params LM1117 --params seed/ --format json
 ```
 
+### `params serve <dir>`
+
+Serve every `PartSpec` in a folder over `PartSpecService`, for `agni serve --params-url`. The folder
+is a path or a `file://` URL, and it loads all or nothing, as `--params` does. A folder with a
+`corpus.index.json` answers at the index's generation and reloads its specs when the generation
+moves. A folder without one answers at generation 1. It has no sign-in.
+
+| flag | what it does |
+|---|---|
+| `--addr <addr>` | the address to listen on, `127.0.0.1:8090` by default |
+
+```
+agni params serve examples/properties-project/params
+agni serve --params-url http://127.0.0.1:8090
+```
+
 ### `results <file>`
 
 Render a check-result document written earlier by `check --results-out` or `review --results-out`.

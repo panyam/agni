@@ -67,6 +67,9 @@ func (c *ConfigResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisCo
 		out.InterfaceProfiles = append(out.InterfaceProfiles, ps...)
 		out.Profiles = true
 	}
+	// Every params folder seeds the project, and the first folder that seeds a part decides it (agni
+	// issue 2474).
+	var specs param.ParamSet
 	for _, uri := range cfg.GetParamUris() {
 		d, sub, err := c.source(uri)
 		if err != nil {
@@ -77,7 +80,17 @@ func (c *ConfigResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisCo
 		if err != nil {
 			return service.ResolvedConfig{}, fmt.Errorf("%s params %s: %w", namespace, uri, err)
 		}
-		out.Specs = set
+		if specs == nil {
+			specs = param.ParamSet{}
+		}
+		for mpn, spec := range set {
+			if _, seeded := specs[mpn]; !seeded {
+				specs[mpn] = spec
+			}
+		}
+	}
+	if specs != nil {
+		out.Specs = specs
 	}
 	for _, uri := range cfg.GetSymbolPathUris() {
 		u, err := mounts.ParseURI(uri)
