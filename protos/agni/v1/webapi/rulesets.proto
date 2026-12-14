@@ -5,6 +5,7 @@ package agni.v1.webapi;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/config/naming.proto";
+import "agni/v1/config/packs.proto";
 import "agni/v1/webapi/config.proto";
 import "agni/v1/webapi/designs.proto";
 import "agni/v1/webapi/snapshot.proto";
@@ -76,6 +77,11 @@ message RuleSetConfig {
   string naming_namespace = 6;
   // naming_rules are the naming rules, `conventions.rules` in project.yaml.
   repeated agni.v1.config.NamingRule naming_rules = 7;
+  // edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+  // key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+  map<string, agni.v1.config.EdgeClass> edge_classes = 8;
+  map<string, agni.v1.config.GroupKind> group_kinds = 9;
+  repeated agni.v1.config.Assert asserts = 10;
 }
 
 // RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".

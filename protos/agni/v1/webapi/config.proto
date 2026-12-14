@@ -8,6 +8,7 @@ import "agni/v1/checks/checks.proto";
 import "agni/v1/config/bom.proto";
 import "agni/v1/config/intent.proto";
 import "agni/v1/config/naming.proto";
+import "agni/v1/config/packs.proto";
 
 // This file defines AnalysisConfig. It is the one shape for the config that decides WHAT a design is
 // checked against.
@@ -136,6 +137,12 @@ message AnalysisConfig {
   // then became a section of a descriptor and a value here (agni issues 824, 828).
   reserved 2, 5, 6;
   reserved "conventions_uri", "checklist_uri", "intent_uri";
+
+  // edge_classes, group_kinds and asserts say what to check, as a rule set does (agni 2491). They
+  // load and are checked, and nothing evaluates them yet.
+  map<string, agni.v1.config.EdgeClass> edge_classes = 17;
+  map<string, agni.v1.config.GroupKind> group_kinds = 18;
+  repeated agni.v1.config.Assert asserts = 19;
 }
 
 // NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
