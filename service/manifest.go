@@ -18,6 +18,7 @@ import (
 	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -180,7 +181,17 @@ func partInputs(s *DesignViewService, snap Snap, p partProducer, variant string,
 	h.Write(conf)
 	// A pack keeps its name when its files change, so each pack's content hash goes in too (agni issue
 	// 2259). Without it a manifest called parts done that a read would make again under the new pack.
+	// A rule set says what to check for, and only its datasheet params change a part, through the
+	// classes a board's bodies carry. So a rule set goes in by its params alone, and one with none
+	// stays out. Otherwise attaching a rule set to a project leaves every design it holds refused on a
+	// serve replica until ingest prepares it again (agni issue 2476).
 	for _, p := range snap.Packs {
+		if strings.HasPrefix(p.GetName(), ruleSetsKind.prefix) {
+			if params := ruleSetParams(p); params != "" {
+				fmt.Fprintf(h, "pack\x00%s\x00%s\x00", p.GetName(), params)
+			}
+			continue
+		}
 		fmt.Fprintf(h, "pack\x00%s\x00%s\x00", p.GetName(), p.GetHash())
 	}
 	write := func(a *webapi.Artifact) {
@@ -200,6 +211,26 @@ func partInputs(s *DesignViewService, snap Snap, p partProducer, variant string,
 		}
 		for _, a := range arts {
 			write(a)
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// ruleSetParams names a rule set's datasheet params and their files' content, or is "" for a rule
+// set that holds none.
+func ruleSetParams(p *storepb.KeptRecord) string {
+	uris := p.GetConfig().GetParamUris()
+	if len(uris) == 0 {
+		return ""
+	}
+	h := sha256.New()
+	params := &webapi.AnalysisConfig{ParamUris: uris}
+	for _, u := range uris {
+		fmt.Fprintf(h, "uri\x00%s\x00", u)
+	}
+	for _, f := range p.GetFiles() {
+		if configNames(params, f.GetPath()) {
+			fmt.Fprintf(h, "%s\x00%s\x00", f.GetPath(), f.GetSha256())
 		}
 	}
 	return hex.EncodeToString(h.Sum(nil))

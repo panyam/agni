@@ -93,6 +93,41 @@ func TestAManifestsInputsFollowEachLibrarysContent(t *testing.T) {
 	}
 }
 
+// A rule set says what to check for, so attaching one, or changing its rules, leaves a design's parts
+// as they were (agni issue 2476). Its datasheet params can change the classes a board's bodies carry,
+// so a rule set that holds params goes into the inputs by their content.
+func TestAManifestsInputsFollowARuleSetByItsParamsAlone(t *testing.T) {
+	svc := NewDesignViewService(fakeLoader{}, noNative{}, render.DefaultStyle, nil)
+	rec := &webapi.Design{}
+	inputs := func(packs ...*storepb.KeptRecord) string {
+		return partInputs(svc, Snap{Packs: packs}, boardParts{}, "", rec, nil)
+	}
+	rules := func(hash string) *storepb.KeptRecord {
+		return &storepb.KeptRecord{Name: "rulesets/house", Hash: hash, Config: &webapi.AnalysisConfig{RuleUris: []string{"rules"}},
+			Files: []*webapi.SnapshotFile{{Path: "rules/a.dl", Sha256: hash}}}
+	}
+	params := func(sha string) *storepb.KeptRecord {
+		return &storepb.KeptRecord{Name: "rulesets/house", Hash: "sha256:" + sha, Config: &webapi.AnalysisConfig{ParamUris: []string{"params"}, RuleUris: []string{"rules"}},
+			Files: []*webapi.SnapshotFile{{Path: "params/u1.textproto", Sha256: sha}, {Path: "rules/a.dl", Sha256: "sha256:r"}}}
+	}
+	bare := inputs()
+	if got := inputs(rules("sha256:aaa")); got != bare {
+		t.Errorf("a rule set with no params gives inputs %s; want those of none, %s", got, bare)
+	}
+	if got := inputs(rules("sha256:bbb")); got != bare {
+		t.Errorf("a rule set whose rules changed gives inputs %s; want those of none, %s", got, bare)
+	}
+	if inputs(params("p1")) == bare {
+		t.Errorf("a rule set holding params gives the inputs of none, %s; want its params counted", bare)
+	}
+	if inputs(params("p1")) == inputs(params("p2")) {
+		t.Errorf("a rule set whose params changed gives the same inputs; want new ones")
+	}
+	if got := inputs(&storepb.KeptRecord{Name: "libraries/house", Hash: "sha256:aaa"}); got == bare {
+		t.Errorf("a library gives the inputs of none, %s; want it counted", bare)
+	}
+}
+
 // A manifest in memory is written only on the version a writer read, as one in --answers-store is
 // (agni issue 2265).
 func TestMemoryManifestsRefuseAStaleVersion(t *testing.T) {
