@@ -33,8 +33,9 @@ Last pruned 2026-12-14, at `cca52df38`.
   #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
   workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
   `make -C exercises corpus` passed 17, waited 1 (#2503), failed 0 on the merged code with
-  agni-samples PR 42's branch. Next: #2523 (agni reads
-  facts only as a service client) or #2503. Follow-ups are on #2515.
+  agni-samples PR 42's branch. agni-samples v0.1.25 carries `team/corpus/index.yaml` (#46). The
+  team install reads a samples checkout, so agni's pin stays at v0.1.24. Next: #2503, then #2523
+  (agni reads facts only as a service client). Follow-ups are on #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run (datasheets): PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
