@@ -13,9 +13,9 @@ Last pruned 2026-12-14, at `401dfe96a`.
 
 ## At a glance
 
-- **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
-  steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
-  Azure sandbox, waits on #2275's live run.
+- Mission #2276 (MCP sign-in) closed 2026-12-14: `make -C exercises mcp-oauth` passes steps 1 to 5,
+  and real Claude Code signed in to a local `agni serve --mcp` for step 6. It signs in with a client
+  ID metadata document, which the exercise doesn't cover (#2540). #2521 moved to #1806.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - **#1611, markup** (5 of 12, active). PR 2511 (ab208f6) closed #1594 and #1616: marks, the
