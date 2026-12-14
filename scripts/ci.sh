@@ -53,6 +53,12 @@ free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",
 cores() { getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2; }
 
 # The pnpm workspace's one install. On GitHub the setup action has run it already.
+# A merge-queue batch (mq/batch-<sha>) reruns every Go test rather than reusing cached results. go
+# test checks only the files inside the module, so a result can outlive a change to the samples in
+# ~/.cache/agni or a Docker image. The batch tests the exact commit main moves to, so it runs them
+# all, and a PR keeps the cached ones (agni issue 2544). Other go commands ignore -count.
+case "${GITHUB_REF:-}" in refs/heads/mq/*) export GOFLAGS="${GOFLAGS:+$GOFLAGS }-count=1" ;; esac
+
 # On CI, deps also gives every tracked file an mtime from its content, so go test can reuse the
 # results the job's Go cache holds (agni issue 2544). A laptop keeps its real mtimes.
 deps() {
