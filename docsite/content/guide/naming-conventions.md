@@ -452,19 +452,28 @@ lexicon:
 The unit may carry a multiplier prefix, which scales only a bare number, so a capacitor marked `10u`
 is still 10 µF. A unit the engine cannot read, or a class it does not ship, fails the load.
 
-### Part numbers, values and do-not-populate
+### Part numbers, makers, values and do-not-populate
 
-A part's number, its value and whether it is fitted are read from its attributes, and `attribute`
-names the keys:
+A part's number, its maker, its value and whether it is fitted are read from its attributes, and
+`attribute` names the keys:
 
 ```yaml
 lexicon:
   attribute:
-    mpn:        { keys: ["Manufacturer_No"] }   # MPN, Manufacturer_PN, Part Number and others by default
-    value:      { keys: ["Wert"] }              # Value and three aliases by default
-    dnp:        { keys: ["DNF"] }               # dnp by default
-    dnp_values: { keys: ["fit-no"] }            # yes, true, 1, y and DNP by default
+    mpn:          { keys: ["Manufacturer_No"] }   # MPN, Manufacturer_PN, Part Number and others by default
+    manufacturer: { keys: ["Hersteller"] }        # Manufacturer, MFR and others by default
+    value:        { keys: ["Wert"] }              # Value and three aliases by default
+    dnp:          { keys: ["DNF"] }               # dnp by default
+    dnp_values:   { keys: ["fit-no"] }            # yes, true, 1, y and DNP by default
+  manufacturer:
+    "Acme Power": { keys: ["ACME", "Acme Pwr"] }  # the other names a maker is stated under
 ```
+
+A part's maker is compared with a datasheet entry's maker by the name `manufacturer` gives it, so a
+schematic's `TI` matches an entry from `Texas Instruments`. The built-in names cover makers such as
+TI, ON Semiconductor and STMicroelectronics. A legal word such as Inc. needs no entry, and neither does
+a division a maker's own name begins, such as Vishay Siliconix for Vishay. `replace: true` on a maker
+drops its built-in names.
 
 Keys match without regard to case and are tried in order. The first key holding a non-empty value
 on the part gives the answer. Each list is added to the built-ins, after them, unless you say

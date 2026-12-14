@@ -852,9 +852,22 @@ when the corpus's generation moves ([parts](../parts/#drawings-and-the-class-lay
 agni issue 2501). A server's design read keeps a fetched corpus out, so a read cached before a
 publish holds no class that the publish changed.
 
-A part's facts are keyed by its MPN, upper-cased with surrounding spaces trimmed (`param.MPNKey`).
-Choosing among several makers' entries for one MPN, and a BOM's approved alternates, is agni issue
-2503.
+A part's facts are keyed by its MPN, upper-cased with surrounding spaces trimmed (`param.MPNKey`),
+and by its maker (agni issue 2503). A part number several makers sell, such as 2N7002, can have an
+entry per maker, and a corpus refuses two entries for one MPN only when they share a maker or either
+names none. `classify.StampManufacturer` reads a part's maker at ingestion into
+`Component.manufacturer`, in the name the lexicon gives it, and a BOM line's manufacturer answers for
+a part whose number the BOM gives (`check.PartMakers`). Two makers' names match when their keys
+match once legal words are dropped, or when one begins the other (`param.SameMaker`).
+
+A part that names its maker is judged against that maker's entry alone, and a maker with no entry of
+its own leaves the part unjudged, never judged on another maker's figures. A part that names none is
+judged against each. The run evaluates a rule once per candidate, run i giving each part its i-th
+entry, and keeps the worse verdict about each subject. So a part passes only if every maker's entry
+passes it, a failure cites the maker whose figures failed, and a pass cites every maker. Each
+citation's `manufacturer` names its entry's maker. A query's datasheet facts read the first maker's
+entry. A design's summary lists the placements that name no part number (`unnumbered_parts`, and
+`agni stats`), since no entry joins to them. A BOM's approved alternates are still agni issue 2503.
 
 A user-facing walkthrough is in [the datasheets guide](../../guide/datasheets/), and the map from
 software concepts to the hardware nouns used here is in
