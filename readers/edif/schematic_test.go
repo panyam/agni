@@ -793,6 +793,8 @@ func TestBackAnnotatedEdsNetlistAndGeometryAgree(t *testing.T) {
 		for _, tc := range []struct{ file, want string }{
 			{"backannotate-inline-mismatch.eds", "R1001"},
 			{"backannotate-only.eds", "U101"},
+			{"viewmap-in-cell.eds", "R1001"},
+			{"viewmap-under-design.eds", "R1001"},
 		} {
 			t.Run(tc.file, func(t *testing.T) {
 				b := readFixture(t, tc.file)
@@ -815,6 +817,25 @@ func TestBackAnnotatedEdsNetlistAndGeometryAgree(t *testing.T) {
 				}
 				if len(comps) != 1 || comps[0] != tc.want || len(placed) != 1 || placed[0] != tc.want {
 					t.Errorf("netlist ref-des %v, placements %v, want both [%s]", comps, placed, tc.want)
+				}
+			})
+		}
+	})
+}
+
+// EDIF 2 0 0 puts a viewMap inside a cell, beside its views, and Xpedition writes it in the top cell
+// that holds the pages. That viewMap renumbers parts as one under design does (agni issue 2555).
+func TestBackAnnotationInTheTopCell(t *testing.T) {
+	bothReads(t, func(t *testing.T, readSchematic schematicRead) {
+		for _, file := range []string{"viewmap-in-cell.eds", "viewmap-under-design.eds"} {
+			t.Run(file, func(t *testing.T) {
+				g, err := readSchematic(bytes.NewReader(readFixture(t, file)), file)
+				if err != nil {
+					t.Fatalf("ReadSchematic: %v", err)
+				}
+				ba := g.GetBackAnnotated()
+				if len(ba) != 1 || ba[0].GetRefDes() != "R1001" || ba[0].GetDrawnRefDes() != "R4" {
+					t.Errorf("back_annotated = %v, want one placement R4 -> R1001", ba)
 				}
 			})
 		}
