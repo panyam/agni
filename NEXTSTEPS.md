@@ -21,15 +21,18 @@ Last pruned 2026-12-14, at `8f05d7574`.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
   9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
-- **#1711, datasheets** (0 of 11, active since 2026-12-13). Its exercise cannot run until #1715
-  finds a datasheet PDF that agni-samples may carry. PR 2488 (#1207) makes a run ask the corpus for
-  what its rules read. agnids derives a value from the part's doc-IR, and a value derive cannot
-  prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
-  #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
-  (upload) comes next, then #2481, whose read pods serve no derivation.
+- **#1711, datasheets** (2 of 12, active). A run asks the corpus for what its rules read (PR
+  2488), and `ProposeCandidates` offers a cited value from the datasheet's doc-IR (PR 2517, #261's
+  first half). #1715 closed: agni-samples v0.1.24 carries RP Micro, an RP2040 board, and pins the
+  RP2040 datasheet by URL and sha256, never committed; `make samples-oracle` fetches it. IOVDD is a
+  supply alias (PR 2520). Next is #2516's listing service, which mission #2505's session is building
+  in PR 2508, then #261's workbench half, then the datasheets exercise on RP Micro.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
+- This run (datasheets): PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+  v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
+  CI jobs hung in `curl` until cancelled.
+- Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's
   Later lines went to #1806's Later list. The stackup mission #2493 exists and is not active.
 
 ## Across threads
