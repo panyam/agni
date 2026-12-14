@@ -243,7 +243,7 @@ for (const name of chosen) {
         });
 
         for (const a of walk.acks) {
-          await step(`acknowledge ${a.rule} on ${a.subject} for ${a.scope === "team" ? "the team" : "myself"}`, { needs: ["the checks raise the findings to acknowledge"], waitsOn: [a.scope === "team" ? "#2397" : "#2398"] }, async () => {
+          await step(`acknowledge ${a.rule} on ${a.subject} for ${a.scope === "team" ? "the team" : "myself"}`, { needs: ["the checks raise the findings to acknowledge"], waitsOn: a.scope === "team" ? [] : ["#2398"] }, async () => {
             await showPanel(page, "checks");
             await findingRow(page, a).locator('[data-action="acknowledge"]').click({ timeout: 5_000 });
             await page.locator("[data-ack-reason]").first().fill(a.reason);
@@ -297,7 +297,8 @@ for (const name of chosen) {
         });
 
         for (const a of walk.acks) {
-          await step(`${a.rule} on ${a.subject} reads ${a.after}`, { needs: ["open the next revision"], waitsOn: [a.scope === "team" ? "#2397" : "#2398"] }, async () => {
+          const made = `acknowledge ${a.rule} on ${a.subject} for ${a.scope === "team" ? "the team" : "myself"}`;
+          await step(`${a.rule} on ${a.subject} reads ${a.after}`, { needs: ["open the next revision", made], waitsOn: a.scope === "team" ? [] : ["#2398"] }, async () => {
             await runChecks(page);
             const row = page.locator(`[data-ack-state]`, { has: page.locator(`.check-locate[title^="locate ${a.kind} ${a.subject}"]`) }).first();
             await row.waitFor({ state: "attached", timeout: 10_000 });
@@ -305,7 +306,8 @@ for (const name of chosen) {
             if (state !== a.after) throw new Error(`reads ${state}, want ${a.after}`);
             const inGroup = (await page.locator('[data-checks-group="acknowledged"]').locator(`.check-locate[title^="locate ${a.kind} ${a.subject}"]`).count()) > 0;
             if (a.after === "changed" && inGroup) throw new Error("what it judged changed, and it is still grouped under Acknowledged");
-            return `${state}: ${((await row.textContent()) ?? "").trim().slice(0, 120)}`;
+            const note = row.locator(".check-ack-changed");
+            return `${state}${(await note.count()) > 0 ? `: ${((await note.first().textContent()) ?? "").trim()}` : ""}`;
           });
         }
 

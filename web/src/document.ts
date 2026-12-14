@@ -151,6 +151,7 @@ export class DocumentStore {
       context: contextFromWire(f.context),
       sheets: this.sheetBadges(f.sheets ?? []),
       locateReason: f.locateReason ?? 0,
+      verdictIds: f.verdictIds ?? [],
       reportUrl: feedbackIssueURL(findingFeedback({ rule: f.rule, severity: f.severity, inconclusive: f.inconclusive ?? false }, this.rulesByName.get(f.rule)?.shipped ?? false, this.engineVersion)),
     };
   }

@@ -19,6 +19,7 @@ import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { QueryService } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import { ReviewService } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
+import { MarkService } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { TableService } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { SnapshotService } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { ServerService } from "@panyam/agni-client/gen/agni/v1/webapi/server_pb";
@@ -161,6 +162,12 @@ export function designViewClient(baseUrl?: string): Client<typeof DesignViewServ
 // severity report, and expectation sidecars; WS9-026).
 export function checksClient(baseUrl?: string): Client<typeof CheckService> {
   return createClient(CheckService, newTransport(baseUrl));
+}
+
+// marksClient returns a typed client for MarkService, the marks and acknowledgements a server keeps
+// under --store (agni issue 2397).
+export function marksClient(baseUrl?: string): Client<typeof MarkService> {
+  return createClient(MarkService, newTransport(baseUrl));
 }
 
 // lexiconClient returns a typed client for LexiconService (agni issues 1266, 1267).

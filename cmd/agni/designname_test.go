@@ -46,6 +46,10 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 		t.Fatal(err)
 	}
 	resolver.Snapshots = &osSnapshotStore{recs: snaps}
+	marks, err := storeRecords(st, storeMarksDir)
+	if err != nil {
+		t.Fatal(err)
+	}
 	checkSvc, reviewSvc, err := serveRuleServices(loader, nil, nil, "", nil, resolver, io.Discard)
 	if err != nil {
 		t.Fatal(err)
@@ -69,6 +73,7 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 		Diff:      service.NewDiffService(loader, resolver),
 		Query:     service.NewQueryService(loader, nil, resolver),
 		Review:    reviewSvc,
+		Mark:      service.NewMarkService(checkSvc, recordsMarkStore{recs: marks}),
 	}.Register(mux)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)

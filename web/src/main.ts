@@ -45,7 +45,7 @@ import { findEntries, litCount, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
-import { designViewClient, checksClient, lexiconClient, diffClient, queryClient, reviewClient, workspaceClient,
+import { designViewClient, checksClient, marksClient, lexiconClient, diffClient, queryClient, reviewClient, workspaceClient,
   projectClient, tableClient, snapshots,
 } from "./api.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -729,6 +729,8 @@ class AppRoot extends BaseComponent {
       onSelectVerdict: (id) => void locateVerdictOnCanvas(id),
       onSave: (format) =>
         void (format === "csv" ? presenter.saveChecksCSV((a, s, n) => tablesPresenter.saveAnswer(a, s, n)) : presenter.saveReport(format)),
+      onAcknowledge: (f, reason) => void presenter.acknowledge(f, reason),
+      onUnacknowledge: (name) => void presenter.unacknowledge(name),
     });
     // The rules panel is the catalog of what the engine can assert. Ticking rules sets the active
     // ruleset, and the presenter re-runs the checks over it.
@@ -1504,6 +1506,7 @@ class AppRoot extends BaseComponent {
     );
     // An address with no ?mode= opens in WebGL on a hardware GPU, and in SVG otherwise (agni 1329).
     presenter.useDefaultMode(gpuMode);
+    presenter.useMarks(marksClient());
     // A design's hidden board layers are kept in this browser (agni 1351), as a board view's turn is.
     presenter.layerStore = storageLayers(() => window.localStorage);
     presenter.everyLayer = everyLayer;

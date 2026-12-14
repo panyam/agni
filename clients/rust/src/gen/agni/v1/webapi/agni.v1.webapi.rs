@@ -5721,6 +5721,236 @@ pub struct SyncLibraryResponse {
     #[prost(bool, tag="4")]
     pub changed: bool,
 }
+/// Mark is a note anchored to one place in a design.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Mark {
+    /// name is "marks/{mark}". The server assigns it.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// design names the design the mark was made on: "designs/{design}" for a stored design, or the
+    /// mount:// URI of a design served from a mount. Output only.
+    #[prost(string, tag="2")]
+    pub design: ::prost::alloc::string::String,
+    /// series names the series the mark carries across: "series/{series}" for a stored design, or
+    /// "mount://{mount}#{label}" for a folder that names a series in its design.yaml. A design in no
+    /// series is its own series, and this is its design. Output only.
+    #[prost(string, tag="3")]
+    pub series: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="4")]
+    pub anchor: ::core::option::Option<MarkAnchor>,
+    #[prost(string, tag="5")]
+    pub note: ::prost::alloc::string::String,
+    #[prost(enumeration="MarkStatus", tag="6")]
+    pub status: i32,
+    #[prost(enumeration="MarkScope", tag="7")]
+    pub scope: i32,
+    /// acknowledgement is set on a mark anchored to a finding that acknowledges it.
+    #[prost(message, optional, tag="8")]
+    pub acknowledgement: ::core::option::Option<Acknowledgement>,
+    /// author is the signed-in caller who made the mark, empty on a server with no sign-in. Output only.
+    #[prost(string, tag="9")]
+    pub author: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="10")]
+    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="11")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// recorded holds the anchor's fields when the mark was made, such as "value" or "pin 1". The page
+    /// lists which fields each anchor kind records. Output only.
+    #[prost(map="string, string", tag="12")]
+    pub recorded: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// reading is what became of the anchor on the design ListMarks read the mark against. Output only,
+    /// and unset outside ListMarks.
+    #[prost(enumeration="MarkReading", tag="13")]
+    pub reading: i32,
+    /// reading_reason names each recorded field that differs, with its old and new value, or why the
+    /// anchor is missing. Output only.
+    #[prost(string, tag="14")]
+    pub reading_reason: ::prost::alloc::string::String,
+}
+/// MarkAnchor is the one place a mark is anchored. Each kind has a key that names it the same way on
+/// every revision. Points and areas on a sheet or a board layer come with agni issue 1617, as fields 4
+/// and 5.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MarkAnchor {
+    #[prost(oneof="mark_anchor::Kind", tags="1, 2, 3, 6")]
+    pub kind: ::core::option::Option<mark_anchor::Kind>,
+}
+/// Nested message and enum types in `MarkAnchor`.
+pub mod mark_anchor {
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Kind {
+        /// component is a part's ref-des.
+        #[prost(string, tag="1")]
+        Component(::prost::alloc::string::String),
+        #[prost(message, tag="2")]
+        Pin(super::MarkPin),
+        /// net is a net's name.
+        #[prost(string, tag="3")]
+        Net(::prost::alloc::string::String),
+        #[prost(message, tag="6")]
+        Finding(super::MarkFinding),
+    }
+}
+/// MarkPin is a pin by its part's ref-des and its pin number.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MarkPin {
+    #[prost(string, tag="1")]
+    pub r#ref: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub pin: ::prost::alloc::string::String,
+}
+/// MarkFinding is a finding by its verdict id, which check.VerdictID spells from its rule and
+/// subjects. rule and subject are what the finding said, kept so a reader can show the finding when
+/// it is no longer raised.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MarkFinding {
+    #[prost(string, tag="1")]
+    pub verdict_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub rule: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub subject: ::core::option::Option<super::checks::Subject>,
+}
+/// Acknowledgement accepts a finding with a reason. The finding keeps its verdict, and a viewer groups
+/// it apart from the failing findings while its reading is unchanged.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Acknowledgement {
+    #[prost(string, tag="1")]
+    pub reason: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListMarksRequest {
+    /// snapshot names the snapshot whose design the marks are read against.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListMarksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub marks: ::prost::alloc::vec::Vec<Mark>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetMarkRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateMarkRequest {
+    /// snapshot names the snapshot whose design the mark is made on.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
+    /// by the server.
+    #[prost(message, optional, tag="2")]
+    pub mark: ::core::option::Option<Mark>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateMarkRequest {
+    #[prost(message, optional, tag="1")]
+    pub mark: ::core::option::Option<Mark>,
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteMarkRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MarkStatus {
+    Unspecified = 0,
+    Open = 1,
+    Resolved = 2,
+}
+impl MarkStatus {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MARK_STATUS_UNSPECIFIED",
+            Self::Open => "MARK_STATUS_OPEN",
+            Self::Resolved => "MARK_STATUS_RESOLVED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MARK_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
+            "MARK_STATUS_OPEN" => Some(Self::Open),
+            "MARK_STATUS_RESOLVED" => Some(Self::Resolved),
+            _ => None,
+        }
+    }
+}
+/// MarkScope says who sees a mark. A personal mark shows only to its author.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MarkScope {
+    Unspecified = 0,
+    Team = 1,
+    Personal = 2,
+}
+impl MarkScope {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MARK_SCOPE_UNSPECIFIED",
+            Self::Team => "MARK_SCOPE_TEAM",
+            Self::Personal => "MARK_SCOPE_PERSONAL",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MARK_SCOPE_UNSPECIFIED" => Some(Self::Unspecified),
+            "MARK_SCOPE_TEAM" => Some(Self::Team),
+            "MARK_SCOPE_PERSONAL" => Some(Self::Personal),
+            _ => None,
+        }
+    }
+}
+/// MarkReading is what became of a mark's anchor on the design it was read against.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum MarkReading {
+    Unspecified = 0,
+    /// UNCHANGED: the key resolves and every recorded field is the same.
+    Unchanged = 1,
+    /// CHANGED: the key resolves and a recorded field differs.
+    Changed = 2,
+    /// MISSING: the key names nothing in the design.
+    Missing = 3,
+}
+impl MarkReading {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "MARK_READING_UNSPECIFIED",
+            Self::Unchanged => "MARK_READING_UNCHANGED",
+            Self::Changed => "MARK_READING_CHANGED",
+            Self::Missing => "MARK_READING_MISSING",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "MARK_READING_UNSPECIFIED" => Some(Self::Unspecified),
+            "MARK_READING_UNCHANGED" => Some(Self::Unchanged),
+            "MARK_READING_CHANGED" => Some(Self::Changed),
+            "MARK_READING_MISSING" => Some(Self::Missing),
+            _ => None,
+        }
+    }
+}
 /// Operation is one piece of the server's long-running work on a design, today the preparation a
 /// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
 /// is still queued share its next preparation, so each finishes with it.

@@ -1162,6 +1162,16 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		reviewStore = newReviewStore(recs)
 	}
+	// Marks are kept beside the review runs in --store (agni issue 2397). Without it, every mark method
+	// answers FAILED_PRECONDITION and names the flag.
+	var markStore service.MarkStore
+	if o.store != nil {
+		recs, err := storeRecords(o.store, storeMarksDir)
+		if err != nil {
+			return err
+		}
+		markStore = recordsMarkStore{recs: recs}
+	}
 	checkSvc, reviewSvc, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
 	if err != nil {
 		return err
@@ -1412,6 +1422,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Diff:       service.NewDiffService(loader, projectResolver).WithSheetParts(sheetParts),
 		Query:      service.NewQueryService(loader, specs, projectResolver).WithBoardParts(boardParts).WithSheetParts(sheetParts),
 		Review:     reviewSvc,
+		Mark:       service.NewMarkService(checkSvc, markStore),
 		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag, OnRequest: onRequest(exporter)},
 		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),
 		// The listener speaks gRPC beside Connect (newHTTPServer, agni issue 1626).
