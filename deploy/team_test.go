@@ -305,3 +305,38 @@ func mountsAt(mounts []struct {
 	}
 	return false
 }
+
+// An install whose database was filled with its files in one place refuses to come up with them in
+// the other, before it builds anything, since its designs' files would be missing and every agni pod
+// would crash rebuilding them (agni issue 2549). The refusal names both ways out. With the same mode,
+// or no record, it goes on, which here stops at a cluster this test does not have.
+func TestTeamUpRefusesToSwitchWhereTheFilesLive(t *testing.T) {
+	up := func(recorded, blobs string) (string, error) {
+		dir := t.TempDir()
+		if recorded != "" {
+			if err := os.MkdirAll(filepath.Join(dir, "state"), 0o750); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "state", "blobs.mode"), []byte(recorded+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		cmd := exec.Command("bash", filepath.Join("team", "team.sh"), "up") // #nosec G204 -- the repo's own script
+		// PATH holds no docker, kind or make, so an up that gets past the check fails at once.
+		cmd.Env = []string{"HOME=" + t.TempDir(), "PATH=/usr/bin:/bin", "TEAM_DATA=" + dir, "TEAM_BLOBS=" + blobs, "TEAM_CLUSTER=agni-team-test-none"}
+		out, err := cmd.CombinedOutput()
+		return string(out), err
+	}
+	out, err := up("s3", "folder")
+	if err == nil || !strings.Contains(out, "make team-reset") || !strings.Contains(out, "TEAM_BLOBS=s3") {
+		t.Errorf("up in folder mode over a bucket-filled database = %v:\n%s\nwant a refusal naming team-reset and TEAM_BLOBS=s3", err, out)
+	}
+	if strings.Contains(out, "== the image") {
+		t.Errorf("the refusal came after up started building:\n%s", out)
+	}
+	for _, c := range []struct{ recorded, blobs string }{{"folder", "folder"}, {"", "folder"}} {
+		if out, _ := up(c.recorded, c.blobs); strings.Contains(out, "make team-reset") {
+			t.Errorf("recorded %q, TEAM_BLOBS=%s: up refused:\n%s", c.recorded, c.blobs, out)
+		}
+	}
+}

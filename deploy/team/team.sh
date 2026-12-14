@@ -104,6 +104,25 @@ volumes() {
   done
 }
 
+# blobs_mode is the record of where the files of the designs in the database live, so an install
+# never comes up looking in the other place (agni issue 2549). reset deletes it with the database.
+blobs_mode=$out/blobs.mode
+
+# blobs_check refuses an up whose TEAM_BLOBS differs from the mode that filled the database. An install
+# from before the record existed kept its files in the bucket, and a SeaweedFS deployment says so.
+blobs_check() {
+  local was=""
+  if [ -s "$blobs_mode" ]; then
+    was=$(cat "$blobs_mode")
+  elif has_namespace && kubectl -n "$namespace" get deploy s3 >/dev/null 2>&1; then
+    was=s3
+  fi
+  [ -z "$was" ] || [ "$was" = "$blobs" ] && return 0
+  local where="the SeaweedFS bucket"
+  [ "$was" = folder ] && where="$node/blobs"
+  die "this install's designs keep their files in $where, and TEAM_BLOBS is $blobs, so every agni pod would find them missing. Start over in $blobs with make team-reset && make team-seed, or keep them with TEAM_BLOBS=$was (agni issue 2549)"
+}
+
 # blobs_ready makes the folders the pods write into on the node, writable by the pods' users.
 blobs_ready() {
   [ "$blobs" = folder ] || return 0
@@ -271,6 +290,7 @@ up() {
     echo "note: $version's chart predates sharedFiles (agni issue 2546), so this install keeps its files in a SeaweedFS bucket"
     blobs=s3 kindstack_s3=1
   fi
+  blobs_check
   step "the image, $ref"
   if [ "$version" = dev ]; then
     make -C "$root" image-present IMAGE="$ref" >/dev/null
@@ -324,6 +344,7 @@ up() {
     sleep 0.2
   done
   [ "$ok" = 1 ] || die "the ingress routes no API call to agni at $url"
+  echo "$blobs" >"$blobs_mode"
   accounts
   status
 }
@@ -351,7 +372,7 @@ reset() {
   else
     rm -rf "$node/postgres"
   fi
-  rm -rf "$data/seed" "$out/admin.token"
+  rm -rf "$data/seed" "$out/admin.token" "$blobs_mode"
   pass "deleted the store and the seed copies; the bucket keeps its files"
   up
 }
