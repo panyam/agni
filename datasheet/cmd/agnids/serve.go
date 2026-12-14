@@ -523,7 +523,16 @@ func guard(h http.Handler, tokens authgate.Keys, proxies skmw.TrustedProxies) ht
 	if tokens == nil {
 		return h
 	}
-	return authgate.New(tokens, proxies).Wrap(h)
+	gated := authgate.New(tokens, proxies).Wrap(h)
+	// The gate opens /healthz alone. An ingress on the viewer's host reaches agnids only under
+	// /datasheets/, so the probe there passes around it too (agni issue 2528).
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/datasheets/healthz" {
+			h.ServeHTTP(w, r)
+			return
+		}
+		gated.ServeHTTP(w, r)
+	})
 }
 
 // listen serves srv until a signal, over TLS when certFile names a certificate.
