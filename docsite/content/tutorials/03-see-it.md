@@ -35,18 +35,10 @@ at the end of this page draws it.
 
 The other case needs a design with no drawing, and the Jetson board does not have one. The
 synthetic board in `examples/tutorial-project` ships an EDIF netlist, `gateway.edn`, for exactly this,
-so run the next two commands from that folder instead:
+so run the next command from that folder instead.
 
-{{ agniRun "content/tutorials/runs/03-render-layered.yaml" }}
-
-The line it prints is a quality report on the drawing, not on your board. `crossings` counts wires
-that cross each other, and crossings mainly make a generated schematic hard to follow.
-
-This is a drawing of the netlist, not a reproduction of a schematic. Parts sit where the layout
-algorithm put them. It is for following connectivity, not for judging the layout itself.
-
-<agni-viewer src="{{.Site.PathPrefix}}/static/designs/gateway-netlist.svg"
-             caption="gateway.edn drawn by the command above, with every position calculated because no geometry came from the file"></agni-viewer>
+A computed layout is a drawing of the netlist, not a reproduction of a schematic. Parts sit where the
+layout algorithm put them. It is for following connectivity, not for judging the layout itself.
 
 A computed layout works well on a board of this size. On the Jetson's 1123 parts the best of the
 five layouts below still crosses wires about 75,000 times, so it is for a netlist that has no
@@ -57,6 +49,9 @@ drawing, never a substitute for one.
 There are five, and the board decides which one reads best, so compare them rather than guess:
 
 {{ agniRun "content/tutorials/runs/03-render-designs-gateway-gateway-edn-compare.yaml" }}
+
+Each line is a quality report on a drawing, not on your board. `crossings` counts wires that cross
+each other, and crossings mainly make a generated schematic hard to follow.
 
 For this board `force` has by far the fewest crossings and `grid` is the worst by that measure,
 while `stress` draws the most compact picture by edge length. Only `orthogonal` bends wires into

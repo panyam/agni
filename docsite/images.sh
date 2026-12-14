@@ -26,9 +26,6 @@ designs=docsite/static/designs
 learn=docsite/static/images/learn
 mkdir -p "$designs" "$learn"
 
-# Tutorial rung 3's netlist graph. LAYERED, matching the run on rung 3 rather than beating it, since
-# the command and the figure agreeing is worth more than the prettier force layout.
-render "$designs/gateway-netlist.svg" examples/tutorial-project/boards/gateway/gateway.edn --layout layered
 # The Jetson baseboard rungs 1 and 3 teach from is fetched rather than committed (make
 # samples-oracle), so its drawing is committed instead.
 jetson=tools/samples/boards/jetson-agx-thor-baseboard

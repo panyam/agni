@@ -1,5 +1,0 @@
-# Generated block for 03-see-it.md. Edit the script, not the capture.
-fixture: examples/tutorial-project
-script: |
-  agni render boards/gateway/gateway.edn --layout layered -o gateway.svg
-capture: stderr
