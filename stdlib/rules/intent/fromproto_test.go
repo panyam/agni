@@ -23,7 +23,8 @@ func fullIntent() *configpb.DesignIntent {
 				Protect: []string{"ovp", "discharge"}, Reset_: "low", Strap: "high",
 				MinOhms: 1000, MaxOhms: 47000, AcCoupled: true, PullUpReachHops: 4,
 			},
-			"io_rail": {Select: &configpb.NetSelector{Pin: "U4.VDDIO"}, Nominal: proto.Float64(3.3), Domain: "io"},
+			"io_rail": {Select: &configpb.NetSelector{Pin: "U4.VDDIO"}, Nominal: proto.Float64(3.3), Domain: "io", Tolerance: proto.Float64(0.1)},
+			"VCORE":   {Min: proto.Float64(0.8), Max: proto.Float64(1.0)},
 		},
 		Sequences: []*configpb.PowerSequence{{
 			Name: "soc", Relation: SequenceEnableGated,
@@ -79,11 +80,14 @@ func TestFromProtoCarriesEveryField(t *testing.T) {
 		"agni.v1.config.IntentModule.count": func() bool { return d.Modules[0].Count == 3 },
 		"agni.v1.config.IntentModule.nets":  func() bool { return len(d.Subsystems[0].Nets) == 2 && d.Subsystems[0].Nets[1] == "XOUT" },
 
-		"agni.v1.config.NetIntent.nominal": func() bool { return d.VoltageDomains[0].Nominal == 3.3 && d.VoltageDomains[0].Rails[0] == "VDD" },
-		"agni.v1.config.NetIntent.domain":  func() bool { return d.VoltageDomains[0].Name == "io" },
-		"agni.v1.config.NetIntent.select":  func() bool { return d.Selectors["io_rail"] == "U4.VDDIO" },
-		"agni.v1.config.NetSelector.pin":   func() bool { return d.Selectors["io_rail"] == "U4.VDDIO" && d.VoltageDomains[0].Rails[1] == "io_rail" },
-		"agni.v1.config.NetIntent.peak":    func() bool { return len(d.RailBudgets) == 1 && d.RailBudgets[0].Peak == 0.8 },
+		"agni.v1.config.NetIntent.nominal":   func() bool { return d.VoltageDomains[0].Nominal == 3.3 && d.VoltageDomains[0].Rails[0] == "VDD" },
+		"agni.v1.config.NetIntent.domain":    func() bool { return d.VoltageDomains[0].Name == "io" },
+		"agni.v1.config.NetIntent.select":    func() bool { return d.Selectors["io_rail"] == "U4.VDDIO" },
+		"agni.v1.config.NetIntent.min":       func() bool { return *d.VoltageRanges["VCORE"].Min == 0.8 },
+		"agni.v1.config.NetIntent.max":       func() bool { return *d.VoltageRanges["VCORE"].Max == 1.0 },
+		"agni.v1.config.NetIntent.tolerance": func() bool { r := d.VoltageRanges["io_rail"]; return r.Min != nil && *r.Min > 2.96 && *r.Max < 3.64 },
+		"agni.v1.config.NetSelector.pin":     func() bool { return d.Selectors["io_rail"] == "U4.VDDIO" && d.VoltageDomains[0].Rails[1] == "io_rail" },
+		"agni.v1.config.NetIntent.peak":      func() bool { return len(d.RailBudgets) == 1 && d.RailBudgets[0].Peak == 0.8 },
 		"agni.v1.config.NetIntent.protect": func() bool {
 			return len(d.Protections) == 2 && d.Protections[1].Kind == ProtectionDischarge
 		},

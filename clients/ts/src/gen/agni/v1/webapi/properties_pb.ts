@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/properties.proto.
  */
 export const file_agni_v1_webapi_properties: GenFile = /*@__PURE__*/
-  fileDesc("Ch9hZ25pL3YxL3dlYmFwaS9wcm9wZXJ0aWVzLnByb3RvEg5hZ25pLnYxLndlYmFwaSJ+CgVDbGFpbRImCghwcm9wZXJ0eRgBIAEoCzIULmFnbmkudjEuaXIuUHJvcGVydHkSKQoFbGF5ZXIYAiABKA4yGi5hZ25pLnYxLndlYmFwaS5DbGFpbUxheWVyEhIKCmxheWVyX25hbWUYAyABKAkSDgoGY291bnRzGAQgASgIIoEBCg5DbGFpbUFncmVlbWVudBILCgNrZXkYASABKAkSDgoGYWdyZWVzGAIgASgIEg0KBWtpbmRzGAMgASgFEhEKCXByb2R1Y2VycxgEIAMoCRINCgVmaXJzdBgFIAEoCRIOCgZzZWNvbmQYBiABKAkSEQoJc3RhdGVtZW50GAcgASgJIlIKFEV4cGxhaW5FbnRpdHlSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEigKB3N1YmplY3QYAiABKAsyFy5hZ25pLnYxLmNoZWNrcy5TdWJqZWN0IsABChVFeHBsYWluRW50aXR5UmVzcG9uc2USKAoHc3ViamVjdBgBIAEoCzIXLmFnbmkudjEuY2hlY2tzLlN1YmplY3QSJQoGY2xhaW1zGAIgAygLMhUuYWduaS52MS53ZWJhcGkuQ2xhaW0SMgoKYWdyZWVtZW50cxgDIAMoCzIeLmFnbmkudjEud2ViYXBpLkNsYWltQWdyZWVtZW50EiIKBXJvbGVzGAQgAygLMhMuYWduaS52MS5pci5OZXRSb2xlIlwKEUxpc3RDbGFpbXNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEg4KBmZpbHRlchgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJoChJMaXN0Q2xhaW1zUmVzcG9uc2USJQoGY2xhaW1zGAEgASgLMhUuYWduaS52MS53ZWJhcGkuVGFibGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhIKCnRvdGFsX3NpemUYAyABKAUiWAoTQXNzaWdubWVudE9wZXJhdGlvbhIpCgNwdXQYASABKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50SAASEAoGcmVtb3ZlGAIgASgJSABCBAoCb3AiZwoZQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBIRCglzbmFwc2hvdHMYASADKAkSNwoKb3BlcmF0aW9ucxgCIAMoCzIjLmFnbmkudjEud2ViYXBpLkFzc2lnbm1lbnRPcGVyYXRpb24iQwoaQ29tcGFyZUFzc2lnbm1lbnRzUmVzcG9uc2USJQoGdGFibGVzGAEgAygLMhUuYWduaS52MS53ZWJhcGkuVGFibGUqogIKCkNsYWltTGF5ZXISGwoXQ0xBSU1fTEFZRVJfVU5TUEVDSUZJRUQQABIXChNDTEFJTV9MQVlFUl9CVUlMVElOEAESFgoSQ0xBSU1fTEFZRVJfU0VSVkVSEAISFwoTQ0xBSU1fTEFZRVJfTElCUkFSWRADEhcKE0NMQUlNX0xBWUVSX1BST0pFQ1QQBBIWChJDTEFJTV9MQVlFUl9ERVNJR04QBRIXChNDTEFJTV9MQVlFUl9SRVFVRVNUEAYSFgoSQ0xBSU1fTEFZRVJfSU5URU5UEAcSGQoVQ0xBSU1fTEFZRVJfREFUQVNIRUVUEAgSFgoSQ0xBSU1fTEFZRVJfRk9STUFUEAkSGAoUQ0xBSU1fTEFZRVJfSU5GRVJSRUQQCjKxAgoPUHJvcGVydHlTZXJ2aWNlElwKDUV4cGxhaW5FbnRpdHkSJC5hZ25pLnYxLndlYmFwaS5FeHBsYWluRW50aXR5UmVxdWVzdBolLmFnbmkudjEud2ViYXBpLkV4cGxhaW5FbnRpdHlSZXNwb25zZRJTCgpMaXN0Q2xhaW1zEiEuYWduaS52MS53ZWJhcGkuTGlzdENsYWltc1JlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5MaXN0Q2xhaW1zUmVzcG9uc2USawoSQ29tcGFyZUFzc2lnbm1lbnRzEikuYWduaS52MS53ZWJhcGkuQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBoqLmFnbmkudjEud2ViYXBpLkNvbXBhcmVBc3NpZ25tZW50c1Jlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
+  fileDesc("Ch9hZ25pL3YxL3dlYmFwaS9wcm9wZXJ0aWVzLnByb3RvEg5hZ25pLnYxLndlYmFwaSKSAQoFQ2xhaW0SJgoIcHJvcGVydHkYASABKAsyFC5hZ25pLnYxLmlyLlByb3BlcnR5EikKBWxheWVyGAIgASgOMhouYWduaS52MS53ZWJhcGkuQ2xhaW1MYXllchISCgpsYXllcl9uYW1lGAMgASgJEg4KBmNvdW50cxgEIAEoCBISCgphc3NpZ25tZW50GAUgASgJIoEBCg5DbGFpbUFncmVlbWVudBILCgNrZXkYASABKAkSDgoGYWdyZWVzGAIgASgIEg0KBWtpbmRzGAMgASgFEhEKCXByb2R1Y2VycxgEIAMoCRINCgVmaXJzdBgFIAEoCRIOCgZzZWNvbmQYBiABKAkSEQoJc3RhdGVtZW50GAcgASgJIlIKFEV4cGxhaW5FbnRpdHlSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEigKB3N1YmplY3QYAiABKAsyFy5hZ25pLnYxLmNoZWNrcy5TdWJqZWN0IsABChVFeHBsYWluRW50aXR5UmVzcG9uc2USKAoHc3ViamVjdBgBIAEoCzIXLmFnbmkudjEuY2hlY2tzLlN1YmplY3QSJQoGY2xhaW1zGAIgAygLMhUuYWduaS52MS53ZWJhcGkuQ2xhaW0SMgoKYWdyZWVtZW50cxgDIAMoCzIeLmFnbmkudjEud2ViYXBpLkNsYWltQWdyZWVtZW50EiIKBXJvbGVzGAQgAygLMhMuYWduaS52MS5pci5OZXRSb2xlIlwKEUxpc3RDbGFpbXNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEg4KBmZpbHRlchgCIAEoCRIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJoChJMaXN0Q2xhaW1zUmVzcG9uc2USJQoGY2xhaW1zGAEgASgLMhUuYWduaS52MS53ZWJhcGkuVGFibGUSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhIKCnRvdGFsX3NpemUYAyABKAUiWAoTQXNzaWdubWVudE9wZXJhdGlvbhIpCgNwdXQYASABKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50SAASEAoGcmVtb3ZlGAIgASgJSABCBAoCb3AiZwoZQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBIRCglzbmFwc2hvdHMYASADKAkSNwoKb3BlcmF0aW9ucxgCIAMoCzIjLmFnbmkudjEud2ViYXBpLkFzc2lnbm1lbnRPcGVyYXRpb24iQwoaQ29tcGFyZUFzc2lnbm1lbnRzUmVzcG9uc2USJQoGdGFibGVzGAEgAygLMhUuYWduaS52MS53ZWJhcGkuVGFibGUiPAoUR2V0QXNzaWdubWVudFJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSEgoKYXNzaWdubWVudBgCIAEoCSIqChZMaXN0QXNzaWdubWVudHNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJIlMKF0xpc3RBc3NpZ25tZW50c1Jlc3BvbnNlEjgKC2Fzc2lnbm1lbnRzGAEgAygLMiMuYWduaS52MS53ZWJhcGkuRWZmZWN0aXZlQXNzaWdubWVudCLKAQoTRWZmZWN0aXZlQXNzaWdubWVudBIuCgphc3NpZ25tZW50GAEgASgLMhouYWduaS52MS5jb25maWcuQXNzaWdubWVudBIpCgVsYXllchgCIAEoDjIaLmFnbmkudjEud2ViYXBpLkNsYWltTGF5ZXISEgoKbGF5ZXJfbmFtZRgDIAEoCRIPCgdsaWJyYXJ5GAQgASgJEjMKCHBhdHRlcm5zGAUgAygLMiEuYWduaS52MS53ZWJhcGkuQXNzaWdubWVudFBhdHRlcm4iTwoRQXNzaWdubWVudFBhdHRlcm4SDwoHcGF0dGVybhgBIAEoCRIpCgVsYXllchgCIAEoDjIaLmFnbmkudjEud2ViYXBpLkNsYWltTGF5ZXIqogIKCkNsYWltTGF5ZXISGwoXQ0xBSU1fTEFZRVJfVU5TUEVDSUZJRUQQABIXChNDTEFJTV9MQVlFUl9CVUlMVElOEAESFgoSQ0xBSU1fTEFZRVJfU0VSVkVSEAISFwoTQ0xBSU1fTEFZRVJfTElCUkFSWRADEhcKE0NMQUlNX0xBWUVSX1BST0pFQ1QQBBIWChJDTEFJTV9MQVlFUl9ERVNJR04QBRIXChNDTEFJTV9MQVlFUl9SRVFVRVNUEAYSFgoSQ0xBSU1fTEFZRVJfSU5URU5UEAcSGQoVQ0xBSU1fTEFZRVJfREFUQVNIRUVUEAgSFgoSQ0xBSU1fTEFZRVJfRk9STUFUEAkSGAoUQ0xBSU1fTEFZRVJfSU5GRVJSRUQQCjLxAwoPUHJvcGVydHlTZXJ2aWNlElwKDUV4cGxhaW5FbnRpdHkSJC5hZ25pLnYxLndlYmFwaS5FeHBsYWluRW50aXR5UmVxdWVzdBolLmFnbmkudjEud2ViYXBpLkV4cGxhaW5FbnRpdHlSZXNwb25zZRJTCgpMaXN0Q2xhaW1zEiEuYWduaS52MS53ZWJhcGkuTGlzdENsYWltc1JlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5MaXN0Q2xhaW1zUmVzcG9uc2USawoSQ29tcGFyZUFzc2lnbm1lbnRzEikuYWduaS52MS53ZWJhcGkuQ29tcGFyZUFzc2lnbm1lbnRzUmVxdWVzdBoqLmFnbmkudjEud2ViYXBpLkNvbXBhcmVBc3NpZ25tZW50c1Jlc3BvbnNlEloKDUdldEFzc2lnbm1lbnQSJC5hZ25pLnYxLndlYmFwaS5HZXRBc3NpZ25tZW50UmVxdWVzdBojLmFnbmkudjEud2ViYXBpLkVmZmVjdGl2ZUFzc2lnbm1lbnQSYgoPTGlzdEFzc2lnbm1lbnRzEiYuYWduaS52MS53ZWJhcGkuTGlzdEFzc2lnbm1lbnRzUmVxdWVzdBonLmFnbmkudjEud2ViYXBpLkxpc3RBc3NpZ25tZW50c1Jlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
 
 /**
  * Claim is one property of an entity, with the layer that made it.
@@ -58,6 +58,14 @@ export type Claim = Message<"agni.v1.webapi.Claim"> & {
    * @generated from field: bool counts = 4;
    */
   counts: boolean;
+
+  /**
+   * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+   * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+   *
+   * @generated from field: string assignment = 5;
+   */
+  assignment: string;
 };
 
 /**
@@ -370,6 +378,140 @@ export const CompareAssignmentsResponseSchema: GenMessage<CompareAssignmentsResp
   messageDesc(file_agni_v1_webapi_properties, 8);
 
 /**
+ * @generated from message agni.v1.webapi.GetAssignmentRequest
+ */
+export type GetAssignmentRequest = Message<"agni.v1.webapi.GetAssignmentRequest"> & {
+  /**
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+
+  /**
+   * assignment is the assignment's name, as a claim's assignment field gives it.
+   *
+   * @generated from field: string assignment = 2;
+   */
+  assignment: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetAssignmentRequest.
+ * Use `create(GetAssignmentRequestSchema)` to create a new message.
+ */
+export const GetAssignmentRequestSchema: GenMessage<GetAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 9);
+
+/**
+ * @generated from message agni.v1.webapi.ListAssignmentsRequest
+ */
+export type ListAssignmentsRequest = Message<"agni.v1.webapi.ListAssignmentsRequest"> & {
+  /**
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListAssignmentsRequest.
+ * Use `create(ListAssignmentsRequestSchema)` to create a new message.
+ */
+export const ListAssignmentsRequestSchema: GenMessage<ListAssignmentsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 10);
+
+/**
+ * @generated from message agni.v1.webapi.ListAssignmentsResponse
+ */
+export type ListAssignmentsResponse = Message<"agni.v1.webapi.ListAssignmentsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.EffectiveAssignment assignments = 1;
+   */
+  assignments: EffectiveAssignment[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListAssignmentsResponse.
+ * Use `create(ListAssignmentsResponseSchema)` to create a new message.
+ */
+export const ListAssignmentsResponseSchema: GenMessage<ListAssignmentsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 11);
+
+/**
+ * EffectiveAssignment is one assignment as a snapshot reads it.
+ *
+ * @generated from message agni.v1.webapi.EffectiveAssignment
+ */
+export type EffectiveAssignment = Message<"agni.v1.webapi.EffectiveAssignment"> & {
+  /**
+   * assignment is the assignment with its effective patterns: a default-pack vocabulary lists the
+   * pack's patterns and then the convention's.
+   *
+   * @generated from field: agni.v1.config.Assignment assignment = 1;
+   */
+  assignment?: Assignment | undefined;
+
+  /**
+   * layer is where the assignment is defined: BUILTIN for the default pack's, and the convention's
+   * layer for one a convention adds.
+   *
+   * @generated from field: agni.v1.webapi.ClaimLayer layer = 2;
+   */
+  layer: ClaimLayer;
+
+  /**
+   * layer_name names the convention for a convention layer, as on Claim.
+   *
+   * @generated from field: string layer_name = 3;
+   */
+  layerName: string;
+
+  /**
+   * library is the stored library the convention came from, "libraries/{library}", when it came
+   * from one, so a client opens it in the Pack panel. It is "" otherwise.
+   *
+   * @generated from field: string library = 4;
+   */
+  library: string;
+
+  /**
+   * patterns gives each of assignment.match's patterns the layer it came from.
+   *
+   * @generated from field: repeated agni.v1.webapi.AssignmentPattern patterns = 5;
+   */
+  patterns: AssignmentPattern[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.EffectiveAssignment.
+ * Use `create(EffectiveAssignmentSchema)` to create a new message.
+ */
+export const EffectiveAssignmentSchema: GenMessage<EffectiveAssignment> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 12);
+
+/**
+ * AssignmentPattern is one pattern of an assignment with the layer that added it.
+ *
+ * @generated from message agni.v1.webapi.AssignmentPattern
+ */
+export type AssignmentPattern = Message<"agni.v1.webapi.AssignmentPattern"> & {
+  /**
+   * @generated from field: string pattern = 1;
+   */
+  pattern: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.ClaimLayer layer = 2;
+   */
+  layer: ClaimLayer;
+};
+
+/**
+ * Describes the message agni.v1.webapi.AssignmentPattern.
+ * Use `create(AssignmentPatternSchema)` to create a new message.
+ */
+export const AssignmentPatternSchema: GenMessage<AssignmentPattern> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_properties, 13);
+
+/**
  * ClaimLayer says which layer of configuration or evidence made a claim.
  *
  * @generated from enum agni.v1.webapi.ClaimLayer
@@ -497,6 +639,30 @@ export const PropertyService: GenService<{
     methodKind: "unary";
     input: typeof CompareAssignmentsRequestSchema;
     output: typeof CompareAssignmentsResponseSchema;
+  },
+  /**
+   * GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+   * names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+   * answers for every layer, the default pack's included, so it works in the browser engine as on a
+   * server. An assignment the snapshot does not have is NOT_FOUND.
+   *
+   * @generated from rpc agni.v1.webapi.PropertyService.GetAssignment
+   */
+  getAssignment: {
+    methodKind: "unary";
+    input: typeof GetAssignmentRequestSchema;
+    output: typeof EffectiveAssignmentSchema;
+  },
+  /**
+   * ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+   * the order the read applies them.
+   *
+   * @generated from rpc agni.v1.webapi.PropertyService.ListAssignments
+   */
+  listAssignments: {
+    methodKind: "unary";
+    input: typeof ListAssignmentsRequestSchema;
+    output: typeof ListAssignmentsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_webapi_properties, 0);

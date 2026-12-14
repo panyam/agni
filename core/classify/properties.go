@@ -165,7 +165,7 @@ func claimProperty(c NameClaim, name *ir.PropertySource) *ir.Property {
 	if c.Origin != "" {
 		src.Origin = c.Origin
 	}
-	return &ir.Property{Key: c.Key, Value: c.Value, Num: c.Num, Unit: c.Unit, Source: src, OverriddenBy: c.OverriddenBy, ConflictsWith: c.ConflictsWith}
+	return &ir.Property{Key: c.Key, Value: c.Value, Num: c.Num, Unit: c.Unit, Min: c.Min, Max: c.Max, Source: src, OverriddenBy: c.OverriddenBy, ConflictsWith: c.ConflictsWith}
 }
 
 // roleSource maps a role's evidence onto a property source. A role with no stated source was a

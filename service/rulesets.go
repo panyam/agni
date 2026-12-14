@@ -2,9 +2,11 @@ package service
 
 import (
 	"context"
+	"fmt"
 
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"github.com/panyam/agni/core/pack"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -23,7 +25,11 @@ func ruleSetPart(cfg *webapi.AnalysisConfig) (*webapi.AnalysisConfig, error) {
 	if cfg.GetIntent() != nil {
 		return nil, errProjectIntent()
 	}
-	return ruleSetRecord(ruleSetConfigOf(cfg)).GetConfig(), nil
+	rs := ruleSetConfigOf(cfg)
+	if err := checkRuleSetParts(rs); err != nil {
+		return nil, err
+	}
+	return ruleSetRecord(rs).GetConfig(), nil
 }
 
 // ruleSetConfigOf takes a rule set's sections from cfg.
@@ -36,6 +42,9 @@ func ruleSetConfigOf(cfg *webapi.AnalysisConfig) *webapi.RuleSetConfig {
 		Checklists:      cfg.GetChecklists(),
 		NamingNamespace: cfg.GetConventions().GetName(),
 		NamingRules:     cfg.GetConventions().GetRules(),
+		EdgeClasses:     cfg.GetEdgeClasses(),
+		GroupKinds:      cfg.GetGroupKinds(),
+		Asserts:         cfg.GetAsserts(),
 	}
 }
 
@@ -49,6 +58,9 @@ func ruleSetRecord(r *webapi.RuleSetConfig) *storepb.KeptRecord {
 		ProfileUris:  r.GetProfileUris(),
 		ParamUris:    r.GetParamUris(),
 		Checklists:   r.GetChecklists(),
+		EdgeClasses:  r.GetEdgeClasses(),
+		GroupKinds:   r.GetGroupKinds(),
+		Asserts:      r.GetAsserts(),
 	}
 	if r.GetNamingNamespace() != "" || len(r.GetNamingRules()) > 0 {
 		cfg.Conventions = &configpb.NamingConvention{Name: r.GetNamingNamespace(), Rules: r.GetNamingRules()}
@@ -97,8 +109,20 @@ func NewRuleSetService(k *KeptService) *RuleSetService {
 	return &RuleSetService{k: k}
 }
 
+// checkRuleSetParts checks a rule set's edge classes, group kinds and asserts together, since an
+// assert names kinds and edge classes beside it (agni 2491). A broken part is INVALID_ARGUMENT.
+func checkRuleSetParts(r *webapi.RuleSetConfig) error {
+	if err := (pack.Checks{EdgeClasses: r.GetEdgeClasses(), GroupKinds: r.GetGroupKinds(), Asserts: r.GetAsserts()}).Validate(); err != nil {
+		return fmt.Errorf("%w: %s", ErrInvalidArgument, err)
+	}
+	return nil
+}
+
 // CreateRuleSet keeps a new rule set.
 func (s *RuleSetService) CreateRuleSet(ctx context.Context, req *webapi.CreateRuleSetRequest) (*webapi.RuleSet, error) {
+	if err := checkRuleSetParts(req.GetRuleSet().GetConfig()); err != nil {
+		return nil, err
+	}
 	p, err := s.k.create(ctx, req.GetRuleSetId(), toRuleSetRecord(req.GetRuleSet()))
 	return ruleSetOf(p), err
 }
@@ -120,6 +144,9 @@ func (s *RuleSetService) ListRuleSets(ctx context.Context, req *webapi.ListRuleS
 
 // UpdateRuleSet changes a rule set's title, config or files, as update_mask names.
 func (s *RuleSetService) UpdateRuleSet(ctx context.Context, req *webapi.UpdateRuleSetRequest) (*webapi.RuleSet, error) {
+	if err := checkRuleSetParts(req.GetRuleSet().GetConfig()); err != nil {
+		return nil, err
+	}
 	p, err := s.k.update(ctx, toRuleSetRecord(req.GetRuleSet()), req.GetUpdateMask().GetPaths())
 	return ruleSetOf(p), err
 }

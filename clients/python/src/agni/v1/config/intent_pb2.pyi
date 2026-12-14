@@ -58,7 +58,7 @@ class IntentModule(_message.Message):
     def __init__(self, name: _Optional[str] = ..., mpn: _Optional[str] = ..., count: _Optional[int] = ..., nets: _Optional[_Iterable[str]] = ..., **kwargs) -> None: ...
 
 class NetIntent(_message.Message):
-    __slots__ = ("nominal", "domain", "peak", "protect", "reset", "strap", "min_ohms", "max_ohms", "ac_coupled", "pull_up_reach_hops", "select")
+    __slots__ = ("nominal", "domain", "peak", "protect", "reset", "strap", "min_ohms", "max_ohms", "ac_coupled", "pull_up_reach_hops", "select", "min", "max", "tolerance")
     NOMINAL_FIELD_NUMBER: _ClassVar[int]
     DOMAIN_FIELD_NUMBER: _ClassVar[int]
     PEAK_FIELD_NUMBER: _ClassVar[int]
@@ -70,6 +70,9 @@ class NetIntent(_message.Message):
     AC_COUPLED_FIELD_NUMBER: _ClassVar[int]
     PULL_UP_REACH_HOPS_FIELD_NUMBER: _ClassVar[int]
     SELECT_FIELD_NUMBER: _ClassVar[int]
+    MIN_FIELD_NUMBER: _ClassVar[int]
+    MAX_FIELD_NUMBER: _ClassVar[int]
+    TOLERANCE_FIELD_NUMBER: _ClassVar[int]
     nominal: float
     domain: str
     peak: float
@@ -81,7 +84,10 @@ class NetIntent(_message.Message):
     ac_coupled: bool
     pull_up_reach_hops: int
     select: NetSelector
-    def __init__(self, nominal: _Optional[float] = ..., domain: _Optional[str] = ..., peak: _Optional[float] = ..., protect: _Optional[_Iterable[str]] = ..., reset: _Optional[str] = ..., strap: _Optional[str] = ..., min_ohms: _Optional[float] = ..., max_ohms: _Optional[float] = ..., ac_coupled: _Optional[bool] = ..., pull_up_reach_hops: _Optional[int] = ..., select: _Optional[_Union[NetSelector, _Mapping]] = ...) -> None: ...
+    min: float
+    max: float
+    tolerance: float
+    def __init__(self, nominal: _Optional[float] = ..., domain: _Optional[str] = ..., peak: _Optional[float] = ..., protect: _Optional[_Iterable[str]] = ..., reset: _Optional[str] = ..., strap: _Optional[str] = ..., min_ohms: _Optional[float] = ..., max_ohms: _Optional[float] = ..., ac_coupled: _Optional[bool] = ..., pull_up_reach_hops: _Optional[int] = ..., select: _Optional[_Union[NetSelector, _Mapping]] = ..., min: _Optional[float] = ..., max: _Optional[float] = ..., tolerance: _Optional[float] = ...) -> None: ...
 
 class NetSelector(_message.Message):
     __slots__ = ("pin",)

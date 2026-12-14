@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61gni/v1/config/naming.proto\x12\x0e\x61gni.v1.config\"\x91\x01\n\x10NamingConvention\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x37\n\x07lexicon\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\x07lexicon\x12\x30\n\x05rules\x18\x03 \x03(\x0b\x32\x1a.agni.v1.config.NamingRuleR\x05rules\"\x82\x04\n\rNamingLexicon\x12.\n\x03net\x18\x01 \x01(\x0b\x32\x1c.agni.v1.config.NetNameVocabR\x03net\x12.\n\x03pin\x18\x02 \x01(\x0b\x32\x1c.agni.v1.config.PinNameVocabR\x03pin\x12>\n\x05\x63lass\x18\x03 \x03(\x0b\x32(.agni.v1.config.NamingLexicon.ClassEntryR\x05\x63lass\x12K\n\nvalue_unit\x18\x04 \x03(\x0b\x32,.agni.v1.config.NamingLexicon.ValueUnitEntryR\tvalueUnit\x12<\n\tattribute\x18\x05 \x01(\x0b\x32\x1e.agni.v1.config.AttributeVocabR\tattribute\x12\x32\n\x06\x61ssign\x18\x06 \x03(\x0b\x32\x1a.agni.v1.config.AssignmentR\x06\x61ssign\x1aT\n\nClassEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x30\n\x05value\x18\x02 \x01(\x0b\x32\x1a.agni.v1.config.ClassVocabR\x05value:\x02\x38\x01\x1a<\n\x0eValueUnitEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\x81\x03\n\nAssignment\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n\napplies_to\x18\x02 \x01(\tR\tappliesTo\x12\x14\n\x05match\x18\x03 \x03(\tR\x05match\x12\x18\n\x07\x65xclude\x18\x04 \x03(\tR\x07\x65xclude\x12\x17\n\x07name_is\x18\x05 \x01(\tR\x06nameIs\x12\x38\n\x04sets\x18\x06 \x03(\x0b\x32$.agni.v1.config.Assignment.SetsEntryR\x04sets\x12\x1c\n\toverrides\x18\x07 \x03(\tR\toverrides\x12\x16\n\x06tokens\x18\x08 \x01(\x08R\x06tokens\x12+\n\x03pin\x18\n \x01(\x0b\x32\x19.agni.v1.config.PinSelectR\x03pin\x12\x1b\n\tyields_to\x18\x0b \x03(\tR\x08yieldsTo\x1a\x37\n\tSetsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01J\x04\x08\t\x10\n\"1\n\tPinSelect\x12\x12\n\x04part\x18\x01 \x01(\tR\x04part\x12\x10\n\x03pin\x18\x02 \x01(\tR\x03pin\"\xe5\x01\n\x0e\x41ttributeVocab\x12/\n\x03mpn\x18\x01 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\x03mpn\x12\x33\n\x05value\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\x05value\x12/\n\x03\x64np\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\x03\x64np\x12<\n\ndnp_values\x18\x04 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\tdnpValues\"=\n\rAttributeKeys\x12\x12\n\x04keys\x18\x01 \x03(\tR\x04keys\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\"\xf2\x05\n\x0cNetNameVocab\x12\x31\n\x04rail\x18\x01 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x04rail\x12\x35\n\x06ground\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x06ground\x12\x39\n\x08\x66\x65\x65\x64\x62\x61\x63k\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x08\x66\x65\x65\x64\x62\x61\x63k\x12;\n\tswitching\x18\x04 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tswitching\x12\x37\n\x07\x63ontrol\x18\x05 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x07\x63ontrol\x12<\n\ngate_drive\x18\x06 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tgateDrive\x12/\n\x03i2c\x18\x07 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x03i2c\x12\x41\n\x1binfer_rail_from_supply_pins\x18\x08 \x01(\x08H\x00R\x17inferRailFromSupplyPins\x88\x01\x01\x12<\n\nno_connect\x18\t \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tnoConnect\x12:\n\tdiff_pair\x18\n \x01(\x0b\x32\x1d.agni.v1.config.DiffPairVocabR\x08\x64iffPair\x12\x37\n\x07voltage\x18\x0b \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x07voltage\x12\x42\n\rnegative_rail\x18\x0c \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x0cnegativeRailB\x1e\n\x1c_infer_rail_from_supply_pins\"[\n\rDiffPairVocab\x12\x30\n\x05pairs\x18\x01 \x03(\x0b\x32\x1a.agni.v1.config.DiffSuffixR\x05pairs\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\"D\n\nDiffSuffix\x12\x1a\n\x08positive\x18\x01 \x01(\tR\x08positive\x12\x1a\n\x08negative\x18\x02 \x01(\tR\x08negative\"\x8d\x05\n\x0cPinNameVocab\x12\x35\n\x06supply\x18\x01 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x06supply\x12\x31\n\x04gate\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x04gate\x12\x35\n\x06source\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x06source\x12\x33\n\x05\x64rain\x18\x04 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x05\x64rain\x12>\n\x0b\x65xposed_pad\x18\x05 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\nexposedPad\x12\x33\n\x05\x61node\x18\x06 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x05\x61node\x12\x37\n\x07\x63\x61thode\x18\x07 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x07\x63\x61thode\x12\x39\n\x08\x66\x65\x65\x64\x62\x61\x63k\x18\x08 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x08\x66\x65\x65\x64\x62\x61\x63k\x12;\n\tswitching\x18\t \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tswitching\x12?\n\x0cthrough_pair\x18\n \x01(\x0b\x32\x1c.agni.v1.config.PinPairVocabR\x0bthroughPair\x12@\n\x0c\x63\x61\x62le_supply\x18\x0b \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x0b\x63\x61\x62leSupply\"W\n\x0cPinPairVocab\x12-\n\x05pairs\x18\x01 \x03(\x0b\x32\x17.agni.v1.config.PinPairR\x05pairs\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\"%\n\x07PinPair\x12\x0c\n\x01\x61\x18\x01 \x01(\tR\x01\x61\x12\x0c\n\x01\x62\x18\x02 \x01(\tR\x01\x62\"_\n\rVocabPatterns\x12\x1a\n\x08patterns\x18\x01 \x03(\tR\x08patterns\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\x12\x18\n\x07\x65xclude\x18\x04 \x03(\tR\x07\x65xclude\"\xa5\x01\n\nClassVocab\x12\x1a\n\x08patterns\x18\x01 \x03(\tR\x08patterns\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\x12\x1a\n\x08prefixes\x18\x03 \x03(\tR\x08prefixes\x12\x1a\n\x08\x66\x61milies\x18\x05 \x03(\tR\x08\x66\x61milies\x12)\n\x10\x65xclude_prefixes\x18\x06 \x03(\tR\x0f\x65xcludePrefixes\"\x9b\x01\n\nNamingRule\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n\x08severity\x18\x02 \x01(\tR\x08severity\x12\x10\n\x03why\x18\x03 \x01(\tR\x03why\x12\x14\n\x05\x61llow\x18\x04 \x03(\tR\x05\x61llow\x12\x16\n\x06\x65xempt\x18\x05 \x03(\tR\x06\x65xempt\x12\x1d\n\nmatch_full\x18\x06 \x01(\x08R\tmatchFullB.Z,github.com/panyam/agni/gen/go/agni/v1/configb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61gni/v1/config/naming.proto\x12\x0e\x61gni.v1.config\"\x91\x01\n\x10NamingConvention\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x37\n\x07lexicon\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\x07lexicon\x12\x30\n\x05rules\x18\x03 \x03(\x0b\x32\x1a.agni.v1.config.NamingRuleR\x05rules\"\x91\x05\n\rNamingLexicon\x12.\n\x03net\x18\x01 \x01(\x0b\x32\x1c.agni.v1.config.NetNameVocabR\x03net\x12.\n\x03pin\x18\x02 \x01(\x0b\x32\x1c.agni.v1.config.PinNameVocabR\x03pin\x12>\n\x05\x63lass\x18\x03 \x03(\x0b\x32(.agni.v1.config.NamingLexicon.ClassEntryR\x05\x63lass\x12K\n\nvalue_unit\x18\x04 \x03(\x0b\x32,.agni.v1.config.NamingLexicon.ValueUnitEntryR\tvalueUnit\x12<\n\tattribute\x18\x05 \x01(\x0b\x32\x1e.agni.v1.config.AttributeVocabR\tattribute\x12\x32\n\x06\x61ssign\x18\x06 \x03(\x0b\x32\x1a.agni.v1.config.AssignmentR\x06\x61ssign\x12;\n\x04keys\x18\x07 \x03(\x0b\x32\'.agni.v1.config.NamingLexicon.KeysEntryR\x04keys\x1aT\n\nClassEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x30\n\x05value\x18\x02 \x01(\x0b\x32\x1a.agni.v1.config.ClassVocabR\x05value:\x02\x38\x01\x1a<\n\x0eValueUnitEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\x1aP\n\tKeysEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12-\n\x05value\x18\x02 \x01(\x0b\x32\x17.agni.v1.config.KeySpecR\x05value:\x02\x38\x01\"f\n\x07KeySpec\x12\x12\n\x04type\x18\x01 \x01(\tR\x04type\x12\x16\n\x06values\x18\x02 \x03(\tR\x06values\x12!\n\ttolerance\x18\x03 \x01(\x01H\x00R\ttolerance\x88\x01\x01\x42\x0c\n\n_tolerance\"\x81\x03\n\nAssignment\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n\napplies_to\x18\x02 \x01(\tR\tappliesTo\x12\x14\n\x05match\x18\x03 \x03(\tR\x05match\x12\x18\n\x07\x65xclude\x18\x04 \x03(\tR\x07\x65xclude\x12\x17\n\x07name_is\x18\x05 \x01(\tR\x06nameIs\x12\x38\n\x04sets\x18\x06 \x03(\x0b\x32$.agni.v1.config.Assignment.SetsEntryR\x04sets\x12\x1c\n\toverrides\x18\x07 \x03(\tR\toverrides\x12\x16\n\x06tokens\x18\x08 \x01(\x08R\x06tokens\x12+\n\x03pin\x18\n \x01(\x0b\x32\x19.agni.v1.config.PinSelectR\x03pin\x12\x1b\n\tyields_to\x18\x0b \x03(\tR\x08yieldsTo\x1a\x37\n\tSetsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01J\x04\x08\t\x10\n\"1\n\tPinSelect\x12\x12\n\x04part\x18\x01 \x01(\tR\x04part\x12\x10\n\x03pin\x18\x02 \x01(\tR\x03pin\"\xe5\x01\n\x0e\x41ttributeVocab\x12/\n\x03mpn\x18\x01 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\x03mpn\x12\x33\n\x05value\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\x05value\x12/\n\x03\x64np\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\x03\x64np\x12<\n\ndnp_values\x18\x04 \x01(\x0b\x32\x1d.agni.v1.config.AttributeKeysR\tdnpValues\"=\n\rAttributeKeys\x12\x12\n\x04keys\x18\x01 \x03(\tR\x04keys\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\"\xf2\x05\n\x0cNetNameVocab\x12\x31\n\x04rail\x18\x01 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x04rail\x12\x35\n\x06ground\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x06ground\x12\x39\n\x08\x66\x65\x65\x64\x62\x61\x63k\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x08\x66\x65\x65\x64\x62\x61\x63k\x12;\n\tswitching\x18\x04 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tswitching\x12\x37\n\x07\x63ontrol\x18\x05 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x07\x63ontrol\x12<\n\ngate_drive\x18\x06 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tgateDrive\x12/\n\x03i2c\x18\x07 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x03i2c\x12\x41\n\x1binfer_rail_from_supply_pins\x18\x08 \x01(\x08H\x00R\x17inferRailFromSupplyPins\x88\x01\x01\x12<\n\nno_connect\x18\t \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tnoConnect\x12:\n\tdiff_pair\x18\n \x01(\x0b\x32\x1d.agni.v1.config.DiffPairVocabR\x08\x64iffPair\x12\x37\n\x07voltage\x18\x0b \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x07voltage\x12\x42\n\rnegative_rail\x18\x0c \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x0cnegativeRailB\x1e\n\x1c_infer_rail_from_supply_pins\"[\n\rDiffPairVocab\x12\x30\n\x05pairs\x18\x01 \x03(\x0b\x32\x1a.agni.v1.config.DiffSuffixR\x05pairs\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\"D\n\nDiffSuffix\x12\x1a\n\x08positive\x18\x01 \x01(\tR\x08positive\x12\x1a\n\x08negative\x18\x02 \x01(\tR\x08negative\"\x8d\x05\n\x0cPinNameVocab\x12\x35\n\x06supply\x18\x01 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x06supply\x12\x31\n\x04gate\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x04gate\x12\x35\n\x06source\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x06source\x12\x33\n\x05\x64rain\x18\x04 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x05\x64rain\x12>\n\x0b\x65xposed_pad\x18\x05 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\nexposedPad\x12\x33\n\x05\x61node\x18\x06 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x05\x61node\x12\x37\n\x07\x63\x61thode\x18\x07 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x07\x63\x61thode\x12\x39\n\x08\x66\x65\x65\x64\x62\x61\x63k\x18\x08 \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x08\x66\x65\x65\x64\x62\x61\x63k\x12;\n\tswitching\x18\t \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\tswitching\x12?\n\x0cthrough_pair\x18\n \x01(\x0b\x32\x1c.agni.v1.config.PinPairVocabR\x0bthroughPair\x12@\n\x0c\x63\x61\x62le_supply\x18\x0b \x01(\x0b\x32\x1d.agni.v1.config.VocabPatternsR\x0b\x63\x61\x62leSupply\"W\n\x0cPinPairVocab\x12-\n\x05pairs\x18\x01 \x03(\x0b\x32\x17.agni.v1.config.PinPairR\x05pairs\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\"%\n\x07PinPair\x12\x0c\n\x01\x61\x18\x01 \x01(\tR\x01\x61\x12\x0c\n\x01\x62\x18\x02 \x01(\tR\x01\x62\"_\n\rVocabPatterns\x12\x1a\n\x08patterns\x18\x01 \x03(\tR\x08patterns\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\x12\x18\n\x07\x65xclude\x18\x04 \x03(\tR\x07\x65xclude\"\xa5\x01\n\nClassVocab\x12\x1a\n\x08patterns\x18\x01 \x03(\tR\x08patterns\x12\x18\n\x07replace\x18\x02 \x01(\x08R\x07replace\x12\x1a\n\x08prefixes\x18\x03 \x03(\tR\x08prefixes\x12\x1a\n\x08\x66\x61milies\x18\x05 \x03(\tR\x08\x66\x61milies\x12)\n\x10\x65xclude_prefixes\x18\x06 \x03(\tR\x0f\x65xcludePrefixes\"\x9b\x01\n\nNamingRule\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n\x08severity\x18\x02 \x01(\tR\x08severity\x12\x10\n\x03why\x18\x03 \x01(\tR\x03why\x12\x14\n\x05\x61llow\x18\x04 \x03(\tR\x05\x61llow\x12\x16\n\x06\x65xempt\x18\x05 \x03(\tR\x06\x65xempt\x12\x1d\n\nmatch_full\x18\x06 \x01(\x08R\tmatchFullB.Z,github.com/panyam/agni/gen/go/agni/v1/configb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,42 +36,48 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_NAMINGLEXICON_CLASSENTRY']._serialized_options = b'8\001'
   _globals['_NAMINGLEXICON_VALUEUNITENTRY']._loaded_options = None
   _globals['_NAMINGLEXICON_VALUEUNITENTRY']._serialized_options = b'8\001'
+  _globals['_NAMINGLEXICON_KEYSENTRY']._loaded_options = None
+  _globals['_NAMINGLEXICON_KEYSENTRY']._serialized_options = b'8\001'
   _globals['_ASSIGNMENT_SETSENTRY']._loaded_options = None
   _globals['_ASSIGNMENT_SETSENTRY']._serialized_options = b'8\001'
   _globals['_NAMINGCONVENTION']._serialized_start=48
   _globals['_NAMINGCONVENTION']._serialized_end=193
   _globals['_NAMINGLEXICON']._serialized_start=196
-  _globals['_NAMINGLEXICON']._serialized_end=710
-  _globals['_NAMINGLEXICON_CLASSENTRY']._serialized_start=564
-  _globals['_NAMINGLEXICON_CLASSENTRY']._serialized_end=648
-  _globals['_NAMINGLEXICON_VALUEUNITENTRY']._serialized_start=650
-  _globals['_NAMINGLEXICON_VALUEUNITENTRY']._serialized_end=710
-  _globals['_ASSIGNMENT']._serialized_start=713
-  _globals['_ASSIGNMENT']._serialized_end=1098
-  _globals['_ASSIGNMENT_SETSENTRY']._serialized_start=1037
-  _globals['_ASSIGNMENT_SETSENTRY']._serialized_end=1092
-  _globals['_PINSELECT']._serialized_start=1100
-  _globals['_PINSELECT']._serialized_end=1149
-  _globals['_ATTRIBUTEVOCAB']._serialized_start=1152
-  _globals['_ATTRIBUTEVOCAB']._serialized_end=1381
-  _globals['_ATTRIBUTEKEYS']._serialized_start=1383
-  _globals['_ATTRIBUTEKEYS']._serialized_end=1444
-  _globals['_NETNAMEVOCAB']._serialized_start=1447
-  _globals['_NETNAMEVOCAB']._serialized_end=2201
-  _globals['_DIFFPAIRVOCAB']._serialized_start=2203
-  _globals['_DIFFPAIRVOCAB']._serialized_end=2294
-  _globals['_DIFFSUFFIX']._serialized_start=2296
-  _globals['_DIFFSUFFIX']._serialized_end=2364
-  _globals['_PINNAMEVOCAB']._serialized_start=2367
-  _globals['_PINNAMEVOCAB']._serialized_end=3020
-  _globals['_PINPAIRVOCAB']._serialized_start=3022
-  _globals['_PINPAIRVOCAB']._serialized_end=3109
-  _globals['_PINPAIR']._serialized_start=3111
-  _globals['_PINPAIR']._serialized_end=3148
-  _globals['_VOCABPATTERNS']._serialized_start=3150
-  _globals['_VOCABPATTERNS']._serialized_end=3245
-  _globals['_CLASSVOCAB']._serialized_start=3248
-  _globals['_CLASSVOCAB']._serialized_end=3413
-  _globals['_NAMINGRULE']._serialized_start=3416
-  _globals['_NAMINGRULE']._serialized_end=3571
+  _globals['_NAMINGLEXICON']._serialized_end=853
+  _globals['_NAMINGLEXICON_CLASSENTRY']._serialized_start=625
+  _globals['_NAMINGLEXICON_CLASSENTRY']._serialized_end=709
+  _globals['_NAMINGLEXICON_VALUEUNITENTRY']._serialized_start=711
+  _globals['_NAMINGLEXICON_VALUEUNITENTRY']._serialized_end=771
+  _globals['_NAMINGLEXICON_KEYSENTRY']._serialized_start=773
+  _globals['_NAMINGLEXICON_KEYSENTRY']._serialized_end=853
+  _globals['_KEYSPEC']._serialized_start=855
+  _globals['_KEYSPEC']._serialized_end=957
+  _globals['_ASSIGNMENT']._serialized_start=960
+  _globals['_ASSIGNMENT']._serialized_end=1345
+  _globals['_ASSIGNMENT_SETSENTRY']._serialized_start=1284
+  _globals['_ASSIGNMENT_SETSENTRY']._serialized_end=1339
+  _globals['_PINSELECT']._serialized_start=1347
+  _globals['_PINSELECT']._serialized_end=1396
+  _globals['_ATTRIBUTEVOCAB']._serialized_start=1399
+  _globals['_ATTRIBUTEVOCAB']._serialized_end=1628
+  _globals['_ATTRIBUTEKEYS']._serialized_start=1630
+  _globals['_ATTRIBUTEKEYS']._serialized_end=1691
+  _globals['_NETNAMEVOCAB']._serialized_start=1694
+  _globals['_NETNAMEVOCAB']._serialized_end=2448
+  _globals['_DIFFPAIRVOCAB']._serialized_start=2450
+  _globals['_DIFFPAIRVOCAB']._serialized_end=2541
+  _globals['_DIFFSUFFIX']._serialized_start=2543
+  _globals['_DIFFSUFFIX']._serialized_end=2611
+  _globals['_PINNAMEVOCAB']._serialized_start=2614
+  _globals['_PINNAMEVOCAB']._serialized_end=3267
+  _globals['_PINPAIRVOCAB']._serialized_start=3269
+  _globals['_PINPAIRVOCAB']._serialized_end=3356
+  _globals['_PINPAIR']._serialized_start=3358
+  _globals['_PINPAIR']._serialized_end=3395
+  _globals['_VOCABPATTERNS']._serialized_start=3397
+  _globals['_VOCABPATTERNS']._serialized_end=3492
+  _globals['_CLASSVOCAB']._serialized_start=3495
+  _globals['_CLASSVOCAB']._serialized_end=3660
+  _globals['_NAMINGRULE']._serialized_start=3663
+  _globals['_NAMINGRULE']._serialized_end=3818
 # @@protoc_insertion_point(module_scope)

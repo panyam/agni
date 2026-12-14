@@ -22,6 +22,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/agni/core/pack"
 	"github.com/panyam/agni/core/review"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -81,6 +82,11 @@ type descriptorYAML struct {
 	// declares it and a design may override it (config.BomMapping).
 	Bom        string    `yaml:"bom,omitempty"`
 	BomMapping yaml.Node `yaml:"bom_mapping,omitempty"`
+	// EdgeClasses, GroupKinds and Asserts say what to check, bound to their protos in
+	// config/packs.proto (agni 2491). They load and are checked, and nothing evaluates them yet.
+	EdgeClasses yaml.Node `yaml:"edge_classes,omitempty"`
+	GroupKinds  yaml.Node `yaml:"group_kinds,omitempty"`
+	Asserts     yaml.Node `yaml:"asserts,omitempty"`
 }
 
 // Sources holds a descriptor's references outside itself, as written. They are the descriptor it
@@ -227,6 +233,9 @@ func parseDescriptor(r io.Reader, file string) (descriptorYAML, *webapi.Analysis
 		if err := yamlpb.Decode(&y.BomMapping, cfg.Bom); err != nil {
 			return fail(fmt.Errorf("bom_mapping: %w", err))
 		}
+	}
+	if err := parsePackChecks(&y, cfg); err != nil {
+		return fail(err)
 	}
 	src := y.sources()
 	src.ChecklistDirs = dirs
@@ -495,4 +504,26 @@ func writeDescriptor(w io.Writer, header string, doc any) error {
 	}
 	_, err = w.Write(b)
 	return err
+}
+
+// parsePackChecks binds a descriptor's edge_classes, group_kinds and asserts sections into cfg, then
+// checks them together, since an assert names kinds and edge classes beside it (agni 2491).
+func parsePackChecks(y *descriptorYAML, cfg *webapi.AnalysisConfig) error {
+	doc := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+	for _, f := range []struct {
+		key  string
+		node *yaml.Node
+	}{{"edge_classes", &y.EdgeClasses}, {"group_kinds", &y.GroupKinds}, {"asserts", &y.Asserts}} {
+		if f.node.IsZero() || f.node.Tag == "!!null" {
+			continue
+		}
+		doc.Content = append(doc.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: f.key, Line: f.node.Line}, f.node)
+	}
+	if len(doc.Content) == 0 {
+		return nil
+	}
+	if err := yamlpb.Decode(doc, cfg); err != nil {
+		return err
+	}
+	return pack.Checks{EdgeClasses: cfg.GetEdgeClasses(), GroupKinds: cfg.GetGroupKinds(), Asserts: cfg.GetAsserts()}.Validate()
 }

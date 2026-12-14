@@ -17,7 +17,7 @@ class NamingConvention(_message.Message):
     def __init__(self, name: _Optional[str] = ..., lexicon: _Optional[_Union[NamingLexicon, _Mapping]] = ..., rules: _Optional[_Iterable[_Union[NamingRule, _Mapping]]] = ...) -> None: ...
 
 class NamingLexicon(_message.Message):
-    __slots__ = ("net", "pin", "value_unit", "attribute", "assign")
+    __slots__ = ("net", "pin", "value_unit", "attribute", "assign", "keys")
     class ClassEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -32,18 +32,37 @@ class NamingLexicon(_message.Message):
         key: str
         value: str
         def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    class KeysEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: KeySpec
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[KeySpec, _Mapping]] = ...) -> None: ...
     NET_FIELD_NUMBER: _ClassVar[int]
     PIN_FIELD_NUMBER: _ClassVar[int]
     CLASS_FIELD_NUMBER: _ClassVar[int]
     VALUE_UNIT_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTE_FIELD_NUMBER: _ClassVar[int]
     ASSIGN_FIELD_NUMBER: _ClassVar[int]
+    KEYS_FIELD_NUMBER: _ClassVar[int]
     net: NetNameVocab
     pin: PinNameVocab
     value_unit: _containers.ScalarMap[str, str]
     attribute: AttributeVocab
     assign: _containers.RepeatedCompositeFieldContainer[Assignment]
-    def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., assign: _Optional[_Iterable[_Union[Assignment, _Mapping]]] = ..., **kwargs) -> None: ...
+    keys: _containers.MessageMap[str, KeySpec]
+    def __init__(self, net: _Optional[_Union[NetNameVocab, _Mapping]] = ..., pin: _Optional[_Union[PinNameVocab, _Mapping]] = ..., value_unit: _Optional[_Mapping[str, str]] = ..., attribute: _Optional[_Union[AttributeVocab, _Mapping]] = ..., assign: _Optional[_Iterable[_Union[Assignment, _Mapping]]] = ..., keys: _Optional[_Mapping[str, KeySpec]] = ..., **kwargs) -> None: ...
+
+class KeySpec(_message.Message):
+    __slots__ = ("type", "values", "tolerance")
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    TOLERANCE_FIELD_NUMBER: _ClassVar[int]
+    type: str
+    values: _containers.RepeatedScalarFieldContainer[str]
+    tolerance: float
+    def __init__(self, type: _Optional[str] = ..., values: _Optional[_Iterable[str]] = ..., tolerance: _Optional[float] = ...) -> None: ...
 
 class Assignment(_message.Message):
     __slots__ = ("name", "applies_to", "match", "exclude", "name_is", "sets", "overrides", "tokens", "pin", "yields_to")

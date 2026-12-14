@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package agni.v1.config;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/config";
+
+// This file holds the parts of a pack that say what to check: edge classes, group kinds and asserts
+// (agni 2491). docsite/content/architecture/paths-and-profiles.md designs them. They load and are
+// checked today, and a reader lists them, but nothing evaluates them yet. Path patterns, groups and
+// templates come with their own tickets.
+
+// EdgeClass says which crossings a path may take. A path pattern's alphabet is edge classes.
+message EdgeClass {
+  // part filters the part a crossing passes through. An empty filter takes every part.
+  PartFilter part = 1;
+  // through_rails lets a path cross a rail net. Without it a rail stops the path.
+  bool through_rails = 2;
+  // paired_pins crosses a multi-pin part only between the pins its pin table pairs.
+  bool paired_pins = 3;
+  // stop_at ends a path at a net whose properties have these values, such as {role: rail}.
+  map<string, string> stop_at = 4;
+}
+
+// PartFilter is a test over a crossed part's properties. Each set field must hold.
+message PartFilter {
+  // class lists component classes, any one of which the part must have.
+  repeated string class = 1;
+  // not_class lists classes the part must not have.
+  repeated string not_class = 2;
+  // max_connected_pins bounds how many of the part's pins are connected. Zero leaves it open.
+  int32 max_connected_pins = 3;
+  // properties lists property values the part must carry, such as {population: optional}.
+  map<string, string> properties = 4;
+}
+
+// GroupKind declares a kind of group: every entity with the same value of key forms one group, and
+// each member's role in it is its value of role.
+message GroupKind {
+  // key is the property that tells one group from another, such as bus.
+  string key = 1;
+  // role is the property that gives each member its role, such as signal.
+  string role = 2;
+  // roles lists the roles a complete group has.
+  repeated string roles = 3;
+  // links names another kind this one attaches to, through a member role.
+  GroupLink links = 4;
+}
+
+// GroupLink says a group of this kind attaches to a group of another kind through one of its
+// members, such as a CAN node attaching to its line through its transceiver.
+message GroupLink {
+  // attaches names the group kind linked to. It must be declared beside this one.
+  string attaches = 1;
+  // through names the member role the link passes through. It must be one of this kind's roles.
+  string through = 2;
+}
+
+// Assert applies a template to a group kind with parameters. Its name is its id within the pack.
+message Assert {
+  string name = 1;
+  // template names a shipped template: roles-present, host-present, pulled-up, not-dangling,
+  // terminated, esd-protected or attached.
+  string template = 2;
+  AssertParams params = 3;
+}
+
+// AssertParams holds every template's parameters. A template reads the fields it needs, and a field
+// it does not read is a load error, so a misplaced parameter is never silently ignored.
+message AssertParams {
+  // kind names the group kind the template runs over. Every template needs one.
+  string kind = 1;
+  // roles lists member roles, for roles-present and pulled-up.
+  repeated string roles = 2;
+  // host names the role a host part plays, for host-present.
+  string host = 3;
+  // high and low name the two member roles a terminating part crosses between, for terminated.
+  string high = 4;
+  string low = 5;
+  // clamp names the edge class a clamp is reached through, for esd-protected.
+  string clamp = 6;
+  // to and count say how many groups of kind `to` each group attaches to, for attached.
+  string to = 7;
+  int32 count = 8;
+}

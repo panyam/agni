@@ -12,6 +12,7 @@
 // screen is under it, and an entity (a component, net, pin or bus) is under the sheet it was picked
 // on. Everything here is pure, so the panel and its tests share one derivation.
 
+import type { ClaimsState } from "./claims.js";
 import type { Component, Design, Net } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import { ClassSource, Role } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import type { PartSpec } from "@panyam/agni-client/gen/agni/v1/param/param_pb";
@@ -215,6 +216,9 @@ export interface PropertiesState {
   within?: Selection;
   // note explains a gap in what the panel can say, such as the inventory still loading.
   note?: string;
+  // claims lists the selected net's, pin's or part's claims and their agreement (agni issue 2424),
+  // absent until the engine answers or when it has no PropertyService.
+  claims?: ClaimsState;
 }
 
 // SelectionChecks is what CheckDesign answered about the selection alone (agni issue 897). The

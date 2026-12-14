@@ -414,6 +414,83 @@ private static final long serialVersionUID = 0L;
     return select_ == null ? io.github.panyam.agni.v1.config.NetSelector.getDefaultInstance() : select_;
   }
 
+  public static final int MIN_FIELD_NUMBER = 12;
+  private double min_ = 0D;
+  /**
+   * <pre>
+   * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+   * With both and no nominal, the declared claim is that range, and its point is the middle.
+   * </pre>
+   *
+   * <code>optional double min = 12 [json_name = "min"];</code>
+   * @return Whether the min field is set.
+   */
+  @java.lang.Override
+  public boolean hasMin() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <pre>
+   * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+   * With both and no nominal, the declared claim is that range, and its point is the middle.
+   * </pre>
+   *
+   * <code>optional double min = 12 [json_name = "min"];</code>
+   * @return The min.
+   */
+  @java.lang.Override
+  public double getMin() {
+    return min_;
+  }
+
+  public static final int MAX_FIELD_NUMBER = 13;
+  private double max_ = 0D;
+  /**
+   * <code>optional double max = 13 [json_name = "max"];</code>
+   * @return Whether the max field is set.
+   */
+  @java.lang.Override
+  public boolean hasMax() {
+    return ((bitField0_ & 0x00000010) != 0);
+  }
+  /**
+   * <code>optional double max = 13 [json_name = "max"];</code>
+   * @return The max.
+   */
+  @java.lang.Override
+  public double getMax() {
+    return max_;
+  }
+
+  public static final int TOLERANCE_FIELD_NUMBER = 14;
+  private double tolerance_ = 0D;
+  /**
+   * <pre>
+   * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+   * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+   * </pre>
+   *
+   * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+   * @return Whether the tolerance field is set.
+   */
+  @java.lang.Override
+  public boolean hasTolerance() {
+    return ((bitField0_ & 0x00000020) != 0);
+  }
+  /**
+   * <pre>
+   * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+   * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+   * </pre>
+   *
+   * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+   * @return The tolerance.
+   */
+  @java.lang.Override
+  public double getTolerance() {
+    return tolerance_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -460,6 +537,15 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(11, getSelect());
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeDouble(12, min_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      output.writeDouble(13, max_);
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      output.writeDouble(14, tolerance_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -509,6 +595,18 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getSelect());
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(12, min_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(13, max_);
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(14, tolerance_);
     }
     return size;
   }
@@ -569,6 +667,24 @@ private static final long serialVersionUID = 0L;
       if (!getSelect()
           .equals(other.getSelect())) return false;
     }
+    if (hasMin() != other.hasMin()) return false;
+    if (hasMin()) {
+      if (java.lang.Double.doubleToLongBits(getMin())
+          != java.lang.Double.doubleToLongBits(
+              other.getMin())) return false;
+    }
+    if (hasMax() != other.hasMax()) return false;
+    if (hasMax()) {
+      if (java.lang.Double.doubleToLongBits(getMax())
+          != java.lang.Double.doubleToLongBits(
+              other.getMax())) return false;
+    }
+    if (hasTolerance() != other.hasTolerance()) return false;
+    if (hasTolerance()) {
+      if (java.lang.Double.doubleToLongBits(getTolerance())
+          != java.lang.Double.doubleToLongBits(
+              other.getTolerance())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -614,6 +730,21 @@ private static final long serialVersionUID = 0L;
     if (hasSelect()) {
       hash = (37 * hash) + SELECT_FIELD_NUMBER;
       hash = (53 * hash) + getSelect().hashCode();
+    }
+    if (hasMin()) {
+      hash = (37 * hash) + MIN_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getMin()));
+    }
+    if (hasMax()) {
+      hash = (37 * hash) + MAX_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getMax()));
+    }
+    if (hasTolerance()) {
+      hash = (37 * hash) + TOLERANCE_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getTolerance()));
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -773,6 +904,9 @@ private static final long serialVersionUID = 0L;
         selectBuilder_.dispose();
         selectBuilder_ = null;
       }
+      min_ = 0D;
+      max_ = 0D;
+      tolerance_ = 0D;
       return this;
     }
 
@@ -846,6 +980,18 @@ private static final long serialVersionUID = 0L;
             : selectBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.min_ = min_;
+        to_bitField0_ |= 0x00000008;
+      }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.max_ = max_;
+        to_bitField0_ |= 0x00000010;
+      }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.tolerance_ = tolerance_;
+        to_bitField0_ |= 0x00000020;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -906,6 +1052,15 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasSelect()) {
         mergeSelect(other.getSelect());
+      }
+      if (other.hasMin()) {
+        setMin(other.getMin());
+      }
+      if (other.hasMax()) {
+        setMax(other.getMax());
+      }
+      if (other.hasTolerance()) {
+        setTolerance(other.getTolerance());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -988,6 +1143,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 97: {
+              min_ = input.readDouble();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 97
+            case 105: {
+              max_ = input.readDouble();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 105
+            case 113: {
+              tolerance_ = input.readDouble();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 113
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1895,6 +2065,166 @@ private static final long serialVersionUID = 0L;
         select_ = null;
       }
       return selectBuilder_;
+    }
+
+    private double min_ ;
+    /**
+     * <pre>
+     * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+     * With both and no nominal, the declared claim is that range, and its point is the middle.
+     * </pre>
+     *
+     * <code>optional double min = 12 [json_name = "min"];</code>
+     * @return Whether the min field is set.
+     */
+    @java.lang.Override
+    public boolean hasMin() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+     * With both and no nominal, the declared claim is that range, and its point is the middle.
+     * </pre>
+     *
+     * <code>optional double min = 12 [json_name = "min"];</code>
+     * @return The min.
+     */
+    @java.lang.Override
+    public double getMin() {
+      return min_;
+    }
+    /**
+     * <pre>
+     * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+     * With both and no nominal, the declared claim is that range, and its point is the middle.
+     * </pre>
+     *
+     * <code>optional double min = 12 [json_name = "min"];</code>
+     * @param value The min to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMin(double value) {
+
+      min_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+     * With both and no nominal, the declared claim is that range, and its point is the middle.
+     * </pre>
+     *
+     * <code>optional double min = 12 [json_name = "min"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMin() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      min_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private double max_ ;
+    /**
+     * <code>optional double max = 13 [json_name = "max"];</code>
+     * @return Whether the max field is set.
+     */
+    @java.lang.Override
+    public boolean hasMax() {
+      return ((bitField0_ & 0x00001000) != 0);
+    }
+    /**
+     * <code>optional double max = 13 [json_name = "max"];</code>
+     * @return The max.
+     */
+    @java.lang.Override
+    public double getMax() {
+      return max_;
+    }
+    /**
+     * <code>optional double max = 13 [json_name = "max"];</code>
+     * @param value The max to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMax(double value) {
+
+      max_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional double max = 13 [json_name = "max"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMax() {
+      bitField0_ = (bitField0_ & ~0x00001000);
+      max_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private double tolerance_ ;
+    /**
+     * <pre>
+     * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+     * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+     * </pre>
+     *
+     * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+     * @return Whether the tolerance field is set.
+     */
+    @java.lang.Override
+    public boolean hasTolerance() {
+      return ((bitField0_ & 0x00002000) != 0);
+    }
+    /**
+     * <pre>
+     * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+     * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+     * </pre>
+     *
+     * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+     * @return The tolerance.
+     */
+    @java.lang.Override
+    public double getTolerance() {
+      return tolerance_;
+    }
+    /**
+     * <pre>
+     * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+     * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+     * </pre>
+     *
+     * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+     * @param value The tolerance to set.
+     * @return This builder for chaining.
+     */
+    public Builder setTolerance(double value) {
+
+      tolerance_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+     * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+     * </pre>
+     *
+     * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearTolerance() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      tolerance_ = 0D;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.NetIntent)

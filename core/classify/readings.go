@@ -107,7 +107,7 @@ func ReadProperty(props []*ir.Property, key string, how Reading) (Read, bool) {
 				best = p
 			}
 		case ReadMax, ReadMin:
-			lo, hi, ok := ClaimRange(p)
+			lo, hi, ok := readingRange(p)
 			if !ok {
 				continue
 			}
@@ -127,6 +127,26 @@ func ReadProperty(props []*ir.Property, key string, how Reading) (Read, bool) {
 		return Read{Value: best.GetNum(), Text: best.GetValue(), Claim: best}, true
 	}
 	return Read{Value: bestV, Text: num(bestV), Claim: best}, true
+}
+
+// readingRange is the range a max or min reading takes from a claim. A name's claim gives its point:
+// its range is the key's tolerance, a default guess rather than a measured band, so a rule reading
+// volts.max, such as supply-exceeds-abs-max, judges the voltage the name states. Agreement compares
+// the whole range (agni 2413).
+func readingRange(p *ir.Property) (lo, hi float64, ok bool) {
+	if ClaimKind(p) == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME && p.Num != nil {
+		return p.GetNum(), p.GetNum(), true
+	}
+	return ClaimRange(p)
+}
+
+// DescribeReading is DescribeClaim for a claim a max or min reading took: a name's claim says its
+// point, as the reading used it, and any other claim says its range.
+func DescribeReading(p *ir.Property) string {
+	if ClaimKind(p) == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_NAME && p.Num != nil {
+		return fmt.Sprintf("the name says %s V (%s)", num(p.GetNum()), p.GetSource().GetProducer())
+	}
+	return DescribeClaim(p)
 }
 
 // DescribeClaim says where a claim came from, for a finding: "the name says 1.8 V

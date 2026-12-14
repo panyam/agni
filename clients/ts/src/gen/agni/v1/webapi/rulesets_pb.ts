@@ -6,7 +6,9 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { NamingRule } from "../config/naming_pb.js";
 import { file_agni_v1_config_naming } from "../config/naming_pb.js";
-import type { NamedChecklist } from "./config_pb.js";
+import type { Assert, EdgeClass, GroupKind } from "../config/packs_pb.js";
+import { file_agni_v1_config_packs } from "../config/packs_pb.js";
+import type { NamedChecklist, RenderedPackSchema } from "./config_pb.js";
 import { file_agni_v1_webapi_config } from "./config_pb.js";
 import type { ArtifactSource } from "./designs_pb.js";
 import { file_agni_v1_webapi_designs } from "./designs_pb.js";
@@ -20,7 +22,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/rulesets.proto.
  */
 export const file_agni_v1_webapi_rulesets: GenFile = /*@__PURE__*/
-  fileDesc("Ch1hZ25pL3YxL3dlYmFwaS9ydWxlc2V0cy5wcm90bxIOYWduaS52MS53ZWJhcGki5AEKDVJ1bGVTZXRDb25maWcSEQoJcnVsZV91cmlzGAEgAygJEhYKDnF1ZXJ5X3NldF91cmlzGAIgAygJEhQKDHByb2ZpbGVfdXJpcxgDIAMoCRISCgpwYXJhbV91cmlzGAQgAygJEjIKCmNoZWNrbGlzdHMYBSADKAsyHi5hZ25pLnYxLndlYmFwaS5OYW1lZENoZWNrbGlzdBIYChBuYW1pbmdfbmFtZXNwYWNlGAYgASgJEjAKDG5hbWluZ19ydWxlcxgHIAMoCzIaLmFnbmkudjEuY29uZmlnLk5hbWluZ1J1bGUi/gEKB1J1bGVTZXQSDAoEbmFtZRgBIAEoCRINCgV0aXRsZRgCIAEoCRItCgZjb25maWcYAyABKAsyHS5hZ25pLnYxLndlYmFwaS5SdWxlU2V0Q29uZmlnEisKBWZpbGVzGAQgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEgsKA3VyaRgFIAEoCRIMCgRoYXNoGAYgASgJEi8KC3VwZGF0ZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgZzb3VyY2UYCCABKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFNvdXJjZSJWChRDcmVhdGVSdWxlU2V0UmVxdWVzdBITCgtydWxlX3NldF9pZBgBIAEoCRIpCghydWxlX3NldBgCIAEoCzIXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQiIQoRR2V0UnVsZVNldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJMChNMaXN0UnVsZVNldHNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJEg4KBmZpbHRlchgDIAEoCSJbChRMaXN0UnVsZVNldHNSZXNwb25zZRIqCglydWxlX3NldHMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5SdWxlU2V0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJyChRVcGRhdGVSdWxlU2V0UmVxdWVzdBIpCghydWxlX3NldBgBIAEoCzIXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiQKFERlbGV0ZVJ1bGVTZXRSZXF1ZXN0EgwKBG5hbWUYASABKAkibAoZSW1wb3J0UnVsZVNldEZpbGVzUmVxdWVzdBITCgtydWxlX3NldF9pZBgBIAEoCRIrCgVmaWxlcxgCIAMoCzIcLmFnbmkudjEud2ViYXBpLlNuYXBzaG90RmlsZRINCgV0aXRsZRgDIAEoCSJoChJMaW5rUnVsZVNldFJlcXVlc3QSEwoLcnVsZV9zZXRfaWQYASABKAkSLgoGc291cmNlGAIgASgLMh4uYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RTb3VyY2USDQoFdGl0bGUYAyABKAkiJAoUVW5saW5rUnVsZVNldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIiChJTeW5jUnVsZVNldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJ7ChNTeW5jUnVsZVNldFJlc3BvbnNlEikKCHJ1bGVfc2V0GAEgASgLMhcuYWduaS52MS53ZWJhcGkuUnVsZVNldBIUCgxmcm9tX3ZlcnNpb24YAiABKAkSEgoKdG9fdmVyc2lvbhgDIAEoCRIPCgdjaGFuZ2VkGAQgASgIMvIFCg5SdWxlU2V0U2VydmljZRJOCg1DcmVhdGVSdWxlU2V0EiQuYWduaS52MS53ZWJhcGkuQ3JlYXRlUnVsZVNldFJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5SdWxlU2V0EkgKCkdldFJ1bGVTZXQSIS5hZ25pLnYxLndlYmFwaS5HZXRSdWxlU2V0UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSWQoMTGlzdFJ1bGVTZXRzEiMuYWduaS52MS53ZWJhcGkuTGlzdFJ1bGVTZXRzUmVxdWVzdBokLmFnbmkudjEud2ViYXBpLkxpc3RSdWxlU2V0c1Jlc3BvbnNlEk4KDVVwZGF0ZVJ1bGVTZXQSJC5hZ25pLnYxLndlYmFwaS5VcGRhdGVSdWxlU2V0UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSTQoNRGVsZXRlUnVsZVNldBIkLmFnbmkudjEud2ViYXBpLkRlbGV0ZVJ1bGVTZXRSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5ElgKEkltcG9ydFJ1bGVTZXRGaWxlcxIpLmFnbmkudjEud2ViYXBpLkltcG9ydFJ1bGVTZXRGaWxlc1JlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5SdWxlU2V0EkoKC0xpbmtSdWxlU2V0EiIuYWduaS52MS53ZWJhcGkuTGlua1J1bGVTZXRSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuUnVsZVNldBJOCg1VbmxpbmtSdWxlU2V0EiQuYWduaS52MS53ZWJhcGkuVW5saW5rUnVsZVNldFJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5SdWxlU2V0ElYKC1N5bmNSdWxlU2V0EiIuYWduaS52MS53ZWJhcGkuU3luY1J1bGVTZXRSZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuU3luY1J1bGVTZXRSZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_config_naming, file_agni_v1_webapi_config, file_agni_v1_webapi_designs, file_agni_v1_webapi_snapshot, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+  fileDesc("Ch1hZ25pL3YxL3dlYmFwaS9ydWxlc2V0cy5wcm90bxIOYWduaS52MS53ZWJhcGkitAQKDVJ1bGVTZXRDb25maWcSEQoJcnVsZV91cmlzGAEgAygJEhYKDnF1ZXJ5X3NldF91cmlzGAIgAygJEhQKDHByb2ZpbGVfdXJpcxgDIAMoCRISCgpwYXJhbV91cmlzGAQgAygJEjIKCmNoZWNrbGlzdHMYBSADKAsyHi5hZ25pLnYxLndlYmFwaS5OYW1lZENoZWNrbGlzdBIYChBuYW1pbmdfbmFtZXNwYWNlGAYgASgJEjAKDG5hbWluZ19ydWxlcxgHIAMoCzIaLmFnbmkudjEuY29uZmlnLk5hbWluZ1J1bGUSRAoMZWRnZV9jbGFzc2VzGAggAygLMi4uYWduaS52MS53ZWJhcGkuUnVsZVNldENvbmZpZy5FZGdlQ2xhc3Nlc0VudHJ5EkIKC2dyb3VwX2tpbmRzGAkgAygLMi0uYWduaS52MS53ZWJhcGkuUnVsZVNldENvbmZpZy5Hcm91cEtpbmRzRW50cnkSJwoHYXNzZXJ0cxgKIAMoCzIWLmFnbmkudjEuY29uZmlnLkFzc2VydBpNChBFZGdlQ2xhc3Nlc0VudHJ5EgsKA2tleRgBIAEoCRIoCgV2YWx1ZRgCIAEoCzIZLmFnbmkudjEuY29uZmlnLkVkZ2VDbGFzczoCOAEaTAoPR3JvdXBLaW5kc0VudHJ5EgsKA2tleRgBIAEoCRIoCgV2YWx1ZRgCIAEoCzIZLmFnbmkudjEuY29uZmlnLkdyb3VwS2luZDoCOAEi/gEKB1J1bGVTZXQSDAoEbmFtZRgBIAEoCRINCgV0aXRsZRgCIAEoCRItCgZjb25maWcYAyABKAsyHS5hZ25pLnYxLndlYmFwaS5SdWxlU2V0Q29uZmlnEisKBWZpbGVzGAQgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEgsKA3VyaRgFIAEoCRIMCgRoYXNoGAYgASgJEi8KC3VwZGF0ZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgZzb3VyY2UYCCABKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFNvdXJjZSJWChRDcmVhdGVSdWxlU2V0UmVxdWVzdBITCgtydWxlX3NldF9pZBgBIAEoCRIpCghydWxlX3NldBgCIAEoCzIXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQiIQoRR2V0UnVsZVNldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJMChNMaXN0UnVsZVNldHNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJEg4KBmZpbHRlchgDIAEoCSJbChRMaXN0UnVsZVNldHNSZXNwb25zZRIqCglydWxlX3NldHMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5SdWxlU2V0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJyChRVcGRhdGVSdWxlU2V0UmVxdWVzdBIpCghydWxlX3NldBgBIAEoCzIXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiQKFERlbGV0ZVJ1bGVTZXRSZXF1ZXN0EgwKBG5hbWUYASABKAkibAoZSW1wb3J0UnVsZVNldEZpbGVzUmVxdWVzdBITCgtydWxlX3NldF9pZBgBIAEoCRIrCgVmaWxlcxgCIAMoCzIcLmFnbmkudjEud2ViYXBpLlNuYXBzaG90RmlsZRINCgV0aXRsZRgDIAEoCSJoChJMaW5rUnVsZVNldFJlcXVlc3QSEwoLcnVsZV9zZXRfaWQYASABKAkSLgoGc291cmNlGAIgASgLMh4uYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RTb3VyY2USDQoFdGl0bGUYAyABKAkiJAoUVW5saW5rUnVsZVNldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIiChJTeW5jUnVsZVNldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJ7ChNTeW5jUnVsZVNldFJlc3BvbnNlEikKCHJ1bGVfc2V0GAEgASgLMhcuYWduaS52MS53ZWJhcGkuUnVsZVNldBIUCgxmcm9tX3ZlcnNpb24YAiABKAkSEgoKdG9fdmVyc2lvbhgDIAEoCRIPCgdjaGFuZ2VkGAQgASgIIlAKF0xpc3RSdWxlU2V0UGFydHNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCSIlChVHZXRSdWxlU2V0UGFydFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJPChBSdWxlU2V0RWRnZUNsYXNzEgwKBG5hbWUYASABKAkSLQoKZWRnZV9jbGFzcxgCIAEoCzIZLmFnbmkudjEuY29uZmlnLkVkZ2VDbGFzcyJPChBSdWxlU2V0R3JvdXBLaW5kEgwKBG5hbWUYASABKAkSLQoKZ3JvdXBfa2luZBgCIAEoCzIZLmFnbmkudjEuY29uZmlnLkdyb3VwS2luZCJICg1SdWxlU2V0QXNzZXJ0EgwKBG5hbWUYASABKAkSKQoJYXNzZXJ0aW9uGAIgASgLMhYuYWduaS52MS5jb25maWcuQXNzZXJ0InEKHkxpc3RSdWxlU2V0RWRnZUNsYXNzZXNSZXNwb25zZRI2CgxlZGdlX2NsYXNzZXMYASADKAsyIC5hZ25pLnYxLndlYmFwaS5SdWxlU2V0RWRnZUNsYXNzEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJvCh1MaXN0UnVsZVNldEdyb3VwS2luZHNSZXNwb25zZRI1Cgtncm91cF9raW5kcxgBIAMoCzIgLmFnbmkudjEud2ViYXBpLlJ1bGVTZXRHcm91cEtpbmQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJImUKGkxpc3RSdWxlU2V0QXNzZXJ0c1Jlc3BvbnNlEi4KB2Fzc2VydHMYASADKAsyHS5hZ25pLnYxLndlYmFwaS5SdWxlU2V0QXNzZXJ0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJiChRSZW5kZXJSdWxlU2V0UmVxdWVzdBIMCgRuYW1lGAEgASgJEi0KBmNvbmZpZxgCIAEoCzIdLmFnbmkudjEud2ViYXBpLlJ1bGVTZXRDb25maWcSDQoFdGl0bGUYAyABKAkysAsKDlJ1bGVTZXRTZXJ2aWNlEk4KDUNyZWF0ZVJ1bGVTZXQSJC5hZ25pLnYxLndlYmFwaS5DcmVhdGVSdWxlU2V0UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSSAoKR2V0UnVsZVNldBIhLmFnbmkudjEud2ViYXBpLkdldFJ1bGVTZXRSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuUnVsZVNldBJZCgxMaXN0UnVsZVNldHMSIy5hZ25pLnYxLndlYmFwaS5MaXN0UnVsZVNldHNSZXF1ZXN0GiQuYWduaS52MS53ZWJhcGkuTGlzdFJ1bGVTZXRzUmVzcG9uc2USTgoNVXBkYXRlUnVsZVNldBIkLmFnbmkudjEud2ViYXBpLlVwZGF0ZVJ1bGVTZXRSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuUnVsZVNldBJNCg1EZWxldGVSdWxlU2V0EiQuYWduaS52MS53ZWJhcGkuRGVsZXRlUnVsZVNldFJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSWAoSSW1wb3J0UnVsZVNldEZpbGVzEikuYWduaS52MS53ZWJhcGkuSW1wb3J0UnVsZVNldEZpbGVzUmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSSgoLTGlua1J1bGVTZXQSIi5hZ25pLnYxLndlYmFwaS5MaW5rUnVsZVNldFJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5SdWxlU2V0Ek4KDVVubGlua1J1bGVTZXQSJC5hZ25pLnYxLndlYmFwaS5VbmxpbmtSdWxlU2V0UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLlJ1bGVTZXQSVgoLU3luY1J1bGVTZXQSIi5hZ25pLnYxLndlYmFwaS5TeW5jUnVsZVNldFJlcXVlc3QaIy5hZ25pLnYxLndlYmFwaS5TeW5jUnVsZVNldFJlc3BvbnNlEnEKFkxpc3RSdWxlU2V0RWRnZUNsYXNzZXMSJy5hZ25pLnYxLndlYmFwaS5MaXN0UnVsZVNldFBhcnRzUmVxdWVzdBouLmFnbmkudjEud2ViYXBpLkxpc3RSdWxlU2V0RWRnZUNsYXNzZXNSZXNwb25zZRJeChNHZXRSdWxlU2V0RWRnZUNsYXNzEiUuYWduaS52MS53ZWJhcGkuR2V0UnVsZVNldFBhcnRSZXF1ZXN0GiAuYWduaS52MS53ZWJhcGkuUnVsZVNldEVkZ2VDbGFzcxJvChVMaXN0UnVsZVNldEdyb3VwS2luZHMSJy5hZ25pLnYxLndlYmFwaS5MaXN0UnVsZVNldFBhcnRzUmVxdWVzdBotLmFnbmkudjEud2ViYXBpLkxpc3RSdWxlU2V0R3JvdXBLaW5kc1Jlc3BvbnNlEl4KE0dldFJ1bGVTZXRHcm91cEtpbmQSJS5hZ25pLnYxLndlYmFwaS5HZXRSdWxlU2V0UGFydFJlcXVlc3QaIC5hZ25pLnYxLndlYmFwaS5SdWxlU2V0R3JvdXBLaW5kEmkKEkxpc3RSdWxlU2V0QXNzZXJ0cxInLmFnbmkudjEud2ViYXBpLkxpc3RSdWxlU2V0UGFydHNSZXF1ZXN0GiouYWduaS52MS53ZWJhcGkuTGlzdFJ1bGVTZXRBc3NlcnRzUmVzcG9uc2USWAoQR2V0UnVsZVNldEFzc2VydBIlLmFnbmkudjEud2ViYXBpLkdldFJ1bGVTZXRQYXJ0UmVxdWVzdBodLmFnbmkudjEud2ViYXBpLlJ1bGVTZXRBc3NlcnQSUwoNUmVuZGVyUnVsZVNldBIkLmFnbmkudjEud2ViYXBpLlJlbmRlclJ1bGVTZXRSZXF1ZXN0GhwuYWduaS52MS53ZWJhcGkuUmVuZGVyZWRQYWNrQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_config_naming, file_agni_v1_config_packs, file_agni_v1_webapi_config, file_agni_v1_webapi_designs, file_agni_v1_webapi_snapshot, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
@@ -78,6 +80,24 @@ export type RuleSetConfig = Message<"agni.v1.webapi.RuleSetConfig"> & {
    * @generated from field: repeated agni.v1.config.NamingRule naming_rules = 7;
    */
   namingRules: NamingRule[];
+
+  /**
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   *
+   * @generated from field: map<string, agni.v1.config.EdgeClass> edge_classes = 8;
+   */
+  edgeClasses: { [key: string]: EdgeClass };
+
+  /**
+   * @generated from field: map<string, agni.v1.config.GroupKind> group_kinds = 9;
+   */
+  groupKinds: { [key: string]: GroupKind };
+
+  /**
+   * @generated from field: repeated agni.v1.config.Assert asserts = 10;
+   */
+  asserts: Assert[];
 };
 
 /**
@@ -450,6 +470,223 @@ export const SyncRuleSetResponseSchema: GenMessage<SyncRuleSetResponse> = /*@__P
   messageDesc(file_agni_v1_webapi_rulesets, 12);
 
 /**
+ * @generated from message agni.v1.webapi.ListRuleSetPartsRequest
+ */
+export type ListRuleSetPartsRequest = Message<"agni.v1.webapi.ListRuleSetPartsRequest"> & {
+  /**
+   * "rulesets/{rule_set}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
+
+  /**
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListRuleSetPartsRequest.
+ * Use `create(ListRuleSetPartsRequestSchema)` to create a new message.
+ */
+export const ListRuleSetPartsRequestSchema: GenMessage<ListRuleSetPartsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 13);
+
+/**
+ * @generated from message agni.v1.webapi.GetRuleSetPartRequest
+ */
+export type GetRuleSetPartRequest = Message<"agni.v1.webapi.GetRuleSetPartRequest"> & {
+  /**
+   * such as "rulesets/{rule_set}/group-kinds/{kind}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetRuleSetPartRequest.
+ * Use `create(GetRuleSetPartRequestSchema)` to create a new message.
+ */
+export const GetRuleSetPartRequestSchema: GenMessage<GetRuleSetPartRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 14);
+
+/**
+ * @generated from message agni.v1.webapi.RuleSetEdgeClass
+ */
+export type RuleSetEdgeClass = Message<"agni.v1.webapi.RuleSetEdgeClass"> & {
+  /**
+   * "rulesets/{rule_set}/edge-classes/{class}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: agni.v1.config.EdgeClass edge_class = 2;
+   */
+  edgeClass?: EdgeClass | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RuleSetEdgeClass.
+ * Use `create(RuleSetEdgeClassSchema)` to create a new message.
+ */
+export const RuleSetEdgeClassSchema: GenMessage<RuleSetEdgeClass> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 15);
+
+/**
+ * @generated from message agni.v1.webapi.RuleSetGroupKind
+ */
+export type RuleSetGroupKind = Message<"agni.v1.webapi.RuleSetGroupKind"> & {
+  /**
+   * "rulesets/{rule_set}/group-kinds/{kind}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: agni.v1.config.GroupKind group_kind = 2;
+   */
+  groupKind?: GroupKind | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RuleSetGroupKind.
+ * Use `create(RuleSetGroupKindSchema)` to create a new message.
+ */
+export const RuleSetGroupKindSchema: GenMessage<RuleSetGroupKind> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 16);
+
+/**
+ * @generated from message agni.v1.webapi.RuleSetAssert
+ */
+export type RuleSetAssert = Message<"agni.v1.webapi.RuleSetAssert"> & {
+  /**
+   * "rulesets/{rule_set}/asserts/{assert}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   *
+   * @generated from field: agni.v1.config.Assert assertion = 2;
+   */
+  assertion?: Assert | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RuleSetAssert.
+ * Use `create(RuleSetAssertSchema)` to create a new message.
+ */
+export const RuleSetAssertSchema: GenMessage<RuleSetAssert> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 17);
+
+/**
+ * @generated from message agni.v1.webapi.ListRuleSetEdgeClassesResponse
+ */
+export type ListRuleSetEdgeClassesResponse = Message<"agni.v1.webapi.ListRuleSetEdgeClassesResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.RuleSetEdgeClass edge_classes = 1;
+   */
+  edgeClasses: RuleSetEdgeClass[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListRuleSetEdgeClassesResponse.
+ * Use `create(ListRuleSetEdgeClassesResponseSchema)` to create a new message.
+ */
+export const ListRuleSetEdgeClassesResponseSchema: GenMessage<ListRuleSetEdgeClassesResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 18);
+
+/**
+ * @generated from message agni.v1.webapi.ListRuleSetGroupKindsResponse
+ */
+export type ListRuleSetGroupKindsResponse = Message<"agni.v1.webapi.ListRuleSetGroupKindsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.RuleSetGroupKind group_kinds = 1;
+   */
+  groupKinds: RuleSetGroupKind[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListRuleSetGroupKindsResponse.
+ * Use `create(ListRuleSetGroupKindsResponseSchema)` to create a new message.
+ */
+export const ListRuleSetGroupKindsResponseSchema: GenMessage<ListRuleSetGroupKindsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 19);
+
+/**
+ * @generated from message agni.v1.webapi.ListRuleSetAssertsResponse
+ */
+export type ListRuleSetAssertsResponse = Message<"agni.v1.webapi.ListRuleSetAssertsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.RuleSetAssert asserts = 1;
+   */
+  asserts: RuleSetAssert[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListRuleSetAssertsResponse.
+ * Use `create(ListRuleSetAssertsResponseSchema)` to create a new message.
+ */
+export const ListRuleSetAssertsResponseSchema: GenMessage<ListRuleSetAssertsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 20);
+
+/**
+ * @generated from message agni.v1.webapi.RenderRuleSetRequest
+ */
+export type RenderRuleSetRequest = Message<"agni.v1.webapi.RenderRuleSetRequest"> & {
+  /**
+   * name is a stored rule set, "rulesets/{rule_set}". Give it or config.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.RuleSetConfig config = 2;
+   */
+  config?: RuleSetConfig | undefined;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RenderRuleSetRequest.
+ * Use `create(RenderRuleSetRequestSchema)` to create a new message.
+ */
+export const RenderRuleSetRequestSchema: GenMessage<RenderRuleSetRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_rulesets, 21);
+
+/**
  * This file defines RuleSetService, which keeps the rule sets a server holds (agni issue 2451). A rule
  * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
  * review checklists and naming rules. A design needs none of it to read, so a design names no rule
@@ -560,6 +797,70 @@ export const RuleSetService: GenService<{
     methodKind: "unary";
     input: typeof SyncRuleSetRequestSchema;
     output: typeof SyncRuleSetResponseSchema;
+  },
+  /**
+   * The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+   * (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+   * ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+   * one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+   *
+   * @generated from rpc agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses
+   */
+  listRuleSetEdgeClasses: {
+    methodKind: "unary";
+    input: typeof ListRuleSetPartsRequestSchema;
+    output: typeof ListRuleSetEdgeClassesResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass
+   */
+  getRuleSetEdgeClass: {
+    methodKind: "unary";
+    input: typeof GetRuleSetPartRequestSchema;
+    output: typeof RuleSetEdgeClassSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds
+   */
+  listRuleSetGroupKinds: {
+    methodKind: "unary";
+    input: typeof ListRuleSetPartsRequestSchema;
+    output: typeof ListRuleSetGroupKindsResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.RuleSetService.GetRuleSetGroupKind
+   */
+  getRuleSetGroupKind: {
+    methodKind: "unary";
+    input: typeof GetRuleSetPartRequestSchema;
+    output: typeof RuleSetGroupKindSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.RuleSetService.ListRuleSetAsserts
+   */
+  listRuleSetAsserts: {
+    methodKind: "unary";
+    input: typeof ListRuleSetPartsRequestSchema;
+    output: typeof ListRuleSetAssertsResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.RuleSetService.GetRuleSetAssert
+   */
+  getRuleSetAssert: {
+    methodKind: "unary";
+    input: typeof GetRuleSetPartRequestSchema;
+    output: typeof RuleSetAssertSchema;
+  },
+  /**
+   * RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+   * config given as a value.
+   *
+   * @generated from rpc agni.v1.webapi.RuleSetService.RenderRuleSet
+   */
+  renderRuleSet: {
+    methodKind: "unary";
+    input: typeof RenderRuleSetRequestSchema;
+    output: typeof RenderedPackSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_webapi_rulesets, 0);

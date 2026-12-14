@@ -300,6 +300,223 @@ public final class RuleSetServiceGrpc {
     return getSyncRuleSetMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse> getListRuleSetEdgeClassesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListRuleSetEdgeClasses",
+      requestType = io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse> getListRuleSetEdgeClassesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest, io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse> getListRuleSetEdgeClassesMethod;
+    if ((getListRuleSetEdgeClassesMethod = RuleSetServiceGrpc.getListRuleSetEdgeClassesMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getListRuleSetEdgeClassesMethod = RuleSetServiceGrpc.getListRuleSetEdgeClassesMethod) == null) {
+          RuleSetServiceGrpc.getListRuleSetEdgeClassesMethod = getListRuleSetEdgeClassesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest, io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListRuleSetEdgeClasses"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("ListRuleSetEdgeClasses"))
+              .build();
+        }
+      }
+    }
+    return getListRuleSetEdgeClassesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+      io.github.panyam.agni.v1.webapi.RuleSetEdgeClass> getGetRuleSetEdgeClassMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetRuleSetEdgeClass",
+      requestType = io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.RuleSetEdgeClass.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+      io.github.panyam.agni.v1.webapi.RuleSetEdgeClass> getGetRuleSetEdgeClassMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest, io.github.panyam.agni.v1.webapi.RuleSetEdgeClass> getGetRuleSetEdgeClassMethod;
+    if ((getGetRuleSetEdgeClassMethod = RuleSetServiceGrpc.getGetRuleSetEdgeClassMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getGetRuleSetEdgeClassMethod = RuleSetServiceGrpc.getGetRuleSetEdgeClassMethod) == null) {
+          RuleSetServiceGrpc.getGetRuleSetEdgeClassMethod = getGetRuleSetEdgeClassMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest, io.github.panyam.agni.v1.webapi.RuleSetEdgeClass>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetRuleSetEdgeClass"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RuleSetEdgeClass.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("GetRuleSetEdgeClass"))
+              .build();
+        }
+      }
+    }
+    return getGetRuleSetEdgeClassMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse> getListRuleSetGroupKindsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListRuleSetGroupKinds",
+      requestType = io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse> getListRuleSetGroupKindsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest, io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse> getListRuleSetGroupKindsMethod;
+    if ((getListRuleSetGroupKindsMethod = RuleSetServiceGrpc.getListRuleSetGroupKindsMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getListRuleSetGroupKindsMethod = RuleSetServiceGrpc.getListRuleSetGroupKindsMethod) == null) {
+          RuleSetServiceGrpc.getListRuleSetGroupKindsMethod = getListRuleSetGroupKindsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest, io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListRuleSetGroupKinds"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("ListRuleSetGroupKinds"))
+              .build();
+        }
+      }
+    }
+    return getListRuleSetGroupKindsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+      io.github.panyam.agni.v1.webapi.RuleSetGroupKind> getGetRuleSetGroupKindMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetRuleSetGroupKind",
+      requestType = io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.RuleSetGroupKind.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+      io.github.panyam.agni.v1.webapi.RuleSetGroupKind> getGetRuleSetGroupKindMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest, io.github.panyam.agni.v1.webapi.RuleSetGroupKind> getGetRuleSetGroupKindMethod;
+    if ((getGetRuleSetGroupKindMethod = RuleSetServiceGrpc.getGetRuleSetGroupKindMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getGetRuleSetGroupKindMethod = RuleSetServiceGrpc.getGetRuleSetGroupKindMethod) == null) {
+          RuleSetServiceGrpc.getGetRuleSetGroupKindMethod = getGetRuleSetGroupKindMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest, io.github.panyam.agni.v1.webapi.RuleSetGroupKind>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetRuleSetGroupKind"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RuleSetGroupKind.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("GetRuleSetGroupKind"))
+              .build();
+        }
+      }
+    }
+    return getGetRuleSetGroupKindMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse> getListRuleSetAssertsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListRuleSetAsserts",
+      requestType = io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse> getListRuleSetAssertsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest, io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse> getListRuleSetAssertsMethod;
+    if ((getListRuleSetAssertsMethod = RuleSetServiceGrpc.getListRuleSetAssertsMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getListRuleSetAssertsMethod = RuleSetServiceGrpc.getListRuleSetAssertsMethod) == null) {
+          RuleSetServiceGrpc.getListRuleSetAssertsMethod = getListRuleSetAssertsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest, io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListRuleSetAsserts"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("ListRuleSetAsserts"))
+              .build();
+        }
+      }
+    }
+    return getListRuleSetAssertsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+      io.github.panyam.agni.v1.webapi.RuleSetAssert> getGetRuleSetAssertMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetRuleSetAssert",
+      requestType = io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.RuleSetAssert.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+      io.github.panyam.agni.v1.webapi.RuleSetAssert> getGetRuleSetAssertMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest, io.github.panyam.agni.v1.webapi.RuleSetAssert> getGetRuleSetAssertMethod;
+    if ((getGetRuleSetAssertMethod = RuleSetServiceGrpc.getGetRuleSetAssertMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getGetRuleSetAssertMethod = RuleSetServiceGrpc.getGetRuleSetAssertMethod) == null) {
+          RuleSetServiceGrpc.getGetRuleSetAssertMethod = getGetRuleSetAssertMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest, io.github.panyam.agni.v1.webapi.RuleSetAssert>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetRuleSetAssert"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RuleSetAssert.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("GetRuleSetAssert"))
+              .build();
+        }
+      }
+    }
+    return getGetRuleSetAssertMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderRuleSetRequest,
+      io.github.panyam.agni.v1.webapi.RenderedPack> getRenderRuleSetMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "RenderRuleSet",
+      requestType = io.github.panyam.agni.v1.webapi.RenderRuleSetRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.RenderedPack.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderRuleSetRequest,
+      io.github.panyam.agni.v1.webapi.RenderedPack> getRenderRuleSetMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderRuleSetRequest, io.github.panyam.agni.v1.webapi.RenderedPack> getRenderRuleSetMethod;
+    if ((getRenderRuleSetMethod = RuleSetServiceGrpc.getRenderRuleSetMethod) == null) {
+      synchronized (RuleSetServiceGrpc.class) {
+        if ((getRenderRuleSetMethod = RuleSetServiceGrpc.getRenderRuleSetMethod) == null) {
+          RuleSetServiceGrpc.getRenderRuleSetMethod = getRenderRuleSetMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.RenderRuleSetRequest, io.github.panyam.agni.v1.webapi.RenderedPack>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "RenderRuleSet"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RenderRuleSetRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RenderedPack.getDefaultInstance()))
+              .setSchemaDescriptor(new RuleSetServiceMethodDescriptorSupplier("RenderRuleSet"))
+              .build();
+        }
+      }
+    }
+    return getRenderRuleSetMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -470,6 +687,65 @@ public final class RuleSetServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.SyncRuleSetResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getSyncRuleSetMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+     * (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+     * ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+     * one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+     * </pre>
+     */
+    default void listRuleSetEdgeClasses(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListRuleSetEdgeClassesMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void getRuleSetEdgeClass(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetEdgeClass> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetRuleSetEdgeClassMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void listRuleSetGroupKinds(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListRuleSetGroupKindsMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void getRuleSetGroupKind(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetGroupKind> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetRuleSetGroupKindMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void listRuleSetAsserts(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListRuleSetAssertsMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void getRuleSetAssert(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetAssert> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetRuleSetAssertMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+     * config given as a value.
+     * </pre>
+     */
+    default void renderRuleSet(io.github.panyam.agni.v1.webapi.RenderRuleSetRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenderedPack> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getRenderRuleSetMethod(), responseObserver);
+    }
   }
 
   /**
@@ -624,6 +900,72 @@ public final class RuleSetServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getSyncRuleSetMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+     * (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+     * ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+     * one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+     * </pre>
+     */
+    public void listRuleSetEdgeClasses(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListRuleSetEdgeClassesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void getRuleSetEdgeClass(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetEdgeClass> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetRuleSetEdgeClassMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void listRuleSetGroupKinds(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListRuleSetGroupKindsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void getRuleSetGroupKind(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetGroupKind> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetRuleSetGroupKindMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void listRuleSetAsserts(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListRuleSetAssertsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void getRuleSetAssert(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetAssert> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetRuleSetAssertMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+     * config given as a value.
+     * </pre>
+     */
+    public void renderRuleSet(io.github.panyam.agni.v1.webapi.RenderRuleSetRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenderedPack> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getRenderRuleSetMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -749,6 +1091,65 @@ public final class RuleSetServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getSyncRuleSetMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+     * (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+     * ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+     * one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse listRuleSetEdgeClasses(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListRuleSetEdgeClassesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.RuleSetEdgeClass getRuleSetEdgeClass(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetRuleSetEdgeClassMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse listRuleSetGroupKinds(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListRuleSetGroupKindsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.RuleSetGroupKind getRuleSetGroupKind(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetRuleSetGroupKindMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse listRuleSetAsserts(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListRuleSetAssertsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.RuleSetAssert getRuleSetAssert(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetRuleSetAssertMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+     * config given as a value.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.RenderedPack renderRuleSet(io.github.panyam.agni.v1.webapi.RenderRuleSetRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getRenderRuleSetMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -873,6 +1274,65 @@ public final class RuleSetServiceGrpc {
     public io.github.panyam.agni.v1.webapi.SyncRuleSetResponse syncRuleSet(io.github.panyam.agni.v1.webapi.SyncRuleSetRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getSyncRuleSetMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+     * (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+     * ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+     * one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse listRuleSetEdgeClasses(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListRuleSetEdgeClassesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.RuleSetEdgeClass getRuleSetEdgeClass(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetRuleSetEdgeClassMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse listRuleSetGroupKinds(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListRuleSetGroupKindsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.RuleSetGroupKind getRuleSetGroupKind(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetRuleSetGroupKindMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse listRuleSetAsserts(io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListRuleSetAssertsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.RuleSetAssert getRuleSetAssert(io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetRuleSetAssertMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+     * config given as a value.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.RenderedPack renderRuleSet(io.github.panyam.agni.v1.webapi.RenderRuleSetRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getRenderRuleSetMethod(), getCallOptions(), request);
     }
   }
 
@@ -1008,6 +1468,72 @@ public final class RuleSetServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getSyncRuleSetMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+     * (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+     * ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+     * one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse> listRuleSetEdgeClasses(
+        io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListRuleSetEdgeClassesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RuleSetEdgeClass> getRuleSetEdgeClass(
+        io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetRuleSetEdgeClassMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse> listRuleSetGroupKinds(
+        io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListRuleSetGroupKindsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RuleSetGroupKind> getRuleSetGroupKind(
+        io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetRuleSetGroupKindMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse> listRuleSetAsserts(
+        io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListRuleSetAssertsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RuleSetAssert> getRuleSetAssert(
+        io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetRuleSetAssertMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+     * config given as a value.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RenderedPack> renderRuleSet(
+        io.github.panyam.agni.v1.webapi.RenderRuleSetRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getRenderRuleSetMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_CREATE_RULE_SET = 0;
@@ -1019,6 +1545,13 @@ public final class RuleSetServiceGrpc {
   private static final int METHODID_LINK_RULE_SET = 6;
   private static final int METHODID_UNLINK_RULE_SET = 7;
   private static final int METHODID_SYNC_RULE_SET = 8;
+  private static final int METHODID_LIST_RULE_SET_EDGE_CLASSES = 9;
+  private static final int METHODID_GET_RULE_SET_EDGE_CLASS = 10;
+  private static final int METHODID_LIST_RULE_SET_GROUP_KINDS = 11;
+  private static final int METHODID_GET_RULE_SET_GROUP_KIND = 12;
+  private static final int METHODID_LIST_RULE_SET_ASSERTS = 13;
+  private static final int METHODID_GET_RULE_SET_ASSERT = 14;
+  private static final int METHODID_RENDER_RULE_SET = 15;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1072,6 +1605,34 @@ public final class RuleSetServiceGrpc {
         case METHODID_SYNC_RULE_SET:
           serviceImpl.syncRuleSet((io.github.panyam.agni.v1.webapi.SyncRuleSetRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.SyncRuleSetResponse>) responseObserver);
+          break;
+        case METHODID_LIST_RULE_SET_EDGE_CLASSES:
+          serviceImpl.listRuleSetEdgeClasses((io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse>) responseObserver);
+          break;
+        case METHODID_GET_RULE_SET_EDGE_CLASS:
+          serviceImpl.getRuleSetEdgeClass((io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetEdgeClass>) responseObserver);
+          break;
+        case METHODID_LIST_RULE_SET_GROUP_KINDS:
+          serviceImpl.listRuleSetGroupKinds((io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse>) responseObserver);
+          break;
+        case METHODID_GET_RULE_SET_GROUP_KIND:
+          serviceImpl.getRuleSetGroupKind((io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetGroupKind>) responseObserver);
+          break;
+        case METHODID_LIST_RULE_SET_ASSERTS:
+          serviceImpl.listRuleSetAsserts((io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse>) responseObserver);
+          break;
+        case METHODID_GET_RULE_SET_ASSERT:
+          serviceImpl.getRuleSetAssert((io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RuleSetAssert>) responseObserver);
+          break;
+        case METHODID_RENDER_RULE_SET:
+          serviceImpl.renderRuleSet((io.github.panyam.agni.v1.webapi.RenderRuleSetRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenderedPack>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -1154,6 +1715,55 @@ public final class RuleSetServiceGrpc {
               io.github.panyam.agni.v1.webapi.SyncRuleSetRequest,
               io.github.panyam.agni.v1.webapi.SyncRuleSetResponse>(
                 service, METHODID_SYNC_RULE_SET)))
+        .addMethod(
+          getListRuleSetEdgeClassesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+              io.github.panyam.agni.v1.webapi.ListRuleSetEdgeClassesResponse>(
+                service, METHODID_LIST_RULE_SET_EDGE_CLASSES)))
+        .addMethod(
+          getGetRuleSetEdgeClassMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+              io.github.panyam.agni.v1.webapi.RuleSetEdgeClass>(
+                service, METHODID_GET_RULE_SET_EDGE_CLASS)))
+        .addMethod(
+          getListRuleSetGroupKindsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+              io.github.panyam.agni.v1.webapi.ListRuleSetGroupKindsResponse>(
+                service, METHODID_LIST_RULE_SET_GROUP_KINDS)))
+        .addMethod(
+          getGetRuleSetGroupKindMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+              io.github.panyam.agni.v1.webapi.RuleSetGroupKind>(
+                service, METHODID_GET_RULE_SET_GROUP_KIND)))
+        .addMethod(
+          getListRuleSetAssertsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListRuleSetPartsRequest,
+              io.github.panyam.agni.v1.webapi.ListRuleSetAssertsResponse>(
+                service, METHODID_LIST_RULE_SET_ASSERTS)))
+        .addMethod(
+          getGetRuleSetAssertMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetRuleSetPartRequest,
+              io.github.panyam.agni.v1.webapi.RuleSetAssert>(
+                service, METHODID_GET_RULE_SET_ASSERT)))
+        .addMethod(
+          getRenderRuleSetMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.RenderRuleSetRequest,
+              io.github.panyam.agni.v1.webapi.RenderedPack>(
+                service, METHODID_RENDER_RULE_SET)))
         .build();
   }
 
@@ -1211,6 +1821,13 @@ public final class RuleSetServiceGrpc {
               .addMethod(getLinkRuleSetMethod())
               .addMethod(getUnlinkRuleSetMethod())
               .addMethod(getSyncRuleSetMethod())
+              .addMethod(getListRuleSetEdgeClassesMethod())
+              .addMethod(getGetRuleSetEdgeClassMethod())
+              .addMethod(getListRuleSetGroupKindsMethod())
+              .addMethod(getGetRuleSetGroupKindMethod())
+              .addMethod(getListRuleSetAssertsMethod())
+              .addMethod(getGetRuleSetAssertMethod())
+              .addMethod(getRenderRuleSetMethod())
               .build();
         }
       }

@@ -276,4 +276,73 @@ java.lang.String defaultValue);
    */
   io.github.panyam.agni.v1.config.AssignmentOrBuilder getAssignOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  int getKeysCount();
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  boolean containsKeys(
+      java.lang.String key);
+  /**
+   * Use {@link #getKeysMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>
+  getKeys();
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.KeySpec>
+  getKeysMap();
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  /* nullable */
+io.github.panyam.agni.v1.config.KeySpec getKeysOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.KeySpec defaultValue);
+  /**
+   * <pre>
+   * keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+   * ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+   * both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+   * fails at load and names the assignment and the key.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.KeySpec&gt; keys = 7 [json_name = "keys"];</code>
+   */
+  io.github.panyam.agni.v1.config.KeySpec getKeysOrThrow(
+      java.lang.String key);
 }

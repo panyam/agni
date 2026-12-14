@@ -106,6 +106,9 @@ type RoleVocab struct {
 	cableSupply vocab
 	// voltage reads a net name's tokens as a nominal voltage, through each pattern's capture groups.
 	voltage vocab
+	// keys is the key schema the assignments were checked against: the engine's and the lexicon's
+	// (agni 2413).
+	keys keySchema
 	// attrs lists the attribute keys to read a part number, a value and a do-not-populate flag from.
 	attrs attrVocab
 	// assigns are the default pack's assignments and the lexicon's own, compiled (agni 2412).
@@ -460,14 +463,32 @@ func BuildRoleVocab(over *configpb.NamingLexicon) (*RoleVocab, error) {
 	}
 	v.inferRail = net.GetInferRailFromSupplyPins()
 	v.attrs = buildAttrVocab(merged.GetAttribute())
+	keys, err := compileKeys(defaultPack().GetKeys(), merged.GetKeys())
+	if err != nil {
+		return nil, err
+	}
+	v.keys = keys
 	assigns, err := buildAssignments(merged, over)
 	if err != nil {
 		return nil, err
+	}
+	for _, a := range assigns {
+		if err := a.checkKeys(keys); err != nil {
+			return nil, err
+		}
+		a.keys = keys
 	}
 	v.assigns = assigns
 	pins, err := buildPinAssignments(merged, assigns)
 	if err != nil {
 		return nil, err
+	}
+	for _, p := range pins {
+		for _, kv := range p.sets {
+			if err := keys.checkSet(p.name, kv[0], kv[1]); err != nil {
+				return nil, err
+			}
+		}
 	}
 	v.pinAssigns = pins
 	return v, nil
@@ -516,6 +537,16 @@ func mergeLexicon(base, over *configpb.NamingLexicon) *configpb.NamingLexicon {
 		out.Net.InferRailFromSupplyPins = on.InferRailFromSupplyPins
 	}
 	out.Attribute = mergeAttributes(base.GetAttribute(), over.GetAttribute())
+	// A project's keys are added to the base's, and a key both declare takes the project's.
+	if len(base.GetKeys())+len(over.GetKeys()) > 0 {
+		out.Keys = map[string]*configpb.KeySpec{}
+		for k, v := range base.GetKeys() {
+			out.Keys[k] = v
+		}
+		for k, v := range over.GetKeys() {
+			out.Keys[k] = v
+		}
+	}
 	// A project's assignments follow the base's.
 	out.Assign = append(append([]*configpb.Assignment{}, base.GetAssign()...), over.GetAssign()...)
 	// The class block is a project's alone; there is no built-in set to merge it against.

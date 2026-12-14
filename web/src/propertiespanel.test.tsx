@@ -11,10 +11,11 @@ function mount(state: PropertiesState) {
   const onLengths = vi.fn();
   const el = document.createElement("div");
   document.body.appendChild(el);
-  const panel = propertiesPanelIsland(el, null, { onFocus, onAsk, onTrace, onLengths });
+  const onAssignment = vi.fn();
+  const panel = propertiesPanelIsland(el, null, { onFocus, onAsk, onTrace, onLengths, onAssignment });
   panel.island.activate();
   panel.view.setState(state);
-  return { el, onFocus, onAsk, onTrace, onLengths };
+  return { el, onFocus, onAsk, onTrace, onLengths, onAssignment };
 }
 
 const QUESTIONS: EntityQueryItem[] = [
@@ -114,5 +115,31 @@ describe("measuring a net's length from the selection (agni issue 2061)", () => 
   it("offers nothing for a part", () => {
     const { el } = mount({ crumbs: [], kind: "component", title: "U1", rows: [], groups: [], sel: { kind: "component", ref: "U1" } });
     expect(el.querySelector(".pr-lengths")).toBeNull();
+  });
+
+  // The claims section lists each claim with its source and layer, says the disagreement, and a
+  // source an assignment made opens that assignment (agni issue 2424).
+  it("lists a net's claims, says where they disagree, and opens an assignment", () => {
+    const { el, onAssignment } = mount({
+      ...component,
+      kind: "net",
+      title: "PMIC_IO_1V8",
+      claims: {
+        rows: [
+          { key: "volts", value: "1.8 (1.71 to 1.89)", kind: "name", producer: "assign:rail-volts", layer: "project (properties)", standing: "counts", counts: true, assignment: "rail-volts", shadowed: [], selector: "", overlap: false },
+          { key: "volts", value: "1.8", kind: "declared", producer: "intent:io_rail", layer: "intent", standing: "counts", counts: true, assignment: "", shadowed: [], selector: "io_rail", overlap: false },
+          { key: "volts", value: "3 (2.94 to 3.06)", kind: "datasheet", producer: "datasheet:SYN-LDO-3V0", layer: "datasheet (SYN-LDO-3V0)", standing: "counts", counts: true, assignment: "", shadowed: [], selector: "", overlap: false },
+        ],
+        agreements: [{ key: "volts", agrees: false, text: "volts disagrees: the design declares 1.8 V (intent:io_rail), and the datasheet says 2.94 to 3.06 V" }],
+      },
+    });
+    const rows = [...el.querySelectorAll(".pr-claim")].map((r) => r.getAttribute("data-claim"));
+    expect(rows).toEqual(["volts=assign:rail-volts", "volts=intent:io_rail", "volts=datasheet:SYN-LDO-3V0"]);
+    expect(el.querySelector(".pr-claim-selector")?.textContent).toContain("io_rail");
+    expect(el.querySelector(".pr-disagreement")?.textContent).toContain("2.94 to 3.06 V");
+    const links = el.querySelectorAll<HTMLButtonElement>(".pr-claim-link");
+    expect(links).toHaveLength(1);
+    links[0].click();
+    expect(onAssignment).toHaveBeenCalledWith("rail-volts");
   });
 });
