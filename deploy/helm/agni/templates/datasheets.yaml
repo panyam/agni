@@ -145,8 +145,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
 ---
-# The read side, agni params serve from the agni image (agni issue 2481). It holds no state, so it
-# runs as many pods as the serve pods need, and the agni pods read its Service with --params-url. The
+# The read side, agnids params serve from the datasheet image (agni issues 2481, 2516). The datasheet
+# service is agnids, read and write, and agni is its client. The read side holds no state, so it runs
+# as many pods as the serve pods need, and the agni pods read its Service with --params-url. The
 # workbench's crash or its PDF extraction's memory never takes it down.
 apiVersion: apps/v1
 kind: Deployment
@@ -182,8 +183,12 @@ spec:
       {{- end }}
       containers:
         - name: params
-          image: {{ include "agni.image" . | quote }}
+          image: "{{ .Values.datasheets.image.repository }}:{{ .Values.datasheets.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.datasheets.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           args:
             - params
             - serve
@@ -219,9 +224,9 @@ spec:
               mountPath: /corpus
               readOnly: true
             {{- end }}
-            {{- /* The read pods run the agni binary, so they take the agni pods' extra mounts, such as
-            a build that replaces the image's. */}}
-            {{- with .Values.extraVolumeMounts }}
+            {{- /* The read pods run agnids, so they take the workbench's extra mounts, such as a
+            build that replaces the image's. */}}
+            {{- with .Values.datasheets.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
           {{- with (.Values.datasheets.params | default dict).resources }}
@@ -242,7 +247,7 @@ spec:
             claimName: {{ include "agni.name" . }}-corpus
             readOnly: true
         {{- end }}
-        {{- with .Values.extraVolumes }}
+        {{- with .Values.datasheets.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
       {{- with .Values.nodeSelector }}

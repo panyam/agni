@@ -69,13 +69,13 @@ claim is 3.25 to 3.31 V, and the name, the intent and the datasheet agree (agni 
 The query reads the board folder, so the project's `params/` load. `effective` reads 3 V from the
 datasheet, `max` reads 3.06 V from it, and `min` reads 1.8 V from the name.
 
-The same datasheet claims can come from a server's corpus. `agni params serve` serves this project's
-`params/` over `PartSpecService`, and `agni serve --params-url` reads it, as it would read a datasheet
+The same datasheet claims can come from a server's corpus. `agnids params serve`, the datasheet
+service's read side, serves this project's `params/` over `PartSpecService`, and `agni serve --params-url` reads it, as it would read a datasheet
 service (agni issue 2474). A design in a project without its own `params:` then gets U2's and U3's
 claims from the served folder.
 
 ```
-bin/agni params serve examples/properties-project/params
+bin/agnids params serve examples/properties-project/params
 bin/agni serve --params-url http://127.0.0.1:8090
 ```
 

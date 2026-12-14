@@ -117,7 +117,7 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
 - `connectionSecrets` names a Secret mounted at `/run/agni/connections`, for tokens the server reads
   itself, as the bundle's `AGNI_CONNECTION_SECRETS` folder is.
 - `--set datasheets.enabled=true --set datasheets.host=ds.example.com` adds the datasheet side: the
-  workbench on its own host, and read pods of `agni params serve` that the agni pods read datasheet
+  workbench on its own host, and read pods of `agnids params serve` that the agni pods read datasheet
   facts from (agni issue 2481). `datasheets.corpus` names a bucket prefix, such as
   `s3://datasheets/corpus`, which the workbench writes and the read pods read, and then
   `datasheets.params.replicas` can run more than one read pod. Without it the corpus sits on the

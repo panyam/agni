@@ -10,7 +10,8 @@ ROOT := $(abspath ../..)
 up down delete reset status reload watch ca ds-up ds-down ds-reset:
 	./team.sh $@
 
-# seed pushes with the checkout's own CLI, so a stale agni on the PATH can't change what it sends.
+# seed pushes with the checkout's own CLI, so a stale agni on the PATH can't change what it sends,
+# and reads the datasheet corpus's listing with the checkout's own agnids.
 seed:
-	$(MAKE) -C $(ROOT) agni
-	AGNI=$(ROOT)/bin/agni ./team.sh seed
+	$(MAKE) -C $(ROOT) agni agnids
+	AGNI=$(ROOT)/bin/agni AGNIDS=$(ROOT)/bin/agnids ./team.sh seed

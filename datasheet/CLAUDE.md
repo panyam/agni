@@ -34,6 +34,6 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 ## A shared corpus
 
 - **The engine reaches a SHARED corpus only through the contract's `PartSpecService`** (`protos/agni/v1/param/service.proto`).
-- **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agni params serve <url>`, in the root module, is the read side the chart runs as pods, and `agnids serve --corpus` still answers reads for one machine. `agni serve --params-url` reads either through `param.Remote`.
+- **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>`, in the root module, is the read side the chart runs as pods, and `agnids serve --corpus` still answers reads for one machine. `agni serve --params-url` reads either through `param.Remote`.
 - `Lookup` returns no error, so a remote provider is a `param.Prefetcher`. `service.BuildModel` fetches the design's MPNs through `Prefetch`, and an unreachable corpus then returns `ErrUnavailable` rather than reading every part as unseeded.
 - A new model-building path that skips `Prefetch` gets no datasheet tier.

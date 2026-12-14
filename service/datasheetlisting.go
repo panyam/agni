@@ -10,7 +10,7 @@ import (
 )
 
 // DatasheetListingService serves the contract's DatasheetListingService over a param.Listing (agni
-// issue 2516). `agni params serve` and `agnids serve` both run it over the corpus's index.yaml.
+// issue 2516). `agnids params serve` and `agnids serve` both run it over the corpus's index.yaml.
 type DatasheetListingService struct {
 	listing param.Listing
 }

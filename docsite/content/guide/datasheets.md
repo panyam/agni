@@ -197,17 +197,19 @@ its ratings tables, and agni cannot prove that note changes nothing, so the valu
 The check reads as blocked rather than passing, and the review lists LM1117, the symbols it
 needed and the datasheet to open. Once you confirm the value in the workbench and publish it, the
 next check judges the part. A part `index.yaml` does not list is listed too, as one nothing
-could look up. A server that mounts no PDFs, such as `agni params serve`, derives nothing, and names
+could look up. A server that mounts no PDFs, such as `agnids params serve`, derives nothing, and names
 each listed part's `source_url` as the datasheet to open. `examples/datasheet-resolve` walks the LM1117 case end to end.
 
-`agni params serve <dir>` is a light stand-in for `agnids`. It serves a folder of specs over the
-same `PartSpecService`, with no workbench and no datasheet module. A folder with a
-`corpus.index.json` answers at its generation and reloads when it moves, and a folder without one
-answers at generation 1. It has no sign-in, so it listens on localhost unless `--addr` says
-otherwise.
+`agnids params serve <corpus>` is the datasheet service's read side, with no workbench. It serves a
+corpus over `PartSpecService` and `DatasheetListingService`, and agni reads it with `--params-url`.
+The corpus is a folder, or a bucket prefix such as `s3://<bucket>/<prefix>`. A corpus with a
+`corpus.index.json` answers at its generation and reloads when it moves, and one without answers at
+generation 1. It has no sign-in, so it listens on localhost unless `--addr` says otherwise, and a
+team's chart runs it as the read pods. `agnids params listing <index.yaml>` prints a listing file's
+rows as the JSON the workbench's `PutListing` takes.
 
 ```
-agni params serve examples/properties-project/params
+agnids params serve examples/properties-project/params
 agni serve --mount boards=~/boards --params-url http://127.0.0.1:8090
 ```
 

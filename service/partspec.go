@@ -7,10 +7,10 @@ import (
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
-// PartSpecService serves the contract's PartSpecService over a param.Fetcher (agni issue 2474). `agni
-// params serve` runs it over a param.DirFetcher, so `agni serve --params-url` and the viewer run end
-// to end with no datasheet module. A real datasheet source replaces the stub by serving the same two
-// rpcs, from its own Fetcher or over its own transport.
+// PartSpecService serves the contract's PartSpecService over a param.Fetcher (agni issue 2474).
+// `agnids params serve`, the datasheet service's read side, runs it over a param.DirFetcher, and agni
+// is its client through `agni serve --params-url`. Another source serves the same rpcs, from its own
+// Fetcher or over its own transport.
 type PartSpecService struct {
 	store param.Fetcher
 }

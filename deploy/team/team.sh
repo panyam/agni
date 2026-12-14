@@ -32,6 +32,7 @@ version=${AGNI_VERSION:-dev}
 image=${AGNI_IMAGE:-ghcr.io/panyam/agni}
 samples=${SAMPLES_DIR:-$root/../agni-samples}
 agni=${AGNI:-$root/bin/agni}
+agnids=${AGNIDS:-$root/bin/agnids}
 namespace="agni-team"
 url=https://localhost:$port
 store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
@@ -136,9 +137,8 @@ VALUES
 }
 
 # ds_values prints the chart values of the datasheet release: the chart's datasheet piece alone, over
-# agni's Postgres and a corpus under the bucket's datasheets/ prefix. At dev the workbench runs the
-# agnids that build_dev made, in the agni image, with PDF extraction off, and the read pods run its
-# agni.
+# agni's Postgres and a corpus under the bucket's datasheets/ prefix. At dev the workbench and the
+# read pods run the agnids that build_dev made, in the agni image, with PDF extraction off.
 ds_values() {
   cat <<VALUES
 render:
@@ -176,10 +176,6 @@ VALUES
     - {name: dev-agnids, hostPath: {path: /team/dev/agnids, type: File}}
   extraVolumeMounts:
     - {name: dev-agnids, mountPath: /usr/local/bin/agnids, readOnly: true}
-extraVolumes:
-  - {name: dev-bin, hostPath: {path: /team/dev/agni, type: File}}
-extraVolumeMounts:
-  - {name: dev-bin, mountPath: /usr/local/bin/agni, readOnly: true}
 VALUES
   fi
 }
@@ -303,7 +299,7 @@ seed() {
   [ -s "$out/admin.token" ] || die "no team token; make team-up first"
   local ds=""
   [ -f "$ds_on" ] && ds=$ds_url
-  AGNI=$agni REMOTE=$url DS_URL=$ds SAMPLES_DIR=$samples SEED_DIR=$data/seed AGNI_TOKEN=$(cat "$out/admin.token") \
+  AGNI=$agni AGNIDS=$agnids REMOTE=$url DS_URL=$ds SAMPLES_DIR=$samples SEED_DIR=$data/seed AGNI_TOKEN=$(cat "$out/admin.token") \
     "$root/deploy/team/seed.sh" ${ONE:+"$ONE"}
 }
 

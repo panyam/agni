@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// The datasheet piece runs read pods of agni params serve beside the workbench, over one corpus in a
+// The datasheet piece runs read pods of agnids params serve beside the workbench, over one corpus in a
 // bucket (agni issue 2481). The workbench writes the corpus and keeps what it derives from a PDF in
 // it too, so no pod holds a claim for it (agni issue 2516), and the agni pods read the read pods'
 // Service.
@@ -18,7 +18,10 @@ func TestTheDatasheetPieceRunsReadPodsOverABucketCorpus(t *testing.T) {
 	}
 	args := read.Spec.Template.Spec.Containers[0].Args
 	if !slices.Equal(args[:3], []string{"params", "serve", "s3://datasheets/corpus"}) {
-		t.Errorf("a read pod runs %v; want agni params serve over the bucket", args)
+		t.Errorf("a read pod runs %v; want agnids params serve over the bucket", args)
+	}
+	if img := read.Spec.Template.Spec.Containers[0].Image; !strings.Contains(img, "agnids") {
+		t.Errorf("a read pod runs %s; want the datasheet image, since the datasheet service is agnids", img)
 	}
 	find(t, ms, "Service", "agni-params")
 	ds := flagsOf(t, ms, "agni-datasheets")

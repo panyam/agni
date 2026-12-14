@@ -18,7 +18,7 @@ func TestParamsListingPrintsTheRowsPutListingTakes(t *testing.T) {
 	if err := os.WriteFile(good, []byte("documents:\n  - pdf: ti/LM1117.pdf\n    pages: 20\n    download_method: direct\n    variants: [LM1117]\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := runAgni(t, "params", "listing", good)
+	out, err := runAgnids(t, "params", "listing", good)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +33,7 @@ func TestParamsListingPrintsTheRowsPutListingTakes(t *testing.T) {
 	if err := os.WriteFile(twice, []byte("documents:\n  - pdf: a.pdf\n  - pdf: a.pdf\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := runAgni(t, "params", "listing", twice); err == nil {
+	if _, err := runAgnids(t, "params", "listing", twice); err == nil {
 		t.Error("a listing with one pdf twice printed; want it refused")
 	}
 }

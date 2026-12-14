@@ -181,10 +181,9 @@ func keys(ds map[string]teamDeployment) []string {
 	return ks
 }
 
-// The datasheet side runs as a release of its own (agni issue 2502): two read pods of agni params
+// The datasheet side runs as a release of its own (agni issue 2502): two read pods of agnids params
 // serve and the workbench, over a corpus under the team's bucket, in agni's namespace's Postgres. At
-// dev the workbench runs the agnids build_dev made and the read pods its agni, and the release renders
-// no agni pod.
+// dev both run the agnids build_dev made, and the release renders no agni pod.
 func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *testing.T) {
 	ds, _ := renderTeamRelease(t, "ds-values", "agni-ds", "dev", t.TempDir())
 	if _, ok := ds["agni"]; ok {
@@ -201,8 +200,8 @@ func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *test
 	if !slices.Equal(c.Args[:3], []string{"params", "serve", "s3://agni/datasheets"}) || !slices.Contains(c.Args, "--s3-endpoint=http://s3.agni-team.svc:8333") {
 		t.Errorf("a read pod runs %v; want params serve over the team's bucket, through agni's namespace", c.Args)
 	}
-	if !mountsAt(c.VolumeMounts, "/usr/local/bin/agni") {
-		t.Error("a read pod runs the image's agni rather than this checkout's build")
+	if !slices.Equal(c.Command, []string{"/usr/local/bin/agnids"}) || !mountsAt(c.VolumeMounts, "/usr/local/bin/agnids") {
+		t.Errorf("a read pod runs %v with mounts %v; want this checkout's agnids", c.Command, c.VolumeMounts)
 	}
 	wb, ok := ds["agni-ds-datasheets"]
 	if !ok {

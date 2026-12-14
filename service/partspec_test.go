@@ -9,7 +9,7 @@ import (
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
-// `agni params serve` derives nothing, so it answers ResolvePartSpecs from its folder: the spec it
+// `agnids params serve` derives nothing, so it answers ResolvePartSpecs from its folder: the spec it
 // holds, and every asked pair it cannot answer named as unresolved (agni issue 1207).
 func TestPartSpecServiceResolvesFromAFolder(t *testing.T) {
 	d, err := param.NewDirFetcher(os.DirFS("../core/param/testdata"))

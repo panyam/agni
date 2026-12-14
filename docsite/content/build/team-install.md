@@ -50,7 +50,7 @@ make team-ds-reset   # down, delete the corpus, up
 
 `team-ds-up` installs the chart's datasheet piece as a release of its own, `agni-ds` in
 `agni-team-ds`, as a company would run one datasheet service for several teams' installs. Two read
-pods of `agni params serve` and the workbench share a corpus under the team bucket's `datasheets/`
+pods of `agnids params serve` and the workbench share a corpus under the team bucket's `datasheets/`
 prefix. The workbench answers at `https://ds.localhost:9443` under the team's CA, and checks the same
 tokens agni does, since it reads agni's Postgres. Then agni's pods read the read pods' corpus with
 `params.url`. At `AGNI_VERSION=dev` the workbench runs this checkout's agnids in the agni image, with

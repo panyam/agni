@@ -1,18 +1,16 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"fmt"
-	"io/fs"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
-	"slices"
-	"strings"
 	"testing"
 
 	"connectrpc.com/connect"
+	"github.com/johannesboyne/gofakes3"
+	"github.com/johannesboyne/gofakes3/backend/s3mem"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
@@ -20,11 +18,11 @@ import (
 	"github.com/panyam/agni/internal/storeurl"
 )
 
-// The stub serves a project's params folder over PartSpecService, and the client agni serve
+// agnids params serve serves a project's params folder over PartSpecService, and the client agni serve
 // --params-url uses reads it back: a seeded part answers, an unseeded one is absent, and a folder
 // without an index is at generation 1 (agni issue 2474).
 func TestParamsServeAnswersPartSpecService(t *testing.T) {
-	h, _, err := partSpecHandler(context.Background(), "file://../../examples/properties-project/params")
+	h, _, err := partSpecHandler(context.Background(), "file://../../../examples/properties-project/params")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,75 +129,22 @@ func TestParamsServeNamesAListedDatasheetForAPartWithNoSpec(t *testing.T) {
 	}
 }
 
-// copyWithoutParams copies the properties project into a temp folder with its params folder and its
-// params: line removed, so a datasheet claim can only come from the server's corpus.
-func copyWithoutParams(t *testing.T) string {
+// fakeS3 serves an in-memory S3 with a designs bucket, and returns its URL and the backend a test
+// writes objects through.
+func fakeS3(t *testing.T) (string, *s3mem.Backend) {
 	t.Helper()
-	src := "../../examples/properties-project"
-	dst := filepath.Join(t.TempDir(), "properties")
-	err := filepath.WalkDir(src, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(src, path)
-		if rel == "params" {
-			return filepath.SkipDir
-		}
-		if d.IsDir() {
-			return os.MkdirAll(filepath.Join(dst, rel), 0o755)
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		if rel == "project.yaml" {
-			data = []byte(strings.Replace(string(data), "\nparams: [params]\n", "\n", 1))
-		}
-		return os.WriteFile(filepath.Join(dst, rel), data, 0o644)
-	})
-	if err != nil {
+	b := s3mem.New()
+	if err := b.CreateBucket("designs"); err != nil {
 		t.Fatal(err)
 	}
-	return dst
+	srv := httptest.NewServer(gofakes3.New(b).Server())
+	t.Cleanup(srv.Close)
+	return srv.URL, b
 }
 
-// sortedLines is out's lines in order, for comparing two tables row by row.
-func sortedLines(out string) []string {
-	lines := strings.Split(strings.TrimSpace(out), "\n")
-	slices.Sort(lines)
-	return lines
-}
-
-// agni serve --params-url pointed at agni params serve over the properties project's params folder
-// gives rev 1 the same counting claims as the project's own params: folder. The copy has no params
-// folder, so its datasheet claims come through the stub (agni issue 2474).
-func TestParamsURLOverTheStubMatchesTheProjectsParams(t *testing.T) {
-	h, _, err := partSpecHandler(context.Background(), "../../examples/properties-project/params")
-	if err != nil {
+func putS3(t *testing.T, b *s3mem.Backend, key string, body []byte) {
+	t.Helper()
+	if _, err := b.PutObject("designs", key, map[string]string{}, bytes.NewReader(body), int64(len(body)), nil); err != nil {
 		t.Fatal(err)
-	}
-	stub := httptest.NewServer(h)
-	defer stub.Close()
-	bare := copyWithoutParams(t)
-	args := []string{"--claims", "counts", "--format", "csv"}
-
-	if own := runRoot(t, append([]string{"explain", filepath.Join(bare, "boards/rev-1")}, args...)...); strings.Contains(own, "datasheet:") {
-		t.Fatalf("the copy without params lists a datasheet claim, so the stub would prove nothing:\n%s", own)
-	}
-	want := sortedLines(runRoot(t, append([]string{"explain", "../../examples/properties-project/boards/rev-1"}, args...)...))
-	served := serveViewer(t, viewerOpts{paramsURL: stub.URL, uploadsDir: t.TempDir(), uploadMaxBytes: 1 << 26})
-	got := sortedLines(runRoot(t, append([]string{"explain", filepath.Join(bare, "boards/rev-1"), "--remote", served}, args...)...))
-
-	datasheet := 0
-	for _, l := range want {
-		if strings.Contains(l, "datasheet:") {
-			datasheet++
-		}
-	}
-	if datasheet < 10 {
-		t.Fatalf("the project's own params gave %d datasheet claims, want at least 10", datasheet)
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("claims through --params-url differ from the project's params\n got: %v\nwant: %v", got, want)
 	}
 }

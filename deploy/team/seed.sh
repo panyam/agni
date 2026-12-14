@@ -6,10 +6,10 @@
 #   deploy/team/seed.sh                 every line of the manifest
 #   deploy/team/seed.sh <design folder> only the lines naming that folder, such as boards/hackrf-one
 #
-# AGNI is the CLI, REMOTE the server, SAMPLES_DIR the agni-samples checkout and SEED_DIR where the
-# copies go, and DS_URL the datasheet workbench, when the datasheet side is up. AGNI_TOKEN and
-# AGNI_CA_FILE reach the CLI as they are. A push writes `series:` into the
-# folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
+# AGNI is the CLI, AGNIDS the datasheet service's CLI, REMOTE the server, SAMPLES_DIR the
+# agni-samples checkout and SEED_DIR where the copies go, and DS_URL the datasheet workbench, when the
+# datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
+# `series:` into the folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
 # project folder copies its project.yaml beside the design's copy and points the copy's design.yaml
 # at it with `extends`, so push keeps the project as a library and a rule set. The project checks
 # under that rule set from its first push on, so its later revisions are prepared under it. Files in
@@ -18,6 +18,7 @@
 set -euo pipefail
 
 agni=${AGNI:-bin/agni}
+agnids=${AGNIDS:-bin/agnids}
 remote=${REMOTE:?REMOTE names the server, such as https://localhost:9443}
 samples=${SAMPLES_DIR:-../agni-samples}
 seed=${SEED_DIR:?SEED_DIR names a folder for the copies}
@@ -64,8 +65,8 @@ if [ -n "${DS_URL:-}" ] && [ -d "$samples/team/corpus" ]; then
   # The listing names each part's datasheet, so a part with no spec reads as waiting for a person
   # with its sheet named (agni issue 2516).
   if [ -f "$samples/team/corpus/index.yaml" ]; then
-    rows=$("$agni" params listing "$samples/team/corpus/index.yaml") ||
-      { echo "agni params listing couldn't read $samples/team/corpus/index.yaml" >&2; exit 1; }
+    rows=$("$agnids" params listing "$samples/team/corpus/index.yaml") ||
+      { echo "agnids params listing couldn't read $samples/team/corpus/index.yaml" >&2; exit 1; }
     listed=$(ds_rpc PutListing "$rows") ||
       { echo "the workbench didn't take $samples/team/corpus/index.yaml" >&2; exit 1; }
     echo "listed $(jq -r '.documents' <<<"$listed") datasheet(s) from $samples/team/corpus/index.yaml"

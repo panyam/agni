@@ -5,23 +5,37 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
 	skhttp "github.com/panyam/servicekit/http"
 	"github.com/spf13/cobra"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/panyam/agni/core/param"
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/service"
 )
 
+// paramsCmd groups the datasheet service's read side and its corpus tooling. agni reads datasheet
+// facts only as a client of this service, so serving a corpus belongs here and not in agni.
+func paramsCmd() *cobra.Command {
+	c := &cobra.Command{
+		Use:   "params",
+		Short: "Serve a corpus read-only, and prepare what the workbench writes into one",
+	}
+	c.AddCommand(paramsServeCmd(), paramsListingCmd())
+	return c
+}
+
 // paramsServeCmd serves a corpus of PartSpecs as PartSpecService (agni issues 2474, 2481). It is the
-// read side of a datasheet service: `agni serve --params-url` reads it, and a workbench writes the
-// corpus it reads. It holds no state, so a chart runs as many as its serve pods need.
+// read side of the datasheet service: `agni serve --params-url` reads it, and the workbench writes
+// the corpus it reads. It holds no state, so a chart runs as many as its serve pods need.
 func paramsServeCmd() *cobra.Command {
 	var addr, s3Endpoint, gcsEndpoint, azblobEndpoint string
 	c := &cobra.Command{
@@ -44,8 +58,8 @@ parse stops the server at start.
 
 It has no sign-in, so it listens on localhost unless --addr says otherwise.
 
-  agni params serve examples/properties-project/params
-  agni params serve s3://datasheets/corpus --addr :8090
+  agnids params serve examples/properties-project/params
+  agnids params serve s3://datasheets/corpus --addr :8090
   agni serve --params-url http://127.0.0.1:8090`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -119,4 +133,39 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 		fmt.Fprintln(w, "ok")
 	})
 	return mux, dir, nil
+}
+
+// paramsListingCmd prints the rows of a corpus listing file as the contract's Datasheet messages
+// (agni issue 2516). A listing reaches a corpus through the workbench's PutListing, which takes rows,
+// so a script that holds the corpus tooling's index.yaml turns it into rows with this.
+func paramsListingCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "listing <index.yaml>",
+		Short: "Print a corpus listing file's rows as JSON, the rows the workbench's PutListing takes",
+		Long: `Read a corpus listing in the corpus tooling's index.yaml shape, one row per document, and
+print its rows as JSON, {"datasheets": [...]}, the rows agnids's PutListing takes. A row with no pdf,
+or two rows with one pdf, is an error, as PutListing refuses them.
+
+  agnids params listing team/corpus/index.yaml`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			data, err := os.ReadFile(args[0])
+			if err != nil {
+				return err
+			}
+			rows, err := param.ParseIndex(data)
+			if err != nil {
+				return fmt.Errorf("%s: %w", args[0], err)
+			}
+			if err := param.CheckListing(rows); err != nil {
+				return fmt.Errorf("%s: %w", args[0], err)
+			}
+			out, err := protojson.MarshalOptions{Multiline: true, Indent: "  "}.Marshal(&parampb.ListDatasheetsResponse{Datasheets: rows})
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(cmd.OutOrStdout(), string(out))
+			return err
+		},
+	}
 }
