@@ -61,6 +61,11 @@ public final class ConfigProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_OverlayConfig_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_RenderedPack_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_RenderedPack_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -112,12 +117,15 @@ public final class ConfigProto extends com.google.protobuf.GeneratedFile {
       "\003 \001(\tR\004text\022\026\n\006source\030\004 \001(\tR\006source\"z\n\rO" +
       "verlayConfig\0226\n\006config\030\004 \001(\0132\036.agni.v1.w" +
       "ebapi.AnalysisConfigR\006config\022%\n\016ignore_p" +
-      "roject\030\003 \001(\010R\rignoreProjectJ\004\010\001\020\002J\004\010\002\020\003B" +
-      "\266\001\n\037io.github.panyam.agni.v1.webapiB\013Con" +
-      "figProtoP\001Z,github.com/panyam/agni/gen/g" +
-      "o/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312" +
-      "\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMet" +
-      "adata\352\002\020Agni::V1::Webapib\006proto3"
+      "roject\030\003 \001(\010R\rignoreProjectJ\004\010\001\020\002J\004\010\002\020\003\"" +
+      "g\n\014RenderedPack\022\030\n\007content\030\001 \001(\014R\007conten" +
+      "t\022!\n\014content_type\030\002 \001(\tR\013contentType\022\032\n\010" +
+      "filename\030\003 \001(\tR\010filenameB\266\001\n\037io.github.p" +
+      "anyam.agni.v1.webapiB\013ConfigProtoP\001Z,git" +
+      "hub.com/panyam/agni/gen/go/agni/v1/webap" +
+      "i\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webap" +
+      "i\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V" +
+      "1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -170,6 +178,12 @@ public final class ConfigProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_OverlayConfig_descriptor,
         new java.lang.String[] { "Config", "IgnoreProject", });
+    internal_static_agni_v1_webapi_RenderedPack_descriptor =
+      getDescriptor().getMessageType(4);
+    internal_static_agni_v1_webapi_RenderedPack_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_RenderedPack_descriptor,
+        new java.lang.String[] { "Content", "ContentType", "Filename", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.checks.ChecksProto.getDescriptor();
     io.github.panyam.agni.v1.config.BomProto.getDescriptor();

@@ -1,0 +1,120 @@
+package service_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"testing"
+
+	"google.golang.org/protobuf/proto"
+
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/projects"
+	"github.com/panyam/agni/service"
+)
+
+// A library's assignments and keys read one by one, by name, and a missing one is NOT_FOUND. The
+// library renders as a project.yaml that reads back to the same lexicon (agni 2421).
+func TestALibraryReadsPartByPart(t *testing.T) {
+	ctx := context.Background()
+	libs, _ := libraryAndRuleSets(t, blobs{})
+	lex := &configpb.NamingLexicon{
+		Keys: map[string]*configpb.KeySpec{"zone": {Type: "enum", Values: []string{"pmc", "io"}}, "bank": {Type: "string"}},
+		Assign: []*configpb.Assignment{
+			{Name: "zone", Match: []string{"^(?P<zone>PMC|IO)_"}},
+			{Name: "bank", Match: []string{"^B(?P<bank>[0-9])_"}},
+			{Name: "battery", NameIs: "VBAT", Sets: map[string]string{"volts": "3.7"}},
+		},
+	}
+	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "house", Library: &webapi.Library{Title: "House", Config: &webapi.LibraryConfig{Lexicon: lex}}}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := libs.ListLibraryAssignments(ctx, &webapi.ListLibraryAssignmentsRequest{Parent: "libraries/house", PageSize: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.GetAssignments()) != 2 || page.GetAssignments()[0].GetName() != "libraries/house/assignments/zone" || page.GetNextPageToken() == "" {
+		t.Fatalf("first page = %v", page)
+	}
+	rest, err := libs.ListLibraryAssignments(ctx, &webapi.ListLibraryAssignmentsRequest{Parent: "libraries/house", PageSize: 2, PageToken: page.GetNextPageToken()})
+	if err != nil || len(rest.GetAssignments()) != 1 || rest.GetAssignments()[0].GetAssignment().GetName() != "battery" || rest.GetNextPageToken() != "" {
+		t.Fatalf("second page = %v, %v; want battery alone", rest, err)
+	}
+	got, err := libs.GetLibraryAssignment(ctx, &webapi.GetLibraryAssignmentRequest{Name: "libraries/house/assignments/battery"})
+	if err != nil || got.GetAssignment().GetNameIs() != "VBAT" {
+		t.Errorf("GetLibraryAssignment(battery) = %v, %v", got, err)
+	}
+	if _, err := libs.GetLibraryAssignment(ctx, &webapi.GetLibraryAssignmentRequest{Name: "libraries/house/assignments/nope"}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a missing assignment = %v, want not found", err)
+	}
+	if _, err := libs.GetLibraryAssignment(ctx, &webapi.GetLibraryAssignmentRequest{Name: "libraries/house/keys/zone"}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a key's name as an assignment = %v, want invalid argument", err)
+	}
+	keys, err := libs.ListLibraryKeys(ctx, &webapi.ListLibraryKeysRequest{Parent: "libraries/house"})
+	if err != nil || len(keys.GetKeys()) != 2 || keys.GetKeys()[0].GetName() != "libraries/house/keys/bank" {
+		t.Errorf("ListLibraryKeys = %v, %v; want bank then zone", keys, err)
+	}
+	zone, err := libs.GetLibraryKey(ctx, &webapi.GetLibraryKeyRequest{Name: "libraries/house/keys/zone"})
+	if err != nil || zone.GetSpec().GetType() != "enum" {
+		t.Errorf("GetLibraryKey(zone) = %v, %v", zone, err)
+	}
+
+	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/house"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
+	if err != nil {
+		t.Fatalf("the rendered library does not read back: %v\n%s", err, r.GetContent())
+	}
+	if id != "house" || p.GetTitle() != "House" || !proto.Equal(p.GetConfig().GetConventions().GetLexicon(), lex) {
+		t.Errorf("read back %s %q with lexicon %v, want house's\n%s", id, p.GetTitle(), p.GetConfig().GetConventions().GetLexicon(), r.GetContent())
+	}
+}
+
+// A rule set's edge classes, group kinds and asserts read one by one, and the rule set renders as a
+// project.yaml that reads back to the same parts.
+func TestARuleSetReadsPartByPart(t *testing.T) {
+	ctx := context.Background()
+	_, sets := libraryAndRuleSets(t, blobs{})
+	cfg := &webapi.RuleSetConfig{
+		EdgeClasses: map[string]*configpb.EdgeClass{"tvs": {Part: &configpb.PartFilter{Class: []string{"tvs"}}}},
+		GroupKinds:  map[string]*configpb.GroupKind{"can-line": {Key: "bus", Role: "signal", Roles: []string{"CANH", "CANL"}}},
+		Asserts: []*configpb.Assert{
+			{Name: "roles", Template: "roles-present", Params: &configpb.AssertParams{Kind: "can-line", Roles: []string{"CANH", "CANL"}}},
+			{Name: "protected", Template: "esd-protected", Params: &configpb.AssertParams{Kind: "can-line", Clamp: "tvs"}},
+		},
+	}
+	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "can", RuleSet: &webapi.RuleSet{Config: cfg}}); err != nil {
+		t.Fatal(err)
+	}
+	ec, err := sets.ListRuleSetEdgeClasses(ctx, &webapi.ListRuleSetPartsRequest{Parent: "rulesets/can"})
+	if err != nil || len(ec.GetEdgeClasses()) != 1 || ec.GetEdgeClasses()[0].GetName() != "rulesets/can/edge-classes/tvs" {
+		t.Errorf("edge classes = %v, %v", ec, err)
+	}
+	gk, err := sets.GetRuleSetGroupKind(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/group-kinds/can-line"})
+	if err != nil || gk.GetGroupKind().GetKey() != "bus" {
+		t.Errorf("group kind = %v, %v", gk, err)
+	}
+	as, err := sets.ListRuleSetAsserts(ctx, &webapi.ListRuleSetPartsRequest{Parent: "rulesets/can"})
+	if err != nil || len(as.GetAsserts()) != 2 || as.GetAsserts()[1].GetName() != "rulesets/can/asserts/protected" {
+		t.Errorf("asserts = %v, %v; want roles then protected, in the rule set's order", as, err)
+	}
+	if _, err := sets.GetRuleSetAssert(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/asserts/nope"}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a missing assert = %v, want not found", err)
+	}
+	r, err := sets.RenderRuleSet(ctx, &webapi.RenderRuleSetRequest{Name: "rulesets/can"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
+	if err != nil {
+		t.Fatalf("the rendered rule set does not read back: %v\n%s", err, r.GetContent())
+	}
+	back := p.GetConfig()
+	if !proto.Equal(&webapi.AnalysisConfig{EdgeClasses: back.GetEdgeClasses(), GroupKinds: back.GetGroupKinds(), Asserts: back.GetAsserts()},
+		&webapi.AnalysisConfig{EdgeClasses: cfg.GetEdgeClasses(), GroupKinds: cfg.GetGroupKinds(), Asserts: cfg.GetAsserts()}) {
+		t.Errorf("read back %v, want the rule set's parts\n%s", back, r.GetContent())
+	}
+}

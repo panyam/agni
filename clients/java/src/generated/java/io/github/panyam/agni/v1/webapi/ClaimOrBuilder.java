@@ -95,4 +95,26 @@ public interface ClaimOrBuilder extends
    * @return The counts.
    */
   boolean getCounts();
+
+  /**
+   * <pre>
+   * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+   * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+   * </pre>
+   *
+   * <code>string assignment = 5 [json_name = "assignment"];</code>
+   * @return The assignment.
+   */
+  java.lang.String getAssignment();
+  /**
+   * <pre>
+   * assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+   * returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+   * </pre>
+   *
+   * <code>string assignment = 5 [json_name = "assignment"];</code>
+   * @return The bytes for assignment.
+   */
+  com.google.protobuf.ByteString
+      getAssignmentBytes();
 }

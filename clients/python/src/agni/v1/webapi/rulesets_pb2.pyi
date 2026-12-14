@@ -163,3 +163,76 @@ class SyncRuleSetResponse(_message.Message):
     to_version: str
     changed: bool
     def __init__(self, rule_set: _Optional[_Union[RuleSet, _Mapping]] = ..., from_version: _Optional[str] = ..., to_version: _Optional[str] = ..., changed: _Optional[bool] = ...) -> None: ...
+
+class ListRuleSetPartsRequest(_message.Message):
+    __slots__ = ("parent", "page_size", "page_token")
+    PARENT_FIELD_NUMBER: _ClassVar[int]
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    parent: str
+    page_size: int
+    page_token: str
+    def __init__(self, parent: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+
+class GetRuleSetPartRequest(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class RuleSetEdgeClass(_message.Message):
+    __slots__ = ("name", "edge_class")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    EDGE_CLASS_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    edge_class: _packs_pb2.EdgeClass
+    def __init__(self, name: _Optional[str] = ..., edge_class: _Optional[_Union[_packs_pb2.EdgeClass, _Mapping]] = ...) -> None: ...
+
+class RuleSetGroupKind(_message.Message):
+    __slots__ = ("name", "group_kind")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    GROUP_KIND_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    group_kind: _packs_pb2.GroupKind
+    def __init__(self, name: _Optional[str] = ..., group_kind: _Optional[_Union[_packs_pb2.GroupKind, _Mapping]] = ...) -> None: ...
+
+class RuleSetAssert(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    ASSERT_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ..., **kwargs) -> None: ...
+
+class ListRuleSetEdgeClassesResponse(_message.Message):
+    __slots__ = ("edge_classes", "next_page_token")
+    EDGE_CLASSES_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    edge_classes: _containers.RepeatedCompositeFieldContainer[RuleSetEdgeClass]
+    next_page_token: str
+    def __init__(self, edge_classes: _Optional[_Iterable[_Union[RuleSetEdgeClass, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class ListRuleSetGroupKindsResponse(_message.Message):
+    __slots__ = ("group_kinds", "next_page_token")
+    GROUP_KINDS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    group_kinds: _containers.RepeatedCompositeFieldContainer[RuleSetGroupKind]
+    next_page_token: str
+    def __init__(self, group_kinds: _Optional[_Iterable[_Union[RuleSetGroupKind, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class ListRuleSetAssertsResponse(_message.Message):
+    __slots__ = ("asserts", "next_page_token")
+    ASSERTS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    asserts: _containers.RepeatedCompositeFieldContainer[RuleSetAssert]
+    next_page_token: str
+    def __init__(self, asserts: _Optional[_Iterable[_Union[RuleSetAssert, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class RenderRuleSetRequest(_message.Message):
+    __slots__ = ("name", "config", "title")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    CONFIG_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    config: RuleSetConfig
+    title: str
+    def __init__(self, name: _Optional[str] = ..., config: _Optional[_Union[RuleSetConfig, _Mapping]] = ..., title: _Optional[str] = ...) -> None: ...

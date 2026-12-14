@@ -3566,6 +3566,136 @@ pub mod library_service_client {
                 .insert(GrpcMethod::new("agni.v1.webapi.LibraryService", "SyncLibrary"));
             self.inner.unary(req, path, codec).await
         }
+        pub async fn list_library_assignments(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListLibraryAssignmentsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListLibraryAssignmentsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LibraryService/ListLibraryAssignments",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.LibraryService",
+                        "ListLibraryAssignments",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_library_assignment(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetLibraryAssignmentRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::LibraryAssignment>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LibraryService/GetLibraryAssignment",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.LibraryService",
+                        "GetLibraryAssignment",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_library_keys(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListLibraryKeysRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListLibraryKeysResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LibraryService/ListLibraryKeys",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.LibraryService", "ListLibraryKeys"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_library_key(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetLibraryKeyRequest>,
+        ) -> std::result::Result<tonic::Response<super::LibraryKey>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LibraryService/GetLibraryKey",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.LibraryService", "GetLibraryKey"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn render_library(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RenderLibraryRequest>,
+        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LibraryService/RenderLibrary",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.LibraryService", "RenderLibrary"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated client implementations.
@@ -3903,6 +4033,58 @@ pub mod property_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn get_assignment(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetAssignmentRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::EffectiveAssignment>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.PropertyService/GetAssignment",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.PropertyService", "GetAssignment"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_assignments(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListAssignmentsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListAssignmentsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.PropertyService/ListAssignments",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.PropertyService", "ListAssignments"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated client implementations.
@@ -4204,6 +4386,197 @@ pub mod rule_set_service_client {
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(GrpcMethod::new("agni.v1.webapi.RuleSetService", "SyncRuleSet"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_rule_set_edge_classes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetEdgeClassesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/ListRuleSetEdgeClasses",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetService",
+                        "ListRuleSetEdgeClasses",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_rule_set_edge_class(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RuleSetEdgeClass>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/GetRuleSetEdgeClass",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetService",
+                        "GetRuleSetEdgeClass",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_rule_set_group_kinds(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetGroupKindsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/ListRuleSetGroupKinds",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetService",
+                        "ListRuleSetGroupKinds",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_rule_set_group_kind(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RuleSetGroupKind>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/GetRuleSetGroupKind",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetService",
+                        "GetRuleSetGroupKind",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_rule_set_asserts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetAssertsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/ListRuleSetAsserts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetService",
+                        "ListRuleSetAsserts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_rule_set_assert(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+        ) -> std::result::Result<tonic::Response<super::RuleSetAssert>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/GetRuleSetAssert",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.RuleSetService", "GetRuleSetAssert"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn render_rule_set(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RenderRuleSetRequest>,
+        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetService/RenderRuleSet",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.RuleSetService", "RenderRuleSet"),
+                );
             self.inner.unary(req, path, codec).await
         }
     }

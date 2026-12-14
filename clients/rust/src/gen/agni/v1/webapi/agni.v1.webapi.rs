@@ -214,6 +214,18 @@ pub struct OverlayConfig {
     #[prost(bool, tag="3")]
     pub ignore_project: bool,
 }
+/// RenderedPack is a pack written as YAML, ready to save or to commit to the pack's repo.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenderedPack {
+    #[prost(bytes="vec", tag="1")]
+    pub content: ::prost::alloc::vec::Vec<u8>,
+    /// content_type is "application/yaml".
+    #[prost(string, tag="2")]
+    pub content_type: ::prost::alloc::string::String,
+    /// filename is "project.yaml".
+    #[prost(string, tag="3")]
+    pub filename: ::prost::alloc::string::String,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RunQueryRequest {
     /// snapshot names the design to query, "snapshots/{snapshot}" (agni issue 1061).
@@ -5729,6 +5741,82 @@ pub struct SyncLibraryResponse {
     #[prost(bool, tag="4")]
     pub changed: bool,
 }
+/// LibraryAssignment is one assignment of a library's lexicon.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LibraryAssignment {
+    /// "libraries/{library}/assignments/{assignment}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub assignment: ::core::option::Option<super::config::Assignment>,
+}
+/// LibraryKey is one key a library's lexicon declares.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LibraryKey {
+    /// "libraries/{library}/keys/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub spec: ::core::option::Option<super::config::KeySpec>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLibraryAssignmentsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListLibraryAssignmentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<LibraryAssignment>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetLibraryAssignmentRequest {
+    /// "libraries/{library}/assignments/{assignment}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLibraryKeysRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListLibraryKeysResponse {
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<LibraryKey>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetLibraryKeyRequest {
+    /// "libraries/{library}/keys/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RenderLibraryRequest {
+    /// name is a stored library, "libraries/{library}". Give it or config.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// config is a library as a value, such as a draft's result before it is committed.
+    #[prost(message, optional, tag="2")]
+    pub config: ::core::option::Option<LibraryConfig>,
+    /// title names the library in the file when config is given.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+}
 /// Operation is one piece of the server's long-running work on a design, today the preparation a
 /// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
 /// is still queued share its next preparation, so each finishes with it.
@@ -5854,6 +5942,10 @@ pub struct Claim {
     /// views read only the claims that count.
     #[prost(bool, tag="4")]
     pub counts: bool,
+    /// assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+    /// returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+    #[prost(string, tag="5")]
+    pub assignment: ::prost::alloc::string::String,
 }
 /// ClaimAgreement compares the counting claims of different kinds about one key. volts-agreement
 /// reports the same comparison as a verdict. Only volts compare until the key schema says how a text
@@ -5987,6 +6079,54 @@ pub struct CompareAssignmentsResponse {
     /// present under one read and not the other. change is "appeared" or "gone".
     #[prost(message, repeated, tag="1")]
     pub tables: ::prost::alloc::vec::Vec<Table>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAssignmentRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// assignment is the assignment's name, as a claim's assignment field gives it.
+    #[prost(string, tag="2")]
+    pub assignment: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAssignmentsRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAssignmentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<EffectiveAssignment>,
+}
+/// EffectiveAssignment is one assignment as a snapshot reads it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EffectiveAssignment {
+    /// assignment is the assignment with its effective patterns: a default-pack vocabulary lists the
+    /// pack's patterns and then the convention's.
+    #[prost(message, optional, tag="1")]
+    pub assignment: ::core::option::Option<super::config::Assignment>,
+    /// layer is where the assignment is defined: BUILTIN for the default pack's, and the convention's
+    /// layer for one a convention adds.
+    #[prost(enumeration="ClaimLayer", tag="2")]
+    pub layer: i32,
+    /// layer_name names the convention for a convention layer, as on Claim.
+    #[prost(string, tag="3")]
+    pub layer_name: ::prost::alloc::string::String,
+    /// library is the stored library the convention came from, "libraries/{library}", when it came
+    /// from one, so a client opens it in the Pack panel. It is "" otherwise.
+    #[prost(string, tag="4")]
+    pub library: ::prost::alloc::string::String,
+    /// patterns gives each of assignment.match's patterns the layer it came from.
+    #[prost(message, repeated, tag="5")]
+    pub patterns: ::prost::alloc::vec::Vec<AssignmentPattern>,
+}
+/// AssignmentPattern is one pattern of an assignment with the layer that added it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AssignmentPattern {
+    #[prost(string, tag="1")]
+    pub pattern: ::prost::alloc::string::String,
+    #[prost(enumeration="ClaimLayer", tag="2")]
+    pub layer: i32,
 }
 /// ClaimLayer says which layer of configuration or evidence made a claim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -6218,6 +6358,77 @@ pub struct SyncRuleSetResponse {
     /// changed is true when the sync read new config or files.
     #[prost(bool, tag="4")]
     pub changed: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRuleSetPartsRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRuleSetPartRequest {
+    /// such as "rulesets/{rule_set}/group-kinds/{kind}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RuleSetEdgeClass {
+    /// "rulesets/{rule_set}/edge-classes/{class}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub edge_class: ::core::option::Option<super::config::EdgeClass>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleSetGroupKind {
+    /// "rulesets/{rule_set}/group-kinds/{kind}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub group_kind: ::core::option::Option<super::config::GroupKind>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleSetAssert {
+    /// "rulesets/{rule_set}/asserts/{assert}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub assert: ::core::option::Option<super::config::Assert>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetEdgeClassesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub edge_classes: ::prost::alloc::vec::Vec<RuleSetEdgeClass>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetGroupKindsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub group_kinds: ::prost::alloc::vec::Vec<RuleSetGroupKind>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetAssertsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub asserts: ::prost::alloc::vec::Vec<RuleSetAssert>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RenderRuleSetRequest {
+    /// name is a stored rule set, "rulesets/{rule_set}". Give it or config.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub config: ::core::option::Option<RuleSetConfig>,
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerInfoRequest {

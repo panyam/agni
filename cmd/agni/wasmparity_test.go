@@ -363,6 +363,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		return msgOf(r, err)
 	})
 	ask("RenderConvention", func(c parityClients) (proto.Message, error) {
+		//lint:ignore SA1019 the deprecated rpc answers until its removal trigger, and both hosts must agree on it
 		r, err := c.lex.RenderConvention(ctx, &webapi.RenderConventionRequest{
 			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}})
 		return msgOf(r, err)

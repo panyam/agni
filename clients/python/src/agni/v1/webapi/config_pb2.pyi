@@ -97,3 +97,13 @@ class OverlayConfig(_message.Message):
     config: AnalysisConfig
     ignore_project: bool
     def __init__(self, config: _Optional[_Union[AnalysisConfig, _Mapping]] = ..., ignore_project: _Optional[bool] = ...) -> None: ...
+
+class RenderedPack(_message.Message):
+    __slots__ = ("content", "content_type", "filename")
+    CONTENT_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    FILENAME_FIELD_NUMBER: _ClassVar[int]
+    content: bytes
+    content_type: str
+    filename: str
+    def __init__(self, content: _Optional[bytes] = ..., content_type: _Optional[str] = ..., filename: _Optional[str] = ...) -> None: ...

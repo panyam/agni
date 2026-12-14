@@ -70,6 +70,9 @@ type LexiconServiceClient interface {
 	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
+	//
+	// Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+	// file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
 	RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error)
 }
 
@@ -178,6 +181,9 @@ type LexiconServiceHandler interface {
 	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
+	//
+	// Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+	// file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
 	RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error)
 }
 
