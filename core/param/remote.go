@@ -114,6 +114,22 @@ func (r *Remote) Lookup(mpn string) *parampb.PartSpec {
 	return r.specs[MPNKey(mpn)]
 }
 
+// Refresh asks the corpus its generation now, whatever maxAge says, and reports whether it moved from
+// the one this Remote last confirmed. A moved generation empties the cache, as Prefetch does. A host
+// that prepares designs calls it on a timer, so a publish reaches the parts that follow the corpus
+// without waiting for a request (agni issue 2501). The first call reports no move.
+func (r *Remote) Refresh(ctx context.Context) (bool, error) {
+	g, err := r.fetch.Generation(ctx)
+	if err != nil {
+		return false, fmt.Errorf("the PartSpec service: %w", err)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	moved := !r.checked.IsZero() && g != r.gen
+	r.adopt(g)
+	return moved, nil
+}
+
 // adopt records generation g as current, emptying the cache when it differs from the one held.
 func (r *Remote) adopt(g uint64) {
 	if !r.checked.IsZero() && g != r.gen {

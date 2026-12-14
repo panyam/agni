@@ -1309,6 +1309,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// can leave its parts made under others, which a serve replica refuses (agni issue 2476).
 		if packSvc.writes != nil {
 			spawn(func() { recheckParts(life, prep, designSvc.DesignNames, packSvc.writes, lines) })
+			// A --params-url corpus a person publishes to moves too, and a board's class layer follows
+			// it (agni issue 2501).
+			if corpus, ok := specs.(*param.Remote); ok {
+				spawn(func() { watchCorpus(life, corpus, paramsMaxAge, packSvc.writes, lines) })
+			}
 		}
 	}
 	if o.prepared != nil {
