@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import { create } from "@bufbuild/protobuf";
-import { PartSpecSchema, PinFunction, Modality, type PartSpec, type Pin } from "./gen/agni/v1/param/param_pb.js";
+import { PartSpecSchema, SourceDocSchema, PinFunction, Modality, type PartSpec, type Pin } from "./gen/agni/v1/param/param_pb.js";
 import { TranscribePanel, type TranscribeHandlers } from "./transcribe.jsx";
 import type { Region } from "./regions.js";
 
@@ -32,6 +32,7 @@ function mountPanel(over: Partial<TranscribeHandlers> = {}) {
   };
   const handlers: TranscribeHandlers = {
     spec: () => spec(),
+    doc: () => create(SourceDocSchema, { title: "ACME-1 datasheet" }),
     draftMpn: () => "ACME-1",
     suggestedMpn: () => "",
     startDraft: vi.fn(),

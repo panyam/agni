@@ -14,6 +14,7 @@ import {
   PinNumberSchema,
   PinRelationSchema,
   VerificationSchema,
+  SourceDocSchema,
   LimitKind,
   ConditionCoverage,
   PinFunction,
@@ -66,6 +67,28 @@ export function emptySpec(path: string, docTitle: string, contentHash: string): 
   });
 }
 
+// openDoc finds the SourceDoc a draft cites the datasheet at path as, by its locator, or returns
+// undefined when the draft does not cite it yet. A draft started from a family datasheet and then
+// opened from its errata cites the family sheet first, so docs[0] is not the open one (agni issue
+// 2531).
+export function openDoc(spec: PartSpec, path: string): SourceDoc | undefined {
+  return spec.docs.find((d) => d.locator === path);
+}
+
+// sourceDocFor returns the SourceDoc for the datasheet at path, adding one when the draft does not
+// cite it yet, so a row written while reading it cites it. The new one's id is docId(path), with a
+// number after it when another document in the draft already has that id.
+export function sourceDocFor(spec: PartSpec, path: string, title: string, contentHash: string): SourceDoc {
+  const have = openDoc(spec, path);
+  if (have) return have;
+  const base = docId(path);
+  let id = base;
+  for (let n = 2; spec.docs.some((d) => d.id === id); n++) id = `${base}-${n}`;
+  const d = create(SourceDocSchema, { id, title, locator: path, contentHash });
+  spec.docs.push(d);
+  return d;
+}
+
 // suggestMpn guesses the part number a datasheet is for from its file name, as the starting value a
 // new draft offers (agni issue 749). For example, ti/LM1117.pdf suggests LM1117. It is only ever a
 // suggestion. A draft is keyed by its MPN, nothing is saved until the author confirms or edits it,
@@ -75,8 +98,9 @@ export function suggestMpn(path: string): string {
   return base.replace(/\.pdf$/i, "").trim();
 }
 
-// adoptDocRevision copies the corpus's current revision onto the spec's first SourceDoc and reports
-// whether that changed anything.
+// adoptDocRevision copies the corpus's current revision onto the SourceDoc for path, or onto the
+// spec's first SourceDoc when no path is given, and reports whether that changed anything. A draft
+// that does not cite path yet changes nothing.
 //
 // A spec saved before the workbench recorded a hash has none (#289). A verification added to it
 // would read "unknown" forever. It would carry a human's name, and the review layer would distrust
@@ -84,8 +108,8 @@ export function suggestMpn(path: string): string {
 //
 // It does NOT overwrite an existing hash that disagrees. A disagreement is a real re-seed, and
 // adopting the new hash would re-validate every verification pinned to the old revision.
-export function adoptDocRevision(spec: PartSpec, contentHash: string): boolean {
-  const d = spec.docs[0];
+export function adoptDocRevision(spec: PartSpec, contentHash: string, path?: string): boolean {
+  const d = path === undefined ? spec.docs[0] : openDoc(spec, path);
   if (!d || !contentHash || d.contentHash) return false;
   d.contentHash = contentHash;
   return true;

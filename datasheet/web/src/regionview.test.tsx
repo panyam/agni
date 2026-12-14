@@ -219,6 +219,50 @@ describe("accepting a proposed value", () => {
   });
 });
 
+// A draft started from the family datasheet, accepting a value while reading the errata (agni issue
+// 2531). The row cites the errata, which joins the draft's documents.
+describe("a row written while reading another datasheet of the draft", () => {
+  it("cites the open datasheet, not the draft's first document", async () => {
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { contentHash: "sha256:errata", title: "RP errata" }),
+    } as never);
+    client.listDrafts.mockResolvedValueOnce({
+      drafts: [{ mpn: "RP2040", version: "v1", documentUris: ["mount://ds/rp/family.pdf"], spec: emptySpec("rp/family.pdf", "RP family", "sha256:family") }],
+    } as never);
+    client.proposeCandidates.mockResolvedValueOnce(
+      create(ProposeCandidatesResponseSchema, {
+        extracted: true,
+        candidates: [
+          {
+            candidate: { citation: { page: 2, regionId: "p2.t1", row: 1, col: 2, quote: "3.6" }, source: "derive/v1", confidence: 0.9 },
+            parameter: { symbol: "IOVDD", limitKind: LimitKind.ABSOLUTE_MAX, value: { max: 3.6 }, unit: "V", prov: { page: 2, method: "derive/v1" } },
+          },
+        ],
+      }) as never,
+    );
+    client.saveDraft.mockClear();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp/errata.pdf", { mpn: "RP2040", symbol: "IOVDD" });
+
+    await vi.waitFor(() => expect(el.querySelector(".cd-accept-btn")).toBeTruthy());
+    (el.querySelector(".cd-accept-btn") as HTMLButtonElement).click();
+    type Saved = { draft: { spec: { docs: { id: string; locator: string; contentHash: string }[]; parameters: { prov?: { docRef: string }; verification?: { docContentHash: string } }[] } } };
+    await vi.waitFor(() => expect(client.saveDraft.mock.calls.length).toBeGreaterThan(0));
+    const saved = (client.saveDraft.mock.calls[client.saveDraft.mock.calls.length - 1] as unknown as [Saved])[0].draft.spec;
+    expect(saved.docs.map((d) => [d.id, d.locator, d.contentHash])).toEqual([
+      ["family", "rp/family.pdf", "sha256:family"],
+      ["errata", "rp/errata.pdf", "sha256:errata"],
+    ]);
+    expect(saved.parameters[0].prov?.docRef).toBe("errata");
+    expect(saved.parameters[0].verification?.docContentHash).toBe("sha256:errata");
+  });
+});
+
 // A located region is panned into view (agni issue 2531). The person has zoomed into the top of the
 // page, and the cited table sits near its foot, out of sight until locate moves the page.
 describe("locating a region", () => {

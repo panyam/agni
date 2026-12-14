@@ -4,7 +4,8 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { Document } from "./gen/agni/v1/doc/doc_pb.js";
-import type { PartSpec, Parameter, Pin, PinRelation } from "./gen/agni/v1/param/param_pb.js";
+import { SourceDocSchema, type PartSpec, type Parameter, type Pin, type PinRelation, type SourceDoc } from "./gen/agni/v1/param/param_pb.js";
+import { create } from "@bufbuild/protobuf";
 import type { Draft, ProposedCandidate, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { datasheetClient } from "./api.js";
 import type { DsResolve } from "@agni/web-shared/dsrouter.js";
@@ -57,6 +58,8 @@ import {
   newParameter,
   adoptDocRevision,
   acceptedParameter,
+  openDoc,
+  sourceDocFor,
   handVerification,
   today,
   paramsForRegion,
@@ -235,7 +238,7 @@ function Workbench(props: {
       spec = d?.spec ?? blank();
       // Backfill the revision on an older spec that has none, so a new verification can be
       // invalidated. See adoptDocRevision in bank.ts.
-      adoptDocRevision(spec, docHash);
+      adoptDocRevision(spec, docHash, s.path);
       version = d?.version ?? "";
       draftMpn = d?.mpn ?? "";
       docUris = d ? [...d.documentUris] : [];
@@ -493,6 +496,20 @@ function Workbench(props: {
     }
   };
 
+  // docNow is the SourceDoc the draft cites the open datasheet as, or undefined when it does not cite
+  // it yet. docForWrite adds one first, so a row written while reading this datasheet cites it rather
+  // than the draft's first document (agni issue 2531).
+  const docNow = (): SourceDoc | undefined => {
+    const s = props.state();
+    return s && spec ? openDoc(spec, s.path) : undefined;
+  };
+  const docForWrite = (): SourceDoc | undefined => {
+    const s = props.state();
+    if (!s || !spec) return undefined;
+    const d = data()?.doc;
+    return sourceDocFor(spec, s.path, d?.title || s.path, d?.contentHash ?? "");
+  };
+
   // proposeFor asks the datasheet service for cited values of symbol in this datasheet (agni issue
   // 261). The part is the draft's, else the resolve request's, else the file name's guess.
   const proposeFor = async (symbol: string) => {
@@ -502,7 +519,7 @@ function Workbench(props: {
       uri: artifactUri(s.mount, s.path),
       mpn: draftMpn || s.want?.mpn || suggestion,
       symbol,
-      docRef: spec?.docs[0]?.id ?? "",
+      docRef: docNow()?.id ?? "",
     });
   };
 
@@ -522,7 +539,8 @@ function Workbench(props: {
     if (!s) return;
     if (!draftMpn) await startDraft(s.want?.mpn || suggestion);
     if (!spec || !draftMpn) throw new Error("no draft to accept into");
-    const p = acceptedParameter(pc, condition, spec.docs[0]?.id ?? "", handVerification(spec.docs[0], author, today()));
+    const doc = docForWrite();
+    const p = acceptedParameter(pc, condition, doc?.id ?? "", handVerification(doc, author, today()));
     if (!p) return;
     spec.parameters.push(p);
     commit();
@@ -823,6 +841,13 @@ function Workbench(props: {
       rev();
       return draftMpn;
     },
+    // doc is what the panel shows as the open datasheet's document. Before the draft cites it, that
+    // is the doc-IR's title and revision, unsaved.
+    doc: (): SourceDoc => {
+      rev();
+      const d = data()?.doc;
+      return docNow() ?? create(SourceDocSchema, { title: d?.title ?? "", contentHash: d?.contentHash ?? "" });
+    },
     suggestedMpn: (): string => {
       rev();
       return suggestion;
@@ -852,7 +877,10 @@ function Workbench(props: {
       // docTitle is the document's identity as the vendor prints it (number + revision), not a
       // part name. Editing it does NOT re-date existing verifications, because each one snapshotted
       // the title as it stood when it was performed.
-      if (patch.docTitle !== undefined && spec.docs[0]) spec.docs[0].title = patch.docTitle;
+      if (patch.docTitle !== undefined) {
+        const d = docForWrite();
+        if (d) d.title = patch.docTitle;
+      }
       commit();
     },
     addParam: (f: NewParamFields): void => {
@@ -860,8 +888,9 @@ function Workbench(props: {
       if (r && spec) {
         // The verification is built from the document AS IT STANDS NOW, so the revision it pins to
         // is the one the author is looking at rather than whatever the spec is re-read against later.
-        const v = handVerification(spec.docs[0], author, today());
-        spec.parameters.push(newParameter(f, r, r.page ?? pageNum(), spec.docs[0]?.id ?? "", v));
+        const d = docForWrite();
+        const v = handVerification(d, author, today());
+        spec.parameters.push(newParameter(f, r, r.page ?? pageNum(), d?.id ?? "", v));
         commit();
       }
     },
@@ -873,7 +902,7 @@ function Workbench(props: {
     addPin: (f: NewPinFields): void => {
       const r = selectedRegion();
       if (r && spec) {
-        spec.pins.push(newPin(f, r, r.page ?? pageNum(), spec.docs[0]?.id ?? ""));
+        spec.pins.push(newPin(f, r, r.page ?? pageNum(), docForWrite()?.id ?? ""));
         commit();
       }
     },
@@ -915,7 +944,7 @@ function Workbench(props: {
     addRelation: (f: NewRelationFields): void => {
       const r = selectedRegion();
       if (r && spec) {
-        spec.relations.push(newRelation(f, r, r.page ?? pageNum(), spec.docs[0]?.id ?? ""));
+        spec.relations.push(newRelation(f, r, r.page ?? pageNum(), docForWrite()?.id ?? ""));
         commit();
       }
     },

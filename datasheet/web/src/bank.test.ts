@@ -6,6 +6,8 @@ import type { BBox } from "./gen/agni/v1/doc/doc_pb.js";
 import type { Region } from "./regions.js";
 import {
   acceptedParameter,
+  openDoc,
+  sourceDocFor,
   suggestMpn,
   newParameter,
   emptySpec,
@@ -470,5 +472,41 @@ describe("acceptedParameter", () => {
 
   it("accepts nothing from a candidate with no value", () => {
     expect(acceptedParameter(proposed(undefined), "", "RP2040", verified)).toBeNull();
+  });
+});
+
+// A draft started from a family datasheet and then opened from its errata (agni issue 2531). Rows
+// written while reading the errata cite the errata.
+describe("sourceDocFor", () => {
+  const family = () => emptySpec("rp/family.pdf", "RP family", "sha256:family");
+
+  it("finds the document the draft already cites at that path", () => {
+    const spec = family();
+    expect(sourceDocFor(spec, "rp/family.pdf", "ignored", "ignored")).toBe(spec.docs[0]);
+    expect(spec.docs.length).toBe(1);
+  });
+
+  it("adds the open datasheet when the draft does not cite it yet", () => {
+    const spec = family();
+    expect(openDoc(spec, "rp/errata.pdf")).toBeUndefined();
+    const d = sourceDocFor(spec, "rp/errata.pdf", "RP errata", "sha256:errata");
+    expect(d).toMatchObject({ id: "errata", title: "RP errata", locator: "rp/errata.pdf", contentHash: "sha256:errata" });
+    expect(spec.docs.map((x) => x.id)).toEqual(["family", "errata"]);
+    expect(openDoc(spec, "rp/errata.pdf")).toBe(d);
+  });
+
+  it("numbers an id another document in the draft already has", () => {
+    const spec = family();
+    expect(sourceDocFor(spec, "other/family.pdf", "", "").id).toBe("family-2");
+    expect(sourceDocFor(spec, "third/family.pdf", "", "").id).toBe("family-3");
+  });
+
+  it("adopts a revision onto the document at path only", () => {
+    const spec = family();
+    spec.docs[0].contentHash = "";
+    expect(adoptDocRevision(spec, "sha256:errata", "rp/errata.pdf")).toBe(false);
+    expect(spec.docs[0].contentHash).toBe("");
+    expect(adoptDocRevision(spec, "sha256:family", "rp/family.pdf")).toBe(true);
+    expect(spec.docs[0].contentHash).toBe("sha256:family");
   });
 });
