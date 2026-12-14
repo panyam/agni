@@ -1,7 +1,8 @@
 // The Checks panel's acknowledge form (agni issue 2397). jsdom has no layout, and the form once
 // squeezed the row it sits in: the subject column shrank to a few letters and the form's own
 // buttons wrapped mid-word. The design is the gate's cut of Jetson, on the suite's server, which
-// keeps marks under its store.
+// keeps marks under its store. The markup walk shares that store and acknowledges findings on the
+// same design, so the spec takes the first net finding still open to acknowledge.
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
@@ -30,7 +31,9 @@ describe("the acknowledge form", () => {
   it("opens without squeezing its row", async () => {
     await withPage(browser, async (page) => {
       await checked(page);
-      const row = page.locator("tr", { has: page.locator('.check-locate[title^="locate net /Power/USBPD1_HV"]') }).first();
+      const open = page.locator("tr").filter({ has: page.locator('.check-locate[title^="locate net "]') }).filter({ has: page.locator('[data-action="acknowledge"]') });
+      const title = (await open.first().locator(".check-locate").first().getAttribute("title"))!;
+      const row = page.locator("tr", { has: page.locator(`.check-locate[title="${title}"]`) }).first();
       const subject = row.locator(".check-subject");
       const before = (await subject.boundingBox())!.width;
       await row.locator('[data-action="acknowledge"]').click();
