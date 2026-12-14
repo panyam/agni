@@ -10,12 +10,14 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/candidate"
+	candpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/candidate"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // ErrConflict is the optimistic-concurrency failure. A SaveDraft gets it when its base_version no
@@ -105,6 +107,7 @@ type DatasheetService struct {
 	drafts      DraftStore
 	extractor   DocExtractor
 	annotations AnnotationStore
+	sources     []candidate.Source
 }
 
 // NewDatasheetService returns a DatasheetService backed by the given doc-IR loader, draft store,
@@ -112,6 +115,55 @@ type DatasheetService struct {
 // a corpus; the draft rpcs then report ErrNoCorpus.
 func NewDatasheetService(loader DocLoader, drafts DraftStore, extractor DocExtractor, annotations AnnotationStore) *DatasheetService {
 	return &DatasheetService{loader: loader, drafts: drafts, extractor: extractor, annotations: annotations}
+}
+
+// WithCandidates sets the sources ProposeCandidates asks, in order. With none, it proposes nothing,
+// and a person transcribes by hand as before (agni issue 261).
+func (s *DatasheetService) WithCandidates(sources ...candidate.Source) *DatasheetService {
+	s.sources = sources
+	return s
+}
+
+// ProposeCandidates asks each source for the part's symbol in the datasheet's doc-IR, and returns
+// every candidate that passes candidate.Validate with the row candidate.Accept makes of it. One that
+// fails is counted in refused. A request with no part number or symbol is an invalid argument, and
+// a datasheet with no doc-IR answers extracted=false.
+func (s *DatasheetService) ProposeCandidates(ctx context.Context, req *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error) {
+	u, err := service.ParseArtifactURI(req.GetUri())
+	if err != nil {
+		return nil, err
+	}
+	if req.GetMpn() == "" || req.GetSymbol() == "" {
+		return nil, fmt.Errorf("%w: a proposal needs a part number and a symbol", service.ErrInvalidArgument)
+	}
+	d, err := s.loader.Document(ctx, u)
+	if err != nil {
+		return nil, service.ClassifyLoadErr(err)
+	}
+	if d == nil {
+		return &dsapi.ProposeCandidatesResponse{}, nil
+	}
+	docRef := req.GetDocRef()
+	if docRef == "" {
+		docRef = "src"
+	}
+	out := &dsapi.ProposeCandidatesResponse{Extracted: true}
+	want := &candpb.Request{Mpn: req.GetMpn(), Symbol: req.GetSymbol()}
+	for _, src := range s.sources {
+		cands, err := src.Propose(want, d)
+		if err != nil {
+			return nil, fmt.Errorf("%w: a candidate source failed: %s", service.ErrInternal, err)
+		}
+		for _, c := range cands {
+			p, err := candidate.Accept(c, d, docRef)
+			if err != nil {
+				out.Refused++
+				continue
+			}
+			out.Candidates = append(out.Candidates, &dsapi.ProposedCandidate{Candidate: c, Parameter: p})
+		}
+	}
+	return out, nil
 }
 
 // GetDocument returns the doc-IR for the datasheet at the request's URI. A datasheet with no
