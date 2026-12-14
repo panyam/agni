@@ -28,10 +28,18 @@ of the Go module. The first time `agni open` or `agni serve` needs it, agni down
 attached to its own release, checks it against that release's `checksums.txt`, and keeps it in your
 user cache directory, so later runs work offline.
 
+A project whose `datasheets:` names a folder, such as `datasheets: [file://./params]`, needs
+`agnids` too. agni starts `agnids params serve` to read that folder, and looks for it beside its own
+binary and then on the `PATH`. `go install` can't build `agnids`, because the datasheet module
+points at agni's source with a `replace` directive (agni issue 2553). Take `agnids` from the release
+archive, which holds it beside `agni`, or run `make install` in a checkout, which installs both.
+The container image carries both as well.
+
 Without Go, download the archive for your platform from
 [the latest release](https://github.com/panyam/agni/releases/latest). There is a tarball for macOS
 and Linux, and a zip for Windows, each on arm64 and amd64. Each holds an `agni` binary that carries
-the viewer, `agni.exe` on Windows, and `checksums.txt` beside them verifies the download.
+the viewer, `agni.exe` on Windows, and the `agnids` binary beside it. `checksums.txt` beside the
+archives verifies the download. Keep `agnids` in the same folder as `agni`.
 
 On Windows, unzip the archive, open PowerShell in its folder, and serve a folder of designs. Then
 open the address it prints in your browser:

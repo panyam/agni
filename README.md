@@ -82,12 +82,16 @@ go install github.com/panyam/agni/cmd/agni@latest
 
 or download the archive for your platform from the
 [latest release](https://github.com/panyam/agni/releases/latest), a tarball for macOS and Linux or a
-zip for Windows, and put `agni` on your PATH, or
+zip for Windows, and put `agni` and the `agnids` beside it on your PATH, or
 run the container image with no install at all:
 
 ```
 docker run --rm -v "$PWD":/work -w /work ghcr.io/panyam/agni check <board>.kicad_sch
 ```
+
+A project that reads a folder of datasheets also needs `agnids` beside `agni`. The archive and the
+image carry it. `go install` can't build it, so with Go run `make install` in a checkout, which
+installs both.
 
 Then check the demo board, which has deliberate design issues:
 
