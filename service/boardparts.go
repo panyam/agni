@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/proto"
 )
@@ -146,8 +147,12 @@ func (boardParts) version() string { return packedBoardVersion }
 
 func (boardParts) tiers(snap Snap) []mounts.URI { return []mounts.URI{snap.BoardRead(), snap.Netlist} }
 
+// prepare makes the board's parts when the board tier names a file a board reader opens. A design
+// with no board companion reads its board from its entry, and an entry whose format draws no board,
+// such as an OrCAD Capture .dsn, has nothing to make, so preparing it fails no operation (agni issue
+// 2476).
 func (boardParts) prepare(snap Snap) []string {
-	if snap.BoardRead().IsZero() {
+	if b := snap.BoardRead(); b.IsZero() || !formats.HasBoard(b.Path) {
 		return nil
 	}
 	return []string{""}
