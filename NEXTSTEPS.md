@@ -26,11 +26,10 @@ Last pruned 2026-12-13, at `be0a404bd`.
   without protobuf) can start, with its size measurement first.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (11 of 21, active). PR 2483 closed #2474: every `params:` folder loads,
-  and `agni params serve <dir>` serves PartSpecs for `--params-url` with no datasheet module.
-  Exercise steps 0 to 6 pass, and 7 waits on #2423 to #2425. Next is #2421 (P3), which unblocks 3.
-  #2473 holds the PropertyService follow-ups. #2453 waits on #1709's template tickets. #2481 (P2,
-  on #1711) runs the stub as the chart's read pod.
+- **#2409, properties** (16 of 22, active). PR 2490 closed #2413, #2421 to #2424 and #2491: typed
+  keys, part reads, claim links, pack drafts, the claims section and the Pack panel. Exercise step 6
+  fails on main since PR 2488 (#1207) added not-considered rows its baseline lacks; step 7 waits on
+  #2425 alone. Next is #2425 (P3), then #2426 and #2473. #2500 holds the Pack panel follow-ups.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
   9 controls pass, and every other step waits on its ticket. Next is #2397 (P1), team
