@@ -114,7 +114,11 @@ func TestEveryTrackSegmentConsumerSeesArcs(t *testing.T) {
 		rel = filepath.ToSlash(rel)
 		if d.IsDir() {
 			switch rel {
-			case "gen", "node_modules", "web", "tools", "docsite", ".git":
+			case "gen", "web", "tools", "docsite":
+				return filepath.SkipDir
+			}
+			// node_modules anywhere, such as clients/examples/ts's, holds no Go code of ours.
+			if d.Name() == "node_modules" || d.Name() == ".git" {
 				return filepath.SkipDir
 			}
 			// A nested worktree or clone, such as an agent's under .claude/worktrees, holds another branch's code.
