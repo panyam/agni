@@ -19,7 +19,7 @@ import (
 )
 
 // agnids params serve serves a project's params folder over PartSpecService, and the client agni serve
-// --params-url uses reads it back: a seeded part answers, an unseeded one is absent, and a folder
+// --datasheets uses reads it back: a seeded part answers, an unseeded one is absent, and a folder
 // without an index is at generation 1 (agni issue 2474).
 func TestParamsServeAnswersPartSpecService(t *testing.T) {
 	h, _, err := partSpecHandler(context.Background(), "file://../../../examples/properties-project/params")

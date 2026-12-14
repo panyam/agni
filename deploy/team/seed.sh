@@ -7,8 +7,8 @@
 #   deploy/team/seed.sh <design folder> only the lines naming that folder, such as boards/hackrf-one
 #
 # AGNI is the CLI, AGNIDS the datasheet service's CLI, REMOTE the server, SAMPLES_DIR the
-# agni-samples checkout and SEED_DIR where the copies go, and DS_URL the datasheet workbench, when the
-# datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
+# agni-samples checkout and SEED_DIR where the copies go, and DS_URL where the datasheet workbench's
+# API answers, when the datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
 # `series:` into the folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
 # project folder copies its project.yaml beside the design's copy and points the copy's design.yaml
 # at it with `extends`, so push keeps the project as a library and a rule set. The project checks

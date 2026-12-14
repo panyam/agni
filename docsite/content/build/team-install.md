@@ -12,8 +12,8 @@ and keeps it running so you can walk it like a customer (agni issue 2472).
 ## Bring it up
 
 ```bash
-make team-up        # the cluster, Postgres, the bucket and agni at this checkout
-make team-seed      # projects, series and revisions from ../agni-samples
+make team-up        # the cluster, Postgres, the bucket, the datasheet side and agni at this checkout
+make team-seed      # the corpus, then projects, series and revisions from ../agni-samples
 make team-ca        # prints the one command that makes your browser trust it
 make team-help      # lists every team target
 ```
@@ -21,6 +21,10 @@ make team-help      # lists every team target
 `team-up` and `team-status` end by saying whether this machine trusts the install's CA. When it
 does not, they print the one command that makes it trust the CA. Run it once, and restart the browser.
 On a Mac they read the keychain, and elsewhere they always print the command.
+
+Sign in once at `https://localhost:9443`, and the datasheet workbench opens at
+`https://localhost:9443/datasheets/` with the same session. A deployed install has both behind one
+sign-in, such as Entra, and the local one does the same with its local accounts (agni issue 2528).
 
 `team-up` makes a kind cluster called `agni-team`, with its ingress on port 9443, beside the
 `agni` cluster the exercises use on 443. Its context goes to `TEAM_DATA/kubeconfig`, so it never
@@ -47,20 +51,23 @@ is queued or running, and then names any that failed. A seed should leave none.
 ## The datasheet side
 
 ```bash
-make team-ds-up      # read pods and a workbench over one corpus, beside agni
-make team-seed       # now also publishes agni-samples' team/corpus first
 make team-ds-down    # agni stops reading the corpus, then the datasheet side goes
+make team-ds-up      # brings it back, as team-up does
 make team-ds-reset   # down, delete the corpus, up
 ```
 
-`team-ds-up` installs the chart's datasheet piece as a release of its own, `agni-ds` in
-`agni-team-ds`, as a company would run one datasheet service for several teams' installs. Two read
-pods of `agnids params serve` and the workbench share a corpus under the team bucket's `datasheets/`
-prefix. The workbench answers at `https://ds.localhost:9443` under the team's CA, and checks the same
-tokens agni does, since it reads agni's Postgres. Then agni's pods read the read pods' corpus with
-`params.url`. At `AGNI_VERSION=dev` the workbench runs this checkout's agnids in the agni image, with
-PDF extraction off, so it serves its API without the page. A release tag runs that release's agnids
-image.
+`team-up` installs the chart's datasheet piece as a release of its own, `agni-ds` in
+`agni-team-ds`, as a company would run one datasheet service for several teams' installs. It goes in
+before agni, since agni serve refuses to start over a corpus it can't reach. Two read pods of
+`agnids params serve` and the workbench share a corpus under the team bucket's `datasheets/` prefix.
+Then agni's pods read the read pods' corpus with `params.url`.
+
+The workbench answers under `/datasheets/` on agni's host, with agni's certificate, through the
+chart's `datasheets.sameHost`. agni's session cookie reaches it there. With no session, it sends the
+browser to `/signin`, which is agni's sign-in, and agni sends it back. It checks the same tokens agni
+does, since it reads agni's Postgres. At `AGNI_VERSION=dev` the workbench runs this checkout's agnids
+in the agni image, with PDF extraction off, and reads this checkout's workbench page. A release tag
+runs that release's agnids image.
 
 `team-seed` publishes each spec in agni-samples' `team/corpus` through the workbench's API, as a draft
 and then a publication, before it pushes a board. Then it writes the folder's `index.yaml` as the
@@ -87,9 +94,10 @@ folder and restarts every agni pod. It builds no image, so it takes as long as `
 
 | target | what it does | what stays |
 |---|---|---|
-| `make team-down` | deletes the namespace | the cluster, the store and the bucket |
+| `make team-down` | deletes both namespaces | the cluster, the store and the bucket |
 | `make team-delete` | deletes the cluster | the store and the bucket |
-| `make team-reset` | deletes the store and the bucket, then runs `team-up` | the cluster |
+| `make team-reset` | deletes the store, then runs `team-up` | the cluster, and every file in the bucket, the corpus included |
+| `make team-ds-reset` | deletes the corpus, then brings the datasheet side back | the cluster, the store, and the designs' files |
 | `make team-status` | lists the pods and how to reach them | everything |
 
 Postgres and SeaweedFS keep their files in `TEAM_DATA/node`, which defaults to
