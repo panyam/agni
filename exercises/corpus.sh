@@ -39,7 +39,8 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2481 2501 2502 2503; do
+    # Every ticket a check line names, read from this script, so a new check's ticket is asked too.
+    for n in $(sed -nE 's/^check "?([0-9][0-9 ]*)"? .*/\1/p' "$0" | tr ' ' '\n' | sort -u); do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
