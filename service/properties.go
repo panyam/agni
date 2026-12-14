@@ -6,6 +6,9 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"maps"
+	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -674,4 +677,100 @@ func (s *PropertyService) ListAssignments(ctx context.Context, req *webapi.ListA
 		return nil, err
 	}
 	return &webapi.ListAssignmentsResponse{Assignments: all}, nil
+}
+
+// lensKey reports whether the colour-by lens offers key, judged from its claims: a key whose claims
+// carry a unit, a voltage or a current, is not offered, since a lens colours by a closed set of
+// values (agni issue 2425).
+func lensKey(claims []*ir.Property) bool {
+	for _, p := range claims {
+		if p.GetUnit() != "" {
+			return false
+		}
+	}
+	return true
+}
+
+// netDisagrees reports whether a net's counting claims of different kinds disagree on any compared
+// key, as volts-agreement reports.
+func netDisagrees(claims []*ir.Property) bool {
+	for _, key := range classify.ComparedKeys {
+		if a, ok := classify.Agree(claims, key); ok && !a.Agrees() {
+			return true
+		}
+	}
+	return false
+}
+
+// ListLensKeys returns the keys the lens offers on the snapshot, in name order.
+func (s *PropertyService) ListLensKeys(ctx context.Context, req *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error) {
+	_, m, err := s.claimModel(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	byKey := map[string][]*ir.Property{}
+	nets := map[string]int{}
+	values := map[string]map[string]bool{}
+	for _, n := range m.Nets() {
+		claims := m.NetClaims(n)
+		seen := map[string]bool{}
+		for _, p := range claims {
+			if !classify.Counts(p) {
+				continue
+			}
+			byKey[p.GetKey()] = append(byKey[p.GetKey()], p)
+			if seen[p.GetKey()] {
+				continue
+			}
+			seen[p.GetKey()] = true
+			nets[p.GetKey()]++
+			if r, ok := classify.ReadProperty(claims, p.GetKey(), classify.ReadEffective); ok {
+				if values[p.GetKey()] == nil {
+					values[p.GetKey()] = map[string]bool{}
+				}
+				values[p.GetKey()][r.Text] = true
+			}
+		}
+	}
+	out := &webapi.ListLensKeysResponse{}
+	for _, key := range slices.Sorted(maps.Keys(byKey)) {
+		if !lensKey(byKey[key]) {
+			continue
+		}
+		out.Keys = append(out.Keys, &webapi.LensKey{Key: key, Nets: clamp32(nets[key]), Values: clamp32(len(values[key]))})
+	}
+	return out, nil
+}
+
+// ListKeyValues returns every net with its effective value of the key and whether its claims
+// disagree.
+func (s *PropertyService) ListKeyValues(ctx context.Context, req *webapi.ListKeyValuesRequest) (*webapi.ListKeyValuesResponse, error) {
+	key := req.GetKey()
+	if key == "" {
+		return nil, fmt.Errorf("%w: ListKeyValues needs a key", ErrInvalidArgument)
+	}
+	_, m, err := s.claimModel(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	out := &webapi.ListKeyValuesResponse{}
+	var keyed []*ir.Property
+	for _, n := range m.Nets() {
+		claims := m.NetClaims(n)
+		v := &webapi.NetValue{Net: n.GetName(), Disagrees: netDisagrees(claims)}
+		if r, ok := classify.ReadProperty(claims, key, classify.ReadEffective); ok {
+			v.Value = r.Text
+			keyed = append(keyed, r.Claim)
+		}
+		out.Nets = append(out.Nets, v)
+	}
+	if !lensKey(keyed) {
+		return nil, fmt.Errorf("%w: %s is a voltage or a current, and the lens colours by a key with a closed set of values", ErrInvalidArgument, key)
+	}
+	return out, nil
+}
+
+// clamp32 is n as an int32, capped.
+func clamp32(n int) int32 {
+	return int32(min(n, math.MaxInt32)) // #nosec G115 -- clamped
 }
