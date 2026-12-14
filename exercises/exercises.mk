@@ -206,6 +206,27 @@ exercise-cross-probe: ui wasm $(if $(filter jetson clay,$(WALK_DESIGN)),samples-
 	cd web && CLOSED_TICKETS=$$(../hack/closed_tickets.sh browser/cross-probe-walk.spec.ts) WALK_DESIGN=$(WALK_DESIGN) HEADED=$(HEADED) SLOWMO=$(SLOWMO) EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/cross-probe-walk.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/cross-probe.md 2>/dev/null; exit $$status
 
+# Mission #1611's exercise (agni issue 1612). It marks a part, a pin, two nets and a connector with
+# notes, acknowledges two findings, one for the team and one for the reader alone, then reopens the
+# design at its next revision. There it reads what became of each mark and acknowledgement, clicks
+# each mark, resolves two and opens one by its link (web/browser/markup-walk.spec.ts). Each step names
+# the tickets it waits on, and a step waiting only on closed ones must pass (hack/closed_tickets.sh).
+# WALK_DESIGN=cut (the default) walks the cut of Jetson and its next revision,
+# examples/cross-probe-project/boards/jetson-cut-r2, and the gate walks the same. WALK_DESIGN=jetson
+# walks the whole board and its rev B. It writes the step table and a screenshot per step to
+# $(EXERCISE_OUT), headed unless HEADED=0.
+#   make exercise-markup
+#   make exercise-markup WALK_DESIGN=jetson HEADED=0
+# The walk defaults to the cut, where the root's WALK_DESIGN defaults to jetson, so it reads
+# WALK_DESIGN only when the command line or the environment sets it.
+MARKUP_DESIGN = $(if $(filter command line environment,$(origin WALK_DESIGN)),$(WALK_DESIGN),cut)
+exercise-markup: HEADED ?= 1
+exercise-markup: ui wasm $(if $(filter jetson,$(MARKUP_DESIGN)),samples-oracle)
+	$(if $(filter jetson,$(MARKUP_DESIGN)),$(MAKE) -C examples/jetson-project board rev-b)
+	mkdir -p $(EXERCISE_OUT)
+	cd web && CLOSED_TICKETS=$$(../hack/closed_tickets.sh browser/markup-walk.spec.ts) WALK_DESIGN=$(MARKUP_DESIGN) HEADED=$(HEADED) SLOWMO=$(SLOWMO) EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/markup-walk.spec.ts; \
+		status=$$?; cat $(EXERCISE_OUT)/markup.md 2>/dev/null; exit $$status
+
 # Mission #1625's exercise (agni issue 1628): start one agni serve with a state directory, as a shared
 # server runs, and run each language's client example against it (clients/examples/<language>/run).
 # Each prints a line summing up its answers, and each line must match the CLI's answers on the Jetson
