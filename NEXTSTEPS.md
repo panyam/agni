@@ -22,13 +22,10 @@ Last pruned 2026-12-14, at `cca52df38`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (2 of 12, active). A run asks the corpus for what its rules read (PR
-  2488), and `ProposeCandidates` offers a cited value from the datasheet's doc-IR (PR 2517, #261's
-  first half). #1715 closed: agni-samples v0.1.24 carries RP Micro, an RP2040 board, and pins the
-  RP2040 datasheet by URL and sha256, never committed; `make samples-oracle` fetches it. IOVDD is a
-  supply alias (PR 2520). #2516's listing merged in PR 2508. The exercise has never run: #2524 (P1)
-  builds `make -C exercises datasheets` on RP Micro's RP2040, so it comes first. Then #261's
-  workbench half, whose first decision is how a part links to its sheet, since the listing is read-only.
+- **#1711, datasheets** (4 of 13, active). `make -C exercises datasheets` works at `d268dc49b`
+  (PR 2525): RP Micro's RP2040 goes from blocked, naming its datasheet, to a cited candidate to a
+  judged check. Only step 3, a person confirming the value, waits, on #261's workbench half, which
+  is next. The exercise needs docling (`make setup`) and `make samples-oracle`.
 - **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
   #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
   workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
