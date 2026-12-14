@@ -1,4 +1,4 @@
-#agni-run cd662154c27e4bbc
+#agni-run 279c7df606aa12c0
 supply-exceeds-abs-max  1 fail, 4 not-considered, 1 pass
     fail            U2.1  3.3 V exceeds the absolute maximum of 3 V
     not-considered  U3.1  there is no datasheet spec for ACME-MCU-G1, so no absolute-maximum
