@@ -25,10 +25,6 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 	if err != nil {
 		return nil, err
 	}
-	stackKeys, err := s.packedBoardStackKeys(ctx, snap)
-	if err != nil {
-		return nil, err
-	}
 	b, err := s.rawBoardFor(ctx, snap)
 	if err != nil {
 		return nil, err
@@ -76,9 +72,6 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 			return nil, err
 		}
 	}
-	if err := keysKey.add(stackKeys); err != nil {
-		return nil, err
-	}
 	cat.GeometryKey, cat.KeysKey = geomKey.sum(), keysKey.sum()
 	// Each layer's features are built, written and dropped before the next layer's (agni issue 2480).
 	for _, name := range render.BoardFeatureLayers(b) {
@@ -87,11 +80,15 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 			return nil, err
 		}
 	}
+	// The stack's keys are written with no part classes: the drills' nets, which the files decide.
+	// boardClassParts reads them and joins each body's class, which follows the datasheet corpus, so a
+	// corpus move makes that small layer again and never this one (agni issue 2501).
 	if st := rows.GetBoardStack(); st != nil {
 		if cat.Stack, err = add(st); err != nil {
 			return nil, err
 		}
-		if cat.StackKeys, err = add(stackKeys); err != nil {
+		base := render.StackKeys(st, viewRenames(ctx, LoaderOr(snap, s.loader), snap, b), style, render.WithPartClasses(nil))
+		if cat.StackKeys, err = add(base); err != nil {
 			return nil, err
 		}
 	}
@@ -188,8 +185,22 @@ func (boardParts) sources(snap Snap, _ string) (string, []string) {
 // read it, and they restore it from the persistent tier.
 func (boardParts) restorable(snap Snap) (string, mounts.URI) { return "board", snap.BoardRead() }
 
-// boardPartCatalog is the board's catalog of parts, built and kept by partCatalog.
+// boardPartCatalog is the board's catalog of parts, built and kept by partCatalog, joined with its
+// class layer (joinBoardCatalogs).
 func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, error) {
+	board, err := s.boardGeometryCatalog(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	classes, err := s.boardClassCatalog(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	return joinBoardCatalogs(board, classes), nil
+}
+
+// boardGeometryCatalog is the board producer's own catalog, without the class layer.
+func (s *DesignViewService) boardGeometryCatalog(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, error) {
 	cat, err := s.partCatalog(ctx, snap, boardParts{}, "")
 	if err != nil {
 		if errors.Is(err, errNoCatalog) {
@@ -204,13 +215,23 @@ func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*w
 // GetBoardCatalog's keys, so they open GetBoardLayers, GetBoardKeys and GetBoardFeatures as
 // GetBoardCatalog's would.
 func (s *DesignViewService) boardPartsAnswer(ctx context.Context, snap Snap, name string) (*webapi.GetPartsResponse, error) {
-	cat, err := s.boardPartCatalog(ctx, snap)
+	board, err := s.boardGeometryCatalog(ctx, snap)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.ensureParts(ctx, snap, boardParts{}, "", cat); err != nil {
+	if err := s.ensureParts(ctx, snap, boardParts{}, "", board); err != nil {
 		return nil, err
 	}
+	classes, err := s.boardClassCatalog(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	if classes != nil {
+		if err := s.ensureParts(ctx, snap, boardClassParts{}, "", classes); err != nil {
+			return nil, err
+		}
+	}
+	cat := joinBoardCatalogs(board, classes)
 	s.rememberKey(ctx, "geometry", cat.GetGeometryKey(), name)
 	s.rememberKey(ctx, "keys", cat.GetKeysKey(), name)
 	tokens, err := s.partTokens(catalogRefs(cat))
@@ -301,7 +322,7 @@ func (s *DesignViewService) boardKeysFromParts(ctx context.Context, snap Snap, r
 	}
 	if req.GetStack() && cat.GetStackKeys() != nil {
 		stack := &geom.BoardStackKeys{}
-		if err := s.readPart(ctx, snap, boardParts{}, "", cat.GetStackKeys(), stack); err != nil {
+		if err := s.readPart(ctx, snap, boardClassParts{}, "", cat.GetStackKeys(), stack); err != nil {
 			return nil, err
 		}
 		if len(stack.GetBodies()) > 0 || len(stack.GetDrills()) > 0 {

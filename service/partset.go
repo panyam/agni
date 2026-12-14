@@ -108,7 +108,7 @@ func (s *DesignViewService) manifestCatalog(ctx context.Context, snap Snap, p pa
 	if err != nil {
 		return nil, err
 	}
-	if e.GetInputs() != partInputs(s, snap, p, variant, rec, arts) {
+	if !inputsCurrent(p, e.GetInputs(), partInputs(s, snap, p, variant, rec, arts), s.noBuild) {
 		return nil, nil
 	}
 	cat, err := readCatalog(ctx, s.parts, e.GetCatalog(), p)
@@ -265,6 +265,12 @@ func (s *DesignViewService) partCatalog(ctx context.Context, snap Snap, p partPr
 	var key string
 	if ok {
 		ok, key = l.key(p.name()+"parts", p.key(s, snap, variant), snap.Overlay.ReadOptions())
+	}
+	// A serve role may hold a corpus version ingest has not made a corpusFollower's parts at yet. It
+	// serves the last ones the manifest names, and keeps none, so the cache never files them under the
+	// newer version (agni issue 2501).
+	if _, follows := p.(corpusFollower); follows && s.noBuild {
+		ok = false
 	}
 	var v any
 	var err error

@@ -3,6 +3,7 @@ package param
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
@@ -68,6 +69,18 @@ type Remote struct {
 // NewRemote returns a Remote over f that re-checks the corpus generation at most once per maxAge.
 func NewRemote(f Fetcher, maxAge time.Duration) *Remote {
 	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}, resolved: map[string]map[string]*parampb.Resolution{}}
+}
+
+// Version is the corpus generation this Remote last confirmed, or "" before its first check. It asks
+// nothing, so a caller with no context can name the corpus a result was read under. Prefetch and
+// Refresh move it.
+func (r *Remote) Version() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.checked.IsZero() {
+		return ""
+	}
+	return strconv.FormatUint(r.gen, 10)
 }
 
 // maxRefetch bounds how many times one Prefetch starts over because the generation moved under it.
@@ -167,6 +180,22 @@ func (r *Remote) Lookup(mpn string) *parampb.PartSpec {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.specs[MPNKey(mpn)]
+}
+
+// Refresh asks the corpus its generation now, whatever maxAge says, and reports whether it moved from
+// the one this Remote last confirmed. A moved generation empties the cache, as Prefetch does. A host
+// that prepares designs calls it on a timer, so a publish reaches the parts that follow the corpus
+// without waiting for a request (agni issue 2501). The first call reports no move.
+func (r *Remote) Refresh(ctx context.Context) (bool, error) {
+	g, err := r.fetch.Generation(ctx)
+	if err != nil {
+		return false, fmt.Errorf("the PartSpec service: %w", err)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	moved := !r.checked.IsZero() && g != r.gen
+	r.adopt(g)
+	return moved, nil
 }
 
 // adopt records generation g as current, emptying the cache when it differs from the one held.

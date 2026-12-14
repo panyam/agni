@@ -3,6 +3,7 @@ package param
 import (
 	"context"
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -171,5 +172,35 @@ func TestAnMPNWithSpacesAroundItFindsItsSpec(t *testing.T) {
 	}
 	if r.Lookup("SIC431AED-T1-GE3 ") == nil {
 		t.Error(`Remote.Lookup("SIC431AED-T1-GE3 ") = nil; want the seeded spec`)
+	}
+}
+
+// Refresh asks the generation whatever maxAge says, reports a move from the last one it confirmed,
+// and empties the cache on a move, so the next Prefetch fetches again (agni issue 2501).
+func TestRemoteRefreshReportsAMovedGeneration(t *testing.T) {
+	f := corpusOf("LM1117")
+	r, _ := remoteAt(f, time.Hour)
+	if moved, err := r.Refresh(context.Background()); err != nil || moved {
+		t.Fatalf("the first Refresh = %v, %v; want no move", moved, err)
+	}
+	if err := r.Prefetch(context.Background(), []string{"LM1117"}); err != nil {
+		t.Fatal(err)
+	}
+	if moved, err := r.Refresh(context.Background()); err != nil || moved {
+		t.Errorf("a Refresh at the same generation = %v, %v; want no move", moved, err)
+	}
+	f.gen++
+	if moved, err := r.Refresh(context.Background()); err != nil || !moved {
+		t.Errorf("a Refresh after a publish = %v, %v; want a move", moved, err)
+	}
+	if r.Version() != strconv.FormatUint(f.gen, 10) {
+		t.Errorf("Version after the move = %q; want %d", r.Version(), f.gen)
+	}
+	before := f.batchCalls
+	if err := r.Prefetch(context.Background(), []string{"LM1117"}); err != nil {
+		t.Fatal(err)
+	}
+	if f.batchCalls != before+1 {
+		t.Errorf("a Prefetch after the move fetched %d batches; want one, since the move emptied the cache", f.batchCalls-before)
 	}
 }

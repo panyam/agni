@@ -6,6 +6,7 @@ option go_package = "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi";
 
 import "agni/v1/candidate/candidate.proto";
 import "agni/v1/doc/doc.proto";
+import "agni/v1/param/listing.proto";
 import "agni/v1/param/param.proto";
 
 // This file defines DatasheetService, the datasheet PRODUCER's API. It is in a package of its own
@@ -67,6 +68,13 @@ service DatasheetService {
   // not published, and the response lists every problem. The draft is kept as the start of the
   // next edit.
   rpc PublishDraft(PublishDraftRequest) returns (PublishDraftResponse);
+
+  // PutListing replaces the corpus's listing, which document covers which part, with the request's
+  // rows (agni issue 2516). The corpus tooling produces the whole listing, so the last write wins. A
+  // row with no pdf, or two rows with one pdf, is refused (Connect InvalidArgument) and nothing is
+  // written. How the corpus stores the rows is its own business. A listing written moves the corpus
+  // generation, so a server caching resolutions asks again.
+  rpc PutListing(PutListingRequest) returns (PutListingResponse);
 
   // ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
   // the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
@@ -176,6 +184,19 @@ message SaveDraftResponse {
   //
   // Empty means the draft would publish today.
   repeated ValidationProblem problems = 2;
+}
+
+message PutListingRequest {
+  // datasheets are the listing's rows. A row's document is set by the server that reads it, so it
+  // is ignored here.
+  repeated agni.v1.param.Datasheet datasheets = 1;
+}
+
+message PutListingResponse {
+  // documents is how many rows the listing holds.
+  int32 documents = 1;
+  // generation is the corpus generation after the write.
+  uint64 generation = 2;
 }
 
 message PublishDraftRequest {

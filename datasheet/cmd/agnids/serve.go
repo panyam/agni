@@ -43,7 +43,8 @@ import (
 // hosted apart from the engine's `agni serve` (agni issue 744).
 func serveCmd() *cobra.Command {
 	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, storeURL, uploadsURL, uploadsCache string
-	var auth, tlsCert, tlsKey, recipesDir, patchesDir string
+	var s3Endpoint, gcsEndpoint, azblobEndpoint string
+	var auth, tlsCert, tlsKey, recipesDir, patchesDir, documentsMount string
 	var trustedProxy, grantFlags []string
 	var grantsFile string
 	var access tableAccess
@@ -67,7 +68,8 @@ func serveCmd() *cobra.Command {
 			if len(access.grants) > 0 && !access.checks() {
 				return fmt.Errorf("--grant opens a private source to people who sign in, and agnids checks a caller only through agni serve's connections, so it needs --auth %s and --connections-key", authgate.Tokens)
 			}
-			st, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.ReadOnly())
+			st, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.ReadOnly(),
+				storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
 			if err != nil {
 				return err
 			}
@@ -105,9 +107,17 @@ func serveCmd() *cobra.Command {
 				}
 			}
 			var store param.Fetcher
+			var corpusAt *storeurl.Corpus
+			var listing param.Listing
 			if corpusDir != "" {
-				if store, err = openCorpus(corpusDir, cmd.ErrOrStderr()); err != nil {
+				if corpusAt, err = openCorpusURL(cmd.Context(), corpusDir, false, storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)); err != nil {
+					return err
+				}
+				if store, err = openCorpusStore(cmd.Context(), corpusAt, cmd.ErrOrStderr()); err != nil {
 					return fmt.Errorf("--corpus %q: %w", corpusDir, err)
+				}
+				if listing, err = corpusListing(cmd.Context(), corpusAt, documentsMount); err != nil {
+					return err
 				}
 			}
 			// With --connections-key a caller sees a private mount when their own connection reads its
@@ -116,14 +126,14 @@ func serveCmd() *cobra.Command {
 			if access.checks() {
 				wa.guard = service.NewAccessGuard(table, "")
 			}
-			if corpusDir != "" {
+			if corpusAt != nil {
 				// PartSpecService resolves what a run asks for and the corpus has not published, from
 				// the part's doc-IR (agni issue 1207).
-				if store, err = derivingStore(store, derived{mounts: table, guard: wa.guard, corpus: corpusDir}, corpusDir, recipesDir, patchesDir); err != nil {
+				if store, err = derivingStore(store, derived{mounts: table, guard: wa.guard, corpus: corpusAt}, listing, recipesDir, patchesDir); err != nil {
 					return err
 				}
 			}
-			mux := newWorkbenchMux(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusDir, store)
+			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusAt, store, listing)
 			scheme := "http"
 			if tlsCert != "" {
 				scheme = "https"
@@ -141,9 +151,13 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
 	c.Flags().StringVar(&webDir, "web-dir", "datasheet/web", "directory holding the workbench's built assets (templates/DatasheetsPage.html, static/datasheets.js, static/pdf.worker.js); the default is where a repo checkout keeps them, after `make ui`")
 	c.Flags().StringVar(&viewerURL, "viewer-url", "", "where the viewer (`agni serve`) is served, e.g. http://host:8080; the workbench's heading links home there, and is plain text when this is empty")
-	c.Flags().StringVar(&recipesDir, "recipes", "", "a folder of derive recipes (*.textproto). With --corpus, a run that asks for a value no published spec states gets it derived from the part's doc-IR through these, when the corpus's parts.json names the part's datasheet. A derived value a rule cannot compare unattended waits for a person. Empty derives nothing, and such a value always waits for a person")
+	c.Flags().StringVar(&recipesDir, "recipes", "", "a folder of derive recipes (*.textproto). With --corpus, a run that asks for a value no published spec states gets it derived from the part's doc-IR through these, when the corpus's index.yaml lists the part's datasheet in a mount. A derived value a rule cannot compare unattended waits for a person. Empty derives nothing, and such a value always waits for a person")
+	c.Flags().StringVar(&documentsMount, "documents-mount", "", "the mount that holds the PDFs the corpus's index.yaml lists, at their pdf paths, so a part's datasheet is read and derived from there. Empty names each row's source_url, and nothing is derived")
 	c.Flags().StringVar(&patchesDir, "patches", "", "a folder of derive patches (*.textproto) applied with --recipes")
-	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus or --uploads reads, for an S3-compatible store such as MinIO. Empty is AWS")
+	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus or --uploads reads. Empty is Google's")
+	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus or --uploads reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
 	c.Flags().StringVar(&storeURL, "store", "", "agni serve's --store, as a URL such as file:///srv/agni/meta, sqlite:///srv/agni.db, postgres://agni@db/agni or datastore://project?namespace=agni; with --uploads, the workbench also serves the mounts agni serve made at runtime, such as a GitHub snapshot, and sees a new one within a second. It only reads them")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "agni serve's --uploads-cache, the local folder in front of an s3:// or gs:// --uploads, where the views are. It only reads them (agni issue 1730)")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "agni serve's --uploads, as a URL such as file:///srv/agni/files, where the runtime mounts' files are. Needs --store")
@@ -159,21 +173,40 @@ func serveCmd() *cobra.Command {
 	return c
 }
 
-// newWorkbenchMux routes everything agnids serves: the DatasheetService API, the raw PDFs the
-// workbench renders, its static bundle, the page itself, and a liveness probe. It is separate from
-// serveCmd so a test can drive the real routes without a listener.
+// newWorkbenchMux is newWorkbenchMuxFor over a corpus folder, which also holds what the workbench
+// derives, as a test holds one.
 func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, corpusDir string, corpusStore param.Fetcher) *http.ServeMux {
+	var c *storeurl.Corpus
+	var listing param.Listing
+	if corpusDir != "" {
+		var err error
+		if c, err = openCorpusURL(context.Background(), corpusDir, false); err != nil {
+			panic(err)
+		}
+		if listing, err = corpusListing(context.Background(), c, ""); err != nil {
+			panic(err)
+		}
+	}
+	return newWorkbenchMuxFor(ms, access, webDir, pdf2doc, viewerURL, c, corpusStore, listing)
+}
+
+// newWorkbenchMuxFor routes everything agnids serves: the DatasheetService API, the raw PDFs the
+// workbench renders, its static bundle, the page itself, and a liveness probe. It is separate from
+// serveCmd so a test can drive the real routes without a listener. c is the corpus, which holds the
+// published specs, the drafts and what the workbench derives from a PDF, and listing its index.yaml.
+func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, c *storeurl.Corpus, corpusStore param.Fetcher, listing param.Listing) *http.ServeMux {
 	mux := http.NewServeMux()
 	// Drafts live in the published corpus's store, so a server with no --corpus has none, and the
 	// draft rpcs say to start it with one.
 	var drafts dsservice.DraftStore
-	if corpusDir != "" {
-		drafts = newOSDraftStore(corpusDir)
+	if c != nil {
+		drafts = newDraftStore(c)
 	}
-	// A datasheet's doc-IR and annotations live in the corpus store, keyed by the PDF's hash, so the
-	// mounts are only read (agni issue 1734).
+	// A datasheet's doc-IR and annotations live in the corpus, keyed by the PDF's hash, so the mounts
+	// are only read (agni issue 1734), and a bucket corpus keeps them across a restart (agni issue
+	// 2516).
 	guard := access.guard
-	d := derived{mounts: ms, guard: guard, corpus: corpusDir}
+	d := derived{mounts: ms, guard: guard, corpus: c}
 	svc := dsservice.NewDatasheetService(&osDocLoader{derived: d}, drafts,
 		&osDocExtractor{derived: d, cmd: pdf2doc}, &osAnnotationStore{derived: d})
 	// A corpus that derives also proposes, from the same recipes, and retrieval points a person at the
@@ -198,6 +231,11 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 	// so a caller is told to start agnids with --corpus rather than getting a 404.
 	ppath, phandler := paramconnect.NewPartSpecServiceHandler(dsservice.NewPartSpecService(corpusStore), dsserver.CodedErrors())
 	mux.Handle(ppath, phandler)
+	// Which document covers a part, from the corpus's index.yaml, as agnids params serve answers it
+	// (agni issue 2516).
+	if listing != nil {
+		mux.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
+	}
 	// The workbench renders the source PDF with pdf.js, so its raw bytes are served from the mounts.
 	// The prefix is more specific than the page's, so ServeMux routes it here.
 	mux.Handle("/datasheets/raw/", http.StripPrefix("/datasheets/raw/", rawDatasheetHandler(ms, guard)))
@@ -236,7 +274,23 @@ func openCorpus(dir string, notes io.Writer) (param.Fetcher, error) {
 	if fi, err := os.Stat(dir); err != nil || !fi.IsDir() {
 		return nil, fmt.Errorf("not a directory")
 	}
-	fsys := os.DirFS(dir)
+	c, err := openCorpusURL(context.Background(), dir, true)
+	if err != nil {
+		return nil, err
+	}
+	return openCorpusStore(context.Background(), c, notes)
+}
+
+// openCorpusStore is openCorpus over a corpus a folder or a bucket prefix holds (agni issue 2481).
+func openCorpusStore(ctx context.Context, c *storeurl.Corpus, notes io.Writer) (param.Fetcher, error) {
+	fsys, err := c.FS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	version, err := versionOrNone(ctx, c, corpus.IndexFile)
+	if err != nil {
+		return nil, err
+	}
 	prev, err := readIndex(fsys)
 	if err != nil {
 		return nil, err
@@ -246,7 +300,7 @@ func openCorpus(dir string, notes io.Writer) (param.Fetcher, error) {
 		return nil, err
 	}
 	if changed {
-		if err := writeIndex(dir, next); err != nil {
+		if err := writeIndex(ctx, c, next, version); err != nil {
 			return nil, err
 		}
 		fmt.Fprintf(notes, "note: indexed the corpus at start: %d specs, generation %d\n", len(next.Entries), next.Generation)
@@ -260,7 +314,7 @@ func openCorpus(dir string, notes io.Writer) (param.Fetcher, error) {
 
 // derivingStore wraps the published corpus so it resolves from each part's doc-IR, reading the
 // recipes and patches once at start so a broken one fails the start by file.
-func derivingStore(published param.Fetcher, d derived, corpusDir, recipesDir, patchesDir string) (*dsservice.DerivingStore, error) {
+func derivingStore(published param.Fetcher, d derived, listing param.Listing, recipesDir, patchesDir string) (*dsservice.DerivingStore, error) {
 	var recipes []*derivepb.Recipe
 	var patches []*derivepb.Patch
 	var err error
@@ -274,8 +328,17 @@ func derivingStore(published param.Fetcher, d derived, corpusDir, recipesDir, pa
 			return nil, fmt.Errorf("--patches %q: %w", patchesDir, err)
 		}
 	}
-	parts := func() (map[string]string, error) { return corpus.ReadParts(os.DirFS(corpusDir)) }
-	return dsservice.NewDerivingStore(published, &osDocLoader{derived: d}, parts, recipes, patches), nil
+	return dsservice.NewDerivingStore(published, &osDocLoader{derived: d}, listing, recipes, patches), nil
+}
+
+// corpusListing is the listing in c's index.yaml, whose PDFs are under mount, or nowhere when mount
+// is empty.
+func corpusListing(ctx context.Context, c *storeurl.Corpus, mount string) (param.Listing, error) {
+	fsys, err := c.FS(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("--corpus %q: %w", c, err)
+	}
+	return param.NewIndexListing(fsys, mount), nil
 }
 
 // corpusStore classifies a corpus.Reader's errors for the service.

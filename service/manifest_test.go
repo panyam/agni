@@ -93,14 +93,14 @@ func TestAManifestsInputsFollowEachLibrarysContent(t *testing.T) {
 	}
 }
 
-// A rule set says what to check for, so attaching one, or changing its rules, leaves a design's parts
-// as they were (agni issue 2476). Its datasheet params can change the classes a board's bodies carry,
-// so a rule set that holds params goes into the inputs by their content.
-func TestAManifestsInputsFollowARuleSetByItsParamsAlone(t *testing.T) {
+// A rule set says what to check for and changes no drawing, so it never enters a drawing's inputs
+// (agni issues 2476, 2501). Its datasheet params can change a board part's class, so they enter the
+// board's class layer, in the half a serve role leaves out (filesInputs).
+func TestARuleSetEntersOnlyTheBoardClassLayersInputs(t *testing.T) {
 	svc := NewDesignViewService(fakeLoader{}, noNative{}, render.DefaultStyle, nil)
 	rec := &webapi.Design{}
-	inputs := func(packs ...*storepb.KeptRecord) string {
-		return partInputs(svc, Snap{Packs: packs}, boardParts{}, "", rec, nil)
+	inputs := func(p partProducer, packs ...*storepb.KeptRecord) string {
+		return partInputs(svc, Snap{Packs: packs}, p, "", rec, nil)
 	}
 	rules := func(hash string) *storepb.KeptRecord {
 		return &storepb.KeptRecord{Name: "rulesets/house", Hash: hash, Config: &webapi.AnalysisConfig{RuleUris: []string{"rules"}},
@@ -110,21 +110,26 @@ func TestAManifestsInputsFollowARuleSetByItsParamsAlone(t *testing.T) {
 		return &storepb.KeptRecord{Name: "rulesets/house", Hash: "sha256:" + sha, Config: &webapi.AnalysisConfig{ParamUris: []string{"params"}, RuleUris: []string{"rules"}},
 			Files: []*webapi.SnapshotFile{{Path: "params/u1.textproto", Sha256: sha}, {Path: "rules/a.dl", Sha256: "sha256:r"}}}
 	}
-	bare := inputs()
-	if got := inputs(rules("sha256:aaa")); got != bare {
-		t.Errorf("a rule set with no params gives inputs %s; want those of none, %s", got, bare)
+	for _, p := range []partProducer{boardParts{}, sheetParts{}} {
+		bare := inputs(p)
+		for name, pack := range map[string]*storepb.KeptRecord{"no params": rules("sha256:aaa"), "rules changed": rules("sha256:bbb"), "params": params("p1"), "params changed": params("p2")} {
+			if got := inputs(p, pack); got != bare {
+				t.Errorf("%s: a rule set with %s gives inputs %s; want those of none, %s", p.name(), name, got, bare)
+			}
+		}
+		if inputs(p, &storepb.KeptRecord{Name: "libraries/house", Hash: "sha256:aaa"}) == bare {
+			t.Errorf("%s: a library gives the inputs of none; want it counted", p.name())
+		}
 	}
-	if got := inputs(rules("sha256:bbb")); got != bare {
-		t.Errorf("a rule set whose rules changed gives inputs %s; want those of none, %s", got, bare)
+	classes := boardClassParts{}
+	bare := inputs(classes)
+	if got := inputs(classes, rules("sha256:aaa")); got != bare {
+		t.Errorf("the class layer: a rule set with no params gives inputs %s; want those of none, %s", got, bare)
 	}
-	if inputs(params("p1")) == bare {
-		t.Errorf("a rule set holding params gives the inputs of none, %s; want its params counted", bare)
-	}
-	if inputs(params("p1")) == inputs(params("p2")) {
-		t.Errorf("a rule set whose params changed gives the same inputs; want new ones")
-	}
-	if got := inputs(&storepb.KeptRecord{Name: "libraries/house", Hash: "sha256:aaa"}); got == bare {
-		t.Errorf("a library gives the inputs of none, %s; want it counted", bare)
+	if a, b := inputs(classes, params("p1")), inputs(classes, params("p2")); a == bare || a == b {
+		t.Errorf("the class layer: a rule set's params give inputs %s and, changed, %s, none %s; want each counted", a, b, bare)
+	} else if filesInputs(a) != filesInputs(bare) {
+		t.Errorf("the class layer: a rule set's params moved the files half %s from %s; want them in the corpus half alone", filesInputs(a), filesInputs(bare))
 	}
 }
 

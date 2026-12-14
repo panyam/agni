@@ -29,6 +29,7 @@ type teamDeployment struct {
 		Template struct {
 			Spec struct {
 				Containers []struct {
+					Command      []string `yaml:"command"`
 					Args         []string `yaml:"args"`
 					VolumeMounts []struct {
 						Name      string `yaml:"name"`
@@ -50,24 +51,33 @@ type teamDeployment struct {
 // Deployments by name, and every manifest for flagsOf to read.
 func renderTeam(t *testing.T, version string) (map[string]teamDeployment, []manifest) {
 	t.Helper()
+	return renderTeamRelease(t, "values", "agni", version, t.TempDir())
+}
+
+// renderTeamRelease renders the chart as release with the values `team.sh <values>` prints, values
+// or ds-values, with TEAM_DATA at dir.
+func renderTeamRelease(t *testing.T, values, release, version, dir string) (map[string]teamDeployment, []manifest) {
+	t.Helper()
 	for _, tool := range []string{"helm", "bash", "openssl"} {
 		if _, err := exec.LookPath(tool); err != nil {
 			t.Fatalf("the team install's tests need %s on PATH", tool)
 		}
 	}
-	dir := t.TempDir()
-	team := exec.Command("bash", filepath.Join("team", "team.sh"), "values") // #nosec G204 -- the repo's own script
+	team := exec.Command("bash", filepath.Join("team", "team.sh"), values) // #nosec G204 -- the repo's own script
 	team.Env = append(os.Environ(), "TEAM_DATA="+dir, "AGNI_VERSION="+version)
 	overlay, err := team.Output()
 	if err != nil {
-		t.Fatalf("team.sh values: %v", err)
+		t.Fatalf("team.sh %s: %v", values, err)
 	}
 	file := filepath.Join(dir, "values.yaml")
 	if err := os.WriteFile(file, overlay, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("helm", "template", "agni", filepath.FromSlash(chart), // #nosec G204 -- fixed chart and the test's own files
-		"-f", filepath.Join("team", "values.yaml"), "-f", file)
+	args := []string{"template", release, filepath.FromSlash(chart)}
+	if values == "values" {
+		args = append(args, "-f", filepath.Join("team", "values.yaml"))
+	}
+	cmd := exec.Command("helm", append(args, "-f", file)...) // #nosec G204 -- fixed chart and the test's own files
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
@@ -169,4 +179,71 @@ func keys(ds map[string]teamDeployment) []string {
 	}
 	slices.Sort(ks)
 	return ks
+}
+
+// The datasheet side runs as a release of its own (agni issue 2502): two read pods of agnids params
+// serve and the workbench, over a corpus under the team's bucket, in agni's namespace's Postgres. At
+// dev both run the agnids build_dev made, and the release renders no agni pod.
+func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *testing.T) {
+	ds, _ := renderTeamRelease(t, "ds-values", "agni-ds", "dev", t.TempDir())
+	if _, ok := ds["agni"]; ok {
+		t.Error("the datasheet release renders agni's own Deployment")
+	}
+	read, ok := ds["agni-ds-params"]
+	if !ok {
+		t.Fatalf("the datasheet release renders no read pods; it renders %v", keys(ds))
+	}
+	if read.Spec.Replicas == nil || *read.Spec.Replicas != 2 {
+		t.Errorf("the read pods run %v replicas; want 2", read.Spec.Replicas)
+	}
+	c := read.Spec.Template.Spec.Containers[0]
+	if !slices.Equal(c.Args[:3], []string{"params", "serve", "s3://agni/datasheets"}) || !slices.Contains(c.Args, "--s3-endpoint=http://s3.agni-team.svc:8333") {
+		t.Errorf("a read pod runs %v; want params serve over the team's bucket, through agni's namespace", c.Args)
+	}
+	if !slices.Equal(c.Command, []string{"/usr/local/bin/agnids"}) || !mountsAt(c.VolumeMounts, "/usr/local/bin/agnids") {
+		t.Errorf("a read pod runs %v with mounts %v; want this checkout's agnids", c.Command, c.VolumeMounts)
+	}
+	wb, ok := ds["agni-ds-datasheets"]
+	if !ok {
+		t.Fatal("the datasheet release renders no workbench")
+	}
+	w := wb.Spec.Template.Spec.Containers[0]
+	if !slices.Equal(w.Command, []string{"/usr/local/bin/agnids"}) || !mountsAt(w.VolumeMounts, "/usr/local/bin/agnids") {
+		t.Errorf("the workbench runs %v with mounts %v; want this checkout's agnids", w.Command, w.VolumeMounts)
+	}
+	if !slices.Contains(w.Args, "--corpus=s3://agni/datasheets") || !slices.Contains(w.Args, "--store=postgres://agni@postgres.agni-team.svc:5432/agni?sslmode=disable") {
+		t.Errorf("the workbench runs %v; want the team's bucket corpus and agni's Postgres", w.Args)
+	}
+}
+
+// agni's pods read the datasheet release's corpus once the datasheet side is up, and none before,
+// since agni serve refuses to start over a corpus it can't reach.
+func TestTheTeamAgniReleaseReadsTheCorpusOnceTheDatasheetSideIsUp(t *testing.T) {
+	dir := t.TempDir()
+	_, ms := renderTeamRelease(t, "values", "agni", "dev", dir)
+	if v, ok := argValue(flagsOf(t, ms, "agni"), "--params-url"); ok {
+		t.Errorf("with no datasheet side agni reads --params-url=%q; want none", v)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "state"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "state", "ds.on"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, ms = renderTeamRelease(t, "values", "agni", "dev", dir)
+	if v, _ := argValue(flagsOf(t, ms, "agni"), "--params-url"); v != "http://agni-ds-params.agni-team-ds.svc:8090" {
+		t.Errorf("with the datasheet side up agni reads --params-url=%q; want the datasheet release's read pods", v)
+	}
+}
+
+func mountsAt(mounts []struct {
+	Name      string `yaml:"name"`
+	MountPath string `yaml:"mountPath"`
+}, path string) bool {
+	for _, m := range mounts {
+		if m.MountPath == path {
+			return true
+		}
+	}
+	return false
 }

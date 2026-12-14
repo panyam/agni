@@ -136,6 +136,9 @@ func (a asking) CorpusOf(spec *parampb.PartSpec) string {
 	return ""
 }
 
+// Version passes through, so a board's class layer keys on the corpus generation when wrapped.
+func (a asking) Version() string { return VersionOf(a.inner) }
+
 // unionSymbols returns a then each symbol of b with a SymbolKey a lacks.
 func unionSymbols(a, b []string) []string {
 	out := slices.Clone(a)

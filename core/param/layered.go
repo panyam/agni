@@ -2,6 +2,7 @@ package param
 
 import (
 	"context"
+	"strings"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -34,6 +35,32 @@ type CorpusNamer interface {
 // A layer with a nil provider is skipped. Layered prefetches through every layer that needs it, so a
 // remote shared corpus under a local project corpus still fails loudly when it cannot be reached.
 type Layered []Layer
+
+// Versioned is a provider whose answers can change while a process runs, such as a corpus a server
+// reaches over a network that a person publishes to (agni issue 2501). Version names what it answers
+// now, and changes when its answers may have. A provider that is not Versioned answers the same for
+// the life of the process.
+type Versioned interface {
+	Version() string
+}
+
+// VersionOf names what p answers now: the Version of each layer that is Versioned, in order, or ""
+// when none is. A caller keys a result read under p on it, so a corpus that moves makes a new key.
+func VersionOf(p ParamProvider) string {
+	switch v := p.(type) {
+	case Layered:
+		var parts []string
+		for _, layer := range v {
+			if s := VersionOf(layer.Provider); s != "" {
+				parts = append(parts, layer.Name+"="+s)
+			}
+		}
+		return strings.Join(parts, ",")
+	case Versioned:
+		return v.Version()
+	}
+	return ""
+}
 
 // Lookup returns the first layer's spec for the MPN, or nil when no layer seeds it.
 func (l Layered) Lookup(mpn string) *parampb.PartSpec {

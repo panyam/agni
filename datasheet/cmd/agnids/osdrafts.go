@@ -5,12 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
-	"path/filepath"
+	"path"
 	"slices"
 	"strings"
 	"sync"
 
+	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -19,47 +19,41 @@ import (
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/service"
 )
 
-// osDraftStore is the OS-backed dsservice.DraftStore over a corpus directory (agni issue 749). It
-// holds both entity types. Drafts live under drafts/, keyed by MPN. `agnids publish` and PublishDraft
-// write the published specs and the index, and PartSpecService reads them.
+// draftStore is the dsservice.DraftStore over a corpus store, a folder or a bucket prefix (agni
+// issues 749, 2481). It holds both entity types. Drafts live under drafts/, keyed by MPN.
+// `agnids publish` and PublishDraft write the published specs and the index, and PartSpecService
+// reads them.
 //
-// Save is compare-and-swap under a per-file lock, and publishing holds one lock for the whole corpus,
-// since it rewrites the index. Both locks are per PROCESS, so two agnids on one corpus can still
-// clobber each other.
-type osDraftStore struct {
-	dir     string
-	locks   sync.Map // abs path -> *sync.Mutex
+// Every write is guarded by the version the store last read (storeurl.Corpus), so two agnids over
+// one corpus cannot clobber a draft or the index: the second write returns a conflict. A per-file
+// lock in this process keeps its own writers from racing each other to that check.
+type draftStore struct {
+	c       *storeurl.Corpus
+	locks   sync.Map // path -> *sync.Mutex
 	publish sync.Mutex
 }
 
-func newOSDraftStore(dir string) *osDraftStore { return &osDraftStore{dir: dir} }
+func newDraftStore(c *storeurl.Corpus) *draftStore { return &draftStore{c: c} }
 
-func (s *osDraftStore) lockFor(abs string) *sync.Mutex {
-	m, _ := s.locks.LoadOrStore(abs, &sync.Mutex{})
+func (s *draftStore) lockFor(p string) *sync.Mutex {
+	m, _ := s.locks.LoadOrStore(p, &sync.Mutex{})
 	return m.(*sync.Mutex)
 }
 
-// draftPath is the host path of the draft for mpn, laid out as corpus.DraftFile says.
-func (s *osDraftStore) draftPath(mpn string) string {
-	return filepath.Join(s.dir, filepath.FromSlash(corpus.DraftFile(mpn)))
-}
-
-// readDraft reads the draft at a host path.
-func (s *osDraftStore) readDraft(abs string) (*dsapi.Draft, bool, error) {
-	rel, err := filepath.Rel(s.dir, abs)
-	if err != nil {
-		return nil, false, err
-	}
-	return corpus.ReadDraft(os.DirFS(s.dir), filepath.ToSlash(rel))
-}
+func (s *draftStore) fs(ctx context.Context) (fs.FS, error) { return s.c.FS(ctx) }
 
 // Get implements dsservice.DraftStore. Two MPNs can share a file name once unsafe characters are
 // replaced ("A/B" and "A_B"), so a file holding a different MPN is not this one's draft.
-func (s *osDraftStore) Get(_ context.Context, mpn string) (*dsapi.Draft, bool, error) {
-	d, found, err := s.readDraft(s.draftPath(mpn))
+func (s *draftStore) Get(ctx context.Context, mpn string) (*dsapi.Draft, bool, error) {
+	fsys, err := s.fs(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	d, found, err := corpus.ReadDraft(fsys, corpus.DraftFile(mpn))
 	if err != nil || !found || !strings.EqualFold(d.GetMpn(), mpn) {
 		return nil, false, err
 	}
@@ -67,8 +61,12 @@ func (s *osDraftStore) Get(_ context.Context, mpn string) (*dsapi.Draft, bool, e
 }
 
 // ListByDocument implements dsservice.DraftStore.
-func (s *osDraftStore) ListByDocument(_ context.Context, documentURI string) ([]*dsapi.Draft, error) {
-	all, err := corpus.Drafts(os.DirFS(s.dir))
+func (s *draftStore) ListByDocument(ctx context.Context, documentURI string) ([]*dsapi.Draft, error) {
+	fsys, err := s.fs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	all, err := corpus.Drafts(fsys)
 	if err != nil {
 		return nil, err
 	}
@@ -81,20 +79,25 @@ func (s *osDraftStore) ListByDocument(_ context.Context, documentURI string) ([]
 	return out, nil
 }
 
-// Save implements dsservice.DraftStore. Under the file's lock it reads the current version and
-// requires it to equal baseVersion, then writes. An empty baseVersion means "expected absent".
-func (s *osDraftStore) Save(_ context.Context, d *dsapi.Draft, baseVersion string) (string, error) {
-	abs := s.draftPath(d.GetMpn())
-	lock := s.lockFor(abs)
+// Save implements dsservice.DraftStore. It reads the current draft and requires its version to
+// equal baseVersion, then writes it guarded by the file's version in the store. An empty
+// baseVersion means "expected absent".
+func (s *draftStore) Save(ctx context.Context, d *dsapi.Draft, baseVersion string) (string, error) {
+	p := corpus.DraftFile(d.GetMpn())
+	lock := s.lockFor(p)
 	lock.Lock()
 	defer lock.Unlock()
 
-	cur, found, err := s.readDraft(abs)
+	fsys, err := s.fs(ctx)
+	if err != nil {
+		return "", err
+	}
+	cur, found, err := corpus.ReadDraft(fsys, p)
 	if err != nil {
 		return "", err
 	}
 	if found && !strings.EqualFold(cur.GetMpn(), d.GetMpn()) {
-		return "", fmt.Errorf("%w: %s already holds the draft for %q, whose file name %q shares", service.ErrInvalidArgument, filepath.Base(abs), cur.GetMpn(), d.GetMpn())
+		return "", fmt.Errorf("%w: %s already holds the draft for %q, whose file name %q shares", service.ErrInvalidArgument, path.Base(p), cur.GetMpn(), d.GetMpn())
 	}
 	curVersion := ""
 	if found {
@@ -103,23 +106,37 @@ func (s *osDraftStore) Save(_ context.Context, d *dsapi.Draft, baseVersion strin
 	if curVersion != baseVersion {
 		return "", dsservice.ErrConflict
 	}
+	guard, err := s.versionOf(ctx, p)
+	if err != nil {
+		return "", err
+	}
 	stored := proto.Clone(d).(*dsapi.Draft)
 	stored.Version = ""
 	out, err := protojson.MarshalOptions{Multiline: true, Indent: "  "}.Marshal(stored)
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil { // #nosec G301 -- the shared corpus, which the engine reads too
-		return "", err
-	}
-	if err := writeAtomic(abs, out); err != nil {
+	if _, err := s.c.Put(ctx, p, out, guard); err != nil {
+		if errors.Is(err, mounts.ErrConflict) {
+			return "", dsservice.ErrConflict
+		}
 		return "", err
 	}
 	return corpus.VersionOf(out), nil
 }
 
+// versionOf is the store's version of the file at p, or "" when there is none, as a guarded Put
+// takes it.
+func (s *draftStore) versionOf(ctx context.Context, p string) (mounts.FileVersion, error) {
+	v, err := s.c.Stat(ctx, p)
+	if errors.Is(err, mounts.ErrNotFound) {
+		return "", nil
+	}
+	return v, err
+}
+
 // Publish implements dsservice.DraftStore.
-func (s *osDraftStore) Publish(ctx context.Context, mpn string) (*dsservice.Published, error) {
+func (s *draftStore) Publish(ctx context.Context, mpn string) (*dsservice.Published, error) {
 	d, found, err := s.Get(ctx, mpn)
 	if err != nil {
 		return nil, err
@@ -129,7 +146,7 @@ func (s *osDraftStore) Publish(ctx context.Context, mpn string) (*dsservice.Publ
 	}
 	s.publish.Lock()
 	defer s.publish.Unlock()
-	p, err := publishSpec(s.dir, d.GetSpec())
+	p, err := publishSpec(ctx, s.c, d.GetSpec())
 	var pe *corpus.PromoteError
 	if errors.As(err, &pe) {
 		return nil, &dsservice.PublishRefused{Reason: pe.Reason, Problems: pe.Problems}
@@ -140,20 +157,27 @@ func (s *osDraftStore) Publish(ctx context.Context, mpn string) (*dsservice.Publ
 	return &dsservice.Published{Replaced: p.Replaces, Generation: p.Index.Generation}, nil
 }
 
-// publishSpec writes a validated spec into the corpus at dir and records it in the index. Both
-// PublishDraft and `agnids publish` use this sequence. corpus.PromoteSpec decides what to write.
-func publishSpec(dir string, spec *parampb.PartSpec) (*corpus.Promoted, error) {
-	return writePromoted(dir, func(fsys fs.FS, prev *corpus.Index) (*corpus.Promoted, error) {
+// publishSpec writes a validated spec into the corpus and records it in the index. Both PublishDraft
+// and `agnids publish` use this sequence. corpus.PromoteSpec decides what to write.
+func publishSpec(ctx context.Context, c *storeurl.Corpus, spec *parampb.PartSpec) (*corpus.Promoted, error) {
+	return writePromoted(ctx, c, func(fsys fs.FS, prev *corpus.Index) (*corpus.Promoted, error) {
 		return corpus.PromoteSpec(spec, fsys, prev)
 	})
 }
 
-// writePromoted asks decide what to write into the corpus at dir, and writes the spec. Then it
-// re-loads the corpus. If the corpus no longer loads, it restores what was there, so a publication
-// cannot leave a corpus that fails every check. Only after the load succeeds does it write the
-// index.
-func writePromoted(dir string, decide func(fs.FS, *corpus.Index) (*corpus.Promoted, error)) (*corpus.Promoted, error) {
-	fsys := os.DirFS(dir)
+// writePromoted asks decide what to write into the corpus, and writes the spec. Then it re-loads the
+// corpus. If the corpus no longer loads, it restores what was there, so a publication cannot leave a
+// corpus that fails every check. Only after the load succeeds does it write the index, guarded by the
+// version it read, so a publication another writer made meanwhile is a conflict rather than lost.
+func writePromoted(ctx context.Context, c *storeurl.Corpus, decide func(fs.FS, *corpus.Index) (*corpus.Promoted, error)) (*corpus.Promoted, error) {
+	fsys, err := c.FS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	indexVersion, err := versionOrNone(ctx, c, corpus.IndexFile)
+	if err != nil {
+		return nil, err
+	}
 	prev, err := readIndex(fsys)
 	if err != nil {
 		return nil, err
@@ -162,21 +186,77 @@ func writePromoted(dir string, decide func(fs.FS, *corpus.Index) (*corpus.Promot
 	if err != nil {
 		return nil, err
 	}
-	dst := filepath.Join(dir, filepath.FromSlash(p.File))
-	prevText, prevErr := os.ReadFile(dst) // #nosec G304 -- dst is a path inside the corpus store. A replaced file is restored, a new one removed
-	if err := writeAtomic(dst, p.Text); err != nil {
+	prevText, prevErr := fs.ReadFile(fsys, p.File)
+	if _, err := c.Put(ctx, p.File, p.Text, mounts.AnyVersion); err != nil {
 		return nil, err
 	}
 	if _, err := param.LoadSet(fsys); err != nil {
 		if prevErr == nil {
-			_ = writeAtomic(dst, prevText)
+			_, _ = c.Put(context.WithoutCancel(ctx), p.File, prevText, mounts.AnyVersion)
 		} else {
-			_ = os.Remove(dst)
+			_ = c.Delete(context.WithoutCancel(ctx), p.File, mounts.AnyVersion)
 		}
-		return nil, fmt.Errorf("the corpus stopped loading after writing %s, so it was put back: %w", dst, err)
+		return nil, fmt.Errorf("the corpus stopped loading after writing %s, so it was put back: %w", p.File, err)
 	}
-	if err := writeIndex(dir, p.Index); err != nil {
-		return nil, fmt.Errorf("%s was written but the index was not, so run `agnids index %s`: %w", dst, dir, err)
+	if err := writeIndex(ctx, c, p.Index, indexVersion); err != nil {
+		return nil, fmt.Errorf("%s was written but the index was not, so run `agnids index %s`: %w", p.File, c, err)
 	}
 	return p, nil
+}
+
+// PutListing writes rows as the corpus's index.yaml over whatever is there, then moves the generation in
+// the corpus index, guarded by the version it read, so a server caching resolutions asks again
+// (agni issue 2516). It holds the publish lock, so a publication and a listing never race on the
+// index.
+func (s *draftStore) PutListing(ctx context.Context, rows []*parampb.Datasheet) (uint64, error) {
+	text, err := param.MarshalIndex(rows)
+	if err != nil {
+		return 0, err
+	}
+	s.publish.Lock()
+	defer s.publish.Unlock()
+	fsys, err := s.c.FS(ctx)
+	if err != nil {
+		return 0, err
+	}
+	indexVersion, err := versionOrNone(ctx, s.c, corpus.IndexFile)
+	if err != nil {
+		return 0, err
+	}
+	prev, err := readIndex(fsys)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := s.c.Put(ctx, param.IndexFile, text, mounts.AnyVersion); err != nil {
+		return 0, err
+	}
+	// A read server answers an unindexed corpus at generation 1 (param.DirFetcher), so the first index
+	// starts past it.
+	ix := &corpus.Index{Generation: 2}
+	if prev != nil {
+		ix = &corpus.Index{Generation: prev.Generation + 1, Entries: prev.Entries}
+	}
+	if err := writeIndex(ctx, s.c, ix, indexVersion); err != nil {
+		return 0, fmt.Errorf("%s was written but the generation did not move, so run `agnids index %s`: %w", param.IndexFile, s.c, err)
+	}
+	return ix.Generation, nil
+}
+
+// versionOrNone is the store's version of the file at p, or "" when there is none.
+func versionOrNone(ctx context.Context, c *storeurl.Corpus, p string) (mounts.FileVersion, error) {
+	v, err := c.Stat(ctx, p)
+	if errors.Is(err, mounts.ErrNotFound) {
+		return "", nil
+	}
+	return v, err
+}
+
+// writeIndex writes the index into the corpus, if the index is still at ifMatch ("" for none yet).
+func writeIndex(ctx context.Context, c *storeurl.Corpus, ix *corpus.Index, ifMatch mounts.FileVersion) error {
+	b, err := ix.Marshal()
+	if err != nil {
+		return err
+	}
+	_, err = c.Put(ctx, corpus.IndexFile, b, ifMatch)
+	return err
 }

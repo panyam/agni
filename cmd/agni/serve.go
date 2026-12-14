@@ -962,6 +962,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// Absent --params leaves it nil, so the params RPC returns no joined specs and never an
 	// error, like the CLI's --params (main.go readModelWithParams).
 	var specs param.ParamProvider
+	// corpus is the --params-url corpus, kept apart from specs, which the rule services wrap. Ingest
+	// watches its generation (agni issue 2501).
+	var corpus *param.Remote
 	if paramsDir != "" && o.paramsURL != "" {
 		return fmt.Errorf("--params and --params-url both name the server-wide corpus; pass one")
 	}
@@ -976,10 +979,15 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// Asked once before the listener opens, so a wrong URL fails at startup by name rather than as
 		// an unavailable error on the first check someone runs.
 		remote := paramclient.New(strings.TrimSuffix(o.paramsURL, "/"), os.Getenv(envToken))
-		if _, err := remote.Generation(cmd.Context()); err != nil {
+		probe := context.Background()
+		if cmd != nil && cmd.Context() != nil {
+			probe = cmd.Context()
+		}
+		if _, err := remote.Generation(probe); err != nil {
 			return fmt.Errorf("--params-url %q: %w", o.paramsURL, err)
 		}
-		specs = param.NewRemote(remote, paramsMaxAge)
+		corpus = param.NewRemote(remote, paramsMaxAge)
+		specs = corpus
 	}
 
 	mux := http.NewServeMux()
@@ -1222,7 +1230,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.onStage != nil {
 		o.onStage(copies)
 	}
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).BuildsNoParts(o.role == roleServe).WithCompressStage(copies, copyEncoding)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithSpecs(specs).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).BuildsNoParts(o.role == roleServe).WithCompressStage(copies, copyEncoding)
 	// With --parts, an open's read_board builds no model, since the viewer reads the board's parts
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).
@@ -1309,6 +1317,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// can leave its parts made under others, which a serve replica refuses (agni issue 2476).
 		if packSvc.writes != nil {
 			spawn(func() { recheckParts(life, prep, designSvc.DesignNames, packSvc.writes, lines) })
+			// A --params-url corpus a person publishes to moves too, and a board's class layer follows
+			// it (agni issue 2501).
+			if corpus != nil {
+				spawn(func() { watchCorpus(life, corpus, paramsMaxAge, packSvc.writes, lines) })
+			}
 		}
 	}
 	if o.prepared != nil {

@@ -700,9 +700,9 @@ Each answer says where a part's symbol came from, as a `ResolutionSource`.
 | `NEEDS_PERSON` | The part has a datasheet, and nothing automatic produced a value a rule may compare |
 | `UNRESOLVED` | The corpus knows no datasheet for the part |
 
-`agnids serve --corpus --recipes` answers through `dsservice.DerivingStore`. The corpus's
-`parts.json` names each part's datasheet, `{"parts": [{"mpn": "LM1117", "document":
-"mount://datasheets/ti/LM1117.pdf"}]}`, so a part can resolve before anyone writes its spec. The store
+`agnids serve --corpus --recipes` answers through `dsservice.DerivingStore`. The corpus's listing
+names each part's datasheet, so a part can resolve before anyone writes its spec
+([the listing](#which-document-covers-a-part)). The store
 reads the datasheet's doc-IR and runs `derive.Run` over it. A TI ratings table prints no symbol
 column, so a recipe's table rule names its rows' symbols with `symbols { name_pattern symbol }`.
 
@@ -728,7 +728,7 @@ A rule reports the parts it could not judge. The rail rules give each supply pin
 comparable supply row a not-considered verdict, and `Verdict.Missing` names the part, the symbols and
 the answer the corpus gave. A review item lists every such part as `Unmet`, whatever its outcome, so
 an item that passes on U1 still names U2 and the datasheet to open. `agni serve --params-url` against
-a folder served by `agni params serve` answers from its specs alone, so every pair they do not state
+a folder served by `agnids params serve` answers from its specs alone, so every pair they do not state
 is `UNRESOLVED`. The example [datasheet-resolve](https://github.com/panyam/agni/tree/main/examples/datasheet-resolve)
 walks LM1117 from blocked to judged.
 
@@ -777,14 +777,67 @@ which caches by corpus generation.
 `BatchGet` and `Generation` on the Go side. `ResolvePartSpecs` is `param.Resolver`'s `Resolve`, and a
 stub that does not derive answers it from its specs, as [How a run asks](#how-a-run-asks) says.
 `service.PartSpecService` serves any `Fetcher` over Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
-2474). It answers at the folder's `corpus.index.json` generation, or 1 without one, and reloads when the
-generation moves. `agni params serve <dir>` serves it, so `--params-url` and the viewer run end to end
-with no datasheet module, and a test can count the fetches a design makes.
+2474). It answers at the corpus's `corpus.index.json` generation, or 1 without one, and reloads when
+the generation moves. `agnids params serve <corpus>` serves it, so `--params-url` and the viewer run end
+to end with no datasheet module, and a test can count the fetches a design makes.
 
-A real source replaces the stub by answering the same rpcs. `agnids serve --corpus` does so today,
-through the same `service.PartSpecService`. An extraction pipeline or a reviewer's queue would publish
-specs into a corpus and move its generation, and the engine changes nothing. Splitting the read side
-into pods of its own, over a corpus in object storage, is agni issue 2481.
+### One corpus, a workbench and read servers
+
+A team keeps one corpus, since a part's facts hold on every board that places it (agni issue 2481).
+The corpus is a folder or a bucket prefix, `s3://`, `gs://` or `azblob://`, which
+`storeurl.OpenCorpus` opens as a live mount. `agnids serve --corpus <url>` is the workbench, the write
+side. It saves drafts and publishes specs and the index there, each write guarded by the version it
+read, so two workbenches get a conflict rather than overwriting each other. What it derives from a
+PDF, a doc-IR and its annotations, goes in the corpus too, under `derived/<sha256 of the PDF>/`. PDF
+extraction writes a file, so pdf2doc writes into a temp folder and the doc-IR is copied in once it
+validates. A workbench in a cluster then keeps what it derived across a restart, and needs no claim
+over a bucket corpus. `agnids params serve <url>` is the read
+side. It holds no state, ships in the agni image, and runs as many copies as the serve pods need, so
+a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
+its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
+read pods with `--params-url` (`params.url`).
+
+### Which document covers a part
+
+A corpus lists its documents, one `Datasheet` row per document (agni issue 2516). The contract is
+`DatasheetListingService` for reads and the workbench's `PutListing` for writes, and both carry rows,
+never a file. `param.Listing` is the port a server reads through. Its one store, `param.IndexListing`,
+keeps the rows as an `index.yaml` beside the specs, in a folder or a bucket. That is the file the
+corpus tooling writes, since the file's keys are the message's field names, so the tooling's output
+parses as the message and a key the message lacks is skipped. Another store, such as a table, would
+implement `param.Listing` and change no caller. `agnids params listing <index.yaml>` turns such a file
+into the rows `PutListing` takes. A row's `covers` are the designations
+the sheet prints, and its `variants` are the ordering codes it names. A part matches a row by a
+variant alone, compared as `param.MPNKey` compares, since a near-miss part number is a different part.
+
+`DatasheetListingService` serves the rows, beside `PartSpecService`. `ListDatasheets` filters by an
+ordering code, and `GetDatasheet` reads one row by its `pdf` path. `param.IndexListing` reads the file
+on every call, and both `agnids params serve` and `agnids serve` serve it from the corpus they read.
+
+A run resolves through the listing. `param.Listed` answers a pair the published specs miss, for a part
+the listing names, as `NEEDS_PERSON` with the row's document. A row's document is the PDF's mount URI
+on a server that mounts the PDFs, which agnids serve's documents-mount flag names, and its
+`source_url` otherwise. So
+a team's read pods, which hold no PDFs, name where to download the sheet. Only agnids derives a value,
+and only from a mounted document's doc-IR. A row whose kind is `datasheet` comes before an erratum
+for the same part.
+
+`param.Remote` keeps a resolution until the corpus generation moves, so a new row reaches a running
+server at the next publish.
+
+### Where a corpus's facts reach
+
+A check, a query, `explain` and the Properties panel read the corpus on every request. A model
+prefetches the design's parts, then joins their facts. A drawing reads no corpus: an auto-layout
+draws from the library's classes, and the board's geometry from its file. The one drawn thing that
+follows the corpus is the board's class layer, each body's class and colour, which ingest makes again
+when the corpus's generation moves ([parts](../parts/#drawings-and-the-class-layer-that-follows-the-corpus),
+agni issue 2501). A server's design read keeps a fetched corpus out, so a read cached before a
+publish holds no class that the publish changed.
+
+A part's facts are keyed by its MPN, upper-cased with surrounding spaces trimmed (`param.MPNKey`).
+Choosing among several makers' entries for one MPN, and a BOM's approved alternates, is agni issue
+2503.
 
 A user-facing walkthrough is in [the datasheets guide](../../guide/datasheets/), and the map from
 software concepts to the hardware nouns used here is in

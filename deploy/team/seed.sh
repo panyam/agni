@@ -6,9 +6,10 @@
 #   deploy/team/seed.sh                 every line of the manifest
 #   deploy/team/seed.sh <design folder> only the lines naming that folder, such as boards/hackrf-one
 #
-# AGNI is the CLI, REMOTE the server, SAMPLES_DIR the agni-samples checkout and SEED_DIR where the
-# copies go. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes `series:` into the
-# folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
+# AGNI is the CLI, AGNIDS the datasheet service's CLI, REMOTE the server, SAMPLES_DIR the
+# agni-samples checkout and SEED_DIR where the copies go, and DS_URL the datasheet workbench, when the
+# datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
+# `series:` into the folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
 # project folder copies its project.yaml beside the design's copy and points the copy's design.yaml
 # at it with `extends`, so push keeps the project as a library and a rule set. The project checks
 # under that rule set from its first push on, so its later revisions are prepared under it. Files in
@@ -17,6 +18,7 @@
 set -euo pipefail
 
 agni=${AGNI:-bin/agni}
+agnids=${AGNIDS:-bin/agnids}
 remote=${REMOTE:?REMOTE names the server, such as https://localhost:9443}
 samples=${SAMPLES_DIR:-../agni-samples}
 seed=${SEED_DIR:?SEED_DIR names a folder for the copies}
@@ -32,6 +34,44 @@ slug() { tr '[:upper:]' '[:lower:]' <<<"$1" | tr -cs 'a-z0-9' '-' | sed 's/^-//;
 trim() { sed 's/^[[:space:]]*//; s/[[:space:]]*$//' <<<"$1"; }
 # has <kind> <title> succeeds when the server holds a project or series by that title.
 has() { "$agni" "$1" get "$2" --remote "$remote" >/dev/null 2>&1; }
+
+# With the datasheet side up, agni-samples' team/corpus is published through the workbench first, as
+# a team publishes a part's facts once for every board that places it (agni issue 2502). Each spec
+# is saved as a draft, at the version a draft already saved for its MPN holds, and published. Then
+# its index.yaml's rows are written as the corpus's listing.
+ds_rpc() {
+  curl -s -f ${AGNI_CA_FILE:+--cacert "$AGNI_CA_FILE"} -H "Authorization: Bearer ${AGNI_TOKEN:-}" \
+    -H 'Content-Type: application/json' -d "$2" "$DS_URL/agni.v1.dsapi.DatasheetService/$1"
+}
+if [ -n "${DS_URL:-}" ] && [ -d "$samples/team/corpus" ]; then
+  published=0
+  for f in "$samples"/team/corpus/*.textproto; do
+    [ -e "$f" ] || continue
+    mpn=$(sed -n 's/^mpn:[[:space:]]*"\(.*\)"/\1/p' "$f" | head -1)
+    [ -n "$mpn" ] || { echo "$f names no mpn" >&2; exit 1; }
+    spec=$("$agni" params "$mpn" --params "$samples/team/corpus" --format json 2>/dev/null) || { echo "agni params couldn't read $f" >&2; exit 1; }
+    version=$(ds_rpc GetDraft "{\"mpn\":\"$mpn\"}" 2>/dev/null | jq -r '.draft.version // ""' || true)
+    ds_rpc SaveDraft "{\"draft\":{\"mpn\":\"$mpn\",\"spec\":$spec},\"baseVersion\":\"$version\"}" >/dev/null ||
+      { echo "the workbench didn't save the draft for $mpn" >&2; exit 1; }
+    # A refusal comes back as a reason with a 200, so the answer is read rather than its status.
+    answer=$(ds_rpc PublishDraft "{\"mpn\":\"$mpn\"}") || { echo "the workbench didn't publish $mpn" >&2; exit 1; }
+    if reason=$(jq -re '.reason // empty' <<<"$answer"); then
+      echo "the workbench refused to publish $mpn: $reason" >&2
+      exit 1
+    fi
+    published=$((published + 1))
+  done
+  echo "published $published spec(s) from $samples/team/corpus through $DS_URL"
+  # The listing names each part's datasheet, so a part with no spec reads as waiting for a person
+  # with its sheet named (agni issue 2516).
+  if [ -f "$samples/team/corpus/index.yaml" ]; then
+    rows=$("$agnids" params listing "$samples/team/corpus/index.yaml") ||
+      { echo "agnids params listing couldn't read $samples/team/corpus/index.yaml" >&2; exit 1; }
+    listed=$(ds_rpc PutListing "$rows") ||
+      { echo "the workbench didn't take $samples/team/corpus/index.yaml" >&2; exit 1; }
+    echo "listed $(jq -r '.documents' <<<"$listed") datasheet(s) from $samples/team/corpus/index.yaml"
+  fi
+fi
 
 pushed=0
 seen=$seed/.projects

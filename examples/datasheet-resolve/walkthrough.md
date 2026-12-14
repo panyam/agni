@@ -12,7 +12,7 @@ actors:
 
 ## The design
 
-U1 is a TI LM1117 regulator with its input pin on a 16 V rail. TI recommends at most 15 V on that pin. Nobody has published a spec for LM1117 in the corpus. The corpus does hold the datasheet, already decomposed into a doc-IR, and its parts.json says which datasheet belongs to LM1117.
+U1 is a TI LM1117 regulator with its input pin on a 16 V rail. TI recommends at most 15 V on that pin. Nobody has published a spec for LM1117 in the corpus. The corpus does hold the datasheet, already decomposed into a doc-IR, and its index.yaml lists that datasheet for LM1117's ordering code.
 
 ## What derive finds in the doc-IR {#derive}
 

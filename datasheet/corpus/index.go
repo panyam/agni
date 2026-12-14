@@ -40,7 +40,7 @@ var ErrNoIndex = errors.New("the corpus has no index")
 // key LoadSet matches on, so the file is stable in git and two builds write it identically.
 type Index struct {
 	// Generation advances by one on every change to the entries, through promotion or a rebuild that
-	// found the files had moved on. It never goes backwards, so a reader can compare two.
+	// found the files had moved on, and on every write of the corpus's listing (agni issue 2516). It never goes backwards, so a reader can compare two.
 	Generation uint64  `json:"generation"`
 	Entries    []Entry `json:"entries"`
 }

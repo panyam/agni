@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package agni.v1.param;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/param";
+
+// DatasheetListingService answers which document covers a part (agni issue 2516). It reads the
+// corpus's index.yaml, one row per document, which the corpus tooling writes. A team's read pods
+// (`agnids params serve`) and the workbench (`agnids serve`) both serve it from the same corpus, so a
+// part with no published spec can still be named with its datasheet.
+//
+// A part matches a row by one of the row's ordering codes (variants), exactly, as
+// param.ParamSet.Lookup matches an MPN. A row's covers, the designations printed on the sheet, never
+// match, since a near-miss part number is a different part.
+service DatasheetListingService {
+  // ListDatasheets returns the rows that list the request's ordering code among their variants. An
+  // empty variant lists every row. A corpus with no index answers no rows.
+  rpc ListDatasheets(ListDatasheetsRequest) returns (ListDatasheetsResponse);
+
+  // GetDatasheet returns the row for one document, by its pdf path. A path no row has is NOT_FOUND.
+  rpc GetDatasheet(GetDatasheetRequest) returns (Datasheet);
+}
+
+// Datasheet is one document in a corpus's index. Its field names are index.yaml's keys, so the
+// corpus tooling's output parses as this message.
+message Datasheet {
+  // pdf is the document's path in the corpus, such as ti/LM1117/LM1117.pdf. It names the row.
+  string pdf = 1;
+  // document is the URI a person opens for this datasheet. The server sets it. It is the document's
+  // mount URI when the server mounts the corpus's documents, otherwise source_url, otherwise empty.
+  string document = 2;
+  // doc_ir is the path of the document's extracted text, its doc-IR, in the corpus.
+  string doc_ir = 3;
+  // content_hash is the SHA-256 of the PDF's bytes.
+  string content_hash = 4;
+  string vendor = 5;
+  // kind is the sort of document, such as datasheet, errata or application note.
+  string kind = 6;
+  int32 pages = 7;
+  // doc_number is the vendor's literature number, such as SLLSF80B.
+  string doc_number = 8;
+  // published and revised are the dates the sheet prints, as it prints them.
+  string published = 9;
+  string revised = 10;
+  string title = 11;
+  // has_electrical is true when the document has an electrical characteristics table.
+  bool has_electrical = 12;
+  // source_url is where the document was downloaded from.
+  string source_url = 13;
+  // access says who may download it from source_url: public, public-mirror, gated or nda.
+  string access = 14;
+  // covers are the part designations the sheet prints, such as AD2426, AD2427 and AD2428.
+  repeated string covers = 15;
+  // variants are the ordering codes the sheet names, such as AD2428WCCSZ. A BOM carries one of these.
+  repeated string variants = 16;
+}
+
+message ListDatasheetsRequest {
+  // variant is an ordering code. It matches ignoring case and surrounding spaces, as param.MPNKey.
+  string variant = 1;
+}
+
+message ListDatasheetsResponse {
+  repeated Datasheet datasheets = 1;
+}
+
+message GetDatasheetRequest {
+  // pdf is the row's pdf path.
+  string pdf = 1;
+}

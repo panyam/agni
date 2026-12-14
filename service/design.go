@@ -16,6 +16,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/graph"
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/core/report"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
@@ -188,6 +189,9 @@ type NativeRenderer interface {
 // and does the pure select/pack/label itself. It performs no file I/O and knows no transport.
 // Rule checks are the separate CheckService (checks.go).
 type DesignViewService struct {
+	// specs is the server's own datasheet corpus, --params or --params-url, which a design's project
+	// params layer over (corpusOf). The board's class layer reads it (agni issue 2501).
+	specs  param.ParamProvider
 	loader Loader
 	native NativeRenderer
 	// style is the render palette/font applied to both the SVG and packed (WebGL) output. The zero
@@ -538,12 +542,16 @@ func (s *DesignViewService) GetSheet(ctx context.Context, req *webapi.GetSheetRe
 		if err != nil {
 			return nil, err
 		}
+		classes, err := s.boardPartClasses(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
 		return &webapi.GetSheetResponse{
 			// The served viewer picks on the board as on a sheet, so the board carries the same keys
 			// (render.Style.PickTargets).
 			Content:     &webapi.GetSheetResponse_Svg{Svg: render.BoardSVG(b, render.WithStyle(s.styleOrDefault()), render.WithPickTargets(), s.boardNetIDs(ctx, snap))},
 			BoardLayers: render.BoardLayers(b, render.WithStyle(s.styleOrDefault())),
-			BoardStack:  render.BoardStack(b, render.WithStyle(s.styleOrDefault()), s.boardPartClasses(ctx, snap)),
+			BoardStack:  render.BoardStack(b, render.WithStyle(s.styleOrDefault()), classes),
 		}, nil
 	}
 	// Native renders the tool's own faithful pages, so its sheet selection comes from the faithful

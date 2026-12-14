@@ -45,6 +45,13 @@ exercise-series: agni
 exercise-team: agni
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/team.sh
 
+# The shared-corpus mission's exercise (agni issues 2505, 2504): a team's install and the datasheet
+# side as its own release, both on kind and seeded from agni-samples. A fact published in the
+# workbench reaches every serve pod with no restart and no design prepared again. It runs its own
+# cluster on port 9445, and deletes it at the end unless EXERCISE_KEEP=1.
+exercise-corpus: agni
+	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/corpus.sh
+
 # The runtime-mounts exercise (agni issue 1735): a GitHub mount over Antmicro's Jetson baseboard at
 # 1.1.2 made on a running server, browsed, and listed again after a restart. It reads GitHub, so it
 # is run by hand. TestServeMakesAGitHubMountOverConnect runs the same steps against a fake GitHub.

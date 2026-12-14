@@ -461,6 +461,450 @@ impl<'de> serde::Deserialize<'de> for ConditionCoverage {
         deserializer.deserialize_any(GeneratedVisitor)
     }
 }
+impl serde::Serialize for Datasheet {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.pdf.is_empty() {
+            len += 1;
+        }
+        if !self.document.is_empty() {
+            len += 1;
+        }
+        if !self.doc_ir.is_empty() {
+            len += 1;
+        }
+        if !self.content_hash.is_empty() {
+            len += 1;
+        }
+        if !self.vendor.is_empty() {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        if self.pages != 0 {
+            len += 1;
+        }
+        if !self.doc_number.is_empty() {
+            len += 1;
+        }
+        if !self.published.is_empty() {
+            len += 1;
+        }
+        if !self.revised.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if self.has_electrical {
+            len += 1;
+        }
+        if !self.source_url.is_empty() {
+            len += 1;
+        }
+        if !self.access.is_empty() {
+            len += 1;
+        }
+        if !self.covers.is_empty() {
+            len += 1;
+        }
+        if !self.variants.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.Datasheet", len)?;
+        if !self.pdf.is_empty() {
+            struct_ser.serialize_field("pdf", &self.pdf)?;
+        }
+        if !self.document.is_empty() {
+            struct_ser.serialize_field("document", &self.document)?;
+        }
+        if !self.doc_ir.is_empty() {
+            struct_ser.serialize_field("docIr", &self.doc_ir)?;
+        }
+        if !self.content_hash.is_empty() {
+            struct_ser.serialize_field("contentHash", &self.content_hash)?;
+        }
+        if !self.vendor.is_empty() {
+            struct_ser.serialize_field("vendor", &self.vendor)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        if self.pages != 0 {
+            struct_ser.serialize_field("pages", &self.pages)?;
+        }
+        if !self.doc_number.is_empty() {
+            struct_ser.serialize_field("docNumber", &self.doc_number)?;
+        }
+        if !self.published.is_empty() {
+            struct_ser.serialize_field("published", &self.published)?;
+        }
+        if !self.revised.is_empty() {
+            struct_ser.serialize_field("revised", &self.revised)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if self.has_electrical {
+            struct_ser.serialize_field("hasElectrical", &self.has_electrical)?;
+        }
+        if !self.source_url.is_empty() {
+            struct_ser.serialize_field("sourceUrl", &self.source_url)?;
+        }
+        if !self.access.is_empty() {
+            struct_ser.serialize_field("access", &self.access)?;
+        }
+        if !self.covers.is_empty() {
+            struct_ser.serialize_field("covers", &self.covers)?;
+        }
+        if !self.variants.is_empty() {
+            struct_ser.serialize_field("variants", &self.variants)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Datasheet {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "pdf",
+            "document",
+            "doc_ir",
+            "docIr",
+            "content_hash",
+            "contentHash",
+            "vendor",
+            "kind",
+            "pages",
+            "doc_number",
+            "docNumber",
+            "published",
+            "revised",
+            "title",
+            "has_electrical",
+            "hasElectrical",
+            "source_url",
+            "sourceUrl",
+            "access",
+            "covers",
+            "variants",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Pdf,
+            Document,
+            DocIr,
+            ContentHash,
+            Vendor,
+            Kind,
+            Pages,
+            DocNumber,
+            Published,
+            Revised,
+            Title,
+            HasElectrical,
+            SourceUrl,
+            Access,
+            Covers,
+            Variants,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "pdf" => Ok(GeneratedField::Pdf),
+                            "document" => Ok(GeneratedField::Document),
+                            "docIr" | "doc_ir" => Ok(GeneratedField::DocIr),
+                            "contentHash" | "content_hash" => Ok(GeneratedField::ContentHash),
+                            "vendor" => Ok(GeneratedField::Vendor),
+                            "kind" => Ok(GeneratedField::Kind),
+                            "pages" => Ok(GeneratedField::Pages),
+                            "docNumber" | "doc_number" => Ok(GeneratedField::DocNumber),
+                            "published" => Ok(GeneratedField::Published),
+                            "revised" => Ok(GeneratedField::Revised),
+                            "title" => Ok(GeneratedField::Title),
+                            "hasElectrical" | "has_electrical" => Ok(GeneratedField::HasElectrical),
+                            "sourceUrl" | "source_url" => Ok(GeneratedField::SourceUrl),
+                            "access" => Ok(GeneratedField::Access),
+                            "covers" => Ok(GeneratedField::Covers),
+                            "variants" => Ok(GeneratedField::Variants),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Datasheet;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.Datasheet")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Datasheet, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut pdf__ = None;
+                let mut document__ = None;
+                let mut doc_ir__ = None;
+                let mut content_hash__ = None;
+                let mut vendor__ = None;
+                let mut kind__ = None;
+                let mut pages__ = None;
+                let mut doc_number__ = None;
+                let mut published__ = None;
+                let mut revised__ = None;
+                let mut title__ = None;
+                let mut has_electrical__ = None;
+                let mut source_url__ = None;
+                let mut access__ = None;
+                let mut covers__ = None;
+                let mut variants__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Pdf => {
+                            if pdf__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pdf"));
+                            }
+                            pdf__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Document => {
+                            if document__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("document"));
+                            }
+                            document__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DocIr => {
+                            if doc_ir__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("docIr"));
+                            }
+                            doc_ir__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ContentHash => {
+                            if content_hash__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("contentHash"));
+                            }
+                            content_hash__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Vendor => {
+                            if vendor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vendor"));
+                            }
+                            vendor__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Pages => {
+                            if pages__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pages"));
+                            }
+                            pages__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::DocNumber => {
+                            if doc_number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("docNumber"));
+                            }
+                            doc_number__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Published => {
+                            if published__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("published"));
+                            }
+                            published__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Revised => {
+                            if revised__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revised"));
+                            }
+                            revised__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::HasElectrical => {
+                            if has_electrical__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hasElectrical"));
+                            }
+                            has_electrical__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SourceUrl => {
+                            if source_url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sourceUrl"));
+                            }
+                            source_url__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Access => {
+                            if access__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("access"));
+                            }
+                            access__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Covers => {
+                            if covers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("covers"));
+                            }
+                            covers__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Variants => {
+                            if variants__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("variants"));
+                            }
+                            variants__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(Datasheet {
+                    pdf: pdf__.unwrap_or_default(),
+                    document: document__.unwrap_or_default(),
+                    doc_ir: doc_ir__.unwrap_or_default(),
+                    content_hash: content_hash__.unwrap_or_default(),
+                    vendor: vendor__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                    pages: pages__.unwrap_or_default(),
+                    doc_number: doc_number__.unwrap_or_default(),
+                    published: published__.unwrap_or_default(),
+                    revised: revised__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    has_electrical: has_electrical__.unwrap_or_default(),
+                    source_url: source_url__.unwrap_or_default(),
+                    access: access__.unwrap_or_default(),
+                    covers: covers__.unwrap_or_default(),
+                    variants: variants__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.Datasheet", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for GetDatasheetRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.pdf.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.GetDatasheetRequest", len)?;
+        if !self.pdf.is_empty() {
+            struct_ser.serialize_field("pdf", &self.pdf)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for GetDatasheetRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "pdf",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Pdf,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "pdf" => Ok(GeneratedField::Pdf),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = GetDatasheetRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.GetDatasheetRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<GetDatasheetRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut pdf__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Pdf => {
+                            if pdf__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pdf"));
+                            }
+                            pdf__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(GetDatasheetRequest {
+                    pdf: pdf__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.GetDatasheetRequest", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for GetGenerationRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -702,6 +1146,188 @@ impl<'de> serde::Deserialize<'de> for LimitKind {
             }
         }
         deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDatasheetsRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.variant.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.ListDatasheetsRequest", len)?;
+        if !self.variant.is_empty() {
+            struct_ser.serialize_field("variant", &self.variant)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDatasheetsRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "variant",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Variant,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "variant" => Ok(GeneratedField::Variant),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDatasheetsRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.ListDatasheetsRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDatasheetsRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut variant__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Variant => {
+                            if variant__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("variant"));
+                            }
+                            variant__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ListDatasheetsRequest {
+                    variant: variant__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.ListDatasheetsRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDatasheetsResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.datasheets.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.param.ListDatasheetsResponse", len)?;
+        if !self.datasheets.is_empty() {
+            struct_ser.serialize_field("datasheets", &self.datasheets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDatasheetsResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "datasheets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Datasheets,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "datasheets" => Ok(GeneratedField::Datasheets),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDatasheetsResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.param.ListDatasheetsResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDatasheetsResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut datasheets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Datasheets => {
+                            if datasheets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheets"));
+                            }
+                            datasheets__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ListDatasheetsResponse {
+                    datasheets: datasheets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.param.ListDatasheetsResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Modality {

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"context"
 	"io/fs"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -10,39 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/panyam/agni/internal/paramclient"
+	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
+	"github.com/panyam/agni/internal/server"
+	"github.com/panyam/agni/service"
 )
-
-// The stub serves a project's params folder over PartSpecService, and the client agni serve
-// --params-url uses reads it back: a seeded part answers, an unseeded one is absent, and a folder
-// without an index is at generation 1 (agni issue 2474).
-func TestParamsServeAnswersPartSpecService(t *testing.T) {
-	h, _, err := partSpecHandler("file://../../examples/properties-project/params")
-	if err != nil {
-		t.Fatal(err)
-	}
-	srv := httptest.NewServer(h)
-	defer srv.Close()
-	c := paramclient.New(srv.URL, "")
-	specs, gen, err := c.BatchGet(context.Background(), []string{"syn-buck-3v3", "NOT-SEEDED"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(specs) != 1 || specs[0].GetMpn() != "SYN-BUCK-3V3" || gen != 1 {
-		t.Errorf("BatchGet = %d specs at generation %d, want SYN-BUCK-3V3 alone at 1", len(specs), gen)
-	}
-	if g, err := c.Generation(context.Background()); err != nil || g != 1 {
-		t.Errorf("Generation = %d, %v, want 1", g, err)
-	}
-}
-
-// A bucket URL is refused by name, since this stub reads folders only.
-func TestParamsServeRefusesABucket(t *testing.T) {
-	_, _, err := partSpecHandler("s3://corpus/specs")
-	if err == nil || !strings.Contains(err.Error(), "2481") {
-		t.Errorf("an s3:// source = %v, want a refusal naming agni issue 2481", err)
-	}
-}
 
 // copyWithoutParams copies the properties project into a temp folder with its params folder and its
 // params: line removed, so a datasheet claim can only come from the server's corpus.
@@ -83,16 +55,11 @@ func sortedLines(out string) []string {
 	return lines
 }
 
-// agni serve --params-url pointed at agni params serve over the properties project's params folder
-// gives rev 1 the same counting claims as the project's own params: folder. The copy has no params
-// folder, so its datasheet claims come through the stub (agni issue 2474).
+// agni serve --params-url pointed at a datasheet service over the properties project's params
+// folder gives rev 1 the same counting claims as the project's own params: folder. The copy has no
+// params folder, so its datasheet claims come through the service (agni issue 2474).
 func TestParamsURLOverTheStubMatchesTheProjectsParams(t *testing.T) {
-	h, _, err := partSpecHandler("../../examples/properties-project/params")
-	if err != nil {
-		t.Fatal(err)
-	}
-	stub := httptest.NewServer(h)
-	defer stub.Close()
+	stub := folderCorpus(t, "../../examples/properties-project/params")
 	bare := copyWithoutParams(t)
 	args := []string{"--claims", "counts", "--format", "csv"}
 
@@ -115,4 +82,19 @@ func TestParamsURLOverTheStubMatchesTheProjectsParams(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("claims through --params-url differ from the project's params\n got: %v\nwant: %v", got, want)
 	}
+}
+
+// folderCorpus serves the PartSpecs in dir over PartSpecService, as agnids params serve does, so an
+// engine test can be a datasheet service's client without the datasheet module.
+func folderCorpus(t *testing.T, dir string) *httptest.Server {
+	t.Helper()
+	store, err := param.NewDirFetcher(os.DirFS(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle(paramconnect.NewPartSpecServiceHandler(service.NewPartSpecService(store), server.CodedErrors()))
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv
 }

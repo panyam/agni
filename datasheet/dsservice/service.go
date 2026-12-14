@@ -51,12 +51,14 @@ type DocLoader interface {
 // compare-and-swap. baseVersion must equal the stored version, and an empty baseVersion asserts
 // absence. Otherwise Save returns ErrConflict. On success it returns the new version. Publish
 // validates the draft and makes it the current published spec. It returns a *PublishRefused when
-// the draft is not fit to publish.
+// the draft is not fit to publish. PutListing replaces the corpus's listing with rows the service
+// has already checked, and moves the corpus generation, which it returns.
 type DraftStore interface {
 	Get(ctx context.Context, mpn string) (*dsapi.Draft, bool, error)
 	ListByDocument(ctx context.Context, documentURI string) ([]*dsapi.Draft, error)
 	Save(ctx context.Context, draft *dsapi.Draft, baseVersion string) (newVersion string, err error)
 	Publish(ctx context.Context, mpn string) (*Published, error)
+	PutListing(ctx context.Context, rows []*parampb.Datasheet) (generation uint64, err error)
 }
 
 // Published is a successful publication.
@@ -291,6 +293,26 @@ func (s *DatasheetService) PublishDraft(ctx context.Context, req *dsapi.PublishD
 		return nil, err
 	}
 	return &dsapi.PublishDraftResponse{Published: true, Replaced: p.Replaced, Generation: p.Generation}, nil
+}
+
+// PutListing checks the rows before anything is written, so a row the corpus could not key never
+// reaches it. An empty listing is refused, since it would unlist every document.
+func (s *DatasheetService) PutListing(ctx context.Context, req *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error) {
+	if s.drafts == nil {
+		return nil, ErrNoCorpus
+	}
+	rows := req.GetDatasheets()
+	if len(rows) == 0 {
+		return nil, fmt.Errorf("%w: the listing has no documents", service.ErrInvalidArgument)
+	}
+	if err := param.CheckListing(rows); err != nil {
+		return nil, fmt.Errorf("%w: %v", service.ErrInvalidArgument, err)
+	}
+	gen, err := s.drafts.PutListing(ctx, rows)
+	if err != nil {
+		return nil, err
+	}
+	return &dsapi.PutListingResponse{Documents: int32(len(rows)), Generation: gen}, nil // #nosec G115 -- a listing of more than 2^31 documents does not parse in memory
 }
 
 // validationProblems renders param's classified findings onto the wire type. The mapping is total.

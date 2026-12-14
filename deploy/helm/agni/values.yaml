@@ -337,5 +337,28 @@ datasheets:
   # The workbench's own host, with a certificate in tlsSecret.
   host: ""
   tlsSecret: agni-datasheets-tls
+  # corpus is where the published datasheet facts live: a bucket prefix, s3://<bucket>/<prefix>,
+  # gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which the workbench writes and
+  # the read pods read, signed in as the agni pods' bucket is. Empty keeps it on the corpus claim,
+  # which one read pod shares beside the workbench (agni issue 2481).
+  corpus: ""
+  # Without a bucket corpus, the claim holds the corpus, and what the workbench derives from a PDF.
   corpusSize: 10Gi
   resources: {}
+  # command replaces the datasheet image's entrypoint, and extraVolumes and extraVolumeMounts add to
+  # the workbench's pod and the read pods, as a dev install mounts its own agnids build (deploy/team).
+  command: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  # The read side: agnids params serve from the datasheet image, which the agni pods read with
+  # --params-url.
+  # More than one needs corpus to be a bucket.
+  params:
+    replicas: 1
+    resources: {}
+
+# The PartSpecService the agni pods read datasheet facts from, such as another release's datasheet
+# read service, http://<release>-params.<namespace>.svc:8090. Empty reads this release's read pods
+# when it runs datasheets, and none otherwise (agni issue 2481).
+params:
+  url: ""

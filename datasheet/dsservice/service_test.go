@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-
 	"github.com/panyam/agni/core/param"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -34,6 +33,7 @@ type fakeDraftStore struct {
 	saveErr    error
 	saved      *dsapi.Draft
 	publishErr error
+	listing    []*parampb.Datasheet
 }
 
 func (f *fakeDraftStore) Get(context.Context, string) (*dsapi.Draft, bool, error) {
@@ -60,6 +60,11 @@ func (f *fakeDraftStore) Publish(context.Context, string) (*Published, error) {
 		return nil, f.publishErr
 	}
 	return &Published{Generation: 7}, nil
+}
+
+func (f *fakeDraftStore) PutListing(_ context.Context, rows []*parampb.Datasheet) (uint64, error) {
+	f.listing = rows
+	return 8, nil
 }
 
 // fakeDocExtractor stands in for the OS extractor. `available` drives the gate, and `doc`/`err`
@@ -383,5 +388,36 @@ func TestExtractAndAnnotateReportAMissingCorpus(t *testing.T) {
 	set := &dsapi.AnnotationSet{Author: "alice"}
 	if _, err := an.SaveAnnotations(ctx, &dsapi.SaveAnnotationsRequest{Uri: uri, Set: set}); !errors.Is(err, ErrNoCorpus) {
 		t.Errorf("SaveAnnotations with no corpus = %v, want ErrNoCorpus", err)
+	}
+}
+
+// A listing with a row the corpus could not key is refused before anything is written, and so is one
+// that would unlist every document (agni issue 2516).
+func TestPutListingWritesOnlyRowsItCanKey(t *testing.T) {
+	ctx := context.Background()
+	store := &fakeDraftStore{}
+	svc := NewDatasheetService(nil, store, nil, nil)
+	for name, bad := range map[string][]*parampb.Datasheet{
+		"no pdf": {{Pdf: "ti/LM1117.pdf"}, {Vendor: "ti"}},
+		"twice":  {{Pdf: "ti/LM1117.pdf"}, {Pdf: "ti/LM1117.pdf"}},
+		"empty":  nil,
+	} {
+		if _, err := svc.PutListing(ctx, &dsapi.PutListingRequest{Datasheets: bad}); !errors.Is(err, service.ErrInvalidArgument) {
+			t.Errorf("%s: PutListing = %v; want InvalidArgument", name, err)
+		}
+	}
+	if store.listing != nil {
+		t.Fatalf("a refused listing was written: %v", store.listing)
+	}
+	good := []*parampb.Datasheet{{Pdf: "ti/LM1117.pdf", Variants: []string{"LM1117"}}, {Pdf: "ti/TPS54331.pdf", Variants: []string{"TPS54331DR"}}}
+	resp, err := svc.PutListing(ctx, &dsapi.PutListingRequest{Datasheets: good})
+	if err != nil || resp.GetDocuments() != 2 || resp.GetGeneration() != 8 {
+		t.Fatalf("PutListing = %v, %v; want 2 documents at the store's generation", resp, err)
+	}
+	if len(store.listing) != 2 || store.listing[1].GetPdf() != "ti/TPS54331.pdf" {
+		t.Errorf("the store was handed %v; want the request's rows", store.listing)
+	}
+	if _, err := NewDatasheetService(nil, nil, nil, nil).PutListing(ctx, &dsapi.PutListingRequest{Datasheets: good}); !errors.Is(err, ErrNoCorpus) {
+		t.Errorf("PutListing with no corpus = %v; want ErrNoCorpus", err)
 	}
 }

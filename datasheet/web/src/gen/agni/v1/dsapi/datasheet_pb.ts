@@ -8,6 +8,8 @@ import type { Candidate } from "../candidate/candidate_pb";
 import { file_agni_v1_candidate_candidate } from "../candidate/candidate_pb";
 import type { BBox, Document } from "../doc/doc_pb";
 import { file_agni_v1_doc_doc } from "../doc/doc_pb";
+import type { Datasheet } from "../param/listing_pb";
+import { file_agni_v1_param_listing } from "../param/listing_pb";
 import type { Parameter, PartSpec } from "../param/param_pb";
 import { file_agni_v1_param_param } from "../param/param_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -16,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/dsapi/datasheet.proto.
  */
 export const file_agni_v1_dsapi_datasheet: GenFile = /*@__PURE__*/
-  fileDesc("Ch1hZ25pL3YxL2RzYXBpL2RhdGFzaGVldC5wcm90bxINYWduaS52MS5kc2FwaSIhChJHZXREb2N1bWVudFJlcXVlc3QSCwoDdXJpGAEgASgJImwKE0dldERvY3VtZW50UmVzcG9uc2USEQoJZXh0cmFjdGVkGAEgASgIEicKCGRvY3VtZW50GAIgASgLMhUuYWduaS52MS5kb2MuRG9jdW1lbnQSGQoRZXh0cmFjdF9hdmFpbGFibGUYAyABKAgiIgoTRXh0cmFjdERvY0lSUmVxdWVzdBILCgN1cmkYASABKAkiPwoURXh0cmFjdERvY0lSUmVzcG9uc2USJwoIZG9jdW1lbnQYASABKAsyFS5hZ25pLnYxLmRvYy5Eb2N1bWVudCJjCgVEcmFmdBILCgNtcG4YASABKAkSJQoEc3BlYxgCIAEoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSFQoNZG9jdW1lbnRfdXJpcxgDIAMoCRIPCgd2ZXJzaW9uGAQgASgJIh4KD0dldERyYWZ0UmVxdWVzdBILCgNtcG4YASABKAkiRgoQR2V0RHJhZnRSZXNwb25zZRINCgVmb3VuZBgBIAEoCBIjCgVkcmFmdBgCIAEoCzIULmFnbmkudjEuZHNhcGkuRHJhZnQiKQoRTGlzdERyYWZ0c1JlcXVlc3QSFAoMZG9jdW1lbnRfdXJpGAEgASgJIjoKEkxpc3REcmFmdHNSZXNwb25zZRIkCgZkcmFmdHMYASADKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0Ik0KEFNhdmVEcmFmdFJlcXVlc3QSIwoFZHJhZnQYASABKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0EhQKDGJhc2VfdmVyc2lvbhgCIAEoCSJYChFTYXZlRHJhZnRSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEjIKCHByb2JsZW1zGAIgAygLMiAuYWduaS52MS5kc2FwaS5WYWxpZGF0aW9uUHJvYmxlbSIiChNQdWJsaXNoRHJhZnRSZXF1ZXN0EgsKA21wbhgBIAEoCSKTAQoUUHVibGlzaERyYWZ0UmVzcG9uc2USEQoJcHVibGlzaGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIyCghwcm9ibGVtcxgDIAMoCzIgLmFnbmkudjEuZHNhcGkuVmFsaWRhdGlvblByb2JsZW0SEAoIcmVwbGFjZWQYBCABKAgSEgoKZ2VuZXJhdGlvbhgFIAEoBCKjAQoRVmFsaWRhdGlvblByb2JsZW0SMwoEa2luZBgBIAEoDjIlLmFnbmkudjEuZHNhcGkuVmFsaWRhdGlvblByb2JsZW0uS2luZBIPCgdtZXNzYWdlGAIgASgJIkgKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEhMKD0tJTkRfU1RSVUNUVVJBTBABEhUKEUtJTkRfQ09NUExFVEVORVNTEAIi0QEKEFJlZ2lvbkFubm90YXRpb24SEQoJcmVnaW9uX2lkGAEgASgJEgwKBHR5cGUYAiABKAkSJAoEYmJveBgDIAEoCzIRLmFnbmkudjEuZG9jLkJCb3hIAIgBARIMCgRwYWdlGAQgASgFEgwKBGtpbmQYBSABKAkSDQoFbGFiZWwYBiABKAkSLgoMZHJhZnRfcGFyYW1zGAcgAygLMhguYWduaS52MS5wYXJhbS5QYXJhbWV0ZXISEgoKY29uZmlkZW5jZRgIIAEoAUIHCgVfYmJveCJlCg1Bbm5vdGF0aW9uU2V0Eg4KBmRvY19pZBgBIAEoCRIOCgZhdXRob3IYAiABKAkSNAoLYW5ub3RhdGlvbnMYAyADKAsyHy5hZ25pLnYxLmRzYXBpLlJlZ2lvbkFubm90YXRpb24iJAoVR2V0QW5ub3RhdGlvbnNSZXF1ZXN0EgsKA3VyaRgBIAEoCSJEChZHZXRBbm5vdGF0aW9uc1Jlc3BvbnNlEioKBHNldHMYASADKAsyHC5hZ25pLnYxLmRzYXBpLkFubm90YXRpb25TZXQiUAoWU2F2ZUFubm90YXRpb25zUmVxdWVzdBIpCgNzZXQYASABKAsyHC5hZ25pLnYxLmRzYXBpLkFubm90YXRpb25TZXQSCwoDdXJpGAIgASgJIhkKF1NhdmVBbm5vdGF0aW9uc1Jlc3BvbnNlIlUKGFByb3Bvc2VDYW5kaWRhdGVzUmVxdWVzdBILCgN1cmkYASABKAkSCwoDbXBuGAIgASgJEg4KBnN5bWJvbBgDIAEoCRIPCgdkb2NfcmVmGAQgASgJInUKGVByb3Bvc2VDYW5kaWRhdGVzUmVzcG9uc2USEQoJZXh0cmFjdGVkGAEgASgIEjQKCmNhbmRpZGF0ZXMYAiADKAsyIC5hZ25pLnYxLmRzYXBpLlByb3Bvc2VkQ2FuZGlkYXRlEg8KB3JlZnVzZWQYAyABKAUicQoRUHJvcG9zZWRDYW5kaWRhdGUSLwoJY2FuZGlkYXRlGAEgASgLMhwuYWduaS52MS5jYW5kaWRhdGUuQ2FuZGlkYXRlEisKCXBhcmFtZXRlchgCIAEoCzIYLmFnbmkudjEucGFyYW0uUGFyYW1ldGVyMrMGChBEYXRhc2hlZXRTZXJ2aWNlElQKC0dldERvY3VtZW50EiEuYWduaS52MS5kc2FwaS5HZXREb2N1bWVudFJlcXVlc3QaIi5hZ25pLnYxLmRzYXBpLkdldERvY3VtZW50UmVzcG9uc2USZgoRUHJvcG9zZUNhbmRpZGF0ZXMSJy5hZ25pLnYxLmRzYXBpLlByb3Bvc2VDYW5kaWRhdGVzUmVxdWVzdBooLmFnbmkudjEuZHNhcGkuUHJvcG9zZUNhbmRpZGF0ZXNSZXNwb25zZRJLCghHZXREcmFmdBIeLmFnbmkudjEuZHNhcGkuR2V0RHJhZnRSZXF1ZXN0Gh8uYWduaS52MS5kc2FwaS5HZXREcmFmdFJlc3BvbnNlElEKCkxpc3REcmFmdHMSIC5hZ25pLnYxLmRzYXBpLkxpc3REcmFmdHNSZXF1ZXN0GiEuYWduaS52MS5kc2FwaS5MaXN0RHJhZnRzUmVzcG9uc2USTgoJU2F2ZURyYWZ0Eh8uYWduaS52MS5kc2FwaS5TYXZlRHJhZnRSZXF1ZXN0GiAuYWduaS52MS5kc2FwaS5TYXZlRHJhZnRSZXNwb25zZRJXCgxQdWJsaXNoRHJhZnQSIi5hZ25pLnYxLmRzYXBpLlB1Ymxpc2hEcmFmdFJlcXVlc3QaIy5hZ25pLnYxLmRzYXBpLlB1Ymxpc2hEcmFmdFJlc3BvbnNlElcKDEV4dHJhY3REb2NJUhIiLmFnbmkudjEuZHNhcGkuRXh0cmFjdERvY0lSUmVxdWVzdBojLmFnbmkudjEuZHNhcGkuRXh0cmFjdERvY0lSUmVzcG9uc2USXQoOR2V0QW5ub3RhdGlvbnMSJC5hZ25pLnYxLmRzYXBpLkdldEFubm90YXRpb25zUmVxdWVzdBolLmFnbmkudjEuZHNhcGkuR2V0QW5ub3RhdGlvbnNSZXNwb25zZRJgCg9TYXZlQW5ub3RhdGlvbnMSJS5hZ25pLnYxLmRzYXBpLlNhdmVBbm5vdGF0aW9uc1JlcXVlc3QaJi5hZ25pLnYxLmRzYXBpLlNhdmVBbm5vdGF0aW9uc1Jlc3BvbnNlQjdaNWdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZGF0YXNoZWV0L2dlbi9nby9hZ25pL3YxL2RzYXBpYgZwcm90bzM", [file_agni_v1_candidate_candidate, file_agni_v1_doc_doc, file_agni_v1_param_param]);
+  fileDesc("Ch1hZ25pL3YxL2RzYXBpL2RhdGFzaGVldC5wcm90bxINYWduaS52MS5kc2FwaSIhChJHZXREb2N1bWVudFJlcXVlc3QSCwoDdXJpGAEgASgJImwKE0dldERvY3VtZW50UmVzcG9uc2USEQoJZXh0cmFjdGVkGAEgASgIEicKCGRvY3VtZW50GAIgASgLMhUuYWduaS52MS5kb2MuRG9jdW1lbnQSGQoRZXh0cmFjdF9hdmFpbGFibGUYAyABKAgiIgoTRXh0cmFjdERvY0lSUmVxdWVzdBILCgN1cmkYASABKAkiPwoURXh0cmFjdERvY0lSUmVzcG9uc2USJwoIZG9jdW1lbnQYASABKAsyFS5hZ25pLnYxLmRvYy5Eb2N1bWVudCJjCgVEcmFmdBILCgNtcG4YASABKAkSJQoEc3BlYxgCIAEoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSFQoNZG9jdW1lbnRfdXJpcxgDIAMoCRIPCgd2ZXJzaW9uGAQgASgJIh4KD0dldERyYWZ0UmVxdWVzdBILCgNtcG4YASABKAkiRgoQR2V0RHJhZnRSZXNwb25zZRINCgVmb3VuZBgBIAEoCBIjCgVkcmFmdBgCIAEoCzIULmFnbmkudjEuZHNhcGkuRHJhZnQiKQoRTGlzdERyYWZ0c1JlcXVlc3QSFAoMZG9jdW1lbnRfdXJpGAEgASgJIjoKEkxpc3REcmFmdHNSZXNwb25zZRIkCgZkcmFmdHMYASADKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0Ik0KEFNhdmVEcmFmdFJlcXVlc3QSIwoFZHJhZnQYASABKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0EhQKDGJhc2VfdmVyc2lvbhgCIAEoCSJYChFTYXZlRHJhZnRSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEjIKCHByb2JsZW1zGAIgAygLMiAuYWduaS52MS5kc2FwaS5WYWxpZGF0aW9uUHJvYmxlbSJBChFQdXRMaXN0aW5nUmVxdWVzdBIsCgpkYXRhc2hlZXRzGAEgAygLMhguYWduaS52MS5wYXJhbS5EYXRhc2hlZXQiOwoSUHV0TGlzdGluZ1Jlc3BvbnNlEhEKCWRvY3VtZW50cxgBIAEoBRISCgpnZW5lcmF0aW9uGAIgASgEIiIKE1B1Ymxpc2hEcmFmdFJlcXVlc3QSCwoDbXBuGAEgASgJIpMBChRQdWJsaXNoRHJhZnRSZXNwb25zZRIRCglwdWJsaXNoZWQYASABKAgSDgoGcmVhc29uGAIgASgJEjIKCHByb2JsZW1zGAMgAygLMiAuYWduaS52MS5kc2FwaS5WYWxpZGF0aW9uUHJvYmxlbRIQCghyZXBsYWNlZBgEIAEoCBISCgpnZW5lcmF0aW9uGAUgASgEIqMBChFWYWxpZGF0aW9uUHJvYmxlbRIzCgRraW5kGAEgASgOMiUuYWduaS52MS5kc2FwaS5WYWxpZGF0aW9uUHJvYmxlbS5LaW5kEg8KB21lc3NhZ2UYAiABKAkiSAoES2luZBIUChBLSU5EX1VOU1BFQ0lGSUVEEAASEwoPS0lORF9TVFJVQ1RVUkFMEAESFQoRS0lORF9DT01QTEVURU5FU1MQAiLRAQoQUmVnaW9uQW5ub3RhdGlvbhIRCglyZWdpb25faWQYASABKAkSDAoEdHlwZRgCIAEoCRIkCgRiYm94GAMgASgLMhEuYWduaS52MS5kb2MuQkJveEgAiAEBEgwKBHBhZ2UYBCABKAUSDAoEa2luZBgFIAEoCRINCgVsYWJlbBgGIAEoCRIuCgxkcmFmdF9wYXJhbXMYByADKAsyGC5hZ25pLnYxLnBhcmFtLlBhcmFtZXRlchISCgpjb25maWRlbmNlGAggASgBQgcKBV9iYm94ImUKDUFubm90YXRpb25TZXQSDgoGZG9jX2lkGAEgASgJEg4KBmF1dGhvchgCIAEoCRI0Cgthbm5vdGF0aW9ucxgDIAMoCzIfLmFnbmkudjEuZHNhcGkuUmVnaW9uQW5ub3RhdGlvbiIkChVHZXRBbm5vdGF0aW9uc1JlcXVlc3QSCwoDdXJpGAEgASgJIkQKFkdldEFubm90YXRpb25zUmVzcG9uc2USKgoEc2V0cxgBIAMoCzIcLmFnbmkudjEuZHNhcGkuQW5ub3RhdGlvblNldCJQChZTYXZlQW5ub3RhdGlvbnNSZXF1ZXN0EikKA3NldBgBIAEoCzIcLmFnbmkudjEuZHNhcGkuQW5ub3RhdGlvblNldBILCgN1cmkYAiABKAkiGQoXU2F2ZUFubm90YXRpb25zUmVzcG9uc2UiVQoYUHJvcG9zZUNhbmRpZGF0ZXNSZXF1ZXN0EgsKA3VyaRgBIAEoCRILCgNtcG4YAiABKAkSDgoGc3ltYm9sGAMgASgJEg8KB2RvY19yZWYYBCABKAkidQoZUHJvcG9zZUNhbmRpZGF0ZXNSZXNwb25zZRIRCglleHRyYWN0ZWQYASABKAgSNAoKY2FuZGlkYXRlcxgCIAMoCzIgLmFnbmkudjEuZHNhcGkuUHJvcG9zZWRDYW5kaWRhdGUSDwoHcmVmdXNlZBgDIAEoBSJxChFQcm9wb3NlZENhbmRpZGF0ZRIvCgljYW5kaWRhdGUYASABKAsyHC5hZ25pLnYxLmNhbmRpZGF0ZS5DYW5kaWRhdGUSKwoJcGFyYW1ldGVyGAIgASgLMhguYWduaS52MS5wYXJhbS5QYXJhbWV0ZXIyhgcKEERhdGFzaGVldFNlcnZpY2USVAoLR2V0RG9jdW1lbnQSIS5hZ25pLnYxLmRzYXBpLkdldERvY3VtZW50UmVxdWVzdBoiLmFnbmkudjEuZHNhcGkuR2V0RG9jdW1lbnRSZXNwb25zZRJmChFQcm9wb3NlQ2FuZGlkYXRlcxInLmFnbmkudjEuZHNhcGkuUHJvcG9zZUNhbmRpZGF0ZXNSZXF1ZXN0GiguYWduaS52MS5kc2FwaS5Qcm9wb3NlQ2FuZGlkYXRlc1Jlc3BvbnNlEksKCEdldERyYWZ0Eh4uYWduaS52MS5kc2FwaS5HZXREcmFmdFJlcXVlc3QaHy5hZ25pLnYxLmRzYXBpLkdldERyYWZ0UmVzcG9uc2USUQoKTGlzdERyYWZ0cxIgLmFnbmkudjEuZHNhcGkuTGlzdERyYWZ0c1JlcXVlc3QaIS5hZ25pLnYxLmRzYXBpLkxpc3REcmFmdHNSZXNwb25zZRJOCglTYXZlRHJhZnQSHy5hZ25pLnYxLmRzYXBpLlNhdmVEcmFmdFJlcXVlc3QaIC5hZ25pLnYxLmRzYXBpLlNhdmVEcmFmdFJlc3BvbnNlElcKDFB1Ymxpc2hEcmFmdBIiLmFnbmkudjEuZHNhcGkuUHVibGlzaERyYWZ0UmVxdWVzdBojLmFnbmkudjEuZHNhcGkuUHVibGlzaERyYWZ0UmVzcG9uc2USUQoKUHV0TGlzdGluZxIgLmFnbmkudjEuZHNhcGkuUHV0TGlzdGluZ1JlcXVlc3QaIS5hZ25pLnYxLmRzYXBpLlB1dExpc3RpbmdSZXNwb25zZRJXCgxFeHRyYWN0RG9jSVISIi5hZ25pLnYxLmRzYXBpLkV4dHJhY3REb2NJUlJlcXVlc3QaIy5hZ25pLnYxLmRzYXBpLkV4dHJhY3REb2NJUlJlc3BvbnNlEl0KDkdldEFubm90YXRpb25zEiQuYWduaS52MS5kc2FwaS5HZXRBbm5vdGF0aW9uc1JlcXVlc3QaJS5hZ25pLnYxLmRzYXBpLkdldEFubm90YXRpb25zUmVzcG9uc2USYAoPU2F2ZUFubm90YXRpb25zEiUuYWduaS52MS5kc2FwaS5TYXZlQW5ub3RhdGlvbnNSZXF1ZXN0GiYuYWduaS52MS5kc2FwaS5TYXZlQW5ub3RhdGlvbnNSZXNwb25zZUI3WjVnaXRodWIuY29tL3BhbnlhbS9hZ25pL2RhdGFzaGVldC9nZW4vZ28vYWduaS92MS9kc2FwaWIGcHJvdG8z", [file_agni_v1_candidate_candidate, file_agni_v1_doc_doc, file_agni_v1_param_listing, file_agni_v1_param_param]);
 
 /**
  * @generated from message agni.v1.dsapi.GetDocumentRequest
@@ -295,6 +297,52 @@ export const SaveDraftResponseSchema: GenMessage<SaveDraftResponse> = /*@__PURE_
   messageDesc(file_agni_v1_dsapi_datasheet, 10);
 
 /**
+ * @generated from message agni.v1.dsapi.PutListingRequest
+ */
+export type PutListingRequest = Message<"agni.v1.dsapi.PutListingRequest"> & {
+  /**
+   * datasheets are the listing's rows. A row's document is set by the server that reads it, so it
+   * is ignored here.
+   *
+   * @generated from field: repeated agni.v1.param.Datasheet datasheets = 1;
+   */
+  datasheets: Datasheet[];
+};
+
+/**
+ * Describes the message agni.v1.dsapi.PutListingRequest.
+ * Use `create(PutListingRequestSchema)` to create a new message.
+ */
+export const PutListingRequestSchema: GenMessage<PutListingRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheet, 11);
+
+/**
+ * @generated from message agni.v1.dsapi.PutListingResponse
+ */
+export type PutListingResponse = Message<"agni.v1.dsapi.PutListingResponse"> & {
+  /**
+   * documents is how many rows the listing holds.
+   *
+   * @generated from field: int32 documents = 1;
+   */
+  documents: number;
+
+  /**
+   * generation is the corpus generation after the write.
+   *
+   * @generated from field: uint64 generation = 2;
+   */
+  generation: bigint;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.PutListingResponse.
+ * Use `create(PutListingResponseSchema)` to create a new message.
+ */
+export const PutListingResponseSchema: GenMessage<PutListingResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheet, 12);
+
+/**
  * @generated from message agni.v1.dsapi.PublishDraftRequest
  */
 export type PublishDraftRequest = Message<"agni.v1.dsapi.PublishDraftRequest"> & {
@@ -309,7 +357,7 @@ export type PublishDraftRequest = Message<"agni.v1.dsapi.PublishDraftRequest"> &
  * Use `create(PublishDraftRequestSchema)` to create a new message.
  */
 export const PublishDraftRequestSchema: GenMessage<PublishDraftRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 11);
+  messageDesc(file_agni_v1_dsapi_datasheet, 13);
 
 /**
  * @generated from message agni.v1.dsapi.PublishDraftResponse
@@ -353,7 +401,7 @@ export type PublishDraftResponse = Message<"agni.v1.dsapi.PublishDraftResponse">
  * Use `create(PublishDraftResponseSchema)` to create a new message.
  */
 export const PublishDraftResponseSchema: GenMessage<PublishDraftResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 12);
+  messageDesc(file_agni_v1_dsapi_datasheet, 14);
 
 /**
  * ValidationProblem is one thing wrong with a PartSpec, classified so a client can treat the two
@@ -383,7 +431,7 @@ export type ValidationProblem = Message<"agni.v1.dsapi.ValidationProblem"> & {
  * Use `create(ValidationProblemSchema)` to create a new message.
  */
 export const ValidationProblemSchema: GenMessage<ValidationProblem> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 13);
+  messageDesc(file_agni_v1_dsapi_datasheet, 15);
 
 /**
  * @generated from enum agni.v1.dsapi.ValidationProblem.Kind
@@ -417,7 +465,7 @@ export enum ValidationProblem_Kind {
  * Describes the enum agni.v1.dsapi.ValidationProblem.Kind.
  */
 export const ValidationProblem_KindSchema: GenEnum<ValidationProblem_Kind> = /*@__PURE__*/
-  enumDesc(file_agni_v1_dsapi_datasheet, 13, 0);
+  enumDesc(file_agni_v1_dsapi_datasheet, 15, 0);
 
 /**
  * RegionAnnotation is one human judgement about one region of a datasheet. It holds the region's
@@ -493,7 +541,7 @@ export type RegionAnnotation = Message<"agni.v1.dsapi.RegionAnnotation"> & {
  * Use `create(RegionAnnotationSchema)` to create a new message.
  */
 export const RegionAnnotationSchema: GenMessage<RegionAnnotation> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 14);
+  messageDesc(file_agni_v1_dsapi_datasheet, 16);
 
 /**
  * AnnotationSet is ONE author's overlay for ONE datasheet, with their drawn and tagged regions.
@@ -525,7 +573,7 @@ export type AnnotationSet = Message<"agni.v1.dsapi.AnnotationSet"> & {
  * Use `create(AnnotationSetSchema)` to create a new message.
  */
 export const AnnotationSetSchema: GenMessage<AnnotationSet> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 15);
+  messageDesc(file_agni_v1_dsapi_datasheet, 17);
 
 /**
  * @generated from message agni.v1.dsapi.GetAnnotationsRequest
@@ -544,7 +592,7 @@ export type GetAnnotationsRequest = Message<"agni.v1.dsapi.GetAnnotationsRequest
  * Use `create(GetAnnotationsRequestSchema)` to create a new message.
  */
 export const GetAnnotationsRequestSchema: GenMessage<GetAnnotationsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 16);
+  messageDesc(file_agni_v1_dsapi_datasheet, 18);
 
 /**
  * @generated from message agni.v1.dsapi.GetAnnotationsResponse
@@ -564,7 +612,7 @@ export type GetAnnotationsResponse = Message<"agni.v1.dsapi.GetAnnotationsRespon
  * Use `create(GetAnnotationsResponseSchema)` to create a new message.
  */
 export const GetAnnotationsResponseSchema: GenMessage<GetAnnotationsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 17);
+  messageDesc(file_agni_v1_dsapi_datasheet, 19);
 
 /**
  * @generated from message agni.v1.dsapi.SaveAnnotationsRequest
@@ -591,7 +639,7 @@ export type SaveAnnotationsRequest = Message<"agni.v1.dsapi.SaveAnnotationsReque
  * Use `create(SaveAnnotationsRequestSchema)` to create a new message.
  */
 export const SaveAnnotationsRequestSchema: GenMessage<SaveAnnotationsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 18);
+  messageDesc(file_agni_v1_dsapi_datasheet, 20);
 
 /**
  * @generated from message agni.v1.dsapi.SaveAnnotationsResponse
@@ -604,7 +652,7 @@ export type SaveAnnotationsResponse = Message<"agni.v1.dsapi.SaveAnnotationsResp
  * Use `create(SaveAnnotationsResponseSchema)` to create a new message.
  */
 export const SaveAnnotationsResponseSchema: GenMessage<SaveAnnotationsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 19);
+  messageDesc(file_agni_v1_dsapi_datasheet, 21);
 
 /**
  * @generated from message agni.v1.dsapi.ProposeCandidatesRequest
@@ -643,7 +691,7 @@ export type ProposeCandidatesRequest = Message<"agni.v1.dsapi.ProposeCandidatesR
  * Use `create(ProposeCandidatesRequestSchema)` to create a new message.
  */
 export const ProposeCandidatesRequestSchema: GenMessage<ProposeCandidatesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 20);
+  messageDesc(file_agni_v1_dsapi_datasheet, 22);
 
 /**
  * @generated from message agni.v1.dsapi.ProposeCandidatesResponse
@@ -674,7 +722,7 @@ export type ProposeCandidatesResponse = Message<"agni.v1.dsapi.ProposeCandidates
  * Use `create(ProposeCandidatesResponseSchema)` to create a new message.
  */
 export const ProposeCandidatesResponseSchema: GenMessage<ProposeCandidatesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 21);
+  messageDesc(file_agni_v1_dsapi_datasheet, 23);
 
 /**
  * ProposedCandidate is a candidate with the row it becomes when a person accepts it. The row is not
@@ -699,7 +747,7 @@ export type ProposedCandidate = Message<"agni.v1.dsapi.ProposedCandidate"> & {
  * Use `create(ProposedCandidateSchema)` to create a new message.
  */
 export const ProposedCandidateSchema: GenMessage<ProposedCandidate> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheet, 22);
+  messageDesc(file_agni_v1_dsapi_datasheet, 24);
 
 /**
  * DatasheetService serves a datasheet's doc-IR to the extraction workbench. It is the analogue
@@ -795,6 +843,20 @@ export const DatasheetService: GenService<{
     methodKind: "unary";
     input: typeof PublishDraftRequestSchema;
     output: typeof PublishDraftResponseSchema;
+  },
+  /**
+   * PutListing replaces the corpus's listing, which document covers which part, with the request's
+   * rows (agni issue 2516). The corpus tooling produces the whole listing, so the last write wins. A
+   * row with no pdf, or two rows with one pdf, is refused (Connect InvalidArgument) and nothing is
+   * written. How the corpus stores the rows is its own business. A listing written moves the corpus
+   * generation, so a server caching resolutions asks again.
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetService.PutListing
+   */
+  putListing: {
+    methodKind: "unary";
+    input: typeof PutListingRequestSchema;
+    output: typeof PutListingResponseSchema;
   },
   /**
    * ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes

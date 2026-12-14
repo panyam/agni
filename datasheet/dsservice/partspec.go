@@ -22,7 +22,7 @@ var ErrCorpusNotReady = errors.New("the published corpus cannot be served")
 // PartSpecService is the read side of the published corpus, the contract's PartSpecService (agni
 // issue 749). `agni serve --params-url` reads this service's published specs through it. It serves
 // published specs only, through store, and never a workbench draft. It answers through the root
-// module's service.PartSpecService, the one `agni params serve` runs (agni issue 2474), and adds only
+// module's service.PartSpecService, the one `agnids params serve` runs (agni issue 2474), and adds only
 // the answer for a server with no corpus.
 type PartSpecService struct {
 	corpus *service.PartSpecService

@@ -44,6 +44,31 @@ func OpenAnswers(ctx context.Context, value string, opts ...Option) (Answers, er
 	for _, f := range opts {
 		f(&o)
 	}
+	ls, err := openLive(ctx, "answers-store", "answers", value, o)
+	if err != nil {
+		return nil, err
+	}
+	if ls.dir != "" {
+		return answersDir{dir: ls.dir, drv: ls.drv, m: ls.m}, nil
+	}
+	return &answersBucket{drv: ls.drv, m: ls.m, creds: ls.creds}, nil
+}
+
+// liveStore is a store a flag names by URL, opened as a live mount: a folder, through goapplib's
+// folder driver with WithLocks, or a bucket prefix, through its bucket driver. dir is the folder's
+// path, "" for a bucket.
+type liveStore struct {
+	m     mounts.Mount
+	creds mounts.Credentials
+	drv   mounts.Writer
+	dir   string
+}
+
+// openLive opens the store flag names: file:///path or a bare path, created if absent, or
+// s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>. A bucket
+// signs in as --uploads does, with the server's own credentials, and o's endpoints point it at
+// another API. name names the mount.
+func openLive(ctx context.Context, flag, name, value string, o options) (*liveStore, error) {
 	scheme, rest, _ := strings.Cut(value, "://")
 	var m mounts.Mount
 	var creds mounts.Credentials
@@ -51,18 +76,18 @@ func OpenAnswers(ctx context.Context, value string, opts ...Option) (Answers, er
 	switch scheme {
 	case "s3", "gs", "azblob":
 		if bucket, _, _ := strings.Cut(rest, "/"); bucket == "" || strings.ContainsAny(rest, "?#") {
-			return nil, fmt.Errorf("--answers-store %q names no bucket; write it as %s://<bucket>/<prefix>", value, scheme)
+			return nil, fmt.Errorf("--%s %q names no bucket; write it as %s://<bucket>/<prefix>", flag, value, scheme)
 		}
-		m = mounts.Mount{Name: "answers", Source: strings.TrimSuffix(value, "/"), Mode: mounts.ModeLive}
+		m = mounts.Mount{Name: name, Source: strings.TrimSuffix(value, "/"), Mode: mounts.ModeLive}
 	default:
-		dir, err := folderOf("answers-store", value, answersSchemes)
+		dir, err := folderOf(flag, value, answersSchemes)
 		if err != nil {
 			return nil, err
 		}
 		if err := os.MkdirAll(dir, 0o750); err != nil {
-			return nil, fmt.Errorf("--answers-store %q: %w", value, err)
+			return nil, fmt.Errorf("--%s %q: %w", flag, value, err)
 		}
-		return answersDir{dir: dir, drv: folder.New(folder.WithLocks()), m: mounts.Mount{Name: "answers", Kind: mounts.KindFolder, Source: dir, Mode: mounts.ModeLive}}, nil
+		return &liveStore{dir: dir, drv: folder.New(folder.WithLocks()), m: mounts.Mount{Name: name, Kind: mounts.KindFolder, Source: dir, Mode: mounts.ModeLive}}, nil
 	}
 	switch scheme {
 	case "s3":
@@ -76,18 +101,18 @@ func OpenAnswers(ctx context.Context, value string, opts ...Option) (Answers, er
 		if o.gcsEndpoint != "" {
 			gopts = append(gopts, gcsdrv.WithEndpoint(o.gcsEndpoint))
 		}
-		// Application Default Credentials sign the requests, with write access, since the server puts
-		// answers. A fake at --gcs-endpoint takes no token.
+		// Application Default Credentials sign the requests, with write access, since the server
+		// writes. A fake at --gcs-endpoint takes no token.
 		if ts, err := google.DefaultTokenSource(ctx, gcsReadWrite); err == nil {
 			creds = mounts.Bearer(ts)
 		} else if o.gcsEndpoint == "" {
-			return nil, fmt.Errorf("--answers-store %q: no Application Default Credentials: %w", value, err)
+			return nil, fmt.Errorf("--%s %q: no Application Default Credentials: %w", flag, value, err)
 		}
 		m.Kind, drv = mounts.KindGCS, gcsdrv.New(nil, gopts...)
 	case "azblob":
 		_, after, _ := strings.Cut(rest, "/")
 		if cont, _, _ := strings.Cut(after, "/"); cont == "" {
-			return nil, fmt.Errorf("--answers-store %q names no container; write it as azblob://<account>/<container>/<prefix>", value)
+			return nil, fmt.Errorf("--%s %q names no container; write it as azblob://<account>/<container>/<prefix>", flag, value)
 		}
 		var aopts []azdrv.Option
 		if o.azblobEndpoint != "" {
@@ -96,11 +121,11 @@ func OpenAnswers(ctx context.Context, value string, opts ...Option) (Answers, er
 		account, _, _ := strings.Cut(rest, "/")
 		c, err := azdrv.DefaultCredentials(account)
 		if err != nil {
-			return nil, fmt.Errorf("--answers-store %q: %w", value, err)
+			return nil, fmt.Errorf("--%s %q: %w", flag, value, err)
 		}
 		m.Kind, creds, drv = mounts.KindAzBlob, c, azdrv.New(nil, aopts...)
 	}
-	return &answersBucket{drv: drv, m: m, creds: creds}, nil
+	return &liveStore{m: m, creds: creds, drv: drv}, nil
 }
 
 // answerPath is where key's entry sits under the folder or prefix. It refuses anything but 64

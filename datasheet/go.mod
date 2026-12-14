@@ -4,9 +4,10 @@ go 1.27.5
 
 require (
 	connectrpc.com/connect v1.21.1
+	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/panyam/agni v0.0.0
-	github.com/panyam/goapplib v0.8.34
-	github.com/panyam/goapplib/storage v0.8.34
+	github.com/panyam/goapplib v0.8.35
+	github.com/panyam/goapplib/storage v0.8.35
 	github.com/panyam/oneauth v0.4.1
 	github.com/panyam/servicekit v0.2.10
 	github.com/spf13/cobra v1.10.2
@@ -92,11 +93,11 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/panyam/goapplib/dsmigrate v0.8.17 // indirect
-	github.com/panyam/goapplib/storage/backends/gae v0.8.34 // indirect
-	github.com/panyam/goapplib/storage/backends/gorm v0.8.34 // indirect
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.34 // indirect
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.34 // indirect
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.34 // indirect
+	github.com/panyam/goapplib/storage/backends/gae v0.8.35 // indirect
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.35 // indirect
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.35 // indirect
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.35 // indirect
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.35 // indirect
 	github.com/panyam/goapplib/storage/drivers/s3 v0.8.34 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
@@ -111,6 +112,7 @@ require (
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/ryszard/goskiplist v0.0.0-20150312221310-2dfbae5fcf46 // indirect
 	github.com/spf13/afero v1.15.0 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.8.1 // indirect
@@ -127,6 +129,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
 	go.opentelemetry.io/otel/sdk/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
+	go.shabbyrobe.org/gocovmerge v0.0.0-20230507111327-fa4f82cfbf4d // indirect
 	go4.org v0.0.0-20260112195520-a5071408f32f // indirect
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
@@ -136,6 +139,7 @@ require (
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
+	golang.org/x/tools v0.52.1-0.20261106145633-d407941a339a // indirect
 	google.golang.org/api v0.312.0 // indirect
 	google.golang.org/genproto v0.0.0-20261012220534-4341edf3f941 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972 // indirect

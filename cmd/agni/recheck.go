@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/service"
 )
@@ -98,6 +99,34 @@ func recheckParts(ctx context.Context, prep *service.Preparer, names func(contex
 		}
 		if err != nil && ctx.Err() == nil {
 			log.Printf("note: rechecking stored designs after a pack changed: %v", err)
+		}
+	}
+}
+
+// watchCorpus asks a --params-url corpus its generation every interval, on a role that prepares
+// designs, and tells w when it moved, so a publish makes the parts that follow the corpus again, such
+// as a board's class layer, without waiting for a request (agni issue 2501). An unreachable corpus
+// is logged once until it answers again, and the server keeps serving.
+func watchCorpus(ctx context.Context, corpus *param.Remote, interval time.Duration, w *packWrites, log *serveLog) {
+	tick := time.NewTicker(interval)
+	defer tick.Stop()
+	down := false
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+		moved, err := corpus.Refresh(ctx)
+		switch {
+		case err != nil && !down && ctx.Err() == nil:
+			log.Printf("note: asking the datasheet corpus its generation: %v", err)
+			down = true
+		case err == nil:
+			down = false
+			if moved {
+				w.heard()
+			}
 		}
 	}
 }

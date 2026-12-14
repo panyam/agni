@@ -251,3 +251,19 @@ func TestAskingMakesPrefetchResolve(t *testing.T) {
 }
 
 func isParamSet(p ParamProvider) bool { _, ok := p.(ParamSet); return ok }
+
+// A board's class layer keys on VersionOf its corpus, so a corpus the engine wraps to ask for its
+// symbols still names the generation it answers at (agni issue 2501).
+func TestAskingKeepsTheCorpusVersion(t *testing.T) {
+	f := resolverOf()
+	remote, _ := remoteAt(f, time.Minute)
+	if err := remote.Prefetch(context.Background(), []string{"LM1117"}); err != nil {
+		t.Fatal(err)
+	}
+	if VersionOf(remote) == "" {
+		t.Fatal("the bare Remote names no version (the control)")
+	}
+	if got, want := VersionOf(Asking(remote, []string{"VIN"})), VersionOf(remote); got != want {
+		t.Errorf("VersionOf the asking corpus = %q; want the Remote's %q", got, want)
+	}
+}

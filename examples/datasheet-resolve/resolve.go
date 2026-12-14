@@ -126,8 +126,10 @@ func reviewRail(published fstest.MapFS) (review.ItemResult, error) {
 	if err != nil {
 		return review.ItemResult{}, err
 	}
-	parts := func() (map[string]string, error) { return map[string]string{"LM1117": lm1117Doc}, nil }
-	corpus := dsservice.NewDerivingStore(store, docs{d}, parts, recipes, nil)
+	// The corpus's index.yaml names LM1117's datasheet by its ordering code, under the mount that
+	// holds the PDFs.
+	listing := param.NewIndexListing(fstest.MapFS{param.IndexFile: {Data: []byte("documents:\n  - pdf: ti/LM1117.pdf\n    kind: datasheet\n    variants: [LM1117]\n")}}, "datasheets")
+	corpus := dsservice.NewDerivingStore(store, docs{d}, listing, recipes, nil)
 	// What agni serve --params-url builds: the engine asks the corpus for every datasheet symbol
 	// its rules declare whenever a model build prefetches.
 	specs := e.AskingSpecs(param.NewRemote(corpus, time.Minute))
