@@ -198,7 +198,9 @@ else
 fi
 
 step 7 "a browser walk reads PMIC_IO_1V8's claims on rev 2b, its domain lens, and a Pack panel draft"
-waits "2423 2424 2425" "the Pack panel, the claims section and the colour-by lens are not built, and the walk is not written"
+# The claims section and the Pack panel's draft are walked by web/browser/pack-walk.spec.ts in the
+# browser suite (agni issues 2423 and 2424). The step waits on the colour-by lens alone.
+waits 2425 "the colour-by lens is not built; web/browser/pack-walk.spec.ts walks the claims section and a Pack panel draft"
 
 {
   echo "# make -C exercises properties"
