@@ -1,11 +1,14 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -25,7 +28,7 @@ import (
 // It composes the same server as `serve`, through runViewer, so the two cannot drift into
 // answering differently about the same design.
 func openCmd() *cobra.Command {
-	var addr, webDir string
+	var addr, webDir, marksDir string
 	c := &cobra.Command{
 		Use:   "open <design>",
 		Short: "Serve one design and print the URL that shows it",
@@ -66,6 +69,11 @@ func openCmd() *cobra.Command {
 			}
 
 			view := "/mounts/" + u.Mount + "/" + u.Path + "/view"
+			if marksDir == "" {
+				if marksDir, err = defaultMarksDir(m.Source); err != nil {
+					return err
+				}
+			}
 			return runViewer(cmd, viewerOpts{
 				addr:        addr,
 				webDir:      webDir,
@@ -75,10 +83,12 @@ func openCmd() *cobra.Command {
 				},
 				requireViewer: true,
 				designCache:   defaultDesignCache,
+				marksDir:      marksDir,
 			})
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", "", "address to listen on; empty picks a free port on loopback, which is what keeps two open runs from colliding and keeps a design directory off the network")
+	c.Flags().StringVar(&marksDir, "marks-dir", "", "folder to keep this design's marks and acknowledgements in. Defaults to one folder per project under your user state folder ($XDG_STATE_HOME/agni/marks, ~/.local/state/agni/marks on Linux, the user config folder's agni/marks elsewhere), so marks survive a restart with no setup")
 	c.Flags().StringVar(&webDir, "web-dir", "", "directory holding the viewer's own assets; see `agni serve --help`. Defaults to "+defaultWebDir+", then web_dir in the nearest agni.yaml, then "+envWebDir)
 	return c
 }
@@ -153,4 +163,29 @@ func openBanner(w io.Writer, rawURL string, m mounts.Mount, designURI, viewPath 
 	fmt.Fprintf(w, "\ntrace a signal on it:\n  agni trace --mount %s=%s %s --from <ref.pin> --to <ref.pin> --server %s\n",
 		m.Name, m.Source, designURI, base)
 	fmt.Fprintf(w, "\nCtrl-C to stop.\n")
+}
+
+// defaultMarksDir is where `agni open` keeps a project's marks with no flag (agni issue 1594): one
+// folder per project root under the user's state folder. The folder is named by a hash of the
+// root's absolute path, since `open` names its mount after the project, and two projects of one
+// name elsewhere on the disk must not share marks.
+func defaultMarksDir(root string) (string, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	base := os.Getenv("XDG_STATE_HOME")
+	if base == "" {
+		if runtime.GOOS == "linux" {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				return "", fmt.Errorf("finding a folder for marks: %w; pass --marks-dir", err)
+			}
+			base = filepath.Join(home, ".local", "state")
+		} else if base, err = os.UserConfigDir(); err != nil {
+			return "", fmt.Errorf("finding a folder for marks: %w; pass --marks-dir", err)
+		}
+	}
+	h := sha256.Sum256([]byte(filepath.Clean(abs)))
+	return filepath.Join(base, "agni", "marks", hex.EncodeToString(h[:8])), nil
 }

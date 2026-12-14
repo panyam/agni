@@ -103,13 +103,13 @@ describe("the drawer buttons", () => {
       expect(await rightChips()).toEqual(["Checks", "Review", "Agreement"]);
 
       await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
-      await expect.poll(openTabs).toEqual(["checks", "rules", "lexicon", "coverage"]);
+      await expect.poll(openTabs).toEqual(["checks", "rules", "lexicon", "coverage", "marks"]);
       await move("rules", "Move to Review (right)");
       await expect.poll(openTabs, { message: "Rules opens beside Review, in Review's drawer" }).toEqual(["review", "rules"]);
       expect(await rightChips()).toEqual(["Checks", "Review", "Agreement"]);
 
       await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
-      await expect.poll(openTabs, { message: "Checks' drawer lost Rules" }).toEqual(["checks", "lexicon", "coverage"]);
+      await expect.poll(openTabs, { message: "Checks' drawer lost Rules" }).toEqual(["checks", "lexicon", "coverage", "marks"]);
       await move("lexicon", "New drawer on the right");
       await expect.poll(rightChips, { message: "a new drawer adds a chip" }).toEqual(["Checks", "Review", "Agreement", "Pack"]);
 

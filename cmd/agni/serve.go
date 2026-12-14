@@ -557,6 +557,9 @@ type viewerOpts struct {
 	// store is the opened --store, where the server keeps its records: designs, projects, snapshot
 	// definitions, review runs, runtime mounts, connections and tokens. Nil without --store.
 	store *storeurl.Store
+	// marksDir is a folder to keep marks in when there is no store, as `agni open` keeps them per user
+	// (agni issue 1594). Ignored when store is set, since marks then live in the store.
+	marksDir string
 	// uploadsDir is --uploads' folder, where the server keeps uploaded files by hash.
 	uploadsDir string
 	// githubAPI is the GitHub REST API's base URL, which a github:// mount reads through.
@@ -1162,15 +1165,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		reviewStore = newReviewStore(recs)
 	}
-	// Marks are kept beside the review runs in --store (agni issue 2397). Without it, every mark method
-	// answers FAILED_PRECONDITION and names the flag.
-	var markStore service.MarkStore
-	if o.store != nil {
-		recs, err := storeRecords(o.store, storeMarksDir)
-		if err != nil {
-			return err
-		}
-		markStore = recordsMarkStore{recs: recs}
+	// Marks are kept beside the review runs in --store (agni issue 2397), or in agni open's per-user
+	// folder (agni issue 1594). Without either, every mark method answers FAILED_PRECONDITION.
+	markStore, err := markStoreFor(o)
+	if err != nil {
+		return err
 	}
 	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
 	if err != nil {

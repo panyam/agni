@@ -20,6 +20,26 @@ const storeMarksDir = "marks"
 // file beside the volume never breaks a listing.
 const markFileSuffix = ".json"
 
+// markStoreFor is where a server keeps marks: in --store's marks folder, or else in o.marksDir as a
+// folder of records, or nowhere, and then every mark method answers FAILED_PRECONDITION.
+func markStoreFor(o viewerOpts) (service.MarkStore, error) {
+	switch {
+	case o.store != nil:
+		recs, err := storeRecords(o.store, storeMarksDir)
+		if err != nil {
+			return nil, err
+		}
+		return recordsMarkStore{recs: recs}, nil
+	case o.marksDir != "":
+		recs, err := records.NewDir(o.marksDir)
+		if err != nil {
+			return nil, fmt.Errorf("the marks folder %s: %w", o.marksDir, err)
+		}
+		return recordsMarkStore{recs: recs}, nil
+	}
+	return nil, nil
+}
+
 // recordsMarkStore is the service.MarkStore under agni serve --store. Each mark is one protojson
 // record at "{series key}/{id}.json", so two people marking at once write two records, and an
 // update reads the record's version and writes it back with Replace.

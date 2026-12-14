@@ -5,8 +5,9 @@ description: "A note anchored in a design, kept beside it on the server, and rea
 
 Agni issue 1613 decided this design, and mission #1611's tickets build it. Agni issue 2397 built
 MarkService, the store, the part, pin, net and finding anchors, and team acknowledgements in the
-Checks panel. Personal marks wait on #2398, marks on a part, a pin or a net in the viewer on #1594,
-and points and areas on #1617. Each section below says when a part of it is still a proposal.
+Checks panel. Agni issues 1594 and 1616 built marks on a part, a pin or a net in the viewer, with
+their changed and missing readings, and `agni open`'s per-user marks folder. Personal marks wait on
+#2398, resolving on #1615, links on #1614, and points and areas on #1617. Each section below says when a part of it is still a proposal.
 `make -C exercises markup` walks the mission, and each step still to come waits on its ticket.
 
 Picture a review of Jetson's cut. The engineer marks C38 with "suspect, check its value", and marks
@@ -164,8 +165,11 @@ server with no `--store` keeps no marks. Its MarkService answers FAILED_PRECONDI
 - Still a proposal, with #2174: an export as one file of the series' marks, so marks travel between
   machines.
 
-The browser engine answers every mark rpc UNIMPLEMENTED, so a viewer with no server offers no
-Acknowledge. #1594 decides whether its IndexedDB store comes with the first marks or after them.
+`agni open` has no store, so it keeps marks in a folder of records under the user's state folder,
+one per project root, named by a hash of the root's path. `--marks-dir` picks another folder.
+
+The browser engine answers every mark rpc UNIMPLEMENTED, so a viewer with no server offers no mark
+and no Acknowledge. Its IndexedDB store is #2512.
 
 ## What agni keeps already
 

@@ -47,6 +47,8 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   { id: "rules", title: "Rules", defaultPlacement: CHECKS },
   { id: "lexicon", title: "Pack", defaultPlacement: CHECKS },
   { id: "coverage", title: "Coverage", defaultPlacement: CHECKS },
+  // The marks on the design's series, beside the findings they sit with (agni issue 1594).
+  { id: "marks", title: "Marks", defaultPlacement: CHECKS },
   // How well the schematic and the board agree (agni issues 1590 and 2003), the diff view (WS9-005)
   // and its changed-item list (WS9-006) compare the design with something else. A first visit
   // rarely does, so they share a right drawer and the grid keeps the drawing (agni issue 2257).

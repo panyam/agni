@@ -49,7 +49,7 @@ func TestAMarkReadsWhatBecameOfItsAnchor(t *testing.T) {
 		{"an untouched part", func(m check.Model) (map[string]string, bool) { return marks.Component(m, "R1") }, marks.Changed, "pin 1 TX to TXD"},
 		{"a pin whose net was renamed", func(m check.Model) (map[string]string, bool) { return marks.Pin(m, "R1", "1") }, marks.Changed, "net TX to TXD"},
 		{"a renamed net", func(m check.Model) (map[string]string, bool) { return marks.Net(m, "TX") }, marks.Missing, "nothing in this revision"},
-		{"a net a removed part left", func(m check.Model) (map[string]string, bool) { return marks.Net(m, "GND") }, marks.Changed, "members C1.2, C2.2 to C1.2"},
+		{"a net a removed part left", func(m check.Model) (map[string]string, bool) { return marks.Net(m, "GND") }, marks.Changed, "C2 is gone; member C2.2 is gone"},
 		{"a net whose part changed value", func(m check.Model) (map[string]string, bool) { return marks.Subject(m, "net", "VBUS", "") }, marks.Changed, "C1 value 100n to 220n"},
 	} {
 		recorded, ok := a.record(m1)

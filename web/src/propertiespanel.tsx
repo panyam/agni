@@ -13,6 +13,8 @@ export interface PropertiesView {
   // setWalkKinds lists the walk kinds a part offers (ListWalkKinds, agni issue 1341). Until it is
   // called, the panel offers no walk.
   setWalkKinds?: (kinds: WalkKindItem[]) => void;
+  // startMark opens the mark form for the selection, as the B key does (agni issue 1594).
+  startMark?: () => void;
 }
 
 export interface PropertiesHandlers {
@@ -29,8 +31,31 @@ export interface PropertiesHandlers {
   // onLengths measures the selected net and its differential-pair partner, against the net (agni
   // issue 2061).
   onLengths?: (net: string) => void;
+  // onMark keeps a mark with a note on the selected part, pin or net (agni issue 1594). Absent, the
+  // panel offers no mark.
+  onMark?: (sel: Selection, note: string) => void;
   // onAssignment opens the assignment behind a claim in the Pack panel (agni issue 2424).
   onAssignment?: (name: string) => void;
+}
+
+// MarkForm takes a mark's note. Enter keeps it, and Escape closes the form.
+function MarkForm(props: { onSubmit: (note: string) => void; onDone: () => void }) {
+  const [note, setNote] = createSignal("");
+  let input: HTMLInputElement | undefined;
+  queueMicrotask(() => input?.focus());
+  return (
+    <form
+      class="pr-mark-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        props.onSubmit(note().trim());
+        props.onDone();
+      }}
+    >
+      <input ref={input} data-mark-note placeholder="a note the team sees" value={note()} onInput={(e) => setNote(e.currentTarget.value)} onKeyDown={(e) => e.key === "Escape" && props.onDone()} />
+      <button type="submit" class="pr-mark-save">keep</button>
+    </form>
+  );
 }
 
 function emptyState(): PropertiesState {
@@ -167,8 +192,10 @@ function RefList(props: {
   );
 }
 
-function PropertiesPanel(props: { state: () => PropertiesState; handlers: PropertiesHandlers; walkKinds?: Accessor<WalkKindItem[]> }) {
+function PropertiesPanel(props: { state: () => PropertiesState; handlers: PropertiesHandlers; walkKinds?: Accessor<WalkKindItem[]>; marking?: Accessor<boolean>; setMarking?: (on: boolean) => void }) {
   const s = props.state;
+  // A part, a pin or a net can carry a mark. An area or a bus cannot.
+  const markable = () => !!props.handlers.onMark && !!s().sel && ["component", "pin", "net"].includes(s().sel!.kind);
   // The sheet an entity was picked on carries into the entity it leads to, so a walk inside the
   // panel keeps its breadcrumb.
   const sheetId = createMemo(() => {
@@ -211,7 +238,15 @@ function PropertiesPanel(props: { state: () => PropertiesState; handlers: Proper
         <div class="pr-head">
           <span class="pr-kind">{s().kind}</span>
           <span class="pr-title">{s().title}</span>
+          <Show when={markable() && !props.marking?.()}>
+            <button type="button" class="pr-mark" data-action="mark" title="Mark this with a note the team sees, and find it again on later revisions (B)" onClick={() => props.setMarking?.(true)}>
+              mark
+            </button>
+          </Show>
         </div>
+      </Show>
+      <Show when={markable() && props.marking?.()}>
+        <MarkForm onDone={() => props.setMarking?.(false)} onSubmit={(note) => props.handlers.onMark?.(s().sel!, note)} />
       </Show>
       <Show when={s().note}>
         <div class="pr-note">{s().note}</div>
@@ -334,6 +369,14 @@ export function propertiesPanelIsland(
 ): { island: SolidIsland; view: PropertiesView } {
   const [state, setState] = signalView<PropertiesState>(emptyState());
   const [walkKinds, setWalkKinds] = createSignal<WalkKindItem[]>([]);
-  const island = new SolidIsland("properties", el, () => <PropertiesPanel state={state} handlers={handlers} walkKinds={walkKinds} />, eventBus);
-  return { island, view: { setState, setWalkKinds } };
+  const [marking, setMarking] = createSignal(false);
+  // A new selection closes a mark form opened for the last one. The presenter pushes several states
+  // for one selection as its rows arrive, and those leave the form, and the note being typed, alone.
+  const selKey = (sel?: Selection) => (sel ? JSON.stringify([sel.kind, sel.ref, sel.pin, sel.net, sel.refs]) : "");
+  const setStateClosing = (st: PropertiesState) => {
+    if (selKey(st.sel) !== selKey(state().sel)) setMarking(false);
+    setState(st);
+  };
+  const island = new SolidIsland("properties", el, () => <PropertiesPanel state={state} handlers={handlers} walkKinds={walkKinds} marking={marking} setMarking={setMarking} />, eventBus);
+  return { island, view: { setState: setStateClosing, setWalkKinds, startMark: () => setMarking(true) } };
 }

@@ -795,6 +795,22 @@
     .checks-acked { margin-top: 10px; }
     .checks-acked-head { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
     .check-ack-by { margin-left: 6px; font-size: 10px; opacity: 0.7; }
+    .pr-mark { font: inherit; font-size: 10px; margin-left: 8px; padding: 0 6px; border: 1px solid var(--line-d7dbe0); border-radius: 9px; background: var(--bg-f6f7f9); color: var(--fg-2563eb); cursor: pointer; }
+    .pr-mark-form { display: flex; gap: 4px; margin: 4px 0; font-size: 11px; }
+    .pr-mark-form input { font: inherit; font-size: 11px; flex: 1 1 8em; min-width: 0; }
+    .marks { font-size: 12px; }
+    .marks-empty, .marks-error { padding: 6px 8px; font-size: 12px; }
+    .marks-error { color: var(--fg-b91c1c); }
+    .marks-list { list-style: none; margin: 0; padding: 0; }
+    .marks-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 2px 8px; padding: 5px 8px; border-bottom: 1px solid var(--line-d7dbe0); cursor: pointer; }
+    .marks-row.marks-missing { cursor: default; opacity: 0.75; }
+    .marks-title { font-weight: 600; }
+    .marks-state { font-size: 10px; text-transform: uppercase; color: var(--fg-8b93a0); }
+    .marks-changed .marks-state { color: var(--fg-6b5400); }
+    .marks-missing .marks-state { color: var(--fg-b91c1c); }
+    .marks-reason, .marks-from, .marks-by { grid-column: 1 / -1; font-size: 11px; color: var(--fg-8b93a0); }
+    .marks-changed .marks-reason { color: var(--fg-6b5400); }
+    .marks-delete { font: inherit; font-size: 10px; border: none; background: none; color: var(--fg-8b93a0); cursor: pointer; }
     .check-context:hover { border-color: var(--line-2563eb); text-decoration: underline; }
     .check-context-role { color: var(--fg-8b93a0); margin-right: 4px; }
     /* An inconclusive result is not a defect (agni issue 350). It takes a "?" in the severity column
