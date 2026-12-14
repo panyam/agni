@@ -683,7 +683,7 @@ func OutputCurrentSymbols() []string {
 func OutputCurrentLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 	var out []*parampb.Parameter
 	for _, p := range spec.Parameters {
-		if !slices.Contains(outputCurrentSymbols, alnumUpper(p.Symbol)) {
+		if !slices.Contains(outputCurrentSymbols, param.SymbolKey(p.Symbol)) {
 			continue
 		}
 		q, ok := param.InBaseUnit(p)
@@ -709,7 +709,7 @@ func SeedsAnySymbol(m Model, syms []string) bool {
 	}
 	want := make(map[string]bool, len(syms))
 	for _, s := range syms {
-		want[alnumUpper(s)] = true
+		want[param.SymbolKey(s)] = true
 	}
 	for _, c := range m.Components() {
 		spec := m.PartSpec(c.RefDes)
@@ -717,7 +717,7 @@ func SeedsAnySymbol(m Model, syms []string) bool {
 			continue
 		}
 		for _, p := range spec.GetParameters() {
-			if want[alnumUpper(p.GetSymbol())] {
+			if want[param.SymbolKey(p.GetSymbol())] {
 				return true
 			}
 		}
@@ -763,13 +763,13 @@ func UnseededSymbols(m Model, syms []string, classes []string) []UnmetDependency
 		spec := m.PartSpec(c.RefDes)
 		have := map[string]bool{}
 		for _, prm := range spec.GetParameters() {
-			have[alnumUpper(prm.GetSymbol())] = true
+			have[param.SymbolKey(prm.GetSymbol())] = true
 		}
 		for _, s := range syms {
-			if s == "" || have[alnumUpper(s)] {
+			if s == "" || have[param.SymbolKey(s)] {
 				continue
 			}
-			key := strings.ToUpper(mpn) + "\x00" + alnumUpper(s)
+			key := strings.ToUpper(mpn) + "\x00" + param.SymbolKey(s)
 			if seen[key] {
 				continue
 			}
@@ -807,7 +807,7 @@ func UnconvertedSymbols(m Model, syms []string, classes []string) []UnconvertedP
 	}
 	want := make(map[string]bool, len(syms))
 	for _, s := range syms {
-		want[alnumUpper(s)] = true
+		want[param.SymbolKey(s)] = true
 	}
 	return unconverted(m, want, classes)
 }
@@ -842,7 +842,7 @@ func unconverted(m Model, want map[string]bool, classes []string) []UnconvertedP
 		}
 		spec := m.PartSpec(c.RefDes)
 		for _, p := range spec.GetParameters() {
-			if want != nil && !want[alnumUpper(p.GetSymbol())] {
+			if want != nil && !want[param.SymbolKey(p.GetSymbol())] {
 				continue
 			}
 			unit, bad := param.UnconvertedUnit(p)
@@ -898,7 +898,7 @@ const icEsdFloorVolts = 2000
 func EsdRatingLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 	var out []*parampb.Parameter
 	for _, p := range spec.Parameters {
-		sym := alnumUpper(p.Symbol)
+		sym := param.SymbolKey(p.Symbol)
 		if !esdSymbols[sym] {
 			continue
 		}
@@ -930,19 +930,7 @@ var esdSystemLevelModels = map[string]bool{"IEC": true, "CONTACT": true, "AIR": 
 // a DECLARED attribute (esd_test_model = iec | hbm | cdm | ...), never parsed from the Name text, and
 // an unstated or handling-model rating does not credit (WS3-077).
 func esdIsSystemLevel(p *parampb.Parameter) bool {
-	return esdSystemLevelModels[alnumUpper(p.Attributes["esd_test_model"])]
-}
-
-// alnumUpper reduces a symbol to its uppercase alphanumeric characters. A datasheet prints one symbol
-// in several spellings (V_ESD, V(ESD), VESD), and all of them collapse to one key.
-func alnumUpper(s string) string {
-	var b strings.Builder
-	for _, r := range strings.ToUpper(s) {
-		if (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
+	return esdSystemLevelModels[param.SymbolKey(p.Attributes["esd_test_model"])]
 }
 
 // SupplyInputPin reports whether a pin consumes a supply rail, format-neutrally. Both datasheet rail
