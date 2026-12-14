@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `7952c879f`.
+Last pruned 2026-12-14, at `401dfe96a`.
 
 ## At a glance
 
@@ -27,15 +27,15 @@ Last pruned 2026-12-14, at `7952c879f`.
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
   `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
   published, then judged. It needs `make setup` and `make samples-oracle`.
-- **#2505, shared datasheet corpus** (6 of 9, active). PR 2529 (20d24ac) closed #2528: the
-  workbench answers under `/datasheets/` on agni's host, so one sign-in covers both; `team-up`
-  brings up the datasheet side; `team-reset` keeps the bucket. `make -C exercises corpus` passed 20,
-  waited 1 (#2503), failed 0 on the branch. PR 2535 moves PR 2530's listing client under
-  `/datasheets/api` too. Next: #2503, then #2523. Follow-ups are on #2515, and the demo flake is
-  #2533.
+- **#2505, shared datasheet corpus** (7 of 10, active). PR 2527 (401dfe96a) closed #2523: agni
+  reads datasheet facts only through a datasheet service. A project names `datasheets:`, a folder
+  as `file://./params`, which agni serves with `agnids`; `params:` is refused; one `--datasheets`
+  replaces `--params` and `--params-url`; `agnids` ships beside `agni`; agni-samples v0.1.26 is
+  pinned. #2503 is in PR 2532 (another session). Follow-ups are on #2536 (the folder readers' move
+  into the datasheet module, `agnids import`) and #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+- This run (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
 - Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's

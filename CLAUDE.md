@@ -80,7 +80,9 @@ or a connection. Never add a free-text field to it.
 ## Commands and traps for every session
 
 - `make build`, `make test`, `make agni`, `make install`. `make agni` writes `bin/agni` and does NOT
-  update the `agni` on PATH, which `make install` writes. Verify a CLI fix with the right one.
+  update the `agni` on PATH, which `make install` writes. Verify a CLI fix with the right one. Both
+  write `agnids` beside `agni`, which agni starts for a `datasheets: [file://./params]` folder.
+  A test gets one from `agnidstest.Setenv` (agni 2523).
 - `make testall` is the full gate and CI runs exactly it. From a worktree run `make -k testall`.
 - CI lives in `scripts/ci.sh`. `make ci` runs every group locally, and `make ci-<group>` runs one.
   Workflows only set up tools and call `make ci-<group>`, and `scripts/local-ci check-workflows`
