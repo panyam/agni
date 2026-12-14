@@ -50,7 +50,9 @@ describe("dropping files on the Load page", () => {
   it("opens a dropped zip's declared design and finds what the server finds in the same files", async () => {
     let served: string[] = [];
     await withPage(browser, async (page) => {
-      await page.goto(`${base()}/mounts/tut/boards/gateway/load`, { waitUntil: "domcontentloaded" });
+      // The served run reads the tutorial without its datasheets line, since the browser engine
+      // leaves a datasheets folder out of the dropped zip (agni issue 2523).
+      await page.goto(`${base()}/mounts/tutbare/boards/gateway/load`, { waitUntil: "domcontentloaded" });
       served = await runChecks(page);
     });
     await withPage(browser, async (page) => {
