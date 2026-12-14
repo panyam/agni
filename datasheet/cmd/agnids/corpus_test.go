@@ -109,6 +109,34 @@ func TestRefusedPublishWritesNothing(t *testing.T) {
 
 // A corpus repository's CI runs --check. A missing or a stale index fails and says what to run, and a
 // rebuild makes it pass.
+// A corpus's listing is checked when its index is: a listing a server could not key fails the rebuild,
+// names the problem, and writes no index. Without a listing, or with a good one, the rebuild runs
+// (agni issue 2536).
+func TestIndexRefusesAListingItCannotKey(t *testing.T) {
+	dir := draftCorpus(t)
+	good := "documents:\n  - pdf: acme/ldo.pdf\n    variants: [ACME-LDO-1V8]\n"
+	twice := good + "  - pdf: acme/./ldo.pdf\n    variants: [ACME-LDO-1V8]\n"
+	listing := filepath.Join(dir, folder.IndexFile)
+	index := filepath.Join(dir, corpus.IndexFile)
+	for name, yaml := range map[string]string{"no pdf": "documents:\n  - kind: datasheet\n", "a pdf listed twice": twice, "not yaml": "documents: ["} {
+		if err := os.WriteFile(listing, []byte(yaml), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := runAgnids(t, "index", dir); err == nil || !strings.Contains(err.Error(), folder.IndexFile) {
+			t.Errorf("%s: index = %v; want a refusal naming %s", name, err, folder.IndexFile)
+		}
+		if _, err := os.Stat(index); !os.IsNotExist(err) {
+			t.Fatalf("%s: the refused rebuild wrote %s", name, corpus.IndexFile)
+		}
+	}
+	if err := os.WriteFile(listing, []byte(good), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 1") {
+		t.Errorf("with a good listing, index = %q, %v; want generation 1 (the control)", out, err)
+	}
+}
+
 func TestIndexCheckCatchesAHandEdit(t *testing.T) {
 	dir := draftCorpus(t)
 	if _, err := runAgnids(t, "index", dir, "--check"); err == nil || !strings.Contains(err.Error(), "has no "+corpus.IndexFile) {

@@ -14,6 +14,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
+	"github.com/panyam/agni/datasheet/folder"
 	"github.com/panyam/agni/internal/storeurl"
 )
 
@@ -157,6 +158,8 @@ func indexCmd() *cobra.Command {
 		Long: `Walk a published corpus, validate every spec as LoadSet does, and rewrite its index
 (` + corpus.IndexFile + `). The generation advances only when the entries changed. A file that does not
 validate, or two files claiming one MPN, fail the rebuild and leave the index as it was.
+The corpus's listing (` + folder.IndexFile + `) is optional. When there is one, a listing that does not
+parse, a row with no pdf, or a pdf listed twice fails the rebuild too.
 
 With --check, write nothing and exit non-zero when the index is missing or does not match the files,
 listing each MPN that differs.
@@ -172,6 +175,9 @@ listing each MPN that differs.
 			}
 			fsys, err := c.FS(cmd.Context())
 			if err != nil {
+				return err
+			}
+			if err := checkListing(fsys); err != nil {
 				return err
 			}
 			version, err := versionOrNone(cmd.Context(), c, corpus.IndexFile)
@@ -222,4 +228,25 @@ func readIndex(fsys fs.FS) (*corpus.Index, error) {
 		return nil, nil
 	}
 	return ix, err
+}
+
+// checkListing refuses a corpus whose listing, index.yaml, a server could not key: one that does not
+// parse, a row with no pdf, or a pdf listed twice. A corpus with no listing passes, since the listing
+// is optional (agni issue 2536). PutListing refuses the same rows from the workbench.
+func checkListing(fsys fs.FS) error {
+	data, err := fs.ReadFile(fsys, folder.IndexFile)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("%s: %w", folder.IndexFile, err)
+	}
+	rows, err := folder.ParseIndex(data)
+	if err != nil {
+		return err
+	}
+	if err := folder.CheckListing(rows); err != nil {
+		return fmt.Errorf("%s: %w", folder.IndexFile, err)
+	}
+	return nil
 }
