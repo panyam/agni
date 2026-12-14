@@ -1071,9 +1071,10 @@ func (x *RuleSetGroupKind) GetGroupKind() *config.GroupKind {
 }
 
 type RuleSetAssert struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "rulesets/{rule_set}/asserts/{assert}"
-	Assert        *config.Assert         `protobuf:"bytes,2,opt,name=assert,proto3" json:"assert,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "rulesets/{rule_set}/asserts/{assert}"
+	// assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+	Assertion     *config.Assert `protobuf:"bytes,2,opt,name=assertion,proto3" json:"assertion,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1115,9 +1116,9 @@ func (x *RuleSetAssert) GetName() string {
 	return ""
 }
 
-func (x *RuleSetAssert) GetAssert() *config.Assert {
+func (x *RuleSetAssert) GetAssertion() *config.Assert {
 	if x != nil {
-		return x.Assert
+		return x.Assertion
 	}
 	return nil
 }
@@ -1427,10 +1428,10 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\x10RuleSetGroupKind\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x128\n" +
 	"\n" +
-	"group_kind\x18\x02 \x01(\v2\x19.agni.v1.config.GroupKindR\tgroupKind\"S\n" +
+	"group_kind\x18\x02 \x01(\v2\x19.agni.v1.config.GroupKindR\tgroupKind\"Y\n" +
 	"\rRuleSetAssert\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12.\n" +
-	"\x06assert\x18\x02 \x01(\v2\x16.agni.v1.config.AssertR\x06assert\"\x8d\x01\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x124\n" +
+	"\tassertion\x18\x02 \x01(\v2\x16.agni.v1.config.AssertR\tassertion\"\x8d\x01\n" +
 	"\x1eListRuleSetEdgeClassesResponse\x12C\n" +
 	"\fedge_classes\x18\x01 \x03(\v2 .agni.v1.webapi.RuleSetEdgeClassR\vedgeClasses\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8a\x01\n" +
@@ -1533,7 +1534,7 @@ var file_agni_v1_webapi_rulesets_proto_depIdxs = []int32{
 	1,  // 15: agni.v1.webapi.SyncRuleSetResponse.rule_set:type_name -> agni.v1.webapi.RuleSet
 	31, // 16: agni.v1.webapi.RuleSetEdgeClass.edge_class:type_name -> agni.v1.config.EdgeClass
 	32, // 17: agni.v1.webapi.RuleSetGroupKind.group_kind:type_name -> agni.v1.config.GroupKind
-	26, // 18: agni.v1.webapi.RuleSetAssert.assert:type_name -> agni.v1.config.Assert
+	26, // 18: agni.v1.webapi.RuleSetAssert.assertion:type_name -> agni.v1.config.Assert
 	15, // 19: agni.v1.webapi.ListRuleSetEdgeClassesResponse.edge_classes:type_name -> agni.v1.webapi.RuleSetEdgeClass
 	16, // 20: agni.v1.webapi.ListRuleSetGroupKindsResponse.group_kinds:type_name -> agni.v1.webapi.RuleSetGroupKind
 	17, // 21: agni.v1.webapi.ListRuleSetAssertsResponse.asserts:type_name -> agni.v1.webapi.RuleSetAssert

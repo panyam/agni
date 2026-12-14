@@ -197,11 +197,12 @@ class RuleSetGroupKind(_message.Message):
     def __init__(self, name: _Optional[str] = ..., group_kind: _Optional[_Union[_packs_pb2.GroupKind, _Mapping]] = ...) -> None: ...
 
 class RuleSetAssert(_message.Message):
-    __slots__ = ("name",)
+    __slots__ = ("name", "assertion")
     NAME_FIELD_NUMBER: _ClassVar[int]
-    ASSERT_FIELD_NUMBER: _ClassVar[int]
+    ASSERTION_FIELD_NUMBER: _ClassVar[int]
     name: str
-    def __init__(self, name: _Optional[str] = ..., **kwargs) -> None: ...
+    assertion: _packs_pb2.Assert
+    def __init__(self, name: _Optional[str] = ..., assertion: _Optional[_Union[_packs_pb2.Assert, _Mapping]] = ...) -> None: ...
 
 class ListRuleSetEdgeClassesResponse(_message.Message):
     __slots__ = ("edge_classes", "next_page_token")

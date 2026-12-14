@@ -216,7 +216,8 @@ message RuleSetGroupKind {
 
 message RuleSetAssert {
   string name = 1; // "rulesets/{rule_set}/asserts/{assert}"
-  agni.v1.config.Assert assert = 2;
+  // assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+  agni.v1.config.Assert assertion = 2;
 }
 
 message ListRuleSetEdgeClassesResponse {

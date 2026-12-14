@@ -6793,8 +6793,9 @@ pub struct RuleSetAssert {
     /// "rulesets/{rule_set}/asserts/{assert}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
     #[prost(message, optional, tag="2")]
-    pub assert: ::core::option::Option<super::config::Assert>,
+    pub assertion: ::core::option::Option<super::config::Assert>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListRuleSetEdgeClassesResponse {

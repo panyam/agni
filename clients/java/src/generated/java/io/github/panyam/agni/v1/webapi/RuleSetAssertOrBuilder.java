@@ -31,17 +31,29 @@ public interface RuleSetAssertOrBuilder extends
       getNameBytes();
 
   /**
-   * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
-   * @return Whether the assert field is set.
+   * <pre>
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   * </pre>
+   *
+   * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
+   * @return Whether the assertion field is set.
    */
-  boolean hasAssert();
+  boolean hasAssertion();
   /**
-   * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
-   * @return The assert.
+   * <pre>
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   * </pre>
+   *
+   * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
+   * @return The assertion.
    */
-  io.github.panyam.agni.v1.config.Assert getAssert();
+  io.github.panyam.agni.v1.config.Assert getAssertion();
   /**
-   * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+   * <pre>
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   * </pre>
+   *
+   * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
    */
-  io.github.panyam.agni.v1.config.AssertOrBuilder getAssertOrBuilder();
+  io.github.panyam.agni.v1.config.AssertOrBuilder getAssertionOrBuilder();
 }

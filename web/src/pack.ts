@@ -87,7 +87,7 @@ export interface PackClients {
     listRuleSets(req: { pageSize?: number }): Promise<{ ruleSets: { name: string; title: string }[] }>;
     listRuleSetEdgeClasses(req: { parent: string }): Promise<{ edgeClasses: { name: string }[] }>;
     listRuleSetGroupKinds(req: { parent: string }): Promise<{ groupKinds: { name: string; groupKind?: { key: string; roles: string[] } }[] }>;
-    listRuleSetAsserts(req: { parent: string }): Promise<{ asserts: { name: string; assert?: { template: string; params?: { kind: string } } }[] }>;
+    listRuleSetAsserts(req: { parent: string }): Promise<{ asserts: { name: string; assertion?: { template: string; params?: { kind: string } } }[] }>;
     renderRuleSet(req: { name: string }): Promise<RenderedPack>;
   };
   drafts?: {
@@ -228,7 +228,7 @@ export class PackPresenter {
         return [
           ...ec.edgeClasses.map((e) => row("edge class", last(e.name), "")),
           ...gk.groupKinds.map((g) => row("group kind", last(g.name), g.groupKind ? `key ${g.groupKind.key}, roles ${g.groupKind.roles.join(", ")}` : "")),
-          ...as.asserts.map((a) => row("assert", last(a.name), a.assert ? `${a.assert.template} over ${a.assert.params?.kind ?? ""}` : "")),
+          ...as.asserts.map((a) => row("assert", last(a.name), a.assertion ? `${a.assertion.template} over ${a.assertion.params?.kind ?? ""}` : "")),
         ];
       }
     }

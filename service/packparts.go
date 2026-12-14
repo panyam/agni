@@ -212,7 +212,7 @@ func (s *RuleSetService) ListRuleSetAsserts(ctx context.Context, req *webapi.Lis
 	idx, next := paginate(len(all), req.GetPageSize(), req.GetPageToken(), orderedAt(len(all)))
 	out := &webapi.ListRuleSetAssertsResponse{NextPageToken: next}
 	for _, i := range idx {
-		out.Asserts = append(out.Asserts, &webapi.RuleSetAssert{Name: req.GetParent() + "/asserts/" + all[i].GetName(), Assert: all[i]})
+		out.Asserts = append(out.Asserts, &webapi.RuleSetAssert{Name: req.GetParent() + "/asserts/" + all[i].GetName(), Assertion: all[i]})
 	}
 	return out, nil
 }
@@ -229,7 +229,7 @@ func (s *RuleSetService) GetRuleSetAssert(ctx context.Context, req *webapi.GetRu
 	}
 	for _, a := range cfg.GetAsserts() {
 		if a.GetName() == id {
-			return &webapi.RuleSetAssert{Name: req.GetName(), Assert: a}, nil
+			return &webapi.RuleSetAssert{Name: req.GetName(), Assertion: a}, nil
 		}
 	}
 	return nil, fmt.Errorf("%w: %s has no assert %s", ErrNotFound, parent, id)

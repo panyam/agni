@@ -97,30 +97,42 @@ private static final long serialVersionUID = 0L;
     }
   }
 
-  public static final int ASSERT_FIELD_NUMBER = 2;
-  private io.github.panyam.agni.v1.config.Assert assert_;
+  public static final int ASSERTION_FIELD_NUMBER = 2;
+  private io.github.panyam.agni.v1.config.Assert assertion_;
   /**
-   * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
-   * @return Whether the assert field is set.
+   * <pre>
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   * </pre>
+   *
+   * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
+   * @return Whether the assertion field is set.
    */
   @java.lang.Override
-  public boolean hasAssert() {
+  public boolean hasAssertion() {
     return ((bitField0_ & 0x00000001) != 0);
   }
   /**
-   * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
-   * @return The assert.
+   * <pre>
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   * </pre>
+   *
+   * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
+   * @return The assertion.
    */
   @java.lang.Override
-  public io.github.panyam.agni.v1.config.Assert getAssert() {
-    return assert_ == null ? io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assert_;
+  public io.github.panyam.agni.v1.config.Assert getAssertion() {
+    return assertion_ == null ? io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assertion_;
   }
   /**
-   * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+   * <pre>
+   * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+   * </pre>
+   *
+   * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
    */
   @java.lang.Override
-  public io.github.panyam.agni.v1.config.AssertOrBuilder getAssertOrBuilder() {
-    return assert_ == null ? io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assert_;
+  public io.github.panyam.agni.v1.config.AssertOrBuilder getAssertionOrBuilder() {
+    return assertion_ == null ? io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assertion_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -141,7 +153,7 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.GeneratedMessage.writeString(output, 1, name_);
     }
     if (((bitField0_ & 0x00000001) != 0)) {
-      output.writeMessage(2, getAssert());
+      output.writeMessage(2, getAssertion());
     }
     getUnknownFields().writeTo(output);
   }
@@ -152,7 +164,7 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(2, getAssert());
+        .computeMessageSize(2, getAssertion());
     }
     return size;
   }
@@ -180,10 +192,10 @@ private static final long serialVersionUID = 0L;
 
     if (!getName()
         .equals(other.getName())) return false;
-    if (hasAssert() != other.hasAssert()) return false;
-    if (hasAssert()) {
-      if (!getAssert()
-          .equals(other.getAssert())) return false;
+    if (hasAssertion() != other.hasAssertion()) return false;
+    if (hasAssertion()) {
+      if (!getAssertion()
+          .equals(other.getAssertion())) return false;
     }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
@@ -198,9 +210,9 @@ private static final long serialVersionUID = 0L;
     hash = (19 * hash) + getDescriptor().hashCode();
     hash = (37 * hash) + NAME_FIELD_NUMBER;
     hash = (53 * hash) + getName().hashCode();
-    if (hasAssert()) {
-      hash = (37 * hash) + ASSERT_FIELD_NUMBER;
-      hash = (53 * hash) + getAssert().hashCode();
+    if (hasAssertion()) {
+      hash = (37 * hash) + ASSERTION_FIELD_NUMBER;
+      hash = (53 * hash) + getAssertion().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -332,7 +344,7 @@ private static final long serialVersionUID = 0L;
     private void maybeForceBuilderInitialization() {
       if (com.google.protobuf.GeneratedMessage
               .alwaysUseFieldBuilders) {
-        internalGetAssertFieldBuilder();
+        internalGetAssertionFieldBuilder();
       }
     }
     @java.lang.Override
@@ -340,10 +352,10 @@ private static final long serialVersionUID = 0L;
       super.clear();
       bitField0_ = 0;
       name_ = "";
-      assert_ = null;
-      if (assertBuilder_ != null) {
-        assertBuilder_.dispose();
-        assertBuilder_ = null;
+      assertion_ = null;
+      if (assertionBuilder_ != null) {
+        assertionBuilder_.dispose();
+        assertionBuilder_ = null;
       }
       return this;
     }
@@ -383,9 +395,9 @@ private static final long serialVersionUID = 0L;
       }
       int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000002) != 0)) {
-        result.assert_ = assertBuilder_ == null
-            ? assert_
-            : assertBuilder_.build();
+        result.assertion_ = assertionBuilder_ == null
+            ? assertion_
+            : assertionBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
       result.bitField0_ |= to_bitField0_;
@@ -408,8 +420,8 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000001;
         onChanged();
       }
-      if (other.hasAssert()) {
-        mergeAssert(other.getAssert());
+      if (other.hasAssertion()) {
+        mergeAssertion(other.getAssertion());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -442,7 +454,7 @@ private static final long serialVersionUID = 0L;
             } // case 10
             case 18: {
               input.readMessage(
-                  internalGetAssertFieldBuilder().getBuilder(),
+                  internalGetAssertionFieldBuilder().getBuilder(),
                   extensionRegistry);
               bitField0_ |= 0x00000002;
               break;
@@ -556,123 +568,159 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private io.github.panyam.agni.v1.config.Assert assert_;
+    private io.github.panyam.agni.v1.config.Assert assertion_;
     private com.google.protobuf.SingleFieldBuilder<
-        io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder> assertBuilder_;
+        io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder> assertionBuilder_;
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
-     * @return Whether the assert field is set.
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
+     * @return Whether the assertion field is set.
      */
-    public boolean hasAssert() {
+    public boolean hasAssertion() {
       return ((bitField0_ & 0x00000002) != 0);
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
-     * @return The assert.
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
+     * @return The assertion.
      */
-    public io.github.panyam.agni.v1.config.Assert getAssert() {
-      if (assertBuilder_ == null) {
-        return assert_ == null ? io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assert_;
+    public io.github.panyam.agni.v1.config.Assert getAssertion() {
+      if (assertionBuilder_ == null) {
+        return assertion_ == null ? io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assertion_;
       } else {
-        return assertBuilder_.getMessage();
+        return assertionBuilder_.getMessage();
       }
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
-    public Builder setAssert(io.github.panyam.agni.v1.config.Assert value) {
-      if (assertBuilder_ == null) {
+    public Builder setAssertion(io.github.panyam.agni.v1.config.Assert value) {
+      if (assertionBuilder_ == null) {
         java.util.Objects.requireNonNull(value);
-        assert_ = value;
+        assertion_ = value;
       } else {
-        assertBuilder_.setMessage(value);
+        assertionBuilder_.setMessage(value);
       }
       bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
-    public Builder setAssert(
+    public Builder setAssertion(
         io.github.panyam.agni.v1.config.Assert.Builder builderForValue) {
-      if (assertBuilder_ == null) {
-        assert_ = builderForValue.build();
+      if (assertionBuilder_ == null) {
+        assertion_ = builderForValue.build();
       } else {
-        assertBuilder_.setMessage(builderForValue.build());
+        assertionBuilder_.setMessage(builderForValue.build());
       }
       bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
-    public Builder mergeAssert(io.github.panyam.agni.v1.config.Assert value) {
-      if (assertBuilder_ == null) {
+    public Builder mergeAssertion(io.github.panyam.agni.v1.config.Assert value) {
+      if (assertionBuilder_ == null) {
         if (((bitField0_ & 0x00000002) != 0) &&
-          assert_ != null &&
-          assert_ != io.github.panyam.agni.v1.config.Assert.getDefaultInstance()) {
-          getAssertBuilder().mergeFrom(value);
+          assertion_ != null &&
+          assertion_ != io.github.panyam.agni.v1.config.Assert.getDefaultInstance()) {
+          getAssertionBuilder().mergeFrom(value);
         } else {
-          assert_ = value;
+          assertion_ = value;
         }
       } else {
-        assertBuilder_.mergeFrom(value);
+        assertionBuilder_.mergeFrom(value);
       }
-      if (assert_ != null) {
+      if (assertion_ != null) {
         bitField0_ |= 0x00000002;
         onChanged();
       }
       return this;
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
-    public Builder clearAssert() {
+    public Builder clearAssertion() {
       bitField0_ = (bitField0_ & ~0x00000002);
-      assert_ = null;
-      if (assertBuilder_ != null) {
-        assertBuilder_.dispose();
-        assertBuilder_ = null;
+      assertion_ = null;
+      if (assertionBuilder_ != null) {
+        assertionBuilder_.dispose();
+        assertionBuilder_ = null;
       }
       onChanged();
       return this;
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
-    public io.github.panyam.agni.v1.config.Assert.Builder getAssertBuilder() {
+    public io.github.panyam.agni.v1.config.Assert.Builder getAssertionBuilder() {
       bitField0_ |= 0x00000002;
       onChanged();
-      return internalGetAssertFieldBuilder().getBuilder();
+      return internalGetAssertionFieldBuilder().getBuilder();
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
-    public io.github.panyam.agni.v1.config.AssertOrBuilder getAssertOrBuilder() {
-      if (assertBuilder_ != null) {
-        return assertBuilder_.getMessageOrBuilder();
+    public io.github.panyam.agni.v1.config.AssertOrBuilder getAssertionOrBuilder() {
+      if (assertionBuilder_ != null) {
+        return assertionBuilder_.getMessageOrBuilder();
       } else {
-        return assert_ == null ?
-            io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assert_;
+        return assertion_ == null ?
+            io.github.panyam.agni.v1.config.Assert.getDefaultInstance() : assertion_;
       }
     }
     /**
-     * <code>.agni.v1.config.Assert assert = 2 [json_name = "assert"];</code>
+     * <pre>
+     * assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+     * </pre>
+     *
+     * <code>.agni.v1.config.Assert assertion = 2 [json_name = "assertion"];</code>
      */
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder> 
-        internalGetAssertFieldBuilder() {
-      if (assertBuilder_ == null) {
-        assertBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+        internalGetAssertionFieldBuilder() {
+      if (assertionBuilder_ == null) {
+        assertionBuilder_ = new com.google.protobuf.SingleFieldBuilder<
             io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder>(
-                getAssert(),
+                getAssertion(),
                 getParentForChildren(),
                 isClean());
-        assert_ = null;
+        assertion_ = null;
       }
-      return assertBuilder_;
+      return assertionBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.RuleSetAssert)
