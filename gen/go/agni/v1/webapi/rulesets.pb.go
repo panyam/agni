@@ -35,7 +35,10 @@ type RuleSetConfig struct {
 	QuerySetUris []string `protobuf:"bytes,2,rep,name=query_set_uris,json=querySetUris,proto3" json:"query_set_uris,omitempty"`
 	// profile_uris are interface profiles, `profiles:` in project.yaml.
 	ProfileUris []string `protobuf:"bytes,3,rep,name=profile_uris,json=profileUris,proto3" json:"profile_uris,omitempty"`
-	// param_uris are datasheet parameter folders, `params:` in project.yaml.
+	// param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+	// (agni issue 2523).
+	//
+	// Deprecated: Marked as deprecated in agni/v1/webapi/rulesets.proto.
 	ParamUris []string `protobuf:"bytes,4,rep,name=param_uris,json=paramUris,proto3" json:"param_uris,omitempty"`
 	// checklists are review checklists, by name.
 	Checklists []*NamedChecklist `protobuf:"bytes,5,rep,name=checklists,proto3" json:"checklists,omitempty"`
@@ -46,9 +49,12 @@ type RuleSetConfig struct {
 	NamingRules []*config.NamingRule `protobuf:"bytes,7,rep,name=naming_rules,json=namingRules,proto3" json:"naming_rules,omitempty"`
 	// edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
 	// key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
-	EdgeClasses   map[string]*config.EdgeClass `protobuf:"bytes,8,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	GroupKinds    map[string]*config.GroupKind `protobuf:"bytes,9,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Asserts       []*config.Assert             `protobuf:"bytes,10,rep,name=asserts,proto3" json:"asserts,omitempty"`
+	EdgeClasses map[string]*config.EdgeClass `protobuf:"bytes,8,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	GroupKinds  map[string]*config.GroupKind `protobuf:"bytes,9,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Asserts     []*config.Assert             `protobuf:"bytes,10,rep,name=asserts,proto3" json:"asserts,omitempty"`
+	// datasheet_uris are the datasheet services the rule set reads part facts from, as
+	// AnalysisConfig's are.
+	DatasheetUris []string `protobuf:"bytes,11,rep,name=datasheet_uris,json=datasheetUris,proto3" json:"datasheet_uris,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -104,6 +110,7 @@ func (x *RuleSetConfig) GetProfileUris() []string {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in agni/v1/webapi/rulesets.proto.
 func (x *RuleSetConfig) GetParamUris() []string {
 	if x != nil {
 		return x.ParamUris
@@ -149,6 +156,13 @@ func (x *RuleSetConfig) GetGroupKinds() map[string]*config.GroupKind {
 func (x *RuleSetConfig) GetAsserts() []*config.Assert {
 	if x != nil {
 		return x.Asserts
+	}
+	return nil
+}
+
+func (x *RuleSetConfig) GetDatasheetUris() []string {
+	if x != nil {
+		return x.DatasheetUris
 	}
 	return nil
 }
@@ -1344,13 +1358,13 @@ var File_agni_v1_webapi_rulesets_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/rulesets.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc8\x05\n" +
+	"\x1dagni/v1/webapi/rulesets.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x05\n" +
 	"\rRuleSetConfig\x12\x1b\n" +
 	"\trule_uris\x18\x01 \x03(\tR\bruleUris\x12$\n" +
 	"\x0equery_set_uris\x18\x02 \x03(\tR\fquerySetUris\x12!\n" +
-	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12\x1d\n" +
+	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12!\n" +
 	"\n" +
-	"param_uris\x18\x04 \x03(\tR\tparamUris\x12>\n" +
+	"param_uris\x18\x04 \x03(\tB\x02\x18\x01R\tparamUris\x12>\n" +
 	"\n" +
 	"checklists\x18\x05 \x03(\v2\x1e.agni.v1.webapi.NamedChecklistR\n" +
 	"checklists\x12)\n" +
@@ -1360,7 +1374,8 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\vgroup_kinds\x18\t \x03(\v2-.agni.v1.webapi.RuleSetConfig.GroupKindsEntryR\n" +
 	"groupKinds\x120\n" +
 	"\aasserts\x18\n" +
-	" \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x1aY\n" +
+	" \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x12%\n" +
+	"\x0edatasheet_uris\x18\v \x03(\tR\rdatasheetUris\x1aY\n" +
 	"\x10EdgeClassesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
 	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.EdgeClassR\x05value:\x028\x01\x1aX\n" +

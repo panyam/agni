@@ -28,7 +28,7 @@ func (c *osProjectConfig) ResolveConfig(ctx context.Context, cfg *webapi.Analysi
 	}
 	r := &fshost.ConfigResolver{Mounts: ms, SymbolPath: func(u mounts.URI) (string, error) {
 		return c.mounts.Resolve(u)
-	}}
+	}, Datasheets: osDatasheets(c.mounts.Resolve), Note: noteDatasheets}
 	return r.ResolveConfig(ctx, cfg, namespace)
 }
 

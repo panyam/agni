@@ -3,11 +3,13 @@ package main
 import (
 	"fmt"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
+	"github.com/panyam/agni/core/param"
 	checks "github.com/panyam/agni/gen/go/agni/v1/checks"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/mountset"
@@ -30,10 +32,16 @@ func TestVerdictAuditServerParity(t *testing.T) {
 				t.Fatal(err)
 			}
 			local := verdictOutcomes(t, b, runBoardVerdicts(t, auditBoard{name: b.name, dir: dir, minVerdicts: b.minVerdicts}))
+			// A board's datasheets folder stays on this machine when it is sent or pushed, so each
+			// server reads it as its own datasheet service, as a team's server would (agni issue 2523).
+			var specs param.ParamProvider
+			if _, err := os.Stat(filepath.Join(dir, "params")); err == nil {
+				specs = folderSpecs(t, filepath.Join(dir, "params"))
+			}
 
 			t.Run("remote", func(t *testing.T) {
 				cli := []mounts.Mount{mountset.Folder("boards", filepath.Dir(dir))}
-				srv := httptest.NewServer(servedMuxFor(t, cli, nil))
+				srv := httptest.NewServer(servedMuxReading(t, cli, nil, specs))
 				t.Cleanup(srv.Close)
 				out := runCheck(t, "--verdicts", "--format", "json", dir, "--remote", srv.URL)
 				if diffs := compareOutcomes(local, verdictOutcomes(t, b, parseVerdicts(t, out))); len(diffs) > 0 {
@@ -42,7 +50,7 @@ func TestVerdictAuditServerParity(t *testing.T) {
 			})
 
 			t.Run("stored", func(t *testing.T) {
-				srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
+				srv := designServerOver(t, t.TempDir(), t.TempDir(), 1<<28, specs)
 				id := strings.ToLower(b.name)
 				if out, err := runDesigns(t, srv.URL, "push", dir, "--id", id, "--series", newSeries(t, srv.URL, id)); err != nil {
 					t.Fatalf("push: %v\n%s", err, out)

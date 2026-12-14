@@ -50,7 +50,6 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/internal/mcpserver"
 	"github.com/panyam/agni/internal/native"
-	"github.com/panyam/agni/internal/paramclient"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/server"
@@ -78,7 +77,7 @@ import (
 // connector join. Nothing shipped comes near it, and a runaway query passes it early.
 const defaultQueryBudgetWarn = 10_000_000
 
-// paramsMaxAge is how long a --params-url corpus's generation is trusted before it is asked again, so
+// paramsMaxAge is how long a datasheet service's generation is trusted before it is asked again, so
 // a spec published there reaches a request within this long and the service is not asked on every
 // request.
 const paramsMaxAge = 5 * time.Second
@@ -89,7 +88,8 @@ func serveCmd() *cobra.Command {
 	var nativeTools []string
 	var datasheetsURL string
 	var theme string
-	var paramsDir, paramsURL, profilePath, conventions string
+	var sheets []string
+	var profilePath, conventions string
 	var githubAPI, githubRaw string
 	var storeURL, uploadsURL, answersURL string
 	var webDir string
@@ -361,7 +361,7 @@ func serveCmd() *cobra.Command {
 				auth:          auth, tlsCert: tlsCert, tlsKey: tlsKey, trustedProxies: proxies, connectionsKey: connectionsKey, oidcSignIn: oidcIn,
 				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
-				datasheetsURL: datasheetsURL, theme: theme, paramsDir: paramsDir, paramsURL: paramsURL,
+				datasheetsURL: datasheetsURL, theme: theme, datasheets: sheets,
 				profilePath: profilePath, conventions: conventions,
 				store:           store,
 				uploadsDir:      uploadsDir,
@@ -460,8 +460,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringArrayVar(&nativeTools, "enable-native", nil, "allow a native golden renderer by tool name, e.g. kicad-cli (repeatable; off by default)")
 	c.Flags().StringVar(&datasheetsURL, "datasheets-url", "", "where the datasheets workbench is served, e.g. http://host:8090 for a running `agnids serve`; the landing page links its Datasheets card and datasheet recents there, and hides both when this is empty")
 	c.Flags().StringVar(&theme, "theme", "default", "render palette: "+strings.Join(themeNames(), " | ")+" (applies to SVG and WebGL)")
-	c.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos; enables the datasheet params panel")
-	c.Flags().StringVar(&paramsURL, "params-url", "", "a PartSpecService to read published PartSpecs from instead of a directory, e.g. http://host:8090 for an `agnids serve --corpus`; each request fetches its design's parts in one batch, and a spec published there reaches the next request. Not with --params. A project's own params/ still wins over it")
+	c.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+", such as http://host:8090 for `agnids params serve`. Each request fetches its design's parts in one batch, and a spec published there reaches the next request")
 	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML) used as this server's DEFAULT: its rules join the catalog every rule-running surface uses, and its lexicon becomes the default naming vocabulary. A request may carry its own, which REPLACES this one for that request (both halves); reusing this config's name is fine and is the natural way to refine it")
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
@@ -549,8 +548,8 @@ type viewerOpts struct {
 	mountRoot   string
 	nativeTools []string
 	theme       string
-	paramsDir   string
-	paramsURL   string
+	// datasheets are the server-wide datasheet services, --datasheets (agni issue 2523).
+	datasheets  []string
 	profilePath string
 	conventions string
 
@@ -864,7 +863,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	addr, webDir, mountRoot := o.addr, o.webDir, o.mountRoot
 	nativeTools, theme := o.nativeTools, o.theme
-	paramsDir, profilePath, conventions := o.paramsDir, o.profilePath, o.conventions
+	profilePath, conventions := o.profilePath, o.conventions
 	if theme == "" {
 		theme = "default"
 	}
@@ -958,36 +957,16 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
-	// The datasheet knowledge base for the params panel (WS9-035), loaded once at startup.
-	// Absent --params leaves it nil, so the params RPC returns no joined specs and never an
-	// error, like the CLI's --params (main.go readModelWithParams).
-	var specs param.ParamProvider
-	// corpus is the --params-url corpus, kept apart from specs, which the rule services wrap. Ingest
-	// watches its generation (agni issue 2501).
-	var corpus *param.Remote
-	if paramsDir != "" && o.paramsURL != "" {
-		return fmt.Errorf("--params and --params-url both name the server-wide corpus; pass one")
+	// The server-wide datasheet services, --datasheets (agni issue 2523). Each answers one generation
+	// call before the listener opens, so a wrong URL or a folder that does not load fails at startup by
+	// name. None leaves specs nil, so the params RPC returns no joined specs and never an error.
+	probe := context.Background()
+	if cmd != nil && cmd.Context() != nil {
+		probe = cmd.Context()
 	}
-	if paramsDir != "" {
-		set, err := param.LoadSet(os.DirFS(paramsDir))
-		if err != nil {
-			return fmt.Errorf("--params %q: %w", paramsDir, err)
-		}
-		specs = set
-	}
-	if o.paramsURL != "" {
-		// Asked once before the listener opens, so a wrong URL fails at startup by name rather than as
-		// an unavailable error on the first check someone runs.
-		remote := paramclient.New(strings.TrimSuffix(o.paramsURL, "/"), os.Getenv(envToken))
-		probe := context.Background()
-		if cmd != nil && cmd.Context() != nil {
-			probe = cmd.Context()
-		}
-		if _, err := remote.Generation(probe); err != nil {
-			return fmt.Errorf("--params-url %q: %w", o.paramsURL, err)
-		}
-		corpus = param.NewRemote(remote, paramsMaxAge)
-		specs = corpus
+	specs, corpus, err := flagDatasheets(probe, o.datasheets)
+	if err != nil {
+		return err
 	}
 
 	mux := http.NewServeMux()
@@ -1317,10 +1296,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// can leave its parts made under others, which a serve replica refuses (agni issue 2476).
 		if packSvc.writes != nil {
 			spawn(func() { recheckParts(life, prep, designSvc.DesignNames, packSvc.writes, lines) })
-			// A --params-url corpus a person publishes to moves too, and a board's class layer follows
+			// A datasheet service a person publishes to moves too, and a board's class layer follows
 			// it (agni issue 2501).
-			if corpus != nil {
-				spawn(func() { watchCorpus(life, corpus, paramsMaxAge, packSvc.writes, lines) })
+			for _, c := range corpus {
+				spawn(func() { watchCorpus(life, c, paramsMaxAge, packSvc.writes, lines) })
 			}
 		}
 	}
@@ -2222,7 +2201,7 @@ func osFiles(ms *mountset.Table) service.FileReader { return mountset.NewWorkspa
 func uploadedHost(mount string, files map[string][]byte) (service.CacheableLoader, *service.ProjectResolver) {
 	fsys := fshost.MemFS(files)
 	ms := []fshost.Mount{{Name: mount, FS: fsys}}
-	return fshost.New(ms...), &service.ProjectResolver{Store: projects.NewFSStore(projects.Tree{Mount: mount, FS: fsys}), Config: &fshost.ConfigResolver{Mounts: ms}}
+	return fshost.New(ms...), &service.ProjectResolver{Store: projects.NewFSStore(projects.Tree{Mount: mount, FS: fsys}), Config: &fshost.ConfigResolver{Mounts: ms, Datasheets: osDatasheets(nil), Note: noteDatasheets}}
 }
 
 // bindFreePort binds addr when it asks for port 0, so the kernel picks a free port. The banner, the

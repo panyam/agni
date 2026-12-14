@@ -17,6 +17,7 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/goapplib/storage/mounts"
 
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
@@ -67,6 +68,35 @@ func servedMuxFor(t *testing.T, cli, ms []mounts.Mount) http.Handler {
 // another transport beside Connect, as `agni serve --mcp` does.
 func servedAPIFor(t *testing.T, cli, ms []mounts.Mount) server.API {
 	t.Helper()
+	return servedAPIReading(t, cli, ms, nil)
+}
+
+// servedMuxReading is servedMuxFor with the server reading datasheet facts from specs, as a team's
+// server reads its own datasheet service (agni issue 2523). A run sent with --remote leaves its
+// datasheets folder behind, so a test comparing it with the local run gives the server the folder.
+func servedMuxReading(t *testing.T, cli, ms []mounts.Mount, specs param.ParamProvider) http.Handler {
+	t.Helper()
+	mux := http.NewServeMux()
+	servedAPIReading(t, cli, ms, specs).Register(mux)
+	return mux
+}
+
+// folderSpecs opens the datasheets folder at dir through this process's pool.
+func folderSpecs(t *testing.T, dir string) param.ParamProvider {
+	t.Helper()
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	specs, err := datasheetPool().Open(t.Context(), "file://"+filepath.ToSlash(abs))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return specs
+}
+
+func servedAPIReading(t *testing.T, cli, ms []mounts.Mount, specs param.ParamProvider) server.API {
+	t.Helper()
 	prevSpecs, prevVal, prevErr := cliMountSpecs, cliWSVal, cliWSErr
 	cliMountSpecs = nil
 	for _, m := range cli {
@@ -79,7 +109,7 @@ func servedAPIFor(t *testing.T, cli, ms []mounts.Mount) server.API {
 	})
 	loader := &osLoader{mounts: tableOf(ms), loader: newLoader()}
 	resolver := &service.ProjectResolver{Store: projects.NewFSStore(projectTrees(ms)...), Config: &osProjectConfig{mounts: tableOf(ms)}, Uploads: uploadedHost}
-	check, review, _, err := serveRuleServices(loader, nil, nil, "", nil, resolver, nil)
+	check, review, _, err := serveRuleServices(loader, nil, specs, "", nil, resolver, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,13 +121,37 @@ func servedAPIFor(t *testing.T, cli, ms []mounts.Mount) server.API {
 		Workspace:  service.NewWorkspaceService(osWorkspace(tableOf(ms))).WithDesignFiles(resolver, osFiles(tableOf(ms))),
 		Project:    projectSvc,
 		Design:     designSvc,
-		DesignView: service.NewDesignViewService(loader, nil, render.DefaultStyle, resolver),
+		DesignView: service.NewDesignViewService(loader, nil, render.DefaultStyle, resolver).WithSpecs(specs),
 		Check:      check,
 		Diff:       service.NewDiffService(loader, resolver),
-		Query:      service.NewQueryService(loader, nil, resolver),
+		Query:      service.NewQueryService(loader, specs, resolver),
 		Review:     review,
 		Snapshot:   check.Snapshots(),
 	}
+}
+
+// withoutDatasheets copies root to a new folder and takes the datasheets line out of its
+// project.yaml. A root with no project.yaml, or one naming no datasheets, is returned as it is.
+func withoutDatasheets(t *testing.T, root string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(root, "project.yaml"))
+	if err != nil || !strings.Contains(string(raw), "\ndatasheets:") {
+		return root
+	}
+	dst := t.TempDir()
+	if err := os.CopyFS(dst, os.DirFS(root)); err != nil {
+		t.Fatal(err)
+	}
+	var kept []string
+	for _, line := range strings.Split(string(raw), "\n") {
+		if !strings.HasPrefix(line, "datasheets:") {
+			kept = append(kept, line)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dst, "project.yaml"), []byte(strings.Join(kept, "\n")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return dst
 }
 
 // memCopy reads root into memory, as the browser holds a dropped folder.
@@ -165,6 +219,9 @@ func TestWasmEngineAnswersAsTheServerDoes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// The browser engine serves no datasheets folder and leaves it out, so both sides read the
+		// project without one, and the comparison is of what both read (agni issue 2523).
+		root = withoutDatasheets(t, root)
 		hostMounts = append(hostMounts, mountset.Folder(m.name, root))
 		memMounts = append(memMounts, fshost.Mount{Name: m.name, FS: memCopy(t, root)})
 	}

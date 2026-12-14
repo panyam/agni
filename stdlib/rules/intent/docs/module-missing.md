@@ -5,7 +5,7 @@
 The design intent declares which functional blocks the schematic is required to contain (a SoC,
 a CAN transceiver, a regulator). This rule fails once per declared module that no design component
 satisfies. A module matches when any component carries its declared device class, or its exact MPN
-(the MPN path resolves only on a model built with a params corpus, from `--params` or the
+(the MPN path resolves only on a model built with a params corpus, from `--datasheets` or the
 project's `params` directory).
 
 ### Why engineers want it

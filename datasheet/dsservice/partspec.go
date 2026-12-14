@@ -62,3 +62,12 @@ func (s *PartSpecService) ResolvePartSpecs(ctx context.Context, req *parampb.Res
 	}
 	return s.corpus.ResolvePartSpecs(ctx, req)
 }
+
+// ListPartSpecs pages through every published spec (agni issue 2523), through the root service, so
+// a store that cannot list its corpus answers Unimplemented.
+func (s *PartSpecService) ListPartSpecs(ctx context.Context, req *parampb.ListPartSpecsRequest) (*parampb.ListPartSpecsResponse, error) {
+	if s.corpus == nil {
+		return nil, ErrNoCorpus
+	}
+	return s.corpus.ListPartSpecs(ctx, req)
+}

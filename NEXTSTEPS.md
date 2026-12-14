@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `7952c879f`.
+Last pruned 2026-12-14, at `401dfe96a`.
 
 ## At a glance
 
@@ -25,19 +25,17 @@ Last pruned 2026-12-14, at `7952c879f`.
 - **#1711, datasheets** (5 of 14, active). PR 2530 (7952c879f) closed #261 and #2531: the
   workbench opens at `/datasheets/resolve/<mpn>/<symbol>`, finds the part's document through the
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
-  Next: `exercises/datasheets.sh` step 3 still `waits 261`, which now FAILs as closed. It should
-  build the row as the workbench's `acceptedParameter` does and pass, then run the exercise
-  (`make setup`, `make samples-oracle`) and log it on #1711.
-- **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
-  #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
-  workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
-  `make -C exercises corpus` passed 17, waited 1 (#2503), failed 0 on the merged code with
-  agni-samples PR 42's branch. agni-samples v0.1.25 carries `team/corpus/index.yaml` (#46). The
-  team install reads a samples checkout, so agni's pin stays at v0.1.24. Next: #2503, then #2523
-  (agni reads facts only as a service client). Follow-ups are on #2515.
+  `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
+  published, then judged. It needs `make setup` and `make samples-oracle`.
+- **#2505, shared datasheet corpus** (7 of 10, active). PR 2527 (401dfe96a) closed #2523: agni
+  reads datasheet facts only through a datasheet service. A project names `datasheets:`, a folder
+  as `file://./params`, which agni serves with `agnids`; `params:` is refused; one `--datasheets`
+  replaces `--params` and `--params-url`; `agnids` ships beside `agni`; agni-samples v0.1.26 is
+  pinned. #2503 is in PR 2532 (another session). Follow-ups are on #2536 (the folder readers' move
+  into the datasheet module, `agnids import`) and #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+- This run (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
 - Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's

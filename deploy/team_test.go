@@ -211,8 +211,32 @@ func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *test
 	if !slices.Equal(w.Command, []string{"/usr/local/bin/agnids"}) || !mountsAt(w.VolumeMounts, "/usr/local/bin/agnids") {
 		t.Errorf("the workbench runs %v with mounts %v; want this checkout's agnids", w.Command, w.VolumeMounts)
 	}
+	// The agni image holds no workbench page, so at dev the workbench reads this checkout's build at
+	// agnids' default --web-dir, datasheet/web under the image's /srv/agni (agni issue 2528).
+	if !mountsAt(w.VolumeMounts, "/srv/agni/datasheet/web") {
+		t.Errorf("the workbench mounts %v; want this checkout's workbench page at /srv/agni/datasheet/web", w.VolumeMounts)
+	}
 	if !slices.Contains(w.Args, "--corpus=s3://agni/datasheets") || !slices.Contains(w.Args, "--store=postgres://agni@postgres.agni-team.svc:5432/agni?sslmode=disable") {
 		t.Errorf("the workbench runs %v; want the team's bucket corpus and agni's Postgres", w.Args)
+	}
+}
+
+// The team's workbench answers under /datasheets/ on agni's own host, with agni's certificate, so
+// one sign-in at https://localhost:9443 covers both (agni issue 2528).
+func TestTheTeamWorkbenchSharesAgnisHost(t *testing.T) {
+	_, ms := renderTeamRelease(t, "ds-values", "agni-ds", "dev", t.TempDir())
+	ing := find(t, ms, "Ingress", "agni-ds-datasheets")
+	var got []string
+	for _, tls := range ing.Spec.TLS {
+		got = append(got, "tls "+strings.Join(tls.Hosts, ",")+" "+tls.SecretName)
+	}
+	for _, r := range ing.Spec.Rules {
+		for _, p := range r.HTTP.Paths {
+			got = append(got, r.Host+" "+p.Path)
+		}
+	}
+	if want := []string{"tls localhost agni-tls", "localhost /datasheets"}; !slices.Equal(got, want) {
+		t.Errorf("the team's workbench routes %v; want %v", got, want)
 	}
 }
 
@@ -221,8 +245,8 @@ func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *test
 func TestTheTeamAgniReleaseReadsTheCorpusOnceTheDatasheetSideIsUp(t *testing.T) {
 	dir := t.TempDir()
 	_, ms := renderTeamRelease(t, "values", "agni", "dev", dir)
-	if v, ok := argValue(flagsOf(t, ms, "agni"), "--params-url"); ok {
-		t.Errorf("with no datasheet side agni reads --params-url=%q; want none", v)
+	if v, ok := argValue(flagsOf(t, ms, "agni"), "--datasheets"); ok {
+		t.Errorf("with no datasheet side agni reads --datasheets=%q; want none", v)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "state"), 0o750); err != nil {
 		t.Fatal(err)
@@ -231,8 +255,8 @@ func TestTheTeamAgniReleaseReadsTheCorpusOnceTheDatasheetSideIsUp(t *testing.T) 
 		t.Fatal(err)
 	}
 	_, ms = renderTeamRelease(t, "values", "agni", "dev", dir)
-	if v, _ := argValue(flagsOf(t, ms, "agni"), "--params-url"); v != "http://agni-ds-params.agni-team-ds.svc:8090" {
-		t.Errorf("with the datasheet side up agni reads --params-url=%q; want the datasheet release's read pods", v)
+	if v, _ := argValue(flagsOf(t, ms, "agni"), "--datasheets"); v != "http://agni-ds-params.agni-team-ds.svc:8090" {
+		t.Errorf("with the datasheet side up agni reads --datasheets=%q; want the datasheet release's read pods", v)
 	}
 }
 

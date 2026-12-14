@@ -92,7 +92,7 @@ func TestVerdictTextMarksAFindingsOnlyRule(t *testing.T) {
 // This is the regression guard the text format did not have when the subject became a tuple. Nothing
 // asserted on this output at all, so the change went in unobserved.
 func TestVerdictTextShowsTheWholeSubjectTuple(t *testing.T) {
-	out := runCheck(t, "--verdicts", "--params", "testdata/conformance/fetparams",
+	out := runCheck(t, "--verdicts", "--datasheets", "testdata/conformance/fetparams",
 		"testdata/conformance/fetvdss.fires.edn")
 	sec := section(t, out, "fet-vdss-below-switched-rail")
 	if !strings.Contains(sec, "Q1 + +60V") {

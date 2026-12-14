@@ -628,6 +628,10 @@ export const journeys: Journey[] = [
           await r.page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".find-box")?.dataset.findCount ?? 0) > 0, null, { timeout: 30_000 });
           await r.press("Enter");
           await r.page.waitForFunction((n) => ((document.querySelector("[data-highlight]") as HTMLElement | null)?.dataset.highlight ?? "").includes(JSON.stringify(n)), net, { timeout: 30_000 });
+          // The highlight lands before the view frames the net, and on a loaded runner the next step's
+          // zoom once began before it, away from the net (agni issue 2533). So the step waits for what its
+          // caption says: one of the net's tracks inside the canvas.
+          if (!(await netPoint(r.page, net, 30_000))) throw new Error(`Enter did not frame ${net}: ${await netLabelState(r.page, net)}`);
           await r.press("Escape");
         },
       },
@@ -638,9 +642,11 @@ export const journeys: Journey[] = [
           await r.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
           await r.press("n");
           await r.page.waitForFunction(() => document.querySelector<HTMLElement>(".canvas-wrap .net-labels")?.dataset.netLabelsMs !== undefined, null, { timeout: 60_000 });
-          const box = await r.page.locator(".canvas-wrap").boundingBox();
-          if (!box) throw new Error("the canvas is not on screen");
-          await r.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: r.pace.moveSteps });
+          // The wheel zooms around the pointer, so the pointer rests on the net, and each zoom keeps the
+          // net in view (agni issue 2533).
+          const at = await netPoint(r.page, net, 10_000);
+          if (!at) throw new Error(`${net} is not in the canvas to zoom on: ${await netLabelState(r.page, net)}`);
+          await r.page.mouse.move(at.x, at.y, { steps: r.pace.moveSteps });
           // Each zoom places the names on a later frame, and a loaded machine can take longer than a fixed
           // pause to draw them (agni issue 2325). So each zoom waits up to a second for the net's name.
           const named = (timeout: number) =>
@@ -658,6 +664,32 @@ export const journeys: Journey[] = [
     ],
   },
 ];
+
+// netPoint waits up to timeout ms for one of net's drawn elements to sit inside the canvas, and returns
+// that element's centre, clamped into the canvas. It returns null when none does.
+async function netPoint(page: Page, net: string, timeout: number): Promise<{ x: number; y: number } | null> {
+  const handle = await page
+    .waitForFunction(
+      (n) => {
+        const box = document.querySelector<HTMLElement>(".canvas-wrap")?.getBoundingClientRect();
+        if (!box) return null;
+        for (const e of document.querySelectorAll<Element>(".canvas-wrap [data-net]")) {
+          if (e.getAttribute("data-net") !== n) continue;
+          const r = e.getBoundingClientRect();
+          if (r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom) {
+            const x = Math.min(Math.max((r.left + r.right) / 2, box.left + 1), box.right - 1);
+            const y = Math.min(Math.max((r.top + r.bottom) / 2, box.top + 1), box.bottom - 1);
+            return { x, y };
+          }
+        }
+        return null;
+      },
+      net,
+      { timeout },
+    )
+    .catch(() => null);
+  return handle ? ((await handle.jsonValue()) as { x: number; y: number }) : null;
+}
 
 // netLabelState says what the canvas showed when no track of net took its name, for a run that fails
 // only on a loaded machine (agni issue 2325): how many names it placed and on which nets, how many of

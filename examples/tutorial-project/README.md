@@ -13,7 +13,7 @@ make review
 That runs the `review` checklist in `project.yaml` over the bundled board with every tier this
 project supplies, and prints one outcome per item. `make help` lists the rest.
 
-Note what the command does **not** carry: no `--conventions`, no `--profile-path`, no `--params`, no
+Note what the command does **not** carry: no `--conventions`, no `--profile-path`, no `--datasheets`, no
 `--intent-path`. The board's `design.yaml` names this project, and the project's config is what
 `project.yaml` declares and the files it names. That is also what keeps it from reaching anywhere else. A design in another project,
 or in none, cannot be checked against these rules, because config travels along the design-to-project

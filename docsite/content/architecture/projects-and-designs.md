@@ -60,7 +60,7 @@ mounts, and a review run has a parent to belong to.
 name: gateway
 title: Sample Board review project
 profiles: [profiles]
-params: [params]
+datasheets: [file://./params]
 lib: [lib]
 queries: [queries]
 conventions:
@@ -436,10 +436,10 @@ pins alone. The project it `extends` is kept as a library and a rule set, and th
 `libraries` name the library. Every read of the design reads under its libraries. So symbols the
 design names are the design's, pinned, and symbols its project names are shared through one
 library. `AddDesignsRequest.no_symbol_copy` leaves the design's own symbol folders out. A
-folder it names under `params:` is copied in the same way, as `ARTIFACT_TYPE_PARAMS`, by an add, a
-push or an upload, so a check by name reads the datasheet facts its folder does (agni issue 1922).
-It is always copied, since a params folder holds a few textprotos. `TestVerdictAuditServerParity`
-holds a stored design's verdicts on Glasgow and Jetson to the CLI's. The BOM it names under `bom:`
+folder it names under `datasheets:` is not copied, since a server reads datasheet facts from its own
+datasheet service (agni issue 2523). `TestVerdictAuditServerParity` holds a stored design's verdicts
+on Glasgow and Jetson to the CLI's, with the server reading the board's folder as its own service. A
+design stored before that, holding an `ARTIFACT_TYPE_PARAMS` artifact, is refused by name. The BOM it names under `bom:`
 is copied as an artifact of type `ARTIFACT_TYPE_BOM`, named `bom`, by an add, an import or a push
 (agni issue 2106). A CSV has no format that marks it as a BOM, so only the `design.yaml` naming it
 types the artifact. The view's `design.yaml` names it under `bom:`. A `bom_mapping:` the design

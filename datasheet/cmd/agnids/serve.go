@@ -92,7 +92,7 @@ func serveCmd() *cobra.Command {
 				}
 			}
 			// With NO web dir named and no default one present, serve the API alone, as `agni serve`
-			// does (agni 735). A deployment that only publishes a corpus for --params-url has no
+			// does (agni 735). A deployment that only publishes a corpus for agni --datasheets has no
 			// workbench to show. A named dir, or a default one that exists, must hold a built
 			// workbench. A broken one is then a mistake the operator needs to hear about.
 			if !cmd.Flags().Changed("web-dir") {
@@ -154,7 +154,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&recipesDir, "recipes", "", "a folder of derive recipes (*.textproto). With --corpus, a run that asks for a value no published spec states gets it derived from the part's doc-IR through these, when the corpus's index.yaml lists the part's datasheet in a mount. A derived value a rule cannot compare unattended waits for a person. Empty derives nothing, and such a value always waits for a person")
 	c.Flags().StringVar(&documentsMount, "documents-mount", "", "the mount that holds the PDFs the corpus's index.yaml lists, at their pdf paths, so a part's datasheet is read and derived from there. Empty names each row's source_url, and nothing is derived")
 	c.Flags().StringVar(&patchesDir, "patches", "", "a folder of derive patches (*.textproto) applied with --recipes")
-	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --datasheets`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus or --uploads reads, for an S3-compatible store such as MinIO. Empty is AWS")
 	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus or --uploads reads. Empty is Google's")
 	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus or --uploads reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
@@ -196,6 +196,11 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 // published specs, the drafts and what the workbench derives from a PDF, and listing its index.yaml.
 func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, c *storeurl.Corpus, corpusStore param.Fetcher, listing param.Listing) *http.ServeMux {
 	mux := http.NewServeMux()
+	// api holds the Connect services. Each answers at its root path, for agnids hosted alone and for
+	// agni serve's --datasheets, and again under APIPrefix, where the page calls them. On the viewer's
+	// own host an ingress sends only /datasheets/ here, and the viewer answers WorkspaceService at the
+	// root itself (agni issue 2528).
+	api := http.NewServeMux()
 	// Drafts live in the published corpus's store, so a server with no --corpus has none, and the
 	// draft rpcs say to start it with one.
 	var drafts dsservice.DraftStore
@@ -217,7 +222,7 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	}
 	svc.WithCandidates(append(sources, candidate.RetrievalSource{})...)
 	path, handler := dsapiconnect.NewDatasheetServiceHandler(svc, dsserver.CodedErrors())
-	mux.Handle(path, handler)
+	api.Handle(path, handler)
 	// The workbench lists its folders through the engine's own WorkspaceService, over these mounts.
 	workspace := service.NewWorkspaceService(mountset.NewWorkspace(ms)).WithGuard(guard)
 	if access.hideRoots {
@@ -226,16 +231,18 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 		workspace.WithHiddenRoots()
 	}
 	wpath, whandler := webapiconnect.NewWorkspaceServiceHandler(workspace, server.CodedErrors())
-	mux.Handle(wpath, whandler)
-	// The published corpus's read side, for `agni serve --params-url`. Registered with no corpus too,
+	api.Handle(wpath, whandler)
+	// The published corpus's read side, for `agni serve --datasheets`. Registered with no corpus too,
 	// so a caller is told to start agnids with --corpus rather than getting a 404.
 	ppath, phandler := paramconnect.NewPartSpecServiceHandler(dsservice.NewPartSpecService(corpusStore), dsserver.CodedErrors())
-	mux.Handle(ppath, phandler)
+	api.Handle(ppath, phandler)
 	// Which document covers a part, from the corpus's index.yaml, as agnids params serve answers it
 	// (agni issue 2516).
 	if listing != nil {
-		mux.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
+		api.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
 	}
+	mux.Handle("/", api)
+	mux.Handle(APIPrefix+"/", http.StripPrefix(APIPrefix, api))
 	// The workbench renders the source PDF with pdf.js, so its raw bytes are served from the mounts.
 	// The prefix is more specific than the page's, so ServeMux routes it here.
 	mux.Handle("/datasheets/raw/", http.StripPrefix("/datasheets/raw/", rawDatasheetHandler(ms, guard)))
@@ -251,15 +258,21 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	// An empty webDir serves the API alone, with no page, no bundle, and no redirect to a missing
 	// page.
 	if webDir != "" {
-		mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath.Join(webDir, "static")))))
+		static := http.FileServer(http.Dir(filepath.Join(webDir, "static")))
+		mux.Handle("/static/", http.StripPrefix("/static/", static))
+		mux.Handle(StaticPrefix+"/", http.StripPrefix(StaticPrefix+"/", static))
 		app := goal.NewApp(&dsApp{viewerURL: viewerURL}, goal.SetupTemplates(filepath.Join(webDir, "templates")))
 		goal.Register[*DatasheetsPage](app, mux, "/datasheets/")
 		mux.Handle("GET /{$}", http.RedirectHandler("/datasheets/", http.StatusFound))
 	}
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+	healthz := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprintln(w, "ok")
-	})
+	}
+	mux.HandleFunc("GET /healthz", healthz)
+	// The probe answers under /datasheets/ too, where an ingress on the viewer's host reaches it
+	// (agni issue 2528).
+	mux.HandleFunc("GET /datasheets/healthz", healthz)
 	return mux
 }
 
@@ -346,6 +359,11 @@ type corpusStore struct{ r *corpus.Reader }
 
 func (c corpusStore) BatchGet(ctx context.Context, mpns []string) ([]*parampb.PartSpec, uint64, error) {
 	specs, gen, err := c.r.BatchGet(ctx, mpns)
+	return specs, gen, classifyCorpusErr(err)
+}
+
+func (c corpusStore) List(ctx context.Context) ([]*parampb.PartSpec, uint64, error) {
+	specs, gen, err := c.r.List(ctx)
 	return specs, gen, classifyCorpusErr(err)
 }
 
@@ -477,6 +495,14 @@ type dsApp struct {
 	viewerURL string
 }
 
+// APIPrefix is where the workbench page calls agnids' Connect services, and StaticPrefix is where it
+// loads its bundle. Both sit under /datasheets/, so one ingress path reaches every route the page
+// uses (agni issue 2528).
+const (
+	APIPrefix    = "/datasheets/api"
+	StaticPrefix = "/datasheets/static"
+)
+
 // DatasheetsPage is the server-rendered shell of the extraction workbench (WS13-006). Its template
 // (DatasheetsPage.html) renders a datasheet-tree sidebar and the region viewer hole, and its own
 // bundle (static/datasheets.js) loads pdf.js. goapplib maps this type to DatasheetsPage.html by name.
@@ -502,7 +528,16 @@ func guard(h http.Handler, tokens authgate.Keys, proxies skmw.TrustedProxies) ht
 	if tokens == nil {
 		return h
 	}
-	return authgate.New(tokens, proxies).Wrap(h)
+	gated := authgate.New(tokens, proxies).Wrap(h)
+	// The gate opens /healthz alone. An ingress on the viewer's host reaches agnids only under
+	// /datasheets/, so the probe there passes around it too (agni issue 2528).
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/datasheets/healthz" {
+			h.ServeHTTP(w, r)
+			return
+		}
+		gated.ServeHTTP(w, r)
+	})
 }
 
 // listen serves srv until a signal, over TLS when certFile names a certificate.

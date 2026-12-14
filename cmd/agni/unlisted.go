@@ -55,6 +55,16 @@ func localUnlisted(descriptor string) string {
 	return projects.Unlisted{Tiers: tiers}.Note(descriptor)
 }
 
+// localDatasheets is the note for the datasheets folders the project.yaml at descriptor names, which
+// a push leaves on this machine (agni issue 2523), "" when it names none.
+func localDatasheets(descriptor string) string {
+	dir := filepath.Dir(descriptor)
+	refs := projects.LocalDatasheets(func(rel string) ([]byte, error) {
+		return os.ReadFile(filepath.Join(dir, filepath.FromSlash(rel))) // #nosec G304 -- a file in the project folder the user named
+	})
+	return projects.LocalDatasheetsNote(refs, descriptor)
+}
+
 // notingImporter is projects.KeptFromFolder, writing to log the note for a project.yaml that leaves
 // out a tier folder beside it. A library or a rule set linked by --bootstrap or pushed by a client
 // reads through it, so the server's log names the folder.
@@ -66,6 +76,9 @@ func notingImporter(log io.Writer) service.KeptImporter {
 		}
 		if tiers, terr := projects.UnlistedInFolder(list, read); terr == nil && len(tiers) > 0 {
 			fmt.Fprintln(log, projects.Unlisted{Tiers: tiers}.Note("the project.yaml of "+id))
+		}
+		if note := projects.LocalDatasheetsNote(projects.LocalDatasheets(read), "the project.yaml of "+id); note != "" {
+			fmt.Fprintln(log, note)
 		}
 		return id, pack, kept, err
 	}

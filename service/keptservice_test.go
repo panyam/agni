@@ -39,10 +39,10 @@ func TestAPackRefusesConfigItCannotRead(t *testing.T) {
 	}{
 		"a folder of its files":   {&webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}, true},
 		"one of its files":        {&webapi.AnalysisConfig{ProfileUris: []string{"profiles/can.yaml"}}, true},
-		"a mount uri":             {&webapi.AnalysisConfig{ParamUris: []string{"mount://team/params"}}, true},
+		"a mount uri":             {&webapi.AnalysisConfig{SymbolPathUris: []string{"mount://team/symbols"}}, true},
 		"an extends":              {&webapi.AnalysisConfig{Extends: "projects/base"}, false},
 		"a path out of the pack":  {&webapi.AnalysisConfig{ProfileUris: []string{"../profiles"}}, false},
-		"a path naming no file":   {&webapi.AnalysisConfig{ParamUris: []string{"params"}}, false},
+		"a path naming no file":   {&webapi.AnalysisConfig{SymbolPathUris: []string{"symbols"}}, false},
 		"a prefix of a file name": {&webapi.AnalysisConfig{ProfileUris: []string{"prof"}}, false},
 	} {
 		err := checkKeptOf(ruleSetsKind, &storepb.KeptRecord{Config: c.cfg, Files: files})
@@ -57,7 +57,7 @@ func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
 	cfg, err := keptConfigURIs(&storepb.KeptRecord{
 		Name:   "packs/house",
 		Uri:    "mount://uploads/@packs/house/abc123def456",
-		Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}, ParamUris: []string{"mount://team/params"}},
+		Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}, SymbolPathUris: []string{"mount://team/symbols"}},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -65,8 +65,8 @@ func TestAPacksPathsResolveUnderItsFolder(t *testing.T) {
 	if got := cfg.GetProfileUris(); len(got) != 1 || got[0] != "mount://uploads/@packs/house/abc123def456/profiles" {
 		t.Errorf("profile uris = %v; want the folder under the pack's uri", got)
 	}
-	if got := cfg.GetParamUris(); len(got) != 1 || got[0] != "mount://team/params" {
-		t.Errorf("param uris = %v; want the mount uri as written", got)
+	if got := cfg.GetSymbolPathUris(); len(got) != 1 || got[0] != "mount://team/symbols" {
+		t.Errorf("symbol path uris = %v; want the mount uri as written", got)
 	}
 	if _, err := keptConfigURIs(&storepb.KeptRecord{Name: "packs/x", Config: &webapi.AnalysisConfig{ProfileUris: []string{"profiles"}}}); !errors.Is(err, ErrFailedPrecondition) {
 		t.Errorf("a relative path on a pack with no files = %v; want ErrFailedPrecondition", err)

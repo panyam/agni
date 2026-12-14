@@ -3,7 +3,7 @@
 # offers SCL on that pin and SDA on its neighbour. U2 has no datasheet entry, so its row says so.
 name: pin-functions
 entry: demo_ble.edn
-params: [params]
+datasheets: [file://./params]
 intent:
   io_map:
     - {device: U1, pin: PTB3, function: LPUART1_RX, net: BLE_RX}

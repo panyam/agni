@@ -1,0 +1,225 @@
+package datasheets
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/internal/datasheets/agnidstest"
+)
+
+// agnids is the binary TestMain builds from the datasheet module, so these tests run the real child.
+var agnids string
+
+func TestMain(m *testing.M) {
+	dir, err := os.MkdirTemp("", "agnids-")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if agnids, err = agnidstest.Build(dir); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	code := m.Run()
+	_ = os.RemoveAll(dir)
+	os.Exit(code)
+}
+
+const lm1117 = "../../core/param/testdata/lm1117.textproto"
+
+// folder writes a corpus holding LM1117 with the given device class.
+func folder(t *testing.T, class string) string {
+	t.Helper()
+	b, err := os.ReadFile(lm1117)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	spec := strings.Replace(string(b), `device_class: "ldo"`, fmt.Sprintf("device_class: %q", class), 1)
+	if spec == string(b) && class != "ldo" {
+		t.Fatal("the fixture's device_class line moved")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "lm1117.textproto"), []byte(spec), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func lookup(t *testing.T, p param.ParamProvider, mpn string) string {
+	t.Helper()
+	if err := p.(param.Prefetcher).Prefetch(context.Background(), []string{mpn}); err != nil {
+		t.Fatal(err)
+	}
+	return p.Lookup(mpn).GetDeviceClass()
+}
+
+func TestAFileURIStartsALocalServiceAndReadsItAsAClient(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	r, err := pool.Open(context.Background(), "file://"+folder(t, "ldo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lookup(t, r, "LM1117"); got != "ldo" {
+		t.Fatalf("LM1117's class = %q, want ldo", got)
+	}
+}
+
+// A folder's service answers a lookup it was not told to prefetch, since it runs on this machine, so
+// a read classes parts through it (param.Immediate). The same service named by its http:// address
+// answers only what was prefetched, as a team's corpus across a network does (agni issue 2501).
+func TestOnlyAFoldersServiceAnswersOnLookup(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	r, err := pool.Open(context.Background(), "file://"+folder(t, "ldo"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := r.(param.Immediate); !ok {
+		t.Fatalf("%T is not param.Immediate", r)
+	}
+	if got := r.Lookup("LM1117").GetDeviceClass(); got != "ldo" {
+		t.Fatalf("LM1117's class before a prefetch = %q, want ldo", got)
+	}
+	remote, err := pool.Open(context.Background(), pool.children[0].url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := remote.(param.Immediate); ok {
+		t.Fatalf("the http:// service %T is param.Immediate", remote)
+	}
+	if got := remote.Lookup("LM1117"); got != nil {
+		t.Fatalf("the http:// service answered before a prefetch: %v", got.GetMpn())
+	}
+}
+
+func TestOneFolderNamedTwiceSharesOneChild(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	dir := folder(t, "ldo")
+	a, err := pool.Open(context.Background(), "file://"+dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := pool.Open(context.Background(), "file://"+dir+"/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a != b || len(pool.children) != 1 {
+		t.Fatalf("same client %v, %d children; want one shared client and one child", a == b, len(pool.children))
+	}
+}
+
+func TestARelativeFileURIResolvesAgainstTheBase(t *testing.T) {
+	dir := folder(t, "ldo")
+	pool := NewPool(Options{Agnids: agnids, Base: filepath.Dir(dir)})
+	t.Cleanup(func() { _ = pool.Close() })
+	r, err := pool.Open(context.Background(), "file://./"+filepath.Base(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lookup(t, r, "LM1117"); got != "ldo" {
+		t.Fatalf("LM1117's class = %q, want ldo", got)
+	}
+}
+
+func TestTheFirstServiceThatSeedsAPartAnswersForIt(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	over, under := folder(t, "regulator"), folder(t, "ldo")
+	p, err := pool.Layer(context.Background(), param.CorpusProject, []string{"file://" + over, "file://" + under})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lookup(t, p, "LM1117"); got != "regulator" {
+		t.Fatalf("LM1117's class = %q, want the first folder's regulator", got)
+	}
+	if got := p.(param.CorpusNamer).CorpusOf(p.Lookup("LM1117")); got != param.CorpusProject {
+		t.Fatalf("CorpusOf = %q, want %q", got, param.CorpusProject)
+	}
+}
+
+func TestCloseStopsTheLocalService(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	if _, err := pool.Open(context.Background(), "file://"+folder(t, "ldo")); err != nil {
+		t.Fatal(err)
+	}
+	url := pool.children[0].url
+	if resp, err := http.Get(url + "/healthz"); err != nil {
+		t.Fatalf("the control: the running service didn't answer: %v", err)
+	} else {
+		_ = resp.Body.Close()
+	}
+	start := time.Now()
+	if err := pool.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// Under the 5 s kill, so the child stopped because its stdin closed.
+	if took := time.Since(start); took > 3*time.Second {
+		t.Fatalf("Close took %s; the child didn't stop when its stdin closed", took)
+	}
+	client := http.Client{Timeout: 2 * time.Second}
+	if resp, err := client.Get(url + "/healthz"); err == nil {
+		_ = resp.Body.Close()
+		t.Fatalf("%s still answers after Close", url)
+	}
+	if _, err := pool.Open(context.Background(), "file://"+folder(t, "ldo")); err == nil {
+		t.Fatal("a closed pool opened a service")
+	}
+}
+
+func TestAFolderThatDoesNotLoadFailsAtOpenNamingTheFile(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "broken.textproto"), []byte("mpn: \"X\"\nnot_a_field: 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	_, err := pool.Open(context.Background(), "file://"+dir)
+	if err == nil || !strings.Contains(err.Error(), "broken.textproto") {
+		t.Fatalf("err = %v, want one naming broken.textproto", err)
+	}
+}
+
+func TestAURIThatIsNotAServiceIsRefused(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	for _, uri := range []string{"params", "s3://bucket/corpus", "http://", "file://" + filepath.Join(t.TempDir(), "absent")} {
+		if _, err := pool.Open(context.Background(), uri); err == nil {
+			t.Errorf("Open(%q) succeeded", uri)
+		}
+	}
+}
+
+func TestFindAgnidsTriesTheFlagThenTheEnvironmentThenThePath(t *testing.T) {
+	exe := func(dir string) string {
+		p := filepath.Join(dir, "agnids")
+		if err := os.WriteFile(p, []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	flag, env, path := exe(t.TempDir()), exe(t.TempDir()), exe(t.TempDir())
+	t.Setenv("PATH", filepath.Dir(path))
+	t.Setenv(EnvAgnids, env)
+	if got, err := FindAgnids(flag); err != nil || got != flag {
+		t.Errorf("with a flag: %q, %v; want %q", got, err, flag)
+	}
+	if got, err := FindAgnids(""); err != nil || got != env {
+		t.Errorf("with the environment: %q, %v; want %q", got, err, env)
+	}
+	t.Setenv(EnvAgnids, "")
+	if got, err := FindAgnids(""); err != nil || got != path {
+		t.Errorf("on the PATH: %q, %v; want %q", got, err, path)
+	}
+	t.Setenv("PATH", t.TempDir())
+	if _, err := FindAgnids(""); err == nil || !strings.Contains(err.Error(), "make agnids") {
+		t.Errorf("with none: %v, want an error saying how to build one", err)
+	}
+}

@@ -31,7 +31,7 @@ but nothing about the result is promised.
 ### What it skips rather than guesses
 
 Every input that cannot be trusted is a skip, never a guess:
-- no seeded set at all -> not-applicable (`check.Available` reports that it needs `--params`);
+- no seeded set at all -> not-applicable (`check.Available` reports that it needs `--datasheets`);
 - no MPN or unseeded MPN -> silent;
 - a part whose spec binds limit rows to pins -> left to `pin-out-of-recommended`;
 - limit rows that are under-specified or carry text-only conditions are not compared

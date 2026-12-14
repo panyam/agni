@@ -23,7 +23,7 @@ both bounds absent when its unit has no known scale (agni issue 165). Every row 
 back to the datasheet page and table.
 
 This is the datasheet tier of the query surface. It is EMPTY unless `agni` is run with
-`--params <dir>` pointing at a seeded `PartSpec` corpus. With no corpus loaded the relation yields
+`--datasheets <dir>` pointing at a seeded `PartSpec` corpus. With no corpus loaded the relation yields
 zero rows, and every rule that reads it reports not-applicable rather than a false pass. So it is
 skip-not-false-pass by construction.
 
@@ -59,11 +59,11 @@ max search. A limit-kind-aware rule reads `param.range`, the superset.
 `spec.Parameters` entry. `Value` is the kind token (`param.LimitKindToken`), `Min` is `Value.Min` and `Num`
 is `Value.Max` (each nil when the datasheet omitted that bound), and `Cite` is the datasheet
 provenance. It shares the join and dedup shape of `paramFacts`; the two differ only in which fields
-they surface. Empty without `--params`.
+they surface. Empty without `--datasheets`.
 
 ### Datalog
 
-Both queries need `--params`. List every recommended-operating window for each part, as MPN, symbol,
+Both queries need `--datasheets`. List every recommended-operating window for each part, as MPN, symbol,
 and bounds:
 
 ```

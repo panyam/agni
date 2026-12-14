@@ -1,0 +1,162 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	"github.com/panyam/goapplib/storage/mounts"
+
+	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/internal/datasheets"
+)
+
+// agnidsPath is --agnids, the binary a folder's datasheet service runs. Empty asks
+// datasheets.FindAgnids.
+var agnidsPath string
+
+var (
+	dsPoolOnce sync.Once
+	dsPool     *datasheets.Pool
+)
+
+// datasheetPool is the one pool of datasheet services this process reads (agni issue 2523). Every
+// project and flag naming one service shares its client, and a folder's agnids starts once. main
+// closes it on the way out.
+func datasheetPool() *datasheets.Pool {
+	dsPoolOnce.Do(func() {
+		dsPool = datasheets.NewPool(datasheets.Options{Agnids: agnidsPath, Token: os.Getenv(envToken), MaxAge: paramsMaxAge})
+	})
+	return dsPool
+}
+
+// closeDatasheets stops every local datasheet service this process started.
+func closeDatasheets() {
+	if dsPool != nil {
+		_ = dsPool.Close()
+	}
+}
+
+// osDatasheets opens a config's datasheet services for a host that reads its mounts from disk. A
+// folder arrives as a mount:// URI, and resolve turns it into a host folder for agnids. A nil resolve
+// serves no folder, as a server reading files a client uploaded, so each folder is left out and
+// noted (agni issue 2523).
+func osDatasheets(resolve func(mounts.URI) (string, error)) func(context.Context, []string, func(string)) (param.ParamProvider, error) {
+	return func(ctx context.Context, uris []string, note func(string)) (param.ParamProvider, error) {
+		var mapped []string
+		for _, u := range uris {
+			if !strings.HasPrefix(u, mounts.Scheme) {
+				mapped = append(mapped, u)
+				continue
+			}
+			if resolve == nil {
+				note(u)
+				continue
+			}
+			mu, err := mounts.ParseURI(u)
+			if err != nil {
+				return nil, err
+			}
+			host, err := resolve(mu)
+			if err != nil {
+				return nil, fmt.Errorf("datasheets %s: %w", u, err)
+			}
+			mapped = append(mapped, "file://"+filepath.ToSlash(host))
+		}
+		return datasheetPool().Layer(ctx, param.CorpusProject, mapped)
+	}
+}
+
+// datasheetNotesOut receives the lines for datasheet services a run leaves out, each once.
+var (
+	datasheetNotesOut  io.Writer = os.Stderr
+	datasheetNotesSeen sync.Map
+)
+
+// noteDatasheets prints a left-out datasheet service's line once per process.
+func noteDatasheets(line string) {
+	if _, seen := datasheetNotesSeen.LoadOrStore(line, true); !seen {
+		fmt.Fprintln(datasheetNotesOut, line)
+	}
+}
+
+// datasheetsFlagHelp is the --datasheets help every command shares.
+const datasheetsFlagHelp = "a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first"
+
+// flagDatasheets opens the services --datasheets names, as the shared corpus a run layers its
+// project's under (agni issue 2523). A value with no scheme is a folder on this machine. It returns
+// the corpus, nil for no values, and each service, so a server can watch their generations.
+func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, []datasheets.Service, error) {
+	if len(values) == 0 {
+		return nil, nil, nil
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	var out param.Layered
+	var services []datasheets.Service
+	for _, v := range values {
+		uri := strings.TrimSpace(v)
+		if uri == "" {
+			continue
+		}
+		if !strings.Contains(uri, "://") {
+			abs, err := filepath.Abs(uri)
+			if err != nil {
+				return nil, nil, err
+			}
+			uri = "file://" + filepath.ToSlash(abs)
+		}
+		svc, err := datasheetPool().Open(ctx, uri)
+		if err != nil {
+			return nil, nil, fmt.Errorf("--datasheets %s: %w", v, err)
+		}
+		services = append(services, svc)
+		out = append(out, param.Layer{Name: param.CorpusShared, Provider: svc})
+	}
+	switch len(out) {
+	case 0:
+		return nil, nil, nil
+	case 1:
+		return out[0].Provider, services, nil
+	}
+	return out, services, nil
+}
+
+// speclibCorpus reads every spec the services --datasheets names publish, the first service's spec
+// winning a part, for query --speclib (agni issue 2523). It returns them with a name for the corpus:
+// each folder's base name or each service's host.
+func speclibCorpus(ctx context.Context, values []string) (param.ParamSet, string, error) {
+	set := param.ParamSet{}
+	var names []string
+	for _, v := range values {
+		uri := strings.TrimSpace(v)
+		name := filepath.Base(uri)
+		if u, err := url.Parse(uri); err == nil && u.Host != "" {
+			name = u.Host
+		}
+		if !strings.Contains(uri, "://") {
+			abs, err := filepath.Abs(uri)
+			if err != nil {
+				return nil, "", err
+			}
+			uri = "file://" + filepath.ToSlash(abs)
+		}
+		specs, err := datasheetPool().List(ctx, uri)
+		if err != nil {
+			return nil, "", fmt.Errorf("--datasheets %s: %w", v, err)
+		}
+		for _, s := range specs {
+			if k := param.MPNKey(s.GetMpn()); set[k] == nil {
+				set[k] = s
+			}
+		}
+		names = append(names, name)
+	}
+	return set, strings.Join(names, ", "), nil
+}

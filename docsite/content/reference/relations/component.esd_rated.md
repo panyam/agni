@@ -39,7 +39,7 @@ separately), not the component's schematic site.
 
 This is a datasheet-tier relation, so it is silent by construction without seeded parameters. A
 model built without a params set has a nil `PartSpec` for every ref, and the relation is empty. Run
-`agni` with `--params <dir>` to seed the datasheet corpus. Empty is skip, never a false pass, since
+`agni` with `--datasheets <dir>` to seed the datasheet corpus. Empty is skip, never a false pass, since
 no row means "no evidence of a rated part", not "the part is unprotected".
 
 ### Datalog

@@ -611,6 +611,14 @@ func buildAgni() (string, error) {
 		cmd.Dir = ".."
 		if out, err := cmd.CombinedOutput(); err != nil {
 			agniBuildErr = fmt.Errorf("building agni: %v: %s", err, out)
+			return
+		}
+		// agnids goes beside agni, which starts it for a project's datasheets folder, as a release
+		// ships them (agni issue 2523).
+		ds := exec.Command("go", "build", "-o", filepath.Join(dir, "agnids"), "./cmd/agnids")
+		ds.Dir = filepath.Join("..", "datasheet")
+		if out, err := ds.CombinedOutput(); err != nil {
+			agniBuildErr = fmt.Errorf("building agnids: %v: %s", err, out)
 		}
 	})
 	return agniBuildPath, agniBuildErr

@@ -115,6 +115,37 @@ public final class PartSpecServiceGrpc {
     return getResolvePartSpecsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.param.ListPartSpecsRequest,
+      io.github.panyam.agni.v1.param.ListPartSpecsResponse> getListPartSpecsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListPartSpecs",
+      requestType = io.github.panyam.agni.v1.param.ListPartSpecsRequest.class,
+      responseType = io.github.panyam.agni.v1.param.ListPartSpecsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.param.ListPartSpecsRequest,
+      io.github.panyam.agni.v1.param.ListPartSpecsResponse> getListPartSpecsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.param.ListPartSpecsRequest, io.github.panyam.agni.v1.param.ListPartSpecsResponse> getListPartSpecsMethod;
+    if ((getListPartSpecsMethod = PartSpecServiceGrpc.getListPartSpecsMethod) == null) {
+      synchronized (PartSpecServiceGrpc.class) {
+        if ((getListPartSpecsMethod = PartSpecServiceGrpc.getListPartSpecsMethod) == null) {
+          PartSpecServiceGrpc.getListPartSpecsMethod = getListPartSpecsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.param.ListPartSpecsRequest, io.github.panyam.agni.v1.param.ListPartSpecsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListPartSpecs"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.param.ListPartSpecsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.param.ListPartSpecsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new PartSpecServiceMethodDescriptorSupplier("ListPartSpecs"))
+              .build();
+        }
+      }
+    }
+    return getListPartSpecsMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -229,6 +260,20 @@ public final class PartSpecServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.param.ResolvePartSpecsResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getResolvePartSpecsMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+     * the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+     * generation it was read at. A reader that sees the generation move between pages starts again,
+     * since a page token names a place in one generation. A server that cannot list its corpus
+     * answers UNIMPLEMENTED.
+     * </pre>
+     */
+    default void listPartSpecs(io.github.panyam.agni.v1.param.ListPartSpecsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.param.ListPartSpecsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListPartSpecsMethod(), responseObserver);
+    }
   }
 
   /**
@@ -322,6 +367,21 @@ public final class PartSpecServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getResolvePartSpecsMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+     * the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+     * generation it was read at. A reader that sees the generation move between pages starts again,
+     * since a page token names a place in one generation. A server that cannot list its corpus
+     * answers UNIMPLEMENTED.
+     * </pre>
+     */
+    public void listPartSpecs(io.github.panyam.agni.v1.param.ListPartSpecsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.param.ListPartSpecsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListPartSpecsMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -391,6 +451,20 @@ public final class PartSpecServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getResolvePartSpecsMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+     * the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+     * generation it was read at. A reader that sees the generation move between pages starts again,
+     * since a page token names a place in one generation. A server that cannot list its corpus
+     * answers UNIMPLEMENTED.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.param.ListPartSpecsResponse listPartSpecs(io.github.panyam.agni.v1.param.ListPartSpecsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListPartSpecsMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -459,6 +533,20 @@ public final class PartSpecServiceGrpc {
     public io.github.panyam.agni.v1.param.ResolvePartSpecsResponse resolvePartSpecs(io.github.panyam.agni.v1.param.ResolvePartSpecsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getResolvePartSpecsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+     * the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+     * generation it was read at. A reader that sees the generation move between pages starts again,
+     * since a page token names a place in one generation. A server that cannot list its corpus
+     * answers UNIMPLEMENTED.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.param.ListPartSpecsResponse listPartSpecs(io.github.panyam.agni.v1.param.ListPartSpecsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListPartSpecsMethod(), getCallOptions(), request);
     }
   }
 
@@ -532,11 +620,27 @@ public final class PartSpecServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getResolvePartSpecsMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+     * the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+     * generation it was read at. A reader that sees the generation move between pages starts again,
+     * since a page token names a place in one generation. A server that cannot list its corpus
+     * answers UNIMPLEMENTED.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.param.ListPartSpecsResponse> listPartSpecs(
+        io.github.panyam.agni.v1.param.ListPartSpecsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListPartSpecsMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_BATCH_GET_PART_SPECS = 0;
   private static final int METHODID_GET_GENERATION = 1;
   private static final int METHODID_RESOLVE_PART_SPECS = 2;
+  private static final int METHODID_LIST_PART_SPECS = 3;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -566,6 +670,10 @@ public final class PartSpecServiceGrpc {
         case METHODID_RESOLVE_PART_SPECS:
           serviceImpl.resolvePartSpecs((io.github.panyam.agni.v1.param.ResolvePartSpecsRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.param.ResolvePartSpecsResponse>) responseObserver);
+          break;
+        case METHODID_LIST_PART_SPECS:
+          serviceImpl.listPartSpecs((io.github.panyam.agni.v1.param.ListPartSpecsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.param.ListPartSpecsResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -606,6 +714,13 @@ public final class PartSpecServiceGrpc {
               io.github.panyam.agni.v1.param.ResolvePartSpecsRequest,
               io.github.panyam.agni.v1.param.ResolvePartSpecsResponse>(
                 service, METHODID_RESOLVE_PART_SPECS)))
+        .addMethod(
+          getListPartSpecsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.param.ListPartSpecsRequest,
+              io.github.panyam.agni.v1.param.ListPartSpecsResponse>(
+                service, METHODID_LIST_PART_SPECS)))
         .build();
   }
 
@@ -657,6 +772,7 @@ public final class PartSpecServiceGrpc {
               .addMethod(getBatchGetPartSpecsMethod())
               .addMethod(getGetGenerationMethod())
               .addMethod(getResolvePartSpecsMethod())
+              .addMethod(getListPartSpecsMethod())
               .build();
         }
       }

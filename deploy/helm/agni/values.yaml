@@ -337,6 +337,9 @@ datasheets:
   # The workbench's own host, with a certificate in tlsSecret.
   host: ""
   tlsSecret: agni-datasheets-tls
+  # sameHost serves the workbench under /datasheets/ on ingress.host, with ingress.tlsSecret, in place
+  # of host. agni's session cookie then reaches it, so one sign-in covers both (agni issue 2528).
+  sameHost: false
   # corpus is where the published datasheet facts live: a bucket prefix, s3://<bucket>/<prefix>,
   # gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which the workbench writes and
   # the read pods read, signed in as the agni pods' bucket is. Empty keeps it on the corpus claim,
@@ -351,7 +354,7 @@ datasheets:
   extraVolumes: []
   extraVolumeMounts: []
   # The read side: agnids params serve from the datasheet image, which the agni pods read with
-  # --params-url.
+  # --datasheets.
   # More than one needs corpus to be a bucket.
   params:
     replicas: 1

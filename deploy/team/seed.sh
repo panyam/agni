@@ -7,8 +7,8 @@
 #   deploy/team/seed.sh <design folder> only the lines naming that folder, such as boards/hackrf-one
 #
 # AGNI is the CLI, AGNIDS the datasheet service's CLI, REMOTE the server, SAMPLES_DIR the
-# agni-samples checkout and SEED_DIR where the copies go, and DS_URL the datasheet workbench, when the
-# datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
+# agni-samples checkout and SEED_DIR where the copies go, and DS_URL where the datasheet workbench's
+# API answers, when the datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
 # `series:` into the folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
 # project folder copies its project.yaml beside the design's copy and points the copy's design.yaml
 # at it with `extends`, so push keeps the project as a library and a rule set. The project checks
@@ -49,7 +49,7 @@ if [ -n "${DS_URL:-}" ] && [ -d "$samples/team/corpus" ]; then
     [ -e "$f" ] || continue
     mpn=$(sed -n 's/^mpn:[[:space:]]*"\(.*\)"/\1/p' "$f" | head -1)
     [ -n "$mpn" ] || { echo "$f names no mpn" >&2; exit 1; }
-    spec=$("$agni" params "$mpn" --params "$samples/team/corpus" --format json 2>/dev/null) || { echo "agni params couldn't read $f" >&2; exit 1; }
+    spec=$("$agni" params "$mpn" --datasheets "$samples/team/corpus" --format json 2>/dev/null) || { echo "agni params couldn't read $f" >&2; exit 1; }
     version=$(ds_rpc GetDraft "{\"mpn\":\"$mpn\"}" 2>/dev/null | jq -r '.draft.version // ""' || true)
     ds_rpc SaveDraft "{\"draft\":{\"mpn\":\"$mpn\",\"spec\":$spec},\"baseVersion\":\"$version\"}" >/dev/null ||
       { echo "the workbench didn't save the draft for $mpn" >&2; exit 1; }

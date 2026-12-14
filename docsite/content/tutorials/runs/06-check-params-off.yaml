@@ -3,5 +3,5 @@ fixture: examples/jetson-project
 fetched: tools/samples/boards/jetson-agx-thor-baseboard
 fetched_into: boards/jetson
 script: |
-  sed -i.orig '/^params:/d' project.yaml
+  sed -i.orig '/^datasheets:/d' project.yaml
   agni check boards/jetson --rule supply-exceeds-abs-max --rule pin-exceeds-abs-max

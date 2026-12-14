@@ -22,6 +22,13 @@ type Fetcher interface {
 	Generation(ctx context.Context) (uint64, error)
 }
 
+// Lister is a Fetcher that can return its whole corpus, so a reader can query the corpus itself
+// rather than one design's parts (agni issue 2523). List returns every spec, in no order, with the
+// generation it read them at.
+type Lister interface {
+	List(ctx context.Context) ([]*parampb.PartSpec, uint64, error)
+}
+
 // Prefetcher is a ParamProvider that has to fetch before it can answer. Imagine a provider that
 // reaches its corpus over a network, and the service is unreachable. Lookup returns no error, so the
 // provider could only return nil. A nil reads as "this part is not seeded", and every datasheet rule
@@ -31,6 +38,16 @@ type Fetcher interface {
 type Prefetcher interface {
 	ParamProvider
 	Prefetch(ctx context.Context, mpns []string) error
+}
+
+// Immediate is a Prefetcher whose Lookup fetches what it was not told to prefetch, since its corpus
+// answers at once, such as a datasheet service agni started over a folder on this machine (agni issue
+// 2523). A read can class a part through it before any model prefetches, and it answers the same on
+// every call, so the read can be cached. A corpus across a network is never Immediate (agni issue
+// 2501).
+type Immediate interface {
+	Prefetcher
+	AnswersOnLookup()
 }
 
 // SymbolPrefetcher is a Prefetcher that can also be told which parameter symbols a run's rules

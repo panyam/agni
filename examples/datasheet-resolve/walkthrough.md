@@ -46,4 +46,4 @@ Corpus -->> Check: published VIN row, CACHE
 
 ## Same thing on a server
 
-agnids serves the corpus with `--corpus` and `--recipes`, and `agni serve --params-url` points at it. The check panel, the review resources and `agni query --server` all ask it the same way.
+agnids serves the corpus with `--corpus` and `--recipes`, and `agni serve --datasheets` points at it. The check panel, the review resources and `agni query --server` all ask it the same way.

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -34,15 +35,16 @@ func paramsCmd() *cobra.Command {
 }
 
 // paramsServeCmd serves a corpus of PartSpecs as PartSpecService (agni issues 2474, 2481). It is the
-// read side of the datasheet service: `agni serve --params-url` reads it, and the workbench writes
+// read side of the datasheet service: `agni --datasheets` reads it, and the workbench writes
 // the corpus it reads. It holds no state, so a chart runs as many as its serve pods need.
 func paramsServeCmd() *cobra.Command {
 	var addr, s3Endpoint, gcsEndpoint, azblobEndpoint string
+	var exitWithStdin bool
 	c := &cobra.Command{
 		Use:   "serve <corpus>",
-		Short: "Serve a corpus of PartSpec textprotos as a PartSpecService, for agni serve --params-url",
+		Short: "Serve a corpus of PartSpec textprotos as a PartSpecService, for agni --datasheets",
 		Long: `Serve every PartSpec in a corpus over the contract's PartSpecService, which agni serve
---params-url reads, and the corpus's index.yaml over DatasheetListingService.
+--datasheets reads, and the corpus's index.yaml over DatasheetListingService.
 
 A part with no published spec that index.yaml lists by ordering code resolves NEEDS_PERSON, naming the
 row's source_url, so a run says which datasheet to read. These servers derive nothing.
@@ -53,14 +55,14 @@ writes. A bucket signs in with the server's own credentials, as agni serve's --u
 
 A corpus with a corpus.index.json answers at the index's generation, and reloads its specs when that
 generation moves, so a spec the workbench publishes reaches the next fetch. One without an index
-answers at generation 1. The corpus loads all or nothing, as --params does, so a spec that does not
+answers at generation 1. The corpus loads all or nothing, so a spec that does not
 parse stops the server at start.
 
 It has no sign-in, so it listens on localhost unless --addr says otherwise.
 
   agnids params serve examples/properties-project/params
   agnids params serve s3://datasheets/corpus --addr :8090
-  agni serve --params-url http://127.0.0.1:8090`,
+  agni serve --datasheets http://127.0.0.1:8090`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			mux, dir, err := partSpecHandler(cmd.Context(), args[0], storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
@@ -71,12 +73,29 @@ It has no sign-in, so it listens on localhost unless --addr says otherwise.
 			if err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.ErrOrStderr(), "serving the PartSpecs in %s at http://%s/ for agni serve --params-url (Ctrl-C to stop)\n", dir, ln.Addr())
+			fmt.Fprintf(cmd.ErrOrStderr(), "serving the PartSpecs in %s at http://%s/ for agni --datasheets (Ctrl-C to stop)\n", dir, ln.Addr())
+			ctx := cmd.Context()
+			if ctx == nil {
+				ctx = context.Background()
+			}
+			if exitWithStdin {
+				// agni starts this as a child and holds its stdin open, so the child stops when agni
+				// does, even when agni is killed (agni issue 2523).
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				defer cancel()
+				go func() {
+					_, _ = io.Copy(io.Discard, cmd.InOrStdin())
+					cancel()
+				}()
+			}
 			srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
-			return skhttp.ListenAndServeGraceful(srv, skhttp.WithListener(ln), skhttp.WithContext(cmd.Context()))
+			return skhttp.ListenAndServeGraceful(srv, skhttp.WithListener(ln), skhttp.WithContext(ctx))
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", "127.0.0.1:8090", "address to listen on")
+	c.Flags().BoolVar(&exitWithStdin, "exit-with-stdin", false, "stop when stdin closes, as agni starts a local datasheet service")
+	_ = c.Flags().MarkHidden("exit-with-stdin")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// corpus reads, for an S3-compatible store such as MinIO. Empty is AWS")
 	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// corpus reads. Empty is Google's")
 	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// corpus reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")

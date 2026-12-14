@@ -4,7 +4,7 @@ name: can-transceiver
 title: CAN transceiver example
 
 # The transceiver's pin table, seeded by hand from a synthetic datasheet.
-params: [params]
+datasheets: [file://./params]
 
 # The board drives the transceiver's STB pin from U2's GPIO3 rather than from a CAN controller. The
 # pin assignment says so for this project, and pin-claims-agree reports it at info severity, since

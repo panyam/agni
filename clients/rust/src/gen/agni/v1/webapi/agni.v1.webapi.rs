@@ -36,9 +36,20 @@ pub struct AnalysisConfig {
     /// profile_uris are the interface-profile declarations composed into the catalog.
     #[prost(string, repeated, tag="3")]
     pub profile_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+    /// param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+    /// through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+    /// fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+    /// to say so.
+    #[deprecated]
     #[prost(string, repeated, tag="4")]
     pub param_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+    /// seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+    /// which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+    /// project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+    /// refuses a folder (agni issue 2523).
+    #[prost(string, repeated, tag="20")]
+    pub datasheet_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// checklists are the project's review manifests by name, in the order project.yaml writes them
     /// (agni issue 828). The first is the project's default, and a review runs it when no checklist is
     /// named. They are VALUES like conventions, because a review run takes its manifest as a value
@@ -4669,9 +4680,9 @@ pub enum ArtifactType {
     /// `.kicad_sym`, that the design's schematic finds its parts' pins in (agni issue 1756). The view's
     /// design.yaml names it under `symbols:`, so a read searches it.
     Symbols = 5,
-    /// ARTIFACT_TYPE_PARAMS is a folder of PartSpec `.textproto` files, the datasheet facts the
-    /// design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
-    /// stored design checks with the same specs its folder does.
+    /// ARTIFACT_TYPE_PARAMS was a folder of PartSpec `.textproto` files a stored design kept (agni issue
+    /// 1922). agni reads datasheet facts only through a datasheet service, so a design.yaml names
+    /// `datasheets:` services, and a stored design holding one of these is refused (agni issue 2523).
     Params = 6,
     /// ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
     /// names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
@@ -6656,7 +6667,9 @@ pub struct RuleSetConfig {
     /// profile_uris are interface profiles, `profiles:` in project.yaml.
     #[prost(string, repeated, tag="3")]
     pub profile_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// param_uris are datasheet parameter folders, `params:` in project.yaml.
+    /// param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+    /// (agni issue 2523).
+    #[deprecated]
     #[prost(string, repeated, tag="4")]
     pub param_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// checklists are review checklists, by name.
@@ -6677,6 +6690,10 @@ pub struct RuleSetConfig {
     pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
     #[prost(message, repeated, tag="10")]
     pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
+    /// datasheet_uris are the datasheet services the rule set reads part facts from, as
+    /// AnalysisConfig's are.
+    #[prost(string, repeated, tag="11")]
+    pub datasheet_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".
 #[derive(Clone, PartialEq, ::prost::Message)]

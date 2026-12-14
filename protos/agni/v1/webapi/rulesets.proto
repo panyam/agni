@@ -82,8 +82,9 @@ message RuleSetConfig {
   repeated string query_set_uris = 2;
   // profile_uris are interface profiles, `profiles:` in project.yaml.
   repeated string profile_uris = 3;
-  // param_uris are datasheet parameter folders, `params:` in project.yaml.
-  repeated string param_uris = 4;
+  // param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+  // (agni issue 2523).
+  repeated string param_uris = 4 [deprecated = true];
   // checklists are review checklists, by name.
   repeated NamedChecklist checklists = 5;
   // naming_namespace is the catalog namespace the naming rules appear under, such as "acme" for
@@ -96,6 +97,9 @@ message RuleSetConfig {
   map<string, agni.v1.config.EdgeClass> edge_classes = 8;
   map<string, agni.v1.config.GroupKind> group_kinds = 9;
   repeated agni.v1.config.Assert asserts = 10;
+  // datasheet_uris are the datasheet services the rule set reads part facts from, as
+  // AnalysisConfig's are.
+  repeated string datasheet_uris = 11;
 }
 
 // RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".

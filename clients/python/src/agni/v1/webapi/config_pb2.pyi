@@ -12,7 +12,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class AnalysisConfig(_message.Message):
-    __slots__ = ("conventions", "profile_uris", "param_uris", "checklists", "intent", "extends", "symbol_path_uris", "library_uris", "query_set_uris", "rule_uris", "library_modules", "library_docs", "bom", "edge_classes", "group_kinds", "asserts")
+    __slots__ = ("conventions", "profile_uris", "param_uris", "datasheet_uris", "checklists", "intent", "extends", "symbol_path_uris", "library_uris", "query_set_uris", "rule_uris", "library_modules", "library_docs", "bom", "edge_classes", "group_kinds", "asserts")
     class LibraryDocsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -37,6 +37,7 @@ class AnalysisConfig(_message.Message):
     CONVENTIONS_FIELD_NUMBER: _ClassVar[int]
     PROFILE_URIS_FIELD_NUMBER: _ClassVar[int]
     PARAM_URIS_FIELD_NUMBER: _ClassVar[int]
+    DATASHEET_URIS_FIELD_NUMBER: _ClassVar[int]
     CHECKLISTS_FIELD_NUMBER: _ClassVar[int]
     INTENT_FIELD_NUMBER: _ClassVar[int]
     EXTENDS_FIELD_NUMBER: _ClassVar[int]
@@ -53,6 +54,7 @@ class AnalysisConfig(_message.Message):
     conventions: _naming_pb2.NamingConvention
     profile_uris: _containers.RepeatedScalarFieldContainer[str]
     param_uris: _containers.RepeatedScalarFieldContainer[str]
+    datasheet_uris: _containers.RepeatedScalarFieldContainer[str]
     checklists: _containers.RepeatedCompositeFieldContainer[NamedChecklist]
     intent: _intent_pb2.DesignIntent
     extends: str
@@ -66,7 +68,7 @@ class AnalysisConfig(_message.Message):
     edge_classes: _containers.MessageMap[str, _packs_pb2.EdgeClass]
     group_kinds: _containers.MessageMap[str, _packs_pb2.GroupKind]
     asserts: _containers.RepeatedCompositeFieldContainer[_packs_pb2.Assert]
-    def __init__(self, conventions: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[NamedChecklist, _Mapping]]] = ..., intent: _Optional[_Union[_intent_pb2.DesignIntent, _Mapping]] = ..., extends: _Optional[str] = ..., symbol_path_uris: _Optional[_Iterable[str]] = ..., library_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., rule_uris: _Optional[_Iterable[str]] = ..., library_modules: _Optional[_Iterable[_Union[LibraryModule, _Mapping]]] = ..., library_docs: _Optional[_Mapping[str, str]] = ..., bom: _Optional[_Union[_bom_pb2.BomMapping, _Mapping]] = ..., edge_classes: _Optional[_Mapping[str, _packs_pb2.EdgeClass]] = ..., group_kinds: _Optional[_Mapping[str, _packs_pb2.GroupKind]] = ..., asserts: _Optional[_Iterable[_Union[_packs_pb2.Assert, _Mapping]]] = ...) -> None: ...
+    def __init__(self, conventions: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., datasheet_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[NamedChecklist, _Mapping]]] = ..., intent: _Optional[_Union[_intent_pb2.DesignIntent, _Mapping]] = ..., extends: _Optional[str] = ..., symbol_path_uris: _Optional[_Iterable[str]] = ..., library_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., rule_uris: _Optional[_Iterable[str]] = ..., library_modules: _Optional[_Iterable[_Union[LibraryModule, _Mapping]]] = ..., library_docs: _Optional[_Mapping[str, str]] = ..., bom: _Optional[_Union[_bom_pb2.BomMapping, _Mapping]] = ..., edge_classes: _Optional[_Mapping[str, _packs_pb2.EdgeClass]] = ..., group_kinds: _Optional[_Mapping[str, _packs_pb2.GroupKind]] = ..., asserts: _Optional[_Iterable[_Union[_packs_pb2.Assert, _Mapping]]] = ...) -> None: ...
 
 class NamedChecklist(_message.Message):
     __slots__ = ("name", "manifest", "items_dir_uri")

@@ -14,6 +14,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/projects"
@@ -33,6 +34,24 @@ func designServer(t *testing.T, store, uploads string, mounted ...mounts.Mount) 
 // larger than the 16 MiB the other tests need (Jetson's is about 85 MB).
 func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mounted ...mounts.Mount) *httptest.Server {
 	t.Helper()
+	return designServerOver(t, store, uploads, maxBytes, nil, mounted...)
+}
+
+// designServerReading is designServer reading datasheet facts from the folder at params, as a team's
+// server reads its own datasheet service (agni issue 2523). A pushed project leaves its datasheets
+// folder on the machine that pushed it, so a test comparing a server's run with the folder's gives
+// the server the same facts this way.
+func designServerReading(t *testing.T, store, uploads, params string, mounted ...mounts.Mount) *httptest.Server {
+	t.Helper()
+	specs, err := datasheetPool().Open(t.Context(), "file://"+filepath.ToSlash(params))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return designServerOver(t, store, uploads, 1<<24, specs, mounted...)
+}
+
+func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs param.ParamProvider, mounted ...mounts.Mount) *httptest.Server {
+	t.Helper()
 	ms, err := withUploadsMount(mounted, uploads)
 	if err != nil {
 		t.Fatal(err)
@@ -50,7 +69,7 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, nil, "", nil, resolver, io.Discard)
+	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, specs, "", nil, resolver, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}

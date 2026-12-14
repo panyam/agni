@@ -34,7 +34,7 @@ videos:
     title: A rule written in Datalog finds an EEPROM with its I2C lines swapped
     board: jetson
     commands:
-      - agni check --verdicts --rule dl/bus-lines-swapped --params examples/jetson-project/params tools/samples/boards/jetson-agx-thor-baseboard
+      - agni check --verdicts --rule dl/bus-lines-swapped --datasheets examples/jetson-project/params tools/samples/boards/jetson-agx-thor-baseboard
     verdicts:
       - id: dl/bus-lines-swapped:(pin:U54.5)
         outcome: fail
@@ -50,7 +50,7 @@ videos:
     title: Two pull-ups on one bus, and a power input that skips the reverse-blocking FET
     board: jetson
     commands:
-      - agni check --verdicts --rule i2c-redundant-pull-up --rule reverse-blocking-absent --params examples/jetson-project/params tools/samples/boards/jetson-agx-thor-baseboard
+      - agni check --verdicts --rule i2c-redundant-pull-up --rule reverse-blocking-absent --datasheets examples/jetson-project/params tools/samples/boards/jetson-agx-thor-baseboard
     verdicts:
       - id: i2c-redundant-pull-up:(net:/I2C_{SYS}.SCL)
         outcome: fail

@@ -64,7 +64,7 @@ from a low-confidence extraction would still have counted as a hard Fail.
 ### When it does not compare
 
 - **The rule needs a seeded datasheet set.** It reads the params tier, so `check.Available` gates
-  it to not-applicable without `--params`. An unseeded design reads unevaluable, never clean.
+  it to not-applicable without `--datasheets`. An unseeded design reads unevaluable, never clean.
 - **Both parts need a seeded spec.** A load with no spec, or with no absolute-maximum supply row, is
   reported not-considered with the reason. A regulator with no spec is not treated as a source.
 - **Under-specified rows are not compared.** A parameter with text-only conditions or no max bound is

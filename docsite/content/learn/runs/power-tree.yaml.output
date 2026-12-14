@@ -1,4 +1,4 @@
-#agni-run f627801d0003eef9
+#agni-run 76f22adc8b48ef62
 r   n               provenance
 U1  GND             boards/gateway/gateway.edn ; boards/gateway/gateway.edn:GND
 U1  PMIC_CORE_3V3   boards/gateway/gateway.edn ; boards/gateway/gateway.edn:PMIC_CORE_3V3

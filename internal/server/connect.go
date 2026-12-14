@@ -92,6 +92,8 @@ func ConnectError(err error) *connect.Error {
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	case errors.Is(err, service.ErrPermissionDenied):
 		return connect.NewError(connect.CodePermissionDenied, err)
+	case errors.Is(err, service.ErrUnimplemented):
+		return connect.NewError(connect.CodeUnimplemented, err)
 	case errors.Is(err, service.ErrConflict):
 		return connect.NewError(connect.CodeAborted, err)
 	case errors.Is(err, service.ErrUnavailable):

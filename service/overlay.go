@@ -1,3 +1,5 @@
+//lint:file-ignore SA1019 a config stored before agni issue 2523 may name params folders, which pass through here so the resolver refuses them by name.
+
 package service
 
 import (
@@ -315,7 +317,7 @@ func DeviceClassLookup(specs param.ParamProvider) func(mpn, maker string) string
 }
 
 // localSpecs is specs with every layer that has to fetch before it answers left out, or nil when
-// none is left.
+// none is left. A layer that fetches on lookup from a service on this machine stays (param.Immediate).
 func localSpecs(specs param.ParamProvider) param.ParamProvider {
 	switch v := specs.(type) {
 	case nil:
@@ -331,6 +333,8 @@ func localSpecs(specs param.ParamProvider) param.ParamProvider {
 			return nil
 		}
 		return out
+	case param.Immediate:
+		return v
 	case param.Prefetcher:
 		return nil
 	}
@@ -395,7 +399,7 @@ type ResolvedConfig struct {
 // stored convention, because dropping the tier would report a clean run against config that never
 // loaded.
 func configNeedsResolver(cfg *webapi.AnalysisConfig) bool {
-	return len(cfg.GetProfileUris()) > 0 || len(cfg.GetParamUris()) > 0 ||
+	return len(cfg.GetProfileUris()) > 0 || len(cfg.GetParamUris()) > 0 || len(cfg.GetDatasheetUris()) > 0 ||
 		len(cfg.GetSymbolPathUris()) > 0 || len(cfg.GetLibraryUris()) > 0 || len(cfg.GetQuerySetUris()) > 0 || len(cfg.GetRuleUris()) > 0
 }
 
@@ -599,6 +603,7 @@ func mergeConfig(a, b *webapi.AnalysisConfig) *webapi.AnalysisConfig {
 		Conventions:    a.GetConventions(),
 		ProfileUris:    append(append([]string{}, a.GetProfileUris()...), b.GetProfileUris()...),
 		ParamUris:      append(append([]string{}, a.GetParamUris()...), b.GetParamUris()...),
+		DatasheetUris:  append(append([]string{}, a.GetDatasheetUris()...), b.GetDatasheetUris()...),
 		SymbolPathUris: append(append([]string{}, a.GetSymbolPathUris()...), b.GetSymbolPathUris()...),
 		LibraryUris:    append(append([]string{}, a.GetLibraryUris()...), b.GetLibraryUris()...),
 		QuerySetUris:   append(append([]string{}, a.GetQuerySetUris()...), b.GetQuerySetUris()...),

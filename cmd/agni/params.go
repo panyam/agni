@@ -1,9 +1,9 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
-	"os"
 	"strconv"
 	"strings"
 
@@ -25,9 +25,10 @@ import (
 //
 // It takes NO DESIGN. A spec library is not a design, and the datasheet relations already answer
 // against a seeded corpus with none loaded (query.NewSpecLibBase). --design exists only so a design's
-// PROJECT can supply its corpus, layered over --params per MPN as Overlay.SpecsOver states.
+// PROJECT can supply its corpus, layered over --datasheets per MPN as Overlay.SpecsOver states.
 func paramsCmd() *cobra.Command {
-	var paramsDir, designPath, format string
+	var sheets []string
+	var designPath, format string
 	c := &cobra.Command{
 		Use:   "params <mpn>",
 		Short: "Print one part's datasheet record: every parameter with its conditions, pins, citations, and verification state",
@@ -39,13 +40,15 @@ This is the record behind a query answer. The datalog relations carry what a que
 param.range, param.typ, param.pin, ...); the conditions a value is valid under, the pin bindings, the
 full provenance and the verification state live here.
 
-It needs no design. Name a corpus with --params, or name a design with --design so the project that
-design belongs to supplies its own params/. With both, the project's spec answers for a part it
-seeds and --params for any other, and a note on stderr says which answered.
+It needs no design. Name a datasheet service with --datasheets, or name a design with --design so
+the project that design belongs to supplies its own datasheets. With both, the project's spec
+answers for a part it seeds and --datasheets for any other, and a note on stderr says which
+answered.
 
-  agni params LM1117 --params seed/
+  agni params LM1117 --datasheets seed/
+  agni params LM1117 --datasheets http://127.0.0.1:8090
   agni params LM1117 --design boards/gateway/gateway.kicad_sch
-  agni params LM1117 --params seed/ --format json`,
+  agni params LM1117 --datasheets seed/ --format json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			switch format {
@@ -53,15 +56,20 @@ seeds and --params for any other, and a note on stderr says which answered.
 			default:
 				return fmt.Errorf("unknown --format %q: want text or json", format)
 			}
-			specs, corpus, err := paramsCorpus(paramsDir, designPath)
+			specs, corpus, err := paramsCorpus(cmd.Context(), sheets, designPath)
 			if err != nil {
 				return err
 			}
 			if specs == nil {
-				return fmt.Errorf("no datasheet corpus: name one with --params <dir>, or --design <path> for a design whose project declares one")
+				return fmt.Errorf("no datasheet corpus: name a datasheet service with --datasheets, or --design <path> for a design whose project declares one")
+			}
+			if p, ok := specs.(param.Prefetcher); ok {
+				if err := p.Prefetch(cmd.Context(), []string{args[0]}); err != nil {
+					return err
+				}
 			}
 			spec := specs.Lookup(args[0])
-			if spec != nil && paramsDir != "" && designPath != "" {
+			if spec != nil && len(sheets) > 0 && designPath != "" {
 				if n, ok := specs.(param.CorpusNamer); ok {
 					fmt.Fprintf(cmd.ErrOrStderr(), "note: answered from the %s corpus\n", n.CorpusOf(spec))
 				}
@@ -79,7 +87,7 @@ seeds and --params for any other, and a note on stderr says which answered.
 			return writeSpecText(cmd.OutOrStdout(), spec)
 		},
 	}
-	c.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos (the datasheet corpus). When --design names a design in a project with its own params/, the project's spec answers for each part it seeds and this for the rest")
+	c.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp)
 	c.Flags().StringVar(&designPath, "design", "", "a design whose PROJECT supplies the corpus, for a part seeded in a project rather than a loose directory")
 	c.Flags().StringVar(&format, "format", "text", "output format: text or json (json emits the PartSpec itself, the contract type)")
 	return c
@@ -90,17 +98,14 @@ seeds and --params for any other, and a note on stderr says which answered.
 // The project's corpus is layered over the flag's per MPN (Overlay.SpecsOver), so the project decides
 // every part it seeds. Reading the tier from the flag alone left intake's datasheet-gap section absent
 // rather than empty inside a project (agni issue 474).
-func paramsCorpus(paramsDir, designPath string) (param.ParamProvider, string, error) {
-	var flagSpecs param.ParamProvider
-	if paramsDir != "" {
-		set, err := param.LoadSet(os.DirFS(paramsDir))
-		if err != nil {
-			return nil, "", fmt.Errorf("--params %s: %w", paramsDir, err)
-		}
-		flagSpecs = set
+func paramsCorpus(ctx context.Context, sheets []string, designPath string) (param.ParamProvider, string, error) {
+	flagSpecs, _, err := flagDatasheets(ctx, sheets)
+	if err != nil {
+		return nil, "", err
 	}
+	named := strings.Join(sheets, ", ")
 	if designPath == "" {
-		return flagSpecs, paramsDir, nil
+		return flagSpecs, named, nil
 	}
 	_, ov, err := readDesignWithConfig(designPath)
 	if err != nil {
@@ -108,11 +113,11 @@ func paramsCorpus(paramsDir, designPath string) (param.ParamProvider, string, er
 	}
 	switch {
 	case ov.Specs != nil && flagSpecs != nil:
-		return ov.SpecsOver(flagSpecs), "the project's params/ or " + paramsDir, nil
+		return ov.SpecsOver(flagSpecs), "the project's datasheets or " + named, nil
 	case ov.Specs != nil:
-		return ov.Specs, "the project's params/", nil
+		return ov.Specs, "the project's datasheets", nil
 	}
-	return flagSpecs, paramsDir, nil
+	return flagSpecs, named, nil
 }
 
 // writeSpecJSON emits the BARE PartSpec in protojson (C31). No rpc serves this, so it emits the

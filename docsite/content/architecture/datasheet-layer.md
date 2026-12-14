@@ -671,7 +671,7 @@ trust gate on its own. Coverage also gets a better grain, since eager extraction
 extracted 300 of an unknowable total" while demand-driven reports "of the parameters your rules
 queried, N answered automatically, M needed a human, K unresolved".
 
-- **A check can drive it alone, when derive can prove the row's conditions.** `agni check --params` reads `abs_max(LM1117, VIN)`, misses, the TI
+- **A check can drive it alone, when derive can prove the row's conditions.** `agni check --datasheets` reads `abs_max(LM1117, VIN)`, misses, the TI
   recipe locates the abs-max table and returns 20 V at confidence 0.9, the value materializes, and
   the rule compares the design's +24 V supply against it, fires, and cites both sides.
 - **A check can escalate at the point of demand.** The same walk, but the recipe cannot confidently
@@ -744,7 +744,7 @@ the person transcribes that one by hand, so the path works with every proposer o
 A rule reports the parts it could not judge. The rail rules give each supply pin of a part with no
 comparable supply row a not-considered verdict, and `Verdict.Missing` names the part, the symbols and
 the answer the corpus gave. A review item lists every such part as `Unmet`, whatever its outcome, so
-an item that passes on U1 still names U2 and the datasheet to open. `agni serve --params-url` against
+an item that passes on U1 still names U2 and the datasheet to open. `agni serve --datasheets` against
 a folder served by `agnids params serve` answers from its specs alone, so every pair they do not state
 is `UNRESOLVED`. The example [datasheet-resolve](https://github.com/panyam/agni/tree/main/examples/datasheet-resolve)
 walks LM1117 from blocked to judged.
@@ -785,17 +785,24 @@ re-stamped.
 ### Standing in for a datasheet service
 
 The engine reads datasheet facts through one interface, `param.ParamProvider`, whose `Lookup` takes a
-part number and returns a `PartSpec` or nil. Three sources feed it. A project's `params:` folders load
-from disk, and every folder counts, with the first folder that seeds a part deciding it. A server's
-`--params` folder loads the same way. `--params-url` reads a `PartSpecService` through `param.Remote`,
-which caches by corpus generation.
+part number and returns a `PartSpec` or nil. agni reads every source as a client of a
+`PartSpecService`, through `param.Remote`, which caches by corpus generation (agni issue 2523). A
+project names its services under `datasheets:`, and a command or a server names its own with
+`--datasheets`. The project's answer first, and the first service that seeds a part decides it. A
+folder is a service too: agni starts `agnids params serve` over it as a child process
+(`internal/datasheets`), and reads it as a client. That child answers at once, so its client
+fetches a part on a lookup it was not told to prefetch (`param.Immediate`), and a read classes parts
+by it. A host with no folder to serve, such as a server reading files a client uploaded or the
+browser engine, leaves a folder out and notes it.
 
-`PartSpecService` has three rpcs. `BatchGetPartSpecs` and `GetGeneration` are `param.Fetcher`'s
+`PartSpecService` has four rpcs. `BatchGetPartSpecs` and `GetGeneration` are `param.Fetcher`'s
 `BatchGet` and `Generation` on the Go side. `ResolvePartSpecs` is `param.Resolver`'s `Resolve`, and a
 stub that does not derive answers it from its specs, as [How a run asks](#how-a-run-asks) says.
+`ListPartSpecs` pages through the whole corpus, `param.Lister`'s `List`, which `agni query
+--speclib` reads.
 `service.PartSpecService` serves any `Fetcher` over Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
 2474). It answers at the corpus's `corpus.index.json` generation, or 1 without one, and reloads when
-the generation moves. `agnids params serve <corpus>` serves it, so `--params-url` and the viewer run end
+the generation moves. `agnids params serve <corpus>` serves it, so `--datasheets` and the viewer run end
 to end with no datasheet module, and a test can count the fetches a design makes.
 
 ### One corpus, a workbench and read servers
@@ -812,7 +819,7 @@ over a bucket corpus. `agnids params serve <url>` is the read
 side. It holds no state, ships in the agni image, and runs as many copies as the serve pods need, so
 a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
 its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
-read pods with `--params-url` (`params.url`).
+read pods with `--datasheets` (`params.url`).
 
 ### Which document covers a part
 

@@ -1,13 +1,15 @@
 # deploy/team
 
 A team's install on this machine, on kind: two serve replicas and an ingest pod behind an ingress,
-over Postgres and a SeaweedFS bucket, with local accounts (agni issue 2472).
+over Postgres and a SeaweedFS bucket, with local accounts (agni issue 2472). The datasheet side runs
+beside it as a release of its own, and its workbench answers under `/datasheets/` on agni's host, so
+one sign-in covers both (agni issue 2528).
 
 ```bash
 make team-up && make team-seed     # from the repo root
 make team-reload                   # this checkout's build into the running pods
-make team-reset                    # a server that holds nothing
-make team-ds-up                    # the datasheet side, a release of its own beside agni
+make team-reset                    # a database that holds nothing; the bucket and corpus stay
+make team-ds-reset                 # deletes the corpus
 ```
 
 The guide is `docsite/content/build/team-install.md`.

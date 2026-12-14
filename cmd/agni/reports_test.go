@@ -36,8 +36,8 @@ func reportKeys(r *webapi.Report) []string {
 func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	ctx := context.Background()
 	store, uploads := t.TempDir(), t.TempDir()
-	srv := designServer(t, store, uploads)
 	project := tutorialProject(t)
+	srv := designServerReading(t, store, uploads, filepath.Join(project, "params"))
 	pushProject(t, srv.URL, project)
 	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, srv.URL)
 	strict := func(pattern string) *webapi.RuleSet {

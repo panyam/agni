@@ -45,6 +45,8 @@ private static final long serialVersionUID = 0L;
     namingNamespace_ = "";
     namingRules_ = java.util.Collections.emptyList();
     asserts_ = java.util.Collections.emptyList();
+    datasheetUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -244,49 +246,61 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @return A list containing the paramUris.
    */
-  public com.google.protobuf.ProtocolStringList
+  @java.lang.Deprecated public com.google.protobuf.ProtocolStringList
       getParamUrisList() {
     return paramUris_;
   }
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @return The count of paramUris.
    */
-  public int getParamUrisCount() {
+  @java.lang.Deprecated public int getParamUrisCount() {
     return paramUris_.size();
   }
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @param index The index of the element to return.
    * @return The paramUris at the given index.
    */
-  public java.lang.String getParamUris(int index) {
+  @java.lang.Deprecated public java.lang.String getParamUris(int index) {
     return paramUris_.get(index);
   }
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @param index The index of the value to return.
    * @return The bytes of the paramUris at the given index.
    */
-  public com.google.protobuf.ByteString
+  @java.lang.Deprecated public com.google.protobuf.ByteString
       getParamUrisBytes(int index) {
     return paramUris_.getByteString(index);
   }
@@ -681,6 +695,63 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     return asserts_.get(index);
   }
 
+  public static final int DATASHEET_URIS_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList datasheetUris_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @return A list containing the datasheetUris.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getDatasheetUrisList() {
+    return datasheetUris_;
+  }
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @return The count of datasheetUris.
+   */
+  public int getDatasheetUrisCount() {
+    return datasheetUris_.size();
+  }
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetUris at the given index.
+   */
+  public java.lang.String getDatasheetUris(int index) {
+    return datasheetUris_.get(index);
+  }
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetUris at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getDatasheetUrisBytes(int index) {
+    return datasheetUris_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -730,6 +801,9 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         9);
     for (int i = 0; i < asserts_.size(); i++) {
       output.writeMessage(10, asserts_.get(i));
+    }
+    for (int i = 0; i < datasheetUris_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 11, datasheetUris_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -817,6 +891,14 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
           }
           size += 1 * count;
         }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < datasheetUris_.size(); i++) {
+        dataSize += computeStringSizeNoTag(datasheetUris_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getDatasheetUrisList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -861,6 +943,8 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         other.internalGetGroupKinds())) return false;
     if (!getAssertsList()
         .equals(other.getAssertsList())) return false;
+    if (!getDatasheetUrisList()
+        .equals(other.getDatasheetUrisList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -909,6 +993,10 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     if (getAssertsCount() > 0) {
       hash = (37 * hash) + ASSERTS_FIELD_NUMBER;
       hash = (53 * hash) + getAssertsList().hashCode();
+    }
+    if (getDatasheetUrisCount() > 0) {
+      hash = (37 * hash) + DATASHEET_URIS_FIELD_NUMBER;
+      hash = (53 * hash) + getDatasheetUrisList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1104,6 +1192,8 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         assertsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000200);
+      datasheetUris_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -1192,6 +1282,10 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
       }
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.groupKinds_ = internalGetGroupKinds().build(GroupKindsDefaultEntryHolder.defaultEntry);
+      }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        datasheetUris_.makeImmutable();
+        result.datasheetUris_ = datasheetUris_;
       }
     }
 
@@ -1336,6 +1430,16 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
           }
         }
       }
+      if (!other.datasheetUris_.isEmpty()) {
+        if (datasheetUris_.isEmpty()) {
+          datasheetUris_ = other.datasheetUris_;
+          bitField0_ |= 0x00000400;
+        } else {
+          ensureDatasheetUrisIsMutable();
+          datasheetUris_.addAll(other.datasheetUris_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1442,6 +1546,11 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
               }
               break;
             } // case 82
+            case 90: {
+              ensureDatasheetUrisIsMutable();
+              datasheetUris_.add(input.readStringRequireUtf8());
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1910,64 +2019,79 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @return A list containing the paramUris.
      */
-    public com.google.protobuf.ProtocolStringList
+    @java.lang.Deprecated public com.google.protobuf.ProtocolStringList
         getParamUrisList() {
       paramUris_.makeImmutable();
       return paramUris_;
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @return The count of paramUris.
      */
-    public int getParamUrisCount() {
+    @java.lang.Deprecated public int getParamUrisCount() {
       return paramUris_.size();
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @param index The index of the element to return.
      * @return The paramUris at the given index.
      */
-    public java.lang.String getParamUris(int index) {
+    @java.lang.Deprecated public java.lang.String getParamUris(int index) {
       return paramUris_.get(index);
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @param index The index of the value to return.
      * @return The bytes of the paramUris at the given index.
      */
-    public com.google.protobuf.ByteString
+    @java.lang.Deprecated public com.google.protobuf.ByteString
         getParamUrisBytes(int index) {
       return paramUris_.getByteString(index);
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @param index The index to set the value at.
      * @param value The paramUris to set.
      * @return This builder for chaining.
      */
-    public Builder setParamUris(
+    @java.lang.Deprecated public Builder setParamUris(
         int index, java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       ensureParamUrisIsMutable();
@@ -1978,14 +2102,17 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @param value The paramUris to add.
      * @return This builder for chaining.
      */
-    public Builder addParamUris(
+    @java.lang.Deprecated public Builder addParamUris(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       ensureParamUrisIsMutable();
@@ -1996,14 +2123,17 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @param values The paramUris to add.
      * @return This builder for chaining.
      */
-    public Builder addAllParamUris(
+    @java.lang.Deprecated public Builder addAllParamUris(
         java.lang.Iterable<java.lang.String> values) {
       ensureParamUrisIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
@@ -2014,13 +2144,16 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @return This builder for chaining.
      */
-    public Builder clearParamUris() {
+    @java.lang.Deprecated public Builder clearParamUris() {
       paramUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
       bitField0_ = (bitField0_ & ~0x00000008);;
@@ -2029,14 +2162,17 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
     }
     /**
      * <pre>
-     * param_uris are datasheet parameter folders, `params:` in project.yaml.
+     * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+     * (agni issue 2523).
      * </pre>
      *
-     * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+     * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+     * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+     *     See agni/v1/webapi/rulesets.proto;l=86
      * @param value The bytes of the paramUris to add.
      * @return This builder for chaining.
      */
-    public Builder addParamUrisBytes(
+    @java.lang.Deprecated public Builder addParamUrisBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
@@ -3336,6 +3472,162 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue) {
         asserts_ = null;
       }
       return assertsBuilder_;
+    }
+
+    private com.google.protobuf.LazyStringArrayList datasheetUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureDatasheetUrisIsMutable() {
+      if (!datasheetUris_.isModifiable()) {
+        datasheetUris_ = new com.google.protobuf.LazyStringArrayList(datasheetUris_);
+      }
+      bitField0_ |= 0x00000400;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @return A list containing the datasheetUris.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getDatasheetUrisList() {
+      datasheetUris_.makeImmutable();
+      return datasheetUris_;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @return The count of datasheetUris.
+     */
+    public int getDatasheetUrisCount() {
+      return datasheetUris_.size();
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @param index The index of the element to return.
+     * @return The datasheetUris at the given index.
+     */
+    public java.lang.String getDatasheetUris(int index) {
+      return datasheetUris_.get(index);
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the datasheetUris at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getDatasheetUrisBytes(int index) {
+      return datasheetUris_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @param index The index to set the value at.
+     * @param value The datasheetUris to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDatasheetUris(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetUrisIsMutable();
+      datasheetUris_.set(index, value);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @param value The datasheetUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetUris(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDatasheetUrisIsMutable();
+      datasheetUris_.add(value);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @param values The datasheetUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllDatasheetUris(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureDatasheetUrisIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, datasheetUris_);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDatasheetUris() {
+      datasheetUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000400);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet_uris are the datasheet services the rule set reads part facts from, as
+     * AnalysisConfig's are.
+     * </pre>
+     *
+     * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+     * @param value The bytes of the datasheetUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDatasheetUrisBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureDatasheetUrisIsMutable();
+      datasheetUris_.add(value);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.RuleSetConfig)

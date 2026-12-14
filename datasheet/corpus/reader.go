@@ -88,6 +88,31 @@ func (r *Reader) BatchGet(_ context.Context, mpns []string) ([]*parampb.PartSpec
 	return out, ix.Generation, nil
 }
 
+// List implements param.Lister: every spec the index names, each verified as BatchGet verifies it
+// (agni issue 2523).
+func (r *Reader) List(_ context.Context) ([]*parampb.PartSpec, uint64, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	ix, err := r.index()
+	if err != nil {
+		return nil, 0, err
+	}
+	var out []*parampb.PartSpec
+	seen := map[string]bool{}
+	for _, e := range ix.Entries {
+		if seen[e.File] {
+			continue
+		}
+		seen[e.File] = true
+		spec, err := r.spec(e)
+		if err != nil {
+			return nil, 0, err
+		}
+		out = append(out, spec)
+	}
+	return out, ix.Generation, nil
+}
+
 // index returns the corpus's index, re-reading it when the file changed. The caller holds r.mu.
 func (r *Reader) index() (*Index, error) {
 	fi, err := fs.Stat(r.fsys, IndexFile)

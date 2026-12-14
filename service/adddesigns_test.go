@@ -76,17 +76,17 @@ func TestImportDesignFilesKeepsANamedSymbolFolder(t *testing.T) {
 	}
 }
 
-// A dropped folder whose design.yaml names a params folder keeps it as an artifact of type
-// ARTIFACT_TYPE_PARAMS, and the design's analysis config names it, so a stored design checks with the
-// datasheet facts its folder does (agni issue 1922). Glasgow's TPD3S014 spec was lost this way.
-func TestImportDesignFilesKeepsANamedParamsFolder(t *testing.T) {
+// A dropped folder whose design.yaml names a datasheets folder keeps no params artifact, and the
+// stored design names no folder, since a server reads datasheet facts from its own datasheet service
+// (agni issue 2523).
+func TestImportDesignFilesKeepsNoDatasheetsFolder(t *testing.T) {
 	ctx := context.Background()
 	svc, b, _ := designService(t)
 	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gl"}); err != nil {
 		t.Fatal(err)
 	}
 	folder := map[string]string{
-		"design.yaml":               "entry: gl.kicad_sch\nparams: [params]\n",
+		"design.yaml":               "entry: gl.kicad_sch\ndatasheets: [file://./params]\n",
 		"gl.kicad_sch":              "(kicad_sch)",
 		"params/tpd3s014.textproto": `mpn: "TPD3S014"`,
 	}
@@ -94,18 +94,19 @@ func TestImportDesignFilesKeepsANamedParamsFolder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var specs *webapi.Artifact
 	for _, a := range resp.GetArtifacts() {
-		if a.GetName() == "designs/gl/artifacts/params" {
-			specs = a
+		//lint:ignore SA1019 the type no new import makes.
+		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_PARAMS {
+			t.Errorf("artifact %s is a params folder; want none", a.GetName())
 		}
 	}
-	if specs == nil || specs.GetType() != webapi.ArtifactType_ARTIFACT_TYPE_PARAMS || len(specs.GetFiles()) != 1 {
-		t.Fatalf("artifacts = %v; want a params artifact holding the one textproto", resp.GetArtifacts())
-	}
 	d, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gl"})
-	if err != nil || len(d.GetConfig().GetParamUris()) != 1 || !strings.HasSuffix(d.GetConfig().GetParamUris()[0], "/params") {
-		t.Errorf("designs/gl's params folders = %v, %v; want the params artifact's folder", d.GetConfig().GetParamUris(), err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	//lint:ignore SA1019 the field no new design names.
+	if got := d.GetConfig().GetParamUris(); len(got) != 0 {
+		t.Errorf("designs/gl names params folders %v; want none", got)
 	}
 }
 

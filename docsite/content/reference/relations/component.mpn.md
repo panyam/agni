@@ -41,7 +41,7 @@ component's part-number attributes first, then its part type, so this one relati
 across formats. The part-number attributes are the lexicon's `attribute.mpn` keys, and the
 built-ins cover OrCAD/Allegro's `Manufacturer_PN` and KiCad's `Part Number`.
 
-One row per component with a resolved part number. It needs no `--params`: every model joins the part
+One row per component with a resolved part number. It needs no `--datasheets`: every model joins the part
 numbers the design carries (agni issue 748). An empty result means the design names no part numbers.
 It can also mean the design names them under an attribute missing from the `attribute.mpn` keys, and
 a project's conventions can add that attribute.

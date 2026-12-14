@@ -77,7 +77,7 @@ in the empty middle, so the resolver accepts only a resistance of **1Ω or less*
 No finding always means "I could not tell", never "this is fine".
 
 - **With no seeded datasheet set**, `check.Available` gates the rule to not-applicable without
-  `--params`.
+  `--datasheets`.
 - **The gate net carries two candidate controllers**, or the controller has **two candidate shunts**.
   Unresolvable, so no verdict rather than a verdict computed from the wrong part.
 - **The FET's gate is on more than one net**, or it declares no gate pin at all.

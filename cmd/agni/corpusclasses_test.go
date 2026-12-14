@@ -21,7 +21,7 @@ func startWithCorpus(t *testing.T, paramsURL string) *answersServer {
 	return serveAnswers(t, viewerOpts{
 		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
 		answers: openAnswers(t, answersDir), answersVersion: "test-1",
-		parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: roleBoth, paramsURL: paramsURL,
+		parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: roleBoth, datasheets: []string{paramsURL},
 	})
 }
 
@@ -63,7 +63,7 @@ func TestAPublishedFactReachesTheServeRolesClassLayerWithoutAWrite(t *testing.T)
 		return serveAnswers(t, viewerOpts{
 			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
 			answers: openAnswers(t, answersDir), answersVersion: "test-1",
-			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role, paramsURL: corpus.URL,
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role, datasheets: []string{corpus.URL},
 		})
 	}
 	ingest, serve := start(roleIngest), start(roleServe)

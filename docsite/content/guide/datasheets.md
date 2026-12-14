@@ -14,7 +14,7 @@ into a small file, and the tool compares every design that uses the part against
 ## Load a parameter set
 
 A parameter set is a directory of small text files, one per part, each holding that part's
-specs. Point `check` at it with `--params`:
+specs. Point `check` at it with `--datasheets`:
 
 {{ agniRun "content/guide/runs/datasheet-abs-max.yaml" }}
 
@@ -150,15 +150,17 @@ belong in its published spec and a merge should not be able to override them.
 
 ### Serving a shared corpus
 
-A project's own `params/` is read straight from disk, which suits a project seeding a few dozen
-parts. A corpus shared across projects is served instead: `agnids serve --corpus <dir>` answers
-lookups from its index, reading only the parts asked for, and `agni serve --params-url` reads
-through it. It indexes the corpus at start when the index is missing or stale, and serves the API
+agni reads datasheet facts only through a datasheet service (agni issue 2523). A project names its
+services under `datasheets:`. A folder beside its `project.yaml` is written `file://./params`, and
+agni starts `agnids params serve` over it and reads it as a client, so the folder must sit on the
+machine that runs agni. A corpus shared across projects is served once: `agnids serve --corpus
+<dir>` answers lookups from its index, reading only the parts asked for, and `agni serve
+--datasheets <url>` reads through it. It indexes the corpus at start when the index is missing or stale, and serves the API
 alone when there is no workbench build, so a deployment that only publishes specs needs none.
 
 ```
 agnids serve --addr :8090 --corpus params/
-agni serve --mount boards=~/boards --params-url http://localhost:8090
+agni serve --mount boards=~/boards --datasheets http://localhost:8090
 ```
 
 Each request fetches its design's parts in one batch. Suppose a spec is promoted into the corpus
@@ -201,7 +203,7 @@ could look up. A server that mounts no PDFs, such as `agnids params serve`, deri
 each listed part's `source_url` as the datasheet to open. `examples/datasheet-resolve` walks the LM1117 case end to end.
 
 `agnids params serve <corpus>` is the datasheet service's read side, with no workbench. It serves a
-corpus over `PartSpecService` and `DatasheetListingService`, and agni reads it with `--params-url`.
+corpus over `PartSpecService` and `DatasheetListingService`, and agni reads it with `--datasheets`.
 The corpus is a folder, or a bucket prefix such as `s3://<bucket>/<prefix>`. A corpus with a
 `corpus.index.json` answers at its generation and reloads when it moves, and one without answers at
 generation 1. It has no sign-in, so it listens on localhost unless `--addr` says otherwise, and a
@@ -210,11 +212,13 @@ rows as the JSON the workbench's `PutListing` takes.
 
 ```
 agnids params serve examples/properties-project/params
-agni serve --mount boards=~/boards --params-url http://127.0.0.1:8090
+agni serve --mount boards=~/boards --datasheets http://127.0.0.1:8090
 ```
 
-A project's own `params/` sits over the shared corpus, part by part. The project's spec answers for
-every MPN it seeds and the shared corpus answers for the rest, the same way over `--params`. Every
+A project's own `datasheets:` sit over the shared corpus, part by part. The project's spec answers
+for every MPN it seeds and the shared corpus answers for the rest. A project pushed to a server, a
+design sent with `--remote`, and the browser engine leave a `file://` folder out, say so in a note,
+and read the server's own corpus. Every
 datasheet citation says which corpus it came from: a verdict's citation carries `corpus` as
 `project` or `shared`, the terminal marks a value from outside the project as "(shared corpus)", and
 the params panel shows each spec's corpus. A project that wants a part judged only by its own
@@ -224,4 +228,4 @@ numbers seeds that part.
 
 - [Checks and reports](../checks-and-reports/) walks through reading a report, and these findings
   read the same way.
-- [CLI reference](../cli-reference/) lists `--params` and the other flags.
+- [CLI reference](../cli-reference/) lists `--datasheets` and the other flags.

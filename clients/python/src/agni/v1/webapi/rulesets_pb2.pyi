@@ -17,7 +17,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class RuleSetConfig(_message.Message):
-    __slots__ = ("rule_uris", "query_set_uris", "profile_uris", "param_uris", "checklists", "naming_namespace", "naming_rules", "edge_classes", "group_kinds", "asserts")
+    __slots__ = ("rule_uris", "query_set_uris", "profile_uris", "param_uris", "checklists", "naming_namespace", "naming_rules", "edge_classes", "group_kinds", "asserts", "datasheet_uris")
     class EdgeClassesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -42,6 +42,7 @@ class RuleSetConfig(_message.Message):
     EDGE_CLASSES_FIELD_NUMBER: _ClassVar[int]
     GROUP_KINDS_FIELD_NUMBER: _ClassVar[int]
     ASSERTS_FIELD_NUMBER: _ClassVar[int]
+    DATASHEET_URIS_FIELD_NUMBER: _ClassVar[int]
     rule_uris: _containers.RepeatedScalarFieldContainer[str]
     query_set_uris: _containers.RepeatedScalarFieldContainer[str]
     profile_uris: _containers.RepeatedScalarFieldContainer[str]
@@ -52,7 +53,8 @@ class RuleSetConfig(_message.Message):
     edge_classes: _containers.MessageMap[str, _packs_pb2.EdgeClass]
     group_kinds: _containers.MessageMap[str, _packs_pb2.GroupKind]
     asserts: _containers.RepeatedCompositeFieldContainer[_packs_pb2.Assert]
-    def __init__(self, rule_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[_config_pb2.NamedChecklist, _Mapping]]] = ..., naming_namespace: _Optional[str] = ..., naming_rules: _Optional[_Iterable[_Union[_naming_pb2.NamingRule, _Mapping]]] = ..., edge_classes: _Optional[_Mapping[str, _packs_pb2.EdgeClass]] = ..., group_kinds: _Optional[_Mapping[str, _packs_pb2.GroupKind]] = ..., asserts: _Optional[_Iterable[_Union[_packs_pb2.Assert, _Mapping]]] = ...) -> None: ...
+    datasheet_uris: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, rule_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[_config_pb2.NamedChecklist, _Mapping]]] = ..., naming_namespace: _Optional[str] = ..., naming_rules: _Optional[_Iterable[_Union[_naming_pb2.NamingRule, _Mapping]]] = ..., edge_classes: _Optional[_Mapping[str, _packs_pb2.EdgeClass]] = ..., group_kinds: _Optional[_Mapping[str, _packs_pb2.GroupKind]] = ..., asserts: _Optional[_Iterable[_Union[_packs_pb2.Assert, _Mapping]]] = ..., datasheet_uris: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class RuleSet(_message.Message):
     __slots__ = ("name", "title", "config", "files", "uri", "hash", "update_time", "source")

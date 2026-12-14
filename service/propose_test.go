@@ -135,7 +135,7 @@ func TestProposeReportsADeclaredFolderRatherThanGuessing(t *testing.T) {
 // extends it.
 func TestProposeCountsAProjectsConfigAsSupport(t *testing.T) {
 	r := propose(t, map[string]string{
-		"project.yaml":      "name: p\nprofiles: [profiles/can.yaml]\nparams: [params]\n",
+		"project.yaml":      "name: p\nprofiles: [profiles/can.yaml]\ndatasheets: [file://./params]\n",
 		"profiles/can.yaml": "", "profiles/lin.yaml": "", "params/a.textproto": "", "designs/g/g.edn": "",
 	})
 	sort.Strings(r.Support)

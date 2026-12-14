@@ -483,7 +483,7 @@ The datalog engine imports only the Go standard library, so it builds for WebAss
 running on the server. The command form prints answers with provenance:
 
 ```
-$ agni query regulator.fires.kicad_sch --params seed/ \
+$ agni query regulator.fires.kicad_sch --datasheets seed/ \
     'component.mpn(?r,?m), param.max(?m,"VIN",?vmax), component.net(?r,?n), net.max_voltage(?n,?rail), ?vmax < ?rail => ?r, ?m, ?vmax, ?n, ?rail'
 r   m       vmax  n     rail  provenance
 U1  LM1117  20    +24V  24    …/regulator.fires.kicad_sch ; datasheet "SNOS412Q …" page 4, "7.1 Absolute Maximum Ratings"

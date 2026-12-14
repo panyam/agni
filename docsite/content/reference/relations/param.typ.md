@@ -10,7 +10,7 @@ TYPICAL value, carrying that value in the SI base unit. It is the third member o
 triple. `param.range(mpn, symbol, kind, min, max)` carries the other two.
 
 A parameter stating no typ emits no row here, so an absent typ is still absent rather than arriving
-as a zero. Like every relation in this tier it is EMPTY unless `agni` runs with `--params <dir>`
+as a zero. Like every relation in this tier it is EMPTY unless `agni` runs with `--datasheets <dir>`
 pointing at a seeded `PartSpec` corpus.
 
 ### For hardware engineers
@@ -56,11 +56,11 @@ symbol and citation survive.
 `Model.Components()`, reads each component's MPN via `Model.ComponentMPN` and its spec via
 `Model.PartSpec`, and dedupes by MPN. `specParamTypRows` does the per-spec work and is shared with
 `SpecLibFacts`, so `agni query --speclib` answers the same relation with no design loaded. One row
-per parameter that states a typ, none for a parameter that does not, and empty without `--params`.
+per parameter that states a typ, none for a parameter that does not, and empty without `--datasheets`.
 
 ### Datalog
 
-Needs `--params`. Every typical value in the joined parts:
+Needs `--datasheets`. Every typical value in the joined parts:
 
 ```
 param.typ(?mpn, ?sym, ?typ) => ?mpn, ?sym, ?typ

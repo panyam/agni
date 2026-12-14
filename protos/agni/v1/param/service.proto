@@ -37,6 +37,30 @@ service PartSpecService {
   // pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
   // published.
   rpc ResolvePartSpecs(ResolvePartSpecsRequest) returns (ResolvePartSpecsResponse);
+
+  // ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+  // the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+  // generation it was read at. A reader that sees the generation move between pages starts again,
+  // since a page token names a place in one generation. A server that cannot list its corpus
+  // answers UNIMPLEMENTED.
+  rpc ListPartSpecs(ListPartSpecsRequest) returns (ListPartSpecsResponse);
+}
+
+message ListPartSpecsRequest {
+  // page_size caps the specs in one page. Zero or less asks for the server's default, and a server
+  // may return fewer than asked.
+  int32 page_size = 1;
+  // page_token is the next_page_token of the page before, empty for the first page.
+  string page_token = 2;
+}
+
+message ListPartSpecsResponse {
+  // specs holds the page's specs in order of part number, compared case-insensitively.
+  repeated PartSpec specs = 1;
+  // next_page_token asks for the page after this one, and is empty on the last page.
+  string next_page_token = 2;
+  // generation is the corpus generation this page was read at.
+  uint64 generation = 3;
 }
 
 message BatchGetPartSpecsRequest {

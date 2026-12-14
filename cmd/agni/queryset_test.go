@@ -89,7 +89,7 @@ func TestQuerySetRefusesCSVAndSpecLibBeforeReading(t *testing.T) {
 	if _, err := runSet(t, "no/such/design.edn", "--set", set, "--format", "csv"); err == nil || !strings.Contains(err.Error(), "csv") {
 		t.Errorf("csv: err = %v, want a refusal naming csv", err)
 	}
-	if _, err := runSet(t, "--speclib", "--params", "testdata/conformance/params", "--set", set); err == nil || !strings.Contains(err.Error(), "--speclib") {
+	if _, err := runSet(t, "--speclib", "--datasheets", "testdata/conformance/params", "--set", set); err == nil || !strings.Contains(err.Error(), "--speclib") {
 		t.Errorf("speclib: err = %v, want a refusal naming --speclib", err)
 	}
 	if _, err := runSet(t, setDesign, "component.class(?r,?c)", "--set", set); err == nil {

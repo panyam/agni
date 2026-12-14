@@ -31,7 +31,7 @@ after winter, latent damage that surfaces weeks later.
 A signal counts as protected in two ways. A discrete TVS can clamp it (within a 2-hop series reach),
 OR an IC on the net can carry a datasheet ESD rating at or above the credit floor. The second is
 IC-integrated ESD (WS3-073), the common industrial posture. The IC path needs a seeded PartSpec
-(`--params`), so on a design read with no datasheets it credits nothing. A net whose only protection
+(`--datasheets`), so on a design read with no datasheets it credits nothing. A net whose only protection
 in reach is a Zener clamp is reported by `esd-clamp-not-tvs` and gets a not-considered verdict here.
 The IC path credits ONLY a SYSTEM-level rating (IEC 61000-4-2), NOT a handling model (HBM/CDM), and
 it reads the rating's test model from a declared `esd_test_model` attribute (WS3-077), so an

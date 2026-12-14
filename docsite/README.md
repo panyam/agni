@@ -176,7 +176,7 @@ builder reads `content/`, and a build that wrote back into it would loop. **Use 
 because a positional filter (`sed -n '5p'`) silently shows the wrong line the moment that output
 gains one; `match` selects by shape and matching NOTHING is an error. **Add `show:` only when the
 script carries plumbing a reader should not see**, since it defaults to the script. And **every run
-gets a scratch copy of the fixture**, so a rung that edits the fixture (`sed -i.orig '/^params:/d'
+gets a scratch copy of the fixture**, so a rung that edits the fixture (`sed -i.orig '/^datasheets:/d'
 project.yaml`) cannot change the checked-in one. An older rung renamed the checked-in params folder
 once, by hand.
 
@@ -194,7 +194,7 @@ design is enough for its project to compose the `conventions:` section, `profile
 dropping the flag does not reach the "before" state, and the two captures come out identical. Rung 6
 shipped that way. Both of its captures ran with the corpus in place. The page taught a contrast, and
 its own output disproved it. Rungs 5 and 6 now open with a line like
-`sed -i.orig '/^params:/d' project.yaml`, and rung 4 deletes the section from its scratch copy with
+`sed -i.orig '/^datasheets:/d' project.yaml`, and rung 4 deletes the section from its scratch copy with
 `sed -i.orig '/^conventions:/,/^$/d' project.yaml`. Before adding a tier flag to a capture, check
 whether the fixture's `project.yaml` already names the tier.
 

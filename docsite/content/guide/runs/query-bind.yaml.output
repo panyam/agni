@@ -1,4 +1,4 @@
-#agni-run df846b8dca87d53d
+#agni-run cf6c7a72f92f5b17
 net             fanout  provenance
 GND             13      boards/gateway/gateway.edn:GND
 PMIC_CORE_3V3   8       boards/gateway/gateway.edn:PMIC_CORE_3V3

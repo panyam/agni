@@ -228,7 +228,7 @@ func runBoardVerdicts(t *testing.T, b auditBoard) []*checks.Verdict {
 	}
 	args := []string{"--verdicts", "--format", "json"}
 	if b.params != "" {
-		args = append(args, "--params", b.params)
+		args = append(args, "--datasheets", b.params)
 	}
 	var resp webapi.CheckDesignResponse
 	if err := protojson.Unmarshal([]byte(runCheck(t, append(args, b.dir)...)), &resp); err != nil {

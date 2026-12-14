@@ -138,9 +138,17 @@ func KeptFromFolder(list func(rel string) ([]string, error), read func(string) (
 	for _, t := range []struct {
 		refs []string
 		into *[]string
-	}{{src.Profiles, &cfg.ProfileUris}, {src.Params, &cfg.ParamUris}, {src.Symbols, &cfg.SymbolPathUris}, {src.Lib, &cfg.LibraryUris}, {src.Queries, &cfg.QuerySetUris}, {src.Rules, &cfg.RuleUris}} {
+	}{{src.Profiles, &cfg.ProfileUris}, {src.Symbols, &cfg.SymbolPathUris}, {src.Lib, &cfg.LibraryUris}, {src.Queries, &cfg.QuerySetUris}, {src.Rules, &cfg.RuleUris}} {
 		if *t.into, err = tier(t.refs); err != nil {
 			return "", nil, nil, err
+		}
+	}
+	// A server reads a datasheet service, never a folder the pack carries, so the record keeps the
+	// services alone. The server answers for the rest from its own datasheet service, and
+	// LocalDatasheetsNote tells the person pushing (agni issue 2523).
+	for _, ref := range src.Datasheets {
+		if _, ok := DatasheetFolder(ref); !ok {
+			cfg.DatasheetUris = append(cfg.DatasheetUris, strings.TrimSpace(ref))
 		}
 	}
 	slices.Sort(kept)
@@ -149,4 +157,34 @@ func KeptFromFolder(list func(rel string) ([]string, error), read func(string) (
 		pack.Files = append(pack.Files, &webapi.SnapshotFile{Path: f})
 	}
 	return id, pack, kept, nil
+}
+
+// LocalDatasheets returns the datasheets entries naming a folder in the project.yaml at the top of a
+// project folder, the entries KeptFromFolder leaves out of the record (agni issue 2523). A folder with
+// no project.yaml, or one that does not parse, names none here, and KeptFromFolder reports why.
+func LocalDatasheets(read func(string) ([]byte, error)) []string {
+	raw, err := read(ProjectDescriptor)
+	if err != nil {
+		return nil
+	}
+	_, _, src, err := ParseProject(bytes.NewReader(raw))
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, ref := range src.Datasheets {
+		if _, ok := DatasheetFolder(ref); ok {
+			out = append(out, ref)
+		}
+	}
+	return out
+}
+
+// LocalDatasheetsNote is the line a push prints for the folders LocalDatasheets found, naming the
+// project.yaml as where, and "" for none.
+func LocalDatasheetsNote(refs []string, where string) string {
+	if len(refs) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("note: %s names datasheets %s, a folder on this machine, so the server keeps it out and reads its own datasheet service (agni serve --datasheets); publish it there for the server to read it", where, strings.Join(refs, ", "))
 }

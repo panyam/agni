@@ -11,10 +11,14 @@ import (
 // nothing beside the descriptor, and a folder no tier is named for is never noted (agni issue 1861).
 func TestUnlistedTiersFindsTheFoldersNoTierNames(t *testing.T) {
 	dirs := map[string]bool{"profiles": true, "params": true, "lib": true, "queries": true, "boards": true}
-	src := Sources{Symbols: []string{"lib/symbols"}, Params: []string{"mount://corpus/params"}, Queries: []string{"./queries"}}
+	src := Sources{Symbols: []string{"lib/symbols"}, Datasheets: []string{"https://ds.example.com"}, Queries: []string{"./queries"}}
 	got := unlistedTiers(src, func(name string) bool { return dirs[name] })
 	if want := []string{"profiles", "params"}; !slices.Equal(got, want) {
 		t.Errorf("unlisted = %v, want %v", got, want)
+	}
+	src.Datasheets = []string{"file://./params"}
+	if got, want := unlistedTiers(src, func(name string) bool { return dirs[name] }), []string{"profiles"}; !slices.Equal(got, want) {
+		t.Errorf("with datasheets naming params/: unlisted = %v, want %v", got, want)
 	}
 }
 
@@ -22,7 +26,7 @@ func TestUnlistedTiersFindsTheFoldersNoTierNames(t *testing.T) {
 // again on a second read of the unchanged descriptor.
 func TestFSStoreNotesAnUnlistedTierFolderOnce(t *testing.T) {
 	fsys := fstest.MapFS{
-		"team/project.yaml":            {Data: []byte("name: team\nparams: [params]\n")},
+		"team/project.yaml":            {Data: []byte("name: team\ndatasheets: [file://./params]\n")},
 		"team/profiles/rail.yaml":      {Data: []byte("x: 1\n")},
 		"team/params/TPS62130.yaml":    {Data: []byte("x: 1\n")},
 		"team/boards/gw/notes.md":      {Data: []byte("notes\n")},

@@ -159,8 +159,13 @@ check 2467 "every agni pod runs the reloaded build" \
 check 2467 "the reloaded install still answers" healthy
 
 step "7. reset to a clean slate and seed one folder at a time"
+# bucket_top lists the bucket's top-level folders, such as uploads/ and datasheets/.
+bucket_top() { kube exec deploy/s3 -- sh -c 'echo "fs.ls /buckets/agni" | weed shell' 2>/dev/null | grep -Eo '(uploads|datasheets)' | sort -u | tr '\n' ' '; }
+before=$(bucket_top)
+check 2528 "before reset the bucket holds the designs' files and the corpus (the control)" eval '[ "$before" = "datasheets uploads " ]'
 team reset || true
 check 2467 "after reset the server answers and holds no series DV0" eval 'as_admin series list && ! as_admin series get DV0'
+check 2528 "reset keeps every file in the bucket, the corpus included" eval '[ "$(bucket_top)" = "$before" ]'
 team seed ONE=boards/jetson-agx-thor-baseboard || true
 check 2471 "one folder makes DV0 @1" latest_is 1
 team seed ONE=revisions/jetson-agx-thor-baseboard-1.1.2 || true

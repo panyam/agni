@@ -176,7 +176,7 @@ checklists:
   extra: {name: Extra, areas: [{name: A, items: [{id: X1, title: t, note: by hand}]}]}
 intent: {modules: [{name: regs, class: regulator, count: 1}]}
 profiles: [profiles/can.yaml]
-params: [../shared/params]
+datasheets: [file://../shared/params, https://ds.example.com]
 symbols: [symbols]
 lib: [mount://shared/lib]
 queries: [queries]
@@ -188,7 +188,7 @@ queries: [queries]
 	if cfg.GetConventions().GetName() != "legacy" || len(cfg.GetChecklists()) != 1 || len(cfg.GetIntent().GetModules()) != 1 {
 		t.Errorf("config = %v, want the design's conventions, its checklist and its intent", cfg)
 	}
-	want := Sources{Extends: "../../project.yaml", Profiles: []string{"profiles/can.yaml"}, Params: []string{"../shared/params"},
+	want := Sources{Extends: "../../project.yaml", Profiles: []string{"profiles/can.yaml"}, Datasheets: []string{"file://../shared/params", "https://ds.example.com"},
 		Symbols: []string{"symbols"}, Lib: []string{"mount://shared/lib"}, Queries: []string{"queries"}}
 	if !reflect.DeepEqual(src, want) {
 		t.Errorf("sources = %+v, want %+v as written, for the store to resolve", src, want)
@@ -197,13 +197,17 @@ queries: [queries]
 
 func TestParseRejectsAMalformedSource(t *testing.T) {
 	for doc, want := range map[string]string{
-		"name: p\nextends: ../house\n":                    "must name a project.yaml",
-		"name: p\nextends: ../house/design.yaml\n":        "must name a project.yaml",
-		"name: p\nprofiles: [/etc/profiles]\n":            "not absolute",
-		"name: p\nprofiles: ['']\n":                       "empty path",
-		"name: p\nparams: [https://example.com/p.yaml]\n": "a source is a path relative to the descriptor or a mount:// URI",
-		"name: p\nlib: ['mount://shared/../../etc']\n":    "leaves the mount",
-		"name: p\nprofiles: profiles\n":                   "cannot unmarshal",
+		"name: p\nextends: ../house\n":                      "must name a project.yaml",
+		"name: p\nextends: ../house/design.yaml\n":          "must name a project.yaml",
+		"name: p\nprofiles: [/etc/profiles]\n":              "not absolute",
+		"name: p\nprofiles: ['']\n":                         "empty path",
+		"name: p\nprofiles: [https://example.com/p.yaml]\n": "a source is a path relative to the descriptor or a mount:// URI",
+		"name: p\ndatasheets: [s3://bucket/corpus]\n":       "name a datasheet service as http:// or https://",
+		"name: p\ndatasheets: [params]\n":                   "name a datasheet service as http:// or https://",
+		"name: p\ndatasheets: [file:///etc/params]\n":       "not absolute",
+		"name: p\nparams: [params, ../shared/specs]\n":      "write datasheets: [file://./params, file://../shared/specs]",
+		"name: p\nlib: ['mount://shared/../../etc']\n":      "leaves the mount",
+		"name: p\nprofiles: profiles\n":                     "cannot unmarshal",
 	} {
 		_, _, _, err := ParseProject(strings.NewReader(doc))
 		if err == nil || !strings.Contains(err.Error(), want) {

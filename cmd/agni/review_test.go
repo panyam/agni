@@ -345,7 +345,7 @@ func TestReviewRailBudgets(t *testing.T) {
 	design := "testdata/intent/rails.edn"
 	params := "testdata/intent/params"
 
-	over := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-over.yaml", "--params", params, design)
+	over := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-over.yaml", "--datasheets", params, design)
 	for _, want := range []string{
 		"| 18 | regulator output ratings | fail |",
 		"| 19 | current capability margins | fail |",
@@ -364,7 +364,7 @@ func TestReviewRailBudgets(t *testing.T) {
 		t.Errorf("a sizing finding must cite the supplying part's datasheet\n%s", over)
 	}
 
-	ok := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-ok.yaml", "--params", params, design)
+	ok := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-ok.yaml", "--datasheets", params, design)
 	for _, want := range []string{
 		"| 18 | regulator output ratings | pass |",
 		"| 19 | current capability margins | pass |",
@@ -375,7 +375,7 @@ func TestReviewRailBudgets(t *testing.T) {
 	}
 
 	// No margin_factor. The capacity item still resolves, and the margin item names the missing input.
-	noFactor := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-no-factor.yaml", "--params", params, design)
+	noFactor := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-no-factor.yaml", "--datasheets", params, design)
 	if !strings.Contains(noFactor, "| 18 | regulator output ratings | pass |") {
 		t.Errorf("budgets without a factor should still resolve item 18\n%s", noFactor)
 	}
@@ -385,7 +385,7 @@ func TestReviewRailBudgets(t *testing.T) {
 
 	// The guard case, where a params tier is attached but no part states an output current.
 	unseeded := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/rails-ok.yaml",
-		"--params", "testdata/intent/params-no-current", design)
+		"--datasheets", "testdata/intent/params-no-current", design)
 	for _, want := range []string{
 		"| 18 | regulator output ratings | needs-data |",
 		"| 19 | current capability margins | needs-data |",
@@ -783,13 +783,13 @@ func TestReviewLoadSwitchSizing(t *testing.T) {
 	design := "testdata/conformance/loadswitch.passes.kicad_sch"
 	params := "testdata/conformance/params"
 
-	base := runReview(t, "--checklist", checklist, "--params", params, design)
+	base := runReview(t, "--checklist", checklist, "--datasheets", params, design)
 	if !strings.Contains(base, "| 26 | load switch current limit sizing | needs-design-intent |") {
 		t.Errorf("with no declaration the item must name the missing input, never pass\n%s", base)
 	}
 
 	over := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/loadswitch-over.yaml",
-		"--params", params, design)
+		"--datasheets", params, design)
 	if !strings.Contains(over, "| 26 | load switch current limit sizing | fail |") {
 		t.Errorf("a 2A budget against a 1A limit must fail\n%s", over)
 	}
@@ -802,7 +802,7 @@ func TestReviewLoadSwitchSizing(t *testing.T) {
 	}
 
 	ok := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/loadswitch-ok.yaml",
-		"--params", params, design)
+		"--datasheets", params, design)
 	if !strings.Contains(ok, "| 26 | load switch current limit sizing | pass |") {
 		t.Errorf("a 0.5A budget against a 1A limit must pass\n%s", ok)
 	}
@@ -810,7 +810,7 @@ func TestReviewLoadSwitchSizing(t *testing.T) {
 	// The guard case. The FET is seeded and the controller's threshold is not, so no switch
 	// resolves.
 	unseeded := runReview(t, "--checklist", checklist, "--intent-path", "testdata/intent/loadswitch-ok.yaml",
-		"--params", "testdata/intent/params-no-ocp", design)
+		"--datasheets", "testdata/intent/params-no-ocp", design)
 	if !strings.Contains(unseeded, "| 26 | load switch current limit sizing | needs-data |") {
 		t.Errorf("no seeded overcurrent threshold must read needs-data, never pass\n%s", unseeded)
 	}

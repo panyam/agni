@@ -17,7 +17,7 @@ absent number against a present one rather than answering by string order (agni 
 item over that symbol reads `needs-data` and names the unit (agni issue 1686).
 
 This is the datasheet tier of the query surface. It is EMPTY unless `agni` is run with
-`--params <dir>` pointing at a seeded `PartSpec` corpus. With no datasheet corpus
+`--datasheets <dir>` pointing at a seeded `PartSpec` corpus. With no datasheet corpus
 loaded, the relation yields zero rows and every rule that
 reads it reports not-applicable rather than a false pass.
 
@@ -61,13 +61,13 @@ MPN via `Model.ComponentMPN` and its spec via `Model.PartSpec`, dedupes by MPN, 
 per `spec.Parameters` entry. `Value` is rendered by `rangeText`, `Conditions` by `conditionsText`,
 and `Cites` by `check.Citation` (document title, page, table or figure, extraction method,
 confidence); `Num` is set to the parameter's `Value.Max` when present, and surfaces as the `max`
-datalog argument. One row per parameter of each joined part. Empty without `--params`, because the
+datalog argument. One row per parameter of each joined part. Empty without `--datasheets`, because the
 MPN-to-spec map is built only when a param set is loaded, so a design with no matching specs yields
 nothing.
 
 ### Datalog
 
-Both queries need `--params`. List every part that has an extracted parameter:
+Both queries need `--datasheets`. List every part that has an extracted parameter:
 
 ```
 param.max(?mpn, ?sym, ?max) => ?mpn

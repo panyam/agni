@@ -130,7 +130,7 @@ func reviewRail(published fstest.MapFS) (review.ItemResult, error) {
 	// holds the PDFs.
 	listing := param.NewIndexListing(fstest.MapFS{param.IndexFile: {Data: []byte("documents:\n  - pdf: ti/LM1117.pdf\n    kind: datasheet\n    variants: [LM1117]\n")}}, "datasheets")
 	corpus := dsservice.NewDerivingStore(store, docs{d}, listing, recipes, nil)
-	// What agni serve --params-url builds: the engine asks the corpus for every datasheet symbol
+	// What agni serve --datasheets builds: the engine asks the corpus for every datasheet symbol
 	// its rules declare whenever a model build prefetches.
 	specs := e.AskingSpecs(param.NewRemote(corpus, time.Minute))
 	if err := specs.(param.Prefetcher).Prefetch(context.Background(), []string{"LM1117"}); err != nil {

@@ -58,12 +58,12 @@ orderable.
 `paramPinRelationFacts` in `stdlib/relations/facts.go` shares the per-MPN join and dedup of the other
 param projectors and emits through `specParamPinRelationRows`. `Object` and `Value` are the subject
 and reference pin ids, `Qualifier` the modality token, `Min` and `Num` the reduced bounds, and `Cites`
-the relation's datasheet provenance. Empty without `--params`, and empty for every spec that declares
+the relation's datasheet provenance. Empty without `--datasheets`, and empty for every spec that declares
 no relations.
 
 ### Datalog
 
-All queries need `--params`. Every pin-to-pin bound in the corpus, named the way the datasheet prints
+All queries need `--datasheets`. Every pin-to-pin bound in the corpus, named the way the datasheet prints
 the terminals:
 
 ```

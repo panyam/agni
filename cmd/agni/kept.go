@@ -121,7 +121,7 @@ func ruleSetView(r *webapi.RuleSet) keptView {
 	for _, t := range []struct {
 		name string
 		refs []string
-	}{{"profiles", c.GetProfileUris()}, {"params", c.GetParamUris()}, {"queries", c.GetQuerySetUris()}, {"rules", c.GetRuleUris()}} {
+	}{{"profiles", c.GetProfileUris()}, {"datasheets", c.GetDatasheetUris()}, {"queries", c.GetQuerySetUris()}, {"rules", c.GetRuleUris()}} {
 		for _, r := range t.refs {
 			v.tiers = append(v.tiers, t.name+": "+r)
 		}
@@ -311,6 +311,9 @@ whole when it has it.`,
 				return err
 			}
 			if note := localUnlisted(p.descriptor); note != "" {
+				fmt.Fprintln(unlistedOut, note)
+			}
+			if note := localDatasheets(p.descriptor); note != "" {
 				fmt.Fprintln(unlistedOut, note)
 			}
 			id := pushID

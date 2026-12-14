@@ -64,7 +64,7 @@ Engine analysis lives under `core/`, format readers under `readers/` (`readers/f
 registry and Loader), and the shipped rules, relations, profiles and intent under `stdlib/`. The
 embedding surface is `service/` and `mountset/`, over goapplib storage's `mounts` (agni 1759). `datasheet/` is its own Go module and
 depends on the root, never the reverse (C34, C18). The datasheet service is agnids, read and write, and agni
-is only its client through `--params-url` (agni 2523). The Datalog engine is the separate module
+is only its client through `--datasheets` (agni 2523). The Datalog engine is the separate module
 `github.com/panyam/jaala`. A language change is a jaala PR and tag first. Notes older than this
 layout name old directories, so grep the symbol, not the directory.
 
@@ -80,7 +80,9 @@ or a connection. Never add a free-text field to it.
 ## Commands and traps for every session
 
 - `make build`, `make test`, `make agni`, `make install`. `make agni` writes `bin/agni` and does NOT
-  update the `agni` on PATH, which `make install` writes. Verify a CLI fix with the right one.
+  update the `agni` on PATH, which `make install` writes. Verify a CLI fix with the right one. Both
+  write `agnids` beside `agni`, which agni starts for a `datasheets: [file://./params]` folder.
+  A test gets one from `agnidstest.Setenv` (agni 2523).
 - `make testall` is the full gate and CI runs exactly it. From a worktree run `make -k testall`.
 - CI lives in `scripts/ci.sh`. `make ci` runs every group locally, and `make ci-<group>` runs one.
   Workflows only set up tools and call `make ci-<group>`, and `scripts/local-ci check-workflows`

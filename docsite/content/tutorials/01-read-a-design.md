@@ -118,7 +118,7 @@ back.
 
 The intake's parts table carries each part's MPN, because this board's schematic records them. It
 cannot say yet which parts have a datasheet behind them. That needs a parameter set, a
-project's `params/` or `--params <dir>`, and with one attached the intake ends with the parts that
+project's `params/` or `--datasheets <dir>`, and with one attached the intake ends with the parts that
 have none. That list is the work queue for [rung 6](../06-part-limits/).
 
 ## Next

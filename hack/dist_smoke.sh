@@ -37,7 +37,7 @@ import os, sys, zipfile
 path = sys.argv[1]
 top = os.path.basename(path)[: -len(".zip")]
 names = set(zipfile.ZipFile(path).namelist())
-missing = [n for n in ("agni.exe", "LICENSE", "README.md") if f"{top}/{n}" not in names]
+missing = [n for n in ("agni.exe", "agnids.exe", "LICENSE", "README.md") if f"{top}/{n}" not in names]
 shadows = [n for n in names if n.split("/")[-1].startswith("._")]
 if missing or shadows:
     print(f"dist_smoke: {os.path.basename(path)} lacks {missing} or carries shadow files {shadows}")
@@ -58,6 +58,8 @@ cleanup() {
 trap cleanup EXIT
 tar -C "$tmp" -xzf "$dist/$name.tar.gz"
 agni="$tmp/$name/agni"
+# agnids ships beside agni, which starts it for a project's datasheets folder (agni issue 2523).
+[ -x "$tmp/$name/agnids" ] || { echo "dist_smoke: $name.tar.gz has no agnids beside agni"; exit 1; }
 export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_CACHE_HOME="$tmp/home/.cache"
 mkdir -p "$tmp/work" "$HOME"
 cp "$repo"/demo/showcase.fires.kicad_pro "$repo"/demo/showcase.fires.kicad_sch "$tmp/work/"
