@@ -58,8 +58,9 @@ PDF extraction off, so it serves its API without the page. A release tag runs th
 image.
 
 `team-seed` publishes each spec in agni-samples' `team/corpus` through the workbench's API, as a draft
-and then a publication, before it pushes a board. The Jetson baseboard's SiC431 regulators read as
-regulators from that corpus. `make -C exercises corpus` walks the rest: a fact published in the
+and then a publication, before it pushes a board. Then it writes the folder's `index.yaml` as the
+corpus's listing. The Jetson baseboard's SiC431 regulators read as regulators from that corpus. Its
+SiC437, on rev 1.1.3, has no spec, so a review names Vishay's SiC437 datasheet as the one to read. `make -C exercises corpus` walks the rest: a fact published in the
 workbench reaches both serve pods, and the board's class layer, with no restart and no board packed
 again.
 

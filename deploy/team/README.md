@@ -15,7 +15,7 @@ The guide is `docsite/content/build/team-install.md`.
 - `team.sh` runs every target, and its header lists them. The `Makefile` here and the root's
   `team-%` rule call it.
 - `seed.sh` publishes agni-samples' `team/corpus` through the workbench when the datasheet side is
-  up, then pushes `team/team.seed`.
+  up, specs first and then its `index.yaml` listing, then pushes `team/team.seed`.
 - `values.yaml` holds the chart values every install over `hack/lib/kindstack.sh` shares, this one
   and the multi-replica and platform-chart exercises.
 - `make -C exercises team` walks the install, and `make -C exercises corpus` the datasheet side.
