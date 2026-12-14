@@ -3,9 +3,11 @@ title: "Marks and acknowledgements"
 description: "A note anchored in a design, kept beside it on the server, and read again on each revision."
 ---
 
-Nothing on this page is built yet. Mission #1611's tickets build it, and agni issue 1613 decided
-it. `make -C exercises markup` walks the mission, and each of its steps waits on
-the ticket that builds it.
+Agni issue 1613 decided this design, and mission #1611's tickets build it. Agni issue 2397 built
+MarkService, the store, the part, pin, net and finding anchors, and team acknowledgements in the
+Checks panel. Personal marks wait on #2398, marks on a part, a pin or a net in the viewer on #1594,
+and points and areas on #1617. Each section below says when a part of it is still a proposal.
+`make -C exercises markup` walks the mission, and each step still to come waits on its ticket.
 
 Picture a review of Jetson's cut. The engineer marks C38 with "suspect, check its value", and marks
 GND and the debug UART's TX net. A check flags `bulk-cap` on `/Power/USBPD1_HV`, and the team knows
@@ -120,65 +122,26 @@ Marks are a top-level collection, `marks/{mark}`. A mark follows its series acro
 design served from a mount has no resource name to nest under, so the collection can't sit under a
 design. The server assigns each id, as it does for designs and series (C23).
 
-```proto
-service MarkService {
-  // ListMarks returns the marks on a design's series that the caller can see, each read against
-  // that design. design is required, a design's name or a mount:// URI.
-  rpc ListMarks(ListMarksRequest) returns (ListMarksResponse);
-  rpc GetMark(GetMarkRequest) returns (Mark);
-  // CreateMark records the anchor's fields, read from the request's design.
-  rpc CreateMark(CreateMarkRequest) returns (Mark);
-  // UpdateMark changes the note, the status or the reason, under an update mask. Two updates that
-  // race leave one, and the other is ABORTED.
-  rpc UpdateMark(UpdateMarkRequest) returns (Mark);
-  rpc DeleteMark(DeleteMarkRequest) returns (google.protobuf.Empty);
-  // ExportMarks writes a series' marks as one MarksFile, and ImportMarks adds them to a series on
-  // this server, with new ids.
-  rpc ExportMarks(ExportMarksRequest) returns (MarksFile);
-  rpc ImportMarks(ImportMarksRequest) returns (ImportMarksResponse);
-}
+`protos/agni/v1/webapi/marks.proto` holds the service. Its rpcs name a snapshot, as the other
+viewer services do, and the server reads the snapshot's design and series from it.
 
-message Mark {
-  string name = 1;                // marks/{mark}
-  string design = 2;              // the design it was made on
-  string series = 3;              // the series it carries across
-  Anchor anchor = 4;
-  string note = 5;
-  Status status = 6;              // OPEN, RESOLVED
-  Scope scope = 7;                // TEAM, PERSONAL
-  Acknowledgement acknowledgement = 8;  // set on a finding's mark that acknowledges it
-  string author = 9;
-  google.protobuf.Timestamp create_time = 10;
-  google.protobuf.Timestamp update_time = 11;
-  map<string, string> recorded = 12;    // the anchor's fields when the mark was made
-  Reading reading = 13;           // output only: UNCHANGED, CHANGED or MISSING on the design asked about
-  string reading_reason = 14;     // output only: the fields that differ, or the diff's pairing
-}
+| rpc | What it does |
+|---|---|
+| `ListMarks` | the series' marks the caller can see, each with its `reading` and `reading_reason` on the snapshot's design |
+| `GetMark` | one mark by name, unread |
+| `CreateMark` | records the anchor's fields from the snapshot's design, and stamps the author and times |
+| `UpdateMark` | changes `note`, `status` or `acknowledgement.reason` under an update mask |
+| `DeleteMark` | removes a mark, which takes an acknowledgement back |
 
-message Anchor {
-  oneof kind {
-    string component = 1;
-    PinRef pin = 2;
-    string net = 3;
-    SheetSpot sheet = 4;
-    BoardSpot board = 5;
-    FindingRef finding = 6;
-  }
-}
+A mark carries its anchor (`component`, `pin`, `net` or `finding`), note, status, scope, an
+optional acknowledgement with its reason, author, times, and the `recorded` fields. An anchor the
+design does not hold is NOT_FOUND at CreateMark, since a mark on nothing could only ever read
+missing. Points and areas join the anchor as fields 4 and 5 with #1617. Export and import of a
+series' marks are still a proposal, with #2174.
 
-message FindingRef {
-  string verdict_id = 1;
-  string rule = 2;
-  agni.v1.checks.Subject subject = 3;
-}
-
-message Acknowledgement {
-  string reason = 1;
-}
-```
-
-A mount design's series is the mount and the `series:` label its `design.yaml` gives. `series` then
-holds `mount://probe#jetson-cut`.
+A stored design's series is its own. A mount design's series is the mount and the `series:` label
+its `design.yaml` gives, so `series` holds `mount://probe#jetson-cut`. A design in no series is its
+own series.
 
 ## Where marks are kept
 
@@ -190,23 +153,26 @@ server with no `--store` keeps no marks. Its MarkService answers FAILED_PRECONDI
 `--store`, as ReviewService does.
 
 - Each mark is one protojson record. On a folder store it is a JSON file under the store's `marks`
-  folder, keyed by series and then by id. A series' key is its id, or a hash of a mount series'
-  mount and label, so a label never steers a key.
+  folder, at `{series key}/{id}.json`. The key is the first 16 hex digits of the series name's
+  SHA-256, so a label never steers a key. A mark's name carries the key, `marks/{key}.{id}`, so the
+  store finds a mark without an index.
 - One record per mark means two people marking at once write two keys. An update reads the record
   with its version and writes it back with `Replace`, so a race answers ABORTED rather than losing
   an edit.
 - Design mounts stay read-only. A mark never writes into a project folder, an archive or an upload.
-- An export is a `MarksFile`, the series' marks as protojson, so marks travel between machines as a
-  file.
+- The serve role keeps the mark writes, since a mark changes no design.
+- Still a proposal, with #2174: an export as one file of the series' marks, so marks travel between
+  machines.
 
-The browser engine, a viewer with no server, keeps marks through the same port over IndexedDB.
-#1594 decides whether that comes with the first marks or after them.
+The browser engine answers every mark rpc UNIMPLEMENTED, so a viewer with no server offers no
+Acknowledge. #1594 decides whether its IndexedDB store comes with the first marks or after them.
 
 ## What agni keeps already
 
 - **Review runs** (`service.ReviewStore`, `agni reports`) keep a check run's results. A run is
-  evidence, so it never changes after it is kept. Marks stay out of it. A kept run lists the
-  acknowledgements in effect when it ran, and a report renders the marks beside it (#1618).
+  evidence, so it never changes after it is kept. Marks stay out of it. Still a proposal, with
+  #1618: a kept run lists the acknowledgements in effect when it ran, and a report renders the
+  marks beside it.
 - **Checklist notes** (`ItemOutcome.note`) say why one item in one run came out as it did. They
   stay with the run, for the same reason.
 - **Saved query sets** live in a project's files, under its `queries:` tier, and travel with the
