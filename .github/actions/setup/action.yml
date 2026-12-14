@@ -39,7 +39,9 @@ runs:
     # opened files changed.
     - uses: panyam/ci-actions/go-build-cache@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
       with:
-        key: ${{ inputs.go-build-key || github.job }}
+        # The samples pin is in the key: tests read samples outside the module, where go test doesn't
+        # look, so a samples bump starts the job's cache over.
+        key: ${{ inputs.go-build-key || github.job }}-samples-${{ hashFiles('hack/samples.pin') }}
         save: ${{ inputs.go-cache-save }}
 
     # The board corpus `make samples` fetches, keyed on the pin file rather than on anything about
