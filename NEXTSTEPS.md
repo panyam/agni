@@ -17,12 +17,11 @@ Last pruned 2026-12-14, at `8f05d7574`.
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
 - **#2191, inspect a board quickly with no more server memory** (52 of 53). The exercise passed
-  all 18 rows at `dc7d0faa`, after PR 2513 (#2509) made ingesting a design prepare its parts. Its
-  "done when" now holds a board open to v0.15.14 once the design is ingested, and
-  `make exercise-board-open` times the ingest on its own row. The one open ticket is #2325, the
-  flaky checks. Its memory rows have passed with room since the memory PRs. see-net-names waits on
-  its next CI failure, whose message PR 2510 made say why. The wasmengine concurrent-read race
-  fails 2 runs in 20 and has no fix yet. Six P3s went to #1806's Later list.
+  all 18 rows at `16215745`. The one open ticket is #2325, the flaky checks. PR 2518 fixed its
+  wasmengine race: `assignment-overlap` sorted the model's own nets. see-net-names waits on its
+  next CI failure, whose message PR 2510 made say why. The cut's memory row rises with load: 58.9,
+  62.8 and 65.1 MB today against a 66.7 MB allowance, so it needs a baseline that holds under load
+  or a cause. The pour board's row has room. Six P3s went to #1806's Later list.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - **#2409, properties** (16 of 22, active). PR 2490 closed #2413, #2421 to #2424 and #2491: typed
@@ -39,8 +38,8 @@ Last pruned 2026-12-14, at `8f05d7574`.
   prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
   #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
   (upload) comes next, then #2481, whose read pods serve no derivation.
-- This run: PR 2513 merged and closed #2509, and PR 2510 added see-net-names' failure state. The
-  stackup mission #2493 exists and is not active, holding #2180 and #2492. #2174 moved to #1611.
+- This run: PR 2518 merged (the wasmengine race on #2325), after PR 2513 closed #2509 and PR 2510
+  added see-net-names' failure state. The stackup mission #2493 exists and is not active.
 
 ## Across threads
 
