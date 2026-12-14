@@ -296,7 +296,14 @@ type NetIntent struct {
 	// select finds the net by where it is rather than by its name, so the row follows the net through
 	// a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
 	// "io_rail", and names no net. A selector that finds no net is a finding of its own.
-	Select        *NetSelector `protobuf:"bytes,11,opt,name=select,proto3" json:"select,omitempty"`
+	Select *NetSelector `protobuf:"bytes,11,opt,name=select,proto3" json:"select,omitempty"`
+	// min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+	// With both and no nominal, the declared claim is that range, and its point is the middle.
+	Min *float64 `protobuf:"fixed64,12,opt,name=min,proto3,oneof" json:"min,omitempty"`
+	Max *float64 `protobuf:"fixed64,13,opt,name=max,proto3,oneof" json:"max,omitempty"`
+	// tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+	// declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+	Tolerance     *float64 `protobuf:"fixed64,14,opt,name=tolerance,proto3,oneof" json:"tolerance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -406,6 +413,27 @@ func (x *NetIntent) GetSelect() *NetSelector {
 		return x.Select
 	}
 	return nil
+}
+
+func (x *NetIntent) GetMin() float64 {
+	if x != nil && x.Min != nil {
+		return *x.Min
+	}
+	return 0
+}
+
+func (x *NetIntent) GetMax() float64 {
+	if x != nil && x.Max != nil {
+		return *x.Max
+	}
+	return 0
+}
+
+func (x *NetIntent) GetTolerance() float64 {
+	if x != nil && x.Tolerance != nil {
+		return *x.Tolerance
+	}
+	return 0
 }
 
 // NetSelector names a net by structure. One field is set.
@@ -830,7 +858,7 @@ const file_agni_v1_config_intent_proto_rawDesc = "" +
 	"\x05class\x18\x02 \x01(\tR\x05class\x12\x10\n" +
 	"\x03mpn\x18\x03 \x01(\tR\x03mpn\x12\x14\n" +
 	"\x05count\x18\x04 \x01(\x05R\x05count\x12\x12\n" +
-	"\x04nets\x18\x05 \x03(\tR\x04nets\"\xed\x02\n" +
+	"\x04nets\x18\x05 \x03(\tR\x04nets\"\xdc\x03\n" +
 	"\tNetIntent\x12\x1d\n" +
 	"\anominal\x18\x01 \x01(\x01H\x00R\anominal\x88\x01\x01\x12\x16\n" +
 	"\x06domain\x18\x02 \x01(\tR\x06domain\x12\x17\n" +
@@ -844,10 +872,17 @@ const file_agni_v1_config_intent_proto_rawDesc = "" +
 	"ac_coupled\x18\t \x01(\bR\tacCoupled\x12+\n" +
 	"\x12pull_up_reach_hops\x18\n" +
 	" \x01(\x05R\x0fpullUpReachHops\x123\n" +
-	"\x06select\x18\v \x01(\v2\x1b.agni.v1.config.NetSelectorR\x06selectB\n" +
+	"\x06select\x18\v \x01(\v2\x1b.agni.v1.config.NetSelectorR\x06select\x12\x15\n" +
+	"\x03min\x18\f \x01(\x01H\x02R\x03min\x88\x01\x01\x12\x15\n" +
+	"\x03max\x18\r \x01(\x01H\x03R\x03max\x88\x01\x01\x12!\n" +
+	"\ttolerance\x18\x0e \x01(\x01H\x04R\ttolerance\x88\x01\x01B\n" +
 	"\n" +
 	"\b_nominalB\a\n" +
-	"\x05_peak\"\x1f\n" +
+	"\x05_peakB\x06\n" +
+	"\x04_minB\x06\n" +
+	"\x04_maxB\f\n" +
+	"\n" +
+	"_tolerance\"\x1f\n" +
 	"\vNetSelector\x12\x10\n" +
 	"\x03pin\x18\x01 \x01(\tR\x03pin\"t\n" +
 	"\rPowerSequence\x12\x12\n" +

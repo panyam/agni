@@ -142,6 +142,16 @@ pub struct NetIntent {
     /// "io_rail", and names no net. A selector that finds no net is a finding of its own.
     #[prost(message, optional, tag="11")]
     pub select: ::core::option::Option<NetSelector>,
+    /// min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+    /// With both and no nominal, the declared claim is that range, and its point is the middle.
+    #[prost(double, optional, tag="12")]
+    pub min: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="13")]
+    pub max: ::core::option::Option<f64>,
+    /// tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+    /// declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+    #[prost(double, optional, tag="14")]
+    pub tolerance: ::core::option::Option<f64>,
 }
 /// NetSelector names a net by structure. One field is set.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -281,6 +291,29 @@ pub struct NamingLexicon {
     /// those names, so a vocabulary block above adds patterns to the assignment of its name.
     #[prost(message, repeated, tag="6")]
     pub assign: ::prost::alloc::vec::Vec<Assignment>,
+    /// keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+    /// ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+    /// both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+    /// fails at load and names the assignment and the key.
+    #[prost(map="string, message", tag="7")]
+    pub keys: ::std::collections::HashMap<::prost::alloc::string::String, KeySpec>,
+}
+/// KeySpec is one property key's type (agni 2413).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct KeySpec {
+    /// type is "string", "enum", "voltage" or "current". A voltage is in volts and a current in amps
+    /// (C24), and either reads a name's spelling, so 3V3 is 3.3 V.
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// values lists an enum's allowed values, compared without regard to case. An enum needs at least
+    /// one, and another type takes none.
+    #[prost(string, repeated, tag="2")]
+    pub values: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// tolerance widens the point a name gives a voltage or current into a range, as a fraction of the
+    /// value: 0.05 reads 3V3 as 3.135 to 3.465 V. Absent, the engine's default for the type applies.
+    /// Only voltage and current take one, and it is at least 0 and below 1.
+    #[prost(double, optional, tag="3")]
+    pub tolerance: ::core::option::Option<f64>,
 }
 /// Assignment is a selector and a property map (agni 2412). For every net it selects, it sets the
 /// properties in sets, plus one per named group of the pattern that matched. A group's name is the key

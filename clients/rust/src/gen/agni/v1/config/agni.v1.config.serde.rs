@@ -1511,6 +1511,133 @@ impl<'de> serde::Deserialize<'de> for IntentModule {
         deserializer.deserialize_struct("agni.v1.config.IntentModule", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for KeySpec {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.r#type.is_empty() {
+            len += 1;
+        }
+        if !self.values.is_empty() {
+            len += 1;
+        }
+        if self.tolerance.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.config.KeySpec", len)?;
+        if !self.r#type.is_empty() {
+            struct_ser.serialize_field("type", &self.r#type)?;
+        }
+        if !self.values.is_empty() {
+            struct_ser.serialize_field("values", &self.values)?;
+        }
+        if let Some(v) = self.tolerance.as_ref() {
+            struct_ser.serialize_field("tolerance", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for KeySpec {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "type",
+            "values",
+            "tolerance",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Type,
+            Values,
+            Tolerance,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "type" => Ok(GeneratedField::Type),
+                            "values" => Ok(GeneratedField::Values),
+                            "tolerance" => Ok(GeneratedField::Tolerance),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = KeySpec;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.config.KeySpec")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<KeySpec, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut r#type__ = None;
+                let mut values__ = None;
+                let mut tolerance__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Type => {
+                            if r#type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("type"));
+                            }
+                            r#type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Values => {
+                            if values__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("values"));
+                            }
+                            values__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Tolerance => {
+                            if tolerance__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tolerance"));
+                            }
+                            tolerance__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(KeySpec {
+                    r#type: r#type__.unwrap_or_default(),
+                    values: values__.unwrap_or_default(),
+                    tolerance: tolerance__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.config.KeySpec", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for NamingConvention {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1662,6 +1789,9 @@ impl serde::Serialize for NamingLexicon {
         if !self.assign.is_empty() {
             len += 1;
         }
+        if !self.keys.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.NamingLexicon", len)?;
         if let Some(v) = self.net.as_ref() {
             struct_ser.serialize_field("net", v)?;
@@ -1681,6 +1811,9 @@ impl serde::Serialize for NamingLexicon {
         if !self.assign.is_empty() {
             struct_ser.serialize_field("assign", &self.assign)?;
         }
+        if !self.keys.is_empty() {
+            struct_ser.serialize_field("keys", &self.keys)?;
+        }
         struct_ser.end()
     }
 }
@@ -1698,6 +1831,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
             "valueUnit",
             "attribute",
             "assign",
+            "keys",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1708,6 +1842,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
             ValueUnit,
             Attribute,
             Assign,
+            Keys,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1735,6 +1870,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                             "valueUnit" | "value_unit" => Ok(GeneratedField::ValueUnit),
                             "attribute" => Ok(GeneratedField::Attribute),
                             "assign" => Ok(GeneratedField::Assign),
+                            "keys" => Ok(GeneratedField::Keys),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1760,6 +1896,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                 let mut value_unit__ = None;
                 let mut attribute__ = None;
                 let mut assign__ = None;
+                let mut keys__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Net => {
@@ -1802,6 +1939,14 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                             }
                             assign__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Keys => {
+                            if keys__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("keys"));
+                            }
+                            keys__ = Some(
+                                map_.next_value::<std::collections::HashMap<_, _>>()?
+                            );
+                        }
                     }
                 }
                 Ok(NamingLexicon {
@@ -1811,6 +1956,7 @@ impl<'de> serde::Deserialize<'de> for NamingLexicon {
                     value_unit: value_unit__.unwrap_or_default(),
                     attribute: attribute__,
                     assign: assign__.unwrap_or_default(),
+                    keys: keys__.unwrap_or_default(),
                 })
             }
         }
@@ -2035,6 +2181,15 @@ impl serde::Serialize for NetIntent {
         if self.select.is_some() {
             len += 1;
         }
+        if self.min.is_some() {
+            len += 1;
+        }
+        if self.max.is_some() {
+            len += 1;
+        }
+        if self.tolerance.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.NetIntent", len)?;
         if let Some(v) = self.nominal.as_ref() {
             struct_ser.serialize_field("nominal", v)?;
@@ -2069,6 +2224,15 @@ impl serde::Serialize for NetIntent {
         if let Some(v) = self.select.as_ref() {
             struct_ser.serialize_field("select", v)?;
         }
+        if let Some(v) = self.min.as_ref() {
+            struct_ser.serialize_field("min", v)?;
+        }
+        if let Some(v) = self.max.as_ref() {
+            struct_ser.serialize_field("max", v)?;
+        }
+        if let Some(v) = self.tolerance.as_ref() {
+            struct_ser.serialize_field("tolerance", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -2094,6 +2258,9 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
             "pull_up_reach_hops",
             "pullUpReachHops",
             "select",
+            "min",
+            "max",
+            "tolerance",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2109,6 +2276,9 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
             AcCoupled,
             PullUpReachHops,
             Select,
+            Min,
+            Max,
+            Tolerance,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2141,6 +2311,9 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                             "acCoupled" | "ac_coupled" => Ok(GeneratedField::AcCoupled),
                             "pullUpReachHops" | "pull_up_reach_hops" => Ok(GeneratedField::PullUpReachHops),
                             "select" => Ok(GeneratedField::Select),
+                            "min" => Ok(GeneratedField::Min),
+                            "max" => Ok(GeneratedField::Max),
+                            "tolerance" => Ok(GeneratedField::Tolerance),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2171,6 +2344,9 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                 let mut ac_coupled__ = None;
                 let mut pull_up_reach_hops__ = None;
                 let mut select__ = None;
+                let mut min__ = None;
+                let mut max__ = None;
+                let mut tolerance__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Nominal => {
@@ -2249,6 +2425,30 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                             }
                             select__ = map_.next_value()?;
                         }
+                        GeneratedField::Min => {
+                            if min__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("min"));
+                            }
+                            min__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Max => {
+                            if max__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("max"));
+                            }
+                            max__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::Tolerance => {
+                            if tolerance__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tolerance"));
+                            }
+                            tolerance__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(NetIntent {
@@ -2263,6 +2463,9 @@ impl<'de> serde::Deserialize<'de> for NetIntent {
                     ac_coupled: ac_coupled__.unwrap_or_default(),
                     pull_up_reach_hops: pull_up_reach_hops__.unwrap_or_default(),
                     select: select__,
+                    min: min__,
+                    max: max__,
+                    tolerance: tolerance__,
                 })
             }
         }
