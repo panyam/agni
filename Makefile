@@ -711,10 +711,13 @@ catalog-docs-check: catalog-docs
 # "minutes per run", and it is 17s for 12 assertions on top of a `ui` build the gate already does.
 testall: testall-core browser-test
 
-# ci-changes tells ci.yml whether a PR push needs its heavy jobs (scripts/ci_changes.sh, agni issue
-# 2392). It isn't one of ci.sh's groups, and `make ci` doesn't run it.
+# ci-changes tells ci.yml which groups and Go packages a push needs, from ci/affected.yaml
+# (scripts/ci_changes.sh, agni issue 2544). BASE=origin/main picks them for this branch, and without
+# BASE it selects everything. It isn't one of ci.sh's groups, and `make ci` doesn't run it.
+# CIAFFECTED_VERSION is the panyam/devloop commit or tag ciaffected runs at.
+CIAFFECTED_VERSION = v0.8.16
 ci-changes:
-	@bash scripts/ci_changes.sh
+	@CIAFFECTED_VERSION=$(CIAFFECTED_VERSION) BASE=$(BASE) bash scripts/ci_changes.sh
 
 # CI's groups (scripts/ci.sh, panyam/ci-actions local-ci). Each job in .github/workflows/ci.yml sets up
 # tools and runs one make ci-<group>. make ci runs every group but windows, which windows.yml runs.

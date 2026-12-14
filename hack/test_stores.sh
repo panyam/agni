@@ -14,6 +14,17 @@ postgres_image=postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff
 emulator_image=gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators@sha256:c138242bdb2a18afe7433fad5f30aba7b296c3f3ed3a3f587d9176ff38237ecf
 azurite_image=mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
 pkgs=(./internal/records/... ./internal/sqlschema/... ./internal/projects/... ./internal/authgate/... ./internal/storeurl/... ./cmd/agni/...)
+# GO_TEST_PKGS, from ciaffected on a PR, narrows them to the affected ones (agni issue 2544). When it
+# names none of them, every one runs.
+if [ -n "${GO_TEST_PKGS:-}" ] && [ "$GO_TEST_PKGS" != ./... ]; then
+  picked=()
+  for p in $GO_TEST_PKGS; do
+    for q in "${pkgs[@]}"; do
+      case "$p/" in "${q%...}"*) picked+=("$p"); break ;; esac
+    done
+  done
+  [ "${#picked[@]}" -eq 0 ] || pkgs=("${picked[@]}")
+fi
 backends=("${@:-sqlite postgres datastore}")
 backends=(${backends[*]})
 go=${GO:-go}

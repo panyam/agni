@@ -23,6 +23,14 @@ no Unix file modes, and Go reports any writable file there as 0666, so a test ch
 0600 only off Windows (agni 1779). Green means
 ship-ready. It also lies to you in three specific ways, and most of this page is about them.
 
+A pull request's run picks its jobs from its diff (agni issue 2544). `make ci-changes` runs
+ciaffected from panyam/devloop over the files the PR changed since its base. `ci/affected.yaml` maps
+paths and Go packages to the groups that read them. A job whose group the diff doesn't reach skips.
+`testall-go` and `testall-stores` test only the affected Go packages. A file the map doesn't name
+selects every group. A merge-queue batch and main run every group, so a miss fails a batch and never
+reaches main. `make ci-changes BASE=origin/main` prints what your branch would run, with reasons.
+`ciaffected replay --fixture ci/affected_replay.json` checks the map against past PR failures.
+
 ```mermaid
 flowchart LR
     T(["make testall"])
