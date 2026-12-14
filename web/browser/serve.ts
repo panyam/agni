@@ -14,7 +14,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join, resolve } from "node:path";
@@ -55,6 +55,13 @@ export async function setup({ provide }: { provide: (key: string, value: unknown
   provide("agniBin", agniBin);
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
+  // The tutorial project without its datasheets line. The browser engine serves no datasheets folder
+  // and leaves it out (agni issue 2523), so a spec comparing the server with the browser engine opens
+  // this copy on both, and both read the same inputs.
+  const bare = join(mkdtempSync(join(tmpdir(), "agni-tut-bare-")), "tutorial-project");
+  cpSync(join(repoRoot, "examples", "tutorial-project"), bare, { recursive: true });
+  const descriptor = join(bare, "project.yaml");
+  writeFileSync(descriptor, readFileSync(descriptor, "utf8").split("\n").filter((l) => !l.startsWith("datasheets:")).join("\n"));
   server = await start({
     what: "agni serve",
     command: agniBin,
@@ -72,6 +79,7 @@ export async function setup({ provide }: { provide: (key: string, value: unknown
       // The tutorial project. It has a descriptor, companions and project config, and the
       // in-browser engine's spec opens it under both engines (agni issue 853).
       "--mount", "tut=examples/tutorial-project",
+      "--mount", `tutbare=${bare}`,
       // The Jetson review project, which the browser-review walk opens when WALK_DESIGN=jetson (agni
       // issue 1118). Its board is copied in by `make -C examples/jetson-project board`; without the
       // copy the mount holds only descriptors and no spec opens it.

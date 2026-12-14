@@ -12,7 +12,7 @@ import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { agniBin } from "./agnibin.js";
 import type { Browser, Page } from "playwright-core";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -262,7 +262,13 @@ describe("the static demo under /agni/demo/", () => {
   // assembles its run rule by rule in the panel's order, so the rows are compared as a set.
   it("saves a check run as csv, the rows agni check --format csv writes", async () => {
     const home = mkdtempSync(join(tmpdir(), "agni-home-"));
-    const want = execFileSync(agniBin(), ["check", "examples/tutorial-project/boards/gateway", "--format", "csv"], {
+    // The page's engine leaves the project's datasheets folder out (agni issue 2523), so the CLI
+    // reads a copy without its datasheets line, and both read the same inputs.
+    const bare = join(mkdtempSync(join(tmpdir(), "agni-tut-bare-")), "tutorial-project");
+    cpSync(join(repo, "examples", "tutorial-project"), bare, { recursive: true });
+    const descriptor = join(bare, "project.yaml");
+    writeFileSync(descriptor, readFileSync(descriptor, "utf8").split("\n").filter((l) => !l.startsWith("datasheets:")).join("\n"));
+    const want = execFileSync(agniBin(), ["check", join(bare, "boards", "gateway"), "--format", "csv"], {
       cwd: repo,
       env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home },
       encoding: "utf8",
@@ -296,19 +302,18 @@ describe("the static demo under /agni/demo/", () => {
     });
   });
 
-  // The viewer runs the rules that ListRules marks available. ListRules used to mark every
-  // datasheet-tier rule unavailable without a model, so the gateway's project params never reached
-  // a check in the page (agni issue 940). These two read the datasheet tier and fire on the gateway
-  // in the CLI.
-  it("runs the gateway's datasheet-tier rules, which its project's params make available", async () => {
+  // The viewer runs the rules that ListRules marks available (agni issue 940). The project's own
+  // profile rule that reads no datasheet fires on the gateway in the page. supply-exceeds-abs-max and
+  // can-esd-missing read the datasheet tier, and wait on a corpus the browser engine can read, since
+  // it leaves the project's datasheets folder out (agni issues 2523, 2542). This case names them
+  // again once it reads one.
+  it("runs the gateway's own project rules in the page", async () => {
     await withPage(browser, async (page) => {
       await page.goto(base, { waitUntil: "domcontentloaded" });
       await page.click("text=Sample Board");
       await checks(page);
       const table = (await page.locator(".checks-table").textContent()) ?? "";
-      for (const rule of ["supply-exceeds-abs-max", "gateway-profiles/can-esd-missing"]) {
-        expect(table).toContain(rule);
-      }
+      expect(table).toContain("gateway-profiles/can-host-incomplete");
     });
   });
 
