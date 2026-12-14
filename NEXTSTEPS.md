@@ -31,12 +31,8 @@ Last pruned 2026-12-13, at `b6511821c`.
   Exercise steps 0 to 6 pass, and 7 waits on #2423 to #2425. Next is #2421 (P3), which unblocks 3.
   #2473 holds the PropertyService follow-ups. #2453 waits on #1709's template tickets. #2481 (P2,
   on #1711) runs the stub as the chart's read pod.
-- **#2472, team** (7 of 7, active). PR 2482 closed #2476, and agni-samples#41 closed #2469. The
-  exercise passed at dev on PR 2482's head (23 pass, 0 wait, 0 fail, release step skipped). Next:
-  run it from main with the release step, then post the mission log and close #2472. #2485 (P3)
-  holds GHE/Entra sign-in, platform-chart's 502 during a rolling upgrade, and the fan nets outside
-  the ESD scope.
-- This run: PR 2482 merged and closed #2476; agni-samples#41 merged and closed #2469.
+- This run: PR 2482 merged and closed #2476; agni-samples#41 closed #2469. The team exercise passed
+  from main with v0.18.4 (24 pass), and mission #2472 closed.
 
 ## Across threads
 
