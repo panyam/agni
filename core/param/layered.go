@@ -60,6 +60,62 @@ func (l Layered) Prefetch(ctx context.Context, mpns []string) error {
 	return nil
 }
 
+// PrefetchSymbols implements SymbolPrefetcher. A layer that is one gets the symbols, and any other
+// Prefetcher layer prefetches as Prefetch does.
+func (l Layered) PrefetchSymbols(ctx context.Context, mpns, symbols []string) error {
+	for _, layer := range l {
+		var err error
+		switch p := layer.Provider.(type) {
+		case SymbolPrefetcher:
+			err = p.PrefetchSymbols(ctx, mpns, symbols)
+		case Prefetcher:
+			err = p.Prefetch(ctx, mpns)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Resolution follows Lookup, so it reports on the spec a rule actually reads. The first layer that
+// seeds the part answers: a SymbolPrefetcher with its own Resolution, any other layer from its spec.
+// A project's own spec wins the whole part, so a symbol it lacks is unresolved even when a lower
+// layer derived it. When no layer seeds the part, the first SymbolPrefetcher's Resolution answers,
+// which can name the part's document. With no SymbolPrefetcher layer at all, it returns nil.
+func (l Layered) Resolution(mpn, symbol string) *parampb.Resolution {
+	if !l.resolves() {
+		return nil
+	}
+	var fallback *parampb.Resolution
+	for _, layer := range l {
+		if layer.Provider == nil {
+			continue
+		}
+		sp, isSP := layer.Provider.(SymbolPrefetcher)
+		if spec := layer.Provider.Lookup(mpn); spec != nil {
+			if isSP {
+				return sp.Resolution(mpn, symbol)
+			}
+			return storedResolution(mpn, symbol, spec)
+		}
+		if isSP && fallback == nil {
+			fallback = sp.Resolution(mpn, symbol)
+		}
+	}
+	return fallback
+}
+
+// resolves reports whether any layer is a SymbolPrefetcher.
+func (l Layered) resolves() bool {
+	for _, layer := range l {
+		if _, ok := layer.Provider.(SymbolPrefetcher); ok {
+			return true
+		}
+	}
+	return false
+}
+
 // CorpusOf names the layer a spec came from. That is the first layer whose own Lookup of the spec's
 // MPN returns that same spec. It compares by identity rather than by MPN, because a lower layer can
 // seed the same MPN, and a citation relies only on the spec actually returned. It returns "" when no
@@ -77,8 +133,10 @@ func (l Layered) CorpusOf(spec *parampb.PartSpec) string {
 }
 
 var (
-	_ Prefetcher  = Layered(nil)
-	_ CorpusNamer = Layered(nil)
+	_ Prefetcher       = Layered(nil)
+	_ SymbolPrefetcher = Layered(nil)
+	_ SymbolPrefetcher = (*Remote)(nil)
+	_ CorpusNamer      = Layered(nil)
 )
 
 // Fetches reports whether reading p goes beyond the process. It is true when p, or any layer of a

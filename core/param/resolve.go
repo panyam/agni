@@ -47,14 +47,12 @@ func StoredResolutions(specs []*parampb.PartSpec, mpns, symbols []string) []*par
 			continue
 		}
 		seen[k] = true
-		spec := byMPN[k]
 		if len(symbols) == 0 {
-			out = append(out, &parampb.Resolution{Mpn: m, Source: storedSource(spec != nil)})
+			out = append(out, storedResolution(m, "", byMPN[k]))
 			continue
 		}
-		have := StatedSymbols(spec)
 		for _, sym := range symbols {
-			out = append(out, &parampb.Resolution{Mpn: m, Symbol: sym, Source: storedSource(have[SymbolKey(sym)])})
+			out = append(out, storedResolution(m, sym, byMPN[k]))
 		}
 	}
 	return out
@@ -83,9 +81,16 @@ func distinctMPNs(mpns []string) []string {
 	return out
 }
 
-func storedSource(answered bool) parampb.ResolutionSource {
-	if answered {
-		return parampb.ResolutionSource_RESOLUTION_SOURCE_CACHE
+// storedResolution answers one part and symbol from its published spec alone. An empty symbol asks
+// for the part as a whole, answered when it has a spec.
+func storedResolution(mpn, symbol string, spec *parampb.PartSpec) *parampb.Resolution {
+	answered := spec != nil
+	if symbol != "" {
+		answered = StatedSymbols(spec)[SymbolKey(symbol)]
 	}
-	return parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED
+	src := parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED
+	if answered {
+		src = parampb.ResolutionSource_RESOLUTION_SOURCE_CACHE
+	}
+	return &parampb.Resolution{Mpn: mpn, Symbol: symbol, Source: src}
 }

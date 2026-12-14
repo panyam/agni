@@ -11,6 +11,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/panyam/agni/core/param"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 )
@@ -47,6 +48,22 @@ func (c *Client) BatchGet(ctx context.Context, mpns []string) ([]*parampb.PartSp
 	}
 	return resp.GetSpecs(), resp.GetGeneration(), nil
 }
+
+// Resolve implements param.Resolver through ResolvePartSpecs (agni issue 1207). A server built before
+// that rpc answers Unimplemented, and Resolve then answers from BatchGetPartSpecs, so every pair the
+// published specs do not state reads as unresolved.
+func (c *Client) Resolve(ctx context.Context, mpns, symbols []string) ([]*parampb.PartSpec, uint64, []*parampb.Resolution, error) {
+	resp, err := c.rpc.ResolvePartSpecs(ctx, &parampb.ResolvePartSpecsRequest{Mpns: mpns, Symbols: symbols})
+	if connect.CodeOf(err) == connect.CodeUnimplemented {
+		return param.ResolveStored(ctx, c, mpns, symbols)
+	}
+	if err != nil {
+		return nil, 0, nil, err
+	}
+	return resp.GetSpecs(), resp.GetGeneration(), resp.GetResolutions(), nil
+}
+
+var _ param.Resolver = (*Client)(nil)
 
 // Generation implements param.Fetcher.
 func (c *Client) Generation(ctx context.Context) (uint64, error) {
