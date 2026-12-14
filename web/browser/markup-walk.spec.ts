@@ -152,6 +152,11 @@ async function select(page: Page, m: Mark): Promise<void> {
   await picked(page, m.title);
 }
 
+// closeDrawers closes every open drawer with Escape, as a reader does. An open drawer owns Escape.
+async function closeDrawers(page: Page): Promise<void> {
+  for (let i = 0; i < 3 && (await page.locator(".dock-drawer-scrim:visible").count()) > 0; i++) await page.keyboard.press("Escape");
+}
+
 // markRow is a mark's row in the Marks panel.
 const markRow = (page: Page, key: string) => page.locator(`[data-dock-panel="marks"] [data-mark][data-mark-key="${key.replace(/"/g, '\\"')}"]`).first();
 
@@ -224,12 +229,15 @@ for (const name of chosen) {
             await select(page, m);
             return `selected on ${m.sheet}`;
           });
-          await step(`mark ${m.title}`, { needs: [`select ${m.title}`], waitsOn: ["#1594"] }, async () => {
+          await step(`mark ${m.title}`, { needs: [`select ${m.title}`] }, async () => {
             await page.locator('[data-action="mark"]').first().click({ timeout: 5_000 });
             await page.locator("[data-mark-note]").first().fill(m.note);
             await page.keyboard.press("Enter");
-            await showPanel(page, "marks");
+            // Keeping a mark brings the Marks panel forward.
+            await page.locator('[data-dock-panel="marks"]').waitFor({ state: "visible", timeout: 10_000 });
             await markRow(page, m.key).waitFor({ state: "attached", timeout: 10_000 });
+            // The Marks drawer covers the drawing, and the next step selects on it.
+            await closeDrawers(page);
             return `"${m.note}" kept on ${m.key}`;
           });
         }
@@ -262,7 +270,7 @@ for (const name of chosen) {
           return `${walk.next} opened`;
         });
 
-        await step("each mark reads what changed", { needs: ["open the next revision"], waitsOn: ["#1594", "#1616"] }, async () => {
+        await step("each mark reads what changed", { needs: ["open the next revision"] }, async () => {
           await showPanel(page, "marks");
           const wrong = [];
           const seen = [];
@@ -277,7 +285,7 @@ for (const name of chosen) {
           return seen.join(", ");
         });
 
-        await step("a click on a mark selects it", { needs: ["each mark reads what changed"], waitsOn: ["#1594"] }, async () => {
+        await step("a click on a mark selects it", { needs: ["each mark reads what changed"] }, async () => {
           const found = walk.marks.filter((m) => m.after !== "missing");
           for (const m of found) {
             await markRow(page, m.key).click({ timeout: 5_000 });

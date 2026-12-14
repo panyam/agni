@@ -116,3 +116,36 @@ describe("measuring a net's length from the selection (agni issue 2061)", () => 
     expect(el.querySelector(".pr-lengths")).toBeNull();
   });
 });
+
+describe("marking the selection (agni issue 1594)", () => {
+  const part: PropertiesState = { crumbs: [], kind: "part", title: "C38", rows: [], groups: [], sel: { kind: "component", ref: "C38" } };
+  function mountMark(state: PropertiesState) {
+    const onMark = vi.fn();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const panel = propertiesPanelIsland(el, null, { onFocus: vi.fn(), onAsk: vi.fn(), onMark });
+    panel.island.activate();
+    panel.view.setState(state);
+    return { el, panel, onMark };
+  }
+
+  it("keeps the note typed for the selected part when Enter submits it", () => {
+    const { el, onMark } = mountMark(part);
+    el.querySelector<HTMLButtonElement>('[data-action="mark"]')!.click();
+    const input = el.querySelector<HTMLInputElement>("[data-mark-note]")!;
+    input.value = "suspect, check its value";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    el.querySelector<HTMLFormElement>(".pr-mark-form")!.requestSubmit();
+    expect(onMark).toHaveBeenCalledWith({ kind: "component", ref: "C38" }, "suspect, check its value");
+    expect(el.querySelector("[data-mark-note]")).toBeNull();
+  });
+
+  it("opens the form from the view, as the B key does, and offers no mark for an area", () => {
+    const { el, panel } = mountMark(part);
+    panel.view.startMark?.();
+    expect(el.querySelector("[data-mark-note]")).not.toBeNull();
+    panel.view.setState({ ...part, kind: "area", sel: { kind: "area", refs: ["C1", "C2"] } });
+    expect(el.querySelector('[data-action="mark"]')).toBeNull();
+    expect(el.querySelector("[data-mark-note]")).toBeNull();
+  });
+});

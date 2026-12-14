@@ -29,6 +29,7 @@ import { TablesPresenter, lengthPatterns, measuredLengths, type LengthsOptions, 
 import { reviewPanelIsland } from "./reviewpanel.js";
 import { conventionBarIsland } from "./conventionbar.js";
 import { lexiconPanelIsland } from "./lexiconpanel.js";
+import { marksPanelIsland } from "./markspanel.js";
 import { LexiconPresenter } from "./lexicon.js";
 import { projectBarIsland } from "./projectbar.js";
 import { partsPanelIsland } from "./partspanel.js";
@@ -167,6 +168,7 @@ class AppRoot extends BaseComponent {
     const partsEl = document.getElementById("parts-panel");
     const propertiesEl = document.getElementById("properties-panel");
     const lexiconEl = document.getElementById("lexicon-panel");
+    const marksEl = document.getElementById("marks-panel");
     const sheetTabsEl = document.getElementById("sheet-tabs");
     if (!canvasEl || !pickerEl || !compareTreeEl || !svgEl || !controlsEl || !findingsEl || !rulesEl || !sheetTabsEl)
       return children;
@@ -672,6 +674,15 @@ class AppRoot extends BaseComponent {
           else board?.toggleMeasure();
         },
       },
+      {
+        key: "b",
+        category: "Selection",
+        description: "Mark the selected part, pin or net with a note",
+        handler: () => {
+          viewerDock?.reveal("properties");
+          properties.view.startMark?.();
+        },
+      },
       { key: "n", category: "Board", description: "Draw net names on the copper of every board", handler: () => netNames.toggle() },
       { key: "Tab", category: "Board", description: "While measuring, take the next feature under the cursor", listOnly: true, handler: () => {} },
       { key: "Escape", category: "Board", description: "Stop measuring, or clear the highlight", listOnly: true, handler: () => {} },
@@ -888,6 +899,9 @@ class AppRoot extends BaseComponent {
         viewerDock?.reveal("tables");
         void tablesPresenter.measurePair(net);
       },
+      // A mark keeps a note on the selection, and the Marks panel comes forward to show it kept (agni
+      // issue 1594).
+      onMark: (sel, note) => void presenter.markSelection(sel, note).then(() => viewerDock?.reveal("marks")),
     });
     // Command-F (Ctrl-F off a Mac) opens Find by name in the Query panel, so a part is found by its
     // name rather than by reading the sheet (agni issue 1472). Another text field keeps the key, so
@@ -1334,6 +1348,15 @@ class AppRoot extends BaseComponent {
     }, { staticHost: onStaticHost });
     // The Lexicon panel (agni issue 1267) edits a draft of the convention and asks the engine about it.
     // A row of its comparison selects what it names, as a query cell does.
+    // The Marks panel (agni issue 1594) lists the marks on the design's series. A click on one selects
+    // its part, pin or net and frames it, as a finding click does.
+    const marksPanel = marksPanelIsland(marksEl as HTMLElement, this._eventBus, {
+      onSelect: (row) => {
+        propertiesPresenter.selectEntity(row.sel);
+        void followOnCanvas(row.sel);
+      },
+      onDelete: (name) => void presenter.deleteMark(name),
+    });
     const lexicon = lexiconPanelIsland(lexiconEl as HTMLElement, this._eventBus, {
       onAdd: (vocabulary, kind, value) => void lexiconPresenter.add(vocabulary, kind, value),
       onRemove: (row) => void lexiconPresenter.remove(row),
@@ -1438,6 +1461,7 @@ class AppRoot extends BaseComponent {
         ],
         summary: (text) => propertiesPresenter.setSummary(text),
         controls: controls.view,
+        marks: marksPanel.view,
         findings: {
           setState: (st) => {
             findings.view.setState(st);
@@ -1556,6 +1580,7 @@ class AppRoot extends BaseComponent {
       review.island,
       conventionBar.island,
       lexicon.island,
+      marksPanel.island,
       projectBar.island,
       parts.island,
       properties.island,

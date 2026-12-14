@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { marksPanelIsland } from "./markspanel.jsx";
+import type { MarkRow, MarksState } from "./marks.js";
+
+function row(over: Partial<MarkRow>): MarkRow {
+  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reason: "", from: "", author: "", when: "", ...over };
+}
+
+function mount(st: MarksState) {
+  const onSelect = vi.fn();
+  const onDelete = vi.fn();
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  const p = marksPanelIsland(el, null, { onSelect, onDelete });
+  p.island.activate();
+  p.view.setState(st);
+  return { el, onSelect, onDelete };
+}
+
+beforeEach(() => document.body.replaceChildren());
+
+describe("the Marks panel (agni issue 1594)", () => {
+  it("lists each mark with its key, state, note and what changed", () => {
+    const { el } = mount({ available: true, error: "", marks: [row({ state: "changed", reason: "value 100n to 220n", note: "check value" })] });
+    const li = el.querySelector<HTMLElement>('[data-mark][data-mark-key="component:C38"]')!;
+    expect(li.dataset.markState).toBe("changed");
+    expect(li.textContent).toContain("check value");
+    expect(li.textContent).toContain("value 100n to 220n");
+  });
+
+  it("selects a mark's entity on a click, and a missing one selects nothing", () => {
+    const open = row({});
+    const gone = row({ name: "marks/k.m2", key: "component:C34", title: "C34", state: "missing" });
+    const { el, onSelect } = mount({ available: true, error: "", marks: [open, gone] });
+    el.querySelector<HTMLElement>('[data-mark-key="component:C38"]')!.click();
+    el.querySelector<HTMLElement>('[data-mark-key="component:C34"]')!.click();
+    expect(onSelect.mock.calls.map((c) => c[0].key)).toEqual(["component:C38"]);
+  });
+
+  it("deletes a mark without selecting it", () => {
+    const { el, onSelect, onDelete } = mount({ available: true, error: "", marks: [row({})] });
+    el.querySelector<HTMLElement>('[data-action="delete-mark"]')!.click();
+    expect(onDelete).toHaveBeenCalledWith("marks/k.m1");
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("says so on a host that keeps no marks", () => {
+    const { el } = mount({ available: false, error: "", marks: [] });
+    expect(el.textContent).toContain("keeps no marks");
+    expect(el.querySelector("[data-mark]")).toBeNull();
+  });
+});

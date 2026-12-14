@@ -16,6 +16,7 @@ import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
 import { MarkService, MarkReading, MarkScope, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { anchorOf, markRow, type MarkRow, type MarksView } from "./marks.js";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ResolveDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { OverlayConfigSchema, type OverlayConfig } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
@@ -185,6 +186,9 @@ export interface ViewSink {
   controls: ControlsView;
   // findings receives the findings list + selection.
   findings: FindingsView;
+  // marks receives the marks on the open design's series (agni issue 1594). Optional, so a host
+  // without the panel constructs the presenter unchanged.
+  marks?: MarksView;
   // expectationCaption receives the conformance sidecar's non-anchored verdict (WS9-045), meaning
   // the set-equality counts and the fires:{} silent assertion, shown as a canvas strip. null hides
   // it when there is no sidecar. The anchored assertions render as the status-colored highlight
@@ -331,6 +335,10 @@ export class ViewerPresenter {
   private marks?: MarkClient;
   // acks are the open revision's acknowledgements by verdict id, from the last ListMarks.
   private acks = new Map<string, AckView>();
+  // markRows are the Marks panel's rows from the last ListMarks, and marksAvailable says whether the
+  // host keeps marks at all.
+  private markRows: MarkRow[] = [];
+  private marksAvailable = false;
   private canAcknowledge = false;
   private selectedSubject = "";
   // selectedNetId is the per-instance net id of the focused finding (WS9), so focusing one of two
@@ -453,23 +461,58 @@ export class ViewerPresenter {
     this.marks = client;
   }
 
-  // loadAcks reads the open revision's acknowledgements. A server with no --store, or the browser
-  // engine, answers with an error, and then the panel offers no Acknowledge.
-  private async loadAcks(): Promise<void> {
+  // loadMarks reads the marks on the open revision's series once, for both panels: the Checks
+  // panel's acknowledgements and the Marks panel's notes (agni issues 2397, 1594). A server with no
+  // store, or the browser engine, answers with an error, and then neither panel offers to add one.
+  private async loadMarks(): Promise<void> {
     if (!this.marks) return;
+    const design = artifactUri(this.doc.mount, this.doc.path);
     try {
       const resp = await this.marks.listMarks({ snapshot: await this.checked() });
       const acks = new Map<string, AckView>();
+      const rows: MarkRow[] = [];
       for (const m of resp.marks) {
         const view = ackView(m);
         if (view) acks.set(view.id, view.ack);
+        const row = markRow(m, design);
+        if (row) rows.push(row);
       }
       this.acks = acks;
       this.canAcknowledge = true;
+      this.markRows = rows;
+      this.marksAvailable = true;
     } catch {
       this.acks = new Map();
       this.canAcknowledge = false;
+      this.markRows = [];
+      this.marksAvailable = false;
     }
+    this.pushMarks();
+  }
+
+  private pushMarks(error = ""): void {
+    this.views.marks?.setState({ marks: this.markRows, available: this.marksAvailable, error });
+  }
+
+  // markSelection keeps a team mark on a part, a pin or a net with the reader's note, and lists it
+  // in the Marks panel. A selection a mark cannot hold, such as an area, is refused with a note.
+  async markSelection(sel: Selection, note: string): Promise<void> {
+    if (!this.marks) return;
+    const anchor = anchorOf(sel);
+    if (!anchor) return this.pushMarks("A mark holds one part, pin or net. Select one of those first.");
+    try {
+      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, scope: MarkScope.TEAM } });
+    } catch (e) {
+      return this.pushMarks(`The mark was not kept: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    await this.loadMarks();
+  }
+
+  // deleteMark removes a mark from every revision of the series.
+  async deleteMark(name: string): Promise<void> {
+    if (!this.marks) return;
+    await this.marks.deleteMark({ name });
+    await this.loadMarks();
   }
 
   // acknowledge keeps a team acknowledgement of a finding with the reader's reason, and lists the
@@ -485,7 +528,7 @@ export class ViewerPresenter {
         scope: MarkScope.TEAM,
       },
     });
-    await this.loadAcks();
+    await this.loadMarks();
     this.assembleFindings();
   }
 
@@ -493,7 +536,7 @@ export class ViewerPresenter {
   async unacknowledge(name: string): Promise<void> {
     if (!this.marks) return;
     await this.marks.deleteMark({ name });
-    await this.loadAcks();
+    await this.loadMarks();
     this.assembleFindings();
   }
 
@@ -1324,6 +1367,7 @@ export class ViewerPresenter {
       this.setBusyPhase("loading rules…");
       await this.loadRules(mount, path); // catalog + default selection; checks run on demand (Run button)
       if (superseded()) return;
+      await this.loadMarks(); // the series' marks, read against this revision
       this.assembleFindings(); // empty until a run; pushes the "press Run" state + zero overview counts
       await this.setHighlights([]); // clear any highlight carried over from the previously open design
       if (superseded()) return;
@@ -1705,7 +1749,7 @@ export class ViewerPresenter {
   // the store's runError (agni issue 1117).
   private async runSelection(signal?: AbortSignal): Promise<void> {
     await this.doc.runMissing(this.checks, () => this.checked(), signal);
-    await this.loadAcks();
+    await this.loadMarks();
     this.assembleFindings();
     await this.setHighlights(subjectsToSpecs(this.field())); // every finding at once, when the reader asked for it
   }

@@ -22,7 +22,7 @@ describe("panel registry", () => {
     const ids = VIEWER_PANELS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual(
-      ["agreement", "canvas", "changes", "checks", "coverage", "diff", "lexicon", "overview", "parts", "properties", "query", "review", "rules", "tables", "trace"].sort(),
+      ["agreement", "canvas", "changes", "checks", "coverage", "diff", "lexicon", "marks", "overview", "parts", "properties", "query", "review", "rules", "tables", "trace"].sort(),
     );
     expect(ids).not.toContain("files");
     expect(ids).not.toContain("details");
@@ -31,13 +31,13 @@ describe("panel registry", () => {
   it("starts Sheets in the left drawer, and the findings, Review and the comparisons each in a right drawer", () => {
     const at = (id: string) => VIEWER_PANELS.find((p) => p.id === id)?.defaultPlacement;
     expect(at("overview")).toEqual({ kind: "drawer", edge: "left", drawer: "sheets" });
-    for (const id of ["checks", "rules", "lexicon", "coverage"]) expect(at(id)).toEqual({ kind: "drawer", edge: "right", drawer: "checks" });
+    for (const id of ["checks", "rules", "lexicon", "coverage", "marks"]) expect(at(id)).toEqual({ kind: "drawer", edge: "right", drawer: "checks" });
     expect(at("review")).toEqual({ kind: "drawer", edge: "right", drawer: "review" });
     for (const id of ["agreement", "diff", "changes"]) expect(at(id)).toEqual({ kind: "drawer", edge: "right", drawer: "compare" });
     for (const id of ["canvas", "properties", "parts", "query", "trace", "tables"]) expect(at(id)).toBeUndefined();
     expect(defaultChips()).toEqual([
       { drawer: "sheets", edge: "left", panels: ["overview"], title: "Sheets" },
-      { drawer: "checks", edge: "right", panels: ["checks", "rules", "lexicon", "coverage"], title: "Checks" },
+      { drawer: "checks", edge: "right", panels: ["checks", "rules", "lexicon", "coverage", "marks"], title: "Checks" },
       { drawer: "review", edge: "right", panels: ["review"], title: "Review" },
       { drawer: "compare", edge: "right", panels: ["agreement", "diff", "changes"], title: "Agreement" },
     ]);
@@ -193,7 +193,7 @@ describe("the viewer's dock", () => {
 
     v.dock.place("rules", { kind: "drawer", edge: "right", drawer: "review" });
     expect(panels("review"), "Rules tabs beside Review").toEqual(["review", "rules"]);
-    expect(panels("checks")).toEqual(["checks", "lexicon", "coverage"]);
+    expect(panels("checks")).toEqual(["checks", "lexicon", "coverage", "marks"]);
     expect(chips()).toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement"]);
 
     v.dock.place("lexicon", { kind: "drawer", edge: "right", drawer: "lexicon" });

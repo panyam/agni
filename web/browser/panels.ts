@@ -54,13 +54,15 @@ async function showPanelOnce(page: Page | Frame, id: string): Promise<void> {
   if (await page.evaluate(visible, id)) return;
   const inGrid = await page.evaluate((id) => !!document.querySelector(`[data-dock-panel="${id}"]`)?.closest(".dv-groupview"), id);
   const button = page.locator(`.dock-drawer-btn[data-panel="${id}"]`);
+  const tab = page.locator(`.dock-drawer-tab[data-panel="${id}"]`);
   if (inGrid) {
     await page.locator(".dv-default-tab-content", { hasText: new RegExp(`^${GRID_TITLES[id] ?? id}$`) }).first().click();
-  } else if (await button.count()) {
-    await button.click();
   } else {
-    if (!(await page.locator(`.dock-drawer-tab[data-panel="${id}"]`).isVisible())) await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
-    await page.locator(`.dock-drawer-tab[data-panel="${id}"]`).click();
+    // A drawer already open on another of its tabs needs only that tab, since its chip would close
+    // it. A drawer its chip opens comes back on the tab that was in front last, so the panel's own
+    // tab is clicked whenever the panel is not the one showing.
+    if (!(await tab.isVisible())) await ((await button.count()) ? button : page.locator('.dock-drawer-btn[data-panel="checks"]')).click();
+    if (!(await page.evaluate(visible, id))) await tab.click();
   }
   await page.waitForFunction(visible, id, { timeout: 10_000 });
 }

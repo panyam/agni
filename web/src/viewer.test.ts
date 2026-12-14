@@ -133,6 +133,7 @@ function harness() {
   const onControls = vi.fn();
   const onSummary = vi.fn();
   const onFindings = vi.fn();
+  const onMarks = vi.fn();
   const onExpectCaption = vi.fn();
   const onUndrawnNote = vi.fn();
   const onStaleLinkNote = vi.fn();
@@ -150,6 +151,7 @@ function harness() {
     summary: onSummary,
     controls: { setState: onControls },
     findings: { setState: onFindings, setFindingLocateNote: () => {} },
+    marks: { setState: onMarks },
     expectationCaption: onExpectCaption,
     undrawnNote: onUndrawnNote,
     staleLinkNote: onStaleLinkNote,
@@ -169,7 +171,7 @@ function harness() {
   }, { runQuery, runQueries, listQuerySets, listRelations } as any, undefined, undefined, undefined, snaps);
   // The board opens with every layer, as before agni issue 2185. The side-in-view tests clear it.
   presenter.everyLayer = new EveryLayerSetting(null, true);
-  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
+  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onMarks, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
 }
 
 // openAndCheck opens a file and then runs the on-demand checks, the two-step the app does when the
@@ -768,6 +770,25 @@ describe("ViewerPresenter", () => {
     expect(last.canAcknowledge).toBe(true);
     expect(last.acknowledged.map((f: FindingItem) => [f.subject, f.ack?.reason])).toEqual([["A", "why A"]]);
     expect(last.findings.map((f: FindingItem) => [f.subject, f.ack?.state ?? ""])).toEqual([["B", "changed"], ["C", ""]]);
+  });
+
+  // A mark on a part keeps its anchor and note, and the Marks panel lists the series' marks as they
+  // read on the open revision (agni issue 1594).
+  it("marks a selection and lists the series' marks on open", async () => {
+    const h = harness();
+    const mark = (ref: string, reading: MarkReading) => ({ name: `marks/k.m${ref.toLowerCase()}aaaaa`, design: "mount://m/board.edn", anchor: { kind: { case: "component", value: ref } }, note: `note ${ref}`, reading, readingReason: "" });
+    const listMarks = vi.fn(async () => ({ marks: [mark("C1", MarkReading.UNCHANGED), mark("C2", MarkReading.MISSING)] }));
+    const createMark = vi.fn(async () => ({}));
+    h.presenter.useMarks({ listMarks, createMark } as never);
+    await h.presenter.openFile("m", "board.edn");
+    const last = () => h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
+    expect(last().available).toBe(true);
+    expect(last().marks.map((r: { key: string; state: string }) => [r.key, r.state])).toEqual([["component:C1", "open"], ["component:C2", "missing"]]);
+    await h.presenter.markSelection({ kind: "pin", ref: "R1", pin: "2" }, "check the pull-up");
+    expect(createMark).toHaveBeenCalledWith(expect.objectContaining({ mark: expect.objectContaining({ anchor: { kind: { case: "pin", value: { ref: "R1", pin: "2" } } }, note: "check the pull-up" }) }));
+    await h.presenter.markSelection({ kind: "area", refs: ["R1"] }, "x");
+    expect(createMark).toHaveBeenCalledTimes(1);
+    expect(last().error).toContain("one part, pin or net");
   });
 
   it("offers no acknowledgement when the server keeps no marks", async () => {
