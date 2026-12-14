@@ -102,5 +102,13 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 	}
 	mux := http.NewServeMux()
 	mux.Handle(paramconnect.NewPartSpecServiceHandler(service.NewPartSpecService(store), server.CodedErrors()))
+	// A chart's probes ask here, and a corpus that stopped answering fails them.
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		if _, err := store.Generation(r.Context()); err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		fmt.Fprintln(w, "ok")
+	})
 	return mux, dir, nil
 }

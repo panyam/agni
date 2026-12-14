@@ -80,6 +80,61 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/component: datasheets
 {{- end -}}
 
+{{- define "agni.paramsSelector" -}}
+app.kubernetes.io/name: agni
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: params
+{{- end -}}
+
+{{/* agni.dsCorpus is where the datasheet corpus lives: datasheets.corpus, a bucket prefix, or the
+workbench's claim (agni issue 2481). */}}
+{{- define "agni.dsCorpus" -}}
+{{- .Values.datasheets.corpus | default "file:///corpus" -}}
+{{- end -}}
+
+{{/* agni.dsEndpoints are the bucket API flags the read pods and the workbench take, from the same
+serve settings the agni pods read a bucket through. */}}
+{{- define "agni.dsEndpoints" -}}
+{{- $serve := .Values.serve | default dict -}}
+{{- with $serve.s3_endpoint }}
+- --s3-endpoint={{ . }}
+{{- end }}
+{{- with $serve.gcs_endpoint }}
+- --gcs-endpoint={{ . }}
+{{- end }}
+{{- with $serve.azblob_endpoint }}
+- --azblob-endpoint={{ . }}
+{{- end }}
+{{- end -}}
+
+{{/* agni.otelEnv points a pod's OpenTelemetry exporter where the agni pods push: the telemetry hub,
+or otel.endpoint (agni issue 2356). */}}
+{{- define "agni.otelEnv" -}}
+{{- if (.Values.telemetryHub | default dict).enabled }}
+- name: OTEL_EXPORTER_OTLP_ENDPOINT
+  value: {{ include "telemetry-hub.endpoint" . | quote }}
+{{- else }}
+{{- with (.Values.otel | default dict) }}
+{{- if and .enabled .endpoint }}
+- name: OTEL_EXPORTER_OTLP_ENDPOINT
+  value: {{ .endpoint | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end -}}
+
+{{/* agni.paramsURL is the PartSpecService the agni pods read datasheet facts from: params.url, or this
+release's read pods when it runs the datasheet piece (agni issue 2481), or "" for none. */}}
+{{- define "agni.paramsURL" -}}
+{{- with (.Values.params | default dict).url -}}
+{{- . -}}
+{{- else -}}
+{{- if .Values.datasheets.enabled -}}
+http://{{ include "agni.name" . }}-params:8090
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "agni.claim" -}}
 {{- .Values.persistence.existingClaim | default (printf "%s-data" (include "agni.name" .)) -}}
 {{- end -}}
@@ -268,6 +323,7 @@ asks for one (agni issue 2122). warmSeeds: true warms one for every design a req
 keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
 {{- if include "agni.otelOn" . }}{{ $_ := set $cfg "otel" true }}{{ end -}}
+{{- with include "agni.paramsURL" . }}{{ $_ := set $cfg "params_url" . }}{{ end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}

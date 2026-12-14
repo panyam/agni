@@ -1,5 +1,13 @@
 {{- if and .Values.datasheets.enabled (include "agni.renders" (merge (dict "Piece" "datasheets") $)) }}
 {{- $onClaim := and .Values.persistence.enabled (or (hasPrefix "file://" (include "agni.store" .)) (hasPrefix "file://" (include "agni.uploads" .))) -}}
+{{- /* The corpus is a bucket prefix the workbench writes and any number of read pods read, or the
+workbench's claim, which one read pod shares on the workbench's node (agni issue 2481). */ -}}
+{{- $corpus := include "agni.dsCorpus" . -}}
+{{- $bucket := regexMatch "^(s3|gs|azblob)://" $corpus -}}
+{{- $readers := int ((.Values.datasheets.params | default dict).replicas | default 1) -}}
+{{- if and (not $bucket) (gt $readers 1) -}}
+{{- fail "set datasheets.corpus to a bucket prefix, such as s3://<bucket>/<prefix>, to run more than one read pod: the corpus claim mounts on one node" -}}
+{{- end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -41,7 +49,9 @@ spec:
           args:
             - serve
             - --addr=:8090
-            - --corpus=/corpus
+            - --corpus={{ $corpus }}
+            - --work-dir=/corpus
+            {{- include "agni.dsEndpoints" . | nindent 12 }}
             - --store={{ include "agni.store" . }}
             - --uploads={{ include "agni.uploads" . }}
             - --auth=tokens
@@ -54,6 +64,7 @@ spec:
               containerPort: 8090
           env:
             {{- include "agni.caEnv" . | nindent 12 }}
+            {{- include "agni.otelEnv" . | nindent 12 }}
             {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -118,6 +129,111 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+---
+# The read side, agni params serve from the agni image (agni issue 2481). It holds no state, so it
+# runs as many pods as the serve pods need, and the agni pods read its Service with --params-url. The
+# workbench's crash or its PDF extraction's memory never takes it down.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "agni.name" . }}-params
+  labels:
+    {{- include "agni.labels" . | nindent 4 }}
+    app.kubernetes.io/component: params
+spec:
+  replicas: {{ $readers }}
+  selector:
+    matchLabels:
+      {{- include "agni.paramsSelector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "agni.paramsSelector" . | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      {{- if not $bucket }}
+      # The corpus claim mounts on one node, so the read pod runs beside the workbench.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  {{- include "agni.dsSelector" . | nindent 18 }}
+      {{- end }}
+      containers:
+        - name: params
+          image: {{ include "agni.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - params
+            - serve
+            - {{ $corpus }}
+            - --addr=:8090
+            {{- include "agni.dsEndpoints" . | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 8090
+          env:
+            {{- include "agni.caEnv" . | nindent 12 }}
+            {{- include "agni.otelEnv" . | nindent 12 }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 3
+          {{- if not $bucket }}
+          volumeMounts:
+            - name: corpus
+              mountPath: /corpus
+              readOnly: true
+          {{- end }}
+          {{- with (.Values.datasheets.params | default dict).resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- if not $bucket }}
+      volumes:
+        - name: corpus
+          persistentVolumeClaim:
+            claimName: {{ include "agni.name" . }}-corpus
+            readOnly: true
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "agni.name" . }}-params
+  labels:
+    {{- include "agni.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "agni.paramsSelector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
