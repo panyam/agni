@@ -715,7 +715,7 @@ testall: testall-core browser-test
 # (scripts/ci_changes.sh, agni issue 2544). BASE=origin/main picks them for this branch, and without
 # BASE it selects everything. It isn't one of ci.sh's groups, and `make ci` doesn't run it.
 # CIAFFECTED_VERSION is the panyam/devloop commit or tag ciaffected runs at.
-CIAFFECTED_VERSION = e364e07203ff
+CIAFFECTED_VERSION = v0.8.16
 ci-changes:
 	@CIAFFECTED_VERSION=$(CIAFFECTED_VERSION) BASE=$(BASE) bash scripts/ci_changes.sh
 
