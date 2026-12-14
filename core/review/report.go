@@ -277,7 +277,7 @@ func unmetSummary(deps []check.UnmetDependency) string {
 	for _, d := range deps[:shown] {
 		s := fmt.Sprintf("%s on %s", d.Symbol, d.MPN)
 		if d.SpecAbsent {
-			s += " (no spec)"
+			s += " (" + check.SpecAbsentNote(d.PartMaker, d.DatasheetMakers) + ")"
 		}
 		parts = append(parts, s)
 	}

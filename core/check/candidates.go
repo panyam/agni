@@ -2,7 +2,10 @@ package check
 
 import (
 	"context"
+	"fmt"
 	"slices"
+	"sort"
+	"strings"
 	"sync"
 
 	"github.com/panyam/agni/core/param"
@@ -167,4 +170,89 @@ func hasCitation(cs []*DatasheetCitation, c *DatasheetCitation) bool {
 		}
 	}
 	return false
+}
+
+// A MakerMiss is a part whose part number the datasheets have, though from no maker the part's own
+// matches (agni issue 2551). ForMaker then leaves the part no entry, and a rule judges it against
+// nothing. A design and a corpus often spell one maker two ways that MakerKey doesn't fold, such as
+// Acme Electronics and Acme, and the lexicon's manufacturer map joins them.
+type MakerMiss struct {
+	RefDes string
+	MPN    string
+	// Maker is the part's maker as the design states it.
+	Maker string
+	// Datasheets are the makers the part number's entries name, as they state them, sorted. Empty
+	// when no entry names a maker.
+	Datasheets []string
+}
+
+type makerMissesKey struct{}
+
+// MakerMisses lists the parts in m that name a maker no datasheet entry for their part number
+// matches, in designator order. A part that names no maker, or whose part number the datasheets lack,
+// is never one. A Model with no datasheets has none.
+func MakerMisses(m Model) []MakerMiss {
+	if mm, ok := m.(interface{ MakerMisses() []MakerMiss }); ok {
+		return mm.MakerMisses()
+	}
+	return nil
+}
+
+// MakerMisses is the irModel's maker misses, worked out once per model.
+func (m *irModel) MakerMisses() []MakerMiss {
+	return slices.Clone(m.makerMisses())
+}
+
+func (m *irModel) makerMisses() []MakerMiss {
+	return m.Memo(makerMissesKey{}, func() any {
+		var out []MakerMiss
+		if m.specs == nil {
+			return out
+		}
+		have := m.partCandidates()
+		for ref, mpn := range m.mpn {
+			maker := strings.TrimSpace(m.maker[ref])
+			if maker == "" || len(have[ref]) > 0 {
+				continue
+			}
+			all := param.CandidatesOf(m.specs, mpn)
+			if len(all) == 0 {
+				continue
+			}
+			var names []string
+			for _, s := range all {
+				if n := strings.TrimSpace(s.GetManufacturer()); n != "" && !slices.Contains(names, n) {
+					names = append(names, n)
+				}
+			}
+			slices.Sort(names)
+			out = append(out, MakerMiss{RefDes: ref, MPN: mpn, Maker: maker, Datasheets: names})
+		}
+		sort.SliceStable(out, func(i, j int) bool { return refDesLess(out[i].RefDes, out[j].RefDes) })
+		return out
+	}).([]MakerMiss)
+}
+
+// makerMissOf is refDes's maker miss, or nil when it has none.
+func makerMissOf(m Model, refDes string) *MakerMiss {
+	for _, x := range MakerMisses(m) {
+		if x.RefDes == refDes {
+			return &x
+		}
+	}
+	return nil
+}
+
+// SpecAbsentNote says why a part has no datasheet entry to judge it by: "no spec" when the
+// datasheets lack its part number, or, when they have it only from other makers, which maker the
+// part names and which ones the datasheets name (agni issue 2551).
+func SpecAbsentNote(partMaker string, datasheetMakers []string) string {
+	if partMaker == "" {
+		return "no spec"
+	}
+	have := "name no maker"
+	if len(datasheetMakers) > 0 {
+		have = "have " + strings.Join(datasheetMakers, ", ")
+	}
+	return fmt.Sprintf("no entry from this part's maker, %s; the datasheets %s", partMaker, have)
 }
