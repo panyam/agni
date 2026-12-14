@@ -56,9 +56,7 @@ func (d *DirFetcher) BatchGet(_ context.Context, mpns []string) ([]*parampb.Part
 	}
 	var out []*parampb.PartSpec
 	for _, m := range mpns {
-		if s := d.specs.Lookup(m); s != nil {
-			out = append(out, s)
-		}
+		out = append(out, d.specs.Candidates(m)...)
 	}
 	return out, d.gen, nil
 }

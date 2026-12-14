@@ -3,6 +3,7 @@ package param
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -61,6 +62,8 @@ type Remote struct {
 	gen     uint64
 	checked time.Time // when gen was last confirmed; zero before the first check
 	specs   map[string]*parampb.PartSpec
+	// all holds every maker's entry for each MPN fetched, the one in specs first (agni issue 2503).
+	all map[string][]*parampb.PartSpec
 	// resolved holds what a Resolver answered, by MPNKey and then SymbolKey. A symbol in it was
 	// asked, so asking again answers from the cache.
 	resolved map[string]map[string]*parampb.Resolution
@@ -68,7 +71,7 @@ type Remote struct {
 
 // NewRemote returns a Remote over f that re-checks the corpus generation at most once per maxAge.
 func NewRemote(f Fetcher, maxAge time.Duration) *Remote {
-	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}, resolved: map[string]map[string]*parampb.Resolution{}}
+	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}, all: map[string][]*parampb.PartSpec{}, resolved: map[string]map[string]*parampb.Resolution{}}
 }
 
 // Version is the corpus generation this Remote last confirmed, or "" before its first check. It asks
@@ -136,9 +139,14 @@ func (r *Remote) PrefetchSymbols(ctx context.Context, mpns, symbols []string) er
 		}
 		for _, k := range missing {
 			r.specs[k] = nil
+			r.all[k] = nil
 		}
 		for _, s := range specs {
-			r.specs[MPNKey(s.GetMpn())] = s
+			k := MPNKey(s.GetMpn())
+			if r.specs[k] == nil {
+				r.specs[k] = s
+			}
+			r.all[k] = append(r.all[k], s)
 		}
 		for _, x := range res {
 			k := MPNKey(x.GetMpn())
@@ -182,6 +190,16 @@ func (r *Remote) Lookup(mpn string) *parampb.PartSpec {
 	return r.specs[MPNKey(mpn)]
 }
 
+// Candidates answers every maker's entry Prefetch fetched for an MPN, the one Lookup gives first.
+func (r *Remote) Candidates(mpn string) []*parampb.PartSpec {
+	if MPNKey(mpn) == "" {
+		return nil
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Clone(r.all[MPNKey(mpn)])
+}
+
 // Refresh asks the corpus its generation now, whatever maxAge says, and reports whether it moved from
 // the one this Remote last confirmed. A moved generation empties the cache, as Prefetch does. A host
 // that prepares designs calls it on a timer, so a publish reaches the parts that follow the corpus
@@ -202,6 +220,7 @@ func (r *Remote) Refresh(ctx context.Context) (bool, error) {
 func (r *Remote) adopt(g uint64) {
 	if !r.checked.IsZero() && g != r.gen {
 		r.specs = map[string]*parampb.PartSpec{}
+		r.all = map[string][]*parampb.PartSpec{}
 		r.resolved = map[string]map[string]*parampb.Resolution{}
 	}
 	r.gen, r.checked = g, r.now()

@@ -116,6 +116,8 @@ type asking struct {
 
 func (a asking) Lookup(mpn string) *parampb.PartSpec { return a.inner.Lookup(mpn) }
 
+func (a asking) Candidates(mpn string) []*parampb.PartSpec { return CandidatesOf(a.inner, mpn) }
+
 func (a asking) Prefetch(ctx context.Context, mpns []string) error {
 	return a.inner.PrefetchSymbols(ctx, mpns, a.symbols)
 }

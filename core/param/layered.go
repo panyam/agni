@@ -75,6 +75,17 @@ func (l Layered) Lookup(mpn string) *parampb.PartSpec {
 	return nil
 }
 
+// Candidates returns the first layer's entries for the MPN, so a project's entries for a part number
+// stand in for the shared corpus's, as Lookup's spec does (agni issue 2503).
+func (l Layered) Candidates(mpn string) []*parampb.PartSpec {
+	for _, layer := range l {
+		if c := CandidatesOf(layer.Provider, mpn); len(c) > 0 {
+			return c
+		}
+	}
+	return nil
+}
+
 // Prefetch implements Prefetcher by prefetching every layer that is one.
 func (l Layered) Prefetch(ctx context.Context, mpns []string) error {
 	for _, layer := range l {
