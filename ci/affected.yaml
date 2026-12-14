@@ -1,0 +1,199 @@
+# The map ciaffected reads to pick the CI groups and Go packages a PR push needs (agni issue 2544).
+# The groups are scripts/ci.sh's, without windows. A batch on mq/** and a push to main run them all.
+# ciaffected replay --fixture ci/affected_replay.json checks this map against past PR failures.
+#
+# It starts wide. A file that matches nothing here, and sits in no Go package's folder, selects
+# everything. A folder below a package's folder belongs to no package, unless it's testdata/.
+go_modules: [".", "datasheet"]
+
+# Build and test config, files several groups read, and files tests in packages far from their own
+# folder read. internal/constraints reads CLAUDE.md, CONSTRAINTS.md, CONTRIBUTING.md and the
+# Dockerfiles. core/report embeds its templates folder.
+everything:
+  - go.mod
+  - go.sum
+  - datasheet/go.mod
+  - datasheet/go.sum
+  - Makefile
+  - exercises/exercises.mk
+  - scripts/**
+  - hack/**
+  - .github/**
+  - local-ci/**
+  - ci/**
+  - protos/**
+  - datasheet/protos/**
+  - buf.yaml
+  - datasheet/buf.gen.yaml
+  - examples/**
+  - stdlib/**
+  - tools/**
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - CLAUDE.md
+  - CONSTRAINTS.md
+  - CONTRIBUTING.md
+  - Dockerfile
+  - Dockerfile.agnids
+  - Dockerfile.nattools
+  - .dockerignore
+  - .gitignore
+  - .gitattributes
+  - core/report/templates/**
+
+# ci.yml's paths-ignore, and the exercises no CI job runs. scan runs on every change, so the files only
+# scan reads are here too. The clients job runs the enterprise and series exercises, so they are not.
+ignore:
+  - README.md
+  - CHANGELOG.md
+  - NEXTSTEPS.md
+  - CODE_OF_CONDUCT.md
+  - SECURITY.md
+  - RELEASES/**
+  - .gitleaks.toml
+  - exercises/Makefile
+  - exercises/*.py
+  - exercises/datasheets/**
+  - exercises/platform-chart/**
+  - exercises/naming-usbh.yaml
+  - exercises/properties-rev1-verdicts.csv
+  - exercises/azure.sh
+  - exercises/corpus.sh
+  - exercises/datasheets.sh
+  - exercises/design_store.sh
+  - exercises/formats.sh
+  - exercises/formats_test.sh
+  - exercises/linked_sources.sh
+  - exercises/mounts.sh
+  - exercises/multi_replica.sh
+  - exercises/platform_chart.sh
+  - exercises/properties.sh
+  - exercises/team.sh
+
+groups:
+  # make testall-scan and scripts/local-ci check-workflows. The scanners read the whole tree.
+  scan:
+    always: true
+
+  # make testall-go: tidyall-check, ir-model-check, fixture-copies-check (hack/fixture_copies.txt),
+  # proto-check (the clients' and the workbench's generated code), ui (the viewer bundle), make test
+  # and datasheet-test. cmd/agni's tests read web/templates, docsite/, demo/ and
+  # clients/wirefixtures. deploy's tests read deploy/helm, deploy/enterprise and deploy/team.
+  # plugins' test reads the marketplace files. internal/constraints reads every CLAUDE.md.
+  go:
+    paths:
+      - web/**
+      - web-shared/**
+      - docsite/**
+      - clients/**
+      - datasheet/web/**
+      - datasheet/tools/**
+      - demo/**
+      - deploy/**
+      - plugins/**
+      - .claude-plugin/**
+      - .cursor-plugin/**
+      - exercises/series-legacy/**
+      - "**/CLAUDE.md"
+    go: ["./..."]
+
+  # make testall-web: wasm-test (cmd/agni-wasm, GOOS=js) and web-test (web, web-shared,
+  # datasheet/web). The viewer imports the TypeScript client. make testall-docs: catalog-docs-check,
+  # docsite-test (the docsite module), and tutorial-runs-check and docsite-images-check, which run
+  # bin/agni over the examples. go list on the host leaves out cmd/agni-wasm, so a path claims it.
+  web-docs:
+    paths:
+      - web/**
+      - web-shared/**
+      - docsite/**
+      - datasheet/web/**
+      - clients/ts/**
+      - cmd/agni-wasm/**
+    go: ["./cmd/agni/...", "./internal/wasmengine/..."]
+
+  # make testall-dist: examples-test builds each example module against this one, python-test and
+  # python-dist-check run the Python client against bin/agni, and dist-check packs agni, agnids and
+  # the viewer bundle. The packages are the ones the example modules import.
+  dist:
+    paths:
+      - web/**
+      - web-shared/**
+      - clients/python/**
+      - LICENSE
+      - NOTICE
+    go:
+      - "."
+      - ./cmd/agni/...
+      - ./datasheet/cmd/agnids/...
+      - ./core/check
+      - ./core/diff
+      - ./core/graph
+      - ./core/mesh
+      - ./core/param
+      - ./core/query
+      - ./core/render
+      - ./core/report
+      - ./core/review
+      - ./core/validate
+      - ./datasheet/derive
+      - ./datasheet/doc
+      - ./datasheet/dsservice
+      - ./datasheet/folder
+      - ./datasheet/gen/...
+      - ./fshost
+      - ./gen/...
+      - ./internal/projects
+      - ./internal/records/...
+      - ./internal/server
+      - ./internal/viewerrooms
+      - ./mountset
+      - ./readers/edif
+      - ./readers/formats
+      - ./readers/ipc2581
+      - ./readers/kicad
+      - ./service
+
+  # make testall-stores: hack/test_stores.sh's packages on postgres, and agnids from the datasheet
+  # module. It builds ui first. cmd/agni's tests read the same files as in the go group.
+  stores:
+    paths:
+      - web/**
+      - web-shared/**
+      - docsite/**
+      - demo/**
+      - deploy/**
+      - clients/wirefixtures/**
+    go:
+      - ./internal/records/...
+      - ./internal/sqlschema/...
+      - ./internal/projects/...
+      - ./internal/authgate/...
+      - ./internal/storeurl/...
+      - ./cmd/agni/...
+      - ./datasheet/cmd/agnids/...
+
+  # make browser-test: ui, wasm, and the specs in web/browser against bin/agni serve. The site spec
+  # seeds the static demo. web/browser/agnibin.ts starts agnids beside agni, and
+  # datasheet-resolve.spec.ts drives the datasheets workbench.
+  browser-test:
+    paths:
+      - web/**
+      - web-shared/**
+      - datasheet/web/**
+      - clients/ts/**
+      - cmd/agni-wasm/**
+      - demo/**
+    go: ["./cmd/agni/...", "./internal/wasmengine/...", "./datasheet/cmd/agnids/..."]
+
+  # scripts/ci.sh clients: the TS, Rust, C++ and Java clients against bin/agni, then the enterprise
+  # exercise (exercises/enterprise.sh reads deploy/enterprise) and the series exercise.
+  clients:
+    paths:
+      - clients/**
+      - exercises/enterprise.sh
+      - exercises/enterprise.compose.yaml
+      - exercises/series.sh
+      - exercises/series-legacy/**
+      - deploy/enterprise/**
+    go: ["./cmd/agni/..."]
