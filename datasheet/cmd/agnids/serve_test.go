@@ -148,6 +148,9 @@ func TestWorkbenchAnswersUnderDatasheets(t *testing.T) {
 			t.Errorf("POST %s = 404; the service does not answer under /datasheets/api/", p)
 		}
 	}
+	if h := do("GET", "/datasheets/healthz", ""); h.Code != 200 || h.Body.String() != "ok\n" {
+		t.Errorf("GET /datasheets/healthz = %d %q, want the liveness probe", h.Code, h.Body.String())
+	}
 	if tree := do("POST", "/datasheets/api/agni.v1.webapi.WorkspaceService/ListDir", `{"uri":"mount://ds/ti"}`); tree.Code != 200 || !strings.Contains(tree.Body.String(), "LM1117.pdf") {
 		t.Errorf("WorkspaceService.ListDir under /datasheets/api/ = %d %s, want LM1117.pdf listed", tree.Code, tree.Body.String())
 	}

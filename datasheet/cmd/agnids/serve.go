@@ -265,10 +265,14 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 		goal.Register[*DatasheetsPage](app, mux, "/datasheets/")
 		mux.Handle("GET /{$}", http.RedirectHandler("/datasheets/", http.StatusFound))
 	}
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+	healthz := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprintln(w, "ok")
-	})
+	}
+	mux.HandleFunc("GET /healthz", healthz)
+	// The probe answers under /datasheets/ too, where an ingress on the viewer's host reaches it
+	// (agni issue 2528).
+	mux.HandleFunc("GET /datasheets/healthz", healthz)
 	return mux
 }
 
