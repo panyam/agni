@@ -35,6 +35,12 @@ Last pruned 2026-12-13, at `be0a404bd`.
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
   9 controls pass, and every other step waits on its ticket. Next is #2397 (P1), team
   acknowledgements, then #1594. Each of those tickets has a comment on what the page decided.
+- **#1711, datasheets** (0 of 11, active since 2026-12-13). Its exercise cannot run until #1715
+  finds a datasheet PDF that agni-samples may carry. PR 2488 (#1207) makes a run ask the corpus for
+  what its rules read. agnids derives a value from the part's doc-IR, and a value derive cannot
+  prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
+  #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
+  (upload) comes next, then #2481, whose read pods serve no derivation.
 - This run: PR 2487 merged and closed #1612 and #1613. The markup exercise ran on the cut and on
   Jetson before the merge. A wasmengine flake went on #2325.
 
@@ -48,7 +54,7 @@ Last pruned 2026-12-13, at `be0a404bd`.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
-  authoring) waits on #2409's tickets. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
+  authoring) waits on #2409's tickets. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
 
