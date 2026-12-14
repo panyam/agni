@@ -17,6 +17,8 @@ GO=${GO:-go}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 $GO build -o "$tmp/agni" ./cmd/agni
+# agni starts agnids beside it for a project's datasheets folder (agni issue 2523).
+(cd datasheet && $GO build -o "$tmp/agnids" ./cmd/agnids)
 
 render() { out=$1; shift; "$tmp/agni" render "$@" -o "$out" 2>&1 | tail -1; }
 

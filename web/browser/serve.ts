@@ -50,6 +50,8 @@ export async function setup({ provide }: { provide: (key: string, value: unknown
   // agni.wasm expects, and a first wasm visit restores them on a dirty tree too (agni issue 1525).
   const buildID = createHash("sha256").update(execFileSync("git", ["diff", "HEAD"], { cwd: repoRoot })).digest("hex").slice(0, 16);
   execFileSync("go", ["build", "-ldflags", `-X github.com/panyam/agni/internal/wasmengine.buildID=${buildID}`, "-o", agniBin, "./cmd/agni"], { cwd: repoRoot, stdio: "inherit" });
+  // agni starts agnids beside it for a project's datasheets folder (agni issue 2523).
+  execFileSync("go", ["build", "-o", join(dirname(agniBin), "agnids"), "./cmd/agnids"], { cwd: join(repoRoot, "datasheet"), stdio: "inherit" });
   provide("agniBin", agniBin);
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;

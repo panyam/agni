@@ -278,10 +278,13 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 	for _, f := range pack.GetFiles() {
 		packFiles = append(packFiles, f.GetPath())
 	}
-	for _, want := range []string{"profiles/", "params/"} {
-		if !slices.ContainsFunc(packFiles, func(p string) bool { return strings.HasPrefix(p, want) }) {
-			t.Errorf("the project's rule set holds %v; want its %s folder, read from the container as it is now", packFiles, want)
-		}
+	if !slices.ContainsFunc(packFiles, func(p string) bool { return strings.HasPrefix(p, "profiles/") }) {
+		t.Errorf("the project's rule set holds %v; want its profiles/ folder, read from the container as it is now", packFiles)
+	}
+	// A rule set keeps datasheet services by URL, never a folder, so the project's datasheets
+	// folder stays out (agni issue 2523).
+	if slices.ContainsFunc(packFiles, func(p string) bool { return strings.HasPrefix(p, "params/") }) {
+		t.Errorf("the project's rule set holds %v; want no params/ folder", packFiles)
 	}
 	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gateway"})
 	if err != nil {
