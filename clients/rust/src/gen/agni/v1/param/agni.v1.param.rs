@@ -722,6 +722,73 @@ impl ResolutionSource {
         }
     }
 }
+/// Datasheet is one document in a corpus's index. Its field names are index.yaml's keys, so the
+/// corpus tooling's output parses as this message.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Datasheet {
+    /// pdf is the document's path in the corpus, such as ti/LM1117/LM1117.pdf. It names the row.
+    #[prost(string, tag="1")]
+    pub pdf: ::prost::alloc::string::String,
+    /// document is the URI a person opens for this datasheet. The server sets it. It is the document's
+    /// mount URI when the server mounts the corpus's documents, otherwise source_url, otherwise empty.
+    #[prost(string, tag="2")]
+    pub document: ::prost::alloc::string::String,
+    /// doc_ir is the path of the document's extracted text, its doc-IR, in the corpus.
+    #[prost(string, tag="3")]
+    pub doc_ir: ::prost::alloc::string::String,
+    /// content_hash is the SHA-256 of the PDF's bytes.
+    #[prost(string, tag="4")]
+    pub content_hash: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub vendor: ::prost::alloc::string::String,
+    /// kind is the sort of document, such as datasheet, errata or application note.
+    #[prost(string, tag="6")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(int32, tag="7")]
+    pub pages: i32,
+    /// doc_number is the vendor's literature number, such as SLLSF80B.
+    #[prost(string, tag="8")]
+    pub doc_number: ::prost::alloc::string::String,
+    /// published and revised are the dates the sheet prints, as it prints them.
+    #[prost(string, tag="9")]
+    pub published: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub revised: ::prost::alloc::string::String,
+    #[prost(string, tag="11")]
+    pub title: ::prost::alloc::string::String,
+    /// has_electrical is true when the document has an electrical characteristics table.
+    #[prost(bool, tag="12")]
+    pub has_electrical: bool,
+    /// source_url is where the document was downloaded from.
+    #[prost(string, tag="13")]
+    pub source_url: ::prost::alloc::string::String,
+    /// access says who may download it from source_url: public, public-mirror, gated or nda.
+    #[prost(string, tag="14")]
+    pub access: ::prost::alloc::string::String,
+    /// covers are the part designations the sheet prints, such as AD2426, AD2427 and AD2428.
+    #[prost(string, repeated, tag="15")]
+    pub covers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// variants are the ordering codes the sheet names, such as AD2428WCCSZ. A BOM carries one of these.
+    #[prost(string, repeated, tag="16")]
+    pub variants: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListDatasheetsRequest {
+    /// variant is an ordering code. It matches ignoring case and surrounding spaces, as param.MPNKey.
+    #[prost(string, tag="1")]
+    pub variant: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDatasheetsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub datasheets: ::prost::alloc::vec::Vec<Datasheet>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetDatasheetRequest {
+    /// pdf is the row's pdf path.
+    #[prost(string, tag="1")]
+    pub pdf: ::prost::alloc::string::String,
+}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BatchGetPartSpecsRequest {
     #[prost(string, repeated, tag="1")]
