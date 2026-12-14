@@ -1,0 +1,64 @@
+# A raw-shaped doc-IR of two tables from TI's LM1117 datasheet, SNOS412Q (revised January 2023),
+# page 4: 7.1 Absolute Maximum Ratings and 7.3 Recommended Operating Conditions. Only the rows a
+# rail rule reads are transcribed. The tables are TI-shaped: an unlabeled first column names each
+# row, and there is no symbol column, so derive needs the recipe's symbol rules to find VIN. Each
+# table prints the note "over operating free-air temperature range (unless otherwise noted)" above
+# its header, which derive keeps as a raw condition, so no row is compared until a person confirms
+# it (datasheet-layer.md#trust-defaults).
+content_hash: "sha256:lm1117-snos412q-fixture"
+source_format: "pdf"
+title: "LM1117 800-mA Low-Dropout Linear Regulator"
+producer: "hand"
+page_count: 1
+
+pages {
+  number: 4
+  width: 612
+  height: 792
+  text_blocks {
+    id: "p4.x1"
+    text: "7.1 Absolute Maximum Ratings"
+    bbox { x: 72 y: 90 width: 220 height: 14 }
+    kind: "section_header"
+  }
+  text_blocks {
+    id: "p4.x2"
+    text: "7.3 Recommended Operating Conditions"
+    bbox { x: 72 y: 400 width: 260 height: 14 }
+    kind: "section_header"
+  }
+  tables {
+    id: "p4.t1"
+    bbox { x: 72 y: 110 width: 470 height: 60 }
+    rows: 3
+    cols: 4
+    cells { row: 0 col: 0 col_span: 4 text: "over operating free-air temperature range (unless otherwise noted)" }
+    cells { row: 1 col: 1 text: "MIN" is_header: true }
+    cells { row: 1 col: 2 text: "MAX" is_header: true }
+    cells { row: 1 col: 3 text: "UNIT" is_header: true }
+    cells { row: 2 col: 0 text: "Maximum input voltage (VIN to GND)" }
+    cells { row: 2 col: 2 text: "20" }
+    cells { row: 2 col: 3 text: "V" }
+    confidence: 1
+    content_hash: "sha256:148677a6e7704021429e5a105970b2658394931a5bad039f4f58d98a6d33780b"
+  }
+  tables {
+    id: "p4.t2"
+    bbox { x: 72 y: 420 width: 470 height: 80 }
+    rows: 4
+    cols: 4
+    cells { row: 0 col: 0 col_span: 4 text: "over operating free-air temperature range (unless otherwise noted)" }
+    cells { row: 1 col: 1 text: "MIN" is_header: true }
+    cells { row: 1 col: 2 text: "MAX" is_header: true }
+    cells { row: 1 col: 3 text: "UNIT" is_header: true }
+    cells { row: 2 col: 0 text: "Input voltage (VIN to GND)" }
+    cells { row: 2 col: 2 text: "15" }
+    cells { row: 2 col: 3 text: "V" }
+    cells { row: 3 col: 0 text: "Junction temperature (TJ)" }
+    cells { row: 3 col: 1 text: "0" }
+    cells { row: 3 col: 2 text: "125" }
+    cells { row: 3 col: 3 text: "C" }
+    confidence: 1
+    content_hash: "sha256:9302d23377245de322f417c96feefde34c7ff09a277cc3ef3f76bbd37c378af4"
+  }
+}
