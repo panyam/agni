@@ -82,6 +82,7 @@ seeds and --params for any other, and a note on stderr says which answered.
 	c.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos (the datasheet corpus). When --design names a design in a project with its own params/, the project's spec answers for each part it seeds and this for the rest")
 	c.Flags().StringVar(&designPath, "design", "", "a design whose PROJECT supplies the corpus, for a part seeded in a project rather than a loose directory")
 	c.Flags().StringVar(&format, "format", "text", "output format: text or json (json emits the PartSpec itself, the contract type)")
+	c.AddCommand(paramsServeCmd())
 	return c
 }
 
