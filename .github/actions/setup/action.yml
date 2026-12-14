@@ -12,7 +12,7 @@ inputs:
     description: >
       auto saves the Go caches from the default branch only, and a pull request restores them.
       true saves from any branch.
-    default: auto
+    default: "true"
 runs:
   using: composite
   steps:
