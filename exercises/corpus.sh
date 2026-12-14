@@ -135,7 +135,7 @@ team ds-up AGNI_VERSION=dev || true
 check "2481 2502" "two read pods and one workbench pod run in the datasheet release" \
   eval '[ "$(running kubeds app.kubernetes.io/component=params)" = 2 ] && [ "$(running kubeds app.kubernetes.io/component=datasheets)" = 1 ]'
 check "2481 2502" "the agni release's serve and ingest pods read the corpus from the read service" \
-  eval 'kube get configmap -o yaml | grep -q "params_url: http://"'
+  eval 'grep -q "params_url: http://" <<<"$(kube get configmap -o yaml)"'
 check 2502 "the workbench answers $dsurl over the team's CA" healthy "$dsurl"
 
 step "2. seed it, the corpus first"
@@ -156,7 +156,7 @@ before=$(board_keys "$d3" || true)
 restarts_before=$(restarts)
 catalogs_before=$(catalogs "$d3" || true)
 check - "before the publish, U7 on DV0 @3 is not a regulator (the control)" \
-  eval '[ -n "$d3" ] && ! as_admin query "$d3" "component.class(\"U7\", \"regulator\") => \"yes\"" --format csv | tail -n +2 | grep -q yes'
+  eval '[ -n "$d3" ] && ! grep -q yes <<<"$(as_admin query "$d3" "component.class(\"U7\", \"regulator\") => \"yes\"" --format csv | tail -n +2)"'
 spec=$(cat <<'JSON'
 {"mpn":"TPS564247DRLR","manufacturer":"Texas Instruments","deviceClass":"regulator",
  "docs":[{"id":"tps564247","title":"TPS564247 synchronous step-down converter datasheet","vendor":"Texas Instruments"}]}
