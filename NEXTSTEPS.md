@@ -26,13 +26,14 @@ Last pruned 2026-12-14, at `cca52df38`.
   2488), and `ProposeCandidates` offers a cited value from the datasheet's doc-IR (PR 2517, #261's
   first half). #1715 closed: agni-samples v0.1.24 carries RP Micro, an RP2040 board, and pins the
   RP2040 datasheet by URL and sha256, never committed; `make samples-oracle` fetches it. IOVDD is a
-  supply alias (PR 2520). #2516's listing merged in PR 2508. Next is #261's workbench half, which
-  finds a part's document through `DatasheetListingService`, then the datasheets exercise on RP Micro.
+  supply alias (PR 2520). #2516's listing merged in PR 2508. The exercise has never run: #2524 (P1)
+  builds `make -C exercises datasheets` on RP Micro's RP2040, so it comes first. Then #261's
+  workbench half, whose first decision is how a part links to its sheet, since the listing is read-only.
 - **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
   #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
   workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
   `make -C exercises corpus` passed 17, waited 1 (#2503), failed 0 on the merged code with
-  agni-samples PR 42's branch. Next: merge agni-samples PR 42 and pin it, then #2523 (agni reads
+  agni-samples PR 42's branch. Next: #2523 (agni reads
   facts only as a service client) or #2503. Follow-ups are on #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
