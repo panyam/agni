@@ -1,4 +1,6 @@
 import { EveryLayerSetting } from "./boardlayers.js";
+import { MarkReading } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import type { FindingItem } from "./findings.js";
 import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { TextPositionSchema } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
@@ -743,6 +745,36 @@ describe("ViewerPresenter", () => {
     expect(last.findings.map((f: { subject: string }) => f.subject)).toEqual(["STUB"]);
     expect(last.selected).toBe("");
     expect(last.ruleCount).toBe(2);
+  });
+
+  // An acknowledged finding keeps its verdict and leaves the failing list, and one whose judged facts
+  // changed stays in it saying so (agni issue 2397).
+  it("lists acknowledged findings apart, and keeps a changed one failing", async () => {
+    const h = harness();
+    const finding = (ref: string) => ({ rule: "single-pin-net", severity: "info", subject: { kind: "net", ref, pin: "" }, message: "stub", verdictIds: [`single-pin-net:(net:${ref})`] });
+    h.checkDesign.mockResolvedValueOnce({ findings: [finding("A"), finding("B"), finding("C")] });
+    const ackOf = (ref: string, reading: MarkReading) => ({
+      name: `marks/k.m${ref.toLowerCase()}aaaaaa`,
+      anchor: { kind: { case: "finding", value: { verdictId: `single-pin-net:(net:${ref})`, rule: "single-pin-net" } } },
+      acknowledgement: { reason: `why ${ref}` },
+      author: "ana",
+      reading,
+      readingReason: reading === MarkReading.CHANGED ? "members R1.1 to R1.1, R2.1" : "",
+    });
+    const listMarks = vi.fn(async () => ({ marks: [ackOf("A", MarkReading.UNCHANGED), ackOf("B", MarkReading.CHANGED)] }));
+    h.presenter.useMarks({ listMarks } as never);
+    await openAndCheck(h, "m", "board.edn");
+    const last = lastFindings(h);
+    expect(last.canAcknowledge).toBe(true);
+    expect(last.acknowledged.map((f: FindingItem) => [f.subject, f.ack?.reason])).toEqual([["A", "why A"]]);
+    expect(last.findings.map((f: FindingItem) => [f.subject, f.ack?.state ?? ""])).toEqual([["B", "changed"], ["C", ""]]);
+  });
+
+  it("offers no acknowledgement when the server keeps no marks", async () => {
+    const h = harness();
+    h.presenter.useMarks({ listMarks: vi.fn(async () => Promise.reject(new Error("failed_precondition"))) } as never);
+    await openAndCheck(h, "m", "board.edn");
+    expect(lastFindings(h).canAcknowledge).toBe(false);
   });
 
   // The query panel marks the badge pointing at the sheet on screen. That mark is only right if the

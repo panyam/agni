@@ -58,6 +58,10 @@ function ChecksPanel(props: {
   // onSave saves the run as the check report page or the results document (agni issue 127), or as
   // csv tables (agni issue 956). Absent, the panel offers no save.
   onSave?: (format: "html" | "json" | "csv") => void;
+  // onAcknowledge keeps a team acknowledgement of a finding with a reason, and onUnacknowledge takes
+  // one back (agni issue 2397). Absent, the panel offers neither.
+  onAcknowledge?: (f: FindingItem, reason: string) => void;
+  onUnacknowledge?: (name: string) => void;
 }) {
   // A report describes a run, so it can be saved only once every selected rule has run and nothing
   // is running.
@@ -324,7 +328,7 @@ function ChecksPanel(props: {
                       </tr>
                     </Show>
                     <Show when={sec.value === null || !collapsed().has(sec.value!)}>
-                      <For each={sec.rows}>{(row) => <Row row={row} state={props.state} onSelect={props.onSelect} onLocateContext={props.onLocateContext} expanded={expanded} toggleRow={toggleRow} summaries={() => props.state().ruleSummaries} />}</For>
+                      <For each={sec.rows}>{(row) => <Row row={row} state={props.state} onSelect={props.onSelect} onLocateContext={props.onLocateContext} expanded={expanded} toggleRow={toggleRow} summaries={() => props.state().ruleSummaries} onAcknowledge={props.onAcknowledge} />}</For>
                     </Show>
                   </>
                 )}
@@ -333,7 +337,93 @@ function ChecksPanel(props: {
           </table>
         </Show>
       </Show>
+      <Acknowledged items={() => props.state().acknowledged ?? []} onSelect={props.onSelect} onUnacknowledge={props.onUnacknowledge} />
     </div>
+  );
+}
+
+// Acknowledged lists the findings the team acknowledged, apart from the failing ones (agni issue
+// 2397). Each keeps its verdict, and the list shows why it was accepted, by whom and when.
+function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: string, sheet?: string, netId?: string) => void; onUnacknowledge?: (name: string) => void }) {
+  return (
+    <Show when={props.items().length > 0}>
+      <div class="checks-acked" data-checks-group="acknowledged">
+        <div class="checks-acked-head">Acknowledged ({props.items().length})</div>
+        <table class="checks-table">
+          <tbody>
+            <For each={props.items()}>
+              {(f) => (
+                <tr class="check-row acked" data-ack-state="acknowledged">
+                  <td class="check-subject">
+                    <button type="button" class="check-locate" title={`locate ${f.kind} ${f.subject}`} onClick={() => props.onSelect(f.subject, undefined, f.netId || f.busId)}>
+                      {f.subject}
+                      {f.pin ? `.${f.pin}` : ""}
+                    </button>
+                  </td>
+                  <td class="check-rule">{f.rule}</td>
+                  <td class="check-msg">
+                    <span class="check-ack-reason">{f.ack?.reason}</span>
+                    <span class="check-ack-by">{[f.ack?.author, f.ack?.when].filter((x) => x).join(", ")}</span>
+                    <Show when={props.onUnacknowledge}>
+                      <button type="button" class="check-ack-undo" data-action="unacknowledge" title="Take the acknowledgement back, and list the finding as failing again" onClick={() => props.onUnacknowledge?.(f.ack!.name)}>
+                        take back
+                      </button>
+                    </Show>
+                  </td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
+    </Show>
+  );
+}
+
+// AckControl acknowledges one finding for the team. The reader gives a reason, and Enter keeps it.
+// Choosing the scope returns the cursor to the reason, so Enter after it still submits. Only team
+// scope exists until agni issue 2398.
+function AckControl(props: { onSubmit: (reason: string) => void }) {
+  const [open, setOpen] = createSignal(false);
+  const [reason, setReason] = createSignal("");
+  let input: HTMLInputElement | undefined;
+  return (
+    <Show
+      when={open()}
+      fallback={
+        <button
+          type="button"
+          class="check-ack-open"
+          data-action="acknowledge"
+          title="Accept this finding for the team, with a reason. It keeps its verdict and moves under Acknowledged."
+          onClick={() => {
+            setOpen(true);
+            queueMicrotask(() => input?.focus());
+          }}
+        >
+          acknowledge
+        </button>
+      }
+    >
+      <form
+        class="check-ack-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const r = reason().trim();
+          if (!r) return;
+          props.onSubmit(r);
+          setOpen(false);
+        }}
+      >
+        <input ref={input} data-ack-reason placeholder="why the team accepts it" value={reason()} onInput={(e) => setReason(e.currentTarget.value)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} />
+        <button type="button" class="check-ack-scope active" data-ack-scope="team" title="Everyone on this server sees it acknowledged" onClick={() => input?.focus()}>
+          team
+        </button>
+        <button type="submit" class="check-ack-save">
+          keep
+        </button>
+      </form>
+    </Show>
   );
 }
 
@@ -348,8 +438,12 @@ function Row(props: {
   expanded: () => Set<string>;
   toggleRow: (k: string) => void;
   summaries: () => Record<string, string>;
+  onAcknowledge?: (f: FindingItem, reason: string) => void;
 }) {
   const f = () => props.row.head;
+  // A single finding with a verdict id can be acknowledged. A collapsed head stands for several
+  // findings, so it cannot.
+  const canAck = () => !!props.onAcknowledge && !!props.state().canAcknowledge && !multi() && (f().verdictIds?.length ?? 0) > 0 && !f().ack;
   const multi = () => props.row.instances.length > 1;
   const key = () => findingKey(f());
   const open = () => props.expanded().has(key());
@@ -360,7 +454,7 @@ function Row(props: {
 
   return (
     <>
-      <tr class={`check-row sev-${f().severity}${f().inconclusive ? " inconclusive" : ""}${selected() ? " selected" : ""}`}>
+      <tr class={`check-row sev-${f().severity}${f().inconclusive ? " inconclusive" : ""}${selected() ? " selected" : ""}`} data-ack-state={f().ack?.state}>
         <td class="check-exp">
           <Show when={multi()}>
             <button type="button" class={`check-exp-btn${open() ? " open" : ""}`} title="instances of this finding" onClick={() => props.toggleRow(key())}>
@@ -423,6 +517,16 @@ function Row(props: {
             <a class="check-report" href={f().reportUrl} target="_blank" rel="noopener" title="This looks wrong: open an issue naming only agni's rule, never your design">
               looks wrong?
             </a>
+          </Show>
+          {/* An acknowledgement whose judged facts changed sends its finding back here, red, and says
+              what changed (agni issue 2397). */}
+          <Show when={f().ack && f().ack!.state !== "acknowledged"}>
+            <div class="check-ack-changed">
+              Acknowledged before ({f().ack!.reason}), and what it judged {f().ack!.state === "missing" ? "is gone" : "changed"}: {f().ack!.why}
+            </div>
+          </Show>
+          <Show when={canAck()}>
+            <AckControl onSubmit={(reason) => props.onAcknowledge?.(f(), reason)} />
           </Show>
         </td>
       </tr>
@@ -517,6 +621,8 @@ export function findingsPanelIsland(
     onCancel?: () => void;
     onSelectVerdict: (id: string) => void;
     onSave?: (format: "html" | "json" | "csv") => void;
+    onAcknowledge?: (f: FindingItem, reason: string) => void;
+    onUnacknowledge?: (name: string) => void;
   },
 ): { island: SolidIsland; view: FindingsView } {
   // The panel mounts before the page has opened a design, and until one opens there is no catalog,
@@ -554,6 +660,8 @@ export function findingsPanelIsland(
         onCancel={handlers.onCancel}
         onSelectVerdict={handlers.onSelectVerdict}
         onSave={handlers.onSave}
+        onAcknowledge={handlers.onAcknowledge}
+        onUnacknowledge={handlers.onUnacknowledge}
       />
     ),
     eventBus,

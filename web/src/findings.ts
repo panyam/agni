@@ -105,6 +105,24 @@ export interface FindingItem {
   // names agni's rule and never anything from the design (agni issues 858, 1057). Absent before the
   // catalog has said which rules ship.
   reportUrl?: string;
+  // verdictIds are the ids of the verdicts this finding was projected from (checks.Finding.verdict_ids).
+  // An acknowledgement names its finding by the first (agni issue 2397).
+  verdictIds?: string[];
+  // ack is the team's acknowledgement of this finding, read against the open revision. A finding
+  // whose ack reads acknowledged is listed under Acknowledged and not here.
+  ack?: AckView;
+}
+
+// AckView is an acknowledgement as the Checks panel shows it (agni issue 2397). state is
+// "acknowledged" while what the check judged is unchanged, "changed" when it changed, and "missing"
+// when the subject is gone. why names what changed.
+export interface AckView {
+  name: string;
+  reason: string;
+  author: string;
+  when: string;
+  state: "acknowledged" | "changed" | "missing";
+  why: string;
 }
 
 // SkippedRuleItem is one selected rule that could not evaluate, with the reason the ENGINE gave.
@@ -116,6 +134,12 @@ export interface SkippedRuleItem {
 
 export interface FindingsState {
   findings: FindingItem[];
+  // acknowledged are the findings the team acknowledged whose judged facts are unchanged. They keep
+  // their verdicts, and the panel lists them apart, so counts of failing findings leave them out
+  // (agni issue 2397).
+  acknowledged?: FindingItem[];
+  // canAcknowledge is true when the server keeps marks, so the panel offers Acknowledge.
+  canAcknowledge?: boolean;
   // verdicts is the CONSIDERED SET for the same run, what each converted rule concluded about every
   // subject it looked at, passes included. Empty means no SELECTED rule reports coverage, so the panel
   // must not render it as "this design was not checked".

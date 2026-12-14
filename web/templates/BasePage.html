@@ -775,6 +775,14 @@
        Deliberately quieter than .check-locate, which is the subject. They are a way BACK to an entity
        the sentence mentions, not a second answer to "what failed". */
     .check-context { font: inherit; font-size: 10px; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line-d7dbe0); border-radius: 9px; background: var(--bg-f6f7f9); color: var(--fg-2563eb); cursor: pointer; }
+    .check-ack-open, .check-ack-undo { font: inherit; font-size: 10px; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line-d7dbe0); border-radius: 9px; background: var(--bg-f6f7f9); color: var(--fg-2563eb); cursor: pointer; }
+    .check-ack-form { display: inline-flex; gap: 4px; margin-left: 6px; font-size: 11px; }
+    .check-ack-form input { font: inherit; font-size: 11px; width: 16em; }
+    .check-ack-scope.active { font-weight: 600; }
+    .check-ack-changed { margin-top: 2px; font-size: 11px; color: var(--fg-6b5400); }
+    .checks-acked { margin-top: 10px; }
+    .checks-acked-head { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .check-ack-by { margin-left: 6px; font-size: 10px; opacity: 0.7; }
     .check-context:hover { border-color: var(--line-2563eb); text-decoration: underline; }
     .check-context-role { color: var(--fg-8b93a0); margin-right: 4px; }
     /* An inconclusive result is not a defect (agni issue 350). It takes a "?" in the severity column
