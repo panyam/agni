@@ -53,7 +53,12 @@ free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",
 cores() { getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2; }
 
 # The pnpm workspace's one install. On GitHub the setup action has run it already.
-deps() { step deps pnpm install --frozen-lockfile; }
+# On CI, deps also gives every tracked file an mtime from its content, so go test can reuse the
+# results the job's Go cache holds (agni issue 2544). A laptop keeps its real mtimes.
+deps() {
+  step deps pnpm install --frozen-lockfile
+  [ -z "${GITHUB_ACTIONS:-}" ] || step stable-mtimes python3 -I hack/stable_mtimes.py .
+}
 
 # --- stores ---------------------------------------------------------------------------------------
 
