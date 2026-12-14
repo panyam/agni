@@ -131,7 +131,12 @@ type NamingLexicon struct {
 	// ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
 	// both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
 	// fails at load and names the assignment and the key.
-	Keys          map[string]*KeySpec `protobuf:"bytes,7,rep,name=keys,proto3" json:"keys,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Keys map[string]*KeySpec `protobuf:"bytes,7,rep,name=keys,proto3" json:"keys,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+	// Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+	// maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+	// drops the built-in names for that maker.
+	Manufacturer  map[string]*AttributeKeys `protobuf:"bytes,8,rep,name=manufacturer,proto3" json:"manufacturer,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -211,6 +216,13 @@ func (x *NamingLexicon) GetAssign() []*Assignment {
 func (x *NamingLexicon) GetKeys() map[string]*KeySpec {
 	if x != nil {
 		return x.Keys
+	}
+	return nil
+}
+
+func (x *NamingLexicon) GetManufacturer() map[string]*AttributeKeys {
+	if x != nil {
+		return x.Manufacturer
 	}
 	return nil
 }
@@ -491,11 +503,13 @@ func (x *PinSelect) GetPin() string {
 // A part number may sit on an EDIF cell rather than on its placed instance. The reader reads that
 // one with the built-in keys alone, since the reader reads no configuration.
 type AttributeVocab struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Mpn           *AttributeKeys         `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
-	Value         *AttributeKeys         `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	Dnp           *AttributeKeys         `protobuf:"bytes,3,opt,name=dnp,proto3" json:"dnp,omitempty"`
-	DnpValues     *AttributeKeys         `protobuf:"bytes,4,opt,name=dnp_values,json=dnpValues,proto3" json:"dnp_values,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Mpn       *AttributeKeys         `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	Value     *AttributeKeys         `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	Dnp       *AttributeKeys         `protobuf:"bytes,3,opt,name=dnp,proto3" json:"dnp,omitempty"`
+	DnpValues *AttributeKeys         `protobuf:"bytes,4,opt,name=dnp_values,json=dnpValues,proto3" json:"dnp_values,omitempty"`
+	// manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+	Manufacturer  *AttributeKeys `protobuf:"bytes,5,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -554,6 +568,13 @@ func (x *AttributeVocab) GetDnp() *AttributeKeys {
 func (x *AttributeVocab) GetDnpValues() *AttributeKeys {
 	if x != nil {
 		return x.DnpValues
+	}
+	return nil
+}
+
+func (x *AttributeVocab) GetManufacturer() *AttributeKeys {
+	if x != nil {
+		return x.Manufacturer
 	}
 	return nil
 }
@@ -1388,7 +1409,7 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\x10NamingConvention\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x127\n" +
 	"\alexicon\x18\x02 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\alexicon\x120\n" +
-	"\x05rules\x18\x03 \x03(\v2\x1a.agni.v1.config.NamingRuleR\x05rules\"\x91\x05\n" +
+	"\x05rules\x18\x03 \x03(\v2\x1a.agni.v1.config.NamingRuleR\x05rules\"\xc6\x06\n" +
 	"\rNamingLexicon\x12.\n" +
 	"\x03net\x18\x01 \x01(\v2\x1c.agni.v1.config.NetNameVocabR\x03net\x12.\n" +
 	"\x03pin\x18\x02 \x01(\v2\x1c.agni.v1.config.PinNameVocabR\x03pin\x12>\n" +
@@ -1397,7 +1418,8 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"value_unit\x18\x04 \x03(\v2,.agni.v1.config.NamingLexicon.ValueUnitEntryR\tvalueUnit\x12<\n" +
 	"\tattribute\x18\x05 \x01(\v2\x1e.agni.v1.config.AttributeVocabR\tattribute\x122\n" +
 	"\x06assign\x18\x06 \x03(\v2\x1a.agni.v1.config.AssignmentR\x06assign\x12;\n" +
-	"\x04keys\x18\a \x03(\v2'.agni.v1.config.NamingLexicon.KeysEntryR\x04keys\x1aT\n" +
+	"\x04keys\x18\a \x03(\v2'.agni.v1.config.NamingLexicon.KeysEntryR\x04keys\x12S\n" +
+	"\fmanufacturer\x18\b \x03(\v2/.agni.v1.config.NamingLexicon.ManufacturerEntryR\fmanufacturer\x1aT\n" +
 	"\n" +
 	"ClassEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x120\n" +
@@ -1407,7 +1429,10 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aP\n" +
 	"\tKeysEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x05value:\x028\x01\"f\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x05value:\x028\x01\x1a^\n" +
+	"\x11ManufacturerEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x123\n" +
+	"\x05value\x18\x02 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\x05value:\x028\x01\"f\n" +
 	"\aKeySpec\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x16\n" +
 	"\x06values\x18\x02 \x03(\tR\x06values\x12!\n" +
@@ -1434,13 +1459,14 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\"1\n" +
 	"\tPinSelect\x12\x12\n" +
 	"\x04part\x18\x01 \x01(\tR\x04part\x12\x10\n" +
-	"\x03pin\x18\x02 \x01(\tR\x03pin\"\xe5\x01\n" +
+	"\x03pin\x18\x02 \x01(\tR\x03pin\"\xa8\x02\n" +
 	"\x0eAttributeVocab\x12/\n" +
 	"\x03mpn\x18\x01 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\x03mpn\x123\n" +
 	"\x05value\x18\x02 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\x05value\x12/\n" +
 	"\x03dnp\x18\x03 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\x03dnp\x12<\n" +
 	"\n" +
-	"dnp_values\x18\x04 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\tdnpValues\"=\n" +
+	"dnp_values\x18\x04 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\tdnpValues\x12A\n" +
+	"\fmanufacturer\x18\x05 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\fmanufacturer\"=\n" +
 	"\rAttributeKeys\x12\x12\n" +
 	"\x04keys\x18\x01 \x03(\tR\x04keys\x12\x18\n" +
 	"\areplace\x18\x02 \x01(\bR\areplace\"\xf2\x05\n" +
@@ -1521,7 +1547,7 @@ func file_agni_v1_config_naming_proto_rawDescGZIP() []byte {
 	return file_agni_v1_config_naming_proto_rawDescData
 }
 
-var file_agni_v1_config_naming_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_agni_v1_config_naming_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_agni_v1_config_naming_proto_goTypes = []any{
 	(*NamingConvention)(nil), // 0: agni.v1.config.NamingConvention
 	(*NamingLexicon)(nil),    // 1: agni.v1.config.NamingLexicon
@@ -1542,7 +1568,8 @@ var file_agni_v1_config_naming_proto_goTypes = []any{
 	nil,                      // 16: agni.v1.config.NamingLexicon.ClassEntry
 	nil,                      // 17: agni.v1.config.NamingLexicon.ValueUnitEntry
 	nil,                      // 18: agni.v1.config.NamingLexicon.KeysEntry
-	nil,                      // 19: agni.v1.config.Assignment.SetsEntry
+	nil,                      // 19: agni.v1.config.NamingLexicon.ManufacturerEntry
+	nil,                      // 20: agni.v1.config.Assignment.SetsEntry
 }
 var file_agni_v1_config_naming_proto_depIdxs = []int32{
 	1,  // 0: agni.v1.config.NamingConvention.lexicon:type_name -> agni.v1.config.NamingLexicon
@@ -1554,43 +1581,46 @@ var file_agni_v1_config_naming_proto_depIdxs = []int32{
 	5,  // 6: agni.v1.config.NamingLexicon.attribute:type_name -> agni.v1.config.AttributeVocab
 	3,  // 7: agni.v1.config.NamingLexicon.assign:type_name -> agni.v1.config.Assignment
 	18, // 8: agni.v1.config.NamingLexicon.keys:type_name -> agni.v1.config.NamingLexicon.KeysEntry
-	19, // 9: agni.v1.config.Assignment.sets:type_name -> agni.v1.config.Assignment.SetsEntry
-	4,  // 10: agni.v1.config.Assignment.pin:type_name -> agni.v1.config.PinSelect
-	6,  // 11: agni.v1.config.AttributeVocab.mpn:type_name -> agni.v1.config.AttributeKeys
-	6,  // 12: agni.v1.config.AttributeVocab.value:type_name -> agni.v1.config.AttributeKeys
-	6,  // 13: agni.v1.config.AttributeVocab.dnp:type_name -> agni.v1.config.AttributeKeys
-	6,  // 14: agni.v1.config.AttributeVocab.dnp_values:type_name -> agni.v1.config.AttributeKeys
-	13, // 15: agni.v1.config.NetNameVocab.rail:type_name -> agni.v1.config.VocabPatterns
-	13, // 16: agni.v1.config.NetNameVocab.ground:type_name -> agni.v1.config.VocabPatterns
-	13, // 17: agni.v1.config.NetNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
-	13, // 18: agni.v1.config.NetNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
-	13, // 19: agni.v1.config.NetNameVocab.control:type_name -> agni.v1.config.VocabPatterns
-	13, // 20: agni.v1.config.NetNameVocab.gate_drive:type_name -> agni.v1.config.VocabPatterns
-	13, // 21: agni.v1.config.NetNameVocab.i2c:type_name -> agni.v1.config.VocabPatterns
-	13, // 22: agni.v1.config.NetNameVocab.no_connect:type_name -> agni.v1.config.VocabPatterns
-	8,  // 23: agni.v1.config.NetNameVocab.diff_pair:type_name -> agni.v1.config.DiffPairVocab
-	13, // 24: agni.v1.config.NetNameVocab.voltage:type_name -> agni.v1.config.VocabPatterns
-	13, // 25: agni.v1.config.NetNameVocab.negative_rail:type_name -> agni.v1.config.VocabPatterns
-	9,  // 26: agni.v1.config.DiffPairVocab.pairs:type_name -> agni.v1.config.DiffSuffix
-	13, // 27: agni.v1.config.PinNameVocab.supply:type_name -> agni.v1.config.VocabPatterns
-	13, // 28: agni.v1.config.PinNameVocab.gate:type_name -> agni.v1.config.VocabPatterns
-	13, // 29: agni.v1.config.PinNameVocab.source:type_name -> agni.v1.config.VocabPatterns
-	13, // 30: agni.v1.config.PinNameVocab.drain:type_name -> agni.v1.config.VocabPatterns
-	13, // 31: agni.v1.config.PinNameVocab.exposed_pad:type_name -> agni.v1.config.VocabPatterns
-	13, // 32: agni.v1.config.PinNameVocab.anode:type_name -> agni.v1.config.VocabPatterns
-	13, // 33: agni.v1.config.PinNameVocab.cathode:type_name -> agni.v1.config.VocabPatterns
-	13, // 34: agni.v1.config.PinNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
-	13, // 35: agni.v1.config.PinNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
-	11, // 36: agni.v1.config.PinNameVocab.through_pair:type_name -> agni.v1.config.PinPairVocab
-	13, // 37: agni.v1.config.PinNameVocab.cable_supply:type_name -> agni.v1.config.VocabPatterns
-	12, // 38: agni.v1.config.PinPairVocab.pairs:type_name -> agni.v1.config.PinPair
-	14, // 39: agni.v1.config.NamingLexicon.ClassEntry.value:type_name -> agni.v1.config.ClassVocab
-	2,  // 40: agni.v1.config.NamingLexicon.KeysEntry.value:type_name -> agni.v1.config.KeySpec
-	41, // [41:41] is the sub-list for method output_type
-	41, // [41:41] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	19, // 9: agni.v1.config.NamingLexicon.manufacturer:type_name -> agni.v1.config.NamingLexicon.ManufacturerEntry
+	20, // 10: agni.v1.config.Assignment.sets:type_name -> agni.v1.config.Assignment.SetsEntry
+	4,  // 11: agni.v1.config.Assignment.pin:type_name -> agni.v1.config.PinSelect
+	6,  // 12: agni.v1.config.AttributeVocab.mpn:type_name -> agni.v1.config.AttributeKeys
+	6,  // 13: agni.v1.config.AttributeVocab.value:type_name -> agni.v1.config.AttributeKeys
+	6,  // 14: agni.v1.config.AttributeVocab.dnp:type_name -> agni.v1.config.AttributeKeys
+	6,  // 15: agni.v1.config.AttributeVocab.dnp_values:type_name -> agni.v1.config.AttributeKeys
+	6,  // 16: agni.v1.config.AttributeVocab.manufacturer:type_name -> agni.v1.config.AttributeKeys
+	13, // 17: agni.v1.config.NetNameVocab.rail:type_name -> agni.v1.config.VocabPatterns
+	13, // 18: agni.v1.config.NetNameVocab.ground:type_name -> agni.v1.config.VocabPatterns
+	13, // 19: agni.v1.config.NetNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
+	13, // 20: agni.v1.config.NetNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
+	13, // 21: agni.v1.config.NetNameVocab.control:type_name -> agni.v1.config.VocabPatterns
+	13, // 22: agni.v1.config.NetNameVocab.gate_drive:type_name -> agni.v1.config.VocabPatterns
+	13, // 23: agni.v1.config.NetNameVocab.i2c:type_name -> agni.v1.config.VocabPatterns
+	13, // 24: agni.v1.config.NetNameVocab.no_connect:type_name -> agni.v1.config.VocabPatterns
+	8,  // 25: agni.v1.config.NetNameVocab.diff_pair:type_name -> agni.v1.config.DiffPairVocab
+	13, // 26: agni.v1.config.NetNameVocab.voltage:type_name -> agni.v1.config.VocabPatterns
+	13, // 27: agni.v1.config.NetNameVocab.negative_rail:type_name -> agni.v1.config.VocabPatterns
+	9,  // 28: agni.v1.config.DiffPairVocab.pairs:type_name -> agni.v1.config.DiffSuffix
+	13, // 29: agni.v1.config.PinNameVocab.supply:type_name -> agni.v1.config.VocabPatterns
+	13, // 30: agni.v1.config.PinNameVocab.gate:type_name -> agni.v1.config.VocabPatterns
+	13, // 31: agni.v1.config.PinNameVocab.source:type_name -> agni.v1.config.VocabPatterns
+	13, // 32: agni.v1.config.PinNameVocab.drain:type_name -> agni.v1.config.VocabPatterns
+	13, // 33: agni.v1.config.PinNameVocab.exposed_pad:type_name -> agni.v1.config.VocabPatterns
+	13, // 34: agni.v1.config.PinNameVocab.anode:type_name -> agni.v1.config.VocabPatterns
+	13, // 35: agni.v1.config.PinNameVocab.cathode:type_name -> agni.v1.config.VocabPatterns
+	13, // 36: agni.v1.config.PinNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
+	13, // 37: agni.v1.config.PinNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
+	11, // 38: agni.v1.config.PinNameVocab.through_pair:type_name -> agni.v1.config.PinPairVocab
+	13, // 39: agni.v1.config.PinNameVocab.cable_supply:type_name -> agni.v1.config.VocabPatterns
+	12, // 40: agni.v1.config.PinPairVocab.pairs:type_name -> agni.v1.config.PinPair
+	14, // 41: agni.v1.config.NamingLexicon.ClassEntry.value:type_name -> agni.v1.config.ClassVocab
+	2,  // 42: agni.v1.config.NamingLexicon.KeysEntry.value:type_name -> agni.v1.config.KeySpec
+	6,  // 43: agni.v1.config.NamingLexicon.ManufacturerEntry.value:type_name -> agni.v1.config.AttributeKeys
+	44, // [44:44] is the sub-list for method output_type
+	44, // [44:44] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_config_naming_proto_init() }
@@ -1606,7 +1636,7 @@ func file_agni_v1_config_naming_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_config_naming_proto_rawDesc), len(file_agni_v1_config_naming_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

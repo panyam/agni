@@ -298,6 +298,34 @@ public interface ComponentOrBuilder extends
 
   /**
    * <pre>
+   * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+   * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+   * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+   * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+   * named here. Empty when the source names none, and then every maker's entry applies.
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  java.lang.String getManufacturer();
+  /**
+   * <pre>
+   * manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+   * attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+   * with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+   * A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+   * named here. Empty when the source names none, and then every maker's entry applies.
+   * </pre>
+   *
+   * <code>string manufacturer = 10 [json_name = "manufacturer"];</code>
+   * @return The bytes for manufacturer.
+   */
+  com.google.protobuf.ByteString
+      getManufacturerBytes();
+
+  /**
+   * <pre>
    * component-level properties (aggregated across sections)
    * </pre>
    *

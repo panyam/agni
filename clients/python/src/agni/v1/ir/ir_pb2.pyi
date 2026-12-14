@@ -428,7 +428,7 @@ class Pin(_message.Message):
     def __init__(self, name: _Optional[str] = ..., designator: _Optional[str] = ..., direction: _Optional[_Union[PinDirection, str]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class Component(_message.Message):
-    __slots__ = ("ref_des", "sections", "footprint_ref", "device_classes", "properties", "pin_properties", "value", "mpn", "attributes", "prov")
+    __slots__ = ("ref_des", "sections", "footprint_ref", "device_classes", "properties", "pin_properties", "value", "mpn", "manufacturer", "attributes", "prov")
     class AttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -444,6 +444,7 @@ class Component(_message.Message):
     PIN_PROPERTIES_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     MPN_FIELD_NUMBER: _ClassVar[int]
+    MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTES_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
     ref_des: str
@@ -454,9 +455,10 @@ class Component(_message.Message):
     pin_properties: _containers.RepeatedCompositeFieldContainer[PinProperties]
     value: Quantity
     mpn: str
+    manufacturer: str
     attributes: _containers.ScalarMap[str, str]
     prov: Provenance
-    def __init__(self, ref_des: _Optional[str] = ..., sections: _Optional[_Iterable[_Union[ComponentSection, _Mapping]]] = ..., footprint_ref: _Optional[str] = ..., device_classes: _Optional[_Iterable[_Union[ComponentClassTag, _Mapping]]] = ..., properties: _Optional[_Iterable[_Union[Property, _Mapping]]] = ..., pin_properties: _Optional[_Iterable[_Union[PinProperties, _Mapping]]] = ..., value: _Optional[_Union[Quantity, _Mapping]] = ..., mpn: _Optional[str] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, ref_des: _Optional[str] = ..., sections: _Optional[_Iterable[_Union[ComponentSection, _Mapping]]] = ..., footprint_ref: _Optional[str] = ..., device_classes: _Optional[_Iterable[_Union[ComponentClassTag, _Mapping]]] = ..., properties: _Optional[_Iterable[_Union[Property, _Mapping]]] = ..., pin_properties: _Optional[_Iterable[_Union[PinProperties, _Mapping]]] = ..., value: _Optional[_Union[Quantity, _Mapping]] = ..., mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class ComponentClassTag(_message.Message):
     __slots__ = ("source",)

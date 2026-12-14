@@ -2371,7 +2371,13 @@ type Component struct {
 	// datasheet can then be joined to this component, so a parameter rule reports it as unevaluated
 	// rather than passing. It is also empty when the design was built without the ingestion pass (a
 	// hand-authored test IR).
-	Mpn           string            `protobuf:"bytes,6,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	Mpn string `protobuf:"bytes,6,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	// manufacturer is the maker of the part mpn names, as the source states it in its manufacturer
+	// attribute (agni issue 2503). The shared pass classify.StampManufacturer fills it at ingestion,
+	// with the name the read's lexicon gives the maker, so "TI" and "Texas Instruments" read as one.
+	// A part number some makers share, such as 2N7002, is judged against the datasheet of the maker
+	// named here. Empty when the source names none, and then every maker's entry applies.
+	Manufacturer  string            `protobuf:"bytes,10,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
 	Attributes    map[string]string `protobuf:"bytes,14,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // component-level properties (aggregated across sections)
 	Prov          *Provenance       `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -2460,6 +2466,13 @@ func (x *Component) GetValue() *Quantity {
 func (x *Component) GetMpn() string {
 	if x != nil {
 		return x.Mpn
+	}
+	return ""
+}
+
+func (x *Component) GetManufacturer() string {
+	if x != nil {
+		return x.Manufacturer
 	}
 	return ""
 }
@@ -3877,7 +3890,7 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\x04prov\x18\x10 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdb\x04\n" +
 	"\tComponent\x12\x17\n" +
 	"\aref_des\x18\x01 \x01(\tR\x06refDes\x128\n" +
 	"\bsections\x18\x02 \x03(\v2\x1c.agni.v1.ir.ComponentSectionR\bsections\x12#\n" +
@@ -3888,7 +3901,9 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"properties\x12@\n" +
 	"\x0epin_properties\x18\t \x03(\v2\x19.agni.v1.ir.PinPropertiesR\rpinProperties\x12*\n" +
 	"\x05value\x18\x05 \x01(\v2\x14.agni.v1.ir.QuantityR\x05value\x12\x10\n" +
-	"\x03mpn\x18\x06 \x01(\tR\x03mpn\x12E\n" +
+	"\x03mpn\x18\x06 \x01(\tR\x03mpn\x12\"\n" +
+	"\fmanufacturer\x18\n" +
+	" \x01(\tR\fmanufacturer\x12E\n" +
 	"\n" +
 	"attributes\x18\x0e \x03(\v2%.agni.v1.ir.Component.AttributesEntryR\n" +
 	"attributes\x12*\n" +

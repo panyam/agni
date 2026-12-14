@@ -345,4 +345,73 @@ io.github.panyam.agni.v1.config.KeySpec defaultValue);
    */
   io.github.panyam.agni.v1.config.KeySpec getKeysOrThrow(
       java.lang.String key);
+
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  int getManufacturerCount();
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  boolean containsManufacturer(
+      java.lang.String key);
+  /**
+   * Use {@link #getManufacturerMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>
+  getManufacturer();
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.AttributeKeys>
+  getManufacturerMap();
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  /* nullable */
+io.github.panyam.agni.v1.config.AttributeKeys getManufacturerOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.AttributeKeys defaultValue);
+  /**
+   * <pre>
+   * manufacturer maps a maker's name to the other names it is stated under, such as "Texas
+   * Instruments" to "TI", literal strings compared without regard to case (agni issue 2503). A part's
+   * maker and a datasheet entry's maker are compared by the name this gives them. A list's replace
+   * drops the built-in names for that maker.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.AttributeKeys&gt; manufacturer = 8 [json_name = "manufacturer"];</code>
+   */
+  io.github.panyam.agni.v1.config.AttributeKeys getManufacturerOrThrow(
+      java.lang.String key);
 }

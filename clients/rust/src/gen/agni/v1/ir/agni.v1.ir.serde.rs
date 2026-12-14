@@ -428,6 +428,9 @@ impl serde::Serialize for Component {
         if !self.mpn.is_empty() {
             len += 1;
         }
+        if !self.manufacturer.is_empty() {
+            len += 1;
+        }
         if !self.attributes.is_empty() {
             len += 1;
         }
@@ -459,6 +462,9 @@ impl serde::Serialize for Component {
         if !self.mpn.is_empty() {
             struct_ser.serialize_field("mpn", &self.mpn)?;
         }
+        if !self.manufacturer.is_empty() {
+            struct_ser.serialize_field("manufacturer", &self.manufacturer)?;
+        }
         if !self.attributes.is_empty() {
             struct_ser.serialize_field("attributes", &self.attributes)?;
         }
@@ -487,6 +493,7 @@ impl<'de> serde::Deserialize<'de> for Component {
             "pinProperties",
             "value",
             "mpn",
+            "manufacturer",
             "attributes",
             "prov",
         ];
@@ -501,6 +508,7 @@ impl<'de> serde::Deserialize<'de> for Component {
             PinProperties,
             Value,
             Mpn,
+            Manufacturer,
             Attributes,
             Prov,
         }
@@ -532,6 +540,7 @@ impl<'de> serde::Deserialize<'de> for Component {
                             "pinProperties" | "pin_properties" => Ok(GeneratedField::PinProperties),
                             "value" => Ok(GeneratedField::Value),
                             "mpn" => Ok(GeneratedField::Mpn),
+                            "manufacturer" => Ok(GeneratedField::Manufacturer),
                             "attributes" => Ok(GeneratedField::Attributes),
                             "prov" => Ok(GeneratedField::Prov),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -561,6 +570,7 @@ impl<'de> serde::Deserialize<'de> for Component {
                 let mut pin_properties__ = None;
                 let mut value__ = None;
                 let mut mpn__ = None;
+                let mut manufacturer__ = None;
                 let mut attributes__ = None;
                 let mut prov__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -613,6 +623,12 @@ impl<'de> serde::Deserialize<'de> for Component {
                             }
                             mpn__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Manufacturer => {
+                            if manufacturer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturer"));
+                            }
+                            manufacturer__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::Attributes => {
                             if attributes__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("attributes"));
@@ -638,6 +654,7 @@ impl<'de> serde::Deserialize<'de> for Component {
                     pin_properties: pin_properties__.unwrap_or_default(),
                     value: value__,
                     mpn: mpn__.unwrap_or_default(),
+                    manufacturer: manufacturer__.unwrap_or_default(),
                     attributes: attributes__.unwrap_or_default(),
                     prov: prov__,
                 })

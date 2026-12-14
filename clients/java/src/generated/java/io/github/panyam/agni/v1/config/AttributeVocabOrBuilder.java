@@ -69,4 +69,31 @@ public interface AttributeVocabOrBuilder extends
    * <code>.agni.v1.config.AttributeKeys dnp_values = 4 [json_name = "dnpValues"];</code>
    */
   io.github.panyam.agni.v1.config.AttributeKeysOrBuilder getDnpValuesOrBuilder();
+
+  /**
+   * <pre>
+   * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+   * </pre>
+   *
+   * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+   * @return Whether the manufacturer field is set.
+   */
+  boolean hasManufacturer();
+  /**
+   * <pre>
+   * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+   * </pre>
+   *
+   * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+   * @return The manufacturer.
+   */
+  io.github.panyam.agni.v1.config.AttributeKeys getManufacturer();
+  /**
+   * <pre>
+   * manufacturer lists the keys a part's maker is stated under, such as Manufacturer (agni issue 2503).
+   * </pre>
+   *
+   * <code>.agni.v1.config.AttributeKeys manufacturer = 5 [json_name = "manufacturer"];</code>
+   */
+  io.github.panyam.agni.v1.config.AttributeKeysOrBuilder getManufacturerOrBuilder();
 }
