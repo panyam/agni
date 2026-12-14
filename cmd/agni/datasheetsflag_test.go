@@ -32,20 +32,24 @@ func serveRefusal(t *testing.T, args ...string) error {
 	}
 }
 
-// An unreachable --params-url fails at startup by name, before the listener opens, rather than as an
-// unavailable error on the first check someone runs.
-func TestServeRefusesAnUnreachableParamsURL(t *testing.T) {
-	err := serveRefusal(t, "--params-url", "http://127.0.0.1:1")
-	if err == nil || !strings.Contains(err.Error(), "--params-url") {
-		t.Fatalf("serve with an unreachable --params-url = %v", err)
+// An unreachable datasheet service fails at startup by name, before the listener opens, rather than
+// as an unavailable error on the first check someone runs.
+func TestServeRefusesAnUnreachableDatasheetService(t *testing.T) {
+	err := serveRefusal(t, "--datasheets", "http://127.0.0.1:1")
+	if err == nil || !strings.Contains(err.Error(), "--datasheets http://127.0.0.1:1") {
+		t.Fatalf("serve with an unreachable --datasheets = %v", err)
 	}
 }
 
-// --params and --params-url both name the server-wide corpus, so passing both is refused rather than
-// one silently winning.
-func TestServeRefusesBothParamsFlags(t *testing.T) {
-	err := serveRefusal(t, "--params", "../../examples/tutorial-project/params", "--params-url", "http://127.0.0.1:1")
-	if err == nil || !strings.Contains(err.Error(), "pass one") {
-		t.Fatalf("serve with --params and --params-url = %v", err)
+// Every --datasheets service is asked at startup, so a dead one behind a good one is refused too,
+// naming the dead one (agni issue 2523).
+func TestServeRefusesADeadServiceBehindAGoodOne(t *testing.T) {
+	good, err := filepath.Abs(filepath.Join("..", "..", "examples", "tutorial-project", "params"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = serveRefusal(t, "--datasheets", good, "--datasheets", "http://127.0.0.1:1")
+	if err == nil || !strings.Contains(err.Error(), "--datasheets http://127.0.0.1:1") {
+		t.Fatalf("serve with a good folder and a dead service = %v", err)
 	}
 }

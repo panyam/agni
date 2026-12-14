@@ -114,13 +114,14 @@ type Pool struct {
 
 	mu       sync.Mutex
 	remotes  map[string]Service
+	clients  map[string]*paramclient.Client
 	children []*child
 	closed   bool
 }
 
 // NewPool returns an empty Pool. It starts nothing until Open.
 func NewPool(opts Options) *Pool {
-	return &Pool{opts: opts, remotes: map[string]Service{}}
+	return &Pool{opts: opts, remotes: map[string]Service{}, clients: map[string]*paramclient.Client{}}
 }
 
 // Open returns the client for uri, starting a local service the first time a file:// folder is named.
@@ -157,7 +158,28 @@ func (p *Pool) Open(ctx context.Context, uri string) (Service, error) {
 		r = onMachine{r.(*param.Remote)}
 	}
 	p.remotes[key] = r
+	p.clients[key] = client
 	return r, nil
+}
+
+// List returns every spec the service at uri publishes, opening it as Open does, for a query of the
+// corpus itself (agni issue 2523).
+func (p *Pool) List(ctx context.Context, uri string) ([]*parampb.PartSpec, error) {
+	if _, err := p.Open(ctx, uri); err != nil {
+		return nil, err
+	}
+	key, _, err := p.normalize(uri)
+	if err != nil {
+		return nil, err
+	}
+	p.mu.Lock()
+	client := p.clients[key]
+	p.mu.Unlock()
+	specs, _, err := client.List(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("datasheets %s: %w", uri, err)
+	}
+	return specs, nil
 }
 
 // Layer opens every uri and layers them in order, so the first service that seeds a part answers for
@@ -186,7 +208,7 @@ func (p *Pool) Layer(ctx context.Context, name string, uris []string) (param.Par
 func (p *Pool) Close() error {
 	p.mu.Lock()
 	children := p.children
-	p.children, p.remotes, p.closed = nil, map[string]Service{}, true
+	p.children, p.remotes, p.clients, p.closed = nil, map[string]Service{}, map[string]*paramclient.Client{}, true
 	p.mu.Unlock()
 	var first error
 	for _, c := range children {

@@ -131,9 +131,9 @@ func TestRemoteRefusesWhatItCannotSend(t *testing.T) {
 		cmd.SetArgs(append(args, "--remote", url))
 		return cmd.Execute()
 	}
-	err := run(checkCmd, design, "--params", t.TempDir())
-	if err == nil || !strings.Contains(err.Error(), "--params configures the engine in this process") {
-		t.Errorf("check --params --remote: err = %v, want the local-only refusal", err)
+	err := run(checkCmd, design, "--datasheets", t.TempDir())
+	if err == nil || !strings.Contains(err.Error(), "--datasheets configures the engine in this process") {
+		t.Errorf("check --datasheets --remote: err = %v, want the local-only refusal", err)
 	}
 	err = run(func() *cobra.Command { return withTiming(queryCmd(), true) }, design, `component.mpn(?r, ?m) => ?r`, "--timing")
 	if err == nil || !strings.Contains(err.Error(), "--timing times this process") {

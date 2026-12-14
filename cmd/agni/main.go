@@ -27,7 +27,6 @@ import (
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/diff"
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
 	rpt "github.com/panyam/agni/core/report"
 	"github.com/panyam/agni/core/results"
@@ -419,19 +418,23 @@ func noteSource(w io.Writer, src designSource) {
 // the design has a board (WS3-008). A board that exists and fails to parse fails the run, since
 // checking without it would pass board rules that never ran.
 func readModel(path string) (check.Model, error) {
-	m, err := readModelWithParams(path, "")
+	m, err := readModelWithBoard(path)
 	return m, err
 }
 
-// readModelWithParams also attaches the params tier (WS10-003) from a directory of PartSpec
-// textprotos when paramsDir is non-empty. A bad corpus fails the run (param.LoadSet is
-// all-or-nothing), since a smaller corpus would report false passes.
+// readModelWithBoard reads the design at path with its board tier.
 //
 // The netlist and board tiers come from the design descriptor (designResolver.Resolve), so they can
 // be DIFFERENT files, with a declared board companion supplying the copper (C21). check, query and review
 // build their models through the services' BuildModel instead, and --board-path (WS3-089) applies
 // there.
-func readModelWithParams(path, paramsDir string) (check.Model, error) {
+func readModelWithBoard(path string) (check.Model, error) {
+	return readModelWithDatasheets(context.Background(), path, nil)
+}
+
+// readModelWithDatasheets is readModelWithBoard with the params tier read from the datasheet
+// services sheets names, as --datasheets takes them (agni issue 2523).
+func readModelWithDatasheets(ctx context.Context, path string, sheets []string) (check.Model, error) {
 	ws, err := workspace()
 	if err != nil {
 		return nil, err
@@ -450,12 +453,12 @@ func readModelWithParams(path, paramsDir string) (check.Model, error) {
 	if err != nil {
 		return nil, err
 	}
-	if paramsDir == "" {
-		return check.NewModel(d, check.WithBoard(bg)), nil
-	}
-	specs, err := param.LoadSet(os.DirFS(paramsDir))
+	specs, _, err := flagDatasheets(ctx, sheets)
 	if err != nil {
-		return nil, fmt.Errorf("--params %s: %w", paramsDir, err)
+		return nil, err
+	}
+	if specs == nil {
+		return check.NewModel(d, check.WithBoard(bg)), nil
 	}
 	return check.NewModel(d, check.WithBoard(bg), check.WithParamProvider(specs)), nil
 }
@@ -573,7 +576,8 @@ func statsJSON(cmd *cobra.Command, design string, maskPaths, nets, refs []string
 
 func checkCmd() *cobra.Command {
 	var ruleNames, tagPairs []string
-	var format, failOn, paramsDir, conventions, profilePath, intentPath, resultsOut, boardPath string
+	var format, failOn, conventions, profilePath, intentPath, resultsOut, boardPath string
+	var sheets []string
 	var ruleSets []string
 	var verdicts bool
 	var serverVal, outPath string
@@ -765,7 +769,7 @@ func checkCmd() *cobra.Command {
 				return fmt.Errorf("--rule-set names a rule set an agni server keeps, so it applies to a design that server keeps: agni check designs/<id> --rule-set <k> --remote <url>")
 			}
 			if remoteURL != "" {
-				if err := refuseLocalOnly(cmd, "params", "profile-path"); err != nil {
+				if err := refuseLocalOnly(cmd, "datasheets", "profile-path"); err != nil {
 					return err
 				}
 				r, err := dialRemote(cmd.Context(), remoteURL)
@@ -774,13 +778,9 @@ func checkCmd() *cobra.Command {
 				}
 				svc, snaps, queries, addr = r.check(), r.snapshots(), r.query(), r.uri
 			} else {
-				var specs param.ParamProvider
-				if paramsDir != "" {
-					set, err := param.LoadSet(os.DirFS(paramsDir))
-					if err != nil {
-						return fmt.Errorf("--params %s: %w", paramsDir, err)
-					}
-					specs = set
+				specs, _, err := flagDatasheets(cmd.Context(), sheets)
+				if err != nil {
+					return err
 				}
 				local := service.NewCheckService(ll, catalog, specs, "", nil, cliProjects()).
 					WithEnv(service.ReviewEnv{ProducerVersion: version.Version(), Profiles: profilePath != "", Intent: intentPath != ""})
@@ -972,7 +972,7 @@ func checkCmd() *cobra.Command {
 	cmd.Flags().StringVar(&tableName, "table", "", "with --verdicts --format csv, write this one of the run's tables instead of the verdicts: pin_map (a design's IO map one row per declared pin, beside the netlist and the datasheet), verdicts_by_rule, skipped. They are the tables Tabulate serves for the run")
 	cmd.Flags().StringArrayVar(&subjectArgs, "subject", nil, "answer for this net, component, pin or part number alone, spelled net:NAME, component:REF, pin:REF.PIN or part:MPN (repeatable). A rule about the whole design answers under any subject, and design:NAME asks it alone. Each rule reports what a full run reports with it as a subject, and a component covers its own pins. A rule that concludes about the design as a whole is not run and is listed as skipped. text, json and csv only")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "exit non-zero when findings at or above this severity exist: error | warning | info")
-	cmd.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos (the datasheet parameter corpus, WS10); enables datasheet-backed rules")
+	cmd.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". It enables datasheet-backed rules")
 	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations; their rules join the catalog alongside the built-in profiles")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "compose an operator naming-convention config (YAML) into the catalog; its rules appear namespaced as <config name>/<rule name>")
 	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog")
@@ -1071,7 +1071,8 @@ func marshalCheckDesign(w io.Writer, resp *webapi.CheckDesignResponse) error {
 }
 
 func reviewCmd() *cobra.Command {
-	var checklist, paramsDir, profilePath, intentPath, boardPath, format, renderDir, companion, conventions, resultsOut, serverVal, reviewOutPath string
+	var checklist, profilePath, intentPath, boardPath, format, renderDir, companion, conventions, resultsOut, serverVal, reviewOutPath string
+	var sheets []string
 	var srvSpec serverSpec
 	var coverage bool
 	var ratifiedFloor float64
@@ -1174,13 +1175,9 @@ func reviewCmd() *cobra.Command {
 				}
 				overlay.Config.Intent = di
 			}
-			var specs param.ParamProvider
-			if paramsDir != "" {
-				set, err := param.LoadSet(os.DirFS(paramsDir))
-				if err != nil {
-					return fmt.Errorf("--params %s: %w", paramsDir, err)
-				}
-				specs = set
+			specs, _, err := flagDatasheets(cmd.Context(), sheets)
+			if err != nil {
+				return err
 			}
 			// The service creates review RESOURCES (WS9-053), here over an IN-MEMORY store so `agni
 			// review` leaves no files behind. --results-out is the explicit way to write one.
@@ -1194,7 +1191,7 @@ func reviewCmd() *cobra.Command {
 			addr := cliArgURI
 			remote := remoteURL != ""
 			if remote {
-				if err := refuseLocalOnly(cmd, "params", "profile-path", "render"); err != nil {
+				if err := refuseLocalOnly(cmd, "datasheets", "profile-path", "render"); err != nil {
 					return err
 				}
 				r, err := dialRemote(cmd.Context(), remoteURL)
@@ -1383,7 +1380,7 @@ func reviewCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&checklist, "checklist", "", "which checklist to run: a name the project declares, a review manifest file (.yaml, or - for stdin), or a folder of item files written as a path, such as checklist/ (agni issue 1836)")
 	cmd.Flags().StringArrayVar(&reviewLibs, "lib", nil, "a directory of derived-relation modules (<module.path>.dl, optional docs/<member.path>.md) sent with the run, beside any the design's project carries, so a checklist's inline query can call them. Repeatable")
-	cmd.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos; enables datasheet-backed rules")
+	cmd.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". It enables datasheet-backed rules")
 	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations added to the catalog; each design is checked for profile matchers too broad for it, with a warning on stderr")
 	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog so intent-bound items resolve")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML); its rules join the catalog namespaced as <config name>/<rule name>, and its lexicon teaches the run which net names are this project's power rails, grounds, and feedback nodes")

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -82,4 +83,80 @@ func noteDatasheets(line string) {
 	if _, seen := datasheetNotesSeen.LoadOrStore(line, true); !seen {
 		fmt.Fprintln(datasheetNotesOut, line)
 	}
+}
+
+// datasheetsFlagHelp is the --datasheets help every command shares.
+const datasheetsFlagHelp = "a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first"
+
+// flagDatasheets opens the services --datasheets names, as the shared corpus a run layers its
+// project's under (agni issue 2523). A value with no scheme is a folder on this machine. It returns
+// the corpus, nil for no values, and each service, so a server can watch their generations.
+func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, []datasheets.Service, error) {
+	if len(values) == 0 {
+		return nil, nil, nil
+	}
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	var out param.Layered
+	var services []datasheets.Service
+	for _, v := range values {
+		uri := strings.TrimSpace(v)
+		if uri == "" {
+			continue
+		}
+		if !strings.Contains(uri, "://") {
+			abs, err := filepath.Abs(uri)
+			if err != nil {
+				return nil, nil, err
+			}
+			uri = "file://" + filepath.ToSlash(abs)
+		}
+		svc, err := datasheetPool().Open(ctx, uri)
+		if err != nil {
+			return nil, nil, fmt.Errorf("--datasheets %s: %w", v, err)
+		}
+		services = append(services, svc)
+		out = append(out, param.Layer{Name: param.CorpusShared, Provider: svc})
+	}
+	switch len(out) {
+	case 0:
+		return nil, nil, nil
+	case 1:
+		return out[0].Provider, services, nil
+	}
+	return out, services, nil
+}
+
+// speclibCorpus reads every spec the services --datasheets names publish, the first service's spec
+// winning a part, for query --speclib (agni issue 2523). It returns them with a name for the corpus:
+// each folder's base name or each service's host.
+func speclibCorpus(ctx context.Context, values []string) (param.ParamSet, string, error) {
+	set := param.ParamSet{}
+	var names []string
+	for _, v := range values {
+		uri := strings.TrimSpace(v)
+		name := filepath.Base(uri)
+		if u, err := url.Parse(uri); err == nil && u.Host != "" {
+			name = u.Host
+		}
+		if !strings.Contains(uri, "://") {
+			abs, err := filepath.Abs(uri)
+			if err != nil {
+				return nil, "", err
+			}
+			uri = "file://" + filepath.ToSlash(abs)
+		}
+		specs, err := datasheetPool().List(ctx, uri)
+		if err != nil {
+			return nil, "", fmt.Errorf("--datasheets %s: %w", v, err)
+		}
+		for _, s := range specs {
+			if k := param.MPNKey(s.GetMpn()); set[k] == nil {
+				set[k] = s
+			}
+		}
+		names = append(names, name)
+	}
+	return set, strings.Join(names, ", "), nil
 }

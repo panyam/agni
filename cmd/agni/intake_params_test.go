@@ -74,7 +74,7 @@ func TestIntakeParamsFlagStillWorksOutsideAProject(t *testing.T) {
 	}
 	t.Chdir(dir)
 
-	if got := intakeOut(t, "intake", "board.edn", "--params", "p"); !strings.Contains(got, "ACME-UNSEEDED") {
+	if got := intakeOut(t, "intake", "board.edn", "--datasheets", "p"); !strings.Contains(got, "ACME-UNSEEDED") {
 		t.Errorf("--params did not populate the queue for a design in no project:\n%s", got)
 	}
 	if got := intakeOut(t, "intake", "board.edn"); strings.Contains(got, "Datasheet gaps") {
@@ -90,7 +90,7 @@ func TestIntakeAndCheckAgreeOnTheCorpus(t *testing.T) {
 	writeProjectWithParams(t, proj)
 	t.Chdir(proj)
 
-	withFlag := intakeOut(t, "intake", "designs/board/board.edn", "--params", "params")
+	withFlag := intakeOut(t, "intake", "designs/board/board.edn", "--datasheets", "params")
 	without := intakeOut(t, "intake", "designs/board/board.edn")
 	if withFlag != without {
 		t.Errorf("naming the project's own params/ changed the report, so the flag and the project disagree:\n--- with flag ---\n%s\n--- without ---\n%s", withFlag, without)

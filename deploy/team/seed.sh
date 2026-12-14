@@ -49,7 +49,7 @@ if [ -n "${DS_URL:-}" ] && [ -d "$samples/team/corpus" ]; then
     [ -e "$f" ] || continue
     mpn=$(sed -n 's/^mpn:[[:space:]]*"\(.*\)"/\1/p' "$f" | head -1)
     [ -n "$mpn" ] || { echo "$f names no mpn" >&2; exit 1; }
-    spec=$("$agni" params "$mpn" --params "$samples/team/corpus" --format json 2>/dev/null) || { echo "agni params couldn't read $f" >&2; exit 1; }
+    spec=$("$agni" params "$mpn" --datasheets "$samples/team/corpus" --format json 2>/dev/null) || { echo "agni params couldn't read $f" >&2; exit 1; }
     version=$(ds_rpc GetDraft "{\"mpn\":\"$mpn\"}" 2>/dev/null | jq -r '.draft.version // ""' || true)
     ds_rpc SaveDraft "{\"draft\":{\"mpn\":\"$mpn\",\"spec\":$spec},\"baseVersion\":\"$version\"}" >/dev/null ||
       { echo "the workbench didn't save the draft for $mpn" >&2; exit 1; }

@@ -3,10 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 
 	"github.com/panyam/agni/core/check"
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/intake"
 	"github.com/spf13/cobra"
 )
@@ -15,7 +13,8 @@ import (
 // Skeleton, and renders it. The sanitization guarantee lives in the intake.Skeleton type, and this
 // command only picks the parameter corpus and the output format.
 func intakeCmd() *cobra.Command {
-	var paramsDir, format, parts string
+	var sheets []string
+	var format, parts string
 	c := &cobra.Command{
 		Use:   "intake <file>",
 		Short: "Extract a SANITIZED design summary (parts, classes, rails-by-nominal, anomalies) safe to cross the confidentiality boundary",
@@ -35,13 +34,9 @@ design that belongs to no project, or overrides nothing when the project already
 			}
 			// The design's PROJECT corpus is layered over the flag's per MPN, the same precedence
 			// check uses (Overlay.SpecsOver, agni issues 474, 749).
-			var flagSpecs param.ParamProvider
-			if paramsDir != "" {
-				set, err := param.LoadSet(os.DirFS(paramsDir))
-				if err != nil {
-					return fmt.Errorf("--params %s: %w", paramsDir, err)
-				}
-				flagSpecs = set
+			flagSpecs, _, err := flagDatasheets(cmd.Context(), sheets)
+			if err != nil {
+				return err
 			}
 			// A nil provider is the same as none, so this covers a design with no corpus too.
 			s := intake.Build(check.NewModel(d, check.WithParamProvider(ov.SpecsOver(flagSpecs))))
@@ -62,7 +57,7 @@ design that belongs to no project, or overrides nothing when the project already
 			}
 		},
 	}
-	c.Flags().StringVar(&paramsDir, "params", "", "datasheet corpus dir (PartSpec textprotos) enabling the MPN + datasheet-gap columns, for a design that belongs to no project. A design inside a project reads the params/ that project declares, which wins over this flag")
+	c.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". It enables the MPN and datasheet-gap columns")
 	c.Flags().StringVar(&format, "format", "md", "output format: md | json")
 	c.Flags().StringVar(&parts, "parts", "types", "parts view: types (BOM by distinct part type, default) | full (per-component AVL)")
 	return c

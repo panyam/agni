@@ -41,7 +41,7 @@ func TestConformance(t *testing.T) {
 			// Every fixture runs with the shared seeded params dir (WS10-003), so
 			// datasheet-backed rules are in the exhaustive-firing contract like any
 			// other rule; fixtures whose parts carry no seeded MPN are unaffected.
-			m, err := readModelWithParams(fixture, filepath.Join("testdata", "conformance", "params"))
+			m, err := readModelWithDatasheets(context.Background(), fixture, []string{filepath.Join("testdata", "conformance", "params")})
 			if err != nil {
 				t.Fatalf("readModel: %v", err)
 			}

@@ -221,8 +221,8 @@ func TestTheTeamDatasheetReleaseRunsReadPodsAndTheWorkbenchOverTheBucket(t *test
 func TestTheTeamAgniReleaseReadsTheCorpusOnceTheDatasheetSideIsUp(t *testing.T) {
 	dir := t.TempDir()
 	_, ms := renderTeamRelease(t, "values", "agni", "dev", dir)
-	if v, ok := argValue(flagsOf(t, ms, "agni"), "--params-url"); ok {
-		t.Errorf("with no datasheet side agni reads --params-url=%q; want none", v)
+	if v, ok := argValue(flagsOf(t, ms, "agni"), "--datasheets"); ok {
+		t.Errorf("with no datasheet side agni reads --datasheets=%q; want none", v)
 	}
 	if err := os.MkdirAll(filepath.Join(dir, "state"), 0o750); err != nil {
 		t.Fatal(err)
@@ -231,8 +231,8 @@ func TestTheTeamAgniReleaseReadsTheCorpusOnceTheDatasheetSideIsUp(t *testing.T) 
 		t.Fatal(err)
 	}
 	_, ms = renderTeamRelease(t, "values", "agni", "dev", dir)
-	if v, _ := argValue(flagsOf(t, ms, "agni"), "--params-url"); v != "http://agni-ds-params.agni-team-ds.svc:8090" {
-		t.Errorf("with the datasheet side up agni reads --params-url=%q; want the datasheet release's read pods", v)
+	if v, _ := argValue(flagsOf(t, ms, "agni"), "--datasheets"); v != "http://agni-ds-params.agni-team-ds.svc:8090" {
+		t.Errorf("with the datasheet side up agni reads --datasheets=%q; want the datasheet release's read pods", v)
 	}
 }
 

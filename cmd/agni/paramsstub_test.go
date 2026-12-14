@@ -67,7 +67,7 @@ func TestParamsURLOverTheStubMatchesTheProjectsParams(t *testing.T) {
 		t.Fatalf("the copy without params lists a datasheet claim, so the stub would prove nothing:\n%s", own)
 	}
 	want := sortedLines(runRoot(t, append([]string{"explain", "../../examples/properties-project/boards/rev-1"}, args...)...))
-	served := serveViewer(t, viewerOpts{paramsURL: stub.URL, uploadsDir: t.TempDir(), uploadMaxBytes: 1 << 26})
+	served := serveViewer(t, viewerOpts{datasheets: []string{stub.URL}, uploadsDir: t.TempDir(), uploadMaxBytes: 1 << 26})
 	got := sortedLines(runRoot(t, append([]string{"explain", filepath.Join(bare, "boards/rev-1"), "--remote", served}, args...)...))
 
 	datasheet := 0

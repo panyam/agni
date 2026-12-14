@@ -12,7 +12,6 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/panyam/agni/core/check/naming"
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/query"
 	rpt "github.com/panyam/agni/core/report"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -26,7 +25,7 @@ import (
 // assert over the same relations, so search and rules share one vocabulary. Every answer row prints
 // the provenance of the facts that produced it.
 func queryCmd() *cobra.Command {
-	var paramsDir string
+	var sheets []string
 	var conventions string
 	var boardPath string
 	var outPath string
@@ -95,8 +94,8 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 				return cobra.ExactArgs(1)(cmd, args)
 			}
 			if specLib {
-				if paramsDir == "" {
-					return fmt.Errorf("--speclib needs --params <dir> (the datasheet corpus to query)")
+				if len(sheets) == 0 {
+					return fmt.Errorf("--speclib needs --datasheets, the datasheet service whose corpus to query")
 				}
 				return cobra.ExactArgs(1)(cmd, args)
 			}
@@ -146,17 +145,17 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 				return fmt.Errorf("--bind applies to one query; a set binds each query's variables under its own bind: key")
 			}
 			if specLib {
-				specs, err := param.LoadSet(os.DirFS(paramsDir))
+				specs, name, err := speclibCorpus(cmd.Context(), sheets)
 				if err != nil {
 					return err
 				}
 				// The service answers the corpus as it answers a design, through one projection (agni
 				// issue 1045), so the CLI builds no response of its own.
-				resp, err := service.NewQueryService(nil, nil, nil).RunSpecLibQuery(cmd.Context(), specs, args[0], filepath.Base(paramsDir), bind, witnesses)
+				resp, err := service.NewQueryService(nil, nil, nil).RunSpecLibQuery(cmd.Context(), specs, args[0], name, bind, witnesses)
 				if err != nil {
 					return withCaret(rpcFailed(err))
 				}
-				return renderTable(cmd.OutOrStdout(), format, resp, tableFromProto(resp, title, args[0], filepath.Base(paramsDir)), orderBy)
+				return renderTable(cmd.OutOrStdout(), format, resp, tableFromProto(resp, title, args[0], name), orderBy)
 			}
 			// A design query goes through the in-process QueryService (WS9-048). The web query panel uses
 			// the same service and BuildModel fact base, so the two cannot drift. The CLI supplies an
@@ -182,7 +181,7 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 			// product is the server's name for itself, for an html page of its answer.
 			product := ""
 			if remoteURL != "" {
-				if err := refuseLocalOnly(cmd, "params"); err != nil {
+				if err := refuseLocalOnly(cmd, "datasheets"); err != nil {
 					return err
 				}
 				r, err := dialRemote(cmd.Context(), remoteURL)
@@ -194,13 +193,9 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 					product = r.brand(cmd.Context())
 				}
 			} else {
-				var specs param.ParamProvider
-				if paramsDir != "" {
-					set, err := param.LoadSet(os.DirFS(paramsDir))
-					if err != nil {
-						return err
-					}
-					specs = set
+				specs, _, err := flagDatasheets(cmd.Context(), sheets)
+				if err != nil {
+					return err
 				}
 				ll := &localLoader{loader: newLoader()}
 				svc, snaps = service.NewQueryService(ll, specs, cliProjects()), service.NewSnapshotService(ll, cliProjects(), specs, "")
@@ -254,10 +249,10 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 			return renderTable(cmd.OutOrStdout(), format, resp, t, orderBy)
 		},
 	}
-	c.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos (datasheet corpus), which enables the param relation")
+	c.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". It enables the param relation")
 	c.Flags().StringVar(&conventions, "conventions", "", "a naming-convention config (YAML) whose LEXICON is applied to the design read, so rail/feedback/pin.type answer under the project's own vocabulary rather than the built-in one. The config's rules half is not used here (a query runs no rules)")
 	c.Flags().StringVar(&boardPath, "board-path", "", "a separate board-geometry export (.kicad_pcb / IPC-2581) to attach, so the board.* relations have facts to range over; without it they are empty")
-	c.Flags().BoolVar(&specLib, "speclib", false, "query the whole seeded datasheet corpus (--params) with no <file>: the param/part.audience relations range over the whole spec library, not one design's parts")
+	c.Flags().BoolVar(&specLib, "speclib", false, "query the whole corpus of the datasheet services --datasheets names, with no <file>: the param/part.audience relations range over the whole spec library, not one design's parts")
 	c.Flags().BoolVar(&showExamples, "examples", false, "print starter queries (the concept ladder the web panel shows) and exit")
 	c.Flags().BoolVar(&showRelations, "relations", false, "print the namespace tree of everything a query can call and exit. A path argument narrows it: a module (`net`) lists its members, a member (`net.has_test_point`) prints its signature, kind, doc and, for a derived relation, its definition")
 	c.Flags().StringVar(&format, "format", "text", "output format: text (the aligned terminal table), csv (spreadsheet-safe, header row, table only), json (rows with their citations kept apart), markdown or html (a VIEW: the question above its answer, ready to hand to someone). markdown and html carry the query; csv does not, because its first row has to be the header")

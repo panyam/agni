@@ -9,7 +9,7 @@
 # below, keyed by each PDF's hash (agni issue 1734).
 #
 # /corpus is the corpus store (agni issue 749): the workbench's drafts, the published specs that
-# `agni serve --params-url` reads through PartSpecService, and each PDF's doc-IR and annotations under
+# `agni serve --datasheets` reads through PartSpecService, and each PDF's doc-IR and annotations under
 # derived/. Mount a directory there to keep them; without one they live in the container and go with
 # it. agnids indexes it at start.
 #

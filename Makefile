@@ -818,7 +818,7 @@ serve: ui
 # docling venv. VIEWER_URL links the workbench's heading back to a running viewer.
 #
 # CORPUS_DIR is the corpus store: the workbench's drafts and the published specs, which `agni serve
-# --params-url http://localhost:8090` reads (agni issue 749). A fresh one is created on first use,
+# --datasheets http://localhost:8090` reads (agni issue 749). A fresh one is created on first use,
 # and agnids indexes it at start.
 #   make dsserve DATASHEET_DIR=/path/to/datasheets
 #   make dsserve DATASHEET_DIR=/path/to/datasheets CORPUS_DIR=/path/to/corpus

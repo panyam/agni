@@ -22,7 +22,7 @@ func TestQuerySpecLibCLI(t *testing.T) {
 	os.Stdout = w
 
 	cmd := queryCmd()
-	cmd.SetArgs([]string{"--speclib", "--params", "testdata/conformance/params", "param.max(?mpn, ?sym, ?max)"})
+	cmd.SetArgs([]string{"--speclib", "--datasheets", "testdata/conformance/params", "param.max(?mpn, ?sym, ?max)"})
 	err := cmd.Execute()
 
 	w.Close()
@@ -273,7 +273,7 @@ func TestQuerySpecLibUnitsCLI(t *testing.T) {
 		r, w, _ := os.Pipe()
 		os.Stdout = w
 		cmd := queryCmd()
-		cmd.SetArgs([]string{"--speclib", "--params", "testdata/conformance/params", q})
+		cmd.SetArgs([]string{"--speclib", "--datasheets", "testdata/conformance/params", q})
 		err := cmd.Execute()
 		w.Close()
 		os.Stdout = old
@@ -318,7 +318,7 @@ func TestQueryAbsentPredicateCLI(t *testing.T) {
 		r, w, _ := os.Pipe()
 		os.Stdout = w
 		cmd := queryCmd()
-		cmd.SetArgs([]string{"--speclib", "--params", "testdata/conformance/params", q})
+		cmd.SetArgs([]string{"--speclib", "--datasheets", "testdata/conformance/params", q})
 		err := cmd.Execute()
 		w.Close()
 		os.Stdout = old
@@ -486,7 +486,7 @@ func TestQueryJSONWorksOnTheSpecLibraryPathToo(t *testing.T) {
 	cmd := queryCmd()
 	var out bytes.Buffer
 	cmd.SetOut(&out)
-	cmd.SetArgs([]string{"--speclib", "--params", "testdata/conformance/params",
+	cmd.SetArgs([]string{"--speclib", "--datasheets", "testdata/conformance/params",
 		"param.max(?mpn, ?sym, ?max)", "--format", "json"})
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("query --speclib --format json: %v\n%s", err, out.String())

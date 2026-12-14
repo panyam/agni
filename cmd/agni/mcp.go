@@ -11,7 +11,8 @@ import (
 // itself (agni issue 910). It composes the services exactly as serve does, through runViewer, and
 // serves them on stdin and stdout in place of a listener.
 func mcpCmd() *cobra.Command {
-	var serverURL, paramsDir, paramsURL, profilePath, conventions string
+	var serverURL, profilePath, conventions string
+	var sheets []string
 	var queryBudget int64
 	c := &cobra.Command{
 		Use:   "mcp",
@@ -25,15 +26,14 @@ func mcpCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runViewer(cmd, viewerOpts{
 				mcp: mcpStdio, mcpLinks: strings.TrimSuffix(serverURL, "/"),
-				paramsDir: paramsDir, paramsURL: paramsURL, profilePath: profilePath, conventions: conventions,
+				datasheets: sheets, profilePath: profilePath, conventions: conventions,
 				budget:      server.Budget{Enforce: queryBudget},
 				designCache: defaultDesignCache,
 			})
 		},
 	}
 	c.Flags().StringVar(&serverURL, "server", "", "a running `agni serve` (http://localhost:8080) that mounts the same names, for each answer to link to in the viewer; empty withholds links and each answer says so")
-	c.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos, as serve takes it")
-	c.Flags().StringVar(&paramsURL, "params-url", "", "a PartSpecService to read published PartSpecs from, as serve takes it")
+	c.Flags().StringArrayVar(&sheets, "datasheets", nil, "a datasheet service to read part facts from, as serve takes it (repeatable)")
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations, as serve takes it")
 	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML), as serve takes it")
 	c.Flags().Int64Var(&queryBudget, "query-budget", 0, "cap each query's work, as serve's --query-budget does; 0 enforces nothing")
