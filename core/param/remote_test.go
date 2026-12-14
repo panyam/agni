@@ -146,3 +146,30 @@ func TestRemoteReportsAnUnreachableCorpus(t *testing.T) {
 		t.Fatalf("Prefetch = %v, want the transport error", err)
 	}
 }
+
+// A schematic field typed with a space after the MPN names the same part, so it finds the part's
+// seeded spec, from a ParamSet and through Remote alike, and Remote asks for it once (agni issue
+// 2476). The Jetson baseboard's SiC431 regulators carry "SIC431AED-T1-GE3 ".
+func TestAnMPNWithSpacesAroundItFindsItsSpec(t *testing.T) {
+	set := ParamSet{MPNKey("SIC431AED-T1-GE3"): {Mpn: "SIC431AED-T1-GE3"}}
+	for _, mpn := range []string{"SIC431AED-T1-GE3", "SIC431AED-T1-GE3 ", " sic431aed-t1-ge3\t"} {
+		if set.Lookup(mpn) == nil {
+			t.Errorf("ParamSet.Lookup(%q) = nil; want the seeded spec", mpn)
+		}
+	}
+	if set.Lookup("SIC431AED-T1-GE") != nil || set.Lookup("  ") != nil {
+		t.Error("a near-miss MPN or a blank one found a spec; want neither to")
+	}
+
+	f := corpusOf("SIC431AED-T1-GE3")
+	r, _ := remoteAt(f, time.Minute)
+	if err := r.Prefetch(context.Background(), []string{"SIC431AED-T1-GE3 ", "SIC431AED-T1-GE3"}); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.asked) != 1 {
+		t.Errorf("Remote asked for %v; want the one MPN once", f.asked)
+	}
+	if r.Lookup("SIC431AED-T1-GE3 ") == nil {
+		t.Error(`Remote.Lookup("SIC431AED-T1-GE3 ") = nil; want the seeded spec`)
+	}
+}

@@ -3,7 +3,6 @@ package param
 import (
 	"context"
 	"fmt"
-	"strings"
 	"sync"
 	"time"
 
@@ -85,7 +84,7 @@ func (r *Remote) Prefetch(ctx context.Context, mpns []string) error {
 			r.specs[k] = nil
 		}
 		for _, s := range specs {
-			r.specs[strings.ToUpper(s.GetMpn())] = s
+			r.specs[MPNKey(s.GetMpn())] = s
 		}
 	}
 	return fmt.Errorf("the PartSpec service: the corpus changed %d times during one fetch", maxRefetch)
@@ -94,12 +93,12 @@ func (r *Remote) Prefetch(ctx context.Context, mpns []string) error {
 // Lookup answers from what Prefetch fetched. An MPN that was never prefetched answers nil, like an
 // unseeded one, so a caller that skips Prefetch gets no datasheet tier rather than a wrong one.
 func (r *Remote) Lookup(mpn string) *parampb.PartSpec {
-	if mpn == "" {
+	if MPNKey(mpn) == "" {
 		return nil
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.specs[strings.ToUpper(mpn)]
+	return r.specs[MPNKey(mpn)]
 }
 
 // adopt records generation g as current, emptying the cache when it differs from the one held.
@@ -115,7 +114,7 @@ func (r *Remote) missing(mpns []string) []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, m := range mpns {
-		k := strings.ToUpper(m)
+		k := MPNKey(m)
 		if k == "" || seen[k] {
 			continue
 		}

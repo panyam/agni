@@ -33,15 +33,19 @@ func (f ProviderFunc) Lookup(mpn string) *parampb.PartSpec { return f(mpn) }
 // Lookup misses.
 type ParamSet map[string]*parampb.PartSpec
 
-// Lookup returns the spec seeded for an MPN, or nil. Matching is case-insensitive
-// because vendor and BOM casing of the same MPN routinely differ. There is no other
-// normalization (no suffix stripping, no package-code fuzzing), because a near-miss MPN
-// is a different part until a human says otherwise.
+// MPNKey is the key an MPN is seeded and looked up under: upper-cased, since vendor and BOM casing of
+// the same MPN routinely differ, with the spaces around it trimmed, since a schematic field typed as
+// "SIC431AED-T1-GE3 " names the same part (agni issue 2476). There is no other normalization (no
+// suffix stripping, no package-code fuzzing), because a near-miss MPN is a different part until a
+// human says otherwise.
+func MPNKey(mpn string) string { return strings.ToUpper(strings.TrimSpace(mpn)) }
+
+// Lookup returns the spec seeded for an MPN, or nil, matching as MPNKey does.
 func (s ParamSet) Lookup(mpn string) *parampb.PartSpec {
-	if s == nil || mpn == "" {
+	if s == nil || MPNKey(mpn) == "" {
 		return nil
 	}
-	return s[strings.ToUpper(mpn)]
+	return s[MPNKey(mpn)]
 }
 
 // LoadSet walks fsys for *.textproto PartSpecs, validates each, and indexes them by
@@ -55,7 +59,7 @@ func LoadSet(fsys fs.FS) (ParamSet, error) {
 	}
 	set := make(ParamSet, len(files))
 	for _, f := range files {
-		set[strings.ToUpper(f.Spec.Mpn)] = f.Spec
+		set[MPNKey(f.Spec.Mpn)] = f.Spec
 	}
 	return set, nil
 }
@@ -95,7 +99,7 @@ func LoadCorpus(fsys fs.FS) ([]SeededFile, error) {
 		if err := Validate(spec); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
-		key := strings.ToUpper(spec.Mpn)
+		key := MPNKey(spec.Mpn)
 		if prev, dup := from[key]; dup {
 			return fmt.Errorf("%s: duplicate spec for mpn %q (already loaded from %s)", path, spec.Mpn, prev)
 		}
