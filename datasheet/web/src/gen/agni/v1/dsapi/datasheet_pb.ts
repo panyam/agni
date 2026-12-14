@@ -4,6 +4,8 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Candidate } from "../candidate/candidate_pb";
+import { file_agni_v1_candidate_candidate } from "../candidate/candidate_pb";
 import type { BBox, Document } from "../doc/doc_pb";
 import { file_agni_v1_doc_doc } from "../doc/doc_pb";
 import type { Parameter, PartSpec } from "../param/param_pb";
@@ -14,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/dsapi/datasheet.proto.
  */
 export const file_agni_v1_dsapi_datasheet: GenFile = /*@__PURE__*/
-  fileDesc("Ch1hZ25pL3YxL2RzYXBpL2RhdGFzaGVldC5wcm90bxINYWduaS52MS5kc2FwaSIhChJHZXREb2N1bWVudFJlcXVlc3QSCwoDdXJpGAEgASgJImwKE0dldERvY3VtZW50UmVzcG9uc2USEQoJZXh0cmFjdGVkGAEgASgIEicKCGRvY3VtZW50GAIgASgLMhUuYWduaS52MS5kb2MuRG9jdW1lbnQSGQoRZXh0cmFjdF9hdmFpbGFibGUYAyABKAgiIgoTRXh0cmFjdERvY0lSUmVxdWVzdBILCgN1cmkYASABKAkiPwoURXh0cmFjdERvY0lSUmVzcG9uc2USJwoIZG9jdW1lbnQYASABKAsyFS5hZ25pLnYxLmRvYy5Eb2N1bWVudCJjCgVEcmFmdBILCgNtcG4YASABKAkSJQoEc3BlYxgCIAEoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSFQoNZG9jdW1lbnRfdXJpcxgDIAMoCRIPCgd2ZXJzaW9uGAQgASgJIh4KD0dldERyYWZ0UmVxdWVzdBILCgNtcG4YASABKAkiRgoQR2V0RHJhZnRSZXNwb25zZRINCgVmb3VuZBgBIAEoCBIjCgVkcmFmdBgCIAEoCzIULmFnbmkudjEuZHNhcGkuRHJhZnQiKQoRTGlzdERyYWZ0c1JlcXVlc3QSFAoMZG9jdW1lbnRfdXJpGAEgASgJIjoKEkxpc3REcmFmdHNSZXNwb25zZRIkCgZkcmFmdHMYASADKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0Ik0KEFNhdmVEcmFmdFJlcXVlc3QSIwoFZHJhZnQYASABKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0EhQKDGJhc2VfdmVyc2lvbhgCIAEoCSJYChFTYXZlRHJhZnRSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEjIKCHByb2JsZW1zGAIgAygLMiAuYWduaS52MS5kc2FwaS5WYWxpZGF0aW9uUHJvYmxlbSIiChNQdWJsaXNoRHJhZnRSZXF1ZXN0EgsKA21wbhgBIAEoCSKTAQoUUHVibGlzaERyYWZ0UmVzcG9uc2USEQoJcHVibGlzaGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIyCghwcm9ibGVtcxgDIAMoCzIgLmFnbmkudjEuZHNhcGkuVmFsaWRhdGlvblByb2JsZW0SEAoIcmVwbGFjZWQYBCABKAgSEgoKZ2VuZXJhdGlvbhgFIAEoBCKjAQoRVmFsaWRhdGlvblByb2JsZW0SMwoEa2luZBgBIAEoDjIlLmFnbmkudjEuZHNhcGkuVmFsaWRhdGlvblByb2JsZW0uS2luZBIPCgdtZXNzYWdlGAIgASgJIkgKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEhMKD0tJTkRfU1RSVUNUVVJBTBABEhUKEUtJTkRfQ09NUExFVEVORVNTEAIi0QEKEFJlZ2lvbkFubm90YXRpb24SEQoJcmVnaW9uX2lkGAEgASgJEgwKBHR5cGUYAiABKAkSJAoEYmJveBgDIAEoCzIRLmFnbmkudjEuZG9jLkJCb3hIAIgBARIMCgRwYWdlGAQgASgFEgwKBGtpbmQYBSABKAkSDQoFbGFiZWwYBiABKAkSLgoMZHJhZnRfcGFyYW1zGAcgAygLMhguYWduaS52MS5wYXJhbS5QYXJhbWV0ZXISEgoKY29uZmlkZW5jZRgIIAEoAUIHCgVfYmJveCJlCg1Bbm5vdGF0aW9uU2V0Eg4KBmRvY19pZBgBIAEoCRIOCgZhdXRob3IYAiABKAkSNAoLYW5ub3RhdGlvbnMYAyADKAsyHy5hZ25pLnYxLmRzYXBpLlJlZ2lvbkFubm90YXRpb24iJAoVR2V0QW5ub3RhdGlvbnNSZXF1ZXN0EgsKA3VyaRgBIAEoCSJEChZHZXRBbm5vdGF0aW9uc1Jlc3BvbnNlEioKBHNldHMYASADKAsyHC5hZ25pLnYxLmRzYXBpLkFubm90YXRpb25TZXQiUAoWU2F2ZUFubm90YXRpb25zUmVxdWVzdBIpCgNzZXQYASABKAsyHC5hZ25pLnYxLmRzYXBpLkFubm90YXRpb25TZXQSCwoDdXJpGAIgASgJIhkKF1NhdmVBbm5vdGF0aW9uc1Jlc3BvbnNlMssFChBEYXRhc2hlZXRTZXJ2aWNlElQKC0dldERvY3VtZW50EiEuYWduaS52MS5kc2FwaS5HZXREb2N1bWVudFJlcXVlc3QaIi5hZ25pLnYxLmRzYXBpLkdldERvY3VtZW50UmVzcG9uc2USSwoIR2V0RHJhZnQSHi5hZ25pLnYxLmRzYXBpLkdldERyYWZ0UmVxdWVzdBofLmFnbmkudjEuZHNhcGkuR2V0RHJhZnRSZXNwb25zZRJRCgpMaXN0RHJhZnRzEiAuYWduaS52MS5kc2FwaS5MaXN0RHJhZnRzUmVxdWVzdBohLmFnbmkudjEuZHNhcGkuTGlzdERyYWZ0c1Jlc3BvbnNlEk4KCVNhdmVEcmFmdBIfLmFnbmkudjEuZHNhcGkuU2F2ZURyYWZ0UmVxdWVzdBogLmFnbmkudjEuZHNhcGkuU2F2ZURyYWZ0UmVzcG9uc2USVwoMUHVibGlzaERyYWZ0EiIuYWduaS52MS5kc2FwaS5QdWJsaXNoRHJhZnRSZXF1ZXN0GiMuYWduaS52MS5kc2FwaS5QdWJsaXNoRHJhZnRSZXNwb25zZRJXCgxFeHRyYWN0RG9jSVISIi5hZ25pLnYxLmRzYXBpLkV4dHJhY3REb2NJUlJlcXVlc3QaIy5hZ25pLnYxLmRzYXBpLkV4dHJhY3REb2NJUlJlc3BvbnNlEl0KDkdldEFubm90YXRpb25zEiQuYWduaS52MS5kc2FwaS5HZXRBbm5vdGF0aW9uc1JlcXVlc3QaJS5hZ25pLnYxLmRzYXBpLkdldEFubm90YXRpb25zUmVzcG9uc2USYAoPU2F2ZUFubm90YXRpb25zEiUuYWduaS52MS5kc2FwaS5TYXZlQW5ub3RhdGlvbnNSZXF1ZXN0GiYuYWduaS52MS5kc2FwaS5TYXZlQW5ub3RhdGlvbnNSZXNwb25zZUI3WjVnaXRodWIuY29tL3BhbnlhbS9hZ25pL2RhdGFzaGVldC9nZW4vZ28vYWduaS92MS9kc2FwaWIGcHJvdG8z", [file_agni_v1_doc_doc, file_agni_v1_param_param]);
+  fileDesc("Ch1hZ25pL3YxL2RzYXBpL2RhdGFzaGVldC5wcm90bxINYWduaS52MS5kc2FwaSIhChJHZXREb2N1bWVudFJlcXVlc3QSCwoDdXJpGAEgASgJImwKE0dldERvY3VtZW50UmVzcG9uc2USEQoJZXh0cmFjdGVkGAEgASgIEicKCGRvY3VtZW50GAIgASgLMhUuYWduaS52MS5kb2MuRG9jdW1lbnQSGQoRZXh0cmFjdF9hdmFpbGFibGUYAyABKAgiIgoTRXh0cmFjdERvY0lSUmVxdWVzdBILCgN1cmkYASABKAkiPwoURXh0cmFjdERvY0lSUmVzcG9uc2USJwoIZG9jdW1lbnQYASABKAsyFS5hZ25pLnYxLmRvYy5Eb2N1bWVudCJjCgVEcmFmdBILCgNtcG4YASABKAkSJQoEc3BlYxgCIAEoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSFQoNZG9jdW1lbnRfdXJpcxgDIAMoCRIPCgd2ZXJzaW9uGAQgASgJIh4KD0dldERyYWZ0UmVxdWVzdBILCgNtcG4YASABKAkiRgoQR2V0RHJhZnRSZXNwb25zZRINCgVmb3VuZBgBIAEoCBIjCgVkcmFmdBgCIAEoCzIULmFnbmkudjEuZHNhcGkuRHJhZnQiKQoRTGlzdERyYWZ0c1JlcXVlc3QSFAoMZG9jdW1lbnRfdXJpGAEgASgJIjoKEkxpc3REcmFmdHNSZXNwb25zZRIkCgZkcmFmdHMYASADKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0Ik0KEFNhdmVEcmFmdFJlcXVlc3QSIwoFZHJhZnQYASABKAsyFC5hZ25pLnYxLmRzYXBpLkRyYWZ0EhQKDGJhc2VfdmVyc2lvbhgCIAEoCSJYChFTYXZlRHJhZnRSZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEjIKCHByb2JsZW1zGAIgAygLMiAuYWduaS52MS5kc2FwaS5WYWxpZGF0aW9uUHJvYmxlbSIiChNQdWJsaXNoRHJhZnRSZXF1ZXN0EgsKA21wbhgBIAEoCSKTAQoUUHVibGlzaERyYWZ0UmVzcG9uc2USEQoJcHVibGlzaGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIyCghwcm9ibGVtcxgDIAMoCzIgLmFnbmkudjEuZHNhcGkuVmFsaWRhdGlvblByb2JsZW0SEAoIcmVwbGFjZWQYBCABKAgSEgoKZ2VuZXJhdGlvbhgFIAEoBCKjAQoRVmFsaWRhdGlvblByb2JsZW0SMwoEa2luZBgBIAEoDjIlLmFnbmkudjEuZHNhcGkuVmFsaWRhdGlvblByb2JsZW0uS2luZBIPCgdtZXNzYWdlGAIgASgJIkgKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEhMKD0tJTkRfU1RSVUNUVVJBTBABEhUKEUtJTkRfQ09NUExFVEVORVNTEAIi0QEKEFJlZ2lvbkFubm90YXRpb24SEQoJcmVnaW9uX2lkGAEgASgJEgwKBHR5cGUYAiABKAkSJAoEYmJveBgDIAEoCzIRLmFnbmkudjEuZG9jLkJCb3hIAIgBARIMCgRwYWdlGAQgASgFEgwKBGtpbmQYBSABKAkSDQoFbGFiZWwYBiABKAkSLgoMZHJhZnRfcGFyYW1zGAcgAygLMhguYWduaS52MS5wYXJhbS5QYXJhbWV0ZXISEgoKY29uZmlkZW5jZRgIIAEoAUIHCgVfYmJveCJlCg1Bbm5vdGF0aW9uU2V0Eg4KBmRvY19pZBgBIAEoCRIOCgZhdXRob3IYAiABKAkSNAoLYW5ub3RhdGlvbnMYAyADKAsyHy5hZ25pLnYxLmRzYXBpLlJlZ2lvbkFubm90YXRpb24iJAoVR2V0QW5ub3RhdGlvbnNSZXF1ZXN0EgsKA3VyaRgBIAEoCSJEChZHZXRBbm5vdGF0aW9uc1Jlc3BvbnNlEioKBHNldHMYASADKAsyHC5hZ25pLnYxLmRzYXBpLkFubm90YXRpb25TZXQiUAoWU2F2ZUFubm90YXRpb25zUmVxdWVzdBIpCgNzZXQYASABKAsyHC5hZ25pLnYxLmRzYXBpLkFubm90YXRpb25TZXQSCwoDdXJpGAIgASgJIhkKF1NhdmVBbm5vdGF0aW9uc1Jlc3BvbnNlIlUKGFByb3Bvc2VDYW5kaWRhdGVzUmVxdWVzdBILCgN1cmkYASABKAkSCwoDbXBuGAIgASgJEg4KBnN5bWJvbBgDIAEoCRIPCgdkb2NfcmVmGAQgASgJInUKGVByb3Bvc2VDYW5kaWRhdGVzUmVzcG9uc2USEQoJZXh0cmFjdGVkGAEgASgIEjQKCmNhbmRpZGF0ZXMYAiADKAsyIC5hZ25pLnYxLmRzYXBpLlByb3Bvc2VkQ2FuZGlkYXRlEg8KB3JlZnVzZWQYAyABKAUicQoRUHJvcG9zZWRDYW5kaWRhdGUSLwoJY2FuZGlkYXRlGAEgASgLMhwuYWduaS52MS5jYW5kaWRhdGUuQ2FuZGlkYXRlEisKCXBhcmFtZXRlchgCIAEoCzIYLmFnbmkudjEucGFyYW0uUGFyYW1ldGVyMrMGChBEYXRhc2hlZXRTZXJ2aWNlElQKC0dldERvY3VtZW50EiEuYWduaS52MS5kc2FwaS5HZXREb2N1bWVudFJlcXVlc3QaIi5hZ25pLnYxLmRzYXBpLkdldERvY3VtZW50UmVzcG9uc2USZgoRUHJvcG9zZUNhbmRpZGF0ZXMSJy5hZ25pLnYxLmRzYXBpLlByb3Bvc2VDYW5kaWRhdGVzUmVxdWVzdBooLmFnbmkudjEuZHNhcGkuUHJvcG9zZUNhbmRpZGF0ZXNSZXNwb25zZRJLCghHZXREcmFmdBIeLmFnbmkudjEuZHNhcGkuR2V0RHJhZnRSZXF1ZXN0Gh8uYWduaS52MS5kc2FwaS5HZXREcmFmdFJlc3BvbnNlElEKCkxpc3REcmFmdHMSIC5hZ25pLnYxLmRzYXBpLkxpc3REcmFmdHNSZXF1ZXN0GiEuYWduaS52MS5kc2FwaS5MaXN0RHJhZnRzUmVzcG9uc2USTgoJU2F2ZURyYWZ0Eh8uYWduaS52MS5kc2FwaS5TYXZlRHJhZnRSZXF1ZXN0GiAuYWduaS52MS5kc2FwaS5TYXZlRHJhZnRSZXNwb25zZRJXCgxQdWJsaXNoRHJhZnQSIi5hZ25pLnYxLmRzYXBpLlB1Ymxpc2hEcmFmdFJlcXVlc3QaIy5hZ25pLnYxLmRzYXBpLlB1Ymxpc2hEcmFmdFJlc3BvbnNlElcKDEV4dHJhY3REb2NJUhIiLmFnbmkudjEuZHNhcGkuRXh0cmFjdERvY0lSUmVxdWVzdBojLmFnbmkudjEuZHNhcGkuRXh0cmFjdERvY0lSUmVzcG9uc2USXQoOR2V0QW5ub3RhdGlvbnMSJC5hZ25pLnYxLmRzYXBpLkdldEFubm90YXRpb25zUmVxdWVzdBolLmFnbmkudjEuZHNhcGkuR2V0QW5ub3RhdGlvbnNSZXNwb25zZRJgCg9TYXZlQW5ub3RhdGlvbnMSJS5hZ25pLnYxLmRzYXBpLlNhdmVBbm5vdGF0aW9uc1JlcXVlc3QaJi5hZ25pLnYxLmRzYXBpLlNhdmVBbm5vdGF0aW9uc1Jlc3BvbnNlQjdaNWdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZGF0YXNoZWV0L2dlbi9nby9hZ25pL3YxL2RzYXBpYgZwcm90bzM", [file_agni_v1_candidate_candidate, file_agni_v1_doc_doc, file_agni_v1_param_param]);
 
 /**
  * @generated from message agni.v1.dsapi.GetDocumentRequest
@@ -605,6 +607,101 @@ export const SaveAnnotationsResponseSchema: GenMessage<SaveAnnotationsResponse> 
   messageDesc(file_agni_v1_dsapi_datasheet, 19);
 
 /**
+ * @generated from message agni.v1.dsapi.ProposeCandidatesRequest
+ */
+export type ProposeCandidatesRequest = Message<"agni.v1.dsapi.ProposeCandidatesRequest"> & {
+  /**
+   * uri names the datasheet PDF, as GetDocument takes it.
+   *
+   * @generated from field: string uri = 1;
+   */
+  uri: string;
+
+  /**
+   * mpn is the part the value is for, and symbol the parameter, such as VIN.
+   *
+   * @generated from field: string mpn = 2;
+   */
+  mpn: string;
+
+  /**
+   * @generated from field: string symbol = 3;
+   */
+  symbol: string;
+
+  /**
+   * doc_ref is the id of this datasheet among the draft's SourceDocs, which each candidate's
+   * parameter cites. Empty is "src".
+   *
+   * @generated from field: string doc_ref = 4;
+   */
+  docRef: string;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.ProposeCandidatesRequest.
+ * Use `create(ProposeCandidatesRequestSchema)` to create a new message.
+ */
+export const ProposeCandidatesRequestSchema: GenMessage<ProposeCandidatesRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheet, 20);
+
+/**
+ * @generated from message agni.v1.dsapi.ProposeCandidatesResponse
+ */
+export type ProposeCandidatesResponse = Message<"agni.v1.dsapi.ProposeCandidatesResponse"> & {
+  /**
+   * extracted is false when the datasheet has no doc-IR yet, and then there are no candidates.
+   *
+   * @generated from field: bool extracted = 1;
+   */
+  extracted: boolean;
+
+  /**
+   * @generated from field: repeated agni.v1.dsapi.ProposedCandidate candidates = 2;
+   */
+  candidates: ProposedCandidate[];
+
+  /**
+   * refused counts the proposals that failed the citation check.
+   *
+   * @generated from field: int32 refused = 3;
+   */
+  refused: number;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.ProposeCandidatesResponse.
+ * Use `create(ProposeCandidatesResponseSchema)` to create a new message.
+ */
+export const ProposeCandidatesResponseSchema: GenMessage<ProposeCandidatesResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheet, 21);
+
+/**
+ * ProposedCandidate is a candidate with the row it becomes when a person accepts it. The row is not
+ * verified: it carries the proposer's method and confidence, and no conditions.
+ *
+ * @generated from message agni.v1.dsapi.ProposedCandidate
+ */
+export type ProposedCandidate = Message<"agni.v1.dsapi.ProposedCandidate"> & {
+  /**
+   * @generated from field: agni.v1.candidate.Candidate candidate = 1;
+   */
+  candidate?: Candidate | undefined;
+
+  /**
+   * @generated from field: agni.v1.param.Parameter parameter = 2;
+   */
+  parameter?: Parameter | undefined;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.ProposedCandidate.
+ * Use `create(ProposedCandidateSchema)` to create a new message.
+ */
+export const ProposedCandidateSchema: GenMessage<ProposedCandidate> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheet, 22);
+
+/**
  * DatasheetService serves a datasheet's doc-IR to the extraction workbench. It is the analogue
  * of DesignViewService for documents. DesignViewService turns a schematic file into drawable geometry,
  * and DatasheetService turns a datasheet into its decomposed region model. The shared
@@ -629,6 +726,21 @@ export const DatasheetService: GenService<{
     methodKind: "unary";
     input: typeof GetDocumentRequestSchema;
     output: typeof GetDocumentResponseSchema;
+  },
+  /**
+   * ProposeCandidates offers values for one part's symbol out of one datasheet, each citing the
+   * region it came from (agni issue 261). A blocked check names the part, the symbol and the
+   * datasheet, and a person confirms a candidate rather than reading the document from the start.
+   * A candidate whose quote does not occur in its cited region is refused and counted, never
+   * offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
+   * written.
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetService.ProposeCandidates
+   */
+  proposeCandidates: {
+    methodKind: "unary";
+    input: typeof ProposeCandidatesRequestSchema;
+    output: typeof ProposeCandidatesResponseSchema;
   },
   /**
    * DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,

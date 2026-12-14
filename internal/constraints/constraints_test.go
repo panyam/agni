@@ -228,6 +228,9 @@ func TestC24RawUnitIsReadOnlyToDisplay(t *testing.T) {
 		"stdlib/relations/facts.go": true,
 		// the parameters table `agni params <mpn>` prints
 		"cmd/agni/params.go": true,
+		// a proposal carries the unit the vendor printed, unchanged, for the person confirming it
+		// to read beside the cited cell (agni issue 261)
+		"datasheet/candidate/derived.go": true,
 	}
 	root := repoRoot(t)
 	for _, f := range engineSources(t, root) {

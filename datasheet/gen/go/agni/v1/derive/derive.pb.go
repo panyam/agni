@@ -798,8 +798,12 @@ type RunManifest struct {
 	EnsembleAgreed    int32  `protobuf:"varint,9,opt,name=ensemble_agreed,json=ensembleAgreed,proto3" json:"ensemble_agreed,omitempty"`
 	EnsembleDisagreed int32  `protobuf:"varint,10,opt,name=ensemble_disagreed,json=ensembleDisagreed,proto3" json:"ensemble_disagreed,omitempty"`
 	Gaps              []*Gap `protobuf:"bytes,11,rep,name=gaps,proto3" json:"gaps,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// parameter_regions says where each emitted parameter was read, one entry per
+	// PartSpec.parameters entry and in the same order (agni issue 261). A proposal cites the
+	// exact cell, so a person checks it against the page at a glance.
+	ParameterRegions []*ParameterRegion `protobuf:"bytes,14,rep,name=parameter_regions,json=parameterRegions,proto3" json:"parameter_regions,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RunManifest) Reset() {
@@ -923,6 +927,85 @@ func (x *RunManifest) GetGaps() []*Gap {
 	return nil
 }
 
+func (x *RunManifest) GetParameterRegions() []*ParameterRegion {
+	if x != nil {
+		return x.ParameterRegions
+	}
+	return nil
+}
+
+// ParameterRegion locates the cell a derived parameter's value came from.
+type ParameterRegion struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Page  int32                  `protobuf:"varint,1,opt,name=page,proto3" json:"page,omitempty"`
+	// table_id is the doc-IR Table.id.
+	TableId string `protobuf:"bytes,2,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	// row and col name the cell holding the value: the max column when the row states one,
+	// else the min, the typ, or the ratings column.
+	Row           int32 `protobuf:"varint,3,opt,name=row,proto3" json:"row,omitempty"`
+	Col           int32 `protobuf:"varint,4,opt,name=col,proto3" json:"col,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ParameterRegion) Reset() {
+	*x = ParameterRegion{}
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ParameterRegion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ParameterRegion) ProtoMessage() {}
+
+func (x *ParameterRegion) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ParameterRegion.ProtoReflect.Descriptor instead.
+func (*ParameterRegion) Descriptor() ([]byte, []int) {
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ParameterRegion) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ParameterRegion) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *ParameterRegion) GetRow() int32 {
+	if x != nil {
+		return x.Row
+	}
+	return 0
+}
+
+func (x *ParameterRegion) GetCol() int32 {
+	if x != nil {
+		return x.Col
+	}
+	return 0
+}
+
 // Gap is one thing the run saw and did not extract, with enough locator to act on
 // it. Kinds are open strings. The v0 extractor emits these.
 //
@@ -943,7 +1026,7 @@ type Gap struct {
 
 func (x *Gap) Reset() {
 	*x = Gap{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[9]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -955,7 +1038,7 @@ func (x *Gap) String() string {
 func (*Gap) ProtoMessage() {}
 
 func (x *Gap) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[9]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -968,7 +1051,7 @@ func (x *Gap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Gap.ProtoReflect.Descriptor instead.
 func (*Gap) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Gap) GetKind() string {
@@ -1046,7 +1129,7 @@ const file_agni_v1_derive_derive_proto_rawDesc = "" +
 	"\x03col\x18\x05 \x01(\x05R\x03col\x12\x12\n" +
 	"\x04text\x18\x06 \x01(\tR\x04text\x12\x12\n" +
 	"\x04note\x18\a \x01(\tR\x04note\x12\x16\n" +
-	"\x06author\x18\b \x01(\tR\x06author\"\xf8\x03\n" +
+	"\x06author\x18\b \x01(\tR\x06author\"\xc6\x04\n" +
 	"\vRunManifest\x12(\n" +
 	"\x10doc_content_hash\x18\x01 \x01(\tR\x0edocContentHash\x12!\n" +
 	"\fdoc_producer\x18\x02 \x01(\tR\vdocProducer\x12%\n" +
@@ -1061,7 +1144,13 @@ const file_agni_v1_derive_derive_proto_rawDesc = "" +
 	"\x0fensemble_agreed\x18\t \x01(\x05R\x0eensembleAgreed\x12-\n" +
 	"\x12ensemble_disagreed\x18\n" +
 	" \x01(\x05R\x11ensembleDisagreed\x12'\n" +
-	"\x04gaps\x18\v \x03(\v2\x13.agni.v1.derive.GapR\x04gaps\"I\n" +
+	"\x04gaps\x18\v \x03(\v2\x13.agni.v1.derive.GapR\x04gaps\x12L\n" +
+	"\x11parameter_regions\x18\x0e \x03(\v2\x1f.agni.v1.derive.ParameterRegionR\x10parameterRegions\"d\n" +
+	"\x0fParameterRegion\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x19\n" +
+	"\btable_id\x18\x02 \x01(\tR\atableId\x12\x10\n" +
+	"\x03row\x18\x03 \x01(\x05R\x03row\x12\x10\n" +
+	"\x03col\x18\x04 \x01(\x05R\x03col\"I\n" +
 	"\x03Gap\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06region\x18\x02 \x01(\tR\x06region\x12\x16\n" +
@@ -1088,7 +1177,7 @@ func file_agni_v1_derive_derive_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_derive_derive_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_agni_v1_derive_derive_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_agni_v1_derive_derive_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_agni_v1_derive_derive_proto_goTypes = []any{
 	(PinColumnAxis)(0),        // 0: agni.v1.derive.PinColumnAxis
 	(MuxLayout)(0),            // 1: agni.v1.derive.MuxLayout
@@ -1101,25 +1190,27 @@ var file_agni_v1_derive_derive_proto_goTypes = []any{
 	(*MuxFunctionColumn)(nil), // 8: agni.v1.derive.MuxFunctionColumn
 	(*Patch)(nil),             // 9: agni.v1.derive.Patch
 	(*RunManifest)(nil),       // 10: agni.v1.derive.RunManifest
-	(*Gap)(nil),               // 11: agni.v1.derive.Gap
-	nil,                       // 12: agni.v1.derive.Recipe.AttributesEntry
+	(*ParameterRegion)(nil),   // 11: agni.v1.derive.ParameterRegion
+	(*Gap)(nil),               // 12: agni.v1.derive.Gap
+	nil,                       // 13: agni.v1.derive.Recipe.AttributesEntry
 }
 var file_agni_v1_derive_derive_proto_depIdxs = []int32{
 	3,  // 0: agni.v1.derive.Recipe.tables:type_name -> agni.v1.derive.TableRule
 	5,  // 1: agni.v1.derive.Recipe.pin_tables:type_name -> agni.v1.derive.PinTableRule
 	6,  // 2: agni.v1.derive.Recipe.mux_tables:type_name -> agni.v1.derive.MuxTableRule
-	12, // 3: agni.v1.derive.Recipe.attributes:type_name -> agni.v1.derive.Recipe.AttributesEntry
+	13, // 3: agni.v1.derive.Recipe.attributes:type_name -> agni.v1.derive.Recipe.AttributesEntry
 	4,  // 4: agni.v1.derive.TableRule.symbols:type_name -> agni.v1.derive.SymbolRule
 	0,  // 5: agni.v1.derive.PinTableRule.column_axis:type_name -> agni.v1.derive.PinColumnAxis
 	1,  // 6: agni.v1.derive.MuxTableRule.layout:type_name -> agni.v1.derive.MuxLayout
 	7,  // 7: agni.v1.derive.MuxTableRule.number_columns:type_name -> agni.v1.derive.MuxNumberColumn
 	8,  // 8: agni.v1.derive.MuxTableRule.function_columns:type_name -> agni.v1.derive.MuxFunctionColumn
-	11, // 9: agni.v1.derive.RunManifest.gaps:type_name -> agni.v1.derive.Gap
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	12, // 9: agni.v1.derive.RunManifest.gaps:type_name -> agni.v1.derive.Gap
+	11, // 10: agni.v1.derive.RunManifest.parameter_regions:type_name -> agni.v1.derive.ParameterRegion
+	11, // [11:11] is the sub-list for method output_type
+	11, // [11:11] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_derive_derive_proto_init() }
@@ -1133,7 +1224,7 @@ func file_agni_v1_derive_derive_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_derive_derive_proto_rawDesc), len(file_agni_v1_derive_derive_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

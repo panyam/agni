@@ -266,6 +266,34 @@ func TestExtractSymbollessTable(t *testing.T) {
 	}
 }
 
+// Every emitted parameter has a region in the manifest, in the same order, naming a cell that
+// exists and holds the value, so a proposal can cite it (agni issue 261).
+func TestManifestLocatesEveryParameter(t *testing.T) {
+	fx := loadDocFixture(t, "bss138-raw-docir.textproto")
+	recipes, _ := loadArtifacts(t)
+	spec, manifest, err := Run(fx, recipes, nil, Identity{MPN: "BSS138"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(spec.Parameters) == 0 || len(manifest.ParameterRegions) != len(spec.Parameters) {
+		t.Fatalf("%d regions for %d parameters", len(manifest.ParameterRegions), len(spec.Parameters))
+	}
+	for i, p := range spec.Parameters {
+		r := manifest.ParameterRegions[i]
+		var cell *docpb.Cell
+		for _, pg := range fx.Pages {
+			for _, tb := range pg.Tables {
+				if pg.Number == r.Page && tb.Id == r.TableId {
+					cell = doc.CellAt(tb, r.Row, r.Col)
+				}
+			}
+		}
+		if cell == nil || strings.TrimSpace(cell.Text) == "" {
+			t.Errorf("%s (%s): region %v names no cell with text", p.Symbol, p.Name, r)
+		}
+	}
+}
+
 // A recipe names the symbol of a row the table prints without one (agni issue 1207). The first
 // rule that matches the row's name wins, a row no rule matches keeps an empty symbol, and a
 // relation in parentheses is not read as a symbol.
@@ -308,13 +336,17 @@ func TestRecipeNamesASymbollessRow(t *testing.T) {
 			},
 		}},
 	}}
-	spec, _, err := Run(d, recipes, nil, Identity{MPN: "LM1117"})
+	spec, manifest, err := Run(d, recipes, nil, Identity{MPN: "LM1117"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := map[string]string{}
 	for _, p := range spec.Parameters {
 		got[p.Name] = p.Symbol
+	}
+	// The input voltage row's value is its MAX cell, row 1 column 2.
+	if r := manifest.ParameterRegions[0]; r.TableId != "p1.t1" || r.Row != 1 || r.Col != 2 {
+		t.Errorf("input voltage region = %v, want p1.t1 row 1 column 2", r)
 	}
 	want := map[string]string{
 		"Input voltage (VIN to GND)":   "VIN",

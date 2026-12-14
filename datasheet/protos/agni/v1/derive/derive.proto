@@ -226,6 +226,21 @@ message RunManifest {
   int32 ensemble_agreed = 9;
   int32 ensemble_disagreed = 10;
   repeated Gap gaps = 11;
+  // parameter_regions says where each emitted parameter was read, one entry per
+  // PartSpec.parameters entry and in the same order (agni issue 261). A proposal cites the
+  // exact cell, so a person checks it against the page at a glance.
+  repeated ParameterRegion parameter_regions = 14;
+}
+
+// ParameterRegion locates the cell a derived parameter's value came from.
+message ParameterRegion {
+  int32 page = 1;
+  // table_id is the doc-IR Table.id.
+  string table_id = 2;
+  // row and col name the cell holding the value: the max column when the row states one,
+  // else the min, the typ, or the ratings column.
+  int32 row = 3;
+  int32 col = 4;
 }
 
 // Gap is one thing the run saw and did not extract, with enough locator to act on
