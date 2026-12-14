@@ -40,3 +40,4 @@ This file covers building, testing and previewing the docsite, its figures, and 
 ## Naming flags in prose
 
 - **`TestDocsNameNoFlagTheCLILacks` fails a page that names a `--flag` agni does not define**, another tool's flag included. Describe the option in words, or add the string to `docFlagExceptions` with its reason (agni 1660).
+- **`TestDocumentedCommandsParse` pins how many `agni` commands the docs' fences hold** (`docCommandCount` in `cmd/agni/doccommands_test.go`). A docs change that adds or drops a command block moves it, so update the count in the same PR once you know why it moved.
