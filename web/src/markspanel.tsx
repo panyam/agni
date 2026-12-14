@@ -15,7 +15,7 @@ function MarksPanel(props: { state: () => MarksState; onSelect: (row: MarkRow) =
       </Show>
       <Show
         when={s().available}
-        fallback={<div class="marks-empty">This viewer keeps no marks. Open the design with agni open, or on a server started with --store.</div>}
+        fallback={<div class="marks-empty">This viewer keeps no marks.</div>}
       >
         <Show when={s().marks.length > 0} fallback={<div class="marks-empty">No marks yet. Select a part, a pin or a net, and press B or mark in Properties.</div>}>
           <ul class="marks-list">
