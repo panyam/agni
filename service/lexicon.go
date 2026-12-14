@@ -71,11 +71,44 @@ func (s *LexiconService) GetLexicon(ctx context.Context, req *webapi.GetLexiconR
 		}
 		conv, src = cand, webapi.LexiconSource_LEXICON_SOURCE_REQUEST
 	}
-	return &webapi.GetLexiconResponse{
+	resp := &webapi.GetLexiconResponse{
 		Entries:    lexiconEntries(conv, src),
 		Effective:  classify.EffectiveLexicon(conv.GetLexicon()),
 		Convention: conv,
-	}, nil
+	}
+	if req.GetMakerMisses() {
+		_, m, err := NewPropertyService(s.checks).claimModel(ctx, req.GetSnapshot())
+		if err != nil {
+			return nil, err
+		}
+		resp.MakerMisses = groupMakerMisses(check.MakerMisses(m))
+	}
+	return resp, nil
+}
+
+// groupMakerMisses folds the parts' maker misses into one per part number and part maker, in
+// part-number order, so a maker spelled one way on 40 resistors is one lexicon entry to add. The
+// snapshot's own lexicon judged them, whatever candidate the request sent (agni issue 2551).
+func groupMakerMisses(ms []check.MakerMiss) []*webapi.MakerMiss {
+	var out []*webapi.MakerMiss
+	at := map[string]*webapi.MakerMiss{}
+	for _, x := range ms {
+		key := strings.ToUpper(x.MPN) + "\x00" + x.Maker
+		g, ok := at[key]
+		if !ok {
+			g = &webapi.MakerMiss{Mpn: x.MPN, PartMaker: x.Maker, DatasheetMakers: x.Datasheets}
+			at[key] = g
+			out = append(out, g)
+		}
+		g.RefDes = append(g.RefDes, x.RefDes)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].GetMpn() != out[j].GetMpn() {
+			return out[i].GetMpn() < out[j].GetMpn()
+		}
+		return out[i].GetPartMaker() < out[j].GetPartMaker()
+	})
+	return out
 }
 
 // RenderConvention writes a convention as a conventions file.

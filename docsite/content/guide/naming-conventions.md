@@ -475,6 +475,21 @@ TI, ON Semiconductor and STMicroelectronics. A legal word such as Inc. needs no 
 a division a maker's own name begins, such as Vishay Siliconix for Vishay. `replace: true` on a maker
 drops its built-in names.
 
+A typo or a cut word, such as `Acme Semi` for `Acme Semiconductor`, needs an entry. Until it has
+one, the part is judged against no datasheet entry. `agni lexicon <design> --makers` lists each maker
+the design names for a part number the datasheets have only from other makers, and prints the entry
+to add (agni issue 2551):
+
+```
+note: 2 part(s) (U2, U10) name maker "Acme Semi" for AC1234-X; the datasheets have it only from Acme Semiconductor
+
+To join them, add to the conventions file's lexicon:
+
+lexicon:
+  manufacturer:
+    "Acme Semiconductor": { keys: ["Acme Semi"] }
+```
+
 Keys match without regard to case and are tried in order. The first key holding a non-empty value
 on the part gives the answer. Each list is added to the built-ins, after them, unless you say
 `replace: true`. A part is not fitted when any of its `dnp` keys holds one of the `dnp_values`, so

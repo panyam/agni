@@ -293,20 +293,24 @@ class WorkItem(_message.Message):
     def __init__(self, dependency: _Optional[_Union[UnmetDependency, _Mapping]] = ..., blocked: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class UnmetDependency(_message.Message):
-    __slots__ = ("mpn", "manufacturer", "symbol", "spec_absent", "source", "document")
+    __slots__ = ("mpn", "manufacturer", "symbol", "spec_absent", "source", "document", "part_maker", "datasheet_makers")
     MPN_FIELD_NUMBER: _ClassVar[int]
     MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     SYMBOL_FIELD_NUMBER: _ClassVar[int]
     SPEC_ABSENT_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    PART_MAKER_FIELD_NUMBER: _ClassVar[int]
+    DATASHEET_MAKERS_FIELD_NUMBER: _ClassVar[int]
     mpn: str
     manufacturer: str
     symbol: str
     spec_absent: bool
     source: _param_pb2.ResolutionSource
     document: str
-    def __init__(self, mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., symbol: _Optional[str] = ..., spec_absent: _Optional[bool] = ..., source: _Optional[_Union[_param_pb2.ResolutionSource, str]] = ..., document: _Optional[str] = ...) -> None: ...
+    part_maker: str
+    datasheet_makers: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., symbol: _Optional[str] = ..., spec_absent: _Optional[bool] = ..., source: _Optional[_Union[_param_pb2.ResolutionSource, str]] = ..., document: _Optional[str] = ..., part_maker: _Optional[str] = ..., datasheet_makers: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class ReviewArea(_message.Message):
     __slots__ = ("name", "items")

@@ -9331,6 +9331,12 @@ impl serde::Serialize for UnmetDependency {
         if !self.document.is_empty() {
             len += 1;
         }
+        if !self.part_maker.is_empty() {
+            len += 1;
+        }
+        if !self.datasheet_makers.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.UnmetDependency", len)?;
         if !self.mpn.is_empty() {
             struct_ser.serialize_field("mpn", &self.mpn)?;
@@ -9352,6 +9358,12 @@ impl serde::Serialize for UnmetDependency {
         if !self.document.is_empty() {
             struct_ser.serialize_field("document", &self.document)?;
         }
+        if !self.part_maker.is_empty() {
+            struct_ser.serialize_field("partMaker", &self.part_maker)?;
+        }
+        if !self.datasheet_makers.is_empty() {
+            struct_ser.serialize_field("datasheetMakers", &self.datasheet_makers)?;
+        }
         struct_ser.end()
     }
 }
@@ -9369,6 +9381,10 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
             "specAbsent",
             "source",
             "document",
+            "part_maker",
+            "partMaker",
+            "datasheet_makers",
+            "datasheetMakers",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -9379,6 +9395,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
             SpecAbsent,
             Source,
             Document,
+            PartMaker,
+            DatasheetMakers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -9406,6 +9424,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                             "specAbsent" | "spec_absent" => Ok(GeneratedField::SpecAbsent),
                             "source" => Ok(GeneratedField::Source),
                             "document" => Ok(GeneratedField::Document),
+                            "partMaker" | "part_maker" => Ok(GeneratedField::PartMaker),
+                            "datasheetMakers" | "datasheet_makers" => Ok(GeneratedField::DatasheetMakers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -9431,6 +9451,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                 let mut spec_absent__ = None;
                 let mut source__ = None;
                 let mut document__ = None;
+                let mut part_maker__ = None;
+                let mut datasheet_makers__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mpn => {
@@ -9469,6 +9491,18 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                             }
                             document__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::PartMaker => {
+                            if part_maker__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partMaker"));
+                            }
+                            part_maker__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DatasheetMakers => {
+                            if datasheet_makers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheetMakers"));
+                            }
+                            datasheet_makers__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(UnmetDependency {
@@ -9478,6 +9512,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                     spec_absent: spec_absent__.unwrap_or_default(),
                     source: source__.unwrap_or_default(),
                     document: document__.unwrap_or_default(),
+                    part_maker: part_maker__.unwrap_or_default(),
+                    datasheet_makers: datasheet_makers__.unwrap_or_default(),
                 })
             }
         }

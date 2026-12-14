@@ -517,6 +517,12 @@ message UnmetDependency {
   // The mount URI of the part's datasheet, when the tier knows one, so a person can open the
   // document the value should come from.
   string document = 6;
+  // part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+  // part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+  // entry joining the two names, not a document. part_maker is the part's maker as the design states
+  // it, and datasheet_makers the makers the entries name.
+  string part_maker = 7;
+  repeated string datasheet_makers = 8;
 }
 
 // ReviewArea groups an area's item outcomes (the wire form of review.AreaResult).

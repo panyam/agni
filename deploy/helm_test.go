@@ -1468,3 +1468,97 @@ func TestTheChartsServePodsPassWritesOnToIngest(t *testing.T) {
 		t.Error("a single pod with ingest off passes --ingest-url")
 	}
 }
+
+// dsSets run the datasheet pods alone over a bucket corpus, as a platform that deploys the agni pods
+// through its own chart pastes them into its extra objects (agni issue 2554).
+var dsSets = []string{"datasheets.enabled=true", "datasheets.host=ds.example.com",
+	"datasheets.corpus=s3://bucket/corpus", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni",
+	"render.only={datasheets}"}
+
+// The datasheet pods take the platform's ServiceAccount, labels, env, image and secrets, as the
+// ingest and hub pods do under render.only (agni issue 2554).
+func TestTheChartRendersTheDatasheetPodsForAPlatform(t *testing.T) {
+	ms := mustRender(t, append(slices.Clone(dsSets),
+		"serviceAccount.name=platform-sa", "podLabels.team=boards",
+		"datasheets.image.full=registry.example/agnids@sha256:0123",
+		"envFrom[0].configMapRef.name=platform-env",
+		"datasheets.connectionsKey=file:/mnt/platform/connections-key",
+		"datasheets.extraVolumes[0].name=platform-secrets",
+		"datasheets.extraVolumes[0].csi.driver=secrets-store.csi.k8s.io",
+		"datasheets.extraVolumeMounts[0].name=platform-secrets",
+		"datasheets.extraVolumeMounts[0].mountPath=/mnt/platform")...)
+	if got := names(ms); slices.Contains(got, "Deployment/agni") || slices.Contains(got, "ServiceAccount/agni") {
+		t.Errorf("render.only={datasheets} renders %v; want only the datasheet pieces", got)
+	}
+	pods := 0
+	for _, name := range []string{"agni-datasheets", "agni-params"} {
+		d := find(t, ms, "Deployment", name)
+		pods++
+		pod := d.Spec.Template
+		if pod.Spec.ServiceAccountName != "platform-sa" {
+			t.Errorf("%s runs as ServiceAccount %q; want platform-sa", name, pod.Spec.ServiceAccountName)
+		}
+		if pod.Metadata.Labels["team"] != "boards" {
+			t.Errorf("%s labels %v; want podLabels' team=boards", name, pod.Metadata.Labels)
+		}
+		c := pod.Spec.Containers[0]
+		if c.Image != "registry.example/agnids@sha256:0123" {
+			t.Errorf("%s runs %s; want datasheets.image.full", name, c.Image)
+		}
+		if len(c.EnvFrom) != 1 {
+			t.Errorf("%s envFrom = %v; want the platform's ConfigMap", name, c.EnvFrom)
+		}
+		mounted := false
+		for _, m := range c.VolumeMounts {
+			mounted = mounted || m.MountPath == "/mnt/platform"
+		}
+		if !mounted {
+			t.Errorf("%s mounts no /mnt/platform; want the platform's secrets volume", name)
+		}
+		for _, v := range pod.Spec.Volumes {
+			if v.Name == "secrets" {
+				t.Errorf("%s mounts the chart's Secret, which a platform with its own key path may not have", name)
+			}
+		}
+		if name == "agni-datasheets" {
+			if v, _ := argValue(c.Args, "--connections-key"); v != "file:/mnt/platform/connections-key" {
+				t.Errorf("the workbench reads its key from %q; want datasheets.connectionsKey", v)
+			}
+		}
+	}
+	if pods != 2 {
+		t.Fatalf("checked %d datasheet pods; want the workbench and the read pods", pods)
+	}
+
+	// Without those values the pods run the chart's image and read the chart's Secret, as before.
+	ms = mustRender(t, dsSets...)
+	wb := find(t, ms, "Deployment", "agni-datasheets").Spec.Template.Spec
+	if v, _ := argValue(wb.Containers[0].Args, "--connections-key"); v != "file:/run/secrets/agni/connections-key" {
+		t.Errorf("with no connectionsKey the workbench reads its key from %q; want the chart's Secret", v)
+	}
+	if !strings.HasPrefix(wb.Containers[0].Image, "ghcr.io/panyam/agnids:") || wb.ServiceAccountName != "" {
+		t.Errorf("with no platform values the workbench runs %s as %q; want the chart's image and the default ServiceAccount",
+			wb.Containers[0].Image, wb.ServiceAccountName)
+	}
+	secret := false
+	for _, v := range wb.Volumes {
+		secret = secret || v.Name == "secrets"
+	}
+	if !secret {
+		t.Error("with no connectionsKey the workbench mounts no chart Secret")
+	}
+}
+
+// With workload identity and no ServiceAccount of the platform's, render.only={datasheets} makes the
+// chart's own ServiceAccount, and the datasheet pods run as it, so a bucket corpus signs in.
+func TestTheDatasheetPodsRunAsTheWorkloadIdentity(t *testing.T) {
+	ms := mustRender(t, append(slices.Clone(dsSets), "azure.identity.clientId=11111111-2222-3333-4444-555555555555")...)
+	find(t, ms, "ServiceAccount", "agni")
+	for _, name := range []string{"agni-datasheets", "agni-params"} {
+		pod := find(t, ms, "Deployment", name).Spec.Template
+		if pod.Spec.ServiceAccountName != "agni" || pod.Metadata.Labels["azure.workload.identity/use"] != "true" {
+			t.Errorf("%s runs as %q with labels %v; want ServiceAccount agni and the workload identity label",
+				name, pod.Spec.ServiceAccountName, pod.Metadata.Labels)
+		}
+	}
+}

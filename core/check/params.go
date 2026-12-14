@@ -826,6 +826,13 @@ type UnmetDependency struct {
 	// SpecAbsent separates "no spec for this part" from "a spec that states no such symbol", because the
 	// next step differs (extract a document, versus find one fact in one already read).
 	SpecAbsent bool
+	// PartMaker and DatasheetMakers are set when SpecAbsent is only because the datasheets have the part
+	// number from other makers than the part's (agni issue 2551). The fix is then a lexicon entry, not a
+	// document. PartMaker is the part's maker as the design states it, and DatasheetMakers the makers
+	// the entries name.
+	// Both are left out of JSON when empty, so a results record made before them reads unchanged.
+	PartMaker       string   `json:",omitempty"`
+	DatasheetMakers []string `json:",omitempty"`
 	// Source is how the datasheet tier answered when the run asked for the symbol, and Document is
 	// the part's datasheet when the tier knows one (agni issue 1207). Both are zero when the tier does
 	// not resolve.
@@ -845,6 +852,11 @@ func MissingParams(m Model, refDes string, symbols []string) UnmetDependency {
 	d := UnmetDependency{
 		MPN: strings.TrimSpace(m.ComponentMPN(refDes)), Manufacturer: spec.GetManufacturer(),
 		Symbol: strings.Join(symbols, "/"), SpecAbsent: spec == nil,
+	}
+	if spec == nil {
+		if miss := makerMissOf(m, refDes); miss != nil {
+			d.PartMaker, d.DatasheetMakers = miss.Maker, miss.Datasheets
+		}
 	}
 	for _, s := range symbols {
 		r := m.ParamResolution(refDes, s)
@@ -898,9 +910,13 @@ func UnseededSymbols(m Model, syms []string, classes []string) []UnmetDependency
 				continue
 			}
 			seen[key] = true
-			out = append(out, UnmetDependency{
+			d := UnmetDependency{
 				MPN: mpn, Manufacturer: spec.GetManufacturer(), Symbol: s, SpecAbsent: spec == nil,
-			})
+			}
+			if miss := makerMissOf(m, c.RefDes); spec == nil && miss != nil {
+				d.PartMaker, d.DatasheetMakers = miss.Maker, miss.Datasheets
+			}
+			out = append(out, d)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {

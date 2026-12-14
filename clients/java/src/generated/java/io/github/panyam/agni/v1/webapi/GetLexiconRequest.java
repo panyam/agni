@@ -138,6 +138,22 @@ private static final long serialVersionUID = 0L;
     return candidate_ == null ? io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance() : candidate_;
   }
 
+  public static final int MAKER_MISSES_FIELD_NUMBER = 3;
+  private boolean makerMisses_ = false;
+  /**
+   * <pre>
+   * maker_misses asks for the response's maker_misses. Working them out reads the design and its
+   * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+   * </pre>
+   *
+   * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
+   * @return The makerMisses.
+   */
+  @java.lang.Override
+  public boolean getMakerMisses() {
+    return makerMisses_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -158,6 +174,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(2, getCandidate());
     }
+    if (makerMisses_ != false) {
+      output.writeBool(3, makerMisses_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -168,6 +187,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(2, getCandidate());
+    }
+    if (makerMisses_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(3, makerMisses_);
     }
     return size;
   }
@@ -200,6 +223,8 @@ private static final long serialVersionUID = 0L;
       if (!getCandidate()
           .equals(other.getCandidate())) return false;
     }
+    if (getMakerMisses()
+        != other.getMakerMisses()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -217,6 +242,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + CANDIDATE_FIELD_NUMBER;
       hash = (53 * hash) + getCandidate().hashCode();
     }
+    hash = (37 * hash) + MAKER_MISSES_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getMakerMisses());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -360,6 +388,7 @@ private static final long serialVersionUID = 0L;
         candidateBuilder_.dispose();
         candidateBuilder_ = null;
       }
+      makerMisses_ = false;
       return this;
     }
 
@@ -403,6 +432,9 @@ private static final long serialVersionUID = 0L;
             : candidateBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.makerMisses_ = makerMisses_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -425,6 +457,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasCandidate()) {
         mergeCandidate(other.getCandidate());
+      }
+      if (other.getMakerMisses() != false) {
+        setMakerMisses(other.getMakerMisses());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -462,6 +497,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 24: {
+              makerMisses_ = input.readBool();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -733,6 +773,53 @@ private static final long serialVersionUID = 0L;
         candidate_ = null;
       }
       return candidateBuilder_;
+    }
+
+    private boolean makerMisses_ ;
+    /**
+     * <pre>
+     * maker_misses asks for the response's maker_misses. Working them out reads the design and its
+     * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+     * </pre>
+     *
+     * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
+     * @return The makerMisses.
+     */
+    @java.lang.Override
+    public boolean getMakerMisses() {
+      return makerMisses_;
+    }
+    /**
+     * <pre>
+     * maker_misses asks for the response's maker_misses. Working them out reads the design and its
+     * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+     * </pre>
+     *
+     * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
+     * @param value The makerMisses to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMakerMisses(boolean value) {
+
+      makerMisses_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses asks for the response's maker_misses. Working them out reads the design and its
+     * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+     * </pre>
+     *
+     * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMakerMisses() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      makerMisses_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetLexiconRequest)

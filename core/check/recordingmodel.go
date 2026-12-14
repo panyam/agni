@@ -73,6 +73,12 @@ func (r *RecordingModel) PartSpecs(refDes string) []*parampb.PartSpec {
 	return PartSpecs(r.Model, refDes)
 }
 
+// MakerMisses reads the param tier, as PartSpec does.
+func (r *RecordingModel) MakerMisses() []MakerMiss {
+	r.note(TierParam)
+	return MakerMisses(r.Model)
+}
+
 // ParamResolution reads the param tier, as PartSpec does.
 func (r *RecordingModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
 	r.note(TierParam)

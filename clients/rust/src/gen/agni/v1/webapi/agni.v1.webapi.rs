@@ -5743,6 +5743,27 @@ pub struct GetLexiconRequest {
     /// It reads nothing of the design.
     #[prost(message, optional, tag="2")]
     pub candidate: ::core::option::Option<super::config::NamingConvention>,
+    /// maker_misses asks for the response's maker_misses. Working them out reads the design and its
+    /// datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
+    #[prost(bool, tag="3")]
+    pub maker_misses: bool,
+}
+/// A MakerMiss is a maker a design names for a part number that the datasheets have only from other
+/// makers, so the parts are judged against no entry (agni issue 2551). A manufacturer entry in the
+/// lexicon, naming part_maker as one of a datasheet maker's keys, joins them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MakerMiss {
+    #[prost(string, tag="1")]
+    pub mpn: ::prost::alloc::string::String,
+    /// part_maker is the maker as the design states it.
+    #[prost(string, tag="2")]
+    pub part_maker: ::prost::alloc::string::String,
+    /// datasheet_makers are the makers the part number's entries name, sorted. Empty when none names one.
+    #[prost(string, repeated, tag="3")]
+    pub datasheet_makers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// ref_des are the parts that name part_maker for mpn, in designator order.
+    #[prost(string, repeated, tag="4")]
+    pub ref_des: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetLexiconResponse {
@@ -5760,6 +5781,10 @@ pub struct GetLexiconResponse {
     /// from `effective` would have no rules, and the convention's rules would stop running.
     #[prost(message, optional, tag="3")]
     pub convention: ::core::option::Option<super::config::NamingConvention>,
+    /// maker_misses are set when the request asks for them: one per part number and part maker, in
+    /// part-number order.
+    #[prost(message, repeated, tag="4")]
+    pub maker_misses: ::prost::alloc::vec::Vec<MakerMiss>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ExplainNetRequest {

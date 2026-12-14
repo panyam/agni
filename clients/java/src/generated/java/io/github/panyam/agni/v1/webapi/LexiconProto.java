@@ -37,6 +37,11 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_GetLexiconRequest_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_MakerMiss_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_MakerMiss_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_webapi_GetLexiconResponse_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -88,51 +93,57 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
       "lue\030\003 \001(\tR\005value\0225\n\006source\030\004 \001(\0162\035.agni." +
       "v1.webapi.LexiconSourceR\006source\022\036\n\nconve" +
       "ntion\030\005 \001(\tR\nconvention\022\032\n\010replaced\030\006 \001(" +
-      "\010R\010replaced\"o\n\021GetLexiconRequest\022\032\n\010snap" +
-      "shot\030\001 \001(\tR\010snapshot\022>\n\tcandidate\030\002 \001(\0132" +
-      " .agni.v1.config.NamingConventionR\tcandi" +
-      "date\"\313\001\n\022GetLexiconResponse\0226\n\007entries\030\001" +
-      " \003(\0132\034.agni.v1.webapi.LexiconEntryR\007entr" +
-      "ies\022;\n\teffective\030\002 \001(\0132\035.agni.v1.config." +
-      "NamingLexiconR\teffective\022@\n\nconvention\030\003" +
-      " \001(\0132 .agni.v1.config.NamingConventionR\n" +
-      "convention\"A\n\021ExplainNetRequest\022\032\n\010snaps" +
-      "hot\030\001 \001(\tR\010snapshot\022\020\n\003net\030\002 \001(\tR\003net\"\267\001" +
-      "\n\022ExplainNetResponse\022\020\n\003net\030\001 \001(\tR\003net\022)" +
-      "\n\005roles\030\002 \003(\0132\023.agni.v1.ir.NetRoleR\005role" +
-      "s\0226\n\007matches\030\003 \003(\0132\034.agni.v1.webapi.Lexi" +
-      "conEntryR\007matches\022,\n\006claims\030\004 \003(\0132\024.agni" +
-      ".v1.ir.PropertyR\006claims\"x\n\026CompareLexico" +
-      "nsRequest\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\022B\n" +
-      "\013conventions\030\002 \001(\0132 .agni.v1.config.Nami" +
-      "ngConventionR\013conventions\"H\n\027CompareLexi" +
-      "consResponse\022-\n\006tables\030\001 \003(\0132\025.agni.v1.w" +
-      "ebapi.TableR\006tables\"]\n\027RenderConventionR" +
-      "equest\022B\n\013conventions\030\001 \001(\0132 .agni.v1.co" +
-      "nfig.NamingConventionR\013conventions\"s\n\030Re" +
-      "nderConventionResponse\022\030\n\007content\030\001 \001(\014R" +
-      "\007content\022!\n\014content_type\030\002 \001(\tR\013contentT" +
-      "ype\022\032\n\010filename\030\003 \001(\tR\010filename*\325\001\n\rLexi" +
-      "conSource\022\036\n\032LEXICON_SOURCE_UNSPECIFIED\020" +
-      "\000\022\032\n\026LEXICON_SOURCE_BUILTIN\020\001\022\031\n\025LEXICON" +
-      "_SOURCE_SERVER\020\002\022\032\n\026LEXICON_SOURCE_PROJE" +
-      "CT\020\003\022\031\n\025LEXICON_SOURCE_DESIGN\020\004\022\032\n\026LEXIC" +
-      "ON_SOURCE_REQUEST\020\005\022\032\n\026LEXICON_SOURCE_LI" +
-      "BRARY\020\0062\205\003\n\016LexiconService\022S\n\nGetLexicon" +
-      "\022!.agni.v1.webapi.GetLexiconRequest\032\".ag" +
-      "ni.v1.webapi.GetLexiconResponse\022S\n\nExpla" +
-      "inNet\022!.agni.v1.webapi.ExplainNetRequest" +
-      "\032\".agni.v1.webapi.ExplainNetResponse\022b\n\017" +
-      "CompareLexicons\022&.agni.v1.webapi.Compare" +
-      "LexiconsRequest\032\'.agni.v1.webapi.Compare" +
-      "LexiconsResponse\022e\n\020RenderConvention\022\'.a" +
-      "gni.v1.webapi.RenderConventionRequest\032(." +
-      "agni.v1.webapi.RenderConventionResponseB" +
-      "\267\001\n\037io.github.panyam.agni.v1.webapiB\014Lex" +
-      "iconProtoP\001Z,github.com/panyam/agni/gen/" +
-      "go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi" +
-      "\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMe" +
-      "tadata\352\002\020Agni::V1::Webapib\006proto3"
+      "\010R\010replaced\"\222\001\n\021GetLexiconRequest\022\032\n\010sna" +
+      "pshot\030\001 \001(\tR\010snapshot\022>\n\tcandidate\030\002 \001(\013" +
+      "2 .agni.v1.config.NamingConventionR\tcand" +
+      "idate\022!\n\014maker_misses\030\003 \001(\010R\013makerMisses" +
+      "\"\200\001\n\tMakerMiss\022\020\n\003mpn\030\001 \001(\tR\003mpn\022\035\n\npart" +
+      "_maker\030\002 \001(\tR\tpartMaker\022)\n\020datasheet_mak" +
+      "ers\030\003 \003(\tR\017datasheetMakers\022\027\n\007ref_des\030\004 " +
+      "\003(\tR\006refDes\"\211\002\n\022GetLexiconResponse\0226\n\007en" +
+      "tries\030\001 \003(\0132\034.agni.v1.webapi.LexiconEntr" +
+      "yR\007entries\022;\n\teffective\030\002 \001(\0132\035.agni.v1." +
+      "config.NamingLexiconR\teffective\022@\n\nconve" +
+      "ntion\030\003 \001(\0132 .agni.v1.config.NamingConve" +
+      "ntionR\nconvention\022<\n\014maker_misses\030\004 \003(\0132" +
+      "\031.agni.v1.webapi.MakerMissR\013makerMisses\"" +
+      "A\n\021ExplainNetRequest\022\032\n\010snapshot\030\001 \001(\tR\010" +
+      "snapshot\022\020\n\003net\030\002 \001(\tR\003net\"\267\001\n\022ExplainNe" +
+      "tResponse\022\020\n\003net\030\001 \001(\tR\003net\022)\n\005roles\030\002 \003" +
+      "(\0132\023.agni.v1.ir.NetRoleR\005roles\0226\n\007matche" +
+      "s\030\003 \003(\0132\034.agni.v1.webapi.LexiconEntryR\007m" +
+      "atches\022,\n\006claims\030\004 \003(\0132\024.agni.v1.ir.Prop" +
+      "ertyR\006claims\"x\n\026CompareLexiconsRequest\022\032" +
+      "\n\010snapshot\030\001 \001(\tR\010snapshot\022B\n\013convention" +
+      "s\030\002 \001(\0132 .agni.v1.config.NamingConventio" +
+      "nR\013conventions\"H\n\027CompareLexiconsRespons" +
+      "e\022-\n\006tables\030\001 \003(\0132\025.agni.v1.webapi.Table" +
+      "R\006tables\"]\n\027RenderConventionRequest\022B\n\013c" +
+      "onventions\030\001 \001(\0132 .agni.v1.config.Naming" +
+      "ConventionR\013conventions\"s\n\030RenderConvent" +
+      "ionResponse\022\030\n\007content\030\001 \001(\014R\007content\022!\n" +
+      "\014content_type\030\002 \001(\tR\013contentType\022\032\n\010file" +
+      "name\030\003 \001(\tR\010filename*\325\001\n\rLexiconSource\022\036" +
+      "\n\032LEXICON_SOURCE_UNSPECIFIED\020\000\022\032\n\026LEXICO" +
+      "N_SOURCE_BUILTIN\020\001\022\031\n\025LEXICON_SOURCE_SER" +
+      "VER\020\002\022\032\n\026LEXICON_SOURCE_PROJECT\020\003\022\031\n\025LEX" +
+      "ICON_SOURCE_DESIGN\020\004\022\032\n\026LEXICON_SOURCE_R" +
+      "EQUEST\020\005\022\032\n\026LEXICON_SOURCE_LIBRARY\020\0062\205\003\n" +
+      "\016LexiconService\022S\n\nGetLexicon\022!.agni.v1." +
+      "webapi.GetLexiconRequest\032\".agni.v1.webap" +
+      "i.GetLexiconResponse\022S\n\nExplainNet\022!.agn" +
+      "i.v1.webapi.ExplainNetRequest\032\".agni.v1." +
+      "webapi.ExplainNetResponse\022b\n\017CompareLexi" +
+      "cons\022&.agni.v1.webapi.CompareLexiconsReq" +
+      "uest\032\'.agni.v1.webapi.CompareLexiconsRes" +
+      "ponse\022e\n\020RenderConvention\022\'.agni.v1.weba" +
+      "pi.RenderConventionRequest\032(.agni.v1.web" +
+      "api.RenderConventionResponseB\267\001\n\037io.gith" +
+      "ub.panyam.agni.v1.webapiB\014LexiconProtoP\001" +
+      "Z,github.com/panyam/agni/gen/go/agni/v1/" +
+      "webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\" +
+      "Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Ag" +
+      "ni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -152,45 +163,51 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_GetLexiconRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetLexiconRequest_descriptor,
-        new java.lang.String[] { "Snapshot", "Candidate", });
-    internal_static_agni_v1_webapi_GetLexiconResponse_descriptor =
+        new java.lang.String[] { "Snapshot", "Candidate", "MakerMisses", });
+    internal_static_agni_v1_webapi_MakerMiss_descriptor =
       getDescriptor().getMessageType(2);
+    internal_static_agni_v1_webapi_MakerMiss_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_MakerMiss_descriptor,
+        new java.lang.String[] { "Mpn", "PartMaker", "DatasheetMakers", "RefDes", });
+    internal_static_agni_v1_webapi_GetLexiconResponse_descriptor =
+      getDescriptor().getMessageType(3);
     internal_static_agni_v1_webapi_GetLexiconResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetLexiconResponse_descriptor,
-        new java.lang.String[] { "Entries", "Effective", "Convention", });
+        new java.lang.String[] { "Entries", "Effective", "Convention", "MakerMisses", });
     internal_static_agni_v1_webapi_ExplainNetRequest_descriptor =
-      getDescriptor().getMessageType(3);
+      getDescriptor().getMessageType(4);
     internal_static_agni_v1_webapi_ExplainNetRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ExplainNetRequest_descriptor,
         new java.lang.String[] { "Snapshot", "Net", });
     internal_static_agni_v1_webapi_ExplainNetResponse_descriptor =
-      getDescriptor().getMessageType(4);
+      getDescriptor().getMessageType(5);
     internal_static_agni_v1_webapi_ExplainNetResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ExplainNetResponse_descriptor,
         new java.lang.String[] { "Net", "Roles", "Matches", "Claims", });
     internal_static_agni_v1_webapi_CompareLexiconsRequest_descriptor =
-      getDescriptor().getMessageType(5);
+      getDescriptor().getMessageType(6);
     internal_static_agni_v1_webapi_CompareLexiconsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CompareLexiconsRequest_descriptor,
         new java.lang.String[] { "Snapshot", "Conventions", });
     internal_static_agni_v1_webapi_CompareLexiconsResponse_descriptor =
-      getDescriptor().getMessageType(6);
+      getDescriptor().getMessageType(7);
     internal_static_agni_v1_webapi_CompareLexiconsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CompareLexiconsResponse_descriptor,
         new java.lang.String[] { "Tables", });
     internal_static_agni_v1_webapi_RenderConventionRequest_descriptor =
-      getDescriptor().getMessageType(7);
+      getDescriptor().getMessageType(8);
     internal_static_agni_v1_webapi_RenderConventionRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RenderConventionRequest_descriptor,
         new java.lang.String[] { "Conventions", });
     internal_static_agni_v1_webapi_RenderConventionResponse_descriptor =
-      getDescriptor().getMessageType(8);
+      getDescriptor().getMessageType(9);
     internal_static_agni_v1_webapi_RenderConventionResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RenderConventionResponse_descriptor,

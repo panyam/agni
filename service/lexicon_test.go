@@ -3,11 +3,15 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/check/naming"
+	"github.com/panyam/agni/core/param"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"google.golang.org/protobuf/proto"
 )
@@ -113,5 +117,54 @@ func TestRenderConventionRoundTrips(t *testing.T) {
 	}
 	if !proto.Equal(back, conv) {
 		t.Errorf("read back %v, want %v", back, conv)
+	}
+}
+
+// makerCorpus is a corpus with an entry per maker for each part number.
+type makerCorpus map[string][]*parampb.PartSpec
+
+func (c makerCorpus) Lookup(mpn string) *parampb.PartSpec {
+	if s := c[param.MPNKey(mpn)]; len(s) > 0 {
+		return s[0]
+	}
+	return nil
+}
+
+func (c makerCorpus) Candidates(mpn string) []*parampb.PartSpec { return c[param.MPNKey(mpn)] }
+
+// GetLexicon lists the maker misses when asked, one per part number and part maker, and leaves them
+// out otherwise, since working them out reads the design and its datasheets (agni issue 2551).
+func TestGetLexiconListsMakerMissesWhenAsked(t *testing.T) {
+	comp := func(ref, maker string) *ir.Component {
+		return &ir.Component{RefDes: ref, Mpn: "AC1234-X", Manufacturer: maker}
+	}
+	d := &ir.Design{Components: []*ir.Component{comp("U2", "Acme Semi"), comp("U10", "Acme Semi"), comp("U3", "Acme Semiconductor")}}
+	corpus := makerCorpus{"AC1234-X": {{Mpn: "AC1234-X", Manufacturer: "Acme Semiconductor"}}}
+	checks := NewCheckService(fakeLoader{design: d}, nil, corpus, "", nil, nil)
+	ctx := context.Background()
+	snap, err := checks.Snapshots().Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m/d/board.edn"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lex := NewLexiconService(checks)
+	resp, err := lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap.GetName(), MakerMisses: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms := resp.GetMakerMisses()
+	if len(ms) != 1 {
+		t.Fatalf("maker_misses = %v; want one, for Acme Semi on AC1234-X", ms)
+	}
+	if m := ms[0]; m.GetMpn() != "AC1234-X" || m.GetPartMaker() != "Acme Semi" ||
+		!slices.Equal(m.GetDatasheetMakers(), []string{"Acme Semiconductor"}) || !slices.Equal(m.GetRefDes(), []string{"U2", "U10"}) {
+		t.Errorf("the miss = %v; want Acme Semi on U2 and U10 against Acme Semiconductor", m)
+	}
+	resp, err = lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap.GetName()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.GetMakerMisses()) != 0 || len(resp.GetEntries()) == 0 {
+		t.Errorf("without maker_misses the response lists %d misses and %d entries; want none and the lexicon",
+			len(resp.GetMakerMisses()), len(resp.GetEntries()))
 	}
 }

@@ -29,6 +29,7 @@ private static final long serialVersionUID = 0L;
   }
   private GetLexiconResponse() {
     entries_ = java.util.Collections.emptyList();
+    makerMisses_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -204,6 +205,72 @@ private static final long serialVersionUID = 0L;
     return convention_ == null ? io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance() : convention_;
   }
 
+  public static final int MAKER_MISSES_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.MakerMiss> makerMisses_;
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.MakerMiss> getMakerMissesList() {
+    return makerMisses_;
+  }
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.MakerMissOrBuilder> 
+      getMakerMissesOrBuilderList() {
+    return makerMisses_;
+  }
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  @java.lang.Override
+  public int getMakerMissesCount() {
+    return makerMisses_.size();
+  }
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.MakerMiss getMakerMisses(int index) {
+    return makerMisses_.get(index);
+  }
+  /**
+   * <pre>
+   * maker_misses are set when the request asks for them: one per part number and part maker, in
+   * part-number order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.MakerMissOrBuilder getMakerMissesOrBuilder(
+      int index) {
+    return makerMisses_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -227,6 +294,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(3, getConvention());
     }
+    for (int i = 0; i < makerMisses_.size(); i++) {
+      output.writeMessage(4, makerMisses_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -248,6 +318,15 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(3, getConvention());
     }
+
+        {
+          final int count = makerMisses_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(makerMisses_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -284,6 +363,8 @@ private static final long serialVersionUID = 0L;
       if (!getConvention()
           .equals(other.getConvention())) return false;
     }
+    if (!getMakerMissesList()
+        .equals(other.getMakerMissesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -306,6 +387,10 @@ private static final long serialVersionUID = 0L;
     if (hasConvention()) {
       hash = (37 * hash) + CONVENTION_FIELD_NUMBER;
       hash = (53 * hash) + getConvention().hashCode();
+    }
+    if (getMakerMissesCount() > 0) {
+      hash = (37 * hash) + MAKER_MISSES_FIELD_NUMBER;
+      hash = (53 * hash) + getMakerMissesList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -440,6 +525,7 @@ private static final long serialVersionUID = 0L;
         internalGetEntriesFieldBuilder();
         internalGetEffectiveFieldBuilder();
         internalGetConventionFieldBuilder();
+        internalGetMakerMissesFieldBuilder();
       }
     }
     @java.lang.Override
@@ -463,6 +549,13 @@ private static final long serialVersionUID = 0L;
         conventionBuilder_.dispose();
         conventionBuilder_ = null;
       }
+      if (makerMissesBuilder_ == null) {
+        makerMisses_ = java.util.Collections.emptyList();
+      } else {
+        makerMisses_ = null;
+        makerMissesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000008);
       return this;
     }
 
@@ -504,6 +597,15 @@ private static final long serialVersionUID = 0L;
         result.entries_ = entries_;
       } else {
         result.entries_ = entriesBuilder_.build();
+      }
+      if (makerMissesBuilder_ == null) {
+        if (((bitField0_ & 0x00000008) != 0)) {
+          makerMisses_ = java.util.Collections.unmodifiableList(makerMisses_);
+          bitField0_ = (bitField0_ & ~0x00000008);
+        }
+        result.makerMisses_ = makerMisses_;
+      } else {
+        result.makerMisses_ = makerMissesBuilder_.build();
       }
     }
 
@@ -569,6 +671,32 @@ private static final long serialVersionUID = 0L;
       if (other.hasConvention()) {
         mergeConvention(other.getConvention());
       }
+      if (makerMissesBuilder_ == null) {
+        if (!other.makerMisses_.isEmpty()) {
+          if (makerMisses_.isEmpty()) {
+            makerMisses_ = other.makerMisses_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+          } else {
+            ensureMakerMissesIsMutable();
+            makerMisses_.addAll(other.makerMisses_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.makerMisses_.isEmpty()) {
+          if (makerMissesBuilder_.isEmpty()) {
+            makerMissesBuilder_.dispose();
+            makerMissesBuilder_ = null;
+            makerMisses_ = other.makerMisses_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+            makerMissesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetMakerMissesFieldBuilder() : null;
+          } else {
+            makerMissesBuilder_.addAllMessages(other.makerMisses_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -620,6 +748,19 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 34: {
+              io.github.panyam.agni.v1.webapi.MakerMiss m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.MakerMiss.parser(),
+                      extensionRegistry);
+              if (makerMissesBuilder_ == null) {
+                ensureMakerMissesIsMutable();
+                makerMisses_.add(m);
+              } else {
+                makerMissesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1305,6 +1446,330 @@ private static final long serialVersionUID = 0L;
         convention_ = null;
       }
       return conventionBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.MakerMiss> makerMisses_ =
+      java.util.Collections.emptyList();
+    private void ensureMakerMissesIsMutable() {
+      if (!((bitField0_ & 0x00000008) != 0)) {
+        makerMisses_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.MakerMiss>(makerMisses_);
+        bitField0_ |= 0x00000008;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.MakerMiss, io.github.panyam.agni.v1.webapi.MakerMiss.Builder, io.github.panyam.agni.v1.webapi.MakerMissOrBuilder> makerMissesBuilder_;
+
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.MakerMiss> getMakerMissesList() {
+      if (makerMissesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(makerMisses_);
+      } else {
+        return makerMissesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public int getMakerMissesCount() {
+      if (makerMissesBuilder_ == null) {
+        return makerMisses_.size();
+      } else {
+        return makerMissesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.MakerMiss getMakerMisses(int index) {
+      if (makerMissesBuilder_ == null) {
+        return makerMisses_.get(index);
+      } else {
+        return makerMissesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder setMakerMisses(
+        int index, io.github.panyam.agni.v1.webapi.MakerMiss value) {
+      if (makerMissesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureMakerMissesIsMutable();
+        makerMisses_.set(index, value);
+        onChanged();
+      } else {
+        makerMissesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder setMakerMisses(
+        int index, io.github.panyam.agni.v1.webapi.MakerMiss.Builder builderForValue) {
+      if (makerMissesBuilder_ == null) {
+        ensureMakerMissesIsMutable();
+        makerMisses_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        makerMissesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder addMakerMisses(io.github.panyam.agni.v1.webapi.MakerMiss value) {
+      if (makerMissesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureMakerMissesIsMutable();
+        makerMisses_.add(value);
+        onChanged();
+      } else {
+        makerMissesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder addMakerMisses(
+        int index, io.github.panyam.agni.v1.webapi.MakerMiss value) {
+      if (makerMissesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureMakerMissesIsMutable();
+        makerMisses_.add(index, value);
+        onChanged();
+      } else {
+        makerMissesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder addMakerMisses(
+        io.github.panyam.agni.v1.webapi.MakerMiss.Builder builderForValue) {
+      if (makerMissesBuilder_ == null) {
+        ensureMakerMissesIsMutable();
+        makerMisses_.add(builderForValue.build());
+        onChanged();
+      } else {
+        makerMissesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder addMakerMisses(
+        int index, io.github.panyam.agni.v1.webapi.MakerMiss.Builder builderForValue) {
+      if (makerMissesBuilder_ == null) {
+        ensureMakerMissesIsMutable();
+        makerMisses_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        makerMissesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder addAllMakerMisses(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.MakerMiss> values) {
+      if (makerMissesBuilder_ == null) {
+        ensureMakerMissesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, makerMisses_);
+        onChanged();
+      } else {
+        makerMissesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder clearMakerMisses() {
+      if (makerMissesBuilder_ == null) {
+        makerMisses_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000008);
+        onChanged();
+      } else {
+        makerMissesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public Builder removeMakerMisses(int index) {
+      if (makerMissesBuilder_ == null) {
+        ensureMakerMissesIsMutable();
+        makerMisses_.remove(index);
+        onChanged();
+      } else {
+        makerMissesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.MakerMiss.Builder getMakerMissesBuilder(
+        int index) {
+      return internalGetMakerMissesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.MakerMissOrBuilder getMakerMissesOrBuilder(
+        int index) {
+      if (makerMissesBuilder_ == null) {
+        return makerMisses_.get(index);  } else {
+        return makerMissesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.MakerMissOrBuilder> 
+         getMakerMissesOrBuilderList() {
+      if (makerMissesBuilder_ != null) {
+        return makerMissesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(makerMisses_);
+      }
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.MakerMiss.Builder addMakerMissesBuilder() {
+      return internalGetMakerMissesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.MakerMiss.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.MakerMiss.Builder addMakerMissesBuilder(
+        int index) {
+      return internalGetMakerMissesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.MakerMiss.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * maker_misses are set when the request asks for them: one per part number and part maker, in
+     * part-number order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.MakerMiss maker_misses = 4 [json_name = "makerMisses"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.MakerMiss.Builder> 
+         getMakerMissesBuilderList() {
+      return internalGetMakerMissesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.MakerMiss, io.github.panyam.agni.v1.webapi.MakerMiss.Builder, io.github.panyam.agni.v1.webapi.MakerMissOrBuilder> 
+        internalGetMakerMissesFieldBuilder() {
+      if (makerMissesBuilder_ == null) {
+        makerMissesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.MakerMiss, io.github.panyam.agni.v1.webapi.MakerMiss.Builder, io.github.panyam.agni.v1.webapi.MakerMissOrBuilder>(
+                makerMisses_,
+                ((bitField0_ & 0x00000008) != 0),
+                getParentForChildren(),
+                isClean());
+        makerMisses_ = null;
+      }
+      return makerMissesBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetLexiconResponse)

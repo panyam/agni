@@ -102,6 +102,9 @@ Integers are kept end to end.
       (figureGroup BOX  (color ...))      ; per figure class: color, pathWidth, textHeight
       (figureGroup PIN  (color ...))
       (figureGroup NET  (color ...)) ...)
+    (cell <top> ...                        ; the TOP cell holds the pages
+      (view ...)
+      (viewMap (instanceBackAnnotate ...))) ; back-annotation, where Xpedition writes it
     (cell (rename &id "PartType")          ; a PART TYPE
       (cellType GENERIC)
       (view (rename &id "view")
@@ -112,7 +115,7 @@ Integers are kept end to end.
   (design <Name>
     (cellRef <top> (libraryRef <lib>))
     (property ...)                         ; design-level attributes
-    (viewMap (instanceBackAnnotate ...))   ; back-annotation (section 6)
+    (viewMap (instanceBackAnnotate ...))   ; back-annotation here too (section 6)
     ... (contents ... (page ...) ...)))    ; the SHEETS live in the top cell view
 ```
 
@@ -224,7 +227,9 @@ the deliberate drops are known. Fidelity is lossy-bounded to a render subset.
 Back-annotation has one exception. Imagine an export that renumbers parts after layout. It pushes
 the new ref-des into the `instanceBackAnnotate` of a top-level instance. The page instance keeps its
 old inline `(designator "R4")`, or carries none, and the netlist names the part `R1001`. Both readers
-take the back-annotated designator over the inline one (agni issue 1228). So a placement is keyed by
+take the back-annotated designator over the inline one (agni issue 1228). EDIF 2 0 0 puts a
+`viewMap` inside a cell, beside its views, and Xpedition writes it in the top cell that `design`
+names. Both readers read that `viewMap` as well as one under `design` (agni issue 2555). So a placement is keyed by
 the ref-des that every rule and query uses, and a `.eds` read as a netlist agrees with its own
 geometry. The label is drawn where the inline designator placed it. A ref-des known only from
 back-annotation is keyed without a label, since the page gives it no position. An instance inside a

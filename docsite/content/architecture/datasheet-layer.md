@@ -883,6 +883,14 @@ person with that maker named. The workbench keeps a draft per maker, in a file n
 number and the maker, and promotion puts a new maker's entry in a file of its own. `GetDraft` and
 `PublishDraft` take an optional manufacturer.
 
+A design and a corpus can spell one maker two ways that `param.SameMaker` doesn't match, such as a
+typo or `Acme Semi` for `Acme Semiconductor`. The part then has no entry, though the corpus has its
+part number. `check.MakerMisses` lists those parts (agni issue 2551). A needs-data cell names both
+makers in place of "no spec", as `no entry from this part's maker, Acme Semi; the datasheets have
+Acme Semiconductor`, through `UnmetDependency.part_maker` and `datasheet_makers`. `agni lexicon
+--makers` prints a note per pair, and the `manufacturer` entry that joins them when the datasheets
+name one maker. `GetLexicon` returns the pairs when the request sets `maker_misses`.
+
 A design's summary lists the placements that name no part number (`unnumbered_parts`, and `agni
 stats`), since no entry joins to them. A BOM's approved alternates are still agni issue 2503.
 

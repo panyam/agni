@@ -582,6 +582,14 @@ pub struct UnmetDependency {
     /// document the value should come from.
     #[prost(string, tag="6")]
     pub document: ::prost::alloc::string::String,
+    /// part_maker and datasheet_makers are set when spec_absent is only because the datasheets have the
+    /// part number from makers other than the part's (agni issue 2551). The next step is then a lexicon
+    /// entry joining the two names, not a document. part_maker is the part's maker as the design states
+    /// it, and datasheet_makers the makers the entries name.
+    #[prost(string, tag="7")]
+    pub part_maker: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="8")]
+    pub datasheet_makers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// ReviewArea groups an area's item outcomes (the wire form of review.AreaResult).
 #[derive(Clone, PartialEq, ::prost::Message)]

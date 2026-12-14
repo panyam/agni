@@ -57,6 +57,9 @@ func WorkListAcross(rs []Report) []*WorkItem {
 					if a.dep.Manufacturer == "" {
 						a.dep.Manufacturer = d.Manufacturer
 					}
+					if a.dep.PartMaker == "" {
+						a.dep.PartMaker, a.dep.DatasheetMakers = d.PartMaker, d.DatasheetMakers
+					}
 					label := it.Item.ID
 					if label == "" {
 						label = it.Item.Title
@@ -77,6 +80,7 @@ func WorkListAcross(rs []Report) []*WorkItem {
 			Dependency: &checkspb.UnmetDependency{
 				Mpn: a.dep.MPN, Manufacturer: a.dep.Manufacturer,
 				Symbol: a.dep.Symbol, SpecAbsent: a.dep.SpecAbsent,
+				PartMaker: a.dep.PartMaker, DatasheetMakers: a.dep.DatasheetMakers,
 			},
 			Blocked: a.blocked,
 		})
@@ -107,7 +111,7 @@ func RenderWorkListMarkdown(items []*WorkItem) string {
 		part := w.GetDependency().GetMpn()
 		if w.GetDependency().GetSpecAbsent() {
 			// No document to search means a different next step, so say so.
-			part += " (no spec)"
+			part += " (" + check.SpecAbsentNote(w.GetDependency().GetPartMaker(), w.GetDependency().GetDatasheetMakers()) + ")"
 		}
 		fmt.Fprintf(&b, "| %s | %s | %s | %d | %s |\n",
 			part, w.GetDependency().GetManufacturer(), w.GetDependency().GetSymbol(),
