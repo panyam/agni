@@ -27,13 +27,12 @@ Last pruned 2026-12-14, at `7952c879f`.
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
   `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
   published, then judged. It needs `make setup` and `make samples-oracle`.
-- **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
-  #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
-  workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
-  `make -C exercises corpus` passed 17, waited 1 (#2503), failed 0 on the merged code with
-  agni-samples PR 42's branch. agni-samples v0.1.25 carries `team/corpus/index.yaml` (#46). The
-  team install reads a samples checkout, so agni's pin stays at v0.1.24. Next: #2503, then #2523
-  (agni reads facts only as a service client). Follow-ups are on #2515.
+- **#2505, shared datasheet corpus** (6 of 9, active). PR 2529 (20d24ac) closed #2528: the
+  workbench answers under `/datasheets/` on agni's host, so one sign-in covers both; `team-up`
+  brings up the datasheet side; `team-reset` keeps the bucket. `make -C exercises corpus` passed 20,
+  waited 1 (#2503), failed 0 on the branch. PR 2535 moves PR 2530's listing client under
+  `/datasheets/api` too. Next: #2503, then #2523. Follow-ups are on #2515, and the demo flake is
+  #2533.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
