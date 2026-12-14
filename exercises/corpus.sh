@@ -146,6 +146,19 @@ d1=$(revision 1 || true) d3=$(revision 3 || true)
 check 2502 "DV0 @1's six SiC431s read as regulators from the corpus" \
   eval '[ -n "$d1" ] && [ "$(as_admin query "$d1" "component.mpn(?u, ?m), str.glob(?m, \"SIC431*\"), component.class(?u, \"regulator\") => ?u" --format csv | tail -n +2 | wc -l | tr -d " ")" = 6 ]'
 
+step "2b. which datasheet covers a part"
+# Rev 1.1.3, DV0 @3, places the SiC437, which has no spec in the corpus. The seed wrote agni-samples'
+# index.yaml as the corpus's listing, so a review names the SiC437's sheet as the one to read where it
+# named nothing.
+sic437=https://www.vishay.com/docs/75921/sic437.pdf
+check 2516 "the workbench lists the SiC437's datasheet by its ordering code, and not by the name it covers" \
+  eval '[ "$(rpc "$dsurl" agni.v1.param.DatasheetListingService/ListDatasheets "{\"variant\":\"SIC437AED-T1-GE3\"}" | jq ".datasheets | length")" = 1 ] &&
+        [ "$(rpc "$dsurl" agni.v1.param.DatasheetListingService/ListDatasheets "{\"variant\":\"SiC437\"}" | jq ".datasheets | length")" = 0 ]'
+review_d3=$(as_admin review "$d3" --checklist review --format json 2>>"$out/checks.log" || true)
+check - "DV0 @3's review asks about the SiC437 (the control)" eval 'grep -q SIC437AED-T1-GE3 <<<"$review_d3"'
+check 2516 "DV0 @3's review names the SiC437's datasheet, for a part the corpus has no spec for" \
+  eval 'grep -qF "$sic437" <<<"$review_d3"'
+
 step "3. publish a fact in the workbench, and follow it to every serve pod"
 # U7 and U69 are TI TPS564247 synchronous buck converters, which nothing classes a regulator before
 # the corpus says so. A regulator ranks behind the library's ic, so the board's class layer shows the

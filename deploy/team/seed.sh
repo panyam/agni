@@ -36,7 +36,8 @@ has() { "$agni" "$1" get "$2" --remote "$remote" >/dev/null 2>&1; }
 
 # With the datasheet side up, agni-samples' team/corpus is published through the workbench first, as
 # a team publishes a part's facts once for every board that places it (agni issue 2502). Each spec
-# is saved as a draft, at the version a draft already saved for its MPN holds, and published.
+# is saved as a draft, at the version a draft already saved for its MPN holds, and published. Then
+# its index.yaml is written as the corpus's listing.
 ds_rpc() {
   curl -s -f ${AGNI_CA_FILE:+--cacert "$AGNI_CA_FILE"} -H "Authorization: Bearer ${AGNI_TOKEN:-}" \
     -H 'Content-Type: application/json' -d "$2" "$DS_URL/agni.v1.dsapi.DatasheetService/$1"
@@ -60,6 +61,13 @@ if [ -n "${DS_URL:-}" ] && [ -d "$samples/team/corpus" ]; then
     published=$((published + 1))
   done
   echo "published $published spec(s) from $samples/team/corpus through $DS_URL"
+  # The listing names each part's datasheet, so a part with no spec reads as waiting for a person
+  # with its sheet named (agni issue 2516).
+  if [ -f "$samples/team/corpus/index.yaml" ]; then
+    listed=$(ds_rpc PutListing "$(jq -Rs '{indexYaml: .}' "$samples/team/corpus/index.yaml")") ||
+      { echo "the workbench didn't take $samples/team/corpus/index.yaml" >&2; exit 1; }
+    echo "listed $(jq -r '.documents' <<<"$listed") datasheet(s) from $samples/team/corpus/index.yaml"
+  fi
 fi
 
 pushed=0
