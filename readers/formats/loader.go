@@ -263,6 +263,9 @@ func DeriveDesign(d *ir.Design, lex *classify.Lexicon, deviceClassFor func(mpn s
 	// under the lexicon's attribute.mpn keys (agni 1285). The datasheet class pass joins on it, so
 	// this runs first.
 	lex.StampMPN(d)
+	// Fill ir.Component.manufacturer the same way, in the name the lexicon gives the maker, so a part
+	// number some makers share is judged against the named maker's datasheet (agni issue 2503).
+	lex.StampManufacturer(d)
 	// Device classes (WS3-071), against the read's lexicon (WS3-106). The vocabulary arrives with
 	// the read, so no install-before-read ordering can go wrong.
 	lex.Stamp(d)

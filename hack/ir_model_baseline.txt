@@ -8,6 +8,7 @@ core/classify:inferRails
 core/classify:StampPowerInPins
 core/classify:StampValues
 core/classify:StampMPN
+core/classify:StampManufacturer
 core/classify:StampClassesFromSpecs
 core/classify:StampProperties
 core/classify:HasClassTags

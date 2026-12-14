@@ -16,8 +16,9 @@ type LexiconEntry struct {
 	// Vocabulary names the entry's list by its path in the conventions YAML ("net.rail",
 	// "pin.supply", "class.tvs").
 	Vocabulary string
-	// Kind is "pattern", "exclude", "prefix", "exclude_prefix", "family", "pair", "unit", "key" or
-	// "switch". A "key" entry is one attribute key or do-not-populate value under "attribute.<list>".
+	// Kind is "pattern", "exclude", "prefix", "exclude_prefix", "family", "pair", "unit", "key",
+	// "alias" or "switch". A "key" entry is one attribute key or do-not-populate value under
+	// "attribute.<list>". An "alias" entry is one other name of a maker, under "manufacturer.<name>".
 	// A pair's Value is its two suffixes, or two pin-name templates, joined by "=" (see DiffPairEntry
 	// and PinPairEntry). A unit's Value is the unit
 	// of a bare number on the class, under the vocabulary "value_unit.<class>".
@@ -168,6 +169,12 @@ func EffectiveEntries(over *configpb.NamingLexicon) []LexiconEntry {
 			add(path, "unit", []string{over.GetValueUnit()[name]}, true, false)
 		}
 	}
+	for _, name := range makerNames(base, over) {
+		path := "manufacturer." + name
+		o := over.GetManufacturer()[name]
+		add(path, "alias", base.GetManufacturer()[name].GetKeys(), false, o.GetReplace())
+		add(path, "alias", o.GetKeys(), true, false)
+	}
 	return out
 }
 
@@ -230,6 +237,7 @@ func attributeLists(base, over *configpb.NamingLexicon) []attributeList {
 		{"attribute.value", ba.GetValue(), oa.GetValue()},
 		{"attribute.dnp", ba.GetDnp(), oa.GetDnp()},
 		{"attribute.dnp_values", ba.GetDnpValues(), oa.GetDnpValues()},
+		{"attribute.manufacturer", ba.GetManufacturer(), oa.GetManufacturer()},
 	}
 }
 
@@ -237,6 +245,22 @@ func unitClasses(base, over *configpb.NamingLexicon) []string {
 	seen := map[string]bool{}
 	var names []string
 	for _, m := range []map[string]string{base.GetValueUnit(), over.GetValueUnit()} {
+		for n := range m {
+			if !seen[n] {
+				seen[n] = true
+				names = append(names, n)
+			}
+		}
+	}
+	sort.Strings(names)
+	return names
+}
+
+// makerNames lists every maker either lexicon names, sorted.
+func makerNames(base, over *configpb.NamingLexicon) []string {
+	seen := map[string]bool{}
+	var names []string
+	for _, m := range []map[string]*configpb.AttributeKeys{base.GetManufacturer(), over.GetManufacturer()} {
 		for n := range m {
 			if !seen[n] {
 				seen[n] = true
@@ -283,6 +307,11 @@ func EffectiveLexicon(over *configpb.NamingLexicon) *configpb.NamingLexicon {
 	}
 	out.Attribute = &configpb.AttributeVocab{
 		Mpn: keys["attribute.mpn"], Value: keys["attribute.value"], Dnp: keys["attribute.dnp"], DnpValues: keys["attribute.dnp_values"],
+		Manufacturer: keys["attribute.manufacturer"],
+	}
+	out.Manufacturer = map[string]*configpb.AttributeKeys{}
+	for _, name := range makerNames(BuiltinLexicon(), over) {
+		out.Manufacturer[name] = &configpb.AttributeKeys{Replace: true}
 	}
 	classes := map[string]*configpb.ClassVocab{}
 	for _, name := range classNames(BuiltinLexicon(), over) {
@@ -303,6 +332,11 @@ func EffectiveLexicon(over *configpb.NamingLexicon) *configpb.NamingLexicon {
 		}
 		if e.Kind == "unit" {
 			out.ValueUnit[strings.TrimPrefix(e.Vocabulary, "value_unit.")] = e.Value
+			continue
+		}
+		if e.Kind == "alias" {
+			m := out.Manufacturer[strings.TrimPrefix(e.Vocabulary, "manufacturer.")]
+			m.Keys = append(m.Keys, e.Value)
 			continue
 		}
 		if e.Kind == "pair" && e.Vocabulary == "pin.through_pair" {
