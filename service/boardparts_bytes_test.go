@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -18,7 +19,7 @@ import (
 	"github.com/panyam/agni/readers/formats"
 )
 
-var updatePartHashes = flag.Bool("update-part-hashes", false, "rewrite testdata/board_part_hashes.txt from the parts the service writes now")
+var updatePartHashes = flag.Bool("update-part-hashes", false, "rewrite testdata/board_part_hashes_<GOARCH>.txt from the parts the service writes now")
 
 // partHashBoards are the boards TestBoardPartsKeepTheirBytes writes parts for: KiCad boards, and
 // IPC-2581 boards with cutouts, vias and plane pours. testdata/pourboard.ipc2581.xml comes from
@@ -52,7 +53,9 @@ func TestBoardPartsKeepTheirBytes(t *testing.T) {
 	if shapes == 0 {
 		t.Fatal("no test board has a pour, so the features and copper parts of pours go unchecked")
 	}
-	golden := filepath.Join("testdata", "board_part_hashes.txt")
+	// Go fuses a multiply and an add on arm64 and not on amd64, so a part with float fields, such as
+	// the footprints, can differ in its last bit between the two. Each architecture keeps its own list.
+	golden := filepath.Join("testdata", "board_part_hashes_"+runtime.GOARCH+".txt")
 	if *updatePartHashes {
 		if err := os.WriteFile(golden, []byte(got.String()), 0o644); err != nil {
 			t.Fatal(err)
@@ -60,7 +63,7 @@ func TestBoardPartsKeepTheirBytes(t *testing.T) {
 	}
 	want, err := os.ReadFile(golden)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("%v: write it on a %s machine with -update-part-hashes", err, runtime.GOARCH)
 	}
 	if got.String() != string(want) {
 		t.Errorf("the board parts' bytes changed. If that is meant, bump packedBoardVersion and rerun with -update-part-hashes.\n%s",

@@ -74,7 +74,9 @@ func EachBoardLayerCopper(bg *geom.BoardGeometry, yield func(*geom.BoardLayerCop
 		for i, s := range nc.GetSegments() {
 			reach(s.GetLayer())
 			st[i] = seq
-			seq += uint32(len(geomath.TrackPath(s)) - 1)
+			for range len(geomath.TrackPath(s)) - 1 {
+				seq++
+			}
 		}
 		starts[name] = st
 		for _, sh := range nc.GetShapes() {
