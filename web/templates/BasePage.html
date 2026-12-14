@@ -776,8 +776,11 @@
        the sentence mentions, not a second answer to "what failed". */
     .check-context { font: inherit; font-size: 10px; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line-d7dbe0); border-radius: 9px; background: var(--bg-f6f7f9); color: var(--fg-2563eb); cursor: pointer; }
     .check-ack-open, .check-ack-undo { font: inherit; font-size: 10px; margin-left: 6px; padding: 0 5px; border: 1px solid var(--line-d7dbe0); border-radius: 9px; background: var(--bg-f6f7f9); color: var(--fg-2563eb); cursor: pointer; }
-    .check-ack-form { display: inline-flex; gap: 4px; margin-left: 6px; font-size: 11px; }
-    .check-ack-form input { font: inherit; font-size: 11px; width: 16em; }
+    /* The form takes its own line under the message, and its input shrinks to the cell, so opening
+       it never widens the message column at the subject's expense (agni issue 2397). */
+    .check-ack-form { display: flex; gap: 4px; margin-top: 3px; font-size: 11px; }
+    .check-ack-form input { font: inherit; font-size: 11px; flex: 1 1 6em; min-width: 0; width: 0; }
+    .check-ack-form button { white-space: nowrap; }
     .check-ack-scope.active { font-weight: 600; }
     .check-ack-changed { margin-top: 2px; font-size: 11px; color: var(--fg-6b5400); }
     .checks-acked { margin-top: 10px; }
