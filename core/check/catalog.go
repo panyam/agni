@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/panyam/agni/core/ident"
+	"github.com/panyam/agni/core/param"
 )
 
 // Catalog is the composed rule set that the engine runs, one or more RuleSources merged under
@@ -188,6 +189,23 @@ func CatalogWith(extra ...RuleSource) *Catalog {
 // Rules returns the composed catalog in composition order. Callers must not mutate the
 // returned rules; non-built-in entries are catalog-owned copies.
 func (c *Catalog) Rules() []*Rule { return c.rules }
+
+// ParamSymbols returns every datasheet symbol a rule in the catalog declares in Rule.ParamSymbols,
+// once per param.SymbolKey, in composition order. The engine asks its datasheet tier for these before
+// a run, so a value no published spec states can be derived before a rule reads it (agni issue 1207).
+func (c *Catalog) ParamSymbols() []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, r := range c.rules {
+		for _, s := range r.ParamSymbols {
+			if k := param.SymbolKey(s); k != "" && !seen[k] {
+				seen[k] = true
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
 
 // Lookup returns the rule with the exact composed name (bare for built-ins,
 // "source/name" for the rest), or nil.

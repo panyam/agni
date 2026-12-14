@@ -222,3 +222,32 @@ func TestLayeredResolutionFollowsLookup(t *testing.T) {
 		t.Error("a Layered with no SymbolPrefetcher answered a Resolution")
 	}
 }
+
+// The model build only calls Prefetch. Asking makes that Prefetch ask for the catalog's symbols,
+// through a project layer that does not resolve, and a run's own symbols add to them.
+func TestAskingMakesPrefetchResolve(t *testing.T) {
+	f := resolverOf()
+	remote, _ := remoteAt(f, time.Minute)
+	project := ParamSet{}
+	l := Layered{{Name: CorpusProject, Provider: project}, {Name: CorpusShared, Provider: Asking(remote, []string{"VIN", "VCC"})}}
+	if err := l.Prefetch(context.Background(), []string{"LM1117"}); err != nil {
+		t.Fatal(err)
+	}
+	if f.resolveCalls != 1 || !equalStrings(f.askedSymbols[0], []string{"VIN", "VCC"}) {
+		t.Fatalf("Resolve calls = %d asking %v, want 1 asking [VIN VCC]", f.resolveCalls, f.askedSymbols)
+	}
+	if got := l.Resolution("LM1117", "VIN").GetSource(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_RECIPE {
+		t.Errorf("Resolution(LM1117, VIN) = %v, want RECIPE", got)
+	}
+	if err := l.PrefetchSymbols(context.Background(), []string{"LM1117"}, []string{"vcc", "IQ"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.askedSymbols[len(f.askedSymbols)-1]; !equalStrings(got, []string{"VIN", "VCC", "IQ"}) {
+		t.Errorf("a run's own symbols asked %v, want [VIN VCC IQ]", got)
+	}
+	if p := Asking(project, []string{"VIN"}); p == nil || !isParamSet(p) {
+		t.Error("Asking changed a provider that does not resolve")
+	}
+}
+
+func isParamSet(p ParamProvider) bool { _, ok := p.(ParamSet); return ok }

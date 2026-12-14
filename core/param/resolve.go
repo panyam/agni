@@ -2,6 +2,7 @@ package param
 
 import (
 	"context"
+	"slices"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -93,4 +94,60 @@ func storedResolution(mpn, symbol string, spec *parampb.PartSpec) *parampb.Resol
 		src = parampb.ResolutionSource_RESOLUTION_SOURCE_CACHE
 	}
 	return &parampb.Resolution{Mpn: mpn, Symbol: symbol, Source: src}
+}
+
+// Asking returns p told to ask for symbols whenever it prefetches, so a caller that knows only
+// Prefetch, such as the model build, still asks for what the rules read (agni issue 1207). The
+// engine wraps its shared corpus this way with every symbol its catalog declares. A p that is not a
+// SymbolPrefetcher, and an empty symbols, return p unchanged.
+func Asking(p ParamProvider, symbols []string) ParamProvider {
+	sp, ok := p.(SymbolPrefetcher)
+	if !ok || len(symbols) == 0 {
+		return p
+	}
+	return asking{inner: sp, symbols: slices.Clone(symbols)}
+}
+
+// asking is a SymbolPrefetcher that adds its symbols to every prefetch.
+type asking struct {
+	inner   SymbolPrefetcher
+	symbols []string
+}
+
+func (a asking) Lookup(mpn string) *parampb.PartSpec { return a.inner.Lookup(mpn) }
+
+func (a asking) Prefetch(ctx context.Context, mpns []string) error {
+	return a.inner.PrefetchSymbols(ctx, mpns, a.symbols)
+}
+
+func (a asking) PrefetchSymbols(ctx context.Context, mpns, symbols []string) error {
+	return a.inner.PrefetchSymbols(ctx, mpns, unionSymbols(a.symbols, symbols))
+}
+
+func (a asking) Resolution(mpn, symbol string) *parampb.Resolution {
+	return a.inner.Resolution(mpn, symbol)
+}
+
+// CorpusOf passes through, so a corpus that names its layers still does when wrapped.
+func (a asking) CorpusOf(spec *parampb.PartSpec) string {
+	if n, ok := a.inner.(CorpusNamer); ok {
+		return n.CorpusOf(spec)
+	}
+	return ""
+}
+
+// unionSymbols returns a then each symbol of b with a SymbolKey a lacks.
+func unionSymbols(a, b []string) []string {
+	out := slices.Clone(a)
+	seen := map[string]bool{}
+	for _, s := range a {
+		seen[SymbolKey(s)] = true
+	}
+	for _, s := range b {
+		if k := SymbolKey(s); !seen[k] {
+			seen[k] = true
+			out = append(out, s)
+		}
+	}
+	return out
 }

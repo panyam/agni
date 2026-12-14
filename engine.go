@@ -189,8 +189,11 @@ type RuleServiceDeps struct {
 // like a rule that ran and found nothing.
 func (e *Engine) RuleServices(d RuleServiceDeps) (*service.CheckService, *service.ReviewService) {
 	resolver := e.ProjectResolver()
-	return service.NewCheckService(d.Loader, e.catalog, d.Specs, d.BaseConvention, d.Loader, resolver).WithProfileIndex(e.byName).WithEnv(e.env),
-		service.NewReviewService(d.Loader, d.ReviewStore, e.catalog, e.byName, d.Specs, e.env, d.BaseConvention, resolver)
+	// A shared corpus that resolves is asked for every symbol the catalog's rules declare, so the
+	// model build's prefetch derives what they will read (agni issue 1207).
+	specs := param.Asking(d.Specs, e.catalog.ParamSymbols())
+	return service.NewCheckService(d.Loader, e.catalog, specs, d.BaseConvention, d.Loader, resolver).WithProfileIndex(e.byName).WithEnv(e.env),
+		service.NewReviewService(d.Loader, d.ReviewStore, e.catalog, e.byName, specs, e.env, d.BaseConvention, resolver)
 }
 
 // hasSource reports whether any rule in the catalog came from the named source, by the composed
