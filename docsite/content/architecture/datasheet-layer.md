@@ -865,9 +865,19 @@ its own leaves the part unjudged, never judged on another maker's figures. A par
 judged against each. The run evaluates a rule once per candidate, run i giving each part its i-th
 entry, and keeps the worse verdict about each subject. So a part passes only if every maker's entry
 passes it, a failure cites the maker whose figures failed, and a pass cites every maker. Each
-citation's `manufacturer` names its entry's maker. A query's datasheet facts read the first maker's
-entry. A design's summary lists the placements that name no part number (`unnumbered_parts`, and
-`agni stats`), since no entry joins to them. A BOM's approved alternates are still agni issue 2503.
+citation's `manufacturer` names its entry's maker.
+
+The rest of the stack reads a part's entries the same way (`check.PartSpecs`). The `param.*` query
+rows carry every maker's entry. A fact about one part, such as `component.esd_rated`, holds only when
+every candidate entry supports it. A datasheet class comes from the part's maker's entries, or from
+every maker's when they agree (`param.ClassFor`), in the read, the model and the board's class layer.
+A `Resolution` names the maker of the entry it describes, so a value one maker's entry lacks needs a
+person with that maker named. The workbench keeps a draft per maker, in a file named for the part
+number and the maker, and promotion puts a new maker's entry in a file of its own. `GetDraft` and
+`PublishDraft` take an optional manufacturer.
+
+A design's summary lists the placements that name no part number (`unnumbered_parts`, and `agni
+stats`), since no entry joins to them. A BOM's approved alternates are still agni issue 2503.
 
 A user-facing walkthrough is in [the datasheets guide](../../guide/datasheets/), and the map from
 software concepts to the hardware nouns used here is in
