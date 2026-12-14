@@ -89,6 +89,13 @@ message NetIntent {
   // a rename (agni 2416). With select set, the row's key in DesignIntent.nets is a label, such as
   // "io_rail", and names no net. A selector that finds no net is a finding of its own.
   NetSelector select = 11;
+  // min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+  // With both and no nominal, the declared claim is that range, and its point is the middle.
+  optional double min = 12;
+  optional double max = 13;
+  // tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+  // declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+  optional double tolerance = 14;
 }
 
 // NetSelector names a net by structure. One field is set.

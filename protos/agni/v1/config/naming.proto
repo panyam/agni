@@ -55,6 +55,25 @@ message NamingLexicon {
   // feedback, switching, control, gate_drive and voltage are assignments of the default pack under
   // those names, so a vocabulary block above adds patterns to the assignment of its name.
   repeated Assignment assign = 6;
+  // keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+  // ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+  // both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+  // fails at load and names the assignment and the key.
+  map<string, KeySpec> keys = 7;
+}
+
+// KeySpec is one property key's type (agni 2413).
+message KeySpec {
+  // type is "string", "enum", "voltage" or "current". A voltage is in volts and a current in amps
+  // (C24), and either reads a name's spelling, so 3V3 is 3.3 V.
+  string type = 1;
+  // values lists an enum's allowed values, compared without regard to case. An enum needs at least
+  // one, and another type takes none.
+  repeated string values = 2;
+  // tolerance widens the point a name gives a voltage or current into a range, as a fraction of the
+  // value: 0.05 reads 3V3 as 3.135 to 3.465 V. Absent, the engine's default for the type applies.
+  // Only voltage and current take one, and it is at least 0 and below 1.
+  optional double tolerance = 3;
 }
 
 // Assignment is a selector and a property map (agni 2412). For every net it selects, it sets the
