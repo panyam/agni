@@ -18,11 +18,9 @@ Last pruned 2026-12-14, at `8f05d7574`.
   Azure sandbox, waits on #2275's live run.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (16 of 22, active). PR 2490 closed #2413, #2421 to #2424 and #2491: typed
-  keys, part reads, claim links, pack drafts, the claims section and the Pack panel. Exercise steps 0
-  to 6 pass at `a1f091383`, after PR 2514 gave step 6's baseline the rows #1207 added. Step 7 waits
-  on #2425 alone. Next is #2425 (P3), then #2426 and #2473. #2500 holds the Pack
-  panel follow-ups.
+- **#2409, properties** (17 of 22, active). PR 2519 closed #2425, the colour-by lens. `make -C
+  exercises properties` passes all eight steps at `c9c0c20e3`. To close: your eye on its output, and
+  #2426 (P3, the stack bar), #2473, #2500, #193 and #2419 closed or moved to another mission.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
   9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
