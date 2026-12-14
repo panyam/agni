@@ -21,12 +21,17 @@ var (
 	condRange = regexp.MustCompile(`^([+-]?\d+(?:\.\d+)?)\s*(?:<=|≤)\s*([A-Za-z][A-Za-z0-9 ()_.]*?)\s*(?:<=|≤)\s*([+-]?\d+(?:\.\d+)?)\s*([A-Za-zµΩ%°]*)$`)
 )
 
+// minusSign reads U+2212 MINUS SIGN as an ASCII minus. A typeset datasheet prints its negative bounds
+// with it, as the RP2040's Table 643 prints "\u22120.5" (agni issue 2524). An en dash is left alone,
+// since a range such as "0\u20135" prints one between two numbers.
+var minusSign = strings.NewReplacer("\u2212", "-")
+
 // parseRatings parses one absolute-maximum-ratings value cell. A plain number is a
 // max-only bound (a stress ceiling), "±N" or "+/-N" spans -N..N, and "A to B" is a
 // range. Anything else (prose like "Internally Limited", empty) does not parse, and
 // the row goes into the gap list.
 func parseRatings(s string) (min, max *float64, ok bool) {
-	s = strings.TrimSpace(s)
+	s = strings.TrimSpace(minusSign.Replace(s))
 	if m := plusMinus.FindStringSubmatch(s); m != nil {
 		v, err := strconv.ParseFloat(m[1], 64)
 		if err != nil {
@@ -56,7 +61,7 @@ func parseRatings(s string) (min, max *float64, ok bool) {
 // parseNumberCell parses one min/typ/max column cell; nil for empty or non-numeric
 // cells (a blank bound is absence, never zero).
 func parseNumberCell(s string) *float64 {
-	s = strings.TrimSpace(s)
+	s = strings.TrimSpace(minusSign.Replace(s))
 	if !plainNum.MatchString(s) {
 		return nil
 	}
