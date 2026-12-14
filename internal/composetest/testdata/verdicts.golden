@@ -33,9 +33,9 @@ examples/common/boards/two-resistors.edn 47 06d355df99222730292e1f8a794fe7861664
 examples/common/boards/uart-tx-tx.kicad_sch 59 e3400044d0d573cf9d9c3f5fd94bca65ec6830eba3814424f4dc7bad8155a6e9
 examples/cross-probe-project/boards/jetson-cut-odb/jetson-cut.odb.7z 174 71ac8af1c36662ec18d29c1ce5f696d17ad28e5d3a35cc00d4c7db02567ba4a3
 examples/cross-probe-project/boards/jetson-cut-r2/jetson-cut.kicad_pcb 217 0f92e4eef4140cc5e09959ecda5fe68c7cc081270018fae10d8ed9445c0c2dbc
-examples/cross-probe-project/boards/jetson-cut-r2/jetson-cut.kicad_pro 345 0c276f932ca246c01fd7ac6fb50c3eaa2f4abfc8fd47c1c9d73665644f8ada62
-examples/cross-probe-project/boards/jetson-cut-r2/jetson-cut.kicad_sch 356 e3e260463ae8a6481804185ae4c86c8babd3fe3fa95efd74173baf4f10496188
-examples/cross-probe-project/boards/jetson-cut-r2/power.kicad_sch 179 8a87d5d9f10bbd3e0186cc4adfaec9492a384161854aa3d567f7dcec1b1314f1
+examples/cross-probe-project/boards/jetson-cut-r2/jetson-cut.kicad_pro 353 6ad7569d4be200328d46f0050579b93cc5dc2b62db69a9a8caa8d5fffecb057f
+examples/cross-probe-project/boards/jetson-cut-r2/jetson-cut.kicad_sch 364 5f5a30210d2d704cc41b9cf22ba2f3a72df41527593b80a8d33037e72572b061
+examples/cross-probe-project/boards/jetson-cut-r2/power.kicad_sch 187 2e3e7888051a5501f12b319b7a3820ccaa453e544c2eae5eb01940df390fe3c7
 examples/cross-probe-project/boards/jetson-cut-r2/usb_debug_pd.kicad_sch 157 612224e7b3fb9e2e636255e1f545354147b794aec8db2407fc8799696305bb60
 examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_pcb 223 99704d27a1890ad4fe812f0657308ee0818f290b1db42c697091aedd2ff155b9
 examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_pro 358 d5750134d0a83025bf2fdc50540d652ea89fdaebd53eb5a1f5c03689ff8fdc04
