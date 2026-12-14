@@ -4,9 +4,9 @@
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from "pdfjs-dist";
 import type { PdfSource, RenderedPage } from "./pdfsource.js";
 
-// build.mjs bundles the pdf.js worker to /static/pdf.worker.js, served same-origin with no CDN and
-// no network beyond the local `agni serve`.
-GlobalWorkerOptions.workerSrc = "/static/pdf.worker.js";
+// build.mjs bundles the pdf.js worker, and agnids serves it at /datasheets/static/pdf.worker.js. It
+// loads from the same origin, with no CDN and no network beyond agnids.
+GlobalWorkerOptions.workerSrc = "/datasheets/static/pdf.worker.js";
 
 export type { PDFDocumentProxy };
 export type { PdfSource, RenderedPage } from "./pdfsource.js";

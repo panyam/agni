@@ -106,6 +106,53 @@ func TestWorkbenchServesItsWholePage(t *testing.T) {
 	}
 }
 
+// TestWorkbenchAnswersUnderDatasheets drives every route the page uses under /datasheets/, so an
+// ingress can send that one prefix to agnids on the viewer's own host (agni issue 2528). The viewer
+// serves WorkspaceService and /static/ at the root too, so the page must not use those there. The
+// root routes stay for agnids hosted alone.
+func TestWorkbenchAnswersUnderDatasheets(t *testing.T) {
+	root := t.TempDir()
+	writeEmpty(t, filepath.Join(root, "ti", "LM1117.pdf"))
+	ms, err := mountset.Parse([]string{"ds=" + root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := newWorkbenchMux(tableOf(ms), workbenchAccess{}, filepath.Join("..", "..", "web"), nil, "", t.TempDir(), nil)
+	do := func(method, path, body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if body != "" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		return rec
+	}
+	page := do("GET", "/datasheets/", "")
+	if !strings.Contains(page.Body.String(), `src="/datasheets/static/datasheets.js"`) {
+		t.Errorf("the page loads its bundle from outside /datasheets/:\n%s", page.Body.String())
+	}
+	for _, p := range []string{"/datasheets/static/datasheets.js", "/datasheets/static/pdf.worker.js"} {
+		if rec := do("GET", p, ""); rec.Code != 200 {
+			t.Errorf("GET %s = %d, want 200", p, rec.Code)
+		}
+	}
+	calls := map[string]string{
+		"/datasheets/api/agni.v1.webapi.WorkspaceService/ListDir":              `{"uri":"mount://ds/ti"}`,
+		"/datasheets/api/agni.v1.dsapi.DatasheetService/ListDrafts":            `{}`,
+		"/datasheets/api/agni.v1.param.PartSpecService/GetGeneration":          `{}`,
+		"/datasheets/api/agni.v1.param.DatasheetListingService/ListDatasheets": `{}`,
+	}
+	for p, body := range calls {
+		rec := do("POST", p, body)
+		if rec.Code == 404 {
+			t.Errorf("POST %s = 404; the service does not answer under /datasheets/api/", p)
+		}
+	}
+	if tree := do("POST", "/datasheets/api/agni.v1.webapi.WorkspaceService/ListDir", `{"uri":"mount://ds/ti"}`); tree.Code != 200 || !strings.Contains(tree.Body.String(), "LM1117.pdf") {
+		t.Errorf("WorkspaceService.ListDir under /datasheets/api/ = %d %s, want LM1117.pdf listed", tree.Code, tree.Body.String())
+	}
+}
+
 // The workbench is hosted apart from the viewer, and "/" on agnids is the workbench itself, so the
 // heading links home only when --viewer-url says where the viewer is.
 func TestWorkbenchHeadingLinksTheViewerOnlyWhenConfigured(t *testing.T) {

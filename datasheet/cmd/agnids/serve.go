@@ -196,6 +196,11 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 // published specs, the drafts and what the workbench derives from a PDF, and listing its index.yaml.
 func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, c *storeurl.Corpus, corpusStore param.Fetcher, listing param.Listing) *http.ServeMux {
 	mux := http.NewServeMux()
+	// api holds the Connect services. Each answers at its root path, for agnids hosted alone and for
+	// agni serve's --params-url, and again under APIPrefix, where the page calls them. On the viewer's
+	// own host an ingress sends only /datasheets/ here, and the viewer answers WorkspaceService at the
+	// root itself (agni issue 2528).
+	api := http.NewServeMux()
 	// Drafts live in the published corpus's store, so a server with no --corpus has none, and the
 	// draft rpcs say to start it with one.
 	var drafts dsservice.DraftStore
@@ -217,7 +222,7 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	}
 	svc.WithCandidates(append(sources, candidate.RetrievalSource{})...)
 	path, handler := dsapiconnect.NewDatasheetServiceHandler(svc, dsserver.CodedErrors())
-	mux.Handle(path, handler)
+	api.Handle(path, handler)
 	// The workbench lists its folders through the engine's own WorkspaceService, over these mounts.
 	workspace := service.NewWorkspaceService(mountset.NewWorkspace(ms)).WithGuard(guard)
 	if access.hideRoots {
@@ -226,16 +231,18 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 		workspace.WithHiddenRoots()
 	}
 	wpath, whandler := webapiconnect.NewWorkspaceServiceHandler(workspace, server.CodedErrors())
-	mux.Handle(wpath, whandler)
+	api.Handle(wpath, whandler)
 	// The published corpus's read side, for `agni serve --params-url`. Registered with no corpus too,
 	// so a caller is told to start agnids with --corpus rather than getting a 404.
 	ppath, phandler := paramconnect.NewPartSpecServiceHandler(dsservice.NewPartSpecService(corpusStore), dsserver.CodedErrors())
-	mux.Handle(ppath, phandler)
+	api.Handle(ppath, phandler)
 	// Which document covers a part, from the corpus's index.yaml, as agnids params serve answers it
 	// (agni issue 2516).
 	if listing != nil {
-		mux.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
+		api.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
 	}
+	mux.Handle("/", api)
+	mux.Handle(APIPrefix+"/", http.StripPrefix(APIPrefix, api))
 	// The workbench renders the source PDF with pdf.js, so its raw bytes are served from the mounts.
 	// The prefix is more specific than the page's, so ServeMux routes it here.
 	mux.Handle("/datasheets/raw/", http.StripPrefix("/datasheets/raw/", rawDatasheetHandler(ms, guard)))
@@ -251,7 +258,9 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	// An empty webDir serves the API alone, with no page, no bundle, and no redirect to a missing
 	// page.
 	if webDir != "" {
-		mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath.Join(webDir, "static")))))
+		static := http.FileServer(http.Dir(filepath.Join(webDir, "static")))
+		mux.Handle("/static/", http.StripPrefix("/static/", static))
+		mux.Handle(StaticPrefix+"/", http.StripPrefix(StaticPrefix+"/", static))
 		app := goal.NewApp(&dsApp{viewerURL: viewerURL}, goal.SetupTemplates(filepath.Join(webDir, "templates")))
 		goal.Register[*DatasheetsPage](app, mux, "/datasheets/")
 		mux.Handle("GET /{$}", http.RedirectHandler("/datasheets/", http.StatusFound))
@@ -476,6 +485,14 @@ func checkWorkbenchAssets(dir string) error {
 type dsApp struct {
 	viewerURL string
 }
+
+// APIPrefix is where the workbench page calls agnids' Connect services, and StaticPrefix is where it
+// loads its bundle. Both sit under /datasheets/, so one ingress path reaches every route the page
+// uses (agni issue 2528).
+const (
+	APIPrefix    = "/datasheets/api"
+	StaticPrefix = "/datasheets/static"
+)
 
 // DatasheetsPage is the server-rendered shell of the extraction workbench (WS13-006). Its template
 // (DatasheetsPage.html) renders a datasheet-tree sidebar and the region viewer hole, and its own
