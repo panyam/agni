@@ -96,6 +96,36 @@ public final class PropertiesProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_AssignmentPattern_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListLensKeysRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListLensKeysRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListLensKeysResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListLensKeysResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_LensKey_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_LensKey_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListKeyValuesRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListKeyValuesRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListKeyValuesResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListKeyValuesResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_NetValue_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_NetValue_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -156,31 +186,46 @@ public final class PropertiesProto extends com.google.protobuf.GeneratedFile {
       "pi.AssignmentPatternR\010patterns\"_\n\021Assign" +
       "mentPattern\022\030\n\007pattern\030\001 \001(\tR\007pattern\0220\n" +
       "\005layer\030\002 \001(\0162\032.agni.v1.webapi.ClaimLayer" +
-      "R\005layer*\242\002\n\nClaimLayer\022\033\n\027CLAIM_LAYER_UN" +
-      "SPECIFIED\020\000\022\027\n\023CLAIM_LAYER_BUILTIN\020\001\022\026\n\022" +
-      "CLAIM_LAYER_SERVER\020\002\022\027\n\023CLAIM_LAYER_LIBR" +
-      "ARY\020\003\022\027\n\023CLAIM_LAYER_PROJECT\020\004\022\026\n\022CLAIM_" +
-      "LAYER_DESIGN\020\005\022\027\n\023CLAIM_LAYER_REQUEST\020\006\022" +
-      "\026\n\022CLAIM_LAYER_INTENT\020\007\022\031\n\025CLAIM_LAYER_D" +
-      "ATASHEET\020\010\022\026\n\022CLAIM_LAYER_FORMAT\020\t\022\030\n\024CL" +
-      "AIM_LAYER_INFERRED\020\n2\361\003\n\017PropertyService" +
-      "\022\\\n\rExplainEntity\022$.agni.v1.webapi.Expla" +
-      "inEntityRequest\032%.agni.v1.webapi.Explain" +
-      "EntityResponse\022S\n\nListClaims\022!.agni.v1.w" +
-      "ebapi.ListClaimsRequest\032\".agni.v1.webapi" +
-      ".ListClaimsResponse\022k\n\022CompareAssignment" +
-      "s\022).agni.v1.webapi.CompareAssignmentsReq" +
-      "uest\032*.agni.v1.webapi.CompareAssignments" +
-      "Response\022Z\n\rGetAssignment\022$.agni.v1.weba" +
-      "pi.GetAssignmentRequest\032#.agni.v1.webapi" +
-      ".EffectiveAssignment\022b\n\017ListAssignments\022" +
-      "&.agni.v1.webapi.ListAssignmentsRequest\032" +
-      "\'.agni.v1.webapi.ListAssignmentsResponse" +
-      "B\272\001\n\037io.github.panyam.agni.v1.webapiB\017Pr" +
-      "opertiesProtoP\001Z,github.com/panyam/agni/" +
-      "gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.We" +
-      "bapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\G" +
-      "PBMetadata\352\002\020Agni::V1::Webapib\006proto3"
+      "R\005layer\"1\n\023ListLensKeysRequest\022\032\n\010snapsh" +
+      "ot\030\001 \001(\tR\010snapshot\"C\n\024ListLensKeysRespon" +
+      "se\022+\n\004keys\030\001 \003(\0132\027.agni.v1.webapi.LensKe" +
+      "yR\004keys\"G\n\007LensKey\022\020\n\003key\030\001 \001(\tR\003key\022\022\n\004" +
+      "nets\030\002 \001(\005R\004nets\022\026\n\006values\030\003 \001(\005R\006values" +
+      "\"D\n\024ListKeyValuesRequest\022\032\n\010snapshot\030\001 \001" +
+      "(\tR\010snapshot\022\020\n\003key\030\002 \001(\tR\003key\"E\n\025ListKe" +
+      "yValuesResponse\022,\n\004nets\030\001 \003(\0132\030.agni.v1." +
+      "webapi.NetValueR\004nets\"P\n\010NetValue\022\020\n\003net" +
+      "\030\001 \001(\tR\003net\022\024\n\005value\030\002 \001(\tR\005value\022\034\n\tdis" +
+      "agrees\030\003 \001(\010R\tdisagrees*\242\002\n\nClaimLayer\022\033" +
+      "\n\027CLAIM_LAYER_UNSPECIFIED\020\000\022\027\n\023CLAIM_LAY" +
+      "ER_BUILTIN\020\001\022\026\n\022CLAIM_LAYER_SERVER\020\002\022\027\n\023" +
+      "CLAIM_LAYER_LIBRARY\020\003\022\027\n\023CLAIM_LAYER_PRO" +
+      "JECT\020\004\022\026\n\022CLAIM_LAYER_DESIGN\020\005\022\027\n\023CLAIM_" +
+      "LAYER_REQUEST\020\006\022\026\n\022CLAIM_LAYER_INTENT\020\007\022" +
+      "\031\n\025CLAIM_LAYER_DATASHEET\020\010\022\026\n\022CLAIM_LAYE" +
+      "R_FORMAT\020\t\022\030\n\024CLAIM_LAYER_INFERRED\020\n2\252\005\n" +
+      "\017PropertyService\022\\\n\rExplainEntity\022$.agni" +
+      ".v1.webapi.ExplainEntityRequest\032%.agni.v" +
+      "1.webapi.ExplainEntityResponse\022S\n\nListCl" +
+      "aims\022!.agni.v1.webapi.ListClaimsRequest\032" +
+      "\".agni.v1.webapi.ListClaimsResponse\022k\n\022C" +
+      "ompareAssignments\022).agni.v1.webapi.Compa" +
+      "reAssignmentsRequest\032*.agni.v1.webapi.Co" +
+      "mpareAssignmentsResponse\022Z\n\rGetAssignmen" +
+      "t\022$.agni.v1.webapi.GetAssignmentRequest\032" +
+      "#.agni.v1.webapi.EffectiveAssignment\022b\n\017" +
+      "ListAssignments\022&.agni.v1.webapi.ListAss" +
+      "ignmentsRequest\032\'.agni.v1.webapi.ListAss" +
+      "ignmentsResponse\022Y\n\014ListLensKeys\022#.agni." +
+      "v1.webapi.ListLensKeysRequest\032$.agni.v1." +
+      "webapi.ListLensKeysResponse\022\\\n\rListKeyVa" +
+      "lues\022$.agni.v1.webapi.ListKeyValuesReque" +
+      "st\032%.agni.v1.webapi.ListKeyValuesRespons" +
+      "eB\272\001\n\037io.github.panyam.agni.v1.webapiB\017P" +
+      "ropertiesProtoP\001Z,github.com/panyam/agni" +
+      "/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.W" +
+      "ebapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\" +
+      "GPBMetadata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -274,6 +319,42 @@ public final class PropertiesProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_AssignmentPattern_descriptor,
         new java.lang.String[] { "Pattern", "Layer", });
+    internal_static_agni_v1_webapi_ListLensKeysRequest_descriptor =
+      getDescriptor().getMessageType(14);
+    internal_static_agni_v1_webapi_ListLensKeysRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListLensKeysRequest_descriptor,
+        new java.lang.String[] { "Snapshot", });
+    internal_static_agni_v1_webapi_ListLensKeysResponse_descriptor =
+      getDescriptor().getMessageType(15);
+    internal_static_agni_v1_webapi_ListLensKeysResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListLensKeysResponse_descriptor,
+        new java.lang.String[] { "Keys", });
+    internal_static_agni_v1_webapi_LensKey_descriptor =
+      getDescriptor().getMessageType(16);
+    internal_static_agni_v1_webapi_LensKey_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_LensKey_descriptor,
+        new java.lang.String[] { "Key", "Nets", "Values", });
+    internal_static_agni_v1_webapi_ListKeyValuesRequest_descriptor =
+      getDescriptor().getMessageType(17);
+    internal_static_agni_v1_webapi_ListKeyValuesRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListKeyValuesRequest_descriptor,
+        new java.lang.String[] { "Snapshot", "Key", });
+    internal_static_agni_v1_webapi_ListKeyValuesResponse_descriptor =
+      getDescriptor().getMessageType(18);
+    internal_static_agni_v1_webapi_ListKeyValuesResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListKeyValuesResponse_descriptor,
+        new java.lang.String[] { "Nets", });
+    internal_static_agni_v1_webapi_NetValue_descriptor =
+      getDescriptor().getMessageType(19);
+    internal_static_agni_v1_webapi_NetValue_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_NetValue_descriptor,
+        new java.lang.String[] { "Net", "Value", "Disagrees", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.checks.ChecksProto.getDescriptor();
     io.github.panyam.agni.v1.config.NamingProto.getDescriptor();

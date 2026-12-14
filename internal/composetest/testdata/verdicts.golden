@@ -127,3 +127,6 @@ tools/samples/boards/royalblue54L-feather/sch/Connectors.kicad_sch 341 eab4dc544
 tools/samples/boards/royalblue54L-feather/sch/Debugger.kicad_sch 664 a546bfacbe182ca358c5947fc5756876d803f9c4bf9212ffaaa6d3a3468b4ab0
 tools/samples/boards/royalblue54L-feather/sch/nPM1300.kicad_sch 352 58f5b1607781c3575575d55dda5b252f9a17e91897089ca1f806cd0d5c8b22ab
 tools/samples/boards/royalblue54L-feather/sch/nRF54L15.kicad_sch 549 e148d6a478d9a4b65a3772eac6b30f178670db1cfd2f8956b1810eeb93dbcbee
+tools/samples/boards/rp-micro/rp-micro.kicad_pcb 845 0180874d5c4c67f6bffae8dfca7d2272398af3ee6844e2e555fca2c14035bbbe
+tools/samples/boards/rp-micro/rp-micro.kicad_pro 1031 cb6f9302be58c751d63da2a8094a16a2074d4e24cea4e3852b37d214b9fa74a9
+tools/samples/boards/rp-micro/rp-micro.kicad_sch 1056 4789e41843d91b4cfc53819cb58229591de0611febb6f425a996ff3c4f30d89d

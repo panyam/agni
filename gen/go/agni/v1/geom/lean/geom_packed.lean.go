@@ -34,6 +34,10 @@ const (
 	HighlightShape_HIGHLIGHT_SHAPE_BOUNDING_RECT   HighlightShape = 2
 	HighlightShape_HIGHLIGHT_SHAPE_BOUNDING_CIRCLE HighlightShape = 3
 	HighlightShape_HIGHLIGHT_SHAPE_PATH            HighlightShape = 4
+	// HATCH strokes the entity's path in dashes, as wide as PATH, so a mark drawn over a coloured
+	// path reads as stripes and does not rely on colour alone (agni issue 2425). The colour-by lens
+	// hatches a net whose claims disagree.
+	HighlightShape_HIGHLIGHT_SHAPE_HATCH HighlightShape = 5
 )
 
 // HighlightShape_name maps each number to its first declared name.
@@ -43,6 +47,7 @@ var HighlightShape_name = map[int32]string{
 	2: "HIGHLIGHT_SHAPE_BOUNDING_RECT",
 	3: "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE",
 	4: "HIGHLIGHT_SHAPE_PATH",
+	5: "HIGHLIGHT_SHAPE_HATCH",
 }
 
 // HighlightShape_value maps each name to its number.
@@ -52,6 +57,7 @@ var HighlightShape_value = map[string]int32{
 	"HIGHLIGHT_SHAPE_BOUNDING_RECT":   2,
 	"HIGHLIGHT_SHAPE_BOUNDING_CIRCLE": 3,
 	"HIGHLIGHT_SHAPE_PATH":            4,
+	"HIGHLIGHT_SHAPE_HATCH":           5,
 }
 
 // String returns the value's name, or its number for a value this build doesn't know.

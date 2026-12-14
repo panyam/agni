@@ -31,6 +31,8 @@ import { conventionBarIsland } from "./conventionbar.js";
 import { lexiconPanelIsland } from "./lexiconpanel.js";
 import { LexiconPresenter } from "./lexicon.js";
 import { packPanelIsland } from "./packpanel.js";
+import { lensControlIsland } from "./lenspanel.js";
+import { LensPresenter } from "./lens.js";
 import { PackPresenter } from "./pack.js";
 import { projectBarIsland } from "./projectbar.js";
 import { partsPanelIsland } from "./partspanel.js";
@@ -601,6 +603,19 @@ class AppRoot extends BaseComponent {
       },
     });
     tools.append(findBox.element);
+    // The colour-by lens (agni issue 2425) colours nets by one key's value under every other
+    // highlight, and on a board adds the value to each net's name.
+    const lensEl = document.createElement("div");
+    tools.append(lensEl);
+    const lens = lensControlIsland(lensEl, this._eventBus, { onChoose: (key) => void lensPresenter.choose(key) });
+    const lensPresenter = new LensPresenter(lens.view, {
+      snapshot: () => presenter.checkedSnapshot(),
+      listLensKeys: (snapshot) => propertyClient().listLensKeys({ snapshot }),
+      listKeyValues: (snapshot, key) => propertyClient().listKeyValues({ snapshot, key }),
+      draw: (specs) => void presenter.setLens(specs),
+      values: (byNet) => surface.netLabels.setLens(byNet),
+      storage: () => (typeof localStorage === "undefined" ? null : localStorage),
+    });
     // The page's keys, and the list of them that ? or the keys button shows (agni issues 2178 and
     // 2184). The board keys act on the board under the pointer: a board view's, or the canvas's.
     const keys = new KeyboardShortcutManager({ helpTitle: "Keyboard shortcuts" });
@@ -1531,6 +1546,7 @@ class AppRoot extends BaseComponent {
         vocabulary: {
           changed: () => {
             lexiconPresenter.reload();
+            void lensPresenter.reload();
             void packPresenter.reload();
             propertiesPresenter.reloadInventory();
           },
@@ -1602,6 +1618,7 @@ class AppRoot extends BaseComponent {
       conventionBar.island,
       lexicon.island,
       pack.island,
+      lens.island,
       projectBar.island,
       parts.island,
       properties.island,

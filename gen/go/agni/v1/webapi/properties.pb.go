@@ -1044,6 +1044,318 @@ func (x *AssignmentPattern) GetLayer() ClaimLayer {
 	return ClaimLayer_CLAIM_LAYER_UNSPECIFIED
 }
 
+type ListLensKeysRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Snapshot      string                 `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLensKeysRequest) Reset() {
+	*x = ListLensKeysRequest{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLensKeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLensKeysRequest) ProtoMessage() {}
+
+func (x *ListLensKeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLensKeysRequest.ProtoReflect.Descriptor instead.
+func (*ListLensKeysRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ListLensKeysRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+type ListLensKeysResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// keys are in name order.
+	Keys          []*LensKey `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLensKeysResponse) Reset() {
+	*x = ListLensKeysResponse{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLensKeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLensKeysResponse) ProtoMessage() {}
+
+func (x *ListLensKeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLensKeysResponse.ProtoReflect.Descriptor instead.
+func (*ListLensKeysResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ListLensKeysResponse) GetKeys() []*LensKey {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+// LensKey is one key the lens can colour nets by.
+type LensKey struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// nets counts the nets with a counting claim for the key.
+	Nets int32 `protobuf:"varint,2,opt,name=nets,proto3" json:"nets,omitempty"`
+	// values counts the distinct effective values those nets take.
+	Values        int32 `protobuf:"varint,3,opt,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LensKey) Reset() {
+	*x = LensKey{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LensKey) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LensKey) ProtoMessage() {}
+
+func (x *LensKey) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LensKey.ProtoReflect.Descriptor instead.
+func (*LensKey) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *LensKey) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *LensKey) GetNets() int32 {
+	if x != nil {
+		return x.Nets
+	}
+	return 0
+}
+
+func (x *LensKey) GetValues() int32 {
+	if x != nil {
+		return x.Values
+	}
+	return 0
+}
+
+type ListKeyValuesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Snapshot      string                 `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	Key           string                 `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListKeyValuesRequest) Reset() {
+	*x = ListKeyValuesRequest{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListKeyValuesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListKeyValuesRequest) ProtoMessage() {}
+
+func (x *ListKeyValuesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListKeyValuesRequest.ProtoReflect.Descriptor instead.
+func (*ListKeyValuesRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ListKeyValuesRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+func (x *ListKeyValuesRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+type ListKeyValuesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// nets are in the design's order.
+	Nets          []*NetValue `protobuf:"bytes,1,rep,name=nets,proto3" json:"nets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListKeyValuesResponse) Reset() {
+	*x = ListKeyValuesResponse{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListKeyValuesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListKeyValuesResponse) ProtoMessage() {}
+
+func (x *ListKeyValuesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListKeyValuesResponse.ProtoReflect.Descriptor instead.
+func (*ListKeyValuesResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ListKeyValuesResponse) GetNets() []*NetValue {
+	if x != nil {
+		return x.Nets
+	}
+	return nil
+}
+
+// NetValue is one net's effective value of the lens key.
+type NetValue struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Net   string                 `protobuf:"bytes,1,opt,name=net,proto3" json:"net,omitempty"`
+	// value is "" for a net with no counting claim for the key.
+	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// disagrees is true when the net's claims of different kinds disagree, as volts-agreement reports.
+	Disagrees     bool `protobuf:"varint,3,opt,name=disagrees,proto3" json:"disagrees,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NetValue) Reset() {
+	*x = NetValue{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NetValue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NetValue) ProtoMessage() {}
+
+func (x *NetValue) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NetValue.ProtoReflect.Descriptor instead.
+func (*NetValue) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *NetValue) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *NetValue) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *NetValue) GetDisagrees() bool {
+	if x != nil {
+		return x.Disagrees
+	}
+	return false
+}
+
 var File_agni_v1_webapi_properties_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_properties_proto_rawDesc = "" +
@@ -1118,7 +1430,24 @@ const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"\bpatterns\x18\x05 \x03(\v2!.agni.v1.webapi.AssignmentPatternR\bpatterns\"_\n" +
 	"\x11AssignmentPattern\x12\x18\n" +
 	"\apattern\x18\x01 \x01(\tR\apattern\x120\n" +
-	"\x05layer\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ClaimLayerR\x05layer*\xa2\x02\n" +
+	"\x05layer\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ClaimLayerR\x05layer\"1\n" +
+	"\x13ListLensKeysRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\"C\n" +
+	"\x14ListLensKeysResponse\x12+\n" +
+	"\x04keys\x18\x01 \x03(\v2\x17.agni.v1.webapi.LensKeyR\x04keys\"G\n" +
+	"\aLensKey\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04nets\x18\x02 \x01(\x05R\x04nets\x12\x16\n" +
+	"\x06values\x18\x03 \x01(\x05R\x06values\"D\n" +
+	"\x14ListKeyValuesRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x10\n" +
+	"\x03key\x18\x02 \x01(\tR\x03key\"E\n" +
+	"\x15ListKeyValuesResponse\x12,\n" +
+	"\x04nets\x18\x01 \x03(\v2\x18.agni.v1.webapi.NetValueR\x04nets\"P\n" +
+	"\bNetValue\x12\x10\n" +
+	"\x03net\x18\x01 \x01(\tR\x03net\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x1c\n" +
+	"\tdisagrees\x18\x03 \x01(\bR\tdisagrees*\xa2\x02\n" +
 	"\n" +
 	"ClaimLayer\x12\x1b\n" +
 	"\x17CLAIM_LAYER_UNSPECIFIED\x10\x00\x12\x17\n" +
@@ -1132,14 +1461,16 @@ const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"\x15CLAIM_LAYER_DATASHEET\x10\b\x12\x16\n" +
 	"\x12CLAIM_LAYER_FORMAT\x10\t\x12\x18\n" +
 	"\x14CLAIM_LAYER_INFERRED\x10\n" +
-	"2\xf1\x03\n" +
+	"2\xaa\x05\n" +
 	"\x0fPropertyService\x12\\\n" +
 	"\rExplainEntity\x12$.agni.v1.webapi.ExplainEntityRequest\x1a%.agni.v1.webapi.ExplainEntityResponse\x12S\n" +
 	"\n" +
 	"ListClaims\x12!.agni.v1.webapi.ListClaimsRequest\x1a\".agni.v1.webapi.ListClaimsResponse\x12k\n" +
 	"\x12CompareAssignments\x12).agni.v1.webapi.CompareAssignmentsRequest\x1a*.agni.v1.webapi.CompareAssignmentsResponse\x12Z\n" +
 	"\rGetAssignment\x12$.agni.v1.webapi.GetAssignmentRequest\x1a#.agni.v1.webapi.EffectiveAssignment\x12b\n" +
-	"\x0fListAssignments\x12&.agni.v1.webapi.ListAssignmentsRequest\x1a'.agni.v1.webapi.ListAssignmentsResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\x0fListAssignments\x12&.agni.v1.webapi.ListAssignmentsRequest\x1a'.agni.v1.webapi.ListAssignmentsResponse\x12Y\n" +
+	"\fListLensKeys\x12#.agni.v1.webapi.ListLensKeysRequest\x1a$.agni.v1.webapi.ListLensKeysResponse\x12\\\n" +
+	"\rListKeyValues\x12$.agni.v1.webapi.ListKeyValuesRequest\x1a%.agni.v1.webapi.ListKeyValuesResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_properties_proto_rawDescOnce sync.Once
@@ -1154,7 +1485,7 @@ func file_agni_v1_webapi_properties_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_properties_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_webapi_properties_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_agni_v1_webapi_properties_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_agni_v1_webapi_properties_proto_goTypes = []any{
 	(ClaimLayer)(0),                    // 0: agni.v1.webapi.ClaimLayer
 	(*Claim)(nil),                      // 1: agni.v1.webapi.Claim
@@ -1171,44 +1502,56 @@ var file_agni_v1_webapi_properties_proto_goTypes = []any{
 	(*ListAssignmentsResponse)(nil),    // 12: agni.v1.webapi.ListAssignmentsResponse
 	(*EffectiveAssignment)(nil),        // 13: agni.v1.webapi.EffectiveAssignment
 	(*AssignmentPattern)(nil),          // 14: agni.v1.webapi.AssignmentPattern
-	(*ir.Property)(nil),                // 15: agni.v1.ir.Property
-	(*checks.Subject)(nil),             // 16: agni.v1.checks.Subject
-	(*ir.NetRole)(nil),                 // 17: agni.v1.ir.NetRole
-	(*Table)(nil),                      // 18: agni.v1.webapi.Table
-	(*config.Assignment)(nil),          // 19: agni.v1.config.Assignment
+	(*ListLensKeysRequest)(nil),        // 15: agni.v1.webapi.ListLensKeysRequest
+	(*ListLensKeysResponse)(nil),       // 16: agni.v1.webapi.ListLensKeysResponse
+	(*LensKey)(nil),                    // 17: agni.v1.webapi.LensKey
+	(*ListKeyValuesRequest)(nil),       // 18: agni.v1.webapi.ListKeyValuesRequest
+	(*ListKeyValuesResponse)(nil),      // 19: agni.v1.webapi.ListKeyValuesResponse
+	(*NetValue)(nil),                   // 20: agni.v1.webapi.NetValue
+	(*ir.Property)(nil),                // 21: agni.v1.ir.Property
+	(*checks.Subject)(nil),             // 22: agni.v1.checks.Subject
+	(*ir.NetRole)(nil),                 // 23: agni.v1.ir.NetRole
+	(*Table)(nil),                      // 24: agni.v1.webapi.Table
+	(*config.Assignment)(nil),          // 25: agni.v1.config.Assignment
 }
 var file_agni_v1_webapi_properties_proto_depIdxs = []int32{
-	15, // 0: agni.v1.webapi.Claim.property:type_name -> agni.v1.ir.Property
+	21, // 0: agni.v1.webapi.Claim.property:type_name -> agni.v1.ir.Property
 	0,  // 1: agni.v1.webapi.Claim.layer:type_name -> agni.v1.webapi.ClaimLayer
-	16, // 2: agni.v1.webapi.ExplainEntityRequest.subject:type_name -> agni.v1.checks.Subject
-	16, // 3: agni.v1.webapi.ExplainEntityResponse.subject:type_name -> agni.v1.checks.Subject
+	22, // 2: agni.v1.webapi.ExplainEntityRequest.subject:type_name -> agni.v1.checks.Subject
+	22, // 3: agni.v1.webapi.ExplainEntityResponse.subject:type_name -> agni.v1.checks.Subject
 	1,  // 4: agni.v1.webapi.ExplainEntityResponse.claims:type_name -> agni.v1.webapi.Claim
 	2,  // 5: agni.v1.webapi.ExplainEntityResponse.agreements:type_name -> agni.v1.webapi.ClaimAgreement
-	17, // 6: agni.v1.webapi.ExplainEntityResponse.roles:type_name -> agni.v1.ir.NetRole
-	18, // 7: agni.v1.webapi.ListClaimsResponse.claims:type_name -> agni.v1.webapi.Table
-	19, // 8: agni.v1.webapi.AssignmentOperation.put:type_name -> agni.v1.config.Assignment
+	23, // 6: agni.v1.webapi.ExplainEntityResponse.roles:type_name -> agni.v1.ir.NetRole
+	24, // 7: agni.v1.webapi.ListClaimsResponse.claims:type_name -> agni.v1.webapi.Table
+	25, // 8: agni.v1.webapi.AssignmentOperation.put:type_name -> agni.v1.config.Assignment
 	7,  // 9: agni.v1.webapi.CompareAssignmentsRequest.operations:type_name -> agni.v1.webapi.AssignmentOperation
-	18, // 10: agni.v1.webapi.CompareAssignmentsResponse.tables:type_name -> agni.v1.webapi.Table
+	24, // 10: agni.v1.webapi.CompareAssignmentsResponse.tables:type_name -> agni.v1.webapi.Table
 	13, // 11: agni.v1.webapi.ListAssignmentsResponse.assignments:type_name -> agni.v1.webapi.EffectiveAssignment
-	19, // 12: agni.v1.webapi.EffectiveAssignment.assignment:type_name -> agni.v1.config.Assignment
+	25, // 12: agni.v1.webapi.EffectiveAssignment.assignment:type_name -> agni.v1.config.Assignment
 	0,  // 13: agni.v1.webapi.EffectiveAssignment.layer:type_name -> agni.v1.webapi.ClaimLayer
 	14, // 14: agni.v1.webapi.EffectiveAssignment.patterns:type_name -> agni.v1.webapi.AssignmentPattern
 	0,  // 15: agni.v1.webapi.AssignmentPattern.layer:type_name -> agni.v1.webapi.ClaimLayer
-	3,  // 16: agni.v1.webapi.PropertyService.ExplainEntity:input_type -> agni.v1.webapi.ExplainEntityRequest
-	5,  // 17: agni.v1.webapi.PropertyService.ListClaims:input_type -> agni.v1.webapi.ListClaimsRequest
-	8,  // 18: agni.v1.webapi.PropertyService.CompareAssignments:input_type -> agni.v1.webapi.CompareAssignmentsRequest
-	10, // 19: agni.v1.webapi.PropertyService.GetAssignment:input_type -> agni.v1.webapi.GetAssignmentRequest
-	11, // 20: agni.v1.webapi.PropertyService.ListAssignments:input_type -> agni.v1.webapi.ListAssignmentsRequest
-	4,  // 21: agni.v1.webapi.PropertyService.ExplainEntity:output_type -> agni.v1.webapi.ExplainEntityResponse
-	6,  // 22: agni.v1.webapi.PropertyService.ListClaims:output_type -> agni.v1.webapi.ListClaimsResponse
-	9,  // 23: agni.v1.webapi.PropertyService.CompareAssignments:output_type -> agni.v1.webapi.CompareAssignmentsResponse
-	13, // 24: agni.v1.webapi.PropertyService.GetAssignment:output_type -> agni.v1.webapi.EffectiveAssignment
-	12, // 25: agni.v1.webapi.PropertyService.ListAssignments:output_type -> agni.v1.webapi.ListAssignmentsResponse
-	21, // [21:26] is the sub-list for method output_type
-	16, // [16:21] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	17, // 16: agni.v1.webapi.ListLensKeysResponse.keys:type_name -> agni.v1.webapi.LensKey
+	20, // 17: agni.v1.webapi.ListKeyValuesResponse.nets:type_name -> agni.v1.webapi.NetValue
+	3,  // 18: agni.v1.webapi.PropertyService.ExplainEntity:input_type -> agni.v1.webapi.ExplainEntityRequest
+	5,  // 19: agni.v1.webapi.PropertyService.ListClaims:input_type -> agni.v1.webapi.ListClaimsRequest
+	8,  // 20: agni.v1.webapi.PropertyService.CompareAssignments:input_type -> agni.v1.webapi.CompareAssignmentsRequest
+	10, // 21: agni.v1.webapi.PropertyService.GetAssignment:input_type -> agni.v1.webapi.GetAssignmentRequest
+	11, // 22: agni.v1.webapi.PropertyService.ListAssignments:input_type -> agni.v1.webapi.ListAssignmentsRequest
+	15, // 23: agni.v1.webapi.PropertyService.ListLensKeys:input_type -> agni.v1.webapi.ListLensKeysRequest
+	18, // 24: agni.v1.webapi.PropertyService.ListKeyValues:input_type -> agni.v1.webapi.ListKeyValuesRequest
+	4,  // 25: agni.v1.webapi.PropertyService.ExplainEntity:output_type -> agni.v1.webapi.ExplainEntityResponse
+	6,  // 26: agni.v1.webapi.PropertyService.ListClaims:output_type -> agni.v1.webapi.ListClaimsResponse
+	9,  // 27: agni.v1.webapi.PropertyService.CompareAssignments:output_type -> agni.v1.webapi.CompareAssignmentsResponse
+	13, // 28: agni.v1.webapi.PropertyService.GetAssignment:output_type -> agni.v1.webapi.EffectiveAssignment
+	12, // 29: agni.v1.webapi.PropertyService.ListAssignments:output_type -> agni.v1.webapi.ListAssignmentsResponse
+	16, // 30: agni.v1.webapi.PropertyService.ListLensKeys:output_type -> agni.v1.webapi.ListLensKeysResponse
+	19, // 31: agni.v1.webapi.PropertyService.ListKeyValues:output_type -> agni.v1.webapi.ListKeyValuesResponse
+	25, // [25:32] is the sub-list for method output_type
+	18, // [18:25] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_properties_proto_init() }
@@ -1227,7 +1570,7 @@ func file_agni_v1_webapi_properties_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_properties_proto_rawDesc), len(file_agni_v1_webapi_properties_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   14,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

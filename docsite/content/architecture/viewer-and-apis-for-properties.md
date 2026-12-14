@@ -175,6 +175,13 @@ by its effective value, with a legend.
 
 The lens is view state, kept per browser like the highlight style.
 
+Since agni issue 2425 it is built. `PropertyService.ListLensKeys` lists the keys it offers, every key
+a net has a counting claim for whose declared type is not a voltage or a current, and
+`ListKeyValues` gives each net its effective value and whether its claims disagree, from the same
+`ReadProperty` and `Agree` the rules use. The page draws one PATH layer per value under every other
+highlight, and a disagreement as a new `HATCH` layer, dashes as wide as the path, in both the SVG
+overlay and WebGL. The layers stay off a board's copper, and a board's net labels carry the value.
+
 ## The stack bar
 
 A findings list cannot say which config produced it, which is why the project bar and the

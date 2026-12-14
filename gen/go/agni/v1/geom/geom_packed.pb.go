@@ -45,6 +45,10 @@ const (
 	HighlightShape_HIGHLIGHT_SHAPE_BOUNDING_RECT   HighlightShape = 2
 	HighlightShape_HIGHLIGHT_SHAPE_BOUNDING_CIRCLE HighlightShape = 3
 	HighlightShape_HIGHLIGHT_SHAPE_PATH            HighlightShape = 4
+	// HATCH strokes the entity's path in dashes, as wide as PATH, so a mark drawn over a coloured
+	// path reads as stripes and does not rely on colour alone (agni issue 2425). The colour-by lens
+	// hatches a net whose claims disagree.
+	HighlightShape_HIGHLIGHT_SHAPE_HATCH HighlightShape = 5
 )
 
 // Enum value maps for HighlightShape.
@@ -55,6 +59,7 @@ var (
 		2: "HIGHLIGHT_SHAPE_BOUNDING_RECT",
 		3: "HIGHLIGHT_SHAPE_BOUNDING_CIRCLE",
 		4: "HIGHLIGHT_SHAPE_PATH",
+		5: "HIGHLIGHT_SHAPE_HATCH",
 	}
 	HighlightShape_value = map[string]int32{
 		"HIGHLIGHT_SHAPE_UNSPECIFIED":     0,
@@ -62,6 +67,7 @@ var (
 		"HIGHLIGHT_SHAPE_BOUNDING_RECT":   2,
 		"HIGHLIGHT_SHAPE_BOUNDING_CIRCLE": 3,
 		"HIGHLIGHT_SHAPE_PATH":            4,
+		"HIGHLIGHT_SHAPE_HATCH":           5,
 	}
 )
 
@@ -3437,13 +3443,14 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x0eKIND_COURTYARD\x10\x06\"3\n" +
 	"\aViaLand\x12\x14\n" +
 	"\x05layer\x18\x01 \x01(\tR\x05layer\x12\x12\n" +
-	"\x04size\x18\x02 \x01(\x03R\x04size*\xb0\x01\n" +
+	"\x04size\x18\x02 \x01(\x03R\x04size*\xcb\x01\n" +
 	"\x0eHighlightShape\x12\x1f\n" +
 	"\x1bHIGHLIGHT_SHAPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17HIGHLIGHT_SHAPE_OUTLINE\x10\x01\x12!\n" +
 	"\x1dHIGHLIGHT_SHAPE_BOUNDING_RECT\x10\x02\x12#\n" +
 	"\x1fHIGHLIGHT_SHAPE_BOUNDING_CIRCLE\x10\x03\x12\x18\n" +
-	"\x14HIGHLIGHT_SHAPE_PATH\x10\x04B,Z*github.com/panyam/agni/gen/go/agni/v1/geomb\x06proto3"
+	"\x14HIGHLIGHT_SHAPE_PATH\x10\x04\x12\x19\n" +
+	"\x15HIGHLIGHT_SHAPE_HATCH\x10\x05B,Z*github.com/panyam/agni/gen/go/agni/v1/geomb\x06proto3"
 
 var (
 	file_agni_v1_geom_geom_packed_proto_rawDescOnce sync.Once

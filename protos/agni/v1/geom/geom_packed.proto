@@ -76,6 +76,10 @@ enum HighlightShape {
   HIGHLIGHT_SHAPE_BOUNDING_RECT = 2;
   HIGHLIGHT_SHAPE_BOUNDING_CIRCLE = 3;
   HIGHLIGHT_SHAPE_PATH = 4;
+  // HATCH strokes the entity's path in dashes, as wide as PATH, so a mark drawn over a coloured
+  // path reads as stripes and does not rely on colour alone (agni issue 2425). The colour-by lens
+  // hatches a net whose claims disagree.
+  HIGHLIGHT_SHAPE_HATCH = 5;
 }
 
 // HighlightSpec selects a set of schematic elements and the style to draw them with. It is
