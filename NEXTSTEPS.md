@@ -25,9 +25,8 @@ Last pruned 2026-12-14, at `7952c879f`.
 - **#1711, datasheets** (5 of 14, active). PR 2530 (7952c879f) closed #261 and #2531: the
   workbench opens at `/datasheets/resolve/<mpn>/<symbol>`, finds the part's document through the
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
-  Next: `exercises/datasheets.sh` step 3 still `waits 261`, which now FAILs as closed. It should
-  build the row as the workbench's `acceptedParameter` does and pass, then run the exercise
-  (`make setup`, `make samples-oracle`) and log it on #1711.
+  `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
+  published, then judged. It needs `make setup` and `make samples-oracle`.
 - **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
   #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
   workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
