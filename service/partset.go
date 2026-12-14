@@ -119,6 +119,29 @@ func (s *DesignViewService) manifestCatalog(ctx context.Context, snap Snap, p pa
 	return cat, nil
 }
 
+// PrepareSnapshot makes the parts a viewer's open reads for the snapshot name: the board's parts and
+// the sheets' parts in their default variant, as the Preparer makes them for a stored design. Parts
+// already written are restored rather than built. It does nothing on a service that does not serve
+// from parts. SnapshotService.PreparesWith takes it, so ingesting a design prepares it (agni issue
+// 2509). A design with no board or no drawing makes no parts of that kind, and that is no error.
+func (s *DesignViewService) PrepareSnapshot(ctx context.Context, name string) error {
+	if !s.fromParts {
+		return nil
+	}
+	ctx, snap, err := s.projects.Snapshot(ctx, name)
+	if err != nil {
+		return err
+	}
+	for _, p := range partProducers {
+		for _, v := range p.prepare(snap) {
+			if _, err := s.partCatalog(ctx, snap, p, v); err != nil && !errors.Is(err, ErrNotFound) {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // mayBuild refuses a build of p's parts for snap under BuildsNoParts.
 func (s *DesignViewService) mayBuild(snap Snap, p partProducer) error {
 	if !s.noBuild {
