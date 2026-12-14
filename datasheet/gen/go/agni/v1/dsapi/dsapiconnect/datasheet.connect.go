@@ -101,10 +101,11 @@ type DatasheetServiceClient interface {
 	// not published, and the response lists every problem. The draft is kept as the start of the
 	// next edit.
 	PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error)
-	// PutListing replaces the corpus's index.yaml, the listing of which document covers which part
-	// (agni issue 2516). The corpus tooling writes the whole file, so the last write wins. A file that
-	// does not parse as a listing is refused (Connect InvalidArgument) and nothing is written. A
-	// listing written moves the corpus generation, so a server caching resolutions asks again.
+	// PutListing replaces the corpus's listing, which document covers which part, with the request's
+	// rows (agni issue 2516). The corpus tooling produces the whole listing, so the last write wins. A
+	// row with no pdf, or two rows with one pdf, is refused (Connect InvalidArgument) and nothing is
+	// written. How the corpus stores the rows is its own business. A listing written moves the corpus
+	// generation, so a server caching resolutions asks again.
 	PutListing(context.Context, *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error)
 	// ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
 	// the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show
@@ -343,10 +344,11 @@ type DatasheetServiceHandler interface {
 	// not published, and the response lists every problem. The draft is kept as the start of the
 	// next edit.
 	PublishDraft(context.Context, *dsapi.PublishDraftRequest) (*dsapi.PublishDraftResponse, error)
-	// PutListing replaces the corpus's index.yaml, the listing of which document covers which part
-	// (agni issue 2516). The corpus tooling writes the whole file, so the last write wins. A file that
-	// does not parse as a listing is refused (Connect InvalidArgument) and nothing is written. A
-	// listing written moves the corpus generation, so a server caching resolutions asks again.
+	// PutListing replaces the corpus's listing, which document covers which part, with the request's
+	// rows (agni issue 2516). The corpus tooling produces the whole listing, so the last write wins. A
+	// row with no pdf, or two rows with one pdf, is refused (Connect InvalidArgument) and nothing is
+	// written. How the corpus stores the rows is its own business. A listing written moves the corpus
+	// generation, so a server caching resolutions asks again.
 	PutListing(context.Context, *dsapi.PutListingRequest) (*dsapi.PutListingResponse, error)
 	// ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
 	// the <stem>.doc.textproto sibling, and returns the produced doc-IR. The workbench can then show

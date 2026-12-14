@@ -185,8 +185,8 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	text := []byte("documents:\n  - pdf: ti/LM1117.pdf\n    variants: [LM1117]\n")
-	gen, err := store.PutListing(ctx, text)
+	rows := []*parampb.Datasheet{{Pdf: "ti/LM1117.pdf", Variants: []string{"LM1117"}}}
+	gen, err := store.PutListing(ctx, rows)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,11 +194,11 @@ func TestAWrittenListingMovesTheGeneration(t *testing.T) {
 	if err != nil || after != gen || after <= before {
 		t.Errorf("the read server's generation went %d -> %d (%v); want it to move to %d", before, after, err, gen)
 	}
-	rows, err := param.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
-	if err != nil || len(rows) != 1 {
-		t.Errorf("the corpus lists %v, %v; want the one row written", rows, err)
+	listed, err := param.NewIndexListing(os.DirFS(dir), "").Datasheets(ctx)
+	if err != nil || len(listed) != 1 || listed[0].GetVariants()[0] != "LM1117" {
+		t.Errorf("the corpus lists %v, %v; want the one row written", listed, err)
 	}
-	again, err := store.PutListing(ctx, text)
+	again, err := store.PutListing(ctx, rows)
 	if err != nil || again != gen+1 {
 		t.Errorf("a second write = %d, %v; want generation %d", again, err, gen+1)
 	}

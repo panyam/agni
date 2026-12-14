@@ -661,8 +661,9 @@ func (x *SaveDraftResponse) GetProblems() []*ValidationProblem {
 
 type PutListingRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// index_yaml is the listing's text, in the corpus tooling's index.yaml shape.
-	IndexYaml     string `protobuf:"bytes,1,opt,name=index_yaml,json=indexYaml,proto3" json:"index_yaml,omitempty"`
+	// datasheets are the listing's rows. A row's document is set by the server that reads it, so it
+	// is ignored here.
+	Datasheets    []*param.Datasheet `protobuf:"bytes,1,rep,name=datasheets,proto3" json:"datasheets,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -697,11 +698,11 @@ func (*PutListingRequest) Descriptor() ([]byte, []int) {
 	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *PutListingRequest) GetIndexYaml() string {
+func (x *PutListingRequest) GetDatasheets() []*param.Datasheet {
 	if x != nil {
-		return x.IndexYaml
+		return x.Datasheets
 	}
-	return ""
+	return nil
 }
 
 type PutListingResponse struct {
@@ -1494,7 +1495,7 @@ var File_agni_v1_dsapi_datasheet_proto protoreflect.FileDescriptor
 
 const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x19agni/v1/param/param.proto\"&\n" +
+	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\"&\n" +
 	"\x12GetDocumentRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\"\x93\x01\n" +
 	"\x13GetDocumentResponse\x12\x1c\n" +
@@ -1524,10 +1525,11 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\fbase_version\x18\x02 \x01(\tR\vbaseVersion\"k\n" +
 	"\x11SaveDraftResponse\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12<\n" +
-	"\bproblems\x18\x02 \x03(\v2 .agni.v1.dsapi.ValidationProblemR\bproblems\"2\n" +
-	"\x11PutListingRequest\x12\x1d\n" +
+	"\bproblems\x18\x02 \x03(\v2 .agni.v1.dsapi.ValidationProblemR\bproblems\"M\n" +
+	"\x11PutListingRequest\x128\n" +
 	"\n" +
-	"index_yaml\x18\x01 \x01(\tR\tindexYaml\"R\n" +
+	"datasheets\x18\x01 \x03(\v2\x18.agni.v1.param.DatasheetR\n" +
+	"datasheets\"R\n" +
 	"\x12PutListingResponse\x12\x1c\n" +
 	"\tdocuments\x18\x01 \x01(\x05R\tdocuments\x12\x1e\n" +
 	"\n" +
@@ -1645,9 +1647,10 @@ var file_agni_v1_dsapi_datasheet_proto_goTypes = []any{
 	(*ProposedCandidate)(nil),         // 25: agni.v1.dsapi.ProposedCandidate
 	(*doc.Document)(nil),              // 26: agni.v1.doc.Document
 	(*param.PartSpec)(nil),            // 27: agni.v1.param.PartSpec
-	(*doc.BBox)(nil),                  // 28: agni.v1.doc.BBox
-	(*param.Parameter)(nil),           // 29: agni.v1.param.Parameter
-	(*candidate.Candidate)(nil),       // 30: agni.v1.candidate.Candidate
+	(*param.Datasheet)(nil),           // 28: agni.v1.param.Datasheet
+	(*doc.BBox)(nil),                  // 29: agni.v1.doc.BBox
+	(*param.Parameter)(nil),           // 30: agni.v1.param.Parameter
+	(*candidate.Candidate)(nil),       // 31: agni.v1.candidate.Candidate
 }
 var file_agni_v1_dsapi_datasheet_proto_depIdxs = []int32{
 	26, // 0: agni.v1.dsapi.GetDocumentResponse.document:type_name -> agni.v1.doc.Document
@@ -1657,41 +1660,42 @@ var file_agni_v1_dsapi_datasheet_proto_depIdxs = []int32{
 	5,  // 4: agni.v1.dsapi.ListDraftsResponse.drafts:type_name -> agni.v1.dsapi.Draft
 	5,  // 5: agni.v1.dsapi.SaveDraftRequest.draft:type_name -> agni.v1.dsapi.Draft
 	16, // 6: agni.v1.dsapi.SaveDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
-	16, // 7: agni.v1.dsapi.PublishDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
-	0,  // 8: agni.v1.dsapi.ValidationProblem.kind:type_name -> agni.v1.dsapi.ValidationProblem.Kind
-	28, // 9: agni.v1.dsapi.RegionAnnotation.bbox:type_name -> agni.v1.doc.BBox
-	29, // 10: agni.v1.dsapi.RegionAnnotation.draft_params:type_name -> agni.v1.param.Parameter
-	17, // 11: agni.v1.dsapi.AnnotationSet.annotations:type_name -> agni.v1.dsapi.RegionAnnotation
-	18, // 12: agni.v1.dsapi.GetAnnotationsResponse.sets:type_name -> agni.v1.dsapi.AnnotationSet
-	18, // 13: agni.v1.dsapi.SaveAnnotationsRequest.set:type_name -> agni.v1.dsapi.AnnotationSet
-	25, // 14: agni.v1.dsapi.ProposeCandidatesResponse.candidates:type_name -> agni.v1.dsapi.ProposedCandidate
-	30, // 15: agni.v1.dsapi.ProposedCandidate.candidate:type_name -> agni.v1.candidate.Candidate
-	29, // 16: agni.v1.dsapi.ProposedCandidate.parameter:type_name -> agni.v1.param.Parameter
-	1,  // 17: agni.v1.dsapi.DatasheetService.GetDocument:input_type -> agni.v1.dsapi.GetDocumentRequest
-	23, // 18: agni.v1.dsapi.DatasheetService.ProposeCandidates:input_type -> agni.v1.dsapi.ProposeCandidatesRequest
-	6,  // 19: agni.v1.dsapi.DatasheetService.GetDraft:input_type -> agni.v1.dsapi.GetDraftRequest
-	8,  // 20: agni.v1.dsapi.DatasheetService.ListDrafts:input_type -> agni.v1.dsapi.ListDraftsRequest
-	10, // 21: agni.v1.dsapi.DatasheetService.SaveDraft:input_type -> agni.v1.dsapi.SaveDraftRequest
-	14, // 22: agni.v1.dsapi.DatasheetService.PublishDraft:input_type -> agni.v1.dsapi.PublishDraftRequest
-	12, // 23: agni.v1.dsapi.DatasheetService.PutListing:input_type -> agni.v1.dsapi.PutListingRequest
-	3,  // 24: agni.v1.dsapi.DatasheetService.ExtractDocIR:input_type -> agni.v1.dsapi.ExtractDocIRRequest
-	19, // 25: agni.v1.dsapi.DatasheetService.GetAnnotations:input_type -> agni.v1.dsapi.GetAnnotationsRequest
-	21, // 26: agni.v1.dsapi.DatasheetService.SaveAnnotations:input_type -> agni.v1.dsapi.SaveAnnotationsRequest
-	2,  // 27: agni.v1.dsapi.DatasheetService.GetDocument:output_type -> agni.v1.dsapi.GetDocumentResponse
-	24, // 28: agni.v1.dsapi.DatasheetService.ProposeCandidates:output_type -> agni.v1.dsapi.ProposeCandidatesResponse
-	7,  // 29: agni.v1.dsapi.DatasheetService.GetDraft:output_type -> agni.v1.dsapi.GetDraftResponse
-	9,  // 30: agni.v1.dsapi.DatasheetService.ListDrafts:output_type -> agni.v1.dsapi.ListDraftsResponse
-	11, // 31: agni.v1.dsapi.DatasheetService.SaveDraft:output_type -> agni.v1.dsapi.SaveDraftResponse
-	15, // 32: agni.v1.dsapi.DatasheetService.PublishDraft:output_type -> agni.v1.dsapi.PublishDraftResponse
-	13, // 33: agni.v1.dsapi.DatasheetService.PutListing:output_type -> agni.v1.dsapi.PutListingResponse
-	4,  // 34: agni.v1.dsapi.DatasheetService.ExtractDocIR:output_type -> agni.v1.dsapi.ExtractDocIRResponse
-	20, // 35: agni.v1.dsapi.DatasheetService.GetAnnotations:output_type -> agni.v1.dsapi.GetAnnotationsResponse
-	22, // 36: agni.v1.dsapi.DatasheetService.SaveAnnotations:output_type -> agni.v1.dsapi.SaveAnnotationsResponse
-	27, // [27:37] is the sub-list for method output_type
-	17, // [17:27] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	28, // 7: agni.v1.dsapi.PutListingRequest.datasheets:type_name -> agni.v1.param.Datasheet
+	16, // 8: agni.v1.dsapi.PublishDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
+	0,  // 9: agni.v1.dsapi.ValidationProblem.kind:type_name -> agni.v1.dsapi.ValidationProblem.Kind
+	29, // 10: agni.v1.dsapi.RegionAnnotation.bbox:type_name -> agni.v1.doc.BBox
+	30, // 11: agni.v1.dsapi.RegionAnnotation.draft_params:type_name -> agni.v1.param.Parameter
+	17, // 12: agni.v1.dsapi.AnnotationSet.annotations:type_name -> agni.v1.dsapi.RegionAnnotation
+	18, // 13: agni.v1.dsapi.GetAnnotationsResponse.sets:type_name -> agni.v1.dsapi.AnnotationSet
+	18, // 14: agni.v1.dsapi.SaveAnnotationsRequest.set:type_name -> agni.v1.dsapi.AnnotationSet
+	25, // 15: agni.v1.dsapi.ProposeCandidatesResponse.candidates:type_name -> agni.v1.dsapi.ProposedCandidate
+	31, // 16: agni.v1.dsapi.ProposedCandidate.candidate:type_name -> agni.v1.candidate.Candidate
+	30, // 17: agni.v1.dsapi.ProposedCandidate.parameter:type_name -> agni.v1.param.Parameter
+	1,  // 18: agni.v1.dsapi.DatasheetService.GetDocument:input_type -> agni.v1.dsapi.GetDocumentRequest
+	23, // 19: agni.v1.dsapi.DatasheetService.ProposeCandidates:input_type -> agni.v1.dsapi.ProposeCandidatesRequest
+	6,  // 20: agni.v1.dsapi.DatasheetService.GetDraft:input_type -> agni.v1.dsapi.GetDraftRequest
+	8,  // 21: agni.v1.dsapi.DatasheetService.ListDrafts:input_type -> agni.v1.dsapi.ListDraftsRequest
+	10, // 22: agni.v1.dsapi.DatasheetService.SaveDraft:input_type -> agni.v1.dsapi.SaveDraftRequest
+	14, // 23: agni.v1.dsapi.DatasheetService.PublishDraft:input_type -> agni.v1.dsapi.PublishDraftRequest
+	12, // 24: agni.v1.dsapi.DatasheetService.PutListing:input_type -> agni.v1.dsapi.PutListingRequest
+	3,  // 25: agni.v1.dsapi.DatasheetService.ExtractDocIR:input_type -> agni.v1.dsapi.ExtractDocIRRequest
+	19, // 26: agni.v1.dsapi.DatasheetService.GetAnnotations:input_type -> agni.v1.dsapi.GetAnnotationsRequest
+	21, // 27: agni.v1.dsapi.DatasheetService.SaveAnnotations:input_type -> agni.v1.dsapi.SaveAnnotationsRequest
+	2,  // 28: agni.v1.dsapi.DatasheetService.GetDocument:output_type -> agni.v1.dsapi.GetDocumentResponse
+	24, // 29: agni.v1.dsapi.DatasheetService.ProposeCandidates:output_type -> agni.v1.dsapi.ProposeCandidatesResponse
+	7,  // 30: agni.v1.dsapi.DatasheetService.GetDraft:output_type -> agni.v1.dsapi.GetDraftResponse
+	9,  // 31: agni.v1.dsapi.DatasheetService.ListDrafts:output_type -> agni.v1.dsapi.ListDraftsResponse
+	11, // 32: agni.v1.dsapi.DatasheetService.SaveDraft:output_type -> agni.v1.dsapi.SaveDraftResponse
+	15, // 33: agni.v1.dsapi.DatasheetService.PublishDraft:output_type -> agni.v1.dsapi.PublishDraftResponse
+	13, // 34: agni.v1.dsapi.DatasheetService.PutListing:output_type -> agni.v1.dsapi.PutListingResponse
+	4,  // 35: agni.v1.dsapi.DatasheetService.ExtractDocIR:output_type -> agni.v1.dsapi.ExtractDocIRResponse
+	20, // 36: agni.v1.dsapi.DatasheetService.GetAnnotations:output_type -> agni.v1.dsapi.GetAnnotationsResponse
+	22, // 37: agni.v1.dsapi.DatasheetService.SaveAnnotations:output_type -> agni.v1.dsapi.SaveAnnotationsResponse
+	28, // [28:38] is the sub-list for method output_type
+	18, // [18:28] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_dsapi_datasheet_proto_init() }

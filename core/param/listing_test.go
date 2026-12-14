@@ -6,6 +6,8 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"google.golang.org/protobuf/proto"
+
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
@@ -174,5 +176,50 @@ func TestAPartsDocumentIsItsDatasheetBeforeAnErratum(t *testing.T) {
 	}
 	if got := docs["ACME-1"]; got != "https://example.com/sheet.pdf" {
 		t.Errorf("ACME-1's document = %q; want the datasheet", got)
+	}
+}
+
+// The rows a writer sends come back from the file a store keeps, every column, and the document a
+// server sets is not kept.
+func TestAListingRoundTripsThroughIndexYAML(t *testing.T) {
+	rows, err := ParseIndex([]byte(index))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("rows = %d; want 2", len(rows))
+	}
+	rows[0].Document = "mount://somewhere/else.pdf"
+	text, err := MarshalIndex(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := ParseIndex(text)
+	if err != nil {
+		t.Fatalf("ParseIndex(MarshalIndex) = %v\n%s", err, text)
+	}
+	rows[0].Document = ""
+	if len(back) != len(rows) {
+		t.Fatalf("read back %d rows; want %d", len(back), len(rows))
+	}
+	for i := range rows {
+		if !proto.Equal(back[i], rows[i]) {
+			t.Errorf("row %d read back as %v; want %v", i+1, back[i], rows[i])
+		}
+	}
+}
+
+func TestAListingWithAnUnkeyedRowIsRefused(t *testing.T) {
+	ok := []*parampb.Datasheet{{Pdf: "a.pdf"}, {Pdf: "b.pdf"}}
+	if err := CheckListing(ok); err != nil {
+		t.Fatalf("two distinct rows = %v; want them taken (the control)", err)
+	}
+	for name, rows := range map[string][]*parampb.Datasheet{
+		"no pdf": {{Pdf: "a.pdf"}, {Vendor: "ti"}},
+		"twice":  {{Pdf: "ti/a.pdf"}, {Pdf: "ti/./a.pdf"}},
+	} {
+		if err := CheckListing(rows); err == nil {
+			t.Errorf("%s: taken; want refused", name)
+		}
 	}
 }

@@ -204,11 +204,15 @@ func writePromoted(ctx context.Context, c *storeurl.Corpus, decide func(fs.FS, *
 	return p, nil
 }
 
-// PutListing writes the corpus's index.yaml over whatever is there, then moves the generation in
+// PutListing writes rows as the corpus's index.yaml over whatever is there, then moves the generation in
 // the corpus index, guarded by the version it read, so a server caching resolutions asks again
 // (agni issue 2516). It holds the publish lock, so a publication and a listing never race on the
 // index.
-func (s *draftStore) PutListing(ctx context.Context, text []byte) (uint64, error) {
+func (s *draftStore) PutListing(ctx context.Context, rows []*parampb.Datasheet) (uint64, error) {
+	text, err := param.MarshalIndex(rows)
+	if err != nil {
+		return 0, err
+	}
 	s.publish.Lock()
 	defer s.publish.Unlock()
 	fsys, err := s.c.FS(ctx)

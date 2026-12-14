@@ -6,6 +6,7 @@ option go_package = "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi";
 
 import "agni/v1/candidate/candidate.proto";
 import "agni/v1/doc/doc.proto";
+import "agni/v1/param/listing.proto";
 import "agni/v1/param/param.proto";
 
 // This file defines DatasheetService, the datasheet PRODUCER's API. It is in a package of its own
@@ -68,10 +69,11 @@ service DatasheetService {
   // next edit.
   rpc PublishDraft(PublishDraftRequest) returns (PublishDraftResponse);
 
-  // PutListing replaces the corpus's index.yaml, the listing of which document covers which part
-  // (agni issue 2516). The corpus tooling writes the whole file, so the last write wins. A file that
-  // does not parse as a listing is refused (Connect InvalidArgument) and nothing is written. A
-  // listing written moves the corpus generation, so a server caching resolutions asks again.
+  // PutListing replaces the corpus's listing, which document covers which part, with the request's
+  // rows (agni issue 2516). The corpus tooling produces the whole listing, so the last write wins. A
+  // row with no pdf, or two rows with one pdf, is refused (Connect InvalidArgument) and nothing is
+  // written. How the corpus stores the rows is its own business. A listing written moves the corpus
+  // generation, so a server caching resolutions asks again.
   rpc PutListing(PutListingRequest) returns (PutListingResponse);
 
   // ExtractDocIR runs the configured doc-IR producer (pdf2doc/docling) over the datasheet, writes
@@ -185,8 +187,9 @@ message SaveDraftResponse {
 }
 
 message PutListingRequest {
-  // index_yaml is the listing's text, in the corpus tooling's index.yaml shape.
-  string index_yaml = 1;
+  // datasheets are the listing's rows. A row's document is set by the server that reads it, so it
+  // is ignored here.
+  repeated agni.v1.param.Datasheet datasheets = 1;
 }
 
 message PutListingResponse {

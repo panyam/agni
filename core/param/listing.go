@@ -9,6 +9,7 @@ import (
 	"path"
 
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 	"gopkg.in/yaml.v3"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -176,4 +177,46 @@ func (l Listed) Resolve(ctx context.Context, mpns, symbols []string) ([]*parampb
 		}
 	}
 	return specs, gen, res, nil
+}
+
+// CheckListing refuses rows a corpus could not key: a row with no pdf, or two rows naming the same
+// pdf as cleaned paths.
+func CheckListing(rows []*parampb.Datasheet) error {
+	seen := map[string]bool{}
+	for i, d := range rows {
+		if d.GetPdf() == "" {
+			return fmt.Errorf("row %d has no pdf", i+1)
+		}
+		k := path.Clean(d.GetPdf())
+		if seen[k] {
+			return fmt.Errorf("row %d: %s is listed twice", i+1, d.GetPdf())
+		}
+		seen[k] = true
+	}
+	return nil
+}
+
+// MarshalIndex writes rows as an index.yaml, the form IndexListing reads and the corpus tooling
+// writes, so ParseIndex reads back the same rows. A row's document is left out, since a server sets
+// it from its own mounts.
+func MarshalIndex(rows []*parampb.Datasheet) ([]byte, error) {
+	write := protojson.MarshalOptions{UseProtoNames: true}
+	docs := make([]map[string]any, 0, len(rows))
+	for i, d := range rows {
+		bare := proto.Clone(d).(*parampb.Datasheet)
+		bare.Document = ""
+		js, err := write.Marshal(bare)
+		if err != nil {
+			return nil, fmt.Errorf("row %d: %w", i+1, err)
+		}
+		var row map[string]any
+		if err := json.Unmarshal(js, &row); err != nil {
+			return nil, fmt.Errorf("row %d: %w", i+1, err)
+		}
+		docs = append(docs, row)
+	}
+	return yaml.Marshal(struct {
+		Version   int              `yaml:"version"`
+		Documents []map[string]any `yaml:"documents"`
+	}{Version: 1, Documents: docs})
 }
