@@ -51,7 +51,12 @@ if [ -n "${DS_URL:-}" ] && [ -d "$samples/team/corpus" ]; then
     version=$(ds_rpc GetDraft "{\"mpn\":\"$mpn\"}" 2>/dev/null | jq -r '.draft.version // ""' || true)
     ds_rpc SaveDraft "{\"draft\":{\"mpn\":\"$mpn\",\"spec\":$spec},\"baseVersion\":\"$version\"}" >/dev/null ||
       { echo "the workbench didn't save the draft for $mpn" >&2; exit 1; }
-    ds_rpc PublishDraft "{\"mpn\":\"$mpn\"}" >/dev/null || { echo "the workbench didn't publish $mpn" >&2; exit 1; }
+    # A refusal comes back as a reason with a 200, so the answer is read rather than its status.
+    answer=$(ds_rpc PublishDraft "{\"mpn\":\"$mpn\"}") || { echo "the workbench didn't publish $mpn" >&2; exit 1; }
+    if reason=$(jq -re '.reason // empty' <<<"$answer"); then
+      echo "the workbench refused to publish $mpn: $reason" >&2
+      exit 1
+    fi
     published=$((published + 1))
   done
   echo "published $published spec(s) from $samples/team/corpus through $DS_URL"

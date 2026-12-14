@@ -105,11 +105,19 @@ classes_on() {
 }
 serve_pods() { kube get pods -l app.kubernetes.io/component=server -o name --field-selector=status.phase=Running; }
 restarts() { kube get pods -o jsonpath='{range .items[*]}{range .status.containerStatuses[*]}{.restartCount}{"\n"}{end}{end}' | awk '{s+=$1} END {print s+0}'; }
-# catalogs DESIGN prints the hash of the design's board catalog and of its class layer's catalog, from
-# its parts manifest.
+# catalogs DESIGN prints the hash of the design's board catalog, and the corpus half of its class
+# layer's inputs, from its parts manifest.
 catalogs() {
   rpc "$url" agni.v1.webapi.DesignService/GetPartsManifest "{\"name\":\"$1/partsManifest\"}" |
-    jq -r '[(.entries[] | select(.producer == "board") | .catalog.hash), (.entries[] | select(.producer == "boardclasses") | .catalog.hash)] | join(" ")'
+    jq -r '[(.entries[] | select(.producer == "board") | .catalog.hash), (.entries[] | select(.producer == "boardclasses") | .inputs | split("+")[1])] | join(" ")'
+}
+# published MPN SPEC saves SPEC as the MPN's draft and publishes it through the workbench, and fails
+# when the workbench refuses, which it answers with a reason and a 200.
+published() {
+  local answer
+  rpc "$dsurl" agni.v1.dsapi.DatasheetService/SaveDraft "{\"draft\":{\"mpn\":\"$1\",\"spec\":$2}}" >/dev/null || return 1
+  answer=$(rpc "$dsurl" agni.v1.dsapi.DatasheetService/PublishDraft "{\"mpn\":\"$1\"}") || return 1
+  [ -z "$(jq -r '.reason // empty' <<<"$answer")" ] || { echo "the workbench refused: $answer"; return 1; }
 }
 cleanup() {
   [ "${EXERCISE_KEEP:-0}" = 1 ] && { echo "left $TEAM_CLUSTER up at $url and $dsurl; make team-delete TEAM_CLUSTER=$TEAM_CLUSTER removes it"; return; }
@@ -132,41 +140,44 @@ check 2502 "the workbench answers $dsurl over the team's CA" healthy "$dsurl"
 
 step "2. seed it, the corpus first"
 team seed || true
-d3=$(revision 3 || true)
-check 2502 "DV0 @3's six SiC431s read as regulators from the corpus" \
-  eval '[ -n "$d3" ] && [ "$(as_admin query "$d3" "component.mpn(?u, ?m), str.glob(?m, \"SIC431*\"), component.class(?u, \"regulator\") => ?u" --format csv | tail -n +2 | wc -l | tr -d " ")" = 6 ]'
+d1=$(revision 1 || true) d3=$(revision 3 || true)
+# Rev 1.1.0, DV0 @1, places six SiC431s. Its project no longer seeds their facts, so only the corpus
+# makes them regulators.
+check 2502 "DV0 @1's six SiC431s read as regulators from the corpus" \
+  eval '[ -n "$d1" ] && [ "$(as_admin query "$d1" "component.mpn(?u, ?m), str.glob(?m, \"SIC431*\"), component.class(?u, \"regulator\") => ?u" --format csv | tail -n +2 | wc -l | tr -d " ")" = 6 ]'
 
 step "3. publish a fact in the workbench, and follow it to every serve pod"
-# U16 is a TI TPD4E05U06QDQARQ1, a four-channel ESD protection diode array, which the library reads
-# as a plain ic until the corpus says tvs. tvs ranks above ic, so the board's class layer shows it.
+# U7 and U69 are TI TPS564247 synchronous buck converters, which nothing classes a regulator before
+# the corpus says so. A regulator ranks behind the library's ic, so the board's class layer shows the
+# same classes after the publish: the layer is made again from the new corpus and comes out the same,
+# and the board's geometry stays as prepared. TestAPublishedFactReachesTheServeRolesClassLayer shows a
+# class that does change a body.
 before=$(board_keys "$d3" || true)
 restarts_before=$(restarts)
 catalogs_before=$(catalogs "$d3" || true)
-check - "before the publish, U16 on DV0 @3 is not a tvs (the control)" \
-  eval '[ -n "$d3" ] && ! as_admin query "$d3" "component.class(\"U16\", \"tvs\") => \"yes\"" --format csv | grep -q yes'
+check - "before the publish, U7 on DV0 @3 is not a regulator (the control)" \
+  eval '[ -n "$d3" ] && ! as_admin query "$d3" "component.class(\"U7\", \"regulator\") => \"yes\"" --format csv | tail -n +2 | grep -q yes'
 spec=$(cat <<'JSON'
-{"mpn":"TPD4E05U06QDQARQ1","manufacturer":"Texas Instruments","deviceClass":"tvs",
- "docs":[{"id":"tpd4e05u06","title":"TPD4E05U06 datasheet","vendor":"Texas Instruments"}]}
+{"mpn":"TPS564247DRLR","manufacturer":"Texas Instruments","deviceClass":"regulator",
+ "docs":[{"id":"tps564247","title":"TPS564247 synchronous step-down converter datasheet","vendor":"Texas Instruments"}]}
 JSON
 )
-check "2481 2502" "the workbench saves a draft and publishes it" \
-  eval 'rpc "$dsurl" agni.v1.dsapi.DatasheetService/SaveDraft "{\"draft\":{\"mpn\":\"TPD4E05U06QDQARQ1\",\"spec\":$spec}}" >/dev/null &&
-        rpc "$dsurl" agni.v1.dsapi.DatasheetService/PublishDraft "{\"mpn\":\"TPD4E05U06QDQARQ1\"}" >/dev/null'
+check "2481 2502" "the workbench saves a draft and publishes it" published TPS564247DRLR "$spec"
 # A read pod reloads when the index's generation moves, ingest asks the generation every few seconds,
 # and a serve pod asks it at most as often.
 seen=0
 for _ in $(seq 1 45); do
   seen=0
-  for p in $(serve_pods); do grep -qx tvs <<<"$(classes_on "$p" "$d3" U16)" && seen=$((seen + 1)); done
-  [ "$seen" -ge 2 ] && [ "$(board_keys "$d3" | cut -d' ' -f3)" != "$(cut -d' ' -f3 <<<"$before")" ] && break
+  for p in $(serve_pods); do grep -qx regulator <<<"$(classes_on "$p" "$d3" U7)" && seen=$((seen + 1)); done
+  [ "$seen" -ge 2 ] && [ "$(catalogs "$d3" | cut -d' ' -f2)" != "$(cut -d' ' -f2 <<<"$catalogs_before")" ] && break
   sleep 4
 done
-check "2501 2481 2502" "both serve pods read U16 as a tvs within one corpus refresh" eval '[ "$seen" -ge 2 ]'
+check "2501 2481 2502" "both serve pods read U7 as a regulator within one corpus refresh" eval '[ "$seen" -ge 2 ]'
 after=$(board_keys "$d3" || true)
-check 2501 "the board's class layer shows more tvs bodies, and its geometry key is unchanged" \
-  eval 'read -r g0 k0 n0 <<<"$before"; read -r g1 k1 n1 <<<"$after"; [ -n "$g0" ] && [ "$g0" = "$g1" ] && [ "$k0" != "$k1" ] && [ "$n1" -gt "$n0" ]'
-check 2501 "only the class layer was made again: the board's catalog is the same, its class layer's is new" \
-  eval 'read -r b0 c0 <<<"$catalogs_before"; read -r b1 c1 <<<"$(catalogs "$d3")"; [ -n "$b0" ] && [ "$b0" = "$b1" ] && [ "$c0" != "$c1" ]'
+check 2501 "the board's geometry key is unchanged" \
+  eval 'read -r g0 _ _ <<<"$before"; read -r g1 _ _ <<<"$after"; [ -n "$g0" ] && [ "$g0" = "$g1" ]'
+check 2501 "ingest made the class layer again from the new corpus, and left the board's catalog" \
+  eval 'read -r b0 c0 <<<"$catalogs_before"; read -r b1 c1 <<<"$(catalogs "$d3")"; [ -n "$b0" ] && [ "$b0" = "$b1" ] && [ -n "$c0" ] && [ "$c0" != "$c1" ]'
 check - "no pod restarted" eval '[ "$(restarts)" = "$restarts_before" ]'
 
 step "4. one part number from two manufacturers, and approved alternates"
