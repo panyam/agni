@@ -52,6 +52,9 @@ type Entry struct {
 	// Hash is the sha256 of the file's bytes as they were validated, so a file edited by hand after it
 	// was indexed no longer matches.
 	Hash string `json:"hash"`
+	// Manufacturer is the maker the spec names, so a part number with an entry per maker tells them
+	// apart (agni issue 2503).
+	Manufacturer string `json:"manufacturer,omitempty"`
 }
 
 // Build walks the corpus with param.LoadCorpus, the walk LoadSet makes, and indexes what it finds.
@@ -66,7 +69,7 @@ func Build(corpus fs.FS) (*Index, error) {
 	}
 	ix := &Index{Entries: make([]Entry, 0, len(files))}
 	for _, f := range files {
-		ix.Entries = append(ix.Entries, Entry{MPN: f.Spec.GetMpn(), File: f.File, Hash: hashOf(f.Data)})
+		ix.Entries = append(ix.Entries, Entry{MPN: f.Spec.GetMpn(), File: f.File, Hash: hashOf(f.Data), Manufacturer: f.Spec.GetManufacturer()})
 	}
 	ix.sort()
 	return ix, nil

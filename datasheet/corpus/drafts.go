@@ -10,6 +10,7 @@ import (
 
 	"google.golang.org/protobuf/encoding/protojson"
 
+	"github.com/panyam/agni/core/param"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 )
 
@@ -25,12 +26,17 @@ const DraftsDir = "drafts"
 // since the version is the file's own content hash.
 const DraftSuffix = ".draft.json"
 
-// DraftFile is the corpus-relative file for mpn's draft. The name is the MPN upper-cased, since a
-// draft is keyed case-insensitively as LoadSet matches. The upper-cased MPN is then made file-safe,
-// as a published spec's name is. The MPN inside the file keys the draft, so two MPNs sharing a name
-// are told apart on read.
-func DraftFile(mpn string) string {
+// DraftFile is the corpus-relative file for mpn's draft from maker. The name is the MPN upper-cased,
+// since a draft is keyed case-insensitively as LoadSet matches, then the maker's key when the draft
+// names one, so two makers' drafts for one part number are two files (agni issue 2503). Both are made
+// file-safe, as a published spec's name is. The MPN and maker inside the file key the draft, so two
+// drafts sharing a name are told apart on read. A draft written before makers were keyed sits under
+// the MPN alone, and the store still finds it there.
+func DraftFile(mpn, maker string) string {
 	name := strings.TrimSuffix(SpecFileName(strings.ToUpper(strings.TrimSpace(mpn))), ".textproto")
+	if k := param.MakerKey(maker); k != "" {
+		name += "." + strings.TrimSuffix(SpecFileName(k), ".textproto")
+	}
 	return path.Join(DraftsDir, name+DraftSuffix)
 }
 
