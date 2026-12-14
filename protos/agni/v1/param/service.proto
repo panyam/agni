@@ -86,16 +86,3 @@ message Resolution {
   // RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
   string document = 4;
 }
-
-// ResolutionSource is where an answer came from, in the order a resolver tries them.
-enum ResolutionSource {
-  RESOLUTION_SOURCE_UNSPECIFIED = 0;
-  // A published spec states the parameter, or an earlier derivation did.
-  RESOLUTION_SOURCE_CACHE = 1;
-  // This call derived the parameter from the part's document through a recipe.
-  RESOLUTION_SOURCE_RECIPE = 2;
-  // The part has a document, and nothing automatic found the parameter in it. A person has to.
-  RESOLUTION_SOURCE_NEEDS_PERSON = 3;
-  // The server knows no document for the part, so nothing could look.
-  RESOLUTION_SOURCE_UNRESOLVED = 4;
-}

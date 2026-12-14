@@ -86,4 +86,51 @@ public interface UnmetDependencyOrBuilder extends
    * @return The specAbsent.
    */
   boolean getSpecAbsent();
+
+  /**
+   * <pre>
+   * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+   * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+   * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+   * tier does not resolve, such as a --params folder.
+   * </pre>
+   *
+   * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+   * @return The enum numeric value on the wire for source.
+   */
+  int getSourceValue();
+  /**
+   * <pre>
+   * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+   * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+   * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+   * tier does not resolve, such as a --params folder.
+   * </pre>
+   *
+   * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+   * @return The source.
+   */
+  io.github.panyam.agni.v1.param.ResolutionSource getSource();
+
+  /**
+   * <pre>
+   * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+   * document the value should come from.
+   * </pre>
+   *
+   * <code>string document = 6 [json_name = "document"];</code>
+   * @return The document.
+   */
+  java.lang.String getDocument();
+  /**
+   * <pre>
+   * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+   * document the value should come from.
+   * </pre>
+   *
+   * <code>string document = 6 [json_name = "document"];</code>
+   * @return The bytes for document.
+   */
+  com.google.protobuf.ByteString
+      getDocumentBytes();
 }

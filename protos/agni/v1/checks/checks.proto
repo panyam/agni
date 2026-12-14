@@ -5,6 +5,7 @@ package agni.v1.checks;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/checks";
 
 import "agni/v1/ir/ir.proto";
+import "agni/v1/param/param.proto";
 
 // The checks contract is the engine's fourth schema. The other three are the design IR
 // (agni.v1.ir, one IR from N readers), the geometry sidecar (agni.v1.geom, one geom from N
@@ -504,6 +505,14 @@ message UnmetDependency {
   // fact in a document already extracted. One boolean rather than two message types, because the
   // pair is exhaustive.
   bool spec_absent = 4;
+  // How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+  // RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+  // value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+  // tier does not resolve, such as a --params folder.
+  agni.v1.param.ResolutionSource source = 5;
+  // The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+  // document the value should come from.
+  string document = 6;
 }
 
 // ReviewArea groups an area's item outcomes (the wire form of review.AreaResult).

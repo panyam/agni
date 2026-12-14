@@ -87,24 +87,19 @@ public final class ServiceProto extends com.google.protobuf.GeneratedFile {
       "ution\022\020\n\003mpn\030\001 \001(\tR\003mpn\022\026\n\006symbol\030\002 \001(\tR" +
       "\006symbol\0227\n\006source\030\003 \001(\0162\037.agni.v1.param." +
       "ResolutionSourceR\006source\022\032\n\010document\030\004 \001" +
-      "(\tR\010document*\266\001\n\020ResolutionSource\022!\n\035RES" +
-      "OLUTION_SOURCE_UNSPECIFIED\020\000\022\033\n\027RESOLUTI" +
-      "ON_SOURCE_CACHE\020\001\022\034\n\030RESOLUTION_SOURCE_R" +
-      "ECIPE\020\002\022\"\n\036RESOLUTION_SOURCE_NEEDS_PERSO" +
-      "N\020\003\022 \n\034RESOLUTION_SOURCE_UNRESOLVED\020\0042\272\002" +
-      "\n\017PartSpecService\022f\n\021BatchGetPartSpecs\022\'" +
-      ".agni.v1.param.BatchGetPartSpecsRequest\032" +
-      "(.agni.v1.param.BatchGetPartSpecsRespons" +
-      "e\022Z\n\rGetGeneration\022#.agni.v1.param.GetGe" +
-      "nerationRequest\032$.agni.v1.param.GetGener" +
-      "ationResponse\022c\n\020ResolvePartSpecs\022&.agni" +
-      ".v1.param.ResolvePartSpecsRequest\032\'.agni" +
-      ".v1.param.ResolvePartSpecsResponseB\261\001\n\036i" +
-      "o.github.panyam.agni.v1.paramB\014ServicePr" +
-      "otoP\001Z+github.com/panyam/agni/gen/go/agn" +
-      "i/v1/param\242\002\003AVP\252\002\rAgni.V1.Param\312\002\rAgni\\" +
-      "V1\\Param\342\002\031Agni\\V1\\Param\\GPBMetadata\352\002\017A" +
-      "gni::V1::Paramb\006proto3"
+      "(\tR\010document2\272\002\n\017PartSpecService\022f\n\021Batc" +
+      "hGetPartSpecs\022\'.agni.v1.param.BatchGetPa" +
+      "rtSpecsRequest\032(.agni.v1.param.BatchGetP" +
+      "artSpecsResponse\022Z\n\rGetGeneration\022#.agni" +
+      ".v1.param.GetGenerationRequest\032$.agni.v1" +
+      ".param.GetGenerationResponse\022c\n\020ResolveP" +
+      "artSpecs\022&.agni.v1.param.ResolvePartSpec" +
+      "sRequest\032\'.agni.v1.param.ResolvePartSpec" +
+      "sResponseB\261\001\n\036io.github.panyam.agni.v1.p" +
+      "aramB\014ServiceProtoP\001Z+github.com/panyam/" +
+      "agni/gen/go/agni/v1/param\242\002\003AVP\252\002\rAgni.V" +
+      "1.Param\312\002\rAgni\\V1\\Param\342\002\031Agni\\V1\\Param\\" +
+      "GPBMetadata\352\002\017Agni::V1::Paramb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

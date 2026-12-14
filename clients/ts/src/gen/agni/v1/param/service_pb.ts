@@ -2,9 +2,9 @@
 // @generated from file agni/v1/param/service.proto (package agni.v1.param, syntax proto3)
 /* eslint-disable */
 
-import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { PartSpec } from "./param_pb.js";
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { PartSpec, ResolutionSource } from "./param_pb.js";
 import { file_agni_v1_param_param } from "./param_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/param/service.proto.
  */
 export const file_agni_v1_param_service: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3BhcmFtL3NlcnZpY2UucHJvdG8SDWFnbmkudjEucGFyYW0iKAoYQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0EgwKBG1wbnMYASADKAkiVwoZQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBCIWChRHZXRHZW5lcmF0aW9uUmVxdWVzdCIrChVHZXRHZW5lcmF0aW9uUmVzcG9uc2USEgoKZ2VuZXJhdGlvbhgBIAEoBCI4ChdSZXNvbHZlUGFydFNwZWNzUmVxdWVzdBIMCgRtcG5zGAEgAygJEg8KB3N5bWJvbHMYAiADKAkihgEKGFJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBBIuCgtyZXNvbHV0aW9ucxgDIAMoCzIZLmFnbmkudjEucGFyYW0uUmVzb2x1dGlvbiJsCgpSZXNvbHV0aW9uEgsKA21wbhgBIAEoCRIOCgZzeW1ib2wYAiABKAkSLwoGc291cmNlGAMgASgOMh8uYWduaS52MS5wYXJhbS5SZXNvbHV0aW9uU291cmNlEhAKCGRvY3VtZW50GAQgASgJKrYBChBSZXNvbHV0aW9uU291cmNlEiEKHVJFU09MVVRJT05fU09VUkNFX1VOU1BFQ0lGSUVEEAASGwoXUkVTT0xVVElPTl9TT1VSQ0VfQ0FDSEUQARIcChhSRVNPTFVUSU9OX1NPVVJDRV9SRUNJUEUQAhIiCh5SRVNPTFVUSU9OX1NPVVJDRV9ORUVEU19QRVJTT04QAxIgChxSRVNPTFVUSU9OX1NPVVJDRV9VTlJFU09MVkVEEAQyugIKD1BhcnRTcGVjU2VydmljZRJmChFCYXRjaEdldFBhcnRTcGVjcxInLmFnbmkudjEucGFyYW0uQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0GiguYWduaS52MS5wYXJhbS5CYXRjaEdldFBhcnRTcGVjc1Jlc3BvbnNlEloKDUdldEdlbmVyYXRpb24SIy5hZ25pLnYxLnBhcmFtLkdldEdlbmVyYXRpb25SZXF1ZXN0GiQuYWduaS52MS5wYXJhbS5HZXRHZW5lcmF0aW9uUmVzcG9uc2USYwoQUmVzb2x2ZVBhcnRTcGVjcxImLmFnbmkudjEucGFyYW0uUmVzb2x2ZVBhcnRTcGVjc1JlcXVlc3QaJy5hZ25pLnYxLnBhcmFtLlJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZUItWitnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3BhcmFtYgZwcm90bzM", [file_agni_v1_param_param]);
+  fileDesc("ChthZ25pL3YxL3BhcmFtL3NlcnZpY2UucHJvdG8SDWFnbmkudjEucGFyYW0iKAoYQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0EgwKBG1wbnMYASADKAkiVwoZQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBCIWChRHZXRHZW5lcmF0aW9uUmVxdWVzdCIrChVHZXRHZW5lcmF0aW9uUmVzcG9uc2USEgoKZ2VuZXJhdGlvbhgBIAEoBCI4ChdSZXNvbHZlUGFydFNwZWNzUmVxdWVzdBIMCgRtcG5zGAEgAygJEg8KB3N5bWJvbHMYAiADKAkihgEKGFJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBBIuCgtyZXNvbHV0aW9ucxgDIAMoCzIZLmFnbmkudjEucGFyYW0uUmVzb2x1dGlvbiJsCgpSZXNvbHV0aW9uEgsKA21wbhgBIAEoCRIOCgZzeW1ib2wYAiABKAkSLwoGc291cmNlGAMgASgOMh8uYWduaS52MS5wYXJhbS5SZXNvbHV0aW9uU291cmNlEhAKCGRvY3VtZW50GAQgASgJMroCCg9QYXJ0U3BlY1NlcnZpY2USZgoRQmF0Y2hHZXRQYXJ0U3BlY3MSJy5hZ25pLnYxLnBhcmFtLkJhdGNoR2V0UGFydFNwZWNzUmVxdWVzdBooLmFnbmkudjEucGFyYW0uQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRJaCg1HZXRHZW5lcmF0aW9uEiMuYWduaS52MS5wYXJhbS5HZXRHZW5lcmF0aW9uUmVxdWVzdBokLmFnbmkudjEucGFyYW0uR2V0R2VuZXJhdGlvblJlc3BvbnNlEmMKEFJlc29sdmVQYXJ0U3BlY3MSJi5hZ25pLnYxLnBhcmFtLlJlc29sdmVQYXJ0U3BlY3NSZXF1ZXN0GicuYWduaS52MS5wYXJhbS5SZXNvbHZlUGFydFNwZWNzUmVzcG9uc2VCLVorZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9wYXJhbWIGcHJvdG8z", [file_agni_v1_param_param]);
 
 /**
  * @generated from message agni.v1.param.BatchGetPartSpecsRequest
@@ -187,52 +187,6 @@ export type Resolution = Message<"agni.v1.param.Resolution"> & {
  */
 export const ResolutionSchema: GenMessage<Resolution> = /*@__PURE__*/
   messageDesc(file_agni_v1_param_service, 6);
-
-/**
- * ResolutionSource is where an answer came from, in the order a resolver tries them.
- *
- * @generated from enum agni.v1.param.ResolutionSource
- */
-export enum ResolutionSource {
-  /**
-   * @generated from enum value: RESOLUTION_SOURCE_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * A published spec states the parameter, or an earlier derivation did.
-   *
-   * @generated from enum value: RESOLUTION_SOURCE_CACHE = 1;
-   */
-  CACHE = 1,
-
-  /**
-   * This call derived the parameter from the part's document through a recipe.
-   *
-   * @generated from enum value: RESOLUTION_SOURCE_RECIPE = 2;
-   */
-  RECIPE = 2,
-
-  /**
-   * The part has a document, and nothing automatic found the parameter in it. A person has to.
-   *
-   * @generated from enum value: RESOLUTION_SOURCE_NEEDS_PERSON = 3;
-   */
-  NEEDS_PERSON = 3,
-
-  /**
-   * The server knows no document for the part, so nothing could look.
-   *
-   * @generated from enum value: RESOLUTION_SOURCE_UNRESOLVED = 4;
-   */
-  UNRESOLVED = 4,
-}
-
-/**
- * Describes the enum agni.v1.param.ResolutionSource.
- */
-export const ResolutionSourceSchema: GenEnum<ResolutionSource> = /*@__PURE__*/
-  enumDesc(file_agni_v1_param_service, 0);
 
 /**
  * PartSpecService is the READ side of a published PartSpec corpus, and part of the engine's contract

@@ -221,11 +221,16 @@ public final class ParamProto extends com.google.protobuf.GeneratedFile {
       "OVERAGE_UNSPECIFIED\020\000\022\037\n\033CONDITION_COVER" +
       "AGE_COMPLETE\020\001\022\036\n\032CONDITION_COVERAGE_PAR" +
       "TIAL\020\002\022$\n CONDITION_COVERAGE_UNCONDITION" +
-      "AL\020\003B\257\001\n\036io.github.panyam.agni.v1.paramB" +
-      "\nParamProtoP\001Z+github.com/panyam/agni/ge" +
-      "n/go/agni/v1/param\242\002\003AVP\252\002\rAgni.V1.Param" +
-      "\312\002\rAgni\\V1\\Param\342\002\031Agni\\V1\\Param\\GPBMeta" +
-      "data\352\002\017Agni::V1::Paramb\006proto3"
+      "AL\020\003*\266\001\n\020ResolutionSource\022!\n\035RESOLUTION_" +
+      "SOURCE_UNSPECIFIED\020\000\022\033\n\027RESOLUTION_SOURC" +
+      "E_CACHE\020\001\022\034\n\030RESOLUTION_SOURCE_RECIPE\020\002\022" +
+      "\"\n\036RESOLUTION_SOURCE_NEEDS_PERSON\020\003\022 \n\034R" +
+      "ESOLUTION_SOURCE_UNRESOLVED\020\004B\257\001\n\036io.git" +
+      "hub.panyam.agni.v1.paramB\nParamProtoP\001Z+" +
+      "github.com/panyam/agni/gen/go/agni/v1/pa" +
+      "ram\242\002\003AVP\252\002\rAgni.V1.Param\312\002\rAgni\\V1\\Para" +
+      "m\342\002\031Agni\\V1\\Param\\GPBMetadata\352\002\017Agni::V1" +
+      "::Paramb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

@@ -680,6 +680,48 @@ impl ConditionCoverage {
         }
     }
 }
+/// ResolutionSource is where a datasheet tier's answer for one part and symbol came from, in the
+/// order a resolver tries them (agni issue 1207). PartSpecService.ResolvePartSpecs reports it, and a
+/// check's unmet dependency carries it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ResolutionSource {
+    Unspecified = 0,
+    /// A published spec states the parameter, or an earlier derivation did.
+    Cache = 1,
+    /// This call derived the parameter from the part's document through a recipe.
+    Recipe = 2,
+    /// The part has a document, and nothing automatic found the parameter in it. A person has to.
+    NeedsPerson = 3,
+    /// The server knows no document for the part, so nothing could look.
+    Unresolved = 4,
+}
+impl ResolutionSource {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RESOLUTION_SOURCE_UNSPECIFIED",
+            Self::Cache => "RESOLUTION_SOURCE_CACHE",
+            Self::Recipe => "RESOLUTION_SOURCE_RECIPE",
+            Self::NeedsPerson => "RESOLUTION_SOURCE_NEEDS_PERSON",
+            Self::Unresolved => "RESOLUTION_SOURCE_UNRESOLVED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RESOLUTION_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
+            "RESOLUTION_SOURCE_CACHE" => Some(Self::Cache),
+            "RESOLUTION_SOURCE_RECIPE" => Some(Self::Recipe),
+            "RESOLUTION_SOURCE_NEEDS_PERSON" => Some(Self::NeedsPerson),
+            "RESOLUTION_SOURCE_UNRESOLVED" => Some(Self::Unresolved),
+            _ => None,
+        }
+    }
+}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BatchGetPartSpecsRequest {
     #[prost(string, repeated, tag="1")]
@@ -741,46 +783,6 @@ pub struct Resolution {
     /// RESOLUTION_SOURCE_NEEDS_PERSON, so a person can open the document the value should come from.
     #[prost(string, tag="4")]
     pub document: ::prost::alloc::string::String,
-}
-/// ResolutionSource is where an answer came from, in the order a resolver tries them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum ResolutionSource {
-    Unspecified = 0,
-    /// A published spec states the parameter, or an earlier derivation did.
-    Cache = 1,
-    /// This call derived the parameter from the part's document through a recipe.
-    Recipe = 2,
-    /// The part has a document, and nothing automatic found the parameter in it. A person has to.
-    NeedsPerson = 3,
-    /// The server knows no document for the part, so nothing could look.
-    Unresolved = 4,
-}
-impl ResolutionSource {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "RESOLUTION_SOURCE_UNSPECIFIED",
-            Self::Cache => "RESOLUTION_SOURCE_CACHE",
-            Self::Recipe => "RESOLUTION_SOURCE_RECIPE",
-            Self::NeedsPerson => "RESOLUTION_SOURCE_NEEDS_PERSON",
-            Self::Unresolved => "RESOLUTION_SOURCE_UNRESOLVED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "RESOLUTION_SOURCE_UNSPECIFIED" => Some(Self::Unspecified),
-            "RESOLUTION_SOURCE_CACHE" => Some(Self::Cache),
-            "RESOLUTION_SOURCE_RECIPE" => Some(Self::Recipe),
-            "RESOLUTION_SOURCE_NEEDS_PERSON" => Some(Self::NeedsPerson),
-            "RESOLUTION_SOURCE_UNRESOLVED" => Some(Self::Unresolved),
-            _ => None,
-        }
-    }
 }
 include!("agni.v1.param.serde.rs");
 include!("agni.v1.param.tonic.rs");

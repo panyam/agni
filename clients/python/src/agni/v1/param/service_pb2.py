@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from agni.v1.param import param_pb2 as agni_dot_v1_dot_param_dot_param__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61gni/v1/param/service.proto\x12\ragni.v1.param\x1a\x19\x61gni/v1/param/param.proto\".\n\x18\x42\x61tchGetPartSpecsRequest\x12\x12\n\x04mpns\x18\x01 \x03(\tR\x04mpns\"j\n\x19\x42\x61tchGetPartSpecsResponse\x12-\n\x05specs\x18\x01 \x03(\x0b\x32\x17.agni.v1.param.PartSpecR\x05specs\x12\x1e\n\ngeneration\x18\x02 \x01(\x04R\ngeneration\"\x16\n\x14GetGenerationRequest\"7\n\x15GetGenerationResponse\x12\x1e\n\ngeneration\x18\x01 \x01(\x04R\ngeneration\"G\n\x17ResolvePartSpecsRequest\x12\x12\n\x04mpns\x18\x01 \x03(\tR\x04mpns\x12\x18\n\x07symbols\x18\x02 \x03(\tR\x07symbols\"\xa6\x01\n\x18ResolvePartSpecsResponse\x12-\n\x05specs\x18\x01 \x03(\x0b\x32\x17.agni.v1.param.PartSpecR\x05specs\x12\x1e\n\ngeneration\x18\x02 \x01(\x04R\ngeneration\x12;\n\x0bresolutions\x18\x03 \x03(\x0b\x32\x19.agni.v1.param.ResolutionR\x0bresolutions\"\x8b\x01\n\nResolution\x12\x10\n\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x16\n\x06symbol\x18\x02 \x01(\tR\x06symbol\x12\x37\n\x06source\x18\x03 \x01(\x0e\x32\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n\x08\x64ocument\x18\x04 \x01(\tR\x08\x64ocument*\xb6\x01\n\x10ResolutionSource\x12!\n\x1dRESOLUTION_SOURCE_UNSPECIFIED\x10\x00\x12\x1b\n\x17RESOLUTION_SOURCE_CACHE\x10\x01\x12\x1c\n\x18RESOLUTION_SOURCE_RECIPE\x10\x02\x12\"\n\x1eRESOLUTION_SOURCE_NEEDS_PERSON\x10\x03\x12 \n\x1cRESOLUTION_SOURCE_UNRESOLVED\x10\x04\x32\xba\x02\n\x0fPartSpecService\x12\x66\n\x11\x42\x61tchGetPartSpecs\x12\'.agni.v1.param.BatchGetPartSpecsRequest\x1a(.agni.v1.param.BatchGetPartSpecsResponse\x12Z\n\rGetGeneration\x12#.agni.v1.param.GetGenerationRequest\x1a$.agni.v1.param.GetGenerationResponse\x12\x63\n\x10ResolvePartSpecs\x12&.agni.v1.param.ResolvePartSpecsRequest\x1a\'.agni.v1.param.ResolvePartSpecsResponseB-Z+github.com/panyam/agni/gen/go/agni/v1/paramb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61gni/v1/param/service.proto\x12\ragni.v1.param\x1a\x19\x61gni/v1/param/param.proto\".\n\x18\x42\x61tchGetPartSpecsRequest\x12\x12\n\x04mpns\x18\x01 \x03(\tR\x04mpns\"j\n\x19\x42\x61tchGetPartSpecsResponse\x12-\n\x05specs\x18\x01 \x03(\x0b\x32\x17.agni.v1.param.PartSpecR\x05specs\x12\x1e\n\ngeneration\x18\x02 \x01(\x04R\ngeneration\"\x16\n\x14GetGenerationRequest\"7\n\x15GetGenerationResponse\x12\x1e\n\ngeneration\x18\x01 \x01(\x04R\ngeneration\"G\n\x17ResolvePartSpecsRequest\x12\x12\n\x04mpns\x18\x01 \x03(\tR\x04mpns\x12\x18\n\x07symbols\x18\x02 \x03(\tR\x07symbols\"\xa6\x01\n\x18ResolvePartSpecsResponse\x12-\n\x05specs\x18\x01 \x03(\x0b\x32\x17.agni.v1.param.PartSpecR\x05specs\x12\x1e\n\ngeneration\x18\x02 \x01(\x04R\ngeneration\x12;\n\x0bresolutions\x18\x03 \x03(\x0b\x32\x19.agni.v1.param.ResolutionR\x0bresolutions\"\x8b\x01\n\nResolution\x12\x10\n\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x16\n\x06symbol\x18\x02 \x01(\tR\x06symbol\x12\x37\n\x06source\x18\x03 \x01(\x0e\x32\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n\x08\x64ocument\x18\x04 \x01(\tR\x08\x64ocument2\xba\x02\n\x0fPartSpecService\x12\x66\n\x11\x42\x61tchGetPartSpecs\x12\'.agni.v1.param.BatchGetPartSpecsRequest\x1a(.agni.v1.param.BatchGetPartSpecsResponse\x12Z\n\rGetGeneration\x12#.agni.v1.param.GetGenerationRequest\x1a$.agni.v1.param.GetGenerationResponse\x12\x63\n\x10ResolvePartSpecs\x12&.agni.v1.param.ResolvePartSpecsRequest\x1a\'.agni.v1.param.ResolvePartSpecsResponseB-Z+github.com/panyam/agni/gen/go/agni/v1/paramb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,8 +33,6 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'agni.v1.param.service_pb2',
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z+github.com/panyam/agni/gen/go/agni/v1/param'
-  _globals['_RESOLUTIONSOURCE']._serialized_start=695
-  _globals['_RESOLUTIONSOURCE']._serialized_end=877
   _globals['_BATCHGETPARTSPECSREQUEST']._serialized_start=73
   _globals['_BATCHGETPARTSPECSREQUEST']._serialized_end=119
   _globals['_BATCHGETPARTSPECSRESPONSE']._serialized_start=121
@@ -49,6 +47,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_RESOLVEPARTSPECSRESPONSE']._serialized_end=550
   _globals['_RESOLUTION']._serialized_start=553
   _globals['_RESOLUTION']._serialized_end=692
-  _globals['_PARTSPECSERVICE']._serialized_start=880
-  _globals['_PARTSPECSERVICE']._serialized_end=1194
+  _globals['_PARTSPECSERVICE']._serialized_start=695
+  _globals['_PARTSPECSERVICE']._serialized_end=1009
 # @@protoc_insertion_point(module_scope)

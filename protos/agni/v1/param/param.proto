@@ -502,3 +502,18 @@ message ParamProvenance {
   // nobody may emit a value that nobody stands behind.
   double confidence = 5;
 }
+
+// ResolutionSource is where a datasheet tier's answer for one part and symbol came from, in the
+// order a resolver tries them (agni issue 1207). PartSpecService.ResolvePartSpecs reports it, and a
+// check's unmet dependency carries it.
+enum ResolutionSource {
+  RESOLUTION_SOURCE_UNSPECIFIED = 0;
+  // A published spec states the parameter, or an earlier derivation did.
+  RESOLUTION_SOURCE_CACHE = 1;
+  // This call derived the parameter from the part's document through a recipe.
+  RESOLUTION_SOURCE_RECIPE = 2;
+  // The part has a document, and nothing automatic found the parameter in it. A person has to.
+  RESOLUTION_SOURCE_NEEDS_PERSON = 3;
+  // The server knows no document for the part, so nothing could look.
+  RESOLUTION_SOURCE_UNRESOLVED = 4;
+}

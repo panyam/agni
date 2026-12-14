@@ -567,6 +567,16 @@ pub struct UnmetDependency {
     /// pair is exhaustive.
     #[prost(bool, tag="4")]
     pub spec_absent: bool,
+    /// How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+    /// RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+    /// value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+    /// tier does not resolve, such as a --params folder.
+    #[prost(enumeration="super::param::ResolutionSource", tag="5")]
+    pub source: i32,
+    /// The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+    /// document the value should come from.
+    #[prost(string, tag="6")]
+    pub document: ::prost::alloc::string::String,
 }
 /// ReviewArea groups an area's item outcomes (the wire form of review.AreaResult).
 #[derive(Clone, PartialEq, ::prost::Message)]

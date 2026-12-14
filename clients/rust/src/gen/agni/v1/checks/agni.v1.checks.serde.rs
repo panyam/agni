@@ -9290,6 +9290,12 @@ impl serde::Serialize for UnmetDependency {
         if self.spec_absent {
             len += 1;
         }
+        if self.source != 0 {
+            len += 1;
+        }
+        if !self.document.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.UnmetDependency", len)?;
         if !self.mpn.is_empty() {
             struct_ser.serialize_field("mpn", &self.mpn)?;
@@ -9302,6 +9308,14 @@ impl serde::Serialize for UnmetDependency {
         }
         if self.spec_absent {
             struct_ser.serialize_field("specAbsent", &self.spec_absent)?;
+        }
+        if self.source != 0 {
+            let v = super::param::ResolutionSource::try_from(self.source)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.source)))?;
+            struct_ser.serialize_field("source", &v)?;
+        }
+        if !self.document.is_empty() {
+            struct_ser.serialize_field("document", &self.document)?;
         }
         struct_ser.end()
     }
@@ -9318,6 +9332,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
             "symbol",
             "spec_absent",
             "specAbsent",
+            "source",
+            "document",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -9326,6 +9342,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
             Manufacturer,
             Symbol,
             SpecAbsent,
+            Source,
+            Document,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -9351,6 +9369,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                             "manufacturer" => Ok(GeneratedField::Manufacturer),
                             "symbol" => Ok(GeneratedField::Symbol),
                             "specAbsent" | "spec_absent" => Ok(GeneratedField::SpecAbsent),
+                            "source" => Ok(GeneratedField::Source),
+                            "document" => Ok(GeneratedField::Document),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -9374,6 +9394,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                 let mut manufacturer__ = None;
                 let mut symbol__ = None;
                 let mut spec_absent__ = None;
+                let mut source__ = None;
+                let mut document__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mpn => {
@@ -9400,6 +9422,18 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                             }
                             spec_absent__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value::<super::param::ResolutionSource>()? as i32);
+                        }
+                        GeneratedField::Document => {
+                            if document__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("document"));
+                            }
+                            document__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(UnmetDependency {
@@ -9407,6 +9441,8 @@ impl<'de> serde::Deserialize<'de> for UnmetDependency {
                     manufacturer: manufacturer__.unwrap_or_default(),
                     symbol: symbol__.unwrap_or_default(),
                     spec_absent: spec_absent__.unwrap_or_default(),
+                    source: source__.unwrap_or_default(),
+                    document: document__.unwrap_or_default(),
                 })
             }
         }

@@ -21,66 +21,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// ResolutionSource is where an answer came from, in the order a resolver tries them.
-type ResolutionSource int32
-
-const (
-	ResolutionSource_RESOLUTION_SOURCE_UNSPECIFIED ResolutionSource = 0
-	// A published spec states the parameter, or an earlier derivation did.
-	ResolutionSource_RESOLUTION_SOURCE_CACHE ResolutionSource = 1
-	// This call derived the parameter from the part's document through a recipe.
-	ResolutionSource_RESOLUTION_SOURCE_RECIPE ResolutionSource = 2
-	// The part has a document, and nothing automatic found the parameter in it. A person has to.
-	ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON ResolutionSource = 3
-	// The server knows no document for the part, so nothing could look.
-	ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED ResolutionSource = 4
-)
-
-// Enum value maps for ResolutionSource.
-var (
-	ResolutionSource_name = map[int32]string{
-		0: "RESOLUTION_SOURCE_UNSPECIFIED",
-		1: "RESOLUTION_SOURCE_CACHE",
-		2: "RESOLUTION_SOURCE_RECIPE",
-		3: "RESOLUTION_SOURCE_NEEDS_PERSON",
-		4: "RESOLUTION_SOURCE_UNRESOLVED",
-	}
-	ResolutionSource_value = map[string]int32{
-		"RESOLUTION_SOURCE_UNSPECIFIED":  0,
-		"RESOLUTION_SOURCE_CACHE":        1,
-		"RESOLUTION_SOURCE_RECIPE":       2,
-		"RESOLUTION_SOURCE_NEEDS_PERSON": 3,
-		"RESOLUTION_SOURCE_UNRESOLVED":   4,
-	}
-)
-
-func (x ResolutionSource) Enum() *ResolutionSource {
-	p := new(ResolutionSource)
-	*p = x
-	return p
-}
-
-func (x ResolutionSource) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (ResolutionSource) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_param_service_proto_enumTypes[0].Descriptor()
-}
-
-func (ResolutionSource) Type() protoreflect.EnumType {
-	return &file_agni_v1_param_service_proto_enumTypes[0]
-}
-
-func (x ResolutionSource) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use ResolutionSource.Descriptor instead.
-func (ResolutionSource) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_param_service_proto_rawDescGZIP(), []int{0}
-}
-
 type BatchGetPartSpecsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Mpns          []string               `protobuf:"bytes,1,rep,name=mpns,proto3" json:"mpns,omitempty"`
@@ -483,13 +423,7 @@ const file_agni_v1_param_service_proto_rawDesc = "" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x16\n" +
 	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x127\n" +
 	"\x06source\x18\x03 \x01(\x0e2\x1f.agni.v1.param.ResolutionSourceR\x06source\x12\x1a\n" +
-	"\bdocument\x18\x04 \x01(\tR\bdocument*\xb6\x01\n" +
-	"\x10ResolutionSource\x12!\n" +
-	"\x1dRESOLUTION_SOURCE_UNSPECIFIED\x10\x00\x12\x1b\n" +
-	"\x17RESOLUTION_SOURCE_CACHE\x10\x01\x12\x1c\n" +
-	"\x18RESOLUTION_SOURCE_RECIPE\x10\x02\x12\"\n" +
-	"\x1eRESOLUTION_SOURCE_NEEDS_PERSON\x10\x03\x12 \n" +
-	"\x1cRESOLUTION_SOURCE_UNRESOLVED\x10\x042\xba\x02\n" +
+	"\bdocument\x18\x04 \x01(\tR\bdocument2\xba\x02\n" +
 	"\x0fPartSpecService\x12f\n" +
 	"\x11BatchGetPartSpecs\x12'.agni.v1.param.BatchGetPartSpecsRequest\x1a(.agni.v1.param.BatchGetPartSpecsResponse\x12Z\n" +
 	"\rGetGeneration\x12#.agni.v1.param.GetGenerationRequest\x1a$.agni.v1.param.GetGenerationResponse\x12c\n" +
@@ -507,30 +441,29 @@ func file_agni_v1_param_service_proto_rawDescGZIP() []byte {
 	return file_agni_v1_param_service_proto_rawDescData
 }
 
-var file_agni_v1_param_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_agni_v1_param_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_agni_v1_param_service_proto_goTypes = []any{
-	(ResolutionSource)(0),             // 0: agni.v1.param.ResolutionSource
-	(*BatchGetPartSpecsRequest)(nil),  // 1: agni.v1.param.BatchGetPartSpecsRequest
-	(*BatchGetPartSpecsResponse)(nil), // 2: agni.v1.param.BatchGetPartSpecsResponse
-	(*GetGenerationRequest)(nil),      // 3: agni.v1.param.GetGenerationRequest
-	(*GetGenerationResponse)(nil),     // 4: agni.v1.param.GetGenerationResponse
-	(*ResolvePartSpecsRequest)(nil),   // 5: agni.v1.param.ResolvePartSpecsRequest
-	(*ResolvePartSpecsResponse)(nil),  // 6: agni.v1.param.ResolvePartSpecsResponse
-	(*Resolution)(nil),                // 7: agni.v1.param.Resolution
-	(*PartSpec)(nil),                  // 8: agni.v1.param.PartSpec
+	(*BatchGetPartSpecsRequest)(nil),  // 0: agni.v1.param.BatchGetPartSpecsRequest
+	(*BatchGetPartSpecsResponse)(nil), // 1: agni.v1.param.BatchGetPartSpecsResponse
+	(*GetGenerationRequest)(nil),      // 2: agni.v1.param.GetGenerationRequest
+	(*GetGenerationResponse)(nil),     // 3: agni.v1.param.GetGenerationResponse
+	(*ResolvePartSpecsRequest)(nil),   // 4: agni.v1.param.ResolvePartSpecsRequest
+	(*ResolvePartSpecsResponse)(nil),  // 5: agni.v1.param.ResolvePartSpecsResponse
+	(*Resolution)(nil),                // 6: agni.v1.param.Resolution
+	(*PartSpec)(nil),                  // 7: agni.v1.param.PartSpec
+	(ResolutionSource)(0),             // 8: agni.v1.param.ResolutionSource
 }
 var file_agni_v1_param_service_proto_depIdxs = []int32{
-	8, // 0: agni.v1.param.BatchGetPartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
-	8, // 1: agni.v1.param.ResolvePartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
-	7, // 2: agni.v1.param.ResolvePartSpecsResponse.resolutions:type_name -> agni.v1.param.Resolution
-	0, // 3: agni.v1.param.Resolution.source:type_name -> agni.v1.param.ResolutionSource
-	1, // 4: agni.v1.param.PartSpecService.BatchGetPartSpecs:input_type -> agni.v1.param.BatchGetPartSpecsRequest
-	3, // 5: agni.v1.param.PartSpecService.GetGeneration:input_type -> agni.v1.param.GetGenerationRequest
-	5, // 6: agni.v1.param.PartSpecService.ResolvePartSpecs:input_type -> agni.v1.param.ResolvePartSpecsRequest
-	2, // 7: agni.v1.param.PartSpecService.BatchGetPartSpecs:output_type -> agni.v1.param.BatchGetPartSpecsResponse
-	4, // 8: agni.v1.param.PartSpecService.GetGeneration:output_type -> agni.v1.param.GetGenerationResponse
-	6, // 9: agni.v1.param.PartSpecService.ResolvePartSpecs:output_type -> agni.v1.param.ResolvePartSpecsResponse
+	7, // 0: agni.v1.param.BatchGetPartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
+	7, // 1: agni.v1.param.ResolvePartSpecsResponse.specs:type_name -> agni.v1.param.PartSpec
+	6, // 2: agni.v1.param.ResolvePartSpecsResponse.resolutions:type_name -> agni.v1.param.Resolution
+	8, // 3: agni.v1.param.Resolution.source:type_name -> agni.v1.param.ResolutionSource
+	0, // 4: agni.v1.param.PartSpecService.BatchGetPartSpecs:input_type -> agni.v1.param.BatchGetPartSpecsRequest
+	2, // 5: agni.v1.param.PartSpecService.GetGeneration:input_type -> agni.v1.param.GetGenerationRequest
+	4, // 6: agni.v1.param.PartSpecService.ResolvePartSpecs:input_type -> agni.v1.param.ResolvePartSpecsRequest
+	1, // 7: agni.v1.param.PartSpecService.BatchGetPartSpecs:output_type -> agni.v1.param.BatchGetPartSpecsResponse
+	3, // 8: agni.v1.param.PartSpecService.GetGeneration:output_type -> agni.v1.param.GetGenerationResponse
+	5, // 9: agni.v1.param.PartSpecService.ResolvePartSpecs:output_type -> agni.v1.param.ResolvePartSpecsResponse
 	7, // [7:10] is the sub-list for method output_type
 	4, // [4:7] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
@@ -549,14 +482,13 @@ func file_agni_v1_param_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_param_service_proto_rawDesc), len(file_agni_v1_param_service_proto_rawDesc)),
-			NumEnums:      1,
+			NumEnums:      0,
 			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_agni_v1_param_service_proto_goTypes,
 		DependencyIndexes: file_agni_v1_param_service_proto_depIdxs,
-		EnumInfos:         file_agni_v1_param_service_proto_enumTypes,
 		MessageInfos:      file_agni_v1_param_service_proto_msgTypes,
 	}.Build()
 	File_agni_v1_param_service_proto = out.File
