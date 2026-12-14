@@ -35,7 +35,10 @@ Last pruned 2026-12-14, at `401dfe96a`.
   alternates and one source for a part's MPN. PR 2538 (4a6cfedd3) closed #2536: the folder
   readers live in `datasheet/folder`, `agnids index` checks `index.yaml`, a run names the datasheet
   folders it left out, and `datasheets.url` and `--workbench-url` replace the old names. Main's
-  browser shards 1 and 5 fail on #2542. The records-store corpus is #2537. Follow-ups are on #2515.
+  browser shards 1 and 5 fail on #2542. The records-store corpus is #2537. PR 2547 (593fa2aca) closed
+  #2546: `team-up` keeps its files in `TEAM_DATA/node/blobs` by default through the chart's
+  `sharedFiles`, with no SeaweedFS; `TEAM_BLOBS=s3` and the exercises keep the bucket. Follow-ups are
+  on #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
