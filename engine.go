@@ -189,8 +189,18 @@ type RuleServiceDeps struct {
 // like a rule that ran and found nothing.
 func (e *Engine) RuleServices(d RuleServiceDeps) (*service.CheckService, *service.ReviewService) {
 	resolver := e.ProjectResolver()
-	return service.NewCheckService(d.Loader, e.catalog, d.Specs, d.BaseConvention, d.Loader, resolver).WithProfileIndex(e.byName).WithEnv(e.env),
-		service.NewReviewService(d.Loader, d.ReviewStore, e.catalog, e.byName, d.Specs, e.env, d.BaseConvention, resolver)
+	specs := e.AskingSpecs(d.Specs)
+	return service.NewCheckService(d.Loader, e.catalog, specs, d.BaseConvention, d.Loader, resolver).WithProfileIndex(e.byName).WithEnv(e.env),
+		service.NewReviewService(d.Loader, d.ReviewStore, e.catalog, e.byName, specs, e.env, d.BaseConvention, resolver)
+}
+
+// AskingSpecs returns specs told to ask for every datasheet symbol the catalog's rules declare,
+// whenever a model build prefetches (agni issue 1207). A corpus that resolves then derives what the
+// rules will read before they run. RuleServices wraps its specs this way, and a surface that builds
+// models for queries wraps its own the same way, so a query and a check ask the corpus alike. A
+// corpus that does not resolve, such as a --params folder, is returned unchanged.
+func (e *Engine) AskingSpecs(specs param.ParamProvider) param.ParamProvider {
+	return param.Asking(specs, e.catalog.ParamSymbols())
 }
 
 // hasSource reports whether any rule in the catalog came from the named source, by the composed

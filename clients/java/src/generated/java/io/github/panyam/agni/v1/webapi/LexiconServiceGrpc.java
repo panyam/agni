@@ -260,6 +260,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
+     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
      * </pre>
      */
     default void renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request,
@@ -359,6 +361,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
+     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public void renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request,
@@ -437,6 +441,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
+     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RenderConventionResponse renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request) throws io.grpc.StatusException {
@@ -514,6 +520,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
+     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RenderConventionResponse renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request) {
@@ -594,6 +602,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
+     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
+     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RenderConventionResponse> renderConvention(

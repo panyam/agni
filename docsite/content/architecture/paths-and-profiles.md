@@ -49,6 +49,13 @@ pin of a part a walk entered and left.
 
 ## Edge classes
 
+Since agni issue 2491 a rule set, or a project.yaml, declares edge classes, group kinds and asserts,
+and they load and are checked: a link names a kind beside it, an assert names a shipped template and a
+declared kind with the parameters that template reads, and an edge class names component classes.
+The YAML binds field by field, so a part filter writes `class: [..]`, `not_class: [..]` and
+`max_connected_pins: 4`, and an assert's parameters are named fields under `params:`. Nothing
+evaluates them yet: path patterns, groups and templates come with their own tickets.
+
 An edge class says which crossings a path may take. A pack defines edge classes, and the engine's
 default pack defines the ones the walks use today.
 

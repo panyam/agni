@@ -23,24 +23,25 @@ export const designs = {
 export type DesignName = keyof typeof designs;
 
 // serve starts an agni server of its own, so the first open on it is cold.
-export async function serve(): Promise<Server> {
+export async function serve(answers?: string): Promise<Server> {
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   return start({
     what: "agni serve (board-open)",
     command: inject("agniBin"),
-    args: ["serve", "--addr", `:${port}`, "--mount", "jetson=examples/jetson-project", "--mount", "probe=examples/cross-probe-project", "--web-dir", "web", ...answersStore()],
+    args: ["serve", "--addr", `:${port}`, "--mount", "jetson=examples/jetson-project", "--mount", "probe=examples/cross-probe-project", "--web-dir", "web", ...answersStore(answers)],
     cwd: repoRoot,
     base,
     health: base,
   });
 }
 
-// answersStore passes ANSWERS_STORE to the server as --answers-store (agni issue 2045). Each server
-// the exercise starts then restores the board answers an earlier one stored, so a cold open measures
-// a restore. Unset, the server keeps its answers in memory, as before.
-function answersStore(): string[] {
-  const store = process.env.ANSWERS_STORE;
+// answersStore passes the server an --answers-store (agni issue 2045): ANSWERS_STORE when it is set,
+// for every server the exercise starts, and otherwise the store the caller names. A server over a
+// store an earlier one filled restores the design's parts rather than building them. With neither,
+// the server keeps its answers in a temp folder of its own.
+function answersStore(answers?: string): string[] {
+  const store = process.env.ANSWERS_STORE ?? answers;
   return store ? ["--answers-store", store] : [];
 }
 

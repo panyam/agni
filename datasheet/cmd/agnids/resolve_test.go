@@ -1,0 +1,68 @@
+package main
+
+import (
+	"context"
+	"io"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/panyam/goapplib/storage/mounts"
+
+	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/corpus"
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/internal/paramclient"
+	"github.com/panyam/agni/mountset"
+)
+
+// The served path of agni issue 1207. A datasheet PDF sits in a mount, its doc-IR in the corpus
+// store under the PDF's hash, and parts.json names it for LM1117. The engine's client asks
+// ResolvePartSpecs for VIN, and agnids derives the row from the doc-IR. TI's printed note keeps the
+// row from being compared unattended, so it comes back as a candidate waiting for a person, with the
+// datasheet named.
+func TestAgnidsResolvesAPartFromItsDocIR(t *testing.T) {
+	mount, dir := t.TempDir(), t.TempDir()
+	writePDF(t, filepath.Join(mount, "ti", "LM1117.pdf"), "pdf-lm1117")
+	docIR, err := os.ReadFile("../../dsservice/testdata/lm1117-docir.textproto")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writePDF(t, filepath.Join(dir, derivedDir, sha256Hex("pdf-lm1117"), docFile), string(docIR))
+	const doc = "mount://datasheets/ti/LM1117.pdf"
+	writePDF(t, filepath.Join(dir, corpus.PartsFile), `{"parts":[{"mpn":"LM1117","document":"`+doc+`"}]}`)
+
+	published, err := openCorpus(dir, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	table := tableOf([]mounts.Mount{mountset.Folder("datasheets", mount)})
+	store, err := derivingStore(context.Background(), published, derived{mounts: table, corpus: dir}, newOSDraftStore(dir).c, "../../dsservice/testdata/recipes", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(newWorkbenchMux(table, workbenchAccess{}, "", nil, "", dir, store))
+	defer srv.Close()
+
+	remote := param.NewRemote(paramclient.New(srv.URL, ""), 0)
+	if err := remote.PrefetchSymbols(context.Background(), []string{"LM1117"}, []string{"VIN"}); err != nil {
+		t.Fatal(err)
+	}
+	x := remote.Resolution("LM1117", "VIN")
+	if x.GetSource() != parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON || x.GetDocument() != doc {
+		t.Errorf("Resolution(LM1117, VIN) = %v, want NEEDS_PERSON naming %s", x, doc)
+	}
+	if !param.StatedSymbols(remote.Lookup("LM1117"))["VIN"] {
+		t.Errorf("Lookup(LM1117) = %v, want the derived VIN candidate", remote.Lookup("LM1117"))
+	}
+}
+
+// A recipe folder that does not load fails the start, by file.
+func TestABadRecipeFailsTheStart(t *testing.T) {
+	recipes := t.TempDir()
+	writePDF(t, filepath.Join(recipes, "bad.textproto"), `name: "r" doc_title_pattern: "("`)
+	if _, err := derivingStore(context.Background(), nil, derived{}, newOSDraftStore(t.TempDir()).c, recipes, ""); err == nil {
+		t.Error("a recipe whose pattern does not compile loaded")
+	}
+}

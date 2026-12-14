@@ -61,6 +61,21 @@ const (
 	// LibraryServiceSyncLibraryProcedure is the fully-qualified name of the LibraryService's
 	// SyncLibrary RPC.
 	LibraryServiceSyncLibraryProcedure = "/agni.v1.webapi.LibraryService/SyncLibrary"
+	// LibraryServiceListLibraryAssignmentsProcedure is the fully-qualified name of the LibraryService's
+	// ListLibraryAssignments RPC.
+	LibraryServiceListLibraryAssignmentsProcedure = "/agni.v1.webapi.LibraryService/ListLibraryAssignments"
+	// LibraryServiceGetLibraryAssignmentProcedure is the fully-qualified name of the LibraryService's
+	// GetLibraryAssignment RPC.
+	LibraryServiceGetLibraryAssignmentProcedure = "/agni.v1.webapi.LibraryService/GetLibraryAssignment"
+	// LibraryServiceListLibraryKeysProcedure is the fully-qualified name of the LibraryService's
+	// ListLibraryKeys RPC.
+	LibraryServiceListLibraryKeysProcedure = "/agni.v1.webapi.LibraryService/ListLibraryKeys"
+	// LibraryServiceGetLibraryKeyProcedure is the fully-qualified name of the LibraryService's
+	// GetLibraryKey RPC.
+	LibraryServiceGetLibraryKeyProcedure = "/agni.v1.webapi.LibraryService/GetLibraryKey"
+	// LibraryServiceRenderLibraryProcedure is the fully-qualified name of the LibraryService's
+	// RenderLibrary RPC.
+	LibraryServiceRenderLibraryProcedure = "/agni.v1.webapi.LibraryService/RenderLibrary"
 )
 
 // LibraryServiceClient is a client for the agni.v1.webapi.LibraryService service.
@@ -98,6 +113,20 @@ type LibraryServiceClient interface {
 	// SyncLibrary brings a followed library to its source's current version. A pinned library, or one
 	// whose source hasn't moved, is left as it is. An uploaded library is INVALID_ARGUMENT.
 	SyncLibrary(context.Context, *webapi.SyncLibraryRequest) (*webapi.SyncLibraryResponse, error)
+	// ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
+	// a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
+	// name. An edit goes through a draft.
+	ListLibraryAssignments(context.Context, *webapi.ListLibraryAssignmentsRequest) (*webapi.ListLibraryAssignmentsResponse, error)
+	// GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
+	GetLibraryAssignment(context.Context, *webapi.GetLibraryAssignmentRequest) (*webapi.LibraryAssignment, error)
+	// ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
+	// "libraries/{library}/keys/{key}".
+	ListLibraryKeys(context.Context, *webapi.ListLibraryKeysRequest) (*webapi.ListLibraryKeysResponse, error)
+	// GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
+	GetLibraryKey(context.Context, *webapi.GetLibraryKeyRequest) (*webapi.LibraryKey, error)
+	// RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
+	// config given as a value. It takes over from LexiconService.RenderConvention.
+	RenderLibrary(context.Context, *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error)
 }
 
 // NewLibraryServiceClient constructs a client for the agni.v1.webapi.LibraryService service. By
@@ -165,20 +194,55 @@ func NewLibraryServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(libraryServiceMethods.ByName("SyncLibrary")),
 			connect.WithClientOptions(opts...),
 		),
+		listLibraryAssignments: connect.NewClient[webapi.ListLibraryAssignmentsRequest, webapi.ListLibraryAssignmentsResponse](
+			httpClient,
+			baseURL+LibraryServiceListLibraryAssignmentsProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("ListLibraryAssignments")),
+			connect.WithClientOptions(opts...),
+		),
+		getLibraryAssignment: connect.NewClient[webapi.GetLibraryAssignmentRequest, webapi.LibraryAssignment](
+			httpClient,
+			baseURL+LibraryServiceGetLibraryAssignmentProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("GetLibraryAssignment")),
+			connect.WithClientOptions(opts...),
+		),
+		listLibraryKeys: connect.NewClient[webapi.ListLibraryKeysRequest, webapi.ListLibraryKeysResponse](
+			httpClient,
+			baseURL+LibraryServiceListLibraryKeysProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("ListLibraryKeys")),
+			connect.WithClientOptions(opts...),
+		),
+		getLibraryKey: connect.NewClient[webapi.GetLibraryKeyRequest, webapi.LibraryKey](
+			httpClient,
+			baseURL+LibraryServiceGetLibraryKeyProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("GetLibraryKey")),
+			connect.WithClientOptions(opts...),
+		),
+		renderLibrary: connect.NewClient[webapi.RenderLibraryRequest, webapi.RenderedPack](
+			httpClient,
+			baseURL+LibraryServiceRenderLibraryProcedure,
+			connect.WithSchema(libraryServiceMethods.ByName("RenderLibrary")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // libraryServiceClient implements LibraryServiceClient.
 type libraryServiceClient struct {
-	createLibrary      *connect.Client[webapi.CreateLibraryRequest, webapi.Library]
-	getLibrary         *connect.Client[webapi.GetLibraryRequest, webapi.Library]
-	listLibraries      *connect.Client[webapi.ListLibrariesRequest, webapi.ListLibrariesResponse]
-	updateLibrary      *connect.Client[webapi.UpdateLibraryRequest, webapi.Library]
-	deleteLibrary      *connect.Client[webapi.DeleteLibraryRequest, emptypb.Empty]
-	importLibraryFiles *connect.Client[webapi.ImportLibraryFilesRequest, webapi.Library]
-	linkLibrary        *connect.Client[webapi.LinkLibraryRequest, webapi.Library]
-	unlinkLibrary      *connect.Client[webapi.UnlinkLibraryRequest, webapi.Library]
-	syncLibrary        *connect.Client[webapi.SyncLibraryRequest, webapi.SyncLibraryResponse]
+	createLibrary          *connect.Client[webapi.CreateLibraryRequest, webapi.Library]
+	getLibrary             *connect.Client[webapi.GetLibraryRequest, webapi.Library]
+	listLibraries          *connect.Client[webapi.ListLibrariesRequest, webapi.ListLibrariesResponse]
+	updateLibrary          *connect.Client[webapi.UpdateLibraryRequest, webapi.Library]
+	deleteLibrary          *connect.Client[webapi.DeleteLibraryRequest, emptypb.Empty]
+	importLibraryFiles     *connect.Client[webapi.ImportLibraryFilesRequest, webapi.Library]
+	linkLibrary            *connect.Client[webapi.LinkLibraryRequest, webapi.Library]
+	unlinkLibrary          *connect.Client[webapi.UnlinkLibraryRequest, webapi.Library]
+	syncLibrary            *connect.Client[webapi.SyncLibraryRequest, webapi.SyncLibraryResponse]
+	listLibraryAssignments *connect.Client[webapi.ListLibraryAssignmentsRequest, webapi.ListLibraryAssignmentsResponse]
+	getLibraryAssignment   *connect.Client[webapi.GetLibraryAssignmentRequest, webapi.LibraryAssignment]
+	listLibraryKeys        *connect.Client[webapi.ListLibraryKeysRequest, webapi.ListLibraryKeysResponse]
+	getLibraryKey          *connect.Client[webapi.GetLibraryKeyRequest, webapi.LibraryKey]
+	renderLibrary          *connect.Client[webapi.RenderLibraryRequest, webapi.RenderedPack]
 }
 
 // CreateLibrary calls agni.v1.webapi.LibraryService.CreateLibrary.
@@ -262,6 +326,51 @@ func (c *libraryServiceClient) SyncLibrary(ctx context.Context, req *webapi.Sync
 	return nil, err
 }
 
+// ListLibraryAssignments calls agni.v1.webapi.LibraryService.ListLibraryAssignments.
+func (c *libraryServiceClient) ListLibraryAssignments(ctx context.Context, req *webapi.ListLibraryAssignmentsRequest) (*webapi.ListLibraryAssignmentsResponse, error) {
+	response, err := c.listLibraryAssignments.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetLibraryAssignment calls agni.v1.webapi.LibraryService.GetLibraryAssignment.
+func (c *libraryServiceClient) GetLibraryAssignment(ctx context.Context, req *webapi.GetLibraryAssignmentRequest) (*webapi.LibraryAssignment, error) {
+	response, err := c.getLibraryAssignment.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListLibraryKeys calls agni.v1.webapi.LibraryService.ListLibraryKeys.
+func (c *libraryServiceClient) ListLibraryKeys(ctx context.Context, req *webapi.ListLibraryKeysRequest) (*webapi.ListLibraryKeysResponse, error) {
+	response, err := c.listLibraryKeys.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetLibraryKey calls agni.v1.webapi.LibraryService.GetLibraryKey.
+func (c *libraryServiceClient) GetLibraryKey(ctx context.Context, req *webapi.GetLibraryKeyRequest) (*webapi.LibraryKey, error) {
+	response, err := c.getLibraryKey.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// RenderLibrary calls agni.v1.webapi.LibraryService.RenderLibrary.
+func (c *libraryServiceClient) RenderLibrary(ctx context.Context, req *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error) {
+	response, err := c.renderLibrary.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // LibraryServiceHandler is an implementation of the agni.v1.webapi.LibraryService service.
 type LibraryServiceHandler interface {
 	// CreateLibrary keeps a new library. An id a library already holds is ALREADY_EXISTS. A server
@@ -297,6 +406,20 @@ type LibraryServiceHandler interface {
 	// SyncLibrary brings a followed library to its source's current version. A pinned library, or one
 	// whose source hasn't moved, is left as it is. An uploaded library is INVALID_ARGUMENT.
 	SyncLibrary(context.Context, *webapi.SyncLibraryRequest) (*webapi.SyncLibraryResponse, error)
+	// ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
+	// a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
+	// name. An edit goes through a draft.
+	ListLibraryAssignments(context.Context, *webapi.ListLibraryAssignmentsRequest) (*webapi.ListLibraryAssignmentsResponse, error)
+	// GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
+	GetLibraryAssignment(context.Context, *webapi.GetLibraryAssignmentRequest) (*webapi.LibraryAssignment, error)
+	// ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
+	// "libraries/{library}/keys/{key}".
+	ListLibraryKeys(context.Context, *webapi.ListLibraryKeysRequest) (*webapi.ListLibraryKeysResponse, error)
+	// GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
+	GetLibraryKey(context.Context, *webapi.GetLibraryKeyRequest) (*webapi.LibraryKey, error)
+	// RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
+	// config given as a value. It takes over from LexiconService.RenderConvention.
+	RenderLibrary(context.Context, *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error)
 }
 
 // NewLibraryServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -360,6 +483,36 @@ func NewLibraryServiceHandler(svc LibraryServiceHandler, opts ...connect.Handler
 		connect.WithSchema(libraryServiceMethods.ByName("SyncLibrary")),
 		connect.WithHandlerOptions(opts...),
 	)
+	libraryServiceListLibraryAssignmentsHandler := connect.NewUnaryHandlerSimple(
+		LibraryServiceListLibraryAssignmentsProcedure,
+		svc.ListLibraryAssignments,
+		connect.WithSchema(libraryServiceMethods.ByName("ListLibraryAssignments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	libraryServiceGetLibraryAssignmentHandler := connect.NewUnaryHandlerSimple(
+		LibraryServiceGetLibraryAssignmentProcedure,
+		svc.GetLibraryAssignment,
+		connect.WithSchema(libraryServiceMethods.ByName("GetLibraryAssignment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	libraryServiceListLibraryKeysHandler := connect.NewUnaryHandlerSimple(
+		LibraryServiceListLibraryKeysProcedure,
+		svc.ListLibraryKeys,
+		connect.WithSchema(libraryServiceMethods.ByName("ListLibraryKeys")),
+		connect.WithHandlerOptions(opts...),
+	)
+	libraryServiceGetLibraryKeyHandler := connect.NewUnaryHandlerSimple(
+		LibraryServiceGetLibraryKeyProcedure,
+		svc.GetLibraryKey,
+		connect.WithSchema(libraryServiceMethods.ByName("GetLibraryKey")),
+		connect.WithHandlerOptions(opts...),
+	)
+	libraryServiceRenderLibraryHandler := connect.NewUnaryHandlerSimple(
+		LibraryServiceRenderLibraryProcedure,
+		svc.RenderLibrary,
+		connect.WithSchema(libraryServiceMethods.ByName("RenderLibrary")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.LibraryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case LibraryServiceCreateLibraryProcedure:
@@ -380,6 +533,16 @@ func NewLibraryServiceHandler(svc LibraryServiceHandler, opts ...connect.Handler
 			libraryServiceUnlinkLibraryHandler.ServeHTTP(w, r)
 		case LibraryServiceSyncLibraryProcedure:
 			libraryServiceSyncLibraryHandler.ServeHTTP(w, r)
+		case LibraryServiceListLibraryAssignmentsProcedure:
+			libraryServiceListLibraryAssignmentsHandler.ServeHTTP(w, r)
+		case LibraryServiceGetLibraryAssignmentProcedure:
+			libraryServiceGetLibraryAssignmentHandler.ServeHTTP(w, r)
+		case LibraryServiceListLibraryKeysProcedure:
+			libraryServiceListLibraryKeysHandler.ServeHTTP(w, r)
+		case LibraryServiceGetLibraryKeyProcedure:
+			libraryServiceGetLibraryKeyHandler.ServeHTTP(w, r)
+		case LibraryServiceRenderLibraryProcedure:
+			libraryServiceRenderLibraryHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -423,4 +586,24 @@ func (UnimplementedLibraryServiceHandler) UnlinkLibrary(context.Context, *webapi
 
 func (UnimplementedLibraryServiceHandler) SyncLibrary(context.Context, *webapi.SyncLibraryRequest) (*webapi.SyncLibraryResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryService.SyncLibrary is not implemented"))
+}
+
+func (UnimplementedLibraryServiceHandler) ListLibraryAssignments(context.Context, *webapi.ListLibraryAssignmentsRequest) (*webapi.ListLibraryAssignmentsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryService.ListLibraryAssignments is not implemented"))
+}
+
+func (UnimplementedLibraryServiceHandler) GetLibraryAssignment(context.Context, *webapi.GetLibraryAssignmentRequest) (*webapi.LibraryAssignment, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryService.GetLibraryAssignment is not implemented"))
+}
+
+func (UnimplementedLibraryServiceHandler) ListLibraryKeys(context.Context, *webapi.ListLibraryKeysRequest) (*webapi.ListLibraryKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryService.ListLibraryKeys is not implemented"))
+}
+
+func (UnimplementedLibraryServiceHandler) GetLibraryKey(context.Context, *webapi.GetLibraryKeyRequest) (*webapi.LibraryKey, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryService.GetLibraryKey is not implemented"))
+}
+
+func (UnimplementedLibraryServiceHandler) RenderLibrary(context.Context, *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryService.RenderLibrary is not implemented"))
 }

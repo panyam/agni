@@ -6,4 +6,4 @@ first 1:
   [error] supply-exceeds-abs-max: U51 (power-input pin 7 on rail "+5V": 5V exceeds absolute-maximum VCC 3.6V, per datasheet "NTS0102 (first pass, not checked against the datasheet)" page 0, "" (mock, confidence 0.3). 5V is the rail's highest volts claim, where the name says 5 V (assign:voltage))
 
 1 finding(s) total
-12 subject(s) considered by 2 rule(s), 8 not considered (--verdicts for the detail)
+12 subject(s) considered by 2 rule(s), 143 not considered (--verdicts for the detail)

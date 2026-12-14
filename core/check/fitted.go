@@ -28,6 +28,7 @@ func OnFittedParts(r *Rule) *Rule {
 				vs[i].Reason = fmt.Sprintf("%s is marked do-not-populate, so the assembled board has no such part to judge", ref)
 				vs[i].Finding = nil
 				vs[i].Witness = nil
+				vs[i].Missing = nil // an unassembled part needs no datasheet value
 			}
 		}
 		return vs

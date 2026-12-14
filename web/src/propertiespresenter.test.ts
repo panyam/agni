@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { GetSummaryResponseSchema, type GetSummaryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { ExplainEntityResponseSchema, type ExplainEntityResponse } from "@panyam/agni-client/gen/agni/v1/webapi/properties_pb";
 import { INVENTORY_PATHS, SERVED_QUERIES, type PropertiesState } from "./properties.js";
 import { PropertiesPresenter, areaSubjects, followSubjects } from "./propertiespresenter.js";
 import type { VerdictItem } from "./findings.js";
@@ -137,6 +138,30 @@ describe("PropertiesPresenter", () => {
     expect(sheetsGroup()?.refs).toEqual([{ label: "IO", sheet: "s2" }]);
     expect(drawnOn.mock.calls.map((c) => c[1])).toEqual([{ kind: "component", ref: "U1" }, { kind: "net", net: "VIN" }]);
     expect(drawnOn.mock.calls[0][0]).toBe("mount://m/d");
+  });
+
+  // A selected net's claims come from ExplainEntity, and an answer for a selection no longer held is
+  // dropped (agni issue 2424).
+  it("asks for a selected net's claims, and drops an answer for one no longer selected", async () => {
+    let releaseVIN: (r: ExplainEntityResponse) => void = () => {};
+    const answer = (producer: string) =>
+      create(ExplainEntityResponseSchema, { claims: [{ property: { key: "volts", value: "3.3", source: { producer } }, counts: true }] });
+    const explain = vi
+      .fn()
+      .mockReturnValueOnce(new Promise<ExplainEntityResponse>((r) => (releaseVIN = r)))
+      .mockResolvedValueOnce(answer("assign:voltage"));
+    const states: PropertiesState[] = [];
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary: async () => design("d", []), drawn: () => null, explain });
+    p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
+    p.selectEntity({ kind: "net", net: "VIN" });
+    p.selectEntity({ kind: "net", net: "3V3" });
+    await vi.waitFor(() => expect(states[states.length - 1].claims?.rows.map((r) => r.producer)).toEqual(["assign:voltage"]));
+    releaseVIN(answer("assign:old"));
+    await Promise.resolve();
+    expect(states[states.length - 1].claims?.rows.map((r) => r.producer)).toEqual(["assign:voltage"]);
+    expect(explain.mock.calls.map((c) => c[1])).toEqual([{ kind: "net", ref: "VIN", pin: "" }, { kind: "net", ref: "3V3", pin: "" }]);
+    p.selectEntity({ kind: "bus", busId: "D[0:7]" });
+    expect(states[states.length - 1].claims).toBeUndefined();
   });
 
   it("offers the served questions it was handed for the selection's kind", () => {

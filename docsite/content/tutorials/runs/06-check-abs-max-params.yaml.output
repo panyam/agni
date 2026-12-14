@@ -21,4 +21,47 @@ pin-exceeds-abs-max  8 not-considered, 12 pass
     pass            U80.1   1.8 V is within the absolute maximum of 6.5 V
     pass            U80.14  3.3 V is within the absolute maximum of 6.5 V
 
-20 verdicts across 1 rule(s), 12 pass, 8 not-considered
+supply-exceeds-abs-max  135 not-considered
+    not-considered  U11.1    there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U11.13   there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U11.16   there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U12.1    there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U12.13   there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U12.16   there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U13.1    there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U13.13   there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U13.16   there is no datasheet spec for SIC431AED-T1-GE3, so no
+                             absolute-maximum supply row to compare
+    not-considered  U14.1    there is no datasheet spec for SLB9673AU20FW2610XTMA1, so no
+                             absolute-maximum supply row to compare
+    not-considered  U14.2    there is no datasheet spec for SLB9673AU20FW2610XTMA1, so no
+                             absolute-maximum supply row to compare
+    not-considered  U18.2    there is no datasheet spec for AP22615AWU-7, so no absolute-maximum
+                             supply row to compare
+    not-considered  U18.6    there is no datasheet spec for AP22615AWU-7, so no absolute-maximum
+                             supply row to compare
+    not-considered  U2.4     there is no datasheet spec for AT24CS01-SSHM-B, so no
+                             absolute-maximum supply row to compare
+    not-considered  U2.8     there is no datasheet spec for AT24CS01-SSHM-B, so no
+                             absolute-maximum supply row to compare
+    not-considered  U20.2    there is no datasheet spec for AP22615AWU-7, so no absolute-maximum
+                             supply row to compare
+    not-considered  U20.6    there is no datasheet spec for AP22615AWU-7, so no absolute-maximum
+                             supply row to compare
+    not-considered  U21.101  there is no datasheet spec for USB7252CT-I/KDX, so no
+                             absolute-maximum supply row to compare
+    not-considered  U21.18   there is no datasheet spec for USB7252CT-I/KDX, so no
+                             absolute-maximum supply row to compare
+    not-considered  U21.25   there is no datasheet spec for USB7252CT-I/KDX, so no
+                             absolute-maximum supply row to compare
+    ... and 115 more, not shown here. The tally beside the rule name is the full count.
+
+155 verdicts across 2 rule(s), 12 pass, 143 not-considered

@@ -44,6 +44,7 @@ private static final long serialVersionUID = 0L;
     checklists_ = java.util.Collections.emptyList();
     namingNamespace_ = "";
     namingRules_ = java.util.Collections.emptyList();
+    asserts_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -56,6 +57,20 @@ private static final long serialVersionUID = 0L;
     return io.github.panyam.agni.v1.webapi.RulesetsProto.internal_static_agni_v1_webapi_RuleSetConfig_descriptor;
   }
 
+  @SuppressWarnings({"rawtypes"})
+  @java.lang.Override
+  protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+      int number) {
+    switch (number) {
+      case 8:
+        return internalGetEdgeClasses();
+      case 9:
+        return internalGetGroupKinds();
+      default:
+        throw new RuntimeException(
+            "Invalid map field number: " + number);
+    }
+  }
   @java.lang.Override
   protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internalGetFieldAccessorTable() {
@@ -447,6 +462,225 @@ private static final long serialVersionUID = 0L;
     return namingRules_.get(index);
   }
 
+  public static final int EDGE_CLASSES_FIELD_NUMBER = 8;
+  private static final class EdgeClassesDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>newDefaultInstance(
+                io.github.panyam.agni.v1.webapi.RulesetsProto.internal_static_agni_v1_webapi_RuleSetConfig_EdgeClassesEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.MESSAGE,
+                io.github.panyam.agni.v1.config.EdgeClass.getDefaultInstance());
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> edgeClasses_;
+  private com.google.protobuf.MapField<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
+  internalGetEdgeClasses() {
+    if (edgeClasses_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          EdgeClassesDefaultEntryHolder.defaultEntry);
+    }
+    return edgeClasses_;
+  }
+  public int getEdgeClassesCount() {
+    return internalGetEdgeClasses().getMap().size();
+  }
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  @java.lang.Override
+  public boolean containsEdgeClasses(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    return internalGetEdgeClasses().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getEdgeClassesMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> getEdgeClasses() {
+    return getEdgeClassesMap();
+  }
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> getEdgeClassesMap() {
+    return internalGetEdgeClasses().getMap();
+  }
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  @java.lang.Override
+  public /* nullable */
+io.github.panyam.agni.v1.config.EdgeClass getEdgeClassesOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> map =
+        internalGetEdgeClasses().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <pre>
+   * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+   * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.EdgeClass getEdgeClassesOrThrow(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> map =
+        internalGetEdgeClasses().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
+  public static final int GROUP_KINDS_FIELD_NUMBER = 9;
+  private static final class GroupKindsDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, io.github.panyam.agni.v1.config.GroupKind> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>newDefaultInstance(
+                io.github.panyam.agni.v1.webapi.RulesetsProto.internal_static_agni_v1_webapi_RuleSetConfig_GroupKindsEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.MESSAGE,
+                io.github.panyam.agni.v1.config.GroupKind.getDefaultInstance());
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, io.github.panyam.agni.v1.config.GroupKind> groupKinds_;
+  private com.google.protobuf.MapField<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
+  internalGetGroupKinds() {
+    if (groupKinds_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          GroupKindsDefaultEntryHolder.defaultEntry);
+    }
+    return groupKinds_;
+  }
+  public int getGroupKindsCount() {
+    return internalGetGroupKinds().getMap().size();
+  }
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  @java.lang.Override
+  public boolean containsGroupKinds(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    return internalGetGroupKinds().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getGroupKindsMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> getGroupKinds() {
+    return getGroupKindsMap();
+  }
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> getGroupKindsMap() {
+    return internalGetGroupKinds().getMap();
+  }
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  @java.lang.Override
+  public /* nullable */
+io.github.panyam.agni.v1.config.GroupKind getGroupKindsOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.config.GroupKind defaultValue) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> map =
+        internalGetGroupKinds().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.GroupKind getGroupKindsOrThrow(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> map =
+        internalGetGroupKinds().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
+  public static final int ASSERTS_FIELD_NUMBER = 10;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.config.Assert> asserts_;
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.config.Assert> getAssertsList() {
+    return asserts_;
+  }
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.config.AssertOrBuilder> 
+      getAssertsOrBuilderList() {
+    return asserts_;
+  }
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  @java.lang.Override
+  public int getAssertsCount() {
+    return asserts_.size();
+  }
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.Assert getAsserts(int index) {
+    return asserts_.get(index);
+  }
+  /**
+   * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.AssertOrBuilder getAssertsOrBuilder(
+      int index) {
+    return asserts_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -481,6 +715,21 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < namingRules_.size(); i++) {
       output.writeMessage(7, namingRules_.get(i));
+    }
+    com.google.protobuf.GeneratedMessage
+      .serializeStringMapTo(
+        output,
+        internalGetEdgeClasses(),
+        EdgeClassesDefaultEntryHolder.defaultEntry,
+        8);
+    com.google.protobuf.GeneratedMessage
+      .serializeStringMapTo(
+        output,
+        internalGetGroupKinds(),
+        GroupKindsDefaultEntryHolder.defaultEntry,
+        9);
+    for (int i = 0; i < asserts_.size(); i++) {
+      output.writeMessage(10, asserts_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -539,6 +788,35 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> entry
+         : internalGetEdgeClasses().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
+      edgeClasses__ = EdgeClassesDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .buildPartial();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(8, edgeClasses__);
+    }
+    for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> entry
+         : internalGetGroupKinds().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
+      groupKinds__ = GroupKindsDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .buildPartial();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(9, groupKinds__);
+    }
+
+        {
+          final int count = asserts_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(asserts_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -577,6 +855,12 @@ private static final long serialVersionUID = 0L;
         .equals(other.getNamingNamespace())) return false;
     if (!getNamingRulesList()
         .equals(other.getNamingRulesList())) return false;
+    if (!internalGetEdgeClasses().equals(
+        other.internalGetEdgeClasses())) return false;
+    if (!internalGetGroupKinds().equals(
+        other.internalGetGroupKinds())) return false;
+    if (!getAssertsList()
+        .equals(other.getAssertsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -613,6 +897,18 @@ private static final long serialVersionUID = 0L;
     if (getNamingRulesCount() > 0) {
       hash = (37 * hash) + NAMING_RULES_FIELD_NUMBER;
       hash = (53 * hash) + getNamingRulesList().hashCode();
+    }
+    if (!internalGetEdgeClasses().getMap().isEmpty()) {
+      hash = (37 * hash) + EDGE_CLASSES_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetEdgeClasses().hashCode();
+    }
+    if (!internalGetGroupKinds().getMap().isEmpty()) {
+      hash = (37 * hash) + GROUP_KINDS_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetGroupKinds().hashCode();
+    }
+    if (getAssertsCount() > 0) {
+      hash = (37 * hash) + ASSERTS_FIELD_NUMBER;
+      hash = (53 * hash) + getAssertsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -728,6 +1024,32 @@ private static final long serialVersionUID = 0L;
       return io.github.panyam.agni.v1.webapi.RulesetsProto.internal_static_agni_v1_webapi_RuleSetConfig_descriptor;
     }
 
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 8:
+          return internalGetEdgeClasses();
+        case 9:
+          return internalGetGroupKinds();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMutableMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 8:
+          return internalGetMutableEdgeClasses();
+        case 9:
+          return internalGetMutableGroupKinds();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
@@ -773,6 +1095,15 @@ private static final long serialVersionUID = 0L;
         namingRulesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000040);
+      internalGetMutableEdgeClasses().clear();
+      internalGetMutableGroupKinds().clear();
+      if (assertsBuilder_ == null) {
+        asserts_ = java.util.Collections.emptyList();
+      } else {
+        asserts_ = null;
+        assertsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000200);
       return this;
     }
 
@@ -824,6 +1155,15 @@ private static final long serialVersionUID = 0L;
       } else {
         result.namingRules_ = namingRulesBuilder_.build();
       }
+      if (assertsBuilder_ == null) {
+        if (((bitField0_ & 0x00000200) != 0)) {
+          asserts_ = java.util.Collections.unmodifiableList(asserts_);
+          bitField0_ = (bitField0_ & ~0x00000200);
+        }
+        result.asserts_ = asserts_;
+      } else {
+        result.asserts_ = assertsBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.RuleSetConfig result) {
@@ -846,6 +1186,12 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.namingNamespace_ = namingNamespace_;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.edgeClasses_ = internalGetEdgeClasses().build(EdgeClassesDefaultEntryHolder.defaultEntry);
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.groupKinds_ = internalGetGroupKinds().build(GroupKindsDefaultEntryHolder.defaultEntry);
       }
     }
 
@@ -958,6 +1304,38 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      internalGetMutableEdgeClasses().mergeFrom(
+          other.internalGetEdgeClasses());
+      bitField0_ |= 0x00000080;
+      internalGetMutableGroupKinds().mergeFrom(
+          other.internalGetGroupKinds());
+      bitField0_ |= 0x00000100;
+      if (assertsBuilder_ == null) {
+        if (!other.asserts_.isEmpty()) {
+          if (asserts_.isEmpty()) {
+            asserts_ = other.asserts_;
+            bitField0_ = (bitField0_ & ~0x00000200);
+          } else {
+            ensureAssertsIsMutable();
+            asserts_.addAll(other.asserts_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.asserts_.isEmpty()) {
+          if (assertsBuilder_.isEmpty()) {
+            assertsBuilder_.dispose();
+            assertsBuilder_ = null;
+            asserts_ = other.asserts_;
+            bitField0_ = (bitField0_ & ~0x00000200);
+            assertsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetAssertsFieldBuilder() : null;
+          } else {
+            assertsBuilder_.addAllMessages(other.asserts_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1033,6 +1411,37 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 58
+            case 66: {
+              com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
+              edgeClasses__ = input.readMessage(
+                  EdgeClassesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableEdgeClasses().ensureBuilderMap().put(
+                  edgeClasses__.getKey(), edgeClasses__.getValue());
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
+            case 74: {
+              com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
+              groupKinds__ = input.readMessage(
+                  GroupKindsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableGroupKinds().ensureBuilderMap().put(
+                  groupKinds__.getKey(), groupKinds__.getValue());
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 74
+            case 82: {
+              io.github.panyam.agni.v1.config.Assert m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.config.Assert.parser(),
+                      extensionRegistry);
+              if (assertsBuilder_ == null) {
+                ensureAssertsIsMutable();
+                asserts_.add(m);
+              } else {
+                assertsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 82
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2345,6 +2754,588 @@ private static final long serialVersionUID = 0L;
         namingRules_ = null;
       }
       return namingRulesBuilder_;
+    }
+
+    private static final class EdgeClassesConverter implements com.google.protobuf.MapFieldBuilder.Converter<java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder, io.github.panyam.agni.v1.config.EdgeClass> {
+      @java.lang.Override
+      public io.github.panyam.agni.v1.config.EdgeClass build(io.github.panyam.agni.v1.config.EdgeClassOrBuilder val) {
+        if (val instanceof io.github.panyam.agni.v1.config.EdgeClass) { return (io.github.panyam.agni.v1.config.EdgeClass) val; }
+        return ((io.github.panyam.agni.v1.config.EdgeClass.Builder) val).build();
+      }
+
+      @java.lang.Override
+      public com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> defaultEntry() {
+        return EdgeClassesDefaultEntryHolder.defaultEntry;
+      }
+    };
+    private static final EdgeClassesConverter edgeClassesConverter = new EdgeClassesConverter();
+
+    private com.google.protobuf.MapFieldBuilder<
+        java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder, io.github.panyam.agni.v1.config.EdgeClass, io.github.panyam.agni.v1.config.EdgeClass.Builder> edgeClasses_;
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder, io.github.panyam.agni.v1.config.EdgeClass, io.github.panyam.agni.v1.config.EdgeClass.Builder>
+        internalGetEdgeClasses() {
+      if (edgeClasses_ == null) {
+        return new com.google.protobuf.MapFieldBuilder<>(edgeClassesConverter);
+      }
+      return edgeClasses_;
+    }
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder, io.github.panyam.agni.v1.config.EdgeClass, io.github.panyam.agni.v1.config.EdgeClass.Builder>
+        internalGetMutableEdgeClasses() {
+      if (edgeClasses_ == null) {
+        edgeClasses_ = new com.google.protobuf.MapFieldBuilder<>(edgeClassesConverter);
+      }
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return edgeClasses_;
+    }
+    public int getEdgeClassesCount() {
+      return internalGetEdgeClasses().ensureBuilderMap().size();
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    @java.lang.Override
+    public boolean containsEdgeClasses(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      return internalGetEdgeClasses().ensureBuilderMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getEdgeClassesMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> getEdgeClasses() {
+      return getEdgeClassesMap();
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> getEdgeClassesMap() {
+      return internalGetEdgeClasses().getImmutableMap();
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+io.github.panyam.agni.v1.config.EdgeClass getEdgeClassesOrDefault(
+        java.lang.String key,
+        /* nullable */
+io.github.panyam.agni.v1.config.EdgeClass defaultValue) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder> map = internalGetMutableEdgeClasses().ensureBuilderMap();
+      return map.containsKey(key) ? edgeClassesConverter.build(map.get(key)) : defaultValue;
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.EdgeClass getEdgeClassesOrThrow(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder> map = internalGetMutableEdgeClasses().ensureBuilderMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return edgeClassesConverter.build(map.get(key));
+    }
+    public Builder clearEdgeClasses() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      internalGetMutableEdgeClasses().clear();
+      return this;
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    public Builder removeEdgeClasses(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      internalGetMutableEdgeClasses().ensureBuilderMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass>
+        getMutableEdgeClasses() {
+      bitField0_ |= 0x00000080;
+      return internalGetMutableEdgeClasses().ensureMessageMap();
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    public Builder putEdgeClasses(
+        java.lang.String key,
+        io.github.panyam.agni.v1.config.EdgeClass value) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Objects.requireNonNull(value, "map value");
+      internalGetMutableEdgeClasses().ensureBuilderMap()
+          .put(key, value);
+      bitField0_ |= 0x00000080;
+      return this;
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    public Builder putAllEdgeClasses(
+        java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> values) {
+      for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.EdgeClass> e : values.entrySet()) {
+        java.util.Objects.requireNonNull(e.getKey());
+        java.util.Objects.requireNonNull(e.getValue());
+      }
+      internalGetMutableEdgeClasses().ensureBuilderMap()
+          .putAll(values);
+      bitField0_ |= 0x00000080;
+      return this;
+    }
+    /**
+     * <pre>
+     * edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+     * key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.config.EdgeClass&gt; edge_classes = 8 [json_name = "edgeClasses"];</code>
+     */
+    public io.github.panyam.agni.v1.config.EdgeClass.Builder putEdgeClassesBuilderIfAbsent(
+        java.lang.String key) {
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.EdgeClassOrBuilder> builderMap = internalGetMutableEdgeClasses().ensureBuilderMap();
+      io.github.panyam.agni.v1.config.EdgeClassOrBuilder entry = builderMap.get(key);
+      if (entry == null) {
+        entry = io.github.panyam.agni.v1.config.EdgeClass.newBuilder();
+        builderMap.put(key, entry);
+      }
+      if (entry instanceof io.github.panyam.agni.v1.config.EdgeClass) {
+        entry = ((io.github.panyam.agni.v1.config.EdgeClass) entry).toBuilder();
+        builderMap.put(key, entry);
+      }
+      return (io.github.panyam.agni.v1.config.EdgeClass.Builder) entry;
+    }
+
+    private static final class GroupKindsConverter implements com.google.protobuf.MapFieldBuilder.Converter<java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder, io.github.panyam.agni.v1.config.GroupKind> {
+      @java.lang.Override
+      public io.github.panyam.agni.v1.config.GroupKind build(io.github.panyam.agni.v1.config.GroupKindOrBuilder val) {
+        if (val instanceof io.github.panyam.agni.v1.config.GroupKind) { return (io.github.panyam.agni.v1.config.GroupKind) val; }
+        return ((io.github.panyam.agni.v1.config.GroupKind.Builder) val).build();
+      }
+
+      @java.lang.Override
+      public com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> defaultEntry() {
+        return GroupKindsDefaultEntryHolder.defaultEntry;
+      }
+    };
+    private static final GroupKindsConverter groupKindsConverter = new GroupKindsConverter();
+
+    private com.google.protobuf.MapFieldBuilder<
+        java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder, io.github.panyam.agni.v1.config.GroupKind, io.github.panyam.agni.v1.config.GroupKind.Builder> groupKinds_;
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder, io.github.panyam.agni.v1.config.GroupKind, io.github.panyam.agni.v1.config.GroupKind.Builder>
+        internalGetGroupKinds() {
+      if (groupKinds_ == null) {
+        return new com.google.protobuf.MapFieldBuilder<>(groupKindsConverter);
+      }
+      return groupKinds_;
+    }
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder, io.github.panyam.agni.v1.config.GroupKind, io.github.panyam.agni.v1.config.GroupKind.Builder>
+        internalGetMutableGroupKinds() {
+      if (groupKinds_ == null) {
+        groupKinds_ = new com.google.protobuf.MapFieldBuilder<>(groupKindsConverter);
+      }
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return groupKinds_;
+    }
+    public int getGroupKindsCount() {
+      return internalGetGroupKinds().ensureBuilderMap().size();
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    @java.lang.Override
+    public boolean containsGroupKinds(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      return internalGetGroupKinds().ensureBuilderMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getGroupKindsMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> getGroupKinds() {
+      return getGroupKindsMap();
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> getGroupKindsMap() {
+      return internalGetGroupKinds().getImmutableMap();
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+io.github.panyam.agni.v1.config.GroupKind getGroupKindsOrDefault(
+        java.lang.String key,
+        /* nullable */
+io.github.panyam.agni.v1.config.GroupKind defaultValue) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder> map = internalGetMutableGroupKinds().ensureBuilderMap();
+      return map.containsKey(key) ? groupKindsConverter.build(map.get(key)) : defaultValue;
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.GroupKind getGroupKindsOrThrow(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder> map = internalGetMutableGroupKinds().ensureBuilderMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return groupKindsConverter.build(map.get(key));
+    }
+    public Builder clearGroupKinds() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      internalGetMutableGroupKinds().clear();
+      return this;
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    public Builder removeGroupKinds(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      internalGetMutableGroupKinds().ensureBuilderMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind>
+        getMutableGroupKinds() {
+      bitField0_ |= 0x00000100;
+      return internalGetMutableGroupKinds().ensureMessageMap();
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    public Builder putGroupKinds(
+        java.lang.String key,
+        io.github.panyam.agni.v1.config.GroupKind value) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Objects.requireNonNull(value, "map value");
+      internalGetMutableGroupKinds().ensureBuilderMap()
+          .put(key, value);
+      bitField0_ |= 0x00000100;
+      return this;
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    public Builder putAllGroupKinds(
+        java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> values) {
+      for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.config.GroupKind> e : values.entrySet()) {
+        java.util.Objects.requireNonNull(e.getKey());
+        java.util.Objects.requireNonNull(e.getValue());
+      }
+      internalGetMutableGroupKinds().ensureBuilderMap()
+          .putAll(values);
+      bitField0_ |= 0x00000100;
+      return this;
+    }
+    /**
+     * <code>map&lt;string, .agni.v1.config.GroupKind&gt; group_kinds = 9 [json_name = "groupKinds"];</code>
+     */
+    public io.github.panyam.agni.v1.config.GroupKind.Builder putGroupKindsBuilderIfAbsent(
+        java.lang.String key) {
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.config.GroupKindOrBuilder> builderMap = internalGetMutableGroupKinds().ensureBuilderMap();
+      io.github.panyam.agni.v1.config.GroupKindOrBuilder entry = builderMap.get(key);
+      if (entry == null) {
+        entry = io.github.panyam.agni.v1.config.GroupKind.newBuilder();
+        builderMap.put(key, entry);
+      }
+      if (entry instanceof io.github.panyam.agni.v1.config.GroupKind) {
+        entry = ((io.github.panyam.agni.v1.config.GroupKind) entry).toBuilder();
+        builderMap.put(key, entry);
+      }
+      return (io.github.panyam.agni.v1.config.GroupKind.Builder) entry;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.config.Assert> asserts_ =
+      java.util.Collections.emptyList();
+    private void ensureAssertsIsMutable() {
+      if (!((bitField0_ & 0x00000200) != 0)) {
+        asserts_ = new java.util.ArrayList<io.github.panyam.agni.v1.config.Assert>(asserts_);
+        bitField0_ |= 0x00000200;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder> assertsBuilder_;
+
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.config.Assert> getAssertsList() {
+      if (assertsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(asserts_);
+      } else {
+        return assertsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public int getAssertsCount() {
+      if (assertsBuilder_ == null) {
+        return asserts_.size();
+      } else {
+        return assertsBuilder_.getCount();
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assert getAsserts(int index) {
+      if (assertsBuilder_ == null) {
+        return asserts_.get(index);
+      } else {
+        return assertsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder setAsserts(
+        int index, io.github.panyam.agni.v1.config.Assert value) {
+      if (assertsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureAssertsIsMutable();
+        asserts_.set(index, value);
+        onChanged();
+      } else {
+        assertsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder setAsserts(
+        int index, io.github.panyam.agni.v1.config.Assert.Builder builderForValue) {
+      if (assertsBuilder_ == null) {
+        ensureAssertsIsMutable();
+        asserts_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        assertsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder addAsserts(io.github.panyam.agni.v1.config.Assert value) {
+      if (assertsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureAssertsIsMutable();
+        asserts_.add(value);
+        onChanged();
+      } else {
+        assertsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder addAsserts(
+        int index, io.github.panyam.agni.v1.config.Assert value) {
+      if (assertsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureAssertsIsMutable();
+        asserts_.add(index, value);
+        onChanged();
+      } else {
+        assertsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder addAsserts(
+        io.github.panyam.agni.v1.config.Assert.Builder builderForValue) {
+      if (assertsBuilder_ == null) {
+        ensureAssertsIsMutable();
+        asserts_.add(builderForValue.build());
+        onChanged();
+      } else {
+        assertsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder addAsserts(
+        int index, io.github.panyam.agni.v1.config.Assert.Builder builderForValue) {
+      if (assertsBuilder_ == null) {
+        ensureAssertsIsMutable();
+        asserts_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        assertsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder addAllAsserts(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.config.Assert> values) {
+      if (assertsBuilder_ == null) {
+        ensureAssertsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, asserts_);
+        onChanged();
+      } else {
+        assertsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder clearAsserts() {
+      if (assertsBuilder_ == null) {
+        asserts_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000200);
+        onChanged();
+      } else {
+        assertsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public Builder removeAsserts(int index) {
+      if (assertsBuilder_ == null) {
+        ensureAssertsIsMutable();
+        asserts_.remove(index);
+        onChanged();
+      } else {
+        assertsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assert.Builder getAssertsBuilder(
+        int index) {
+      return internalGetAssertsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public io.github.panyam.agni.v1.config.AssertOrBuilder getAssertsOrBuilder(
+        int index) {
+      if (assertsBuilder_ == null) {
+        return asserts_.get(index);  } else {
+        return assertsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.config.AssertOrBuilder> 
+         getAssertsOrBuilderList() {
+      if (assertsBuilder_ != null) {
+        return assertsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(asserts_);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assert.Builder addAssertsBuilder() {
+      return internalGetAssertsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.config.Assert.getDefaultInstance());
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public io.github.panyam.agni.v1.config.Assert.Builder addAssertsBuilder(
+        int index) {
+      return internalGetAssertsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.config.Assert.getDefaultInstance());
+    }
+    /**
+     * <code>repeated .agni.v1.config.Assert asserts = 10 [json_name = "asserts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.config.Assert.Builder> 
+         getAssertsBuilderList() {
+      return internalGetAssertsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder> 
+        internalGetAssertsFieldBuilder() {
+      if (assertsBuilder_ == null) {
+        assertsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.config.Assert, io.github.panyam.agni.v1.config.Assert.Builder, io.github.panyam.agni.v1.config.AssertOrBuilder>(
+                asserts_,
+                ((bitField0_ & 0x00000200) != 0),
+                getParentForChildren(),
+                isClean());
+        asserts_ = null;
+      }
+      return assertsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.RuleSetConfig)

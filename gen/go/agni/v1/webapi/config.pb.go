@@ -143,7 +143,12 @@ type AnalysisConfig struct {
 	// bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
 	// 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
 	// and quantities. A nearer declaration replaces a further one, as with the convention.
-	Bom           *config.BomMapping `protobuf:"bytes,16,opt,name=bom,proto3" json:"bom,omitempty"`
+	Bom *config.BomMapping `protobuf:"bytes,16,opt,name=bom,proto3" json:"bom,omitempty"`
+	// edge_classes, group_kinds and asserts say what to check, as a rule set does (agni 2491). They
+	// load and are checked, and nothing evaluates them yet.
+	EdgeClasses   map[string]*config.EdgeClass `protobuf:"bytes,17,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	GroupKinds    map[string]*config.GroupKind `protobuf:"bytes,18,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Asserts       []*config.Assert             `protobuf:"bytes,19,rep,name=asserts,proto3" json:"asserts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -265,6 +270,27 @@ func (x *AnalysisConfig) GetLibraryDocs() map[string]string {
 func (x *AnalysisConfig) GetBom() *config.BomMapping {
 	if x != nil {
 		return x.Bom
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetEdgeClasses() map[string]*config.EdgeClass {
+	if x != nil {
+		return x.EdgeClasses
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetGroupKinds() map[string]*config.GroupKind {
+	if x != nil {
+		return x.GroupKinds
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetAsserts() []*config.Assert {
+	if x != nil {
+		return x.Asserts
 	}
 	return nil
 }
@@ -493,11 +519,74 @@ func (x *OverlayConfig) GetIgnoreProject() bool {
 	return false
 }
 
+// RenderedPack is a pack written as YAML, ready to save or to commit to the pack's repo.
+type RenderedPack struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Content []byte                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	// content_type is "application/yaml".
+	ContentType string `protobuf:"bytes,2,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	// filename is "project.yaml".
+	Filename      string `protobuf:"bytes,3,opt,name=filename,proto3" json:"filename,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenderedPack) Reset() {
+	*x = RenderedPack{}
+	mi := &file_agni_v1_webapi_config_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenderedPack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenderedPack) ProtoMessage() {}
+
+func (x *RenderedPack) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_config_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenderedPack.ProtoReflect.Descriptor instead.
+func (*RenderedPack) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_config_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *RenderedPack) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+func (x *RenderedPack) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+func (x *RenderedPack) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
 var File_agni_v1_webapi_config_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\"\xfe\x05\n" +
+	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\"\x8a\t\n" +
 	"\x0eAnalysisConfig\x12B\n" +
 	"\vconventions\x18\x01 \x01(\v2 .agni.v1.config.NamingConventionR\vconventions\x12!\n" +
 	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12\x1d\n" +
@@ -515,10 +604,20 @@ const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\x0flibrary_modules\x18\n" +
 	" \x03(\v2\x1d.agni.v1.webapi.LibraryModuleR\x0elibraryModules\x12R\n" +
 	"\flibrary_docs\x18\v \x03(\v2/.agni.v1.webapi.AnalysisConfig.LibraryDocsEntryR\vlibraryDocs\x12,\n" +
-	"\x03bom\x18\x10 \x01(\v2\x1a.agni.v1.config.BomMappingR\x03bom\x1a>\n" +
+	"\x03bom\x18\x10 \x01(\v2\x1a.agni.v1.config.BomMappingR\x03bom\x12R\n" +
+	"\fedge_classes\x18\x11 \x03(\v2/.agni.v1.webapi.AnalysisConfig.EdgeClassesEntryR\vedgeClasses\x12O\n" +
+	"\vgroup_kinds\x18\x12 \x03(\v2..agni.v1.webapi.AnalysisConfig.GroupKindsEntryR\n" +
+	"groupKinds\x120\n" +
+	"\aasserts\x18\x13 \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x1a>\n" +
 	"\x10LibraryDocsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x0fconventions_uriR\rchecklist_uriR\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aY\n" +
+	"\x10EdgeClassesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
+	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.EdgeClassR\x05value:\x028\x01\x1aX\n" +
+	"\x0fGroupKindsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12/\n" +
+	"\x05value\x18\x02 \x01(\v2\x19.agni.v1.config.GroupKindR\x05value:\x028\x01J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x0fconventions_uriR\rchecklist_uriR\n" +
 	"intent_uri\"\x84\x01\n" +
 	"\x0eNamedChecklist\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12:\n" +
@@ -531,7 +630,11 @@ const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\x06source\x18\x04 \x01(\tR\x06source\"z\n" +
 	"\rOverlayConfig\x126\n" +
 	"\x06config\x18\x04 \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12%\n" +
-	"\x0eignore_project\x18\x03 \x01(\bR\rignoreProjectJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03B.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\x0eignore_project\x18\x03 \x01(\bR\rignoreProjectJ\x04\b\x01\x10\x02J\x04\b\x02\x10\x03\"g\n" +
+	"\fRenderedPack\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\fR\acontent\x12!\n" +
+	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x1a\n" +
+	"\bfilename\x18\x03 \x01(\tR\bfilenameB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_config_proto_rawDescOnce sync.Once
@@ -545,32 +648,43 @@ func file_agni_v1_webapi_config_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_config_proto_rawDescData
 }
 
-var file_agni_v1_webapi_config_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_agni_v1_webapi_config_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_agni_v1_webapi_config_proto_goTypes = []any{
 	(*AnalysisConfig)(nil),          // 0: agni.v1.webapi.AnalysisConfig
 	(*NamedChecklist)(nil),          // 1: agni.v1.webapi.NamedChecklist
 	(*LibraryModule)(nil),           // 2: agni.v1.webapi.LibraryModule
 	(*OverlayConfig)(nil),           // 3: agni.v1.webapi.OverlayConfig
-	nil,                             // 4: agni.v1.webapi.AnalysisConfig.LibraryDocsEntry
-	(*config.NamingConvention)(nil), // 5: agni.v1.config.NamingConvention
-	(*config.DesignIntent)(nil),     // 6: agni.v1.config.DesignIntent
-	(*config.BomMapping)(nil),       // 7: agni.v1.config.BomMapping
-	(*checks.ReviewManifest)(nil),   // 8: agni.v1.checks.ReviewManifest
+	(*RenderedPack)(nil),            // 4: agni.v1.webapi.RenderedPack
+	nil,                             // 5: agni.v1.webapi.AnalysisConfig.LibraryDocsEntry
+	nil,                             // 6: agni.v1.webapi.AnalysisConfig.EdgeClassesEntry
+	nil,                             // 7: agni.v1.webapi.AnalysisConfig.GroupKindsEntry
+	(*config.NamingConvention)(nil), // 8: agni.v1.config.NamingConvention
+	(*config.DesignIntent)(nil),     // 9: agni.v1.config.DesignIntent
+	(*config.BomMapping)(nil),       // 10: agni.v1.config.BomMapping
+	(*config.Assert)(nil),           // 11: agni.v1.config.Assert
+	(*checks.ReviewManifest)(nil),   // 12: agni.v1.checks.ReviewManifest
+	(*config.EdgeClass)(nil),        // 13: agni.v1.config.EdgeClass
+	(*config.GroupKind)(nil),        // 14: agni.v1.config.GroupKind
 }
 var file_agni_v1_webapi_config_proto_depIdxs = []int32{
-	5, // 0: agni.v1.webapi.AnalysisConfig.conventions:type_name -> agni.v1.config.NamingConvention
-	1, // 1: agni.v1.webapi.AnalysisConfig.checklists:type_name -> agni.v1.webapi.NamedChecklist
-	6, // 2: agni.v1.webapi.AnalysisConfig.intent:type_name -> agni.v1.config.DesignIntent
-	2, // 3: agni.v1.webapi.AnalysisConfig.library_modules:type_name -> agni.v1.webapi.LibraryModule
-	4, // 4: agni.v1.webapi.AnalysisConfig.library_docs:type_name -> agni.v1.webapi.AnalysisConfig.LibraryDocsEntry
-	7, // 5: agni.v1.webapi.AnalysisConfig.bom:type_name -> agni.v1.config.BomMapping
-	8, // 6: agni.v1.webapi.NamedChecklist.manifest:type_name -> agni.v1.checks.ReviewManifest
-	0, // 7: agni.v1.webapi.OverlayConfig.config:type_name -> agni.v1.webapi.AnalysisConfig
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	8,  // 0: agni.v1.webapi.AnalysisConfig.conventions:type_name -> agni.v1.config.NamingConvention
+	1,  // 1: agni.v1.webapi.AnalysisConfig.checklists:type_name -> agni.v1.webapi.NamedChecklist
+	9,  // 2: agni.v1.webapi.AnalysisConfig.intent:type_name -> agni.v1.config.DesignIntent
+	2,  // 3: agni.v1.webapi.AnalysisConfig.library_modules:type_name -> agni.v1.webapi.LibraryModule
+	5,  // 4: agni.v1.webapi.AnalysisConfig.library_docs:type_name -> agni.v1.webapi.AnalysisConfig.LibraryDocsEntry
+	10, // 5: agni.v1.webapi.AnalysisConfig.bom:type_name -> agni.v1.config.BomMapping
+	6,  // 6: agni.v1.webapi.AnalysisConfig.edge_classes:type_name -> agni.v1.webapi.AnalysisConfig.EdgeClassesEntry
+	7,  // 7: agni.v1.webapi.AnalysisConfig.group_kinds:type_name -> agni.v1.webapi.AnalysisConfig.GroupKindsEntry
+	11, // 8: agni.v1.webapi.AnalysisConfig.asserts:type_name -> agni.v1.config.Assert
+	12, // 9: agni.v1.webapi.NamedChecklist.manifest:type_name -> agni.v1.checks.ReviewManifest
+	0,  // 10: agni.v1.webapi.OverlayConfig.config:type_name -> agni.v1.webapi.AnalysisConfig
+	13, // 11: agni.v1.webapi.AnalysisConfig.EdgeClassesEntry.value:type_name -> agni.v1.config.EdgeClass
+	14, // 12: agni.v1.webapi.AnalysisConfig.GroupKindsEntry.value:type_name -> agni.v1.config.GroupKind
+	13, // [13:13] is the sub-list for method output_type
+	13, // [13:13] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_config_proto_init() }
@@ -584,7 +698,7 @@ func file_agni_v1_webapi_config_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_config_proto_rawDesc), len(file_agni_v1_webapi_config_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

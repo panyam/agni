@@ -52,3 +52,13 @@ func (s *PartSpecService) GetGeneration(ctx context.Context, req *parampb.GetGen
 	}
 	return s.corpus.GetGeneration(ctx, req)
 }
+
+// ResolvePartSpecs answers the parameters a run asks for (agni issue 1207). It answers through the
+// root service, so a store that derives from documents is a param.Resolver and fills what no
+// published spec states.
+func (s *PartSpecService) ResolvePartSpecs(ctx context.Context, req *parampb.ResolvePartSpecsRequest) (*parampb.ResolvePartSpecsResponse, error) {
+	if s.corpus == nil {
+		return nil, ErrNoCorpus
+	}
+	return s.corpus.ResolvePartSpecs(ctx, req)
+}

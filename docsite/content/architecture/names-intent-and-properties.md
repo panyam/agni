@@ -137,7 +137,11 @@ keys:
   bus:    {type: string}
 ```
 
-A producer that sets an unknown key fails at load time, and so does a value of the wrong type. The
+Since agni issue 2413 a lexicon's `keys:` block declares them, with types `string`, `enum`, `voltage`
+and `current`, an enum's values and a numeric key's `tolerance`. The engine's own keys sit in the
+default pack, and a pack may tune an engine key's tolerance but not change its type. A name's voltage
+widens into a range by its key's tolerance, 5% unless set, and an intent row declares `min` and `max`
+or a `nominal` and its `tolerance`. A producer that sets an unknown key fails at load time, and so does a value of the wrong type. The
 error names the pattern or the table row. The engine ships a schema for the keys its rules read,
 such as `role` and `volts`. A pack adds keys of its own, and a pack's rules can read them.
 

@@ -5,6 +5,7 @@ package agni.v1.webapi;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/config/naming.proto";
+import "agni/v1/config/packs.proto";
 import "agni/v1/webapi/config.proto";
 import "agni/v1/webapi/designs.proto";
 import "agni/v1/webapi/snapshot.proto";
@@ -56,6 +57,20 @@ service RuleSetService {
   // SyncRuleSet brings a followed rule set to its source's current version. A pinned rule set, or one
   // whose source hasn't moved, is left as it is. An uploaded rule set is INVALID_ARGUMENT.
   rpc SyncRuleSet(SyncRuleSetRequest) returns (SyncRuleSetResponse);
+
+  // The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
+  // (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
+  // ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
+  // one the rule set does not have is NOT_FOUND. An edit goes through a draft.
+  rpc ListRuleSetEdgeClasses(ListRuleSetPartsRequest) returns (ListRuleSetEdgeClassesResponse);
+  rpc GetRuleSetEdgeClass(GetRuleSetPartRequest) returns (RuleSetEdgeClass);
+  rpc ListRuleSetGroupKinds(ListRuleSetPartsRequest) returns (ListRuleSetGroupKindsResponse);
+  rpc GetRuleSetGroupKind(GetRuleSetPartRequest) returns (RuleSetGroupKind);
+  rpc ListRuleSetAsserts(ListRuleSetPartsRequest) returns (ListRuleSetAssertsResponse);
+  rpc GetRuleSetAssert(GetRuleSetPartRequest) returns (RuleSetAssert);
+  // RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
+  // config given as a value.
+  rpc RenderRuleSet(RenderRuleSetRequest) returns (RenderedPack);
 }
 
 // RuleSetConfig is what to check a design for. Each file tier is a `mount://` URI or a path relative
@@ -76,6 +91,11 @@ message RuleSetConfig {
   string naming_namespace = 6;
   // naming_rules are the naming rules, `conventions.rules` in project.yaml.
   repeated agni.v1.config.NamingRule naming_rules = 7;
+  // edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+  // key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+  map<string, agni.v1.config.EdgeClass> edge_classes = 8;
+  map<string, agni.v1.config.GroupKind> group_kinds = 9;
+  repeated agni.v1.config.Assert asserts = 10;
 }
 
 // RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".
@@ -172,4 +192,52 @@ message SyncRuleSetResponse {
   string to_version = 3;
   // changed is true when the sync read new config or files.
   bool changed = 4;
+}
+
+message ListRuleSetPartsRequest {
+  string parent = 1; // "rulesets/{rule_set}"
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message GetRuleSetPartRequest {
+  string name = 1; // such as "rulesets/{rule_set}/group-kinds/{kind}"
+}
+
+message RuleSetEdgeClass {
+  string name = 1; // "rulesets/{rule_set}/edge-classes/{class}"
+  agni.v1.config.EdgeClass edge_class = 2;
+}
+
+message RuleSetGroupKind {
+  string name = 1; // "rulesets/{rule_set}/group-kinds/{kind}"
+  agni.v1.config.GroupKind group_kind = 2;
+}
+
+message RuleSetAssert {
+  string name = 1; // "rulesets/{rule_set}/asserts/{assert}"
+  // assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+  agni.v1.config.Assert assertion = 2;
+}
+
+message ListRuleSetEdgeClassesResponse {
+  repeated RuleSetEdgeClass edge_classes = 1;
+  string next_page_token = 2;
+}
+
+message ListRuleSetGroupKindsResponse {
+  repeated RuleSetGroupKind group_kinds = 1;
+  string next_page_token = 2;
+}
+
+message ListRuleSetAssertsResponse {
+  repeated RuleSetAssert asserts = 1;
+  string next_page_token = 2;
+}
+
+message RenderRuleSetRequest {
+  // name is a stored rule set, "rulesets/{rule_set}". Give it or config.
+  string name = 1;
+  RuleSetConfig config = 2;
+  string title = 3;
 }

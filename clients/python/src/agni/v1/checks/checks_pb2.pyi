@@ -1,4 +1,5 @@
 from agni.v1.ir import ir_pb2 as _ir_pb2
+from agni.v1.param import param_pb2 as _param_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
@@ -290,16 +291,20 @@ class WorkItem(_message.Message):
     def __init__(self, dependency: _Optional[_Union[UnmetDependency, _Mapping]] = ..., blocked: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class UnmetDependency(_message.Message):
-    __slots__ = ("mpn", "manufacturer", "symbol", "spec_absent")
+    __slots__ = ("mpn", "manufacturer", "symbol", "spec_absent", "source", "document")
     MPN_FIELD_NUMBER: _ClassVar[int]
     MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     SYMBOL_FIELD_NUMBER: _ClassVar[int]
     SPEC_ABSENT_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    DOCUMENT_FIELD_NUMBER: _ClassVar[int]
     mpn: str
     manufacturer: str
     symbol: str
     spec_absent: bool
-    def __init__(self, mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., symbol: _Optional[str] = ..., spec_absent: _Optional[bool] = ...) -> None: ...
+    source: _param_pb2.ResolutionSource
+    document: str
+    def __init__(self, mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., symbol: _Optional[str] = ..., spec_absent: _Optional[bool] = ..., source: _Optional[_Union[_param_pb2.ResolutionSource, str]] = ..., document: _Optional[str] = ...) -> None: ...
 
 class ReviewArea(_message.Message):
     __slots__ = ("name", "items")

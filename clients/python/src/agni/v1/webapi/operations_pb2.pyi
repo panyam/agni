@@ -24,7 +24,7 @@ OPERATION_STATE_DONE: OperationState
 OPERATION_STATE_FAILED: OperationState
 
 class Operation(_message.Message):
-    __slots__ = ("name", "design", "kind", "state", "producers_done", "producers", "error", "generation", "create_time", "update_time", "done_time")
+    __slots__ = ("name", "design", "kind", "state", "producers_done", "producers", "error", "generation", "create_time", "update_time", "done_time", "draft")
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESIGN_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
@@ -36,6 +36,7 @@ class Operation(_message.Message):
     CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
     UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
     DONE_TIME_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
     name: str
     design: str
     kind: str
@@ -47,7 +48,8 @@ class Operation(_message.Message):
     create_time: _timestamp_pb2.Timestamp
     update_time: _timestamp_pb2.Timestamp
     done_time: _timestamp_pb2.Timestamp
-    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., kind: _Optional[str] = ..., state: _Optional[_Union[OperationState, str]] = ..., producers_done: _Optional[int] = ..., producers: _Optional[int] = ..., error: _Optional[str] = ..., generation: _Optional[int] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., done_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+    draft: str
+    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., kind: _Optional[str] = ..., state: _Optional[_Union[OperationState, str]] = ..., producers_done: _Optional[int] = ..., producers: _Optional[int] = ..., error: _Optional[str] = ..., generation: _Optional[int] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., done_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., draft: _Optional[str] = ...) -> None: ...
 
 class GetOperationRequest(_message.Message):
     __slots__ = ("name",)

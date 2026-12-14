@@ -224,4 +224,57 @@ public interface NetIntentOrBuilder extends
    * <code>.agni.v1.config.NetSelector select = 11 [json_name = "select"];</code>
    */
   io.github.panyam.agni.v1.config.NetSelectorOrBuilder getSelectOrBuilder();
+
+  /**
+   * <pre>
+   * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+   * With both and no nominal, the declared claim is that range, and its point is the middle.
+   * </pre>
+   *
+   * <code>optional double min = 12 [json_name = "min"];</code>
+   * @return Whether the min field is set.
+   */
+  boolean hasMin();
+  /**
+   * <pre>
+   * min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+   * With both and no nominal, the declared claim is that range, and its point is the middle.
+   * </pre>
+   *
+   * <code>optional double min = 12 [json_name = "min"];</code>
+   * @return The min.
+   */
+  double getMin();
+
+  /**
+   * <code>optional double max = 13 [json_name = "max"];</code>
+   * @return Whether the max field is set.
+   */
+  boolean hasMax();
+  /**
+   * <code>optional double max = 13 [json_name = "max"];</code>
+   * @return The max.
+   */
+  double getMax();
+
+  /**
+   * <pre>
+   * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+   * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+   * </pre>
+   *
+   * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+   * @return Whether the tolerance field is set.
+   */
+  boolean hasTolerance();
+  /**
+   * <pre>
+   * tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+   * declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+   * </pre>
+   *
+   * <code>optional double tolerance = 14 [json_name = "tolerance"];</code>
+   * @return The tolerance.
+   */
+  double getTolerance();
 }

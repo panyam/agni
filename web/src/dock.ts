@@ -45,7 +45,7 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   { id: "checks", title: "Checks", defaultPlacement: CHECKS },
   { id: "review", title: "Review", defaultPlacement: REVIEW },
   { id: "rules", title: "Rules", defaultPlacement: CHECKS },
-  { id: "lexicon", title: "Lexicon", defaultPlacement: CHECKS },
+  { id: "lexicon", title: "Pack", defaultPlacement: CHECKS },
   { id: "coverage", title: "Coverage", defaultPlacement: CHECKS },
   // How well the schematic and the board agree (agni issues 1590 and 2003), the diff view (WS9-005)
   // and its changed-item list (WS9-006) compare the design with something else. A first visit

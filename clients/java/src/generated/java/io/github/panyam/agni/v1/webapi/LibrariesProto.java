@@ -96,6 +96,51 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_SyncLibraryResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_LibraryAssignment_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_LibraryAssignment_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_LibraryKey_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_LibraryKey_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListLibraryAssignmentsRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListLibraryAssignmentsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListLibraryAssignmentsResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListLibraryAssignmentsResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_GetLibraryAssignmentRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_GetLibraryAssignmentRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListLibraryKeysRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListLibraryKeysRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListLibraryKeysResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListLibraryKeysResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_GetLibraryKeyRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_GetLibraryKeyRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_RenderLibraryRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_RenderLibraryRequest_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -157,31 +202,65 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
       "ibrary\030\001 \001(\0132\027.agni.v1.webapi.LibraryR\007l" +
       "ibrary\022!\n\014from_version\030\002 \001(\tR\013fromVersio" +
       "n\022\035\n\nto_version\030\003 \001(\tR\ttoVersion\022\030\n\007chan" +
-      "ged\030\004 \001(\010R\007changed2\365\005\n\016LibraryService\022N\n" +
-      "\rCreateLibrary\022$.agni.v1.webapi.CreateLi" +
-      "braryRequest\032\027.agni.v1.webapi.Library\022H\n" +
-      "\nGetLibrary\022!.agni.v1.webapi.GetLibraryR" +
-      "equest\032\027.agni.v1.webapi.Library\022\\\n\rListL" +
-      "ibraries\022$.agni.v1.webapi.ListLibrariesR" +
-      "equest\032%.agni.v1.webapi.ListLibrariesRes" +
-      "ponse\022N\n\rUpdateLibrary\022$.agni.v1.webapi." +
-      "UpdateLibraryRequest\032\027.agni.v1.webapi.Li" +
-      "brary\022M\n\rDeleteLibrary\022$.agni.v1.webapi." +
-      "DeleteLibraryRequest\032\026.google.protobuf.E" +
-      "mpty\022X\n\022ImportLibraryFiles\022).agni.v1.web" +
-      "api.ImportLibraryFilesRequest\032\027.agni.v1." +
-      "webapi.Library\022J\n\013LinkLibrary\022\".agni.v1." +
-      "webapi.LinkLibraryRequest\032\027.agni.v1.weba" +
-      "pi.Library\022N\n\rUnlinkLibrary\022$.agni.v1.we" +
-      "bapi.UnlinkLibraryRequest\032\027.agni.v1.weba" +
-      "pi.Library\022V\n\013SyncLibrary\022\".agni.v1.weba" +
-      "pi.SyncLibraryRequest\032#.agni.v1.webapi.S" +
-      "yncLibraryResponseB\271\001\n\037io.github.panyam." +
-      "agni.v1.webapiB\016LibrariesProtoP\001Z,github" +
-      ".com/panyam/agni/gen/go/agni/v1/webapi\242\002" +
-      "\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002" +
-      "\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::" +
-      "Webapib\006proto3"
+      "ged\030\004 \001(\010R\007changed\"c\n\021LibraryAssignment\022" +
+      "\022\n\004name\030\001 \001(\tR\004name\022:\n\nassignment\030\002 \001(\0132" +
+      "\032.agni.v1.config.AssignmentR\nassignment\"" +
+      "M\n\nLibraryKey\022\022\n\004name\030\001 \001(\tR\004name\022+\n\004spe" +
+      "c\030\002 \001(\0132\027.agni.v1.config.KeySpecR\004spec\"s" +
+      "\n\035ListLibraryAssignmentsRequest\022\026\n\006paren" +
+      "t\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010page" +
+      "Size\022\035\n\npage_token\030\003 \001(\tR\tpageToken\"\215\001\n\036" +
+      "ListLibraryAssignmentsResponse\022C\n\013assign" +
+      "ments\030\001 \003(\0132!.agni.v1.webapi.LibraryAssi" +
+      "gnmentR\013assignments\022&\n\017next_page_token\030\002" +
+      " \001(\tR\rnextPageToken\"1\n\033GetLibraryAssignm" +
+      "entRequest\022\022\n\004name\030\001 \001(\tR\004name\"l\n\026ListLi" +
+      "braryKeysRequest\022\026\n\006parent\030\001 \001(\tR\006parent" +
+      "\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\npage_to" +
+      "ken\030\003 \001(\tR\tpageToken\"q\n\027ListLibraryKeysR" +
+      "esponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.webapi.L" +
+      "ibraryKeyR\004keys\022&\n\017next_page_token\030\002 \001(\t" +
+      "R\rnextPageToken\"*\n\024GetLibraryKeyRequest\022" +
+      "\022\n\004name\030\001 \001(\tR\004name\"w\n\024RenderLibraryRequ" +
+      "est\022\022\n\004name\030\001 \001(\tR\004name\0225\n\006config\030\002 \001(\0132" +
+      "\035.agni.v1.webapi.LibraryConfigR\006config\022\024" +
+      "\n\005title\030\003 \001(\tR\005title2\342\t\n\016LibraryService\022" +
+      "N\n\rCreateLibrary\022$.agni.v1.webapi.Create" +
+      "LibraryRequest\032\027.agni.v1.webapi.Library\022" +
+      "H\n\nGetLibrary\022!.agni.v1.webapi.GetLibrar" +
+      "yRequest\032\027.agni.v1.webapi.Library\022\\\n\rLis" +
+      "tLibraries\022$.agni.v1.webapi.ListLibrarie" +
+      "sRequest\032%.agni.v1.webapi.ListLibrariesR" +
+      "esponse\022N\n\rUpdateLibrary\022$.agni.v1.webap" +
+      "i.UpdateLibraryRequest\032\027.agni.v1.webapi." +
+      "Library\022M\n\rDeleteLibrary\022$.agni.v1.webap" +
+      "i.DeleteLibraryRequest\032\026.google.protobuf" +
+      ".Empty\022X\n\022ImportLibraryFiles\022).agni.v1.w" +
+      "ebapi.ImportLibraryFilesRequest\032\027.agni.v" +
+      "1.webapi.Library\022J\n\013LinkLibrary\022\".agni.v" +
+      "1.webapi.LinkLibraryRequest\032\027.agni.v1.we" +
+      "bapi.Library\022N\n\rUnlinkLibrary\022$.agni.v1." +
+      "webapi.UnlinkLibraryRequest\032\027.agni.v1.we" +
+      "bapi.Library\022V\n\013SyncLibrary\022\".agni.v1.we" +
+      "bapi.SyncLibraryRequest\032#.agni.v1.webapi" +
+      ".SyncLibraryResponse\022w\n\026ListLibraryAssig" +
+      "nments\022-.agni.v1.webapi.ListLibraryAssig" +
+      "nmentsRequest\032..agni.v1.webapi.ListLibra" +
+      "ryAssignmentsResponse\022f\n\024GetLibraryAssig" +
+      "nment\022+.agni.v1.webapi.GetLibraryAssignm" +
+      "entRequest\032!.agni.v1.webapi.LibraryAssig" +
+      "nment\022b\n\017ListLibraryKeys\022&.agni.v1.webap" +
+      "i.ListLibraryKeysRequest\032\'.agni.v1.webap" +
+      "i.ListLibraryKeysResponse\022Q\n\rGetLibraryK" +
+      "ey\022$.agni.v1.webapi.GetLibraryKeyRequest" +
+      "\032\032.agni.v1.webapi.LibraryKey\022S\n\rRenderLi" +
+      "brary\022$.agni.v1.webapi.RenderLibraryRequ" +
+      "est\032\034.agni.v1.webapi.RenderedPackB\271\001\n\037io" +
+      ".github.panyam.agni.v1.webapiB\016Libraries" +
+      "ProtoP\001Z,github.com/panyam/agni/gen/go/a" +
+      "gni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016A" +
+      "gni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetada" +
+      "ta\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -279,6 +358,60 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_SyncLibraryResponse_descriptor,
         new java.lang.String[] { "Library", "FromVersion", "ToVersion", "Changed", });
+    internal_static_agni_v1_webapi_LibraryAssignment_descriptor =
+      getDescriptor().getMessageType(13);
+    internal_static_agni_v1_webapi_LibraryAssignment_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_LibraryAssignment_descriptor,
+        new java.lang.String[] { "Name", "Assignment", });
+    internal_static_agni_v1_webapi_LibraryKey_descriptor =
+      getDescriptor().getMessageType(14);
+    internal_static_agni_v1_webapi_LibraryKey_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_LibraryKey_descriptor,
+        new java.lang.String[] { "Name", "Spec", });
+    internal_static_agni_v1_webapi_ListLibraryAssignmentsRequest_descriptor =
+      getDescriptor().getMessageType(15);
+    internal_static_agni_v1_webapi_ListLibraryAssignmentsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListLibraryAssignmentsRequest_descriptor,
+        new java.lang.String[] { "Parent", "PageSize", "PageToken", });
+    internal_static_agni_v1_webapi_ListLibraryAssignmentsResponse_descriptor =
+      getDescriptor().getMessageType(16);
+    internal_static_agni_v1_webapi_ListLibraryAssignmentsResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListLibraryAssignmentsResponse_descriptor,
+        new java.lang.String[] { "Assignments", "NextPageToken", });
+    internal_static_agni_v1_webapi_GetLibraryAssignmentRequest_descriptor =
+      getDescriptor().getMessageType(17);
+    internal_static_agni_v1_webapi_GetLibraryAssignmentRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_GetLibraryAssignmentRequest_descriptor,
+        new java.lang.String[] { "Name", });
+    internal_static_agni_v1_webapi_ListLibraryKeysRequest_descriptor =
+      getDescriptor().getMessageType(18);
+    internal_static_agni_v1_webapi_ListLibraryKeysRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListLibraryKeysRequest_descriptor,
+        new java.lang.String[] { "Parent", "PageSize", "PageToken", });
+    internal_static_agni_v1_webapi_ListLibraryKeysResponse_descriptor =
+      getDescriptor().getMessageType(19);
+    internal_static_agni_v1_webapi_ListLibraryKeysResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListLibraryKeysResponse_descriptor,
+        new java.lang.String[] { "Keys", "NextPageToken", });
+    internal_static_agni_v1_webapi_GetLibraryKeyRequest_descriptor =
+      getDescriptor().getMessageType(20);
+    internal_static_agni_v1_webapi_GetLibraryKeyRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_GetLibraryKeyRequest_descriptor,
+        new java.lang.String[] { "Name", });
+    internal_static_agni_v1_webapi_RenderLibraryRequest_descriptor =
+      getDescriptor().getMessageType(21);
+    internal_static_agni_v1_webapi_RenderLibraryRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_RenderLibraryRequest_descriptor,
+        new java.lang.String[] { "Name", "Config", "Title", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.config.BomProto.getDescriptor();
     io.github.panyam.agni.v1.config.NamingProto.getDescriptor();

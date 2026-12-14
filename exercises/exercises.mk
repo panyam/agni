@@ -273,8 +273,10 @@ exercise-webgl: ui $(if $(filter jetson,$(WALK_DESIGN)),samples-oracle)
 		status=$$?; cat $(EXERCISE_OUT)/webgl.md 2>/dev/null; exit $$status
 
 # Mission #1499's exercise (agni issue 1500). It times Jetson's board from navigation to its first
-# WebGL draw five ways: against a fresh server cold, reloaded, and from a fresh browser on the warm
-# server, then in the browser engine cold and reloaded. Each row is the median of RUNS opens, judged
+# WebGL draw six ways: a first open that ingests the design into an empty answers store, which builds
+# its parts and is reported but not judged (agni issue 2509); then against a fresh server over that
+# store cold, reloaded, and from a fresh browser on the warm server; then in the browser engine cold
+# and reloaded. Each row is the median of RUNS opens, judged
 # against 1.5 s cold and 0.5 s reloaded, and names the requests that held the page longest. It prints
 # the table and writes it to $(EXERCISE_OUT)/board-open.md, with every open's timing lines beside it.
 # Run it headed (the default) on an idle machine, since headless Chrome draws WebGL in software.

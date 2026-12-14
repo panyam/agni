@@ -9,34 +9,38 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `be0a404bd`.
+Last pruned 2026-12-14, at `8f05d7574`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2191, inspect a board quickly with no more server memory** (51 of 60). Its exercise last ran
-  11 merged PRs ago, so run it before picking a ticket. PR 2484 (#2480) writes a board's features
-  and analysis copper one layer at a time: the pour board's ingest peak fell from 256 to 259 MiB to
-  185 to 189, and every part keeps its bytes. A cold viewer's peak now comes from the rule step, at
-  222 to 232 MiB, which no ticket tracks yet. Next on memory: #2478 holds the parsed board as lean
-  (about 56 of the 128.7 MiB the ingest step still keeps), and its worktree has the measuring
-  program. #2486 (P3): parts with float fields hash differently on arm64 and amd64. #2464 (wasm
-  without protobuf) can start, with its size measurement first.
+- **#2191, inspect a board quickly with no more server memory** (52 of 53). The exercise passed
+  all 18 rows at `dc7d0faa`, after PR 2513 (#2509) made ingesting a design prepare its parts. Its
+  "done when" now holds a board open to v0.15.14 once the design is ingested, and
+  `make exercise-board-open` times the ingest on its own row. The one open ticket is #2325, the
+  flaky checks. Its memory rows have passed with room since the memory PRs. see-net-names waits on
+  its next CI failure, whose message PR 2510 made say why. The wasmengine concurrent-read race
+  fails 2 runs in 20 and has no fix yet. Six P3s went to #1806's Later list.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **#2409, properties** (11 of 21, active). PR 2483 closed #2474: every `params:` folder loads,
-  and `agni params serve <dir>` serves PartSpecs for `--params-url` with no datasheet module.
-  Exercise steps 0 to 6 pass, and 7 waits on #2423 to #2425. Next is #2421 (P3), which unblocks 3.
-  #2473 holds the PropertyService follow-ups. #2453 waits on #1709's template tickets. #2481 (P2,
-  on #1711) runs the stub as the chart's read pod.
+- **#2409, properties** (16 of 22, active). PR 2490 closed #2413, #2421 to #2424 and #2491: typed
+  keys, part reads, claim links, pack drafts, the claims section and the Pack panel. Exercise step 6
+  fails on main since PR 2488 (#1207) added not-considered rows its baseline lacks, and PR 2514 adds
+  them. Step 7 waits on #2425 alone. Next is #2425 (P3), then #2426 and #2473. #2500 holds the Pack
+  panel follow-ups.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
-  9 controls pass, and every other step waits on its ticket. Next is #2397 (P1), team
-  acknowledgements, then #1594. Each of those tickets has a comment on what the page decided.
-- This run: PR 2487 merged and closed #1612 and #1613. The markup exercise ran on the cut and on
-  Jetson before the merge. A wasmengine flake went on #2325.
+  9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
+- **#1711, datasheets** (0 of 11, active since 2026-12-13). Its exercise cannot run until #1715
+  finds a datasheet PDF that agni-samples may carry. PR 2488 (#1207) makes a run ask the corpus for
+  what its rules read. agnids derives a value from the part's doc-IR, and a value derive cannot
+  prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
+  #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
+  (upload) comes next, then #2481, whose read pods serve no derivation.
+- This run: PR 2513 merged and closed #2509, and PR 2510 added see-net-names' failure state. The
+  stackup mission #2493 exists and is not active, holding #2180 and #2492. #2174 moved to #1611.
 
 ## Across threads
 
@@ -48,7 +52,7 @@ Last pruned 2026-12-13, at `be0a404bd`.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
-  authoring) waits on #2409's tickets. #1711 (datasheets) needs #1715, a PDF agni-samples may carry. #2161
+  authoring) waits on #2409's tickets. #2161
   (light server) needs a C7 decision before its ticket 3, since it makes the browser a team
   server's default engine.
 

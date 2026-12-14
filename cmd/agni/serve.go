@@ -1176,7 +1176,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		markStore = recordsMarkStore{recs: recs}
 	}
-	checkSvc, reviewSvc, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
+	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
 	if err != nil {
 		return err
 	}
@@ -1232,6 +1232,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).
 	snapshots := checkSvc.Snapshots().ReadsBoardAsParts(o.parts)
+	if o.parts && o.role != roleServe {
+		// Ingesting a design prepares its parts, so the open that follows restores them rather than
+		// waiting on their build (agni issue 2509). A serve replica builds none, so it skips this.
+		snapshots.PreparesWith(designView.PrepareSnapshot)
+	}
 	// They place their answers on sheets from the sheets' index part too, never restoring the
 	// drawing (agni issue 2334).
 	var boardParts service.BoardPartsReader
@@ -1410,6 +1415,19 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			spawn(func() { ingestAtStart(f) })
 		}
 	}
+	// Pack drafts are kept in --store beside the packs, or in memory without one, and a Try reads the
+	// stored designs that attach the pack as an operation (agni issue 2422).
+	var drafts service.DraftStore
+	if o.store != nil {
+		recs, err := storeRecords(o.store, storeDraftsDir)
+		if err != nil {
+			return err
+		}
+		drafts = service.DraftsIn(operationRecords{recs})
+	}
+	librarySvc, ruleSetSvc := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets)
+	draftSvc := service.NewPackDraftService(drafts, librarySvc, ruleSetSvc).
+		WithTry(life, service.NewPropertyService(checkSvc), designSvc, snapshots, ops)
 	answerCache := server.NewAnswerCache(copies)
 	if o.onCaches != nil {
 		o.onCaches(cache, answerCache)
@@ -1420,8 +1438,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Workspace:    workspace,
 		Project:      projectSvc,
 		Design:       designSvc,
-		Library:      service.NewLibraryService(packSvc.libraries),
-		RuleSet:      service.NewRuleSetService(packSvc.ruleSets),
+		Library:      librarySvc,
+		RuleSet:      ruleSetSvc,
+		PackDraft:    draftSvc,
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   snapshots,
@@ -1743,9 +1762,11 @@ const (
 	// storeLibrariesDir and storeRuleSetsDir hold the libraries and rule sets (agni issue 2451).
 	storeLibrariesDir = "libraries"
 	storeRuleSetsDir  = "rulesets"
-	storeReportsDir   = "reports"
-	storeReviewsDir   = "reviews"
-	storeMountsDir    = mountset.RecordsDir
+	// storeDraftsDir holds the pack drafts, each under its pack's name (agni issue 2422).
+	storeDraftsDir  = "drafts"
+	storeReportsDir = "reports"
+	storeReviewsDir = "reviews"
+	storeMountsDir  = mountset.RecordsDir
 	// storeDevicesDir holds the device sign-ins agni login has started and not finished.
 	storeDevicesDir = "signins/devices"
 	// storeLeasesDir holds the leases replicas take turns through, such as the poll's.
@@ -1849,27 +1870,29 @@ type serveLoader = agni.RuleLoader
 // Both come from one catalog because every overlay knob is config for the whole server. If a rule
 // were missing from the check panel's catalog, it would look like a rule that ran and found nothing
 // (WS3-109). The function returns the services rather than the catalog. A caller never holds the
-// catalog, so it cannot hand the two surfaces different ones.
+// catalog, so it cannot hand the two surfaces different ones. It also returns specs as the engine
+// wraps it to ask for the catalog's datasheet symbols, for the query service, so a query resolves
+// what a check would (agni issue 1207).
 //
 // conventions may be the zero Config, which contributes nothing. Its lexicon is NOT applied here.
 // Installing a lexicon is process-global and happens once at startup. Tests call this function, so
 // installing it here would leak one test's vocabulary into the next.
-func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, profilePath string, conventions *configpb.NamingConvention, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, error) {
+func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, profilePath string, conventions *configpb.NamingConvention, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, param.ParamProvider, error) {
 	overlay, err := loadOverlayProfiles(profilePath)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	var extra []check.RuleSource
 	if len(conventions.GetRules()) > 0 {
 		src, err := naming.Source(conventions)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		extra = append(extra, src)
 	}
 	e, err := newEngine(overlay, extra, agni.WithProjectResolver(projects))
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if notes != nil {
 		noteSupersededRules(notes, e.Catalog())
@@ -1883,7 +1906,7 @@ func serveRuleServices(loader serveLoader, store service.ReviewStore, specs para
 		Specs:          specs,
 		BaseConvention: conventions.GetName(),
 	})
-	return checkSvc, reviewSvc, nil
+	return checkSvc, reviewSvc, e.AskingSpecs(specs), nil
 }
 
 // serveURLs turns a listen address into URLs a human can click. The default ":8080" alone would

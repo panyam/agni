@@ -52,7 +52,7 @@ public interface OperationOrBuilder extends
 
   /**
    * <pre>
-   * kind says what the work is. "prepare" is the only kind today.
+   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -61,7 +61,7 @@ public interface OperationOrBuilder extends
   java.lang.String getKind();
   /**
    * <pre>
-   * kind says what the work is. "prepare" is the only kind today.
+   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -184,4 +184,26 @@ public interface OperationOrBuilder extends
    * <code>.google.protobuf.Timestamp done_time = 11 [json_name = "doneTime"];</code>
    */
   com.google.protobuf.TimestampOrBuilder getDoneTimeOrBuilder();
+
+  /**
+   * <pre>
+   * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+   * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+   * </pre>
+   *
+   * <code>string draft = 12 [json_name = "draft"];</code>
+   * @return The draft.
+   */
+  java.lang.String getDraft();
+  /**
+   * <pre>
+   * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+   * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+   * </pre>
+   *
+   * <code>string draft = 12 [json_name = "draft"];</code>
+   * @return The bytes for draft.
+   */
+  com.google.protobuf.ByteString
+      getDraftBytes();
 }

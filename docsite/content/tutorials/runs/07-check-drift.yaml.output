@@ -3,7 +3,7 @@ findings by rule:
   volts-agreement        1
 
 first 1:
-  [warning] volts-agreement: +1V8 (the design declares 3.3 V (intent:+1V8), and the name says 1.8 V (assign:voltage))
+  [warning] volts-agreement: +1V8 (the design declares 3.3 V (intent:+1V8), and the name says 1.71 to 1.89 V (assign:voltage))
 
 1 finding(s) total
 12 subject(s) considered by 2 rule(s) (--verdicts for the detail)

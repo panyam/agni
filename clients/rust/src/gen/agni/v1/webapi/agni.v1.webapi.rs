@@ -134,6 +134,14 @@ pub struct AnalysisConfig {
     /// and quantities. A nearer declaration replaces a further one, as with the convention.
     #[prost(message, optional, tag="16")]
     pub bom: ::core::option::Option<super::config::BomMapping>,
+    /// edge_classes, group_kinds and asserts say what to check, as a rule set does (agni 2491). They
+    /// load and are checked, and nothing evaluates them yet.
+    #[prost(map="string, message", tag="17")]
+    pub edge_classes: ::std::collections::HashMap<::prost::alloc::string::String, super::config::EdgeClass>,
+    #[prost(map="string, message", tag="18")]
+    pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
+    #[prost(message, repeated, tag="19")]
+    pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
 }
 /// NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
 /// that name.
@@ -205,6 +213,18 @@ pub struct OverlayConfig {
     /// means both.
     #[prost(bool, tag="3")]
     pub ignore_project: bool,
+}
+/// RenderedPack is a pack written as YAML, ready to save or to commit to the pack's repo.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenderedPack {
+    #[prost(bytes="vec", tag="1")]
+    pub content: ::prost::alloc::vec::Vec<u8>,
+    /// content_type is "application/yaml".
+    #[prost(string, tag="2")]
+    pub content_type: ::prost::alloc::string::String,
+    /// filename is "project.yaml".
+    #[prost(string, tag="3")]
+    pub filename: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RunQueryRequest {
@@ -5006,6 +5026,115 @@ pub mod view_agreement {
         pub board: i32,
     }
 }
+/// Operation is one piece of the server's long-running work on a design, today the preparation a
+/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+/// is still queued share its next preparation, so each finishes with it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Operation {
+    /// name is "operations/{operation}", minted by the server. Output only.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// design is the design the work is on, "designs/{design}".
+    #[prost(string, tag="2")]
+    pub design: ::prost::alloc::string::String,
+    /// kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(enumeration="OperationState", tag="4")]
+    pub state: i32,
+    /// producers_done and producers count the design's producers, such as the board and the sheets,
+    /// that this preparation has finished, out of how many it runs.
+    #[prost(int32, tag="5")]
+    pub producers_done: i32,
+    #[prost(int32, tag="6")]
+    pub producers: i32,
+    /// error says why a FAILED operation failed.
+    #[prost(string, tag="7")]
+    pub error: ::prost::alloc::string::String,
+    /// generation is the parts manifest's generation the work left, once it is DONE.
+    #[prost(int64, tag="8")]
+    pub generation: i64,
+    #[prost(message, optional, tag="9")]
+    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="10")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
+    #[prost(message, optional, tag="11")]
+    pub done_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+    /// rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+    #[prost(string, tag="12")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetOperationRequest {
+    /// "operations/{operation}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListOperationsRequest {
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub filter: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListOperationsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub operations: ::prost::alloc::vec::Vec<Operation>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WaitOperationRequest {
+    /// "operations/{operation}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// timeout_ms is how long to wait at most. 0 uses the server's limit.
+    #[prost(int64, tag="2")]
+    pub timeout_ms: i64,
+}
+/// OperationState is where an operation stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum OperationState {
+    Unspecified = 0,
+    /// QUEUED: waiting for its design's turn.
+    Queued = 1,
+    Running = 2,
+    Done = 3,
+    Failed = 4,
+}
+impl OperationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "OPERATION_STATE_UNSPECIFIED",
+            Self::Queued => "OPERATION_STATE_QUEUED",
+            Self::Running => "OPERATION_STATE_RUNNING",
+            Self::Done => "OPERATION_STATE_DONE",
+            Self::Failed => "OPERATION_STATE_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "OPERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "OPERATION_STATE_QUEUED" => Some(Self::Queued),
+            "OPERATION_STATE_RUNNING" => Some(Self::Running),
+            "OPERATION_STATE_DONE" => Some(Self::Done),
+            "OPERATION_STATE_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RenderReviewReportRequest {
     /// review is the run to write, as CreateReview or GetReview returned it. Nothing is re-run.
@@ -5401,6 +5530,169 @@ impl ColumnType {
         }
     }
 }
+/// PackDraft is a pack's change, kept until it is committed or deleted.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PackDraft {
+    /// "libraries/{library}/drafts/{draft}" or "rulesets/{rule_set}/drafts/{draft}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// base_hash is the pack's hash the operations were written against. Output only.
+    #[prost(string, tag="3")]
+    pub base_hash: ::prost::alloc::string::String,
+    /// operations change named parts, in order.
+    #[prost(message, repeated, tag="4")]
+    pub operations: ::prost::alloc::vec::Vec<PackOperation>,
+    /// owner is the caller who created the draft. Output only.
+    #[prost(string, tag="5")]
+    pub owner: ::prost::alloc::string::String,
+    /// update_time is when the draft last changed. Output only.
+    #[prost(message, optional, tag="6")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// stale is true for a draft untouched for 30 days. Output only.
+    #[prost(bool, tag="7")]
+    pub stale: bool,
+    /// last_try is what the last TryPackDraft found. Output only.
+    #[prost(message, optional, tag="8")]
+    pub last_try: ::core::option::Option<DraftTry>,
+}
+/// PackOperation puts or removes one named part.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PackOperation {
+    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
+    pub op: ::core::option::Option<pack_operation::Op>,
+}
+/// Nested message and enum types in `PackOperation`.
+pub mod pack_operation {
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Op {
+        #[prost(message, tag="1")]
+        PutAssignment(super::super::config::Assignment),
+        #[prost(string, tag="2")]
+        RemoveAssignment(::prost::alloc::string::String),
+        #[prost(message, tag="3")]
+        PutKey(super::NamedKey),
+        #[prost(string, tag="4")]
+        RemoveKey(::prost::alloc::string::String),
+        #[prost(message, tag="5")]
+        PutEdgeClass(super::NamedEdgeClass),
+        #[prost(string, tag="6")]
+        RemoveEdgeClass(::prost::alloc::string::String),
+        #[prost(message, tag="7")]
+        PutGroupKind(super::NamedGroupKind),
+        #[prost(string, tag="8")]
+        RemoveGroupKind(::prost::alloc::string::String),
+        #[prost(message, tag="9")]
+        PutAssert(super::super::config::Assert),
+        #[prost(string, tag="10")]
+        RemoveAssert(::prost::alloc::string::String),
+    }
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NamedKey {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub spec: ::core::option::Option<super::config::KeySpec>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NamedEdgeClass {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub edge_class: ::core::option::Option<super::config::EdgeClass>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct NamedGroupKind {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub group_kind: ::core::option::Option<super::config::GroupKind>,
+}
+/// DraftTry is what one TryPackDraft found.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DraftTry {
+    /// designs are the designs it read, each "designs/{design}".
+    #[prost(string, repeated, tag="1")]
+    pub designs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// base_hash is the pack's hash it compared against.
+    #[prost(string, tag="2")]
+    pub base_hash: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub try_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
+    /// column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+    #[prost(message, repeated, tag="4")]
+    pub tables: ::prost::alloc::vec::Vec<Table>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreatePackDraftRequest {
+    /// "libraries/{library}" or "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub draft: ::core::option::Option<PackDraft>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPackDraftRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPackDraftsRequest {
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPackDraftsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub drafts: ::prost::alloc::vec::Vec<PackDraft>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdatePackDraftRequest {
+    #[prost(message, optional, tag="1")]
+    pub draft: ::core::option::Option<PackDraft>,
+    /// update_mask names "title", "operations" or both. An empty mask changes both.
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeletePackDraftRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TryPackDraftRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CommitPackDraftRequest {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CommitPackDraftResponse {
+    /// pack names the pack the draft changed.
+    #[prost(string, tag="1")]
+    pub pack: ::prost::alloc::string::String,
+    /// hash is the pack's new hash, when the commit wrote it.
+    #[prost(string, tag="2")]
+    pub hash: ::prost::alloc::string::String,
+    /// rendered is the pack as YAML with the draft applied, for a linked pack the server does not
+    /// write. Commit it to the pack's repo, and the next sync brings it in.
+    #[prost(message, optional, tag="3")]
+    pub rendered: ::core::option::Option<RenderedPack>,
+}
 /// LexiconEntry is one pattern, exclusion, prefix, family or switch of the effective lexicon.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LexiconEntry {
@@ -5721,6 +6013,82 @@ pub struct SyncLibraryResponse {
     #[prost(bool, tag="4")]
     pub changed: bool,
 }
+/// LibraryAssignment is one assignment of a library's lexicon.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LibraryAssignment {
+    /// "libraries/{library}/assignments/{assignment}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub assignment: ::core::option::Option<super::config::Assignment>,
+}
+/// LibraryKey is one key a library's lexicon declares.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LibraryKey {
+    /// "libraries/{library}/keys/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub spec: ::core::option::Option<super::config::KeySpec>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLibraryAssignmentsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListLibraryAssignmentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<LibraryAssignment>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetLibraryAssignmentRequest {
+    /// "libraries/{library}/assignments/{assignment}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLibraryKeysRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListLibraryKeysResponse {
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<LibraryKey>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetLibraryKeyRequest {
+    /// "libraries/{library}/keys/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RenderLibraryRequest {
+    /// name is a stored library, "libraries/{library}". Give it or config.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// config is a library as a value, such as a draft's result before it is committed.
+    #[prost(message, optional, tag="2")]
+    pub config: ::core::option::Option<LibraryConfig>,
+    /// title names the library in the file when config is given.
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
+}
 /// Mark is a note anchored to one place in a design.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Mark {
@@ -5951,111 +6319,6 @@ impl MarkReading {
         }
     }
 }
-/// Operation is one piece of the server's long-running work on a design, today the preparation a
-/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
-/// is still queued share its next preparation, so each finishes with it.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct Operation {
-    /// name is "operations/{operation}", minted by the server. Output only.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// design is the design the work is on, "designs/{design}".
-    #[prost(string, tag="2")]
-    pub design: ::prost::alloc::string::String,
-    /// kind says what the work is. "prepare" is the only kind today.
-    #[prost(string, tag="3")]
-    pub kind: ::prost::alloc::string::String,
-    #[prost(enumeration="OperationState", tag="4")]
-    pub state: i32,
-    /// producers_done and producers count the design's producers, such as the board and the sheets,
-    /// that this preparation has finished, out of how many it runs.
-    #[prost(int32, tag="5")]
-    pub producers_done: i32,
-    #[prost(int32, tag="6")]
-    pub producers: i32,
-    /// error says why a FAILED operation failed.
-    #[prost(string, tag="7")]
-    pub error: ::prost::alloc::string::String,
-    /// generation is the parts manifest's generation the work left, once it is DONE.
-    #[prost(int64, tag="8")]
-    pub generation: i64,
-    #[prost(message, optional, tag="9")]
-    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="10")]
-    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
-    #[prost(message, optional, tag="11")]
-    pub done_time: ::core::option::Option<::pbjson_types::Timestamp>,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetOperationRequest {
-    /// "operations/{operation}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListOperationsRequest {
-    #[prost(int32, tag="1")]
-    pub page_size: i32,
-    #[prost(string, tag="2")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub filter: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListOperationsResponse {
-    #[prost(message, repeated, tag="1")]
-    pub operations: ::prost::alloc::vec::Vec<Operation>,
-    /// next_page_token is empty when the last page has been reached.
-    #[prost(string, tag="2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct WaitOperationRequest {
-    /// "operations/{operation}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// timeout_ms is how long to wait at most. 0 uses the server's limit.
-    #[prost(int64, tag="2")]
-    pub timeout_ms: i64,
-}
-/// OperationState is where an operation stands.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum OperationState {
-    Unspecified = 0,
-    /// QUEUED: waiting for its design's turn.
-    Queued = 1,
-    Running = 2,
-    Done = 3,
-    Failed = 4,
-}
-impl OperationState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "OPERATION_STATE_UNSPECIFIED",
-            Self::Queued => "OPERATION_STATE_QUEUED",
-            Self::Running => "OPERATION_STATE_RUNNING",
-            Self::Done => "OPERATION_STATE_DONE",
-            Self::Failed => "OPERATION_STATE_FAILED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "OPERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "OPERATION_STATE_QUEUED" => Some(Self::Queued),
-            "OPERATION_STATE_RUNNING" => Some(Self::Running),
-            "OPERATION_STATE_DONE" => Some(Self::Done),
-            "OPERATION_STATE_FAILED" => Some(Self::Failed),
-            _ => None,
-        }
-    }
-}
 /// Claim is one property of an entity, with the layer that made it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Claim {
@@ -6076,6 +6339,10 @@ pub struct Claim {
     /// views read only the claims that count.
     #[prost(bool, tag="4")]
     pub counts: bool,
+    /// assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+    /// returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+    #[prost(string, tag="5")]
+    pub assignment: ::prost::alloc::string::String,
 }
 /// ClaimAgreement compares the counting claims of different kinds about one key. volts-agreement
 /// reports the same comparison as a verdict. Only volts compare until the key schema says how a text
@@ -6210,6 +6477,54 @@ pub struct CompareAssignmentsResponse {
     #[prost(message, repeated, tag="1")]
     pub tables: ::prost::alloc::vec::Vec<Table>,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetAssignmentRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// assignment is the assignment's name, as a claim's assignment field gives it.
+    #[prost(string, tag="2")]
+    pub assignment: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListAssignmentsRequest {
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListAssignmentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<EffectiveAssignment>,
+}
+/// EffectiveAssignment is one assignment as a snapshot reads it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EffectiveAssignment {
+    /// assignment is the assignment with its effective patterns: a default-pack vocabulary lists the
+    /// pack's patterns and then the convention's.
+    #[prost(message, optional, tag="1")]
+    pub assignment: ::core::option::Option<super::config::Assignment>,
+    /// layer is where the assignment is defined: BUILTIN for the default pack's, and the convention's
+    /// layer for one a convention adds.
+    #[prost(enumeration="ClaimLayer", tag="2")]
+    pub layer: i32,
+    /// layer_name names the convention for a convention layer, as on Claim.
+    #[prost(string, tag="3")]
+    pub layer_name: ::prost::alloc::string::String,
+    /// library is the stored library the convention came from, "libraries/{library}", when it came
+    /// from one, so a client opens it in the Pack panel. It is "" otherwise.
+    #[prost(string, tag="4")]
+    pub library: ::prost::alloc::string::String,
+    /// patterns gives each of assignment.match's patterns the layer it came from.
+    #[prost(message, repeated, tag="5")]
+    pub patterns: ::prost::alloc::vec::Vec<AssignmentPattern>,
+}
+/// AssignmentPattern is one pattern of an assignment with the layer that added it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AssignmentPattern {
+    #[prost(string, tag="1")]
+    pub pattern: ::prost::alloc::string::String,
+    #[prost(enumeration="ClaimLayer", tag="2")]
+    pub layer: i32,
+}
 /// ClaimLayer says which layer of configuration or evidence made a claim.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -6300,6 +6615,14 @@ pub struct RuleSetConfig {
     /// naming_rules are the naming rules, `conventions.rules` in project.yaml.
     #[prost(message, repeated, tag="7")]
     pub naming_rules: ::prost::alloc::vec::Vec<super::config::NamingRule>,
+    /// edge_classes, group_kinds and asserts are what the rule set checks with, each part named by its
+    /// key or its name (agni 2491). They load and are checked, and nothing evaluates them yet.
+    #[prost(map="string, message", tag="8")]
+    pub edge_classes: ::std::collections::HashMap<::prost::alloc::string::String, super::config::EdgeClass>,
+    #[prost(map="string, message", tag="9")]
+    pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
+    #[prost(message, repeated, tag="10")]
+    pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
 }
 /// RuleSet is what to check a design for, kept on a server, named "rulesets/{rule_set}".
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -6432,6 +6755,78 @@ pub struct SyncRuleSetResponse {
     /// changed is true when the sync read new config or files.
     #[prost(bool, tag="4")]
     pub changed: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRuleSetPartsRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetRuleSetPartRequest {
+    /// such as "rulesets/{rule_set}/group-kinds/{kind}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RuleSetEdgeClass {
+    /// "rulesets/{rule_set}/edge-classes/{class}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub edge_class: ::core::option::Option<super::config::EdgeClass>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleSetGroupKind {
+    /// "rulesets/{rule_set}/group-kinds/{kind}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub group_kind: ::core::option::Option<super::config::GroupKind>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RuleSetAssert {
+    /// "rulesets/{rule_set}/asserts/{assert}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// assertion is the assert itself. The field is not named "assert", which C++ reserves as a macro.
+    #[prost(message, optional, tag="2")]
+    pub assertion: ::core::option::Option<super::config::Assert>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetEdgeClassesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub edge_classes: ::prost::alloc::vec::Vec<RuleSetEdgeClass>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetGroupKindsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub group_kinds: ::prost::alloc::vec::Vec<RuleSetGroupKind>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRuleSetAssertsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub asserts: ::prost::alloc::vec::Vec<RuleSetAssert>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct RenderRuleSetRequest {
+    /// name is a stored rule set, "rulesets/{rule_set}". Give it or config.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub config: ::core::option::Option<RuleSetConfig>,
+    #[prost(string, tag="3")]
+    pub title: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerInfoRequest {

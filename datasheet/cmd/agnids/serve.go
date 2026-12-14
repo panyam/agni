@@ -17,8 +17,10 @@ import (
 
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/corpus"
+	"github.com/panyam/agni/datasheet/derive"
 	"github.com/panyam/agni/datasheet/dsserver"
 	"github.com/panyam/agni/datasheet/dsservice"
+	derivepb "github.com/panyam/agni/datasheet/gen/go/agni/v1/derive"
 	"github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi/dsapiconnect"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
@@ -41,7 +43,7 @@ import (
 func serveCmd() *cobra.Command {
 	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, workDir, storeURL, uploadsURL, uploadsCache string
 	var s3Endpoint, gcsEndpoint, azblobEndpoint string
-	var auth, tlsCert, tlsKey string
+	var auth, tlsCert, tlsKey, recipesDir, patchesDir string
 	var trustedProxy, grantFlags []string
 	var grantsFile string
 	var access tableAccess
@@ -123,6 +125,13 @@ func serveCmd() *cobra.Command {
 			if access.checks() {
 				wa.guard = service.NewAccessGuard(table, "")
 			}
+			if corpusAt != nil {
+				// PartSpecService resolves what a run asks for and the corpus has not published, from
+				// the part's doc-IR (agni issue 1207).
+				if store, err = derivingStore(cmd.Context(), store, derived{mounts: table, guard: wa.guard, corpus: workDir}, corpusAt, recipesDir, patchesDir); err != nil {
+					return err
+				}
+			}
 			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), workDir, corpusAt, store)
 			scheme := "http"
 			if tlsCert != "" {
@@ -141,6 +150,8 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
 	c.Flags().StringVar(&webDir, "web-dir", "datasheet/web", "directory holding the workbench's built assets (templates/DatasheetsPage.html, static/datasheets.js, static/pdf.worker.js); the default is where a repo checkout keeps them, after `make ui`")
 	c.Flags().StringVar(&viewerURL, "viewer-url", "", "where the viewer (`agni serve`) is served, e.g. http://host:8080; the workbench's heading links home there, and is plain text when this is empty")
+	c.Flags().StringVar(&recipesDir, "recipes", "", "a folder of derive recipes (*.textproto). With --corpus, a run that asks for a value no published spec states gets it derived from the part's doc-IR through these, when the corpus's parts.json names the part's datasheet. A derived value a rule cannot compare unattended waits for a person. Empty derives nothing, and such a value always waits for a person")
+	c.Flags().StringVar(&patchesDir, "patches", "", "a folder of derive patches (*.textproto) applied with --recipes")
 	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agni params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
 	c.Flags().StringVar(&workDir, "work-dir", "", "a folder on this machine for what the workbench derives from a datasheet PDF, its doc-IR and its annotations, which PDF extraction writes as files. Empty is the --corpus folder, or nowhere for a bucket corpus, and then the workbench extracts nothing")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus or --uploads reads, for an S3-compatible store such as MinIO. Empty is AWS")
@@ -281,6 +292,30 @@ func openCorpusStore(ctx context.Context, c *storeurl.Corpus, notes io.Writer) (
 		return nil, err
 	}
 	return corpusStore{r}, nil
+}
+
+// derivingStore wraps the published corpus so it resolves from each part's doc-IR, reading the
+// recipes and patches once at start so a broken one fails the start by file.
+func derivingStore(ctx context.Context, published param.Fetcher, d derived, c *storeurl.Corpus, recipesDir, patchesDir string) (*dsservice.DerivingStore, error) {
+	var recipes []*derivepb.Recipe
+	var patches []*derivepb.Patch
+	var err error
+	if recipesDir != "" {
+		if recipes, err = derive.LoadRecipes(os.DirFS(recipesDir)); err != nil {
+			return nil, fmt.Errorf("--recipes %q: %w", recipesDir, err)
+		}
+	}
+	if patchesDir != "" {
+		if patches, err = derive.LoadPatches(os.DirFS(patchesDir)); err != nil {
+			return nil, fmt.Errorf("--patches %q: %w", patchesDir, err)
+		}
+	}
+	fsys, err := c.FS(ctx)
+	if err != nil {
+		return nil, err
+	}
+	parts := func() (map[string]string, error) { return corpus.ReadParts(fsys) }
+	return dsservice.NewDerivingStore(published, &osDocLoader{derived: d}, parts, recipes, patches), nil
 }
 
 // corpusStore classifies a corpus.Reader's errors for the service.

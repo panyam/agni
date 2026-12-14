@@ -9,6 +9,19 @@
 # net is no rail and states no voltage. Both beaten claims stay on the net, marked.
 # docsite/content/guide/naming-conventions.md explains the four "named after a rail, not a rail"
 # roles.
+# keys declares the keys the engine's rules and views read (agni 2413). A project's keys block adds
+# keys of its own, and an assignment that sets an undeclared key fails at load. role is a string
+# here because a net and a pin take different roles, and the assignment checks each against its own
+# list. A voltage reads a name's spelling, 3V3 as 3.3 V, widened by 5% unless a pack sets tolerance.
+keys:
+  role:      {type: string}
+  volts:     {type: voltage}
+  bus:       {type: string}
+  pair:      {type: string}
+  interface: {type: string}
+  signal:    {type: string}
+  channel:   {type: string}
+
 assign:
   # rail matches a "+" prefix, the supply-name prefixes, or a "12V"/"3V3"/"5V0" digits-then-V form.
   # PWR must end its token, so PWR_3V3 is a rail and PWRGOOD or PWRCTL_POL is not (agni 1245). A

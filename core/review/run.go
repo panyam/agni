@@ -3,6 +3,7 @@ package review
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
@@ -69,8 +70,9 @@ type ItemResult struct {
 	Outcome  Outcome
 	Findings []check.Finding
 	Note     string // the not-applicable reason (from check.Available), when Outcome is NotApplicable
-	// Unmet names the datasheet facts this item needed and did not find, set only when Outcome is
-	// NeedsData. It is the machine-readable form of the Note.
+	// Unmet names the datasheet facts this item needed and did not find. On NeedsData it is the
+	// machine-readable form of the Note. On any other outcome it names the parts a rule could not
+	// judge for want of a value, while it judged others (agni issue 1207).
 	Unmet []check.UnmetDependency
 	// Verdicts is what the item's rules concluded about each subject in its scope. It is empty when
 	// no rule ran, which is every outcome decided before the rules, such as not-applicable.
@@ -345,7 +347,7 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 			Item:    it,
 			Outcome: NeedsData,
 			Note:    "no seeded datasheet value for " + strings.Join(syms, "/") + " on this design",
-			Unmet:   check.UnseededSymbols(m, syms, it.Binding.AppliesToClass),
+			Unmet:   unmetOf(vs, func() []check.UnmetDependency { return check.UnseededSymbols(m, syms, it.Binding.AppliesToClass) }),
 		})
 	}
 	// A seeded value in a unit the engine cannot convert has no number, so a comparison against it
@@ -378,7 +380,45 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 // records what each item judged as well as how it resolved (agni issue 1977).
 func withVerdicts(vs []check.Verdict, r ItemResult) ItemResult {
 	r.Verdicts = vs
+	if r.Unmet == nil {
+		r.Unmet = missingOf(vs)
+	}
 	return r
+}
+
+// unmetOf is what the verdicts say they lacked, or fallback's answer when no verdict says. A rule
+// that reports its missing values names only the parts it tried to judge. The fallback walks every
+// part with an MPN, which is all a rule that does not report them leaves to go on.
+func unmetOf(vs []check.Verdict, fallback func() []check.UnmetDependency) []check.UnmetDependency {
+	if got := missingOf(vs); len(got) > 0 {
+		return got
+	}
+	return fallback()
+}
+
+// missingOf collects the datasheet values the item's not-considered verdicts lacked, once per part
+// and symbol, sorted as check.UnseededSymbols sorts (agni issue 1207).
+func missingOf(vs []check.Verdict) []check.UnmetDependency {
+	var out []check.UnmetDependency
+	seen := map[string]bool{}
+	for _, v := range vs {
+		if v.Missing == nil {
+			continue
+		}
+		k := param.MPNKey(v.Missing.MPN) + "\x00" + v.Missing.Symbol
+		if seen[k] {
+			continue
+		}
+		seen[k] = true
+		out = append(out, *v.Missing)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].MPN != out[j].MPN {
+			return out[i].MPN < out[j].MPN
+		}
+		return out[i].Symbol < out[j].Symbol
+	})
+	return out
 }
 
 // judgedNobody reports whether the item's rules judged no subject, with the outcome and a note that

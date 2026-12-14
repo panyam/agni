@@ -62,7 +62,7 @@ public final class OperationsProto extends com.google.protobuf.GeneratedFile {
     java.lang.String[] descriptorData = {
       "\n\037agni/v1/webapi/operations.proto\022\016agni." +
       "v1.webapi\032\037google/protobuf/timestamp.pro" +
-      "to\"\257\003\n\tOperation\022\022\n\004name\030\001 \001(\tR\004name\022\026\n\006" +
+      "to\"\305\003\n\tOperation\022\022\n\004name\030\001 \001(\tR\004name\022\026\n\006" +
       "design\030\002 \001(\tR\006design\022\022\n\004kind\030\003 \001(\tR\004kind" +
       "\0224\n\005state\030\004 \001(\0162\036.agni.v1.webapi.Operati" +
       "onStateR\005state\022%\n\016producers_done\030\005 \001(\005R\r" +
@@ -72,32 +72,33 @@ public final class OperationsProto extends com.google.protobuf.GeneratedFile {
       ".google.protobuf.TimestampR\ncreateTime\022;" +
       "\n\013update_time\030\n \001(\0132\032.google.protobuf.Ti" +
       "mestampR\nupdateTime\0227\n\tdone_time\030\013 \001(\0132\032" +
-      ".google.protobuf.TimestampR\010doneTime\")\n\023" +
-      "GetOperationRequest\022\022\n\004name\030\001 \001(\tR\004name\"" +
-      "k\n\025ListOperationsRequest\022\033\n\tpage_size\030\001 " +
-      "\001(\005R\010pageSize\022\035\n\npage_token\030\002 \001(\tR\tpageT" +
-      "oken\022\026\n\006filter\030\003 \001(\tR\006filter\"{\n\026ListOper" +
-      "ationsResponse\0229\n\noperations\030\001 \003(\0132\031.agn" +
-      "i.v1.webapi.OperationR\noperations\022&\n\017nex" +
-      "t_page_token\030\002 \001(\tR\rnextPageToken\"I\n\024Wai" +
-      "tOperationRequest\022\022\n\004name\030\001 \001(\tR\004name\022\035\n" +
-      "\ntimeout_ms\030\002 \001(\003R\ttimeoutMs*\240\001\n\016Operati" +
-      "onState\022\037\n\033OPERATION_STATE_UNSPECIFIED\020\000" +
-      "\022\032\n\026OPERATION_STATE_QUEUED\020\001\022\033\n\027OPERATIO" +
-      "N_STATE_RUNNING\020\002\022\030\n\024OPERATION_STATE_DON" +
-      "E\020\003\022\032\n\026OPERATION_STATE_FAILED\020\0042\225\002\n\020Oper" +
-      "ationService\022N\n\014GetOperation\022#.agni.v1.w" +
-      "ebapi.GetOperationRequest\032\031.agni.v1.weba" +
-      "pi.Operation\022_\n\016ListOperations\022%.agni.v1" +
-      ".webapi.ListOperationsRequest\032&.agni.v1." +
-      "webapi.ListOperationsResponse\022P\n\rWaitOpe" +
-      "ration\022$.agni.v1.webapi.WaitOperationReq" +
-      "uest\032\031.agni.v1.webapi.OperationB\272\001\n\037io.g" +
-      "ithub.panyam.agni.v1.webapiB\017OperationsP" +
-      "rotoP\001Z,github.com/panyam/agni/gen/go/ag" +
-      "ni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Ag" +
-      "ni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadat" +
-      "a\352\002\020Agni::V1::Webapib\006proto3"
+      ".google.protobuf.TimestampR\010doneTime\022\024\n\005" +
+      "draft\030\014 \001(\tR\005draft\")\n\023GetOperationReques" +
+      "t\022\022\n\004name\030\001 \001(\tR\004name\"k\n\025ListOperationsR" +
+      "equest\022\033\n\tpage_size\030\001 \001(\005R\010pageSize\022\035\n\np" +
+      "age_token\030\002 \001(\tR\tpageToken\022\026\n\006filter\030\003 \001" +
+      "(\tR\006filter\"{\n\026ListOperationsResponse\0229\n\n" +
+      "operations\030\001 \003(\0132\031.agni.v1.webapi.Operat" +
+      "ionR\noperations\022&\n\017next_page_token\030\002 \001(\t" +
+      "R\rnextPageToken\"I\n\024WaitOperationRequest\022" +
+      "\022\n\004name\030\001 \001(\tR\004name\022\035\n\ntimeout_ms\030\002 \001(\003R" +
+      "\ttimeoutMs*\240\001\n\016OperationState\022\037\n\033OPERATI" +
+      "ON_STATE_UNSPECIFIED\020\000\022\032\n\026OPERATION_STAT" +
+      "E_QUEUED\020\001\022\033\n\027OPERATION_STATE_RUNNING\020\002\022" +
+      "\030\n\024OPERATION_STATE_DONE\020\003\022\032\n\026OPERATION_S" +
+      "TATE_FAILED\020\0042\225\002\n\020OperationService\022N\n\014Ge" +
+      "tOperation\022#.agni.v1.webapi.GetOperation" +
+      "Request\032\031.agni.v1.webapi.Operation\022_\n\016Li" +
+      "stOperations\022%.agni.v1.webapi.ListOperat" +
+      "ionsRequest\032&.agni.v1.webapi.ListOperati" +
+      "onsResponse\022P\n\rWaitOperation\022$.agni.v1.w" +
+      "ebapi.WaitOperationRequest\032\031.agni.v1.web" +
+      "api.OperationB\272\001\n\037io.github.panyam.agni." +
+      "v1.webapiB\017OperationsProtoP\001Z,github.com" +
+      "/panyam/agni/gen/go/agni/v1/webapi\242\002\003AVW" +
+      "\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agn" +
+      "i\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::Weba" +
+      "pib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -109,7 +110,7 @@ public final class OperationsProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_Operation_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_Operation_descriptor,
-        new java.lang.String[] { "Name", "Design", "Kind", "State", "ProducersDone", "Producers", "Error", "Generation", "CreateTime", "UpdateTime", "DoneTime", });
+        new java.lang.String[] { "Name", "Design", "Kind", "State", "ProducersDone", "Producers", "Error", "Generation", "CreateTime", "UpdateTime", "DoneTime", "Draft", });
     internal_static_agni_v1_webapi_GetOperationRequest_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_agni_v1_webapi_GetOperationRequest_fieldAccessorTable = new

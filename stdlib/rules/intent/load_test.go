@@ -63,6 +63,12 @@ func TestParseRejects(t *testing.T) {
 		"margin factor below one": "name: N\nintent:\n  nets:\n    3V3: {peak: 0.8}\n  margin_factor: 0.9\n",
 		// A factor with nothing to apply it to reads as covered and checks nothing.
 		"margin factor alone": "name: N\nintent:\n  modules:\n  - {name: X, class: soc}\n  margin_factor: 1.2\n",
+		// A tolerance widens a nominal, so it needs one and takes no bounds beside it (agni 2413).
+		"tolerance with no nominal": "name: N\nintent:\n  nets:\n    3V3: {tolerance: 0.05, peak: 1}\n",
+		"tolerance beside bounds":   "name: N\nintent:\n  nets:\n    3V3: {nominal: 3.3, tolerance: 0.05, max: 3.6}\n",
+		"tolerance not a fraction":  "name: N\nintent:\n  nets:\n    3V3: {nominal: 3.3, tolerance: 1.5}\n",
+		"min above max":             "name: N\nintent:\n  nets:\n    3V3: {min: 3.6, max: 3.0}\n",
+		"min not positive":          "name: N\nintent:\n  nets:\n    3V3: {min: 0}\n",
 	}
 	for label, doc := range cases {
 		if _, err := Parse([]byte(doc)); err == nil {
@@ -258,5 +264,17 @@ func TestLoadStrapGroupAccepted(t *testing.T) {
 	}
 	if strings.Join(g.Nets, ",") != strings.Join(want.Nets, ",") {
 		t.Errorf("nets = %v, want %v (MSB-first order must survive)", g.Nets, want.Nets)
+	}
+}
+
+// A row may declare a rail's range with min and max alone, or a nominal and its tolerance (agni 2413).
+func TestParseAcceptsAVoltageRange(t *testing.T) {
+	for _, doc := range []string{
+		"name: N\nintent:\n  nets:\n    3V3: {min: 3.135, max: 3.465}\n",
+		"name: N\nintent:\n  nets:\n    3V3: {nominal: 3.3, tolerance: 0.05}\n",
+	} {
+		if _, err := Parse([]byte(doc)); err != nil {
+			t.Errorf("%q: %v", doc, err)
+		}
 	}
 }

@@ -142,6 +142,16 @@ pub struct NetIntent {
     /// "io_rail", and names no net. A selector that finds no net is a finding of its own.
     #[prost(message, optional, tag="11")]
     pub select: ::core::option::Option<NetSelector>,
+    /// min and max bound the rail's voltage, in volts, in place of a nominal or around it (agni 2413).
+    /// With both and no nominal, the declared claim is that range, and its point is the middle.
+    #[prost(double, optional, tag="12")]
+    pub min: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="13")]
+    pub max: ::core::option::Option<f64>,
+    /// tolerance widens the nominal into a range, as a fraction of it: nominal 1.8 with tolerance 0.05
+    /// declares 1.71 to 1.89 V. It needs a nominal, and min and max cannot be given with it.
+    #[prost(double, optional, tag="14")]
+    pub tolerance: ::core::option::Option<f64>,
 }
 /// NetSelector names a net by structure. One field is set.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -281,6 +291,29 @@ pub struct NamingLexicon {
     /// those names, so a vocabulary block above adds patterns to the assignment of its name.
     #[prost(message, repeated, tag="6")]
     pub assign: ::prost::alloc::vec::Vec<Assignment>,
+    /// keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+    /// ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+    /// both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+    /// fails at load and names the assignment and the key.
+    #[prost(map="string, message", tag="7")]
+    pub keys: ::std::collections::HashMap<::prost::alloc::string::String, KeySpec>,
+}
+/// KeySpec is one property key's type (agni 2413).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct KeySpec {
+    /// type is "string", "enum", "voltage" or "current". A voltage is in volts and a current in amps
+    /// (C24), and either reads a name's spelling, so 3V3 is 3.3 V.
+    #[prost(string, tag="1")]
+    pub r#type: ::prost::alloc::string::String,
+    /// values lists an enum's allowed values, compared without regard to case. An enum needs at least
+    /// one, and another type takes none.
+    #[prost(string, repeated, tag="2")]
+    pub values: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// tolerance widens the point a name gives a voltage or current into a range, as a fraction of the
+    /// value: 0.05 reads 3V3 as 3.135 to 3.465 V. Absent, the engine's default for the type applies.
+    /// Only voltage and current take one, and it is at least 0 and below 1.
+    #[prost(double, optional, tag="3")]
+    pub tolerance: ::core::option::Option<f64>,
 }
 /// Assignment is a selector and a property map (agni 2412). For every net it selects, it sets the
 /// properties in sets, plus one per named group of the pattern that matched. A group's name is the key
@@ -575,6 +608,110 @@ pub struct NamingRule {
     pub exempt: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(bool, tag="6")]
     pub match_full: bool,
+}
+// This file holds the parts of a pack that say what to check: edge classes, group kinds and asserts
+// (agni 2491). docsite/content/architecture/paths-and-profiles.md designs them. They load and are
+// checked today, and a reader lists them, but nothing evaluates them yet. Path patterns, groups and
+// templates come with their own tickets.
+
+/// EdgeClass says which crossings a path may take. A path pattern's alphabet is edge classes.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct EdgeClass {
+    /// part filters the part a crossing passes through. An empty filter takes every part.
+    #[prost(message, optional, tag="1")]
+    pub part: ::core::option::Option<PartFilter>,
+    /// through_rails lets a path cross a rail net. Without it a rail stops the path.
+    #[prost(bool, tag="2")]
+    pub through_rails: bool,
+    /// paired_pins crosses a multi-pin part only between the pins its pin table pairs.
+    #[prost(bool, tag="3")]
+    pub paired_pins: bool,
+    /// stop_at ends a path at a net whose properties have these values, such as {role: rail}.
+    #[prost(map="string, string", tag="4")]
+    pub stop_at: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+}
+/// PartFilter is a test over a crossed part's properties. Each set field must hold.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PartFilter {
+    /// class lists component classes, any one of which the part must have.
+    #[prost(string, repeated, tag="1")]
+    pub class: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// not_class lists classes the part must not have.
+    #[prost(string, repeated, tag="2")]
+    pub not_class: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// max_connected_pins bounds how many of the part's pins are connected. Zero leaves it open.
+    #[prost(int32, tag="3")]
+    pub max_connected_pins: i32,
+    /// properties lists property values the part must carry, such as {population: optional}.
+    #[prost(map="string, string", tag="4")]
+    pub properties: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+}
+/// GroupKind declares a kind of group: every entity with the same value of key forms one group, and
+/// each member's role in it is its value of role.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GroupKind {
+    /// key is the property that tells one group from another, such as bus.
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    /// role is the property that gives each member its role, such as signal.
+    #[prost(string, tag="2")]
+    pub role: ::prost::alloc::string::String,
+    /// roles lists the roles a complete group has.
+    #[prost(string, repeated, tag="3")]
+    pub roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// links names another kind this one attaches to, through a member role.
+    #[prost(message, optional, tag="4")]
+    pub links: ::core::option::Option<GroupLink>,
+}
+/// GroupLink says a group of this kind attaches to a group of another kind through one of its
+/// members, such as a CAN node attaching to its line through its transceiver.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GroupLink {
+    /// attaches names the group kind linked to. It must be declared beside this one.
+    #[prost(string, tag="1")]
+    pub attaches: ::prost::alloc::string::String,
+    /// through names the member role the link passes through. It must be one of this kind's roles.
+    #[prost(string, tag="2")]
+    pub through: ::prost::alloc::string::String,
+}
+/// Assert applies a template to a group kind with parameters. Its name is its id within the pack.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Assert {
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// template names a shipped template: roles-present, host-present, pulled-up, not-dangling,
+    /// terminated, esd-protected or attached.
+    #[prost(string, tag="2")]
+    pub template: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub params: ::core::option::Option<AssertParams>,
+}
+/// AssertParams holds every template's parameters. A template reads the fields it needs, and a field
+/// it does not read is a load error, so a misplaced parameter is never silently ignored.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct AssertParams {
+    /// kind names the group kind the template runs over. Every template needs one.
+    #[prost(string, tag="1")]
+    pub kind: ::prost::alloc::string::String,
+    /// roles lists member roles, for roles-present and pulled-up.
+    #[prost(string, repeated, tag="2")]
+    pub roles: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// host names the role a host part plays, for host-present.
+    #[prost(string, tag="3")]
+    pub host: ::prost::alloc::string::String,
+    /// high and low name the two member roles a terminating part crosses between, for terminated.
+    #[prost(string, tag="4")]
+    pub high: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub low: ::prost::alloc::string::String,
+    /// clamp names the edge class a clamp is reached through, for esd-protected.
+    #[prost(string, tag="6")]
+    pub clamp: ::prost::alloc::string::String,
+    /// to and count say how many groups of kind `to` each group attaches to, for attached.
+    #[prost(string, tag="7")]
+    pub to: ::prost::alloc::string::String,
+    #[prost(int32, tag="8")]
+    pub count: i32,
 }
 include!("agni.v1.config.serde.rs");
 // @@protoc_insertion_point(module)

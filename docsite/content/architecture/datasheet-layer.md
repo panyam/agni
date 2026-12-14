@@ -14,7 +14,7 @@ that document into data a rule can compare a design against.
 | **parameter-IR** | one extracted parameter with its conditions, limit kind, provenance | derivation, or a human |
 | **doc-IR** | a source PDF as pages, tables, figures, text blocks | a document parser (docling today) |
 | **derivation** | the deterministic function from document to parameter set | `datasheet/derive` |
-| **resolution** | which parameters to extract, and when | the scheduler below (not yet built) |
+| **resolution** | which parameters to extract, and when | the scheduler below, which asks for what the rules read |
 | **the join** | parameter set to design, by part identity | `check.Model`'s params tier |
 
 Each contract has one schema and many producers. [Ingestion](../ingestion-and-ir/) uses the same
@@ -407,7 +407,7 @@ flowchart LR
 | **2. Header-row detection and tokenization** | The column-header row is found by recognized names (Symbol, Parameter, Test Conditions, Min, Typ, Max, Units, Ratings), scanning past band rows. TI-shaped tables with an unlabeled row-label column fall back to column 0, leaving symbol empty rather than guessing. Value cells tokenize by shape, conditions parse two structured forms, and everything else is kept raw-only, which the comparison semantics above then correctly exclude |
 | **3. Pin function and pin-mux tables** | A separate path yielding terminals rather than values, and the one stage needing the recipe to declare something the document does not say. Below |
 | **4. Patches, applied last** | One pinned human correction to one cell of one exact document, keyed by document content hash plus pre-patch table hash, so a new revision or a re-detection stops it matching. Empty text clears a cell and a patch at an empty position inserts. So a clear-plus-insert pair corrects a producer cell-placement error, as in the real LM1117 case where docling put the abs-max 20 under MIN. Applying patches last means a verified fix cannot regress |
-| **5. Validation and emission** | The emitted PartSpec must pass `param.Validate`, and every parameter carries provenance with `method: "derive/v0"` and confidence 0.9, and only human verification grants 1.0 |
+| **5. Validation and emission** | The emitted PartSpec must pass `param.Validate`, and every parameter carries provenance with the stage's version as its method (`derive/v1`) and confidence 0.9, and only human verification grants 1.0 |
 
 Stage 3's layout comes in two shapes, both common. A flat header has one column labelled `NO.` or
 `PIN`. A banded header puts a spanning `PIN` cell above several columns of designators, and those
@@ -598,9 +598,10 @@ second vendor family accumulates.
 
 ## How resolution is scheduled
 
-**This part is decided and not yet built.** Everything above is contracts and a function over
-them. The scheduler decides what drives `PartSpec` population and when. It is separate, sits on top
-of the contracts, and changes none of them.
+Everything above is contracts and a function over them. The scheduler decides what drives
+`PartSpec` population and when. It sits on top of the contracts. The run asks, the corpus resolves
+and a person confirms, and [How a run asks](#how-a-run-asks) says how each step is built (agni issue
+1207).
 
 docling gives a faithful but semantically flat decomposition, and across vendors that layer has no
 reliable global structure, so there is no single pattern to search for. Given that, the obvious plan
@@ -622,11 +623,10 @@ fixed one-time cost per file that produces no semantic claim. **PartSpec populat
 docling on demand. The usual objection to a just-in-time design pictures a developer clicking a
 rule and stalling on a heavy extraction, and keeping doc-IR eager removes that objection.
 
-The query language and evaluators do not change. The new piece is a resolver, a lazy provider behind
-the Model's params tier that turns a miss into a run of the chain and an answer. Today that tier is
-loaded eagerly and a miss means the rule silently skips. No new step enumerates which params a
-rule needs either. When `supply-exceeds-abs-max` reads `abs_max(part, "VIN")` from the
-Model, that read IS the query.
+The query language and evaluators do not change. The new piece is a resolver behind the Model's
+params tier, which turns a miss into a run of the chain and an answer. A rule already declares the
+symbols it reads in `Rule.ParamSymbols`. `supply-exceeds-abs-max` declares the supply aliases, VIN
+among them. Those declarations are the query, so no step outside the rules decides what to ask.
 
 Two consequences follow. First, `agni query` cannot answer a datasheet question today unless the
 set was preloaded. With the resolver, search could reach the datasheet at all. Second, over a
@@ -662,7 +662,7 @@ trust gate on its own. Coverage also gets a better grain, since eager extraction
 extracted 300 of an unknowable total" while demand-driven reports "of the parameters your rules
 queried, N answered automatically, M needed a human, K unresolved".
 
-- **A check can drive it alone.** `agni check --params` reads `abs_max(LM1117, VIN)`, misses, the TI
+- **A check can drive it alone, when derive can prove the row's conditions.** `agni check --params` reads `abs_max(LM1117, VIN)`, misses, the TI
   recipe locates the abs-max table and returns 20 V at confidence 0.9, the value materializes, and
   the rule compares the design's +24 V supply against it, fires, and cites both sides.
 - **A check can escalate at the point of demand.** The same walk, but the recipe cannot confidently
@@ -672,13 +672,55 @@ queried, N answered automatically, M needed a human, K unresolved".
 - **Search can drive it too.** A developer clicks a pin or runs a datalog search across parts. The same
   resolver runs underneath, so search and checks share one cache and one path.
 
-Four points are still open. One is the resolver interface signature and where it lives. Another is
-async UX for the slow backends. A third is the recall store's key and similarity metric. The last is
-whether multi-param whole-part analyses batch their queries while still being demand-driven. The
-home for a pin-function mapping is **settled**. It extends the parameter-IR as
+Agni issue 1207 settled three of the four points that were open. The resolver is
+`PartSpecService.ResolvePartSpecs`, behind `param.Resolver`. A run never waits on a slow backend: a
+value only a person can supply comes back NEEDS_PERSON, and the run reports it. A run asks once, for
+every part and every declared symbol, in one batch. The recall store's key and similarity metric are
+still open (agni issues 261 and 1221). The home for a pin-function mapping is **settled**. It extends the parameter-IR as
 [pin binding](#pin-binding) describes, so only the extraction is still open there, not the target.
 
 </details>
+
+### How a run asks
+
+The engine asks for every symbol its catalog declares. `Catalog.ParamSymbols` collects the rules'
+`ParamSymbols`, and `Engine.AskingSpecs` wraps the shared corpus with them through `param.Asking`.
+The check, review and query services all build models over that wrapped corpus, and a model build
+already prefetches every part number on the design. So the prefetch becomes one
+`ResolvePartSpecs` call for every part and every declared symbol. `param.Remote` keeps each answer
+by part and symbol, and asks again only for a symbol or a part it has no answer for. A new corpus
+generation empties it.
+
+Each answer says where a part's symbol came from, as a `ResolutionSource`.
+
+| Source | Meaning |
+|---|---|
+| `CACHE` | A published spec states the symbol |
+| `RECIPE` | Derived from the part's doc-IR, and derive proved the row's conditions |
+| `NEEDS_PERSON` | The part has a datasheet, and nothing automatic produced a value a rule may compare |
+| `UNRESOLVED` | The corpus knows no datasheet for the part |
+
+`agnids serve --corpus --recipes` answers through `dsservice.DerivingStore`. The corpus's
+`parts.json` names each part's datasheet, `{"parts": [{"mpn": "LM1117", "document":
+"mount://datasheets/ti/LM1117.pdf"}]}`, so a part can resolve before anyone writes its spec. The store
+reads the datasheet's doc-IR and runs `derive.Run` over it. A TI ratings table prints no symbol
+column, so a recipe's table rule names its rows' symbols with `symbols { name_pattern symbol }`.
+
+Derive keeps its [trust defaults](#trust-defaults). TI prints "over operating free-air temperature
+range (unless otherwise noted)" over each ratings table, and derive keeps that note as a raw
+condition, so the row is not machine-comparable. Such a row resolves NEEDS_PERSON, and it still
+travels in the spec as the candidate a person confirms. A row resolves RECIPE only when derive proved
+its conditions, and its confidence stays below 1, so a finding over it is provisional. Nothing
+derived is published. A person publishes the confirmed row, and the next generation reads it as
+`CACHE`.
+
+A rule reports the parts it could not judge. The rail rules give each supply pin of a part with no
+comparable supply row a not-considered verdict, and `Verdict.Missing` names the part, the symbols and
+the answer the corpus gave. A review item lists every such part as `Unmet`, whatever its outcome, so
+an item that passes on U1 still names U2 and the datasheet to open. `agni serve --params-url` against
+a folder served by `agni params serve` answers from its specs alone, so every pair they do not state
+is `UNRESOLVED`. The example [datasheet-resolve](https://github.com/panyam/agni/tree/main/examples/datasheet-resolve)
+walks LM1117 from blocked to judged.
 
 ## How it joins into checks
 
@@ -721,9 +763,10 @@ from disk, and every folder counts, with the first folder that seeds a part deci
 `--params` folder loads the same way. `--params-url` reads a `PartSpecService` through `param.Remote`,
 which caches by corpus generation.
 
-`PartSpecService` has two rpcs, `BatchGetPartSpecs` and `GetGeneration`. On the Go side they are
-`param.Fetcher`'s `BatchGet` and `Generation`, and `service.PartSpecService` serves any `Fetcher` over
-Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
+`PartSpecService` has three rpcs. `BatchGetPartSpecs` and `GetGeneration` are `param.Fetcher`'s
+`BatchGet` and `Generation` on the Go side. `ResolvePartSpecs` is `param.Resolver`'s `Resolve`, and a
+stub that does not derive answers it from its specs, as [How a run asks](#how-a-run-asks) says.
+`service.PartSpecService` serves any `Fetcher` over Connect. `param.DirFetcher` is the light `Fetcher`, over a folder of `PartSpec` textprotos (agni issue
 2474). It answers at the corpus's `corpus.index.json` generation, or 1 without one, and reloads when
 the generation moves. `agni params serve <corpus>` serves it, so `--params-url` and the viewer run end
 to end with no datasheet module, and a test can count the fetches a design makes.

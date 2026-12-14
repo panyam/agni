@@ -32,6 +32,22 @@ type Prefetcher interface {
 	Prefetch(ctx context.Context, mpns []string) error
 }
 
+// SymbolPrefetcher is a Prefetcher that can also be told which parameter symbols a run's rules
+// will read (agni issue 1207). Over a Resolver it asks for exactly those, so a value no published
+// spec states can be derived before the rules run. Resolution then reports, per part and symbol,
+// how each was answered.
+type SymbolPrefetcher interface {
+	Prefetcher
+	PrefetchSymbols(ctx context.Context, mpns, symbols []string) error
+	Resolutions
+}
+
+// Resolutions reports how a datasheet tier answered a part's symbol. Resolution returns nil for a
+// part never prefetched, so a caller can tell "not asked" from "asked and unresolved".
+type Resolutions interface {
+	Resolution(mpn, symbol string) *parampb.Resolution
+}
+
 // Remote is a caching Prefetcher over a Fetcher. It keeps every spec it has fetched. It also keeps
 // every MPN that it learned has no spec. Both are kept until the corpus generation changes. It checks
 // the generation at most once per maxAge, and a generation that moved empties the cache. So a spec
@@ -45,11 +61,14 @@ type Remote struct {
 	gen     uint64
 	checked time.Time // when gen was last confirmed; zero before the first check
 	specs   map[string]*parampb.PartSpec
+	// resolved holds what a Resolver answered, by MPNKey and then SymbolKey. A symbol in it was
+	// asked, so asking again answers from the cache.
+	resolved map[string]map[string]*parampb.Resolution
 }
 
 // NewRemote returns a Remote over f that re-checks the corpus generation at most once per maxAge.
 func NewRemote(f Fetcher, maxAge time.Duration) *Remote {
-	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}}
+	return &Remote{fetch: f, maxAge: maxAge, now: time.Now, specs: map[string]*parampb.PartSpec{}, resolved: map[string]map[string]*parampb.Resolution{}}
 }
 
 // Version is the corpus generation this Remote last confirmed, or "" before its first check. It asks
@@ -70,6 +89,14 @@ const maxRefetch = 3
 // Prefetch makes every named MPN answerable by Lookup, fetching what is not cached at the current
 // generation in one batch. Any failure to reach the corpus is returned, never swallowed.
 func (r *Remote) Prefetch(ctx context.Context, mpns []string) error {
+	return r.PrefetchSymbols(ctx, mpns, nil)
+}
+
+// PrefetchSymbols is Prefetch for a run whose rules read symbols. When the Fetcher is a Resolver and
+// symbols is not empty, it asks the Resolver for every part that lacks an answer for one of them,
+// in one batch, and keeps each Resolution. A second ask for the same parts and symbols at the same
+// generation fetches nothing. Over a plain Fetcher it fetches as Prefetch does.
+func (r *Remote) PrefetchSymbols(ctx context.Context, mpns, symbols []string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.checked.IsZero() || r.now().Sub(r.checked) >= r.maxAge {
@@ -79,12 +106,26 @@ func (r *Remote) Prefetch(ctx context.Context, mpns []string) error {
 		}
 		r.adopt(g)
 	}
+	resolver, _ := r.fetch.(Resolver)
+	if len(symbols) == 0 {
+		resolver = nil
+	}
 	for attempt := 0; attempt < maxRefetch; attempt++ {
-		missing := r.missing(mpns)
+		missing := r.missing(mpns, symbols, resolver != nil)
 		if len(missing) == 0 {
 			return nil
 		}
-		specs, g, err := r.fetch.BatchGet(ctx, missing)
+		var (
+			specs []*parampb.PartSpec
+			res   []*parampb.Resolution
+			g     uint64
+			err   error
+		)
+		if resolver != nil {
+			specs, g, res, err = resolver.Resolve(ctx, missing, symbols)
+		} else {
+			specs, g, err = r.fetch.BatchGet(ctx, missing)
+		}
 		if err != nil {
 			return fmt.Errorf("the PartSpec service: %w", err)
 		}
@@ -99,8 +140,35 @@ func (r *Remote) Prefetch(ctx context.Context, mpns []string) error {
 		for _, s := range specs {
 			r.specs[MPNKey(s.GetMpn())] = s
 		}
+		for _, x := range res {
+			k := MPNKey(x.GetMpn())
+			if r.resolved[k] == nil {
+				r.resolved[k] = map[string]*parampb.Resolution{}
+			}
+			r.resolved[k][SymbolKey(x.GetSymbol())] = x
+		}
 	}
 	return fmt.Errorf("the PartSpec service: the corpus changed %d times during one fetch", maxRefetch)
+}
+
+// Resolution reports how a part's symbol was answered. A Resolver's own answer comes first. A part
+// fetched without one answers from its spec, RESOLUTION_SOURCE_CACHE when the spec states the symbol
+// and RESOLUTION_SOURCE_UNRESOLVED otherwise. A part never prefetched is nil.
+func (r *Remote) Resolution(mpn, symbol string) *parampb.Resolution {
+	k := MPNKey(mpn)
+	if k == "" {
+		return nil
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if x := r.resolved[k][SymbolKey(symbol)]; x != nil {
+		return x
+	}
+	spec, ok := r.specs[k]
+	if !ok {
+		return nil
+	}
+	return storedResolution(mpn, symbol, spec)
 }
 
 // Lookup answers from what Prefetch fetched. An MPN that was never prefetched answers nil, like an
@@ -134,12 +202,14 @@ func (r *Remote) Refresh(ctx context.Context) (bool, error) {
 func (r *Remote) adopt(g uint64) {
 	if !r.checked.IsZero() && g != r.gen {
 		r.specs = map[string]*parampb.PartSpec{}
+		r.resolved = map[string]map[string]*parampb.Resolution{}
 	}
 	r.gen, r.checked = g, r.now()
 }
 
-// missing returns the upper-cased MPNs not yet cached, each once.
-func (r *Remote) missing(mpns []string) []string {
+// missing returns the upper-cased MPNs to fetch, each once. That is every MPN not yet cached and,
+// when the fetch resolves symbols, every MPN with an asked symbol it has no Resolution for.
+func (r *Remote) missing(mpns, symbols []string, resolving bool) []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, m := range mpns {
@@ -148,9 +218,19 @@ func (r *Remote) missing(mpns []string) []string {
 			continue
 		}
 		seen[k] = true
-		if _, ok := r.specs[k]; !ok {
+		if _, ok := r.specs[k]; !ok || (resolving && !r.hasAll(k, symbols)) {
 			out = append(out, k)
 		}
 	}
 	return out
+}
+
+// hasAll reports whether the part keyed k has a Resolution for every symbol.
+func (r *Remote) hasAll(k string, symbols []string) bool {
+	for _, s := range symbols {
+		if r.resolved[k][SymbolKey(s)] == nil {
+			return false
+		}
+	}
+	return true
 }

@@ -1,7 +1,9 @@
 // The board-open mission's exercise (agni issue 1500, mission #1499). It times how long Jetson's board
-// takes to draw in the viewer, five ways:
+// takes to draw in the viewer, six ways:
 //
-//   server, cold         a fresh `agni serve` (its design cache lives in memory) and a fresh browser
+//   server, ingest       a fresh `agni serve` over an empty answers store, whose first open ingests
+//                        the design and builds its parts. It is reported and not judged (agni 2509).
+//   server, cold         a fresh `agni serve` over the store the ingest filled, and a fresh browser
 //   server, reload       the same page reloaded
 //   server, new browser  a fresh browser on that warm server, as a teammate's first visit is
 //   wasm, cold           a fresh browser with ?engine=wasm, so OPFS is empty, as a demo visitor's is
@@ -19,9 +21,10 @@
 
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { Browser, BrowserContext } from "playwright-core";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { loadavg } from "node:os";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { loadavg, tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { launch } from "./browser.js";
 import { designs, freshPage, serve, timed, type Open } from "./boardopen.js";
 import { couldNotRun, exitCode, judgeTimed, median, openDetail, table, type Row } from "./exercise-report.js";
@@ -35,8 +38,11 @@ const runs = Math.max(1, Number(process.env.RUNS ?? "1"));
 
 const COLD_MS = 1500;
 const RELOAD_MS = 500;
-type Kind = "server, cold" | "server, reload" | "server, new browser" | "wasm, cold" | "wasm, reload";
-const KINDS: Kind[] = ["server, cold", "server, reload", "server, new browser", "wasm, cold", "wasm, reload"];
+type Kind = "server, ingest" | "server, cold" | "server, reload" | "server, new browser" | "wasm, cold" | "wasm, reload";
+const KINDS: Kind[] = ["server, ingest", "server, cold", "server, reload", "server, new browser", "wasm, cold", "wasm, reload"];
+// Only a design already ingested is held to the targets. Ingesting one pays a build of its parts once,
+// about 1 s on Jetson (agni issue 2509), and the row says what that costs.
+const measuredOnly = (k: Kind): boolean => k === "server, ingest";
 const target = (k: Kind): number => (k.endsWith("reload") ? RELOAD_MS : COLD_MS);
 
 
@@ -53,7 +59,19 @@ it(
   async () => {
     const seen = new Map<Kind, Open[]>(KINDS.map((k) => [k, []]));
     for (let i = 0; i < runs; i++) {
-      const server = await serve();
+      const store = mkdtempSync(join(tmpdir(), "agni-board-open-answers-"));
+      const answers = pathToFileURL(store).href;
+      const ingest = await serve(answers);
+      const first = await freshPage(browser);
+      try {
+        const url = `${ingest.base}/mounts/${design.mount}/${design.path}/view?mode=webgl&sheet=board&timing=1`;
+        seen.get("server, ingest")!.push(await timed(first.page, () => first.page.goto(url, { waitUntil: "commit" })));
+        ingest.assertAlive();
+      } finally {
+        await first.context.close();
+        await ingest.stop();
+      }
+      const server = await serve(answers);
       const contexts: BrowserContext[] = [];
       try {
         const url = `${server.base}/mounts/${design.mount}/${design.path}/view?mode=webgl&sheet=board&timing=1`;
@@ -72,6 +90,7 @@ it(
       } finally {
         for (const ctx of contexts) await ctx.close();
         await server.stop();
+        rmSync(store, { recursive: true, force: true });
       }
     }
 
@@ -83,11 +102,17 @@ it(
       const nearest = [...opens].sort((x, y) => Math.abs(x.ms - ms) - Math.abs(y.ms - ms))[0];
       const all = opens.length > 1 ? `median of ${opens.map((o) => `${(o.ms / 1000).toFixed(2)} s`).join(", ")}; ` : "";
       const verdict = judgeTimed(ms, target(k), opens.flatMap((o) => o.loads));
-      const judge = !judged ? "not judged on the cut; " : verdict.note ? `${verdict.note}; ` : `target ${(target(k) / 1000).toFixed(1)} s; `;
+      const judge = measuredOnly(k)
+        ? "not judged: the first open on an empty answers store builds the design's parts; "
+        : !judged
+          ? "not judged on the cut; "
+          : verdict.note
+            ? `${verdict.note}; `
+            : `target ${(target(k) / 1000).toFixed(1)} s; `;
       return {
         step: k,
         design: chosen,
-        status: judged ? verdict.status : "ok",
+        status: measuredOnly(k) ? "not judged" : judged ? verdict.status : "ok",
         ms,
         detail: `${judge}${all}${openDetail(nearest.lines, nearest.drawnMs)}; ${(nearest.rawBytes / 1e6).toFixed(1)} MB of files over the network; load average ${load}`,
       };

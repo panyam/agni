@@ -30,6 +30,14 @@ service PropertyService {
   // catalog over both reads, and returns the claims, roles and findings that change. The change is a
   // value, so nothing is stored, and it runs in the browser engine as on a server.
   rpc CompareAssignments(CompareAssignmentsRequest) returns (CompareAssignmentsResponse);
+  // GetAssignment returns one assignment in effect on a snapshot, the one a claim's assignment field
+  // names, with the layer it is defined in and the layer of each of its patterns (agni 2421). It
+  // answers for every layer, the default pack's included, so it works in the browser engine as on a
+  // server. An assignment the snapshot does not have is NOT_FOUND.
+  rpc GetAssignment(GetAssignmentRequest) returns (EffectiveAssignment);
+  // ListAssignments returns every assignment in effect on a snapshot, the default pack's first, in
+  // the order the read applies them.
+  rpc ListAssignments(ListAssignmentsRequest) returns (ListAssignmentsResponse);
 }
 
 // ClaimLayer says which layer of configuration or evidence made a claim.
@@ -72,6 +80,9 @@ message Claim {
   // counts is true when no assignment beat the claim and it is in no unresolved overlap. Rules and
   // views read only the claims that count.
   bool counts = 4;
+  // assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+  // returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+  string assignment = 5;
 }
 
 // ClaimAgreement compares the counting claims of different kinds about one key. volts-agreement
@@ -174,4 +185,41 @@ message CompareAssignmentsResponse {
   // "finding_changes" (snapshot, change, rule, subject_kind, subject, message) has one row per finding
   // present under one read and not the other. change is "appeared" or "gone".
   repeated Table tables = 1;
+}
+
+message GetAssignmentRequest {
+  string snapshot = 1;
+  // assignment is the assignment's name, as a claim's assignment field gives it.
+  string assignment = 2;
+}
+
+message ListAssignmentsRequest {
+  string snapshot = 1;
+}
+
+message ListAssignmentsResponse {
+  repeated EffectiveAssignment assignments = 1;
+}
+
+// EffectiveAssignment is one assignment as a snapshot reads it.
+message EffectiveAssignment {
+  // assignment is the assignment with its effective patterns: a default-pack vocabulary lists the
+  // pack's patterns and then the convention's.
+  agni.v1.config.Assignment assignment = 1;
+  // layer is where the assignment is defined: BUILTIN for the default pack's, and the convention's
+  // layer for one a convention adds.
+  ClaimLayer layer = 2;
+  // layer_name names the convention for a convention layer, as on Claim.
+  string layer_name = 3;
+  // library is the stored library the convention came from, "libraries/{library}", when it came
+  // from one, so a client opens it in the Pack panel. It is "" otherwise.
+  string library = 4;
+  // patterns gives each of assignment.match's patterns the layer it came from.
+  repeated AssignmentPattern patterns = 5;
+}
+
+// AssignmentPattern is one pattern of an assignment with the layer that added it.
+message AssignmentPattern {
+  string pattern = 1;
+  ClaimLayer layer = 2;
 }

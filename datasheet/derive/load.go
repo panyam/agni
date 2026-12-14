@@ -15,8 +15,9 @@ import (
 )
 
 // LoadRecipes walks fsys for *.textproto Recipes and validates each. A recipe needs a
-// name and a compilable doc_title_pattern. Its table rules need patterns that compile
-// and limit_kind names that resolve to agni.v1.param.LimitKind values. Its mux-table
+// name and a compilable doc_title_pattern. Its table rules need patterns that compile,
+// limit_kind names that resolve to agni.v1.param.LimitKind values, and symbol rules that
+// name a symbol. Its mux-table
 // rules need a layout and at least one function column. The load is all-or-nothing,
 // like param.LoadSet, so a broken recipe fails the load rather than shrinking the corpus.
 func LoadRecipes(fsys fs.FS) ([]*derivepb.Recipe, error) {
@@ -33,11 +34,8 @@ func LoadRecipes(fsys fs.FS) ([]*derivepb.Recipe, error) {
 			return fmt.Errorf("%s: doc_title_pattern: %w", path, err)
 		}
 		for _, tr := range r.Tables {
-			if _, err := regexp.Compile(tr.TitlePattern); err != nil {
-				return fmt.Errorf("%s: title_pattern %q: %w", path, tr.TitlePattern, err)
-			}
-			if kind, ok := parampb.LimitKind_value[tr.LimitKind]; !ok || kind == 0 {
-				return fmt.Errorf("%s: unknown limit_kind %q", path, tr.LimitKind)
+			if _, err := compileTableRule(tr); err != nil {
+				return fmt.Errorf("%s: %w", path, err)
 			}
 		}
 		for _, mr := range r.MuxTables {

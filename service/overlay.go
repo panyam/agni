@@ -616,6 +616,42 @@ func mergeConfig(a, b *webapi.AnalysisConfig) *webapi.AnalysisConfig {
 	if b.GetIntent() != nil {
 		out.Intent = b.GetIntent()
 	}
+	// A nearer layer's edge class or group kind replaces a further one of the same name, and its
+	// assert replaces one of the same name in place (agni 2491).
+	out.EdgeClasses = mergeByName(a.GetEdgeClasses(), b.GetEdgeClasses())
+	out.GroupKinds = mergeByName(a.GetGroupKinds(), b.GetGroupKinds())
+	out.Asserts = mergeAsserts(a.GetAsserts(), b.GetAsserts())
+	return out
+}
+
+// mergeByName layers b's entries over a's, or returns nil when neither has any.
+func mergeByName[V any](a, b map[string]V) map[string]V {
+	if len(a)+len(b) == 0 {
+		return nil
+	}
+	out := make(map[string]V, len(a)+len(b))
+	for k, v := range a {
+		out[k] = v
+	}
+	for k, v := range b {
+		out[k] = v
+	}
+	return out
+}
+
+// mergeAsserts layers b's asserts over a's by name, as mergeChecklists layers checklists.
+func mergeAsserts(a, b []*configpb.Assert) []*configpb.Assert {
+	out := append([]*configpb.Assert{}, a...)
+	for _, x := range b {
+		if i := slices.IndexFunc(out, func(y *configpb.Assert) bool { return y.GetName() == x.GetName() }); i >= 0 {
+			out[i] = x
+			continue
+		}
+		out = append(out, x)
+	}
+	if len(out) == 0 {
+		return nil
+	}
 	return out
 }
 

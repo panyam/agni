@@ -27,7 +27,7 @@ type rowMatch struct {
 
 func (rm rowMatch) find(rows []*parampb.Parameter) (base, raw *parampb.Parameter) {
 	for _, row := range rows {
-		if !rm.symbols[alnumUpper(row.GetSymbol())] && !rm.name.MatchString(row.GetName()) {
+		if !rm.symbols[param.SymbolKey(row.GetSymbol())] && !rm.name.MatchString(row.GetName()) {
 			continue
 		}
 		if q, ok := param.InBaseUnit(row); ok && q.Unit == rm.unit {

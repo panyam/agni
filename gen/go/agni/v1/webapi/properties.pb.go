@@ -123,7 +123,10 @@ type Claim struct {
 	LayerName string `protobuf:"bytes,3,opt,name=layer_name,json=layerName,proto3" json:"layer_name,omitempty"`
 	// counts is true when no assignment beat the claim and it is in no unresolved overlap. Rules and
 	// views read only the claims that count.
-	Counts        bool `protobuf:"varint,4,opt,name=counts,proto3" json:"counts,omitempty"`
+	Counts bool `protobuf:"varint,4,opt,name=counts,proto3" json:"counts,omitempty"`
+	// assignment names the assignment that made the claim, such as "rail-volts", and GetAssignment
+	// returns it. It is "" for a claim no assignment made: an intent row's, a datasheet's or a format's.
+	Assignment    string `protobuf:"bytes,5,opt,name=assignment,proto3" json:"assignment,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -184,6 +187,13 @@ func (x *Claim) GetCounts() bool {
 		return x.Counts
 	}
 	return false
+}
+
+func (x *Claim) GetAssignment() string {
+	if x != nil {
+		return x.Assignment
+	}
+	return ""
 }
 
 // ClaimAgreement compares the counting claims of different kinds about one key. volts-agreement
@@ -755,17 +765,299 @@ func (x *CompareAssignmentsResponse) GetTables() []*Table {
 	return nil
 }
 
+type GetAssignmentRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Snapshot string                 `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	// assignment is the assignment's name, as a claim's assignment field gives it.
+	Assignment    string `protobuf:"bytes,2,opt,name=assignment,proto3" json:"assignment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAssignmentRequest) Reset() {
+	*x = GetAssignmentRequest{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAssignmentRequest) ProtoMessage() {}
+
+func (x *GetAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*GetAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetAssignmentRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+func (x *GetAssignmentRequest) GetAssignment() string {
+	if x != nil {
+		return x.Assignment
+	}
+	return ""
+}
+
+type ListAssignmentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Snapshot      string                 `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAssignmentsRequest) Reset() {
+	*x = ListAssignmentsRequest{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAssignmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAssignmentsRequest) ProtoMessage() {}
+
+func (x *ListAssignmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAssignmentsRequest.ProtoReflect.Descriptor instead.
+func (*ListAssignmentsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListAssignmentsRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+type ListAssignmentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Assignments   []*EffectiveAssignment `protobuf:"bytes,1,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAssignmentsResponse) Reset() {
+	*x = ListAssignmentsResponse{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAssignmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAssignmentsResponse) ProtoMessage() {}
+
+func (x *ListAssignmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAssignmentsResponse.ProtoReflect.Descriptor instead.
+func (*ListAssignmentsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ListAssignmentsResponse) GetAssignments() []*EffectiveAssignment {
+	if x != nil {
+		return x.Assignments
+	}
+	return nil
+}
+
+// EffectiveAssignment is one assignment as a snapshot reads it.
+type EffectiveAssignment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// assignment is the assignment with its effective patterns: a default-pack vocabulary lists the
+	// pack's patterns and then the convention's.
+	Assignment *config.Assignment `protobuf:"bytes,1,opt,name=assignment,proto3" json:"assignment,omitempty"`
+	// layer is where the assignment is defined: BUILTIN for the default pack's, and the convention's
+	// layer for one a convention adds.
+	Layer ClaimLayer `protobuf:"varint,2,opt,name=layer,proto3,enum=agni.v1.webapi.ClaimLayer" json:"layer,omitempty"`
+	// layer_name names the convention for a convention layer, as on Claim.
+	LayerName string `protobuf:"bytes,3,opt,name=layer_name,json=layerName,proto3" json:"layer_name,omitempty"`
+	// library is the stored library the convention came from, "libraries/{library}", when it came
+	// from one, so a client opens it in the Pack panel. It is "" otherwise.
+	Library string `protobuf:"bytes,4,opt,name=library,proto3" json:"library,omitempty"`
+	// patterns gives each of assignment.match's patterns the layer it came from.
+	Patterns      []*AssignmentPattern `protobuf:"bytes,5,rep,name=patterns,proto3" json:"patterns,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EffectiveAssignment) Reset() {
+	*x = EffectiveAssignment{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EffectiveAssignment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EffectiveAssignment) ProtoMessage() {}
+
+func (x *EffectiveAssignment) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EffectiveAssignment.ProtoReflect.Descriptor instead.
+func (*EffectiveAssignment) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *EffectiveAssignment) GetAssignment() *config.Assignment {
+	if x != nil {
+		return x.Assignment
+	}
+	return nil
+}
+
+func (x *EffectiveAssignment) GetLayer() ClaimLayer {
+	if x != nil {
+		return x.Layer
+	}
+	return ClaimLayer_CLAIM_LAYER_UNSPECIFIED
+}
+
+func (x *EffectiveAssignment) GetLayerName() string {
+	if x != nil {
+		return x.LayerName
+	}
+	return ""
+}
+
+func (x *EffectiveAssignment) GetLibrary() string {
+	if x != nil {
+		return x.Library
+	}
+	return ""
+}
+
+func (x *EffectiveAssignment) GetPatterns() []*AssignmentPattern {
+	if x != nil {
+		return x.Patterns
+	}
+	return nil
+}
+
+// AssignmentPattern is one pattern of an assignment with the layer that added it.
+type AssignmentPattern struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Pattern       string                 `protobuf:"bytes,1,opt,name=pattern,proto3" json:"pattern,omitempty"`
+	Layer         ClaimLayer             `protobuf:"varint,2,opt,name=layer,proto3,enum=agni.v1.webapi.ClaimLayer" json:"layer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssignmentPattern) Reset() {
+	*x = AssignmentPattern{}
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignmentPattern) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignmentPattern) ProtoMessage() {}
+
+func (x *AssignmentPattern) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_properties_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignmentPattern.ProtoReflect.Descriptor instead.
+func (*AssignmentPattern) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_properties_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *AssignmentPattern) GetPattern() string {
+	if x != nil {
+		return x.Pattern
+	}
+	return ""
+}
+
+func (x *AssignmentPattern) GetLayer() ClaimLayer {
+	if x != nil {
+		return x.Layer
+	}
+	return ClaimLayer_CLAIM_LAYER_UNSPECIFIED
+}
+
 var File_agni_v1_webapi_properties_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"\n" +
-	"\x1fagni/v1/webapi/properties.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/tables.proto\"\xa2\x01\n" +
+	"\x1fagni/v1/webapi/properties.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/tables.proto\"\xc2\x01\n" +
 	"\x05Claim\x120\n" +
 	"\bproperty\x18\x01 \x01(\v2\x14.agni.v1.ir.PropertyR\bproperty\x120\n" +
 	"\x05layer\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ClaimLayerR\x05layer\x12\x1d\n" +
 	"\n" +
 	"layer_name\x18\x03 \x01(\tR\tlayerName\x12\x16\n" +
-	"\x06counts\x18\x04 \x01(\bR\x06counts\"\xba\x01\n" +
+	"\x06counts\x18\x04 \x01(\bR\x06counts\x12\x1e\n" +
+	"\n" +
+	"assignment\x18\x05 \x01(\tR\n" +
+	"assignment\"\xba\x01\n" +
 	"\x0eClaimAgreement\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x16\n" +
 	"\x06agrees\x18\x02 \x01(\bR\x06agrees\x12\x14\n" +
@@ -805,7 +1097,28 @@ const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"operations\x18\x02 \x03(\v2#.agni.v1.webapi.AssignmentOperationR\n" +
 	"operations\"K\n" +
 	"\x1aCompareAssignmentsResponse\x12-\n" +
-	"\x06tables\x18\x01 \x03(\v2\x15.agni.v1.webapi.TableR\x06tables*\xa2\x02\n" +
+	"\x06tables\x18\x01 \x03(\v2\x15.agni.v1.webapi.TableR\x06tables\"R\n" +
+	"\x14GetAssignmentRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x1e\n" +
+	"\n" +
+	"assignment\x18\x02 \x01(\tR\n" +
+	"assignment\"4\n" +
+	"\x16ListAssignmentsRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\"`\n" +
+	"\x17ListAssignmentsResponse\x12E\n" +
+	"\vassignments\x18\x01 \x03(\v2#.agni.v1.webapi.EffectiveAssignmentR\vassignments\"\xfb\x01\n" +
+	"\x13EffectiveAssignment\x12:\n" +
+	"\n" +
+	"assignment\x18\x01 \x01(\v2\x1a.agni.v1.config.AssignmentR\n" +
+	"assignment\x120\n" +
+	"\x05layer\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ClaimLayerR\x05layer\x12\x1d\n" +
+	"\n" +
+	"layer_name\x18\x03 \x01(\tR\tlayerName\x12\x18\n" +
+	"\alibrary\x18\x04 \x01(\tR\alibrary\x12=\n" +
+	"\bpatterns\x18\x05 \x03(\v2!.agni.v1.webapi.AssignmentPatternR\bpatterns\"_\n" +
+	"\x11AssignmentPattern\x12\x18\n" +
+	"\apattern\x18\x01 \x01(\tR\apattern\x120\n" +
+	"\x05layer\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ClaimLayerR\x05layer*\xa2\x02\n" +
 	"\n" +
 	"ClaimLayer\x12\x1b\n" +
 	"\x17CLAIM_LAYER_UNSPECIFIED\x10\x00\x12\x17\n" +
@@ -819,12 +1132,14 @@ const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"\x15CLAIM_LAYER_DATASHEET\x10\b\x12\x16\n" +
 	"\x12CLAIM_LAYER_FORMAT\x10\t\x12\x18\n" +
 	"\x14CLAIM_LAYER_INFERRED\x10\n" +
-	"2\xb1\x02\n" +
+	"2\xf1\x03\n" +
 	"\x0fPropertyService\x12\\\n" +
 	"\rExplainEntity\x12$.agni.v1.webapi.ExplainEntityRequest\x1a%.agni.v1.webapi.ExplainEntityResponse\x12S\n" +
 	"\n" +
 	"ListClaims\x12!.agni.v1.webapi.ListClaimsRequest\x1a\".agni.v1.webapi.ListClaimsResponse\x12k\n" +
-	"\x12CompareAssignments\x12).agni.v1.webapi.CompareAssignmentsRequest\x1a*.agni.v1.webapi.CompareAssignmentsResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\x12CompareAssignments\x12).agni.v1.webapi.CompareAssignmentsRequest\x1a*.agni.v1.webapi.CompareAssignmentsResponse\x12Z\n" +
+	"\rGetAssignment\x12$.agni.v1.webapi.GetAssignmentRequest\x1a#.agni.v1.webapi.EffectiveAssignment\x12b\n" +
+	"\x0fListAssignments\x12&.agni.v1.webapi.ListAssignmentsRequest\x1a'.agni.v1.webapi.ListAssignmentsResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_properties_proto_rawDescOnce sync.Once
@@ -839,7 +1154,7 @@ func file_agni_v1_webapi_properties_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_properties_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_webapi_properties_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_agni_v1_webapi_properties_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_agni_v1_webapi_properties_proto_goTypes = []any{
 	(ClaimLayer)(0),                    // 0: agni.v1.webapi.ClaimLayer
 	(*Claim)(nil),                      // 1: agni.v1.webapi.Claim
@@ -851,35 +1166,49 @@ var file_agni_v1_webapi_properties_proto_goTypes = []any{
 	(*AssignmentOperation)(nil),        // 7: agni.v1.webapi.AssignmentOperation
 	(*CompareAssignmentsRequest)(nil),  // 8: agni.v1.webapi.CompareAssignmentsRequest
 	(*CompareAssignmentsResponse)(nil), // 9: agni.v1.webapi.CompareAssignmentsResponse
-	(*ir.Property)(nil),                // 10: agni.v1.ir.Property
-	(*checks.Subject)(nil),             // 11: agni.v1.checks.Subject
-	(*ir.NetRole)(nil),                 // 12: agni.v1.ir.NetRole
-	(*Table)(nil),                      // 13: agni.v1.webapi.Table
-	(*config.Assignment)(nil),          // 14: agni.v1.config.Assignment
+	(*GetAssignmentRequest)(nil),       // 10: agni.v1.webapi.GetAssignmentRequest
+	(*ListAssignmentsRequest)(nil),     // 11: agni.v1.webapi.ListAssignmentsRequest
+	(*ListAssignmentsResponse)(nil),    // 12: agni.v1.webapi.ListAssignmentsResponse
+	(*EffectiveAssignment)(nil),        // 13: agni.v1.webapi.EffectiveAssignment
+	(*AssignmentPattern)(nil),          // 14: agni.v1.webapi.AssignmentPattern
+	(*ir.Property)(nil),                // 15: agni.v1.ir.Property
+	(*checks.Subject)(nil),             // 16: agni.v1.checks.Subject
+	(*ir.NetRole)(nil),                 // 17: agni.v1.ir.NetRole
+	(*Table)(nil),                      // 18: agni.v1.webapi.Table
+	(*config.Assignment)(nil),          // 19: agni.v1.config.Assignment
 }
 var file_agni_v1_webapi_properties_proto_depIdxs = []int32{
-	10, // 0: agni.v1.webapi.Claim.property:type_name -> agni.v1.ir.Property
+	15, // 0: agni.v1.webapi.Claim.property:type_name -> agni.v1.ir.Property
 	0,  // 1: agni.v1.webapi.Claim.layer:type_name -> agni.v1.webapi.ClaimLayer
-	11, // 2: agni.v1.webapi.ExplainEntityRequest.subject:type_name -> agni.v1.checks.Subject
-	11, // 3: agni.v1.webapi.ExplainEntityResponse.subject:type_name -> agni.v1.checks.Subject
+	16, // 2: agni.v1.webapi.ExplainEntityRequest.subject:type_name -> agni.v1.checks.Subject
+	16, // 3: agni.v1.webapi.ExplainEntityResponse.subject:type_name -> agni.v1.checks.Subject
 	1,  // 4: agni.v1.webapi.ExplainEntityResponse.claims:type_name -> agni.v1.webapi.Claim
 	2,  // 5: agni.v1.webapi.ExplainEntityResponse.agreements:type_name -> agni.v1.webapi.ClaimAgreement
-	12, // 6: agni.v1.webapi.ExplainEntityResponse.roles:type_name -> agni.v1.ir.NetRole
-	13, // 7: agni.v1.webapi.ListClaimsResponse.claims:type_name -> agni.v1.webapi.Table
-	14, // 8: agni.v1.webapi.AssignmentOperation.put:type_name -> agni.v1.config.Assignment
+	17, // 6: agni.v1.webapi.ExplainEntityResponse.roles:type_name -> agni.v1.ir.NetRole
+	18, // 7: agni.v1.webapi.ListClaimsResponse.claims:type_name -> agni.v1.webapi.Table
+	19, // 8: agni.v1.webapi.AssignmentOperation.put:type_name -> agni.v1.config.Assignment
 	7,  // 9: agni.v1.webapi.CompareAssignmentsRequest.operations:type_name -> agni.v1.webapi.AssignmentOperation
-	13, // 10: agni.v1.webapi.CompareAssignmentsResponse.tables:type_name -> agni.v1.webapi.Table
-	3,  // 11: agni.v1.webapi.PropertyService.ExplainEntity:input_type -> agni.v1.webapi.ExplainEntityRequest
-	5,  // 12: agni.v1.webapi.PropertyService.ListClaims:input_type -> agni.v1.webapi.ListClaimsRequest
-	8,  // 13: agni.v1.webapi.PropertyService.CompareAssignments:input_type -> agni.v1.webapi.CompareAssignmentsRequest
-	4,  // 14: agni.v1.webapi.PropertyService.ExplainEntity:output_type -> agni.v1.webapi.ExplainEntityResponse
-	6,  // 15: agni.v1.webapi.PropertyService.ListClaims:output_type -> agni.v1.webapi.ListClaimsResponse
-	9,  // 16: agni.v1.webapi.PropertyService.CompareAssignments:output_type -> agni.v1.webapi.CompareAssignmentsResponse
-	14, // [14:17] is the sub-list for method output_type
-	11, // [11:14] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	18, // 10: agni.v1.webapi.CompareAssignmentsResponse.tables:type_name -> agni.v1.webapi.Table
+	13, // 11: agni.v1.webapi.ListAssignmentsResponse.assignments:type_name -> agni.v1.webapi.EffectiveAssignment
+	19, // 12: agni.v1.webapi.EffectiveAssignment.assignment:type_name -> agni.v1.config.Assignment
+	0,  // 13: agni.v1.webapi.EffectiveAssignment.layer:type_name -> agni.v1.webapi.ClaimLayer
+	14, // 14: agni.v1.webapi.EffectiveAssignment.patterns:type_name -> agni.v1.webapi.AssignmentPattern
+	0,  // 15: agni.v1.webapi.AssignmentPattern.layer:type_name -> agni.v1.webapi.ClaimLayer
+	3,  // 16: agni.v1.webapi.PropertyService.ExplainEntity:input_type -> agni.v1.webapi.ExplainEntityRequest
+	5,  // 17: agni.v1.webapi.PropertyService.ListClaims:input_type -> agni.v1.webapi.ListClaimsRequest
+	8,  // 18: agni.v1.webapi.PropertyService.CompareAssignments:input_type -> agni.v1.webapi.CompareAssignmentsRequest
+	10, // 19: agni.v1.webapi.PropertyService.GetAssignment:input_type -> agni.v1.webapi.GetAssignmentRequest
+	11, // 20: agni.v1.webapi.PropertyService.ListAssignments:input_type -> agni.v1.webapi.ListAssignmentsRequest
+	4,  // 21: agni.v1.webapi.PropertyService.ExplainEntity:output_type -> agni.v1.webapi.ExplainEntityResponse
+	6,  // 22: agni.v1.webapi.PropertyService.ListClaims:output_type -> agni.v1.webapi.ListClaimsResponse
+	9,  // 23: agni.v1.webapi.PropertyService.CompareAssignments:output_type -> agni.v1.webapi.CompareAssignmentsResponse
+	13, // 24: agni.v1.webapi.PropertyService.GetAssignment:output_type -> agni.v1.webapi.EffectiveAssignment
+	12, // 25: agni.v1.webapi.PropertyService.ListAssignments:output_type -> agni.v1.webapi.ListAssignmentsResponse
+	21, // [21:26] is the sub-list for method output_type
+	16, // [16:21] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_properties_proto_init() }
@@ -898,7 +1227,7 @@ func file_agni_v1_webapi_properties_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_properties_proto_rawDesc), len(file_agni_v1_webapi_properties_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   9,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

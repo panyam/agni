@@ -98,7 +98,7 @@ func TestResistivePowerWatts(t *testing.T) {
 func TestOcpThresholdSymbolsCoverTheAliasSet(t *testing.T) {
 	declared := map[string]bool{}
 	for _, s := range OcpThresholdSymbols() {
-		n := alnumUpper(s)
+		n := param.SymbolKey(s)
 		if declared[n] {
 			t.Errorf("%q is declared twice after normalization (%q); an author would see it twice", s, n)
 		}
@@ -106,17 +106,17 @@ func TestOcpThresholdSymbolsCoverTheAliasSet(t *testing.T) {
 	}
 	// Every symbol the extractor matches must be declarable, or a seeded design reads needs-data.
 	for sym := range ocpThresholdSymbols {
-		if !declared[alnumUpper(sym)] {
+		if !declared[param.SymbolKey(sym)] {
 			t.Errorf("OcpThresholdLimits matches %q but no declared symbol normalizes to it", sym)
 		}
 	}
 	// And nothing may be declared that the extractor would never match.
 	matched := map[string]bool{}
 	for sym := range ocpThresholdSymbols {
-		matched[alnumUpper(sym)] = true
+		matched[param.SymbolKey(sym)] = true
 	}
 	for _, s := range OcpThresholdSymbols() {
-		if !matched[alnumUpper(s)] {
+		if !matched[param.SymbolKey(s)] {
 			t.Errorf("%q is declared but OcpThresholdLimits matches no such symbol", s)
 		}
 	}

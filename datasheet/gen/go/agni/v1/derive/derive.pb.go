@@ -262,7 +262,13 @@ type TableRule struct {
 	// "LIMIT_KIND_ABSOLUTE_MAX". It is a string rather than an imported enum, so
 	// derive.proto does not import param.proto for one constant. The derive stage
 	// validates the name.
-	LimitKind     string `protobuf:"bytes,2,opt,name=limit_kind,json=limitKind,proto3" json:"limit_kind,omitempty"`
+	LimitKind string `protobuf:"bytes,2,opt,name=limit_kind,json=limitKind,proto3" json:"limit_kind,omitempty"`
+	// symbols name the symbol of a row the table prints without one (agni issue 1207). A TI-shaped
+	// table labels each row in an unlabeled first column, such as "Input voltage (VIN to GND)", and has
+	// no symbol column. A rule reading VIN would never find that row. The first rule whose pattern
+	// matches the row's name sets its symbol. A row the table gives a symbol keeps it, and a row no
+	// rule matches keeps an empty symbol.
+	Symbols       []*SymbolRule `protobuf:"bytes,3,rep,name=symbols,proto3" json:"symbols,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -311,6 +317,70 @@ func (x *TableRule) GetLimitKind() string {
 	return ""
 }
 
+func (x *TableRule) GetSymbols() []*SymbolRule {
+	if x != nil {
+		return x.Symbols
+	}
+	return nil
+}
+
+// SymbolRule names the symbol for the rows whose name matches. It is declared per vendor
+// family rather than read out of the name, because a parenthesis in a row name is as often a
+// relation ("VIN - VOUT") as a symbol.
+type SymbolRule struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// RE2 pattern over the row's name, as the table prints it.
+	NamePattern string `protobuf:"bytes,1,opt,name=name_pattern,json=namePattern,proto3" json:"name_pattern,omitempty"`
+	// The symbol the row takes, such as "VIN".
+	Symbol        string `protobuf:"bytes,2,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SymbolRule) Reset() {
+	*x = SymbolRule{}
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SymbolRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SymbolRule) ProtoMessage() {}
+
+func (x *SymbolRule) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SymbolRule.ProtoReflect.Descriptor instead.
+func (*SymbolRule) Descriptor() ([]byte, []int) {
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SymbolRule) GetNamePattern() string {
+	if x != nil {
+		return x.NamePattern
+	}
+	return ""
+}
+
+func (x *SymbolRule) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
 // PinTableRule classifies a pin function table. Unlike TableRule it has no limit kind,
 // because a pin table's rows are terminals, not values.
 type PinTableRule struct {
@@ -324,7 +394,7 @@ type PinTableRule struct {
 
 func (x *PinTableRule) Reset() {
 	*x = PinTableRule{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[2]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -336,7 +406,7 @@ func (x *PinTableRule) String() string {
 func (*PinTableRule) ProtoMessage() {}
 
 func (x *PinTableRule) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[2]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -349,7 +419,7 @@ func (x *PinTableRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinTableRule.ProtoReflect.Descriptor instead.
 func (*PinTableRule) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{2}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PinTableRule) GetTitlePattern() string {
@@ -396,7 +466,7 @@ type MuxTableRule struct {
 
 func (x *MuxTableRule) Reset() {
 	*x = MuxTableRule{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[3]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -408,7 +478,7 @@ func (x *MuxTableRule) String() string {
 func (*MuxTableRule) ProtoMessage() {}
 
 func (x *MuxTableRule) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[3]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -421,7 +491,7 @@ func (x *MuxTableRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MuxTableRule.ProtoReflect.Descriptor instead.
 func (*MuxTableRule) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{3}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *MuxTableRule) GetTitlePattern() string {
@@ -480,7 +550,7 @@ type MuxNumberColumn struct {
 
 func (x *MuxNumberColumn) Reset() {
 	*x = MuxNumberColumn{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[4]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -492,7 +562,7 @@ func (x *MuxNumberColumn) String() string {
 func (*MuxNumberColumn) ProtoMessage() {}
 
 func (x *MuxNumberColumn) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[4]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -505,7 +575,7 @@ func (x *MuxNumberColumn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MuxNumberColumn.ProtoReflect.Descriptor instead.
 func (*MuxNumberColumn) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *MuxNumberColumn) GetHeader() string {
@@ -537,7 +607,7 @@ type MuxFunctionColumn struct {
 
 func (x *MuxFunctionColumn) Reset() {
 	*x = MuxFunctionColumn{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[5]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +619,7 @@ func (x *MuxFunctionColumn) String() string {
 func (*MuxFunctionColumn) ProtoMessage() {}
 
 func (x *MuxFunctionColumn) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[5]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -562,7 +632,7 @@ func (x *MuxFunctionColumn) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MuxFunctionColumn.ProtoReflect.Descriptor instead.
 func (*MuxFunctionColumn) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *MuxFunctionColumn) GetHeader() string {
@@ -611,7 +681,7 @@ type Patch struct {
 
 func (x *Patch) Reset() {
 	*x = Patch{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[6]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -623,7 +693,7 @@ func (x *Patch) String() string {
 func (*Patch) ProtoMessage() {}
 
 func (x *Patch) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[6]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -636,7 +706,7 @@ func (x *Patch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Patch.ProtoReflect.Descriptor instead.
 func (*Patch) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Patch) GetName() string {
@@ -734,7 +804,7 @@ type RunManifest struct {
 
 func (x *RunManifest) Reset() {
 	*x = RunManifest{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[7]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -746,7 +816,7 @@ func (x *RunManifest) String() string {
 func (*RunManifest) ProtoMessage() {}
 
 func (x *RunManifest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[7]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -759,7 +829,7 @@ func (x *RunManifest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunManifest.ProtoReflect.Descriptor instead.
 func (*RunManifest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RunManifest) GetDocContentHash() string {
@@ -873,7 +943,7 @@ type Gap struct {
 
 func (x *Gap) Reset() {
 	*x = Gap{}
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[8]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -885,7 +955,7 @@ func (x *Gap) String() string {
 func (*Gap) ProtoMessage() {}
 
 func (x *Gap) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_derive_derive_proto_msgTypes[8]
+	mi := &file_agni_v1_derive_derive_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -898,7 +968,7 @@ func (x *Gap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Gap.ProtoReflect.Descriptor instead.
 func (*Gap) Descriptor() ([]byte, []int) {
-	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_derive_derive_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Gap) GetKind() string {
@@ -940,11 +1010,16 @@ const file_agni_v1_derive_derive_proto_rawDesc = "" +
 	"attributes\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"O\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x85\x01\n" +
 	"\tTableRule\x12#\n" +
 	"\rtitle_pattern\x18\x01 \x01(\tR\ftitlePattern\x12\x1d\n" +
 	"\n" +
-	"limit_kind\x18\x02 \x01(\tR\tlimitKind\"s\n" +
+	"limit_kind\x18\x02 \x01(\tR\tlimitKind\x124\n" +
+	"\asymbols\x18\x03 \x03(\v2\x1a.agni.v1.derive.SymbolRuleR\asymbols\"G\n" +
+	"\n" +
+	"SymbolRule\x12!\n" +
+	"\fname_pattern\x18\x01 \x01(\tR\vnamePattern\x12\x16\n" +
+	"\x06symbol\x18\x02 \x01(\tR\x06symbol\"s\n" +
 	"\fPinTableRule\x12#\n" +
 	"\rtitle_pattern\x18\x01 \x01(\tR\ftitlePattern\x12>\n" +
 	"\vcolumn_axis\x18\x02 \x01(\x0e2\x1d.agni.v1.derive.PinColumnAxisR\n" +
@@ -1013,36 +1088,38 @@ func file_agni_v1_derive_derive_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_derive_derive_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_agni_v1_derive_derive_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_agni_v1_derive_derive_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_agni_v1_derive_derive_proto_goTypes = []any{
 	(PinColumnAxis)(0),        // 0: agni.v1.derive.PinColumnAxis
 	(MuxLayout)(0),            // 1: agni.v1.derive.MuxLayout
 	(*Recipe)(nil),            // 2: agni.v1.derive.Recipe
 	(*TableRule)(nil),         // 3: agni.v1.derive.TableRule
-	(*PinTableRule)(nil),      // 4: agni.v1.derive.PinTableRule
-	(*MuxTableRule)(nil),      // 5: agni.v1.derive.MuxTableRule
-	(*MuxNumberColumn)(nil),   // 6: agni.v1.derive.MuxNumberColumn
-	(*MuxFunctionColumn)(nil), // 7: agni.v1.derive.MuxFunctionColumn
-	(*Patch)(nil),             // 8: agni.v1.derive.Patch
-	(*RunManifest)(nil),       // 9: agni.v1.derive.RunManifest
-	(*Gap)(nil),               // 10: agni.v1.derive.Gap
-	nil,                       // 11: agni.v1.derive.Recipe.AttributesEntry
+	(*SymbolRule)(nil),        // 4: agni.v1.derive.SymbolRule
+	(*PinTableRule)(nil),      // 5: agni.v1.derive.PinTableRule
+	(*MuxTableRule)(nil),      // 6: agni.v1.derive.MuxTableRule
+	(*MuxNumberColumn)(nil),   // 7: agni.v1.derive.MuxNumberColumn
+	(*MuxFunctionColumn)(nil), // 8: agni.v1.derive.MuxFunctionColumn
+	(*Patch)(nil),             // 9: agni.v1.derive.Patch
+	(*RunManifest)(nil),       // 10: agni.v1.derive.RunManifest
+	(*Gap)(nil),               // 11: agni.v1.derive.Gap
+	nil,                       // 12: agni.v1.derive.Recipe.AttributesEntry
 }
 var file_agni_v1_derive_derive_proto_depIdxs = []int32{
 	3,  // 0: agni.v1.derive.Recipe.tables:type_name -> agni.v1.derive.TableRule
-	4,  // 1: agni.v1.derive.Recipe.pin_tables:type_name -> agni.v1.derive.PinTableRule
-	5,  // 2: agni.v1.derive.Recipe.mux_tables:type_name -> agni.v1.derive.MuxTableRule
-	11, // 3: agni.v1.derive.Recipe.attributes:type_name -> agni.v1.derive.Recipe.AttributesEntry
-	0,  // 4: agni.v1.derive.PinTableRule.column_axis:type_name -> agni.v1.derive.PinColumnAxis
-	1,  // 5: agni.v1.derive.MuxTableRule.layout:type_name -> agni.v1.derive.MuxLayout
-	6,  // 6: agni.v1.derive.MuxTableRule.number_columns:type_name -> agni.v1.derive.MuxNumberColumn
-	7,  // 7: agni.v1.derive.MuxTableRule.function_columns:type_name -> agni.v1.derive.MuxFunctionColumn
-	10, // 8: agni.v1.derive.RunManifest.gaps:type_name -> agni.v1.derive.Gap
-	9,  // [9:9] is the sub-list for method output_type
-	9,  // [9:9] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	5,  // 1: agni.v1.derive.Recipe.pin_tables:type_name -> agni.v1.derive.PinTableRule
+	6,  // 2: agni.v1.derive.Recipe.mux_tables:type_name -> agni.v1.derive.MuxTableRule
+	12, // 3: agni.v1.derive.Recipe.attributes:type_name -> agni.v1.derive.Recipe.AttributesEntry
+	4,  // 4: agni.v1.derive.TableRule.symbols:type_name -> agni.v1.derive.SymbolRule
+	0,  // 5: agni.v1.derive.PinTableRule.column_axis:type_name -> agni.v1.derive.PinColumnAxis
+	1,  // 6: agni.v1.derive.MuxTableRule.layout:type_name -> agni.v1.derive.MuxLayout
+	7,  // 7: agni.v1.derive.MuxTableRule.number_columns:type_name -> agni.v1.derive.MuxNumberColumn
+	8,  // 8: agni.v1.derive.MuxTableRule.function_columns:type_name -> agni.v1.derive.MuxFunctionColumn
+	11, // 9: agni.v1.derive.RunManifest.gaps:type_name -> agni.v1.derive.Gap
+	10, // [10:10] is the sub-list for method output_type
+	10, // [10:10] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_derive_derive_proto_init() }
@@ -1056,7 +1133,7 @@ func file_agni_v1_derive_derive_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_derive_derive_proto_rawDesc), len(file_agni_v1_derive_derive_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

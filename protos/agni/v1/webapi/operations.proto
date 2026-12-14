@@ -36,7 +36,7 @@ message Operation {
   string name = 1;
   // design is the design the work is on, "designs/{design}".
   string design = 2;
-  // kind says what the work is. "prepare" is the only kind today.
+  // kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
   string kind = 3;
   OperationState state = 4;
   // producers_done and producers count the design's producers, such as the board and the sheets,
@@ -51,6 +51,9 @@ message Operation {
   google.protobuf.Timestamp update_time = 10;
   // done_time is when the operation finished, done or failed, and the clock its expiry runs from.
   google.protobuf.Timestamp done_time = 11;
+  // draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+  // rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+  string draft = 12;
 }
 
 // OperationState is where an operation stands.

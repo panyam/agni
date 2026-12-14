@@ -126,7 +126,12 @@ type NamingLexicon struct {
 	// 2412). A project's list is ADDED to the default pack's. The net vocabularies rail, ground,
 	// feedback, switching, control, gate_drive and voltage are assignments of the default pack under
 	// those names, so a vocabulary block above adds patterns to the assignment of its name.
-	Assign        []*Assignment `protobuf:"bytes,6,rep,name=assign,proto3" json:"assign,omitempty"`
+	Assign []*Assignment `protobuf:"bytes,6,rep,name=assign,proto3" json:"assign,omitempty"`
+	// keys declares the property keys this lexicon's assignments may set, by key (agni 2413). They are
+	// ADDED to the engine's own schema, which declares the keys its rules read, and a key declared in
+	// both takes this one. An assignment that sets an undeclared key, or a value of the wrong type,
+	// fails at load and names the assignment and the key.
+	Keys          map[string]*KeySpec `protobuf:"bytes,7,rep,name=keys,proto3" json:"keys,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -203,6 +208,81 @@ func (x *NamingLexicon) GetAssign() []*Assignment {
 	return nil
 }
 
+func (x *NamingLexicon) GetKeys() map[string]*KeySpec {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+// KeySpec is one property key's type (agni 2413).
+type KeySpec struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// type is "string", "enum", "voltage" or "current". A voltage is in volts and a current in amps
+	// (C24), and either reads a name's spelling, so 3V3 is 3.3 V.
+	Type string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	// values lists an enum's allowed values, compared without regard to case. An enum needs at least
+	// one, and another type takes none.
+	Values []string `protobuf:"bytes,2,rep,name=values,proto3" json:"values,omitempty"`
+	// tolerance widens the point a name gives a voltage or current into a range, as a fraction of the
+	// value: 0.05 reads 3V3 as 3.135 to 3.465 V. Absent, the engine's default for the type applies.
+	// Only voltage and current take one, and it is at least 0 and below 1.
+	Tolerance     *float64 `protobuf:"fixed64,3,opt,name=tolerance,proto3,oneof" json:"tolerance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KeySpec) Reset() {
+	*x = KeySpec{}
+	mi := &file_agni_v1_config_naming_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KeySpec) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KeySpec) ProtoMessage() {}
+
+func (x *KeySpec) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_config_naming_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KeySpec.ProtoReflect.Descriptor instead.
+func (*KeySpec) Descriptor() ([]byte, []int) {
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *KeySpec) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *KeySpec) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+func (x *KeySpec) GetTolerance() float64 {
+	if x != nil && x.Tolerance != nil {
+		return *x.Tolerance
+	}
+	return 0
+}
+
 // Assignment is a selector and a property map (agni 2412). For every net it selects, it sets the
 // properties in sets, plus one per named group of the pattern that matched. A group's name is the key
 // and the text it matched is the value, so '^(?P<domain>[A-Z]+)_IO_' sets domain on PMIC_IO_1V8. A
@@ -250,7 +330,7 @@ type Assignment struct {
 
 func (x *Assignment) Reset() {
 	*x = Assignment{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[2]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -262,7 +342,7 @@ func (x *Assignment) String() string {
 func (*Assignment) ProtoMessage() {}
 
 func (x *Assignment) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[2]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -275,7 +355,7 @@ func (x *Assignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Assignment.ProtoReflect.Descriptor instead.
 func (*Assignment) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{2}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Assignment) GetName() string {
@@ -361,7 +441,7 @@ type PinSelect struct {
 
 func (x *PinSelect) Reset() {
 	*x = PinSelect{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[3]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -373,7 +453,7 @@ func (x *PinSelect) String() string {
 func (*PinSelect) ProtoMessage() {}
 
 func (x *PinSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[3]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -386,7 +466,7 @@ func (x *PinSelect) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinSelect.ProtoReflect.Descriptor instead.
 func (*PinSelect) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{3}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PinSelect) GetPart() string {
@@ -422,7 +502,7 @@ type AttributeVocab struct {
 
 func (x *AttributeVocab) Reset() {
 	*x = AttributeVocab{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[4]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -434,7 +514,7 @@ func (x *AttributeVocab) String() string {
 func (*AttributeVocab) ProtoMessage() {}
 
 func (x *AttributeVocab) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[4]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -447,7 +527,7 @@ func (x *AttributeVocab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttributeVocab.ProtoReflect.Descriptor instead.
 func (*AttributeVocab) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *AttributeVocab) GetMpn() *AttributeKeys {
@@ -489,7 +569,7 @@ type AttributeKeys struct {
 
 func (x *AttributeKeys) Reset() {
 	*x = AttributeKeys{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[5]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -501,7 +581,7 @@ func (x *AttributeKeys) String() string {
 func (*AttributeKeys) ProtoMessage() {}
 
 func (x *AttributeKeys) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[5]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -514,7 +594,7 @@ func (x *AttributeKeys) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttributeKeys.ProtoReflect.Descriptor instead.
 func (*AttributeKeys) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *AttributeKeys) GetKeys() []string {
@@ -580,7 +660,7 @@ type NetNameVocab struct {
 
 func (x *NetNameVocab) Reset() {
 	*x = NetNameVocab{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[6]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -592,7 +672,7 @@ func (x *NetNameVocab) String() string {
 func (*NetNameVocab) ProtoMessage() {}
 
 func (x *NetNameVocab) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[6]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -605,7 +685,7 @@ func (x *NetNameVocab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetNameVocab.ProtoReflect.Descriptor instead.
 func (*NetNameVocab) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *NetNameVocab) GetRail() *VocabPatterns {
@@ -705,7 +785,7 @@ type DiffPairVocab struct {
 
 func (x *DiffPairVocab) Reset() {
 	*x = DiffPairVocab{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[7]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -717,7 +797,7 @@ func (x *DiffPairVocab) String() string {
 func (*DiffPairVocab) ProtoMessage() {}
 
 func (x *DiffPairVocab) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[7]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -730,7 +810,7 @@ func (x *DiffPairVocab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffPairVocab.ProtoReflect.Descriptor instead.
 func (*DiffPairVocab) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DiffPairVocab) GetPairs() []*DiffSuffix {
@@ -759,7 +839,7 @@ type DiffSuffix struct {
 
 func (x *DiffSuffix) Reset() {
 	*x = DiffSuffix{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[8]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -771,7 +851,7 @@ func (x *DiffSuffix) String() string {
 func (*DiffSuffix) ProtoMessage() {}
 
 func (x *DiffSuffix) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[8]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -784,7 +864,7 @@ func (x *DiffSuffix) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiffSuffix.ProtoReflect.Descriptor instead.
 func (*DiffSuffix) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *DiffSuffix) GetPositive() string {
@@ -840,7 +920,7 @@ type PinNameVocab struct {
 
 func (x *PinNameVocab) Reset() {
 	*x = PinNameVocab{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[9]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -852,7 +932,7 @@ func (x *PinNameVocab) String() string {
 func (*PinNameVocab) ProtoMessage() {}
 
 func (x *PinNameVocab) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[9]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -865,7 +945,7 @@ func (x *PinNameVocab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinNameVocab.ProtoReflect.Descriptor instead.
 func (*PinNameVocab) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PinNameVocab) GetSupply() *VocabPatterns {
@@ -956,7 +1036,7 @@ type PinPairVocab struct {
 
 func (x *PinPairVocab) Reset() {
 	*x = PinPairVocab{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[10]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -968,7 +1048,7 @@ func (x *PinPairVocab) String() string {
 func (*PinPairVocab) ProtoMessage() {}
 
 func (x *PinPairVocab) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[10]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -981,7 +1061,7 @@ func (x *PinPairVocab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinPairVocab.ProtoReflect.Descriptor instead.
 func (*PinPairVocab) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{10}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PinPairVocab) GetPairs() []*PinPair {
@@ -1011,7 +1091,7 @@ type PinPair struct {
 
 func (x *PinPair) Reset() {
 	*x = PinPair{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[11]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1023,7 +1103,7 @@ func (x *PinPair) String() string {
 func (*PinPair) ProtoMessage() {}
 
 func (x *PinPair) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[11]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1036,7 +1116,7 @@ func (x *PinPair) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinPair.ProtoReflect.Descriptor instead.
 func (*PinPair) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PinPair) GetA() string {
@@ -1070,7 +1150,7 @@ type VocabPatterns struct {
 
 func (x *VocabPatterns) Reset() {
 	*x = VocabPatterns{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[12]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1082,7 +1162,7 @@ func (x *VocabPatterns) String() string {
 func (*VocabPatterns) ProtoMessage() {}
 
 func (x *VocabPatterns) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[12]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1095,7 +1175,7 @@ func (x *VocabPatterns) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VocabPatterns.ProtoReflect.Descriptor instead.
 func (*VocabPatterns) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *VocabPatterns) GetPatterns() []string {
@@ -1149,7 +1229,7 @@ type ClassVocab struct {
 
 func (x *ClassVocab) Reset() {
 	*x = ClassVocab{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[13]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1161,7 +1241,7 @@ func (x *ClassVocab) String() string {
 func (*ClassVocab) ProtoMessage() {}
 
 func (x *ClassVocab) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[13]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1174,7 +1254,7 @@ func (x *ClassVocab) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClassVocab.ProtoReflect.Descriptor instead.
 func (*ClassVocab) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ClassVocab) GetPatterns() []string {
@@ -1230,7 +1310,7 @@ type NamingRule struct {
 
 func (x *NamingRule) Reset() {
 	*x = NamingRule{}
-	mi := &file_agni_v1_config_naming_proto_msgTypes[14]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1242,7 +1322,7 @@ func (x *NamingRule) String() string {
 func (*NamingRule) ProtoMessage() {}
 
 func (x *NamingRule) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_config_naming_proto_msgTypes[14]
+	mi := &file_agni_v1_config_naming_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1255,7 +1335,7 @@ func (x *NamingRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamingRule.ProtoReflect.Descriptor instead.
 func (*NamingRule) Descriptor() ([]byte, []int) {
-	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_config_naming_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *NamingRule) GetName() string {
@@ -1308,7 +1388,7 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\x10NamingConvention\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x127\n" +
 	"\alexicon\x18\x02 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\alexicon\x120\n" +
-	"\x05rules\x18\x03 \x03(\v2\x1a.agni.v1.config.NamingRuleR\x05rules\"\x82\x04\n" +
+	"\x05rules\x18\x03 \x03(\v2\x1a.agni.v1.config.NamingRuleR\x05rules\"\x91\x05\n" +
 	"\rNamingLexicon\x12.\n" +
 	"\x03net\x18\x01 \x01(\v2\x1c.agni.v1.config.NetNameVocabR\x03net\x12.\n" +
 	"\x03pin\x18\x02 \x01(\v2\x1c.agni.v1.config.PinNameVocabR\x03pin\x12>\n" +
@@ -1316,14 +1396,24 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"\n" +
 	"value_unit\x18\x04 \x03(\v2,.agni.v1.config.NamingLexicon.ValueUnitEntryR\tvalueUnit\x12<\n" +
 	"\tattribute\x18\x05 \x01(\v2\x1e.agni.v1.config.AttributeVocabR\tattribute\x122\n" +
-	"\x06assign\x18\x06 \x03(\v2\x1a.agni.v1.config.AssignmentR\x06assign\x1aT\n" +
+	"\x06assign\x18\x06 \x03(\v2\x1a.agni.v1.config.AssignmentR\x06assign\x12;\n" +
+	"\x04keys\x18\a \x03(\v2'.agni.v1.config.NamingLexicon.KeysEntryR\x04keys\x1aT\n" +
 	"\n" +
 	"ClassEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x120\n" +
 	"\x05value\x18\x02 \x01(\v2\x1a.agni.v1.config.ClassVocabR\x05value:\x028\x01\x1a<\n" +
 	"\x0eValueUnitEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x81\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aP\n" +
+	"\tKeysEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x05value:\x028\x01\"f\n" +
+	"\aKeySpec\x12\x12\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12\x16\n" +
+	"\x06values\x18\x02 \x03(\tR\x06values\x12!\n" +
+	"\ttolerance\x18\x03 \x01(\x01H\x00R\ttolerance\x88\x01\x01B\f\n" +
+	"\n" +
+	"_tolerance\"\x81\x03\n" +
 	"\n" +
 	"Assignment\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
@@ -1431,72 +1521,76 @@ func file_agni_v1_config_naming_proto_rawDescGZIP() []byte {
 	return file_agni_v1_config_naming_proto_rawDescData
 }
 
-var file_agni_v1_config_naming_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_agni_v1_config_naming_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_agni_v1_config_naming_proto_goTypes = []any{
 	(*NamingConvention)(nil), // 0: agni.v1.config.NamingConvention
 	(*NamingLexicon)(nil),    // 1: agni.v1.config.NamingLexicon
-	(*Assignment)(nil),       // 2: agni.v1.config.Assignment
-	(*PinSelect)(nil),        // 3: agni.v1.config.PinSelect
-	(*AttributeVocab)(nil),   // 4: agni.v1.config.AttributeVocab
-	(*AttributeKeys)(nil),    // 5: agni.v1.config.AttributeKeys
-	(*NetNameVocab)(nil),     // 6: agni.v1.config.NetNameVocab
-	(*DiffPairVocab)(nil),    // 7: agni.v1.config.DiffPairVocab
-	(*DiffSuffix)(nil),       // 8: agni.v1.config.DiffSuffix
-	(*PinNameVocab)(nil),     // 9: agni.v1.config.PinNameVocab
-	(*PinPairVocab)(nil),     // 10: agni.v1.config.PinPairVocab
-	(*PinPair)(nil),          // 11: agni.v1.config.PinPair
-	(*VocabPatterns)(nil),    // 12: agni.v1.config.VocabPatterns
-	(*ClassVocab)(nil),       // 13: agni.v1.config.ClassVocab
-	(*NamingRule)(nil),       // 14: agni.v1.config.NamingRule
-	nil,                      // 15: agni.v1.config.NamingLexicon.ClassEntry
-	nil,                      // 16: agni.v1.config.NamingLexicon.ValueUnitEntry
-	nil,                      // 17: agni.v1.config.Assignment.SetsEntry
+	(*KeySpec)(nil),          // 2: agni.v1.config.KeySpec
+	(*Assignment)(nil),       // 3: agni.v1.config.Assignment
+	(*PinSelect)(nil),        // 4: agni.v1.config.PinSelect
+	(*AttributeVocab)(nil),   // 5: agni.v1.config.AttributeVocab
+	(*AttributeKeys)(nil),    // 6: agni.v1.config.AttributeKeys
+	(*NetNameVocab)(nil),     // 7: agni.v1.config.NetNameVocab
+	(*DiffPairVocab)(nil),    // 8: agni.v1.config.DiffPairVocab
+	(*DiffSuffix)(nil),       // 9: agni.v1.config.DiffSuffix
+	(*PinNameVocab)(nil),     // 10: agni.v1.config.PinNameVocab
+	(*PinPairVocab)(nil),     // 11: agni.v1.config.PinPairVocab
+	(*PinPair)(nil),          // 12: agni.v1.config.PinPair
+	(*VocabPatterns)(nil),    // 13: agni.v1.config.VocabPatterns
+	(*ClassVocab)(nil),       // 14: agni.v1.config.ClassVocab
+	(*NamingRule)(nil),       // 15: agni.v1.config.NamingRule
+	nil,                      // 16: agni.v1.config.NamingLexicon.ClassEntry
+	nil,                      // 17: agni.v1.config.NamingLexicon.ValueUnitEntry
+	nil,                      // 18: agni.v1.config.NamingLexicon.KeysEntry
+	nil,                      // 19: agni.v1.config.Assignment.SetsEntry
 }
 var file_agni_v1_config_naming_proto_depIdxs = []int32{
 	1,  // 0: agni.v1.config.NamingConvention.lexicon:type_name -> agni.v1.config.NamingLexicon
-	14, // 1: agni.v1.config.NamingConvention.rules:type_name -> agni.v1.config.NamingRule
-	6,  // 2: agni.v1.config.NamingLexicon.net:type_name -> agni.v1.config.NetNameVocab
-	9,  // 3: agni.v1.config.NamingLexicon.pin:type_name -> agni.v1.config.PinNameVocab
-	15, // 4: agni.v1.config.NamingLexicon.class:type_name -> agni.v1.config.NamingLexicon.ClassEntry
-	16, // 5: agni.v1.config.NamingLexicon.value_unit:type_name -> agni.v1.config.NamingLexicon.ValueUnitEntry
-	4,  // 6: agni.v1.config.NamingLexicon.attribute:type_name -> agni.v1.config.AttributeVocab
-	2,  // 7: agni.v1.config.NamingLexicon.assign:type_name -> agni.v1.config.Assignment
-	17, // 8: agni.v1.config.Assignment.sets:type_name -> agni.v1.config.Assignment.SetsEntry
-	3,  // 9: agni.v1.config.Assignment.pin:type_name -> agni.v1.config.PinSelect
-	5,  // 10: agni.v1.config.AttributeVocab.mpn:type_name -> agni.v1.config.AttributeKeys
-	5,  // 11: agni.v1.config.AttributeVocab.value:type_name -> agni.v1.config.AttributeKeys
-	5,  // 12: agni.v1.config.AttributeVocab.dnp:type_name -> agni.v1.config.AttributeKeys
-	5,  // 13: agni.v1.config.AttributeVocab.dnp_values:type_name -> agni.v1.config.AttributeKeys
-	12, // 14: agni.v1.config.NetNameVocab.rail:type_name -> agni.v1.config.VocabPatterns
-	12, // 15: agni.v1.config.NetNameVocab.ground:type_name -> agni.v1.config.VocabPatterns
-	12, // 16: agni.v1.config.NetNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
-	12, // 17: agni.v1.config.NetNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
-	12, // 18: agni.v1.config.NetNameVocab.control:type_name -> agni.v1.config.VocabPatterns
-	12, // 19: agni.v1.config.NetNameVocab.gate_drive:type_name -> agni.v1.config.VocabPatterns
-	12, // 20: agni.v1.config.NetNameVocab.i2c:type_name -> agni.v1.config.VocabPatterns
-	12, // 21: agni.v1.config.NetNameVocab.no_connect:type_name -> agni.v1.config.VocabPatterns
-	7,  // 22: agni.v1.config.NetNameVocab.diff_pair:type_name -> agni.v1.config.DiffPairVocab
-	12, // 23: agni.v1.config.NetNameVocab.voltage:type_name -> agni.v1.config.VocabPatterns
-	12, // 24: agni.v1.config.NetNameVocab.negative_rail:type_name -> agni.v1.config.VocabPatterns
-	8,  // 25: agni.v1.config.DiffPairVocab.pairs:type_name -> agni.v1.config.DiffSuffix
-	12, // 26: agni.v1.config.PinNameVocab.supply:type_name -> agni.v1.config.VocabPatterns
-	12, // 27: agni.v1.config.PinNameVocab.gate:type_name -> agni.v1.config.VocabPatterns
-	12, // 28: agni.v1.config.PinNameVocab.source:type_name -> agni.v1.config.VocabPatterns
-	12, // 29: agni.v1.config.PinNameVocab.drain:type_name -> agni.v1.config.VocabPatterns
-	12, // 30: agni.v1.config.PinNameVocab.exposed_pad:type_name -> agni.v1.config.VocabPatterns
-	12, // 31: agni.v1.config.PinNameVocab.anode:type_name -> agni.v1.config.VocabPatterns
-	12, // 32: agni.v1.config.PinNameVocab.cathode:type_name -> agni.v1.config.VocabPatterns
-	12, // 33: agni.v1.config.PinNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
-	12, // 34: agni.v1.config.PinNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
-	10, // 35: agni.v1.config.PinNameVocab.through_pair:type_name -> agni.v1.config.PinPairVocab
-	12, // 36: agni.v1.config.PinNameVocab.cable_supply:type_name -> agni.v1.config.VocabPatterns
-	11, // 37: agni.v1.config.PinPairVocab.pairs:type_name -> agni.v1.config.PinPair
-	13, // 38: agni.v1.config.NamingLexicon.ClassEntry.value:type_name -> agni.v1.config.ClassVocab
-	39, // [39:39] is the sub-list for method output_type
-	39, // [39:39] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	15, // 1: agni.v1.config.NamingConvention.rules:type_name -> agni.v1.config.NamingRule
+	7,  // 2: agni.v1.config.NamingLexicon.net:type_name -> agni.v1.config.NetNameVocab
+	10, // 3: agni.v1.config.NamingLexicon.pin:type_name -> agni.v1.config.PinNameVocab
+	16, // 4: agni.v1.config.NamingLexicon.class:type_name -> agni.v1.config.NamingLexicon.ClassEntry
+	17, // 5: agni.v1.config.NamingLexicon.value_unit:type_name -> agni.v1.config.NamingLexicon.ValueUnitEntry
+	5,  // 6: agni.v1.config.NamingLexicon.attribute:type_name -> agni.v1.config.AttributeVocab
+	3,  // 7: agni.v1.config.NamingLexicon.assign:type_name -> agni.v1.config.Assignment
+	18, // 8: agni.v1.config.NamingLexicon.keys:type_name -> agni.v1.config.NamingLexicon.KeysEntry
+	19, // 9: agni.v1.config.Assignment.sets:type_name -> agni.v1.config.Assignment.SetsEntry
+	4,  // 10: agni.v1.config.Assignment.pin:type_name -> agni.v1.config.PinSelect
+	6,  // 11: agni.v1.config.AttributeVocab.mpn:type_name -> agni.v1.config.AttributeKeys
+	6,  // 12: agni.v1.config.AttributeVocab.value:type_name -> agni.v1.config.AttributeKeys
+	6,  // 13: agni.v1.config.AttributeVocab.dnp:type_name -> agni.v1.config.AttributeKeys
+	6,  // 14: agni.v1.config.AttributeVocab.dnp_values:type_name -> agni.v1.config.AttributeKeys
+	13, // 15: agni.v1.config.NetNameVocab.rail:type_name -> agni.v1.config.VocabPatterns
+	13, // 16: agni.v1.config.NetNameVocab.ground:type_name -> agni.v1.config.VocabPatterns
+	13, // 17: agni.v1.config.NetNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
+	13, // 18: agni.v1.config.NetNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
+	13, // 19: agni.v1.config.NetNameVocab.control:type_name -> agni.v1.config.VocabPatterns
+	13, // 20: agni.v1.config.NetNameVocab.gate_drive:type_name -> agni.v1.config.VocabPatterns
+	13, // 21: agni.v1.config.NetNameVocab.i2c:type_name -> agni.v1.config.VocabPatterns
+	13, // 22: agni.v1.config.NetNameVocab.no_connect:type_name -> agni.v1.config.VocabPatterns
+	8,  // 23: agni.v1.config.NetNameVocab.diff_pair:type_name -> agni.v1.config.DiffPairVocab
+	13, // 24: agni.v1.config.NetNameVocab.voltage:type_name -> agni.v1.config.VocabPatterns
+	13, // 25: agni.v1.config.NetNameVocab.negative_rail:type_name -> agni.v1.config.VocabPatterns
+	9,  // 26: agni.v1.config.DiffPairVocab.pairs:type_name -> agni.v1.config.DiffSuffix
+	13, // 27: agni.v1.config.PinNameVocab.supply:type_name -> agni.v1.config.VocabPatterns
+	13, // 28: agni.v1.config.PinNameVocab.gate:type_name -> agni.v1.config.VocabPatterns
+	13, // 29: agni.v1.config.PinNameVocab.source:type_name -> agni.v1.config.VocabPatterns
+	13, // 30: agni.v1.config.PinNameVocab.drain:type_name -> agni.v1.config.VocabPatterns
+	13, // 31: agni.v1.config.PinNameVocab.exposed_pad:type_name -> agni.v1.config.VocabPatterns
+	13, // 32: agni.v1.config.PinNameVocab.anode:type_name -> agni.v1.config.VocabPatterns
+	13, // 33: agni.v1.config.PinNameVocab.cathode:type_name -> agni.v1.config.VocabPatterns
+	13, // 34: agni.v1.config.PinNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
+	13, // 35: agni.v1.config.PinNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
+	11, // 36: agni.v1.config.PinNameVocab.through_pair:type_name -> agni.v1.config.PinPairVocab
+	13, // 37: agni.v1.config.PinNameVocab.cable_supply:type_name -> agni.v1.config.VocabPatterns
+	12, // 38: agni.v1.config.PinPairVocab.pairs:type_name -> agni.v1.config.PinPair
+	14, // 39: agni.v1.config.NamingLexicon.ClassEntry.value:type_name -> agni.v1.config.ClassVocab
+	2,  // 40: agni.v1.config.NamingLexicon.KeysEntry.value:type_name -> agni.v1.config.KeySpec
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_config_naming_proto_init() }
@@ -1504,14 +1598,15 @@ func file_agni_v1_config_naming_proto_init() {
 	if File_agni_v1_config_naming_proto != nil {
 		return
 	}
-	file_agni_v1_config_naming_proto_msgTypes[6].OneofWrappers = []any{}
+	file_agni_v1_config_naming_proto_msgTypes[2].OneofWrappers = []any{}
+	file_agni_v1_config_naming_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_config_naming_proto_rawDesc), len(file_agni_v1_config_naming_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

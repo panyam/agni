@@ -67,6 +67,12 @@ func (r *RecordingModel) PartSpec(refDes string) *parampb.PartSpec {
 	return r.Model.PartSpec(refDes)
 }
 
+// ParamResolution reads the param tier, as PartSpec does.
+func (r *RecordingModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
+	r.note(TierParam)
+	return r.Model.ParamResolution(refDes, symbol)
+}
+
 // Board reads the board tier.
 func (r *RecordingModel) Board() Board {
 	r.note(TierBoard)

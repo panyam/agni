@@ -49,6 +49,8 @@ private static final long serialVersionUID = 0L;
     mpn_ = "";
     manufacturer_ = "";
     symbol_ = "";
+    source_ = 0;
+    document_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -232,6 +234,87 @@ private static final long serialVersionUID = 0L;
     return specAbsent_;
   }
 
+  public static final int SOURCE_FIELD_NUMBER = 5;
+  private int source_ = 0;
+  /**
+   * <pre>
+   * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+   * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+   * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+   * tier does not resolve, such as a --params folder.
+   * </pre>
+   *
+   * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+   * @return The enum numeric value on the wire for source.
+   */
+  @java.lang.Override public int getSourceValue() {
+    return source_;
+  }
+  /**
+   * <pre>
+   * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+   * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+   * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+   * tier does not resolve, such as a --params folder.
+   * </pre>
+   *
+   * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+   * @return The source.
+   */
+  @java.lang.Override public io.github.panyam.agni.v1.param.ResolutionSource getSource() {
+    io.github.panyam.agni.v1.param.ResolutionSource result = io.github.panyam.agni.v1.param.ResolutionSource.forNumber(source_);
+    return result == null ? io.github.panyam.agni.v1.param.ResolutionSource.UNRECOGNIZED : result;
+  }
+
+  public static final int DOCUMENT_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object document_ = "";
+  /**
+   * <pre>
+   * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+   * document the value should come from.
+   * </pre>
+   *
+   * <code>string document = 6 [json_name = "document"];</code>
+   * @return The document.
+   */
+  @java.lang.Override
+  public java.lang.String getDocument() {
+    java.lang.Object ref = document_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      document_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+   * document the value should come from.
+   * </pre>
+   *
+   * <code>string document = 6 [json_name = "document"];</code>
+   * @return The bytes for document.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getDocumentBytes() {
+    java.lang.Object ref = document_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      document_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -258,6 +341,12 @@ private static final long serialVersionUID = 0L;
     if (specAbsent_ != false) {
       output.writeBool(4, specAbsent_);
     }
+    if (source_ != io.github.panyam.agni.v1.param.ResolutionSource.RESOLUTION_SOURCE_UNSPECIFIED.getNumber()) {
+      output.writeEnum(5, source_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(document_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 6, document_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -274,6 +363,13 @@ private static final long serialVersionUID = 0L;
     if (specAbsent_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(4, specAbsent_);
+    }
+    if (source_ != io.github.panyam.agni.v1.param.ResolutionSource.RESOLUTION_SOURCE_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(5, source_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(document_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(6, document_);
     }
     return size;
   }
@@ -307,6 +403,9 @@ private static final long serialVersionUID = 0L;
         .equals(other.getSymbol())) return false;
     if (getSpecAbsent()
         != other.getSpecAbsent()) return false;
+    if (source_ != other.source_) return false;
+    if (!getDocument()
+        .equals(other.getDocument())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -327,6 +426,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + SPEC_ABSENT_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getSpecAbsent());
+    hash = (37 * hash) + SOURCE_FIELD_NUMBER;
+    hash = (53 * hash) + source_;
+    hash = (37 * hash) + DOCUMENT_FIELD_NUMBER;
+    hash = (53 * hash) + getDocument().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -480,6 +583,8 @@ private static final long serialVersionUID = 0L;
       manufacturer_ = "";
       symbol_ = "";
       specAbsent_ = false;
+      source_ = 0;
+      document_ = "";
       return this;
     }
 
@@ -525,6 +630,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.specAbsent_ = specAbsent_;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.source_ = source_;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.document_ = document_;
+      }
     }
 
     @java.lang.Override
@@ -556,6 +667,14 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getSpecAbsent() != false) {
         setSpecAbsent(other.getSpecAbsent());
+      }
+      if (other.source_ != 0) {
+        setSourceValue(other.getSourceValue());
+      }
+      if (!other.getDocument().isEmpty()) {
+        document_ = other.document_;
+        bitField0_ |= 0x00000020;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -601,6 +720,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 32
+            case 40: {
+              source_ = input.readEnum();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 40
+            case 50: {
+              document_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -953,6 +1082,190 @@ private static final long serialVersionUID = 0L;
     public Builder clearSpecAbsent() {
       bitField0_ = (bitField0_ & ~0x00000008);
       specAbsent_ = false;
+      onChanged();
+      return this;
+    }
+
+    private int source_ = 0;
+    /**
+     * <pre>
+     * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+     * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+     * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+     * tier does not resolve, such as a --params folder.
+     * </pre>
+     *
+     * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+     * @return The enum numeric value on the wire for source.
+     */
+    @java.lang.Override public int getSourceValue() {
+      return source_;
+    }
+    /**
+     * <pre>
+     * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+     * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+     * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+     * tier does not resolve, such as a --params folder.
+     * </pre>
+     *
+     * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+     * @param value The enum numeric value on the wire for source to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSourceValue(int value) {
+      source_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+     * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+     * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+     * tier does not resolve, such as a --params folder.
+     * </pre>
+     *
+     * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+     * @return The source.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.param.ResolutionSource getSource() {
+      io.github.panyam.agni.v1.param.ResolutionSource result = io.github.panyam.agni.v1.param.ResolutionSource.forNumber(source_);
+      return result == null ? io.github.panyam.agni.v1.param.ResolutionSource.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+     * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+     * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+     * tier does not resolve, such as a --params folder.
+     * </pre>
+     *
+     * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+     * @param value The source to set.
+     * @throws IllegalArgumentException if UNRECOGNIZED is provided.
+     * @return This builder for chaining.
+     */
+    public Builder setSource(io.github.panyam.agni.v1.param.ResolutionSource value) {
+      java.util.Objects.requireNonNull(value);
+      bitField0_ |= 0x00000010;
+      source_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * How the datasheet tier answered when the run asked for this symbol (agni issue 1207).
+     * RESOLUTION_SOURCE_NEEDS_PERSON means the part has a document and nothing automatic found the
+     * value in it. RESOLUTION_SOURCE_UNRESOLVED means the tier knows no document. UNSPECIFIED means the
+     * tier does not resolve, such as a --params folder.
+     * </pre>
+     *
+     * <code>.agni.v1.param.ResolutionSource source = 5 [json_name = "source"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSource() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      source_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object document_ = "";
+    /**
+     * <pre>
+     * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+     * document the value should come from.
+     * </pre>
+     *
+     * <code>string document = 6 [json_name = "document"];</code>
+     * @return The document.
+     */
+    public java.lang.String getDocument() {
+      java.lang.Object ref = document_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        document_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+     * document the value should come from.
+     * </pre>
+     *
+     * <code>string document = 6 [json_name = "document"];</code>
+     * @return The bytes for document.
+     */
+    public com.google.protobuf.ByteString
+        getDocumentBytes() {
+      java.lang.Object ref = document_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        document_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+     * document the value should come from.
+     * </pre>
+     *
+     * <code>string document = 6 [json_name = "document"];</code>
+     * @param value The document to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDocument(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      document_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+     * document the value should come from.
+     * </pre>
+     *
+     * <code>string document = 6 [json_name = "document"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDocument() {
+      document_ = getDefaultInstance().getDocument();
+      bitField0_ = (bitField0_ & ~0x00000020);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * The mount URI of the part's datasheet, when the tier knows one, so a person can open the
+     * document the value should come from.
+     * </pre>
+     *
+     * <code>string document = 6 [json_name = "document"];</code>
+     * @param value The bytes for document to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDocumentBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      document_ = value;
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }

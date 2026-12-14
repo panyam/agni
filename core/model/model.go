@@ -332,4 +332,9 @@ type Model interface {
 	// rules skip rather than false-pass; see params.go.
 	ComponentMPN(refDes string) string
 	PartSpec(refDes string) *parampb.PartSpec
+	// ParamResolution reports how the datasheet tier answered a part's symbol when the run asked for
+	// it, such as derived by a recipe, or waiting on a person with the part's document named (agni
+	// issue 1207). It is nil when the tier does not resolve, such as a --params folder, or the part
+	// was never asked about.
+	ParamResolution(refDes, symbol string) *parampb.Resolution
 }

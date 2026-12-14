@@ -53,6 +53,22 @@ message TableRule {
   // derive.proto does not import param.proto for one constant. The derive stage
   // validates the name.
   string limit_kind = 2;
+  // symbols name the symbol of a row the table prints without one (agni issue 1207). A TI-shaped
+  // table labels each row in an unlabeled first column, such as "Input voltage (VIN to GND)", and has
+  // no symbol column. A rule reading VIN would never find that row. The first rule whose pattern
+  // matches the row's name sets its symbol. A row the table gives a symbol keeps it, and a row no
+  // rule matches keeps an empty symbol.
+  repeated SymbolRule symbols = 3;
+}
+
+// SymbolRule names the symbol for the rows whose name matches. It is declared per vendor
+// family rather than read out of the name, because a parenthesis in a row name is as often a
+// relation ("VIN - VOUT") as a symbol.
+message SymbolRule {
+  // RE2 pattern over the row's name, as the table prints it.
+  string name_pattern = 1;
+  // The symbol the row takes, such as "VIN".
+  string symbol = 2;
 }
 
 // PinColumnAxis says what the SUB-COLUMNS under a pin table's banded "PIN" header

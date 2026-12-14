@@ -5,6 +5,8 @@
 // The services come from @panyam/agni-client's generated code (agni issue 1651). The page makes each
 // client with createClient rather than taking AgniClient, because AgniClient's constructor names all
 // fourteen services, and that put 62 KB more into the landing page's bundle.
+import { PropertyService } from "@panyam/agni-client/gen/agni/v1/webapi/properties_pb";
+import { PackDraftService } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
 import { LexiconService } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
 import { createClient, type Client, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
@@ -197,6 +199,18 @@ export function designClient(baseUrl?: string): Client<typeof DesignService> {
 // a design, "libraries/{library}" (agni issue 2451).
 export function libraryClient(baseUrl?: string): Client<typeof LibraryService> {
   return createClient(LibraryService, newTransport(baseUrl));
+}
+
+// propertyClient returns a typed client for PropertyService, every claim on an entity with its
+// source, layer and assignment (agni issues 2420, 2424).
+export function propertyClient(baseUrl?: string): Client<typeof PropertyService> {
+  return createClient(PropertyService, newTransport(baseUrl));
+}
+
+// packDraftClient returns a typed client for PackDraftService, a library's or rule set's change
+// before it is committed (agni issue 2422).
+export function packDraftClient(baseUrl?: string): Client<typeof PackDraftService> {
+  return createClient(PackDraftService, newTransport(baseUrl));
 }
 
 // ruleSetClient returns a typed client for RuleSetService, the rule sets a server keeps, what to

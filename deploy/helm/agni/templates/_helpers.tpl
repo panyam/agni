@@ -53,6 +53,11 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.RuleSetService/LinkRuleSet
 - /agni.v1.webapi.RuleSetService/UnlinkRuleSet
 - /agni.v1.webapi.RuleSetService/SyncRuleSet
+- /agni.v1.webapi.PackDraftService/CreatePackDraft
+- /agni.v1.webapi.PackDraftService/UpdatePackDraft
+- /agni.v1.webapi.PackDraftService/DeletePackDraft
+- /agni.v1.webapi.PackDraftService/TryPackDraft
+- /agni.v1.webapi.PackDraftService/CommitPackDraft
 - /agni.v1.webapi.WorkspaceService/CreateMount
 - /agni.v1.webapi.WorkspaceService/DeleteMount
 - /agni.v1.webapi.WorkspaceService/CreateMountWebhook

@@ -50,7 +50,7 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSvc, reviewSvc, err := serveRuleServices(loader, nil, nil, "", nil, resolver, io.Discard)
+	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, nil, "", nil, resolver, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,12 +62,15 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 	resolver.Routing = testDesignKeys
 	designSvc.WithRouting(testDesignKeys)
 	mux := http.NewServeMux()
+	libs, sets, ops := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets), service.NewMemoryOperations()
 	server.API{
 		Workspace: service.NewWorkspaceService(osWorkspace(tableOf(ms))).WithDesignFiles(resolver, osFiles(tableOf(ms))),
 		Project:   projectSvc,
 		Design:    designSvc,
-		Library:   service.NewLibraryService(packSvc.libraries),
-		RuleSet:   service.NewRuleSetService(packSvc.ruleSets),
+		Library:   libs,
+		RuleSet:   sets,
+		PackDraft: service.NewPackDraftService(nil, libs, sets).WithTry(t.Context(), service.NewPropertyService(checkSvc), designSvc, checkSvc.Snapshots(), ops),
+		Operation: service.NewOperationService(ops),
 		Snapshot:  checkSvc.Snapshots(),
 		Check:     checkSvc,
 		Diff:      service.NewDiffService(loader, resolver),
