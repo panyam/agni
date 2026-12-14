@@ -34,8 +34,11 @@ func WithParamProvider(specs param.ParamProvider) ModelOption {
 	return func(m *irModel) { m.specs = specs }
 }
 
-// buildMPN fills the design-side join key, as PartNumbers reads it.
-func (m *irModel) buildMPN() { m.mpn = PartNumbers(m.d) }
+// buildMPN fills the design-side join key, as PartNumbers reads it, and the maker named beside it.
+func (m *irModel) buildMPN() {
+	m.mpn = PartNumbers(m.d)
+	m.maker = PartMakers(m.d)
+}
 
 // PartNumbers maps each ref_des to the part number the datasheet tier joins on: the BOM line's MPN
 // where a BOM covers the ref_des, else the component's own mpn. A ref_des with neither is absent. A
@@ -433,11 +436,19 @@ func (m *irModel) ComponentMPN(refDes string) string { return m.mpn[refDes] }
 // MPN, the MPN is unseeded, or the model was built without a provider. Rules treat nil as skip, never
 // as pass. The nil-provider guard matters because specs is an interface, and a model built without
 // WithParamProvider leaves it a nil interface that panics on a method call.
+//
+// A part number with an entry per maker answers the entry of the maker the part names, and nil when
+// that maker has none (agni issue 2503). A part naming no maker answers the entry this model's
+// candidate index picks, so a run judges it against each in turn (evalCandidates).
 func (m *irModel) PartSpec(refDes string) *parampb.PartSpec {
 	if m.specs == nil {
 		return nil
 	}
-	return m.specs.Lookup(m.mpn[refDes])
+	c := m.partCandidates()[refDes]
+	if len(c) == 0 {
+		return nil
+	}
+	return c[min(m.candidate, len(c)-1)]
 }
 
 // ParamResolution asks the provider how it answered the part's symbol, when the provider resolves.
