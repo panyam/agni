@@ -461,8 +461,8 @@ func (m *irModel) stampClassesFromParams() {
 	if !classify.HasClassTags(m.d) {
 		m.lexicon().Stamp(m.d)
 	}
-	classify.StampClassesFromSpecs(m.d, func(mpn string) string {
-		return m.specs.Lookup(mpn).GetDeviceClass()
+	classify.StampClassesFromSpecs(m.d, func(mpn, maker string) string {
+		return param.ClassFor(m.specs, mpn, maker, m.lexicon().Maker)
 	})
 	// classSet was built in newModel, before this tier existed, so rebuild it from the IR rather than
 	// append. The model and the design's tags then give the same answer.

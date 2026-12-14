@@ -119,3 +119,26 @@ func TestEveryMakersEntryCrossesTheServiceAndTheLayers(t *testing.T) {
 		t.Errorf("a project's entry for the part: %v; want it alone", got)
 	}
 }
+
+// A part's datasheet class comes from its own maker's entry, or from every maker's when it names none,
+// and only when the entries that state a class agree (agni issue 2503).
+func TestAPartsClassComesFromItsMakersEntries(t *testing.T) {
+	corpus := Layered{{Name: CorpusShared, Provider: ParamSet{
+		"U1":                     {Mpn: "U1", Manufacturer: "Acme", DeviceClass: "regulator"},
+		"U1" + makerSep + "BETA": {Mpn: "U1", Manufacturer: "Beta", DeviceClass: "ldo"},
+		"Q1":                     {Mpn: "Q1", Manufacturer: "Acme", DeviceClass: "nmos"},
+		"Q1" + makerSep + "BETA": {Mpn: "Q1", Manufacturer: "Beta"},
+	}}}
+	for _, c := range []struct{ mpn, maker, want string }{
+		{"U1", "Acme Inc.", "regulator"},
+		{"U1", "Beta", "ldo"},
+		{"U1", "", ""}, // two makers disagree
+		{"Q1", "", "nmos"},
+		{"Q1", "Beta", ""},
+		{"U1", "Gamma", ""},
+	} {
+		if got := ClassFor(corpus, c.mpn, c.maker, nil); got != c.want {
+			t.Errorf("ClassFor(%s, %q) = %q; want %q", c.mpn, c.maker, got, c.want)
+		}
+	}
+}

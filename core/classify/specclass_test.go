@@ -1,6 +1,7 @@
 package classify
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/model"
@@ -52,7 +53,7 @@ func specDesign() *ir.Design {
 // with its evidence, beside rather than instead of what the convention tier established.
 func TestStampClassesFromSpecsAddsWhatOnlyADatasheetKnows(t *testing.T) {
 	d := specDesign()
-	StampClassesFromSpecs(d, func(mpn string) string {
+	StampClassesFromSpecs(d, func(mpn, _ string) string {
 		return map[string]string{"ACME-XTAL": "crystal", "ACME-ORING": "ORing Controller"}[mpn]
 	})
 	// Y1's family tag reads as datasheet-sourced, not convention-sourced, and that is correct
@@ -81,7 +82,7 @@ func TestStampClassesFromSpecsAddsWhatOnlyADatasheetKnows(t *testing.T) {
 // depend on it. The Loader runs this pass, and check.Model runs it again over the same design when it
 // is given a corpus of its own.
 func TestStampClassesFromSpecsIsAdditiveAndIdempotent(t *testing.T) {
-	lookup := func(string) string { return "crystal" }
+	lookup := func(string, string) string { return "crystal" }
 	once := specDesign()
 	StampClassesFromSpecs(once, lookup)
 	twice := specDesign()
@@ -98,9 +99,9 @@ func TestStampClassesFromSpecsIsAdditiveAndIdempotent(t *testing.T) {
 // with no params tier is the ordinary case, and it has to produce exactly what it produced before
 // this pass existed.
 func TestStampClassesFromSpecsWithoutACorpusChangesNothing(t *testing.T) {
-	for name, lookup := range map[string]func(string) string{
+	for name, lookup := range map[string]func(string, string) string{
 		"nil lookup":    nil,
-		"empty answers": func(string) string { return "" },
+		"empty answers": func(string, string) string { return "" },
 	} {
 		d, base := specDesign(), specDesign()
 		StampClassesFromSpecs(d, lookup)
@@ -142,7 +143,7 @@ func TestAddClassTagRecordsTheStrongerSource(t *testing.T) {
 // tutorial project's own corpus today), and it must not displace the class everything else reads.
 func TestUnrecognisedVendorClassSortsBehindTheKeywordClass(t *testing.T) {
 	d := specDesign()
-	StampClassesFromSpecs(d, func(string) string { return "regulator" })
+	StampClassesFromSpecs(d, func(string, string) string { return "regulator" })
 	u1 := d.Components[1]
 	if got := tagged(u1); !eq(got, []string{"ic:convention", "regulator:datasheet"}) {
 		t.Errorf("U1 tags = %v, want the vendor class kept and added, not dropped", got)
@@ -168,5 +169,20 @@ func TestBySpecificityAgreesWithMostSpecific(t *testing.T) {
 		if ranked[0] != string(cl) {
 			t.Errorf("%s: ranked head is %q, want the specific class itself", cl, ranked[0])
 		}
+	}
+}
+
+// The class lookup is asked for the maker the part names, so a part number with an entry per maker
+// takes its own maker's class (agni issue 2503).
+func TestStampClassesFromSpecsAsksForThePartsMaker(t *testing.T) {
+	d := specDesign()
+	d.Components[0].Manufacturer = "Acme"
+	var asked []string
+	StampClassesFromSpecs(d, func(mpn, maker string) string {
+		asked = append(asked, mpn+"/"+maker)
+		return ""
+	})
+	if len(asked) == 0 || !strings.HasSuffix(asked[0], "/Acme") {
+		t.Errorf("the lookup was asked %v; want the first part's maker, Acme", asked)
 	}
 }

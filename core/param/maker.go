@@ -81,3 +81,22 @@ func ForMaker(specs []*parampb.PartSpec, maker string, name func(string) string)
 	}
 	return out
 }
+
+// ClassFor is the device class a part's datasheet entries give it (agni issue 2503): the entries of
+// the maker the part names, or every maker's when it names none, through name as ForMaker takes it.
+// An entry stating no class has no say. When the entries that state one disagree, the part takes
+// none, since a class from one maker's sheet would then stand for another's part.
+func ClassFor(p ParamProvider, mpn, maker string, name func(string) string) string {
+	class := ""
+	for _, s := range ForMaker(CandidatesOf(p, mpn), maker, name) {
+		c := strings.TrimSpace(s.GetDeviceClass())
+		switch {
+		case c == "":
+		case class == "":
+			class = c
+		case !strings.EqualFold(c, class):
+			return ""
+		}
+	}
+	return class
+}
