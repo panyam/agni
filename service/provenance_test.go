@@ -1,6 +1,9 @@
 package service
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 // TestOverlayProvenanceUnionsBothSources covers a fix. A results document's RunConfig was built from
 // the SERVICE's startup config, while the run had used the resolved overlay. Imagine a design in a
@@ -43,7 +46,7 @@ func TestOverlayProvenanceUnionsBothSources(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			got := tc.overlay.Provenance(tc.deployment)
-			if got != tc.want {
+			if !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("Provenance() = %+v, want %+v", got, tc.want)
 			}
 		})

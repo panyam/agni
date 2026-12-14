@@ -42,6 +42,9 @@ type Overlay struct {
 	Specs param.ParamProvider
 	// SymbolPaths are the symbol-library directories this run's config named, added to the read.
 	SymbolPaths []string
+	// DatasheetsLeftOut names each datasheet service the run's config named and the host could not
+	// open, from the project and the request both (agni issue 2536).
+	DatasheetsLeftOut []string
 	// Profiles and Intent record whether this overlay's Sources include a project's interface profiles
 	// and a design's intent declaration. ResolvedConfig says why the overlay records these flags
 	// rather than deriving them from Sources.
@@ -366,6 +369,9 @@ type ResolvedConfig struct {
 	Specs param.ParamProvider
 	// SymbolPaths are the resolved symbol-library directories, as host paths the reader can search.
 	SymbolPaths []string
+	// DatasheetsLeftOut names each datasheet service the config named and this host could not open.
+	// The run reads no facts from them, and its provenance names them (agni issue 2536).
+	DatasheetsLeftOut []string
 	// Profiles and Intent record WHICH tiers the Sources came from, since a compiled interface profile
 	// and a compiled intent declaration are both just rules in a catalog. A results document states
 	// which tiers were attached. See
@@ -469,6 +475,7 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 		o.Sources, o.Specs, o.Profiles, o.Intent = cfg.Sources, cfg.Specs, cfg.Profiles, cfg.Intent
 		o.InterfaceProfiles = cfg.InterfaceProfiles
 		o.SymbolPaths = cfg.SymbolPaths
+		o.DatasheetsLeftOut = cfg.DatasheetsLeftOut
 		o.Library, o.LibraryDocs = cfg.Library, cfg.LibraryDocs
 		o.Rules = cfg.Rules
 		id.addDigest("project-config", cfg.Digest)
@@ -738,6 +745,7 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 	// alone.
 	if reqOv.Lexicon == nil && len(reqOv.Sources) == 0 && len(reqResolved.Sources) == 0 &&
 		reqResolved.Specs == nil && len(reqResolved.SymbolPaths) == 0 && len(reqResolved.Library) == 0 &&
+		len(reqResolved.DatasheetsLeftOut) == 0 &&
 		len(reqOv.Library) == 0 && len(reqOv.LibraryDocs) == 0 {
 		base.id = id
 		return base, nil
@@ -779,6 +787,8 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 	}
 	// Symbol paths ACCUMULATE, since a request naming a library adds somewhere to look.
 	out.SymbolPaths = append(append([]string{}, out.SymbolPaths...), reqResolved.SymbolPaths...)
+	// So do the datasheet services left out, since the run reads facts from none of them.
+	out.DatasheetsLeftOut = append(append([]string{}, out.DatasheetsLeftOut...), reqResolved.DatasheetsLeftOut...)
 	// A request's library modules ACCUMULATE too, and a path both define is refused when Registry
 	// composes them, as any two definers of one path are.
 	out.Library = append(append(append([]LibraryModule{}, out.Library...), reqResolved.Library...), reqOv.Library...)

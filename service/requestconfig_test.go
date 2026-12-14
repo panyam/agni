@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
@@ -20,6 +21,8 @@ type recordingResolver struct {
 	asked  []string
 	specs  param.ParamProvider
 	failOn string
+	// leftOut names the datasheet services this resolver leaves out, as a host with no folder does.
+	leftOut []string
 }
 
 func (r *recordingResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisConfig, namespace string) (ResolvedConfig, error) {
@@ -32,7 +35,11 @@ func (r *recordingResolver) ResolveConfig(_ context.Context, cfg *webapi.Analysi
 		out.Sources = append(out.Sources, check.NewSource(namespace+"-profiles", nil))
 		out.Profiles = true
 	}
-	for range cfg.GetDatasheetUris() {
+	for _, uri := range cfg.GetDatasheetUris() {
+		if slices.Contains(r.leftOut, uri) {
+			out.DatasheetsLeftOut = append(out.DatasheetsLeftOut, uri)
+			continue
+		}
 		out.Specs = r.specs
 	}
 	return out, nil
@@ -261,5 +268,28 @@ func TestRequestIntentReplacesTheDesignsAndReachesTheModel(t *testing.T) {
 	got := ReadOpts(ov.ReadOptions()...).Intent.GetComponents()
 	if got["J2"] == nil || got["J1"] != nil {
 		t.Errorf("the model must read the request's intent alone, got %v", got)
+	}
+}
+
+// A datasheet service a request names and the host leaves out reaches the run's RunConfig by name,
+// so a report says which folder it read no facts from (agni issue 2536).
+func TestALeftOutDatasheetServiceIsNamedInTheRunConfig(t *testing.T) {
+	res := &recordingResolver{specs: someSpecs(), leftOut: []string{"mount://m/params"}}
+	req := &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{DatasheetUris: []string{"mount://m/params"}}}
+	ov, err := OverlayFor(context.Background(), res, nil, nil, nil, req, "")
+	if err != nil {
+		t.Fatalf("OverlayFor: %v", err)
+	}
+	rc := RunConfigProto(ov.Provenance(RunProvenance{}), 0)
+	if rc.GetParams() || !slices.Equal(rc.GetDatasheetsLeftOut(), []string{"mount://m/params"}) {
+		t.Errorf("RunConfig = params %v, left out %q; want no params and the folder named", rc.GetParams(), rc.GetDatasheetsLeftOut())
+	}
+	res.leftOut = nil
+	ov, err = OverlayFor(context.Background(), res, nil, nil, nil, req, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rc := RunConfigProto(ov.Provenance(RunProvenance{}), 0); !rc.GetParams() || len(rc.GetDatasheetsLeftOut()) != 0 {
+		t.Errorf("a service the host opened gives params %v, left out %q; want params and none left out (the control)", rc.GetParams(), rc.GetDatasheetsLeftOut())
 	}
 }

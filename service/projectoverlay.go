@@ -258,6 +258,9 @@ type RunProvenance struct {
 	Profiles    bool
 	Intent      bool
 	Conventions string
+	// DatasheetsLeftOut names each datasheet service the config named and the host could not open
+	// (agni issue 2536).
+	DatasheetsLeftOut []string
 }
 
 // Provenance reports what a run under this overlay actually had attached, meaning this overlay's own
@@ -273,6 +276,9 @@ func (o Overlay) Provenance(deployment RunProvenance) RunProvenance {
 		Profiles:    o.Profiles || deployment.Profiles,
 		Intent:      o.Intent || deployment.Intent,
 		Conventions: o.conventionName,
+		// A deployment's own datasheet services open at start, or the server does not start, so only
+		// the overlay's config can leave one out.
+		DatasheetsLeftOut: o.DatasheetsLeftOut,
 	}
 	if p.Conventions == "" {
 		p.Conventions = deployment.Conventions
@@ -284,11 +290,12 @@ func (o Overlay) Provenance(deployment RunProvenance) RunProvenance {
 // check path and the service's review path cannot describe the same tiers differently.
 func RunConfigProto(p RunProvenance, ratifiedFloor float64) *checkspb.RunConfig {
 	return &checkspb.RunConfig{
-		Params:        p.Params,
-		Profiles:      p.Profiles,
-		Intent:        p.Intent,
-		Conventions:   p.Conventions,
-		RatifiedFloor: ratifiedFloor,
+		Params:            p.Params,
+		Profiles:          p.Profiles,
+		Intent:            p.Intent,
+		Conventions:       p.Conventions,
+		RatifiedFloor:     ratifiedFloor,
+		DatasheetsLeftOut: p.DatasheetsLeftOut,
 	}
 }
 

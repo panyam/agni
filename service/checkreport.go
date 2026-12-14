@@ -103,6 +103,9 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 			// This is the run's own record of what its read left out, in the sentence the CLI prints
 			// (agni issue 717).
 			HierarchyNote: report.HierarchyNote(u.String(), run.GetUnexpandedHierarchy()),
+			// The datasheet services the run's config named and this host could not open (agni issue
+			// 2536), as the results document's RunConfig names them.
+			DatasheetsNote: report.DatasheetsNote(ov.DatasheetsLeftOut),
 		}
 		var buf bytes.Buffer
 		// This is the composed catalog, not the selection, so a rule an overlay added has its prose as

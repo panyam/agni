@@ -82,3 +82,40 @@ func TestConfigResolverWithNoDatasheetHostLeavesThemOutAndSaysSo(t *testing.T) {
 		t.Errorf("notes = %q, want one naming each service", notes)
 	}
 }
+
+// The resolution names each datasheet service the host left out, so the run's provenance can say
+// which, beside the note a person reads (agni issue 2536). An opener that serves one service and
+// leaves out a folder names only the folder.
+func TestConfigResolverNamesEachLeftOutDatasheetService(t *testing.T) {
+	uris := []string{"mount://m/params", "https://ds.example.com"}
+	none := &ConfigResolver{}
+	got, err := none.ResolveConfig(context.Background(), &webapi.AnalysisConfig{DatasheetUris: uris}, "p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(got.DatasheetsLeftOut, uris) {
+		t.Errorf("with no opener, left out = %q; want every service, %q", got.DatasheetsLeftOut, uris)
+	}
+	some := &ConfigResolver{Datasheets: func(_ context.Context, us []string, note func(string)) (param.ParamProvider, error) {
+		for _, u := range us {
+			if strings.HasPrefix(u, "mount://") {
+				note(u)
+			}
+		}
+		return param.ParamSet{}, nil
+	}}
+	got, err = some.ResolveConfig(context.Background(), &webapi.AnalysisConfig{DatasheetUris: uris}, "p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := uris[:1]; !slices.Equal(got.DatasheetsLeftOut, want) {
+		t.Errorf("left out = %q; want only the folder, %q", got.DatasheetsLeftOut, want)
+	}
+	all := &ConfigResolver{Datasheets: func(context.Context, []string, func(string)) (param.ParamProvider, error) {
+		return param.ParamSet{}, nil
+	}}
+	got, err = all.ResolveConfig(context.Background(), &webapi.AnalysisConfig{DatasheetUris: uris}, "p")
+	if err != nil || len(got.DatasheetsLeftOut) != 0 {
+		t.Errorf("an opener that serves both left out %q, %v; want none (the control)", got.DatasheetsLeftOut, err)
+	}
+}

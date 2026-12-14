@@ -89,6 +89,7 @@ func (c *ConfigResolver) ResolveConfig(ctx context.Context, cfg *webapi.Analysis
 	}
 	if uris := cfg.GetDatasheetUris(); len(uris) > 0 {
 		note := func(uri string) {
+			out.DatasheetsLeftOut = append(out.DatasheetsLeftOut, uri)
 			if c.Note != nil {
 				c.Note(LeftOutNote(namespace, uri))
 			}
