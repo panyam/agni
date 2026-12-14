@@ -652,12 +652,50 @@ export const journeys: Journey[] = [
             await r.page.mouse.wheel(0, -240);
             found = await named(Math.max(1000, r.pace.settle / 4));
           }
-          if (!found) throw new Error(`no ${net} track carries its name`);
+          if (!found) throw new Error(`no ${net} track carries its name: ${await netLabelState(r.page, net)}`);
         },
       },
     ],
   },
 ];
+
+// netLabelState says what the canvas showed when no track of net took its name, for a run that fails
+// only on a loaded machine (agni issue 2325): how many names it placed and on which nets, how many of
+// the net's drawn elements sit inside the canvas, the canvas's size and the drawing's transform.
+async function netLabelState(page: Page, net: string): Promise<string> {
+  return page
+    .evaluate((n) => {
+      const wrap = document.querySelector<HTMLElement>(".canvas-wrap");
+      const box = wrap?.getBoundingClientRect();
+      const root = document.querySelector<HTMLElement>(".canvas-wrap .net-labels");
+      const named = new Map<string, number>();
+      for (const t of document.querySelectorAll<SVGTextElement>(".canvas-wrap .net-labels text")) {
+        const k = `${t.dataset.net} ${t.dataset.kind}`;
+        named.set(k, (named.get(k) ?? 0) + 1);
+      }
+      const drawn = [...document.querySelectorAll<Element>(".canvas-wrap [data-net]")].filter((e) => e.getAttribute("data-net") === n);
+      const inside = box
+        ? drawn.filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
+          })
+        : [];
+      const layer = [...(wrap?.querySelectorAll<HTMLElement>("[style*='transform']") ?? [])].map((e) => e.style.transform).filter(Boolean);
+      return JSON.stringify({
+        names: root?.dataset.netLabels,
+        placeMs: root?.dataset.netLabelsMs,
+        ownNames: [...named].filter(([k]) => k.startsWith(`${n} `)),
+        otherNets: [...named].length,
+        netDrawn: drawn.length,
+        netInCanvas: inside.length,
+        netVisible: inside.filter((e) => getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden").length,
+        canvas: box ? `${Math.round(box.width)}x${Math.round(box.height)}` : null,
+        transforms: layer.slice(0, 3),
+        highlight: (document.querySelector("[data-highlight]") as HTMLElement | null)?.dataset.highlight?.slice(0, 120),
+      });
+    }, net)
+    .catch((e: unknown) => `(no state: ${String(e)})`);
+}
 
 // netNameOf returns the net the see-net-names journey reads, and its last segment, which the copper
 // carries.
