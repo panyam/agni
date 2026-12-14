@@ -56,8 +56,8 @@ func Pin(m model.Model, ref, pin string) (map[string]string, bool) {
 	return map[string]string{"net": net, "part value": c.GetAttributes()["Value"]}, true
 }
 
-// Net records a net by its name: its member pins, and each member part's value, footprint and
-// do-not-populate flag. A check that judged the net judged the parts on it, so a new value on any of
+// Net records a net by its name: each member pin, as "member R1.2", and each member part's value,
+// footprint and do-not-populate flag. A check that judged the net judged the parts on it, so a new value on any of
 // them reads as a change to the net. It reports false when no net has the name.
 func Net(m model.Model, name string) (map[string]string, bool) {
 	var n *ir.Net
@@ -71,14 +71,11 @@ func Net(m model.Model, name string) (map[string]string, bool) {
 		return nil, false
 	}
 	out := map[string]string{}
-	var members []string
 	parts := map[string]bool{}
 	for _, c := range n.GetConnections() {
-		members = append(members, c.GetComponentRef()+"."+c.GetPinRef())
+		out["member "+c.GetComponentRef()+"."+c.GetPinRef()] = ""
 		parts[c.GetComponentRef()] = true
 	}
-	sort.Strings(members)
-	out["members"] = strings.Join(members, ", ")
 	for ref := range parts {
 		if c := component(m, ref); c != nil {
 			for k, v := range partFields(c, ref+" ") {
@@ -108,7 +105,8 @@ func Subject(m model.Model, kind, ref, pin string) (map[string]string, bool) {
 
 // Read compares the fields recorded when a mark was made with the fields read now. found is false
 // when the anchor names nothing now. The reason names each field that differs, its old value and its
-// new one, in field order.
+// new one, in field order. A part on a net whose fields all went reads as one "C34 is gone", and
+// one whose fields all came as "C34 is new", rather than a line per field.
 func Read(recorded, now map[string]string, found bool) (Reading, string) {
 	if !found {
 		return Missing, "nothing in this revision has its name"
@@ -125,23 +123,60 @@ func Read(recorded, now map[string]string, found bool) (Reading, string) {
 		names = append(names, k)
 	}
 	sort.Strings(names)
+	gone, came := wholeParts(recorded, now), wholeParts(now, recorded)
 	var diffs []string
+	said := map[string]bool{}
 	for _, k := range names {
 		o, oldHas := recorded[k]
 		n, newHas := now[k]
+		part, _, _ := strings.Cut(k, " ")
 		switch {
 		case oldHas && newHas && o != n:
 			diffs = append(diffs, fmt.Sprintf("%s %s to %s", k, show(o), show(n)))
+		case oldHas && !newHas && gone[part]:
+			if !said[part] {
+				diffs = append(diffs, part+" is gone")
+				said[part] = true
+			}
+		case !oldHas && newHas && came[part]:
+			if !said[part] {
+				diffs = append(diffs, part+" is new")
+				said[part] = true
+			}
 		case oldHas && !newHas:
-			diffs = append(diffs, fmt.Sprintf("%s %s is gone", k, show(o)))
+			diffs = append(diffs, strings.TrimSpace(k+" "+o)+" is gone")
 		case !oldHas && newHas:
-			diffs = append(diffs, fmt.Sprintf("%s %s is new", k, show(n)))
+			diffs = append(diffs, strings.TrimSpace(k+" "+n)+" is new")
 		}
 	}
 	if len(diffs) == 0 {
 		return Unchanged, ""
 	}
 	return Changed, strings.Join(diffs, "; ")
+}
+
+// wholeParts are the parts on a net, by their key prefix, whose every field in a is absent from b.
+// "member" and "pin" lead keys of their own and are never parts.
+func wholeParts(a, b map[string]string) map[string]bool {
+	out := map[string]bool{}
+	for k := range a {
+		part, _, ok := strings.Cut(k, " ")
+		if !ok || part == "member" || part == "pin" {
+			continue
+		}
+		if _, seen := out[part]; !seen {
+			out[part] = true
+		}
+		if _, still := b[k]; still {
+			out[part] = false
+		}
+	}
+	for p, all := range out {
+		if !all {
+			delete(out, p)
+		}
+	}
+	return out
 }
 
 func show(v string) string {
