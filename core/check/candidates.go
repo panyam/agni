@@ -2,6 +2,7 @@ package check
 
 import (
 	"context"
+	"slices"
 	"sync"
 
 	"github.com/panyam/agni/core/param"
@@ -60,6 +61,29 @@ func (m *irModel) partCandidates() map[string][]*parampb.PartSpec {
 		}
 		return out
 	}).(map[string][]*parampb.PartSpec)
+}
+
+// PartSpecs answers every datasheet entry a part is judged against: its maker's, or every maker's
+// when it names none (agni issue 2503). A query's facts about a part read these, so a fact holds for
+// a part only as a check would find it. A Model that holds one entry per part answers PartSpec's.
+func PartSpecs(m Model, refDes string) []*parampb.PartSpec {
+	if p, ok := m.(interface {
+		PartSpecs(string) []*parampb.PartSpec
+	}); ok {
+		return p.PartSpecs(refDes)
+	}
+	if s := m.PartSpec(refDes); s != nil {
+		return []*parampb.PartSpec{s}
+	}
+	return nil
+}
+
+// PartSpecs is the irModel's every candidate entry for a part, whatever its candidate index.
+func (m *irModel) PartSpecs(refDes string) []*parampb.PartSpec {
+	if m.specs == nil {
+		return nil
+	}
+	return slices.Clone(m.partCandidates()[refDes])
 }
 
 // candidateRuns is how many times a rule runs: the most entries any one part has, at least 1.

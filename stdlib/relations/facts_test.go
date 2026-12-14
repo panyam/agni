@@ -1467,3 +1467,51 @@ func TestComponentMPNCitesTheBomLineThatSuppliedIt(t *testing.T) {
 		t.Errorf("component.mpn cites %v, want %v", got, want)
 	}
 }
+
+// makerCorpus answers an entry per maker for each part number.
+type makerCorpus map[string][]*parampb.PartSpec
+
+func (c makerCorpus) Lookup(mpn string) *parampb.PartSpec {
+	if s := c[param.MPNKey(mpn)]; len(s) > 0 {
+		return s[0]
+	}
+	return nil
+}
+
+func (c makerCorpus) Candidates(mpn string) []*parampb.PartSpec { return c[param.MPNKey(mpn)] }
+
+// A part number from two makers (agni issue 2503): its param rows come from both entries, and a fact
+// about the part holds as a check would find it, for its own maker's entry, or for every maker's when
+// it names none.
+func TestAPartsFactsFollowEveryMakersEntry(t *testing.T) {
+	acme, beta := esdSpec("DEMO-XCVR", 8000), esdSpec("DEMO-XCVR", 500)
+	acme.Manufacturer, acme.DeviceClass = "Acme", "esd_protection"
+	beta.Manufacturer, beta.DeviceClass = "Beta", "tvs"
+	corpus := makerCorpus{"DEMO-XCVR": {acme, beta}}
+	run := func(maker string) map[string][]facts.Row {
+		d := &ir.Design{Components: []*ir.Component{{RefDes: "U9", Mpn: "DEMO-XCVR", Manufacturer: maker, Prov: &ir.Provenance{SourceFile: "t"}}}}
+		return factsByRelation(mustFacts(check.NewModel(d, check.WithParamProvider(corpus))))
+	}
+
+	none := run("")
+	if got, want := len(none[RelParam]), len(acme.GetParameters())+len(beta.GetParameters()); got != want {
+		t.Errorf("param.max rows naming no maker = %d; want %d, both makers' entries", got, want)
+	}
+	if got := none[RelEsdRated]; len(got) != 0 {
+		t.Errorf("component.esd_rated naming no maker = %+v; want none, since Beta's 500 V is under the floor", got)
+	}
+	if got := none[RelComponentDeviceClass]; len(got) != 0 {
+		t.Errorf("component.device_class naming no maker = %+v; want none, since the makers disagree", got)
+	}
+
+	acmeOnly := run("Acme")
+	if got := acmeOnly[RelEsdRated]; len(got) != 1 {
+		t.Errorf("component.esd_rated naming Acme = %+v; want U9 rated on Acme's 8 kV", got)
+	}
+	if got := acmeOnly[RelComponentDeviceClass]; len(got) != 1 {
+		t.Errorf("component.device_class naming Acme = %+v; want Acme's class", got)
+	}
+	if got, want := len(acmeOnly[RelParam]), len(acme.GetParameters()); got != want {
+		t.Errorf("param.max rows naming Acme = %d; want %d, Acme's alone", got, want)
+	}
+}

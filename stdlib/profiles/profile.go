@@ -21,6 +21,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/classify"
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/query"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
@@ -238,11 +239,12 @@ func (p Profile) IsHost(m check.Model, c *ir.Component) bool {
 	if p.HostClass == "" || m == nil {
 		return false
 	}
-	spec := m.PartSpec(c.GetRefDes())
-	if spec == nil || spec.GetDeviceClass() == "" {
+	// The class the part's candidate entries agree on (agni issue 2503).
+	class := param.AgreedClass(check.PartSpecs(m, c.GetRefDes()))
+	if class == "" {
 		return false
 	}
-	return classify.NormalizeDeviceClass(spec.GetDeviceClass()) == classify.NormalizeDeviceClass(p.HostClass)
+	return classify.NormalizeDeviceClass(class) == classify.NormalizeDeviceClass(p.HostClass)
 }
 
 // anchorSignal returns the profile's anchor signal, or nil when none is declared. The anchor is the

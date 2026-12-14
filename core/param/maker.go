@@ -87,8 +87,14 @@ func ForMaker(specs []*parampb.PartSpec, maker string, name func(string) string)
 // An entry stating no class has no say. When the entries that state one disagree, the part takes
 // none, since a class from one maker's sheet would then stand for another's part.
 func ClassFor(p ParamProvider, mpn, maker string, name func(string) string) string {
+	return AgreedClass(ForMaker(CandidatesOf(p, mpn), maker, name))
+}
+
+// AgreedClass is the device class the entries that state one agree on, or "" when none states one
+// or two disagree. Case and surrounding spaces do not count as a disagreement.
+func AgreedClass(specs []*parampb.PartSpec) string {
 	class := ""
-	for _, s := range ForMaker(CandidatesOf(p, mpn), maker, name) {
+	for _, s := range specs {
 		c := strings.TrimSpace(s.GetDeviceClass())
 		switch {
 		case c == "":
