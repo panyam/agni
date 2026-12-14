@@ -115,8 +115,8 @@ service DesignService {
   // mount. A proposal the request does not name is not added.
   //
   // A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
-  // ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
-  // named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
+  // ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
+  // `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
   // extends a project, the server keeps that project as a library and a rule set, as `agni designs
   // push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
   // symbol folders are shared rather than copied into each design, and a new series goes in the
@@ -666,10 +666,10 @@ enum ArtifactType {
   // `.kicad_sym`, that the design's schematic finds its parts' pins in (agni issue 1756). The view's
   // design.yaml names it under `symbols:`, so a read searches it.
   ARTIFACT_TYPE_SYMBOLS = 5;
-  // ARTIFACT_TYPE_PARAMS is a folder of PartSpec `.textproto` files, the datasheet facts the
-  // design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
-  // stored design checks with the same specs its folder does.
-  ARTIFACT_TYPE_PARAMS = 6;
+  // ARTIFACT_TYPE_PARAMS was a folder of PartSpec `.textproto` files a stored design kept (agni issue
+  // 1922). agni reads datasheet facts only through a datasheet service, so a design.yaml names
+  // `datasheets:` services, and a stored design holding one of these is refused (agni issue 2523).
+  ARTIFACT_TYPE_PARAMS = 6 [deprecated = true];
   // ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
   // names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
   // design.yaml naming it makes an artifact a BOM. The view's design.yaml names it under `bom:`, so

@@ -279,7 +279,7 @@ func (s *RuleSetService) RenderRuleSet(ctx context.Context, req *webapi.RenderRu
 	parts := &webapi.AnalysisConfig{EdgeClasses: cfg.GetEdgeClasses(), GroupKinds: cfg.GetGroupKinds(), Asserts: cfg.GetAsserts()}
 	return renderPack(id, title, []packSection{
 		{"rules", cfg.GetRuleUris()}, {"queries", cfg.GetQuerySetUris()}, {"profiles", cfg.GetProfileUris()},
-		{"params", cfg.GetParamUris()}, {"conventions", conv}, {"", parts},
+		{"datasheets", cfg.GetDatasheetUris()}, {"conventions", conv}, {"", parts},
 	})
 }
 

@@ -14,7 +14,7 @@ answers "where did this number come from", so a value and its provenance are bot
 same seeded spec.
 
 This is the datasheet tier of the query surface. It is EMPTY unless `agni` is run with
-`--params <dir>` pointing at a seeded `PartSpec` corpus, so a rule reading it reports not-applicable
+`--datasheets <dir>` pointing at a seeded `PartSpec` corpus, so a rule reading it reports not-applicable
 rather than a false pass.
 
 ### For hardware engineers
@@ -45,7 +45,7 @@ component's MPN via `Model.ComponentMPN` and its spec via `Model.PartSpec`, dedu
 emits one row per `spec.Parameters` entry. `Value` is the SourceDoc title resolved from the
 parameter's `doc_ref`, `Qualifier` is the page, and `Conditions` is the table/figure. It shares the
 join and dedup shape of `paramFacts`; the two differ only in which fields they surface. Empty
-without `--params`.
+without `--datasheets`.
 
 **The page binds as a STRING, and it moved there deliberately.** It used to sit in `Num`, the
 numeric slot. There it carried no `BaseUnit`, so it compared against any bare literal and unified
@@ -55,7 +55,7 @@ string costs nothing (agni issue 545). Write `?page = "6"` rather than `?page = 
 
 ### Datalog
 
-Needs `--params`. Cite every datasheet parameter of each part, as MPN, symbol, document, page, and
+Needs `--datasheets`. Cite every datasheet parameter of each part, as MPN, symbol, document, page, and
 section:
 
 ```

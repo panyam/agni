@@ -225,16 +225,23 @@ func inputsCurrent(p partProducer, have, want string, serving bool) bool {
 	return have == want
 }
 
-// ruleSetParams names a rule set's datasheet params and their files' content, or is "" for a rule
-// set that holds none.
+// ruleSetParams names a rule set's datasheet services, or is "" for a rule set that names none. A
+// service's own generation says when its answers move, so its URL alone names it here. A record
+// kept before agni issue 2523 may name params folders, and their files' content goes in too.
 func ruleSetParams(p *storepb.KeptRecord) string {
-	uris := p.GetConfig().GetParamUris()
-	if len(uris) == 0 {
+	//lint:ignore SA1019 a record kept before agni issue 2523 may still name params folders, and the resolver refuses them by name.
+	folders := p.GetConfig().GetParamUris()
+	services := p.GetConfig().GetDatasheetUris()
+	if len(folders) == 0 && len(services) == 0 {
 		return ""
 	}
 	h := sha256.New()
-	params := &webapi.AnalysisConfig{ParamUris: uris}
-	for _, u := range uris {
+	for _, u := range services {
+		fmt.Fprintf(h, "datasheets\x00%s\x00", u)
+	}
+	//lint:ignore SA1019 a record kept before agni issue 2523 may still name params folders, and the resolver refuses them by name.
+	params := &webapi.AnalysisConfig{ParamUris: folders}
+	for _, u := range folders {
 		fmt.Fprintf(h, "uri\x00%s\x00", u)
 	}
 	for _, f := range p.GetFiles() {

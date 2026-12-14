@@ -92,8 +92,8 @@ part of the viewer's `web/`. From a checkout, `make dsserve DATASHEET_DIR=~/data
 two link to each other only when told where the other is: `agni serve --datasheets-url
 http://host:8090` shows the landing page's Datasheets card, and `agnids serve --viewer-url
 http://host:8080` makes the workbench's heading link home. The same service can also serve a
-published corpus of PartSpecs with `--corpus <dir>`. `agni serve --params-url http://host:8090`
-reads that corpus in place of a `--params` directory (see
+published corpus of PartSpecs with `--corpus <dir>`. `agni serve --datasheets http://host:8090`
+reads that corpus in place of a `--datasheets` directory (see
 [Datasheets](../datasheets/#serving-a-shared-corpus)).
 
 Two ways to avoid typing it every time:
@@ -159,7 +159,7 @@ for a browser. The server asks for the contents it does not already hold, so a s
 unchanged design sends the manifest alone. A server started with `--upload-max-bytes 0` takes no
 files. Otherwise it keeps what it was sent up to that limit, 1 GB by default.
 The server answers with its own datasheet corpus and profiles, the ones it was started with. So
-`--params` and `--profile-path` are refused with `--remote` rather than ignored. So is `--timing`,
+`--datasheets` and `--profile-path` are refused with `--remote` rather than ignored. So is `--timing`,
 since it would time this process. The server's own `--slow-request` and the `Agni-Timing` header time
 the request where it runs. The server scores and returns a review without storing it, so the review
 leaves nothing in the server's list. `stats`, `diff`, `render` and the
@@ -455,10 +455,10 @@ libraries and its project's rule sets, and says so. The files themselves are sto
 `--no-symbol-copy` leaves the design's own symbol folders out, for symbols a library already holds,
 and names each one it left out.
 
-A folder the `design.yaml` names under `params:` is kept the same way, as an artifact of its own,
-whether the design was added, pushed or uploaded (agni issue 1922). So `agni check designs/<id>`
-reads the datasheet facts that `agni check <folder>` reads. Glasgow's `params/` holds U15's
-TPD3S014 spec, and without it a stored Glasgow failed `input-protection` on its USB-C VBUS.
+A folder the `design.yaml` names under `datasheets:` is not kept. A server reads datasheet facts from
+its own datasheet service, `serve --datasheets`, so publish a design's facts there (agni issue 2523).
+Glasgow's `params/` holds U15's TPD3S014 spec, and a stored Glasgow on a server whose corpus lacks it
+fails `input-protection` on its USB-C VBUS.
 
 The bill of materials the `design.yaml` names under `bom:` is kept too, as an artifact named `bom`
 (agni issue 2106). So the `bom-*` rules run on `agni check designs/<id>` as they do on the folder.
@@ -584,7 +584,7 @@ server prepares into parts before anyone opens it (agni issue 2268). In a serve.
 each Event Grid delivery for it. A folder's files may land one at a time, and a later look adds what
 landed late, such as a board after its schematic. Each design it makes follows its files, as a
 linked design does, so a board replaced in the container syncs into its design and is prepared
-again. A design whose `design.yaml` extends a project, or names a symbols or params folder, in the
+again. A design whose `design.yaml` extends a project, or names a symbols folder, in the
 same container is read with them, from the container as it is now (agni issue 2293). The container
 can be empty when the server mounts it, as a new drop container is, and the server is ready at once.
 A design id that the mount did not make is left alone, and a folder that leaves the container keeps
@@ -993,7 +993,7 @@ docker run -p 8090:8090 --user $(id -u):$(id -g) -v ~/datasheets/ti:/datasheets/
 
 Every subdirectory of `/datasheets` becomes a mount named after itself, as `/workspace` does in the
 `agni` image. They can be read-only. `/corpus` is the corpus store. It holds the workbench's drafts,
-the published specs that `agni serve --params-url` reads, and under `derived/` each PDF's extracted
+the published specs that `agni serve --datasheets` reads, and under `derived/` each PDF's extracted
 doc-IR and annotations, so mount a directory there to keep them. The image also reads `agni`'s
 records and files from `/var/lib/agni`, so mounting the `agni` service's volume there read-only
 shows the mounts `agni serve` made at runtime in the workbench too. It sees a new one within a
@@ -1079,7 +1079,7 @@ address, with a warning, or behind a proxy that ends TLS, as
 `agnids` takes the same three flags and checks the same tokens, read from the `--store` it shares
 with `agni serve` (agni issue 1765). Without them, anyone who can reach it can write through the
 datasheets workbench. A browser signs in to it separately, at its own `/signin`. An `agni serve`
-with `--params-url` pointing at an `agnids` that asks for tokens sends the one in its own
+with `--datasheets` pointing at an `agnids` that asks for tokens sends the one in its own
 `AGNI_TOKEN`, so the operator makes a token for the server too.
 
 A team whose certificate comes from its own CA hands each client the CA's file. The TypeScript client

@@ -4,7 +4,7 @@
 name: rule-authoring
 title: Writing check rules in Datalog
 
-params: [params]
+datasheets: [file://./params]
 # Each file in rules/ is one rule. rules-pending/ holds a rule the language cannot say yet, so it is
 # not listed here, and the exercise compiles it on its own to show what blocks it.
 rules: [rules]

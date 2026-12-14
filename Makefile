@@ -179,10 +179,13 @@ build: ui
 # version a seed is built under (agni issue 1525).
 agni:
 	$(GO) build -ldflags "-X github.com/panyam/agni/internal/wasmengine.buildID=$(WASM_BUILD_ID)" -o bin/agni ./cmd/agni
+	cd datasheet && $(GO) build -o $(CURDIR)/bin/agnids ./cmd/agnids
 
-# Install the agni CLI into GOBIN (falls back to GOPATH/bin).
+# Install the agni CLI into GOBIN (falls back to GOPATH/bin). agnids goes beside agni, where agni
+# finds it for a project's datasheets folder (agni issue 2523).
 install:
 	$(GO) install -ldflags "-X github.com/panyam/agni/internal/wasmengine.buildID=$(WASM_BUILD_ID)" ./cmd/agni
+	cd datasheet && $(GO) install ./cmd/agnids
 
 # Static analysis over the engine module (the examples-test loop builds the example modules).
 vet:
@@ -421,13 +424,15 @@ dist:
 	@set -e; export COPYFILE_DISABLE=1; rm -rf "$(DIST_DIR)"; mkdir -p "$(DIST_DIR)"; out=$$(cd "$(DIST_DIR)" && pwd); \
 	(cd web && tar --no-xattrs -czf "$$out/agni-web-$(V).tar.gz" templates static/*.js static/*.css); \
 	for p in $(DIST_PLATFORMS); do \
-		os=$${p%/*}; arch=$${p#*/}; name=agni_$(V)_$${os}_$${arch}; exe=agni; \
-		if [ "$$os" = windows ]; then exe=agni.exe; fi; \
+		os=$${p%/*}; arch=$${p#*/}; name=agni_$(V)_$${os}_$${arch}; exe=agni; ds=agnids; \
+		if [ "$$os" = windows ]; then exe=agni.exe; ds=agnids.exe; fi; \
 		echo "building $$name"; \
 		mkdir -p "$$out/$$name"; \
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -tags embedweb \
 			-ldflags "-s -w -X github.com/panyam/agni/internal/version.stamped=$(V)" \
 			-o "$$out/$$name/$$exe" ./cmd/agni; \
+		(cd datasheet && CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch $(GO) build -trimpath -ldflags "-s -w" \
+			-o "$$out/$$name/$$ds" ./cmd/agnids); \
 		cp LICENSE README.md "$$out/$$name/"; \
 		if [ "$$os" = windows ]; then (cd "$$out" && zip -qrX "$$name.zip" "$$name"); \
 		else tar --no-xattrs -C "$$out" -czf "$$out/$$name.tar.gz" "$$name"; fi; \
@@ -818,7 +823,7 @@ serve: ui
 # docling venv. VIEWER_URL links the workbench's heading back to a running viewer.
 #
 # CORPUS_DIR is the corpus store: the workbench's drafts and the published specs, which `agni serve
-# --params-url http://localhost:8090` reads (agni issue 749). A fresh one is created on first use,
+# --datasheets http://localhost:8090` reads (agni issue 749). A fresh one is created on first use,
 # and agnids indexes it at start.
 #   make dsserve DATASHEET_DIR=/path/to/datasheets
 #   make dsserve DATASHEET_DIR=/path/to/datasheets CORPUS_DIR=/path/to/corpus

@@ -141,10 +141,12 @@ func hasRulePrefix(keys []string, prefix string) bool {
 // the rule set's naming rules to it. The rule set takes the project's name, so its profile rules are
 // named as the folder's are.
 func TestACheckUnderAProjectsLibraryAndRuleSetMatchesTheFolder(t *testing.T) {
-	srv := designServer(t, t.TempDir(), t.TempDir())
 	project := tutorialProject(t)
-	if out := pushProject(t, srv.URL, project); !strings.Contains(out, "profiles: profiles") || !strings.Contains(out, "params: params") {
-		t.Fatalf("pushing the project printed %q; want the rule set's profiles and params", out)
+	srv := designServerReading(t, t.TempDir(), t.TempDir(), filepath.Join(project, "params"))
+	// The project's datasheets folder stays on this machine, so the rule set names no datasheets and
+	// the server reads its own (agni issue 2523).
+	if out := pushProject(t, srv.URL, project); !strings.Contains(out, "profiles: profiles") || strings.Contains(out, "datasheets:") {
+		t.Fatalf("pushing the project printed %q; want the rule set's profiles and no datasheets", out)
 	}
 	design := filepath.Join(project, "boards", "gw")
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
@@ -275,8 +277,8 @@ func TestASnapshotRereadsWhenItsRuleSetChanges(t *testing.T) {
 // (agni issues 1746, 2451). The verdicts carry what each section shows, so the CLI needs none of the
 // rule set's rules.
 func TestVerdictsUnderARuleSetMatchTheFolder(t *testing.T) {
-	srv := designServer(t, t.TempDir(), t.TempDir())
 	project := tutorialProject(t)
+	srv := designServerReading(t, t.TempDir(), t.TempDir(), filepath.Join(project, "params"))
 	pushProject(t, srv.URL, project)
 	design := filepath.Join(project, "boards", "gw")
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
@@ -303,8 +305,8 @@ func TestVerdictsUnderARuleSetMatchTheFolder(t *testing.T) {
 // review designs/<d> --rule-set runs the rule set's checklist, its first by default or one by name,
 // and each item reads as review on the folder reads it (agni issues 1746, 2451).
 func TestAReviewUnderARuleSetMatchesTheFolder(t *testing.T) {
-	srv := designServer(t, t.TempDir(), t.TempDir())
 	project := tutorialProject(t)
+	srv := designServerReading(t, t.TempDir(), t.TempDir(), filepath.Join(project, "params"))
 	pushProject(t, srv.URL, project)
 	design := filepath.Join(project, "boards", "gw")
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
@@ -496,8 +498,8 @@ func reviewOutcomes(t *testing.T, args ...string) []string {
 // A changed profile moves the rule set and leaves the library as it was.
 func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	ctx := context.Background()
-	srv := designServer(t, t.TempDir(), t.TempDir())
 	project := tutorialProject(t)
+	srv := designServerReading(t, t.TempDir(), t.TempDir(), filepath.Join(project, "params"))
 	design := filepath.Join(project, "boards", "gw")
 	libs := webapiconnect.NewLibraryServiceClient(http.DefaultClient, srv.URL)
 	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, srv.URL)

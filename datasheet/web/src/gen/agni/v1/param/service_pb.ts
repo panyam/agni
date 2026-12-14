@@ -12,7 +12,67 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/param/service.proto.
  */
 export const file_agni_v1_param_service: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3BhcmFtL3NlcnZpY2UucHJvdG8SDWFnbmkudjEucGFyYW0iKAoYQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0EgwKBG1wbnMYASADKAkiVwoZQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBCIWChRHZXRHZW5lcmF0aW9uUmVxdWVzdCIrChVHZXRHZW5lcmF0aW9uUmVzcG9uc2USEgoKZ2VuZXJhdGlvbhgBIAEoBCI4ChdSZXNvbHZlUGFydFNwZWNzUmVxdWVzdBIMCgRtcG5zGAEgAygJEg8KB3N5bWJvbHMYAiADKAkihgEKGFJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZRImCgVzcGVjcxgBIAMoCzIXLmFnbmkudjEucGFyYW0uUGFydFNwZWMSEgoKZ2VuZXJhdGlvbhgCIAEoBBIuCgtyZXNvbHV0aW9ucxgDIAMoCzIZLmFnbmkudjEucGFyYW0uUmVzb2x1dGlvbiJsCgpSZXNvbHV0aW9uEgsKA21wbhgBIAEoCRIOCgZzeW1ib2wYAiABKAkSLwoGc291cmNlGAMgASgOMh8uYWduaS52MS5wYXJhbS5SZXNvbHV0aW9uU291cmNlEhAKCGRvY3VtZW50GAQgASgJMroCCg9QYXJ0U3BlY1NlcnZpY2USZgoRQmF0Y2hHZXRQYXJ0U3BlY3MSJy5hZ25pLnYxLnBhcmFtLkJhdGNoR2V0UGFydFNwZWNzUmVxdWVzdBooLmFnbmkudjEucGFyYW0uQmF0Y2hHZXRQYXJ0U3BlY3NSZXNwb25zZRJaCg1HZXRHZW5lcmF0aW9uEiMuYWduaS52MS5wYXJhbS5HZXRHZW5lcmF0aW9uUmVxdWVzdBokLmFnbmkudjEucGFyYW0uR2V0R2VuZXJhdGlvblJlc3BvbnNlEmMKEFJlc29sdmVQYXJ0U3BlY3MSJi5hZ25pLnYxLnBhcmFtLlJlc29sdmVQYXJ0U3BlY3NSZXF1ZXN0GicuYWduaS52MS5wYXJhbS5SZXNvbHZlUGFydFNwZWNzUmVzcG9uc2VCLVorZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9wYXJhbWIGcHJvdG8z", [file_agni_v1_param_param]);
+  fileDesc("ChthZ25pL3YxL3BhcmFtL3NlcnZpY2UucHJvdG8SDWFnbmkudjEucGFyYW0iPQoUTGlzdFBhcnRTcGVjc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkibAoVTGlzdFBhcnRTcGVjc1Jlc3BvbnNlEiYKBXNwZWNzGAEgAygLMhcuYWduaS52MS5wYXJhbS5QYXJ0U3BlYxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEgoKZ2VuZXJhdGlvbhgDIAEoBCIoChhCYXRjaEdldFBhcnRTcGVjc1JlcXVlc3QSDAoEbXBucxgBIAMoCSJXChlCYXRjaEdldFBhcnRTcGVjc1Jlc3BvbnNlEiYKBXNwZWNzGAEgAygLMhcuYWduaS52MS5wYXJhbS5QYXJ0U3BlYxISCgpnZW5lcmF0aW9uGAIgASgEIhYKFEdldEdlbmVyYXRpb25SZXF1ZXN0IisKFUdldEdlbmVyYXRpb25SZXNwb25zZRISCgpnZW5lcmF0aW9uGAEgASgEIjgKF1Jlc29sdmVQYXJ0U3BlY3NSZXF1ZXN0EgwKBG1wbnMYASADKAkSDwoHc3ltYm9scxgCIAMoCSKGAQoYUmVzb2x2ZVBhcnRTcGVjc1Jlc3BvbnNlEiYKBXNwZWNzGAEgAygLMhcuYWduaS52MS5wYXJhbS5QYXJ0U3BlYxISCgpnZW5lcmF0aW9uGAIgASgEEi4KC3Jlc29sdXRpb25zGAMgAygLMhkuYWduaS52MS5wYXJhbS5SZXNvbHV0aW9uImwKClJlc29sdXRpb24SCwoDbXBuGAEgASgJEg4KBnN5bWJvbBgCIAEoCRIvCgZzb3VyY2UYAyABKA4yHy5hZ25pLnYxLnBhcmFtLlJlc29sdXRpb25Tb3VyY2USEAoIZG9jdW1lbnQYBCABKAkylgMKD1BhcnRTcGVjU2VydmljZRJmChFCYXRjaEdldFBhcnRTcGVjcxInLmFnbmkudjEucGFyYW0uQmF0Y2hHZXRQYXJ0U3BlY3NSZXF1ZXN0GiguYWduaS52MS5wYXJhbS5CYXRjaEdldFBhcnRTcGVjc1Jlc3BvbnNlEloKDUdldEdlbmVyYXRpb24SIy5hZ25pLnYxLnBhcmFtLkdldEdlbmVyYXRpb25SZXF1ZXN0GiQuYWduaS52MS5wYXJhbS5HZXRHZW5lcmF0aW9uUmVzcG9uc2USYwoQUmVzb2x2ZVBhcnRTcGVjcxImLmFnbmkudjEucGFyYW0uUmVzb2x2ZVBhcnRTcGVjc1JlcXVlc3QaJy5hZ25pLnYxLnBhcmFtLlJlc29sdmVQYXJ0U3BlY3NSZXNwb25zZRJaCg1MaXN0UGFydFNwZWNzEiMuYWduaS52MS5wYXJhbS5MaXN0UGFydFNwZWNzUmVxdWVzdBokLmFnbmkudjEucGFyYW0uTGlzdFBhcnRTcGVjc1Jlc3BvbnNlQi1aK2dpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvcGFyYW1iBnByb3RvMw", [file_agni_v1_param_param]);
+
+/**
+ * @generated from message agni.v1.param.ListPartSpecsRequest
+ */
+export type ListPartSpecsRequest = Message<"agni.v1.param.ListPartSpecsRequest"> & {
+  /**
+   * page_size caps the specs in one page. Zero or less asks for the server's default, and a server
+   * may return fewer than asked.
+   *
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize: number;
+
+  /**
+   * page_token is the next_page_token of the page before, empty for the first page.
+   *
+   * @generated from field: string page_token = 2;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.param.ListPartSpecsRequest.
+ * Use `create(ListPartSpecsRequestSchema)` to create a new message.
+ */
+export const ListPartSpecsRequestSchema: GenMessage<ListPartSpecsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_param_service, 0);
+
+/**
+ * @generated from message agni.v1.param.ListPartSpecsResponse
+ */
+export type ListPartSpecsResponse = Message<"agni.v1.param.ListPartSpecsResponse"> & {
+  /**
+   * specs holds the page's specs in order of part number, compared case-insensitively.
+   *
+   * @generated from field: repeated agni.v1.param.PartSpec specs = 1;
+   */
+  specs: PartSpec[];
+
+  /**
+   * next_page_token asks for the page after this one, and is empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+
+  /**
+   * generation is the corpus generation this page was read at.
+   *
+   * @generated from field: uint64 generation = 3;
+   */
+  generation: bigint;
+};
+
+/**
+ * Describes the message agni.v1.param.ListPartSpecsResponse.
+ * Use `create(ListPartSpecsResponseSchema)` to create a new message.
+ */
+export const ListPartSpecsResponseSchema: GenMessage<ListPartSpecsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_param_service, 1);
 
 /**
  * @generated from message agni.v1.param.BatchGetPartSpecsRequest
@@ -29,7 +89,7 @@ export type BatchGetPartSpecsRequest = Message<"agni.v1.param.BatchGetPartSpecsR
  * Use `create(BatchGetPartSpecsRequestSchema)` to create a new message.
  */
 export const BatchGetPartSpecsRequestSchema: GenMessage<BatchGetPartSpecsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 0);
+  messageDesc(file_agni_v1_param_service, 2);
 
 /**
  * @generated from message agni.v1.param.BatchGetPartSpecsResponse
@@ -57,7 +117,7 @@ export type BatchGetPartSpecsResponse = Message<"agni.v1.param.BatchGetPartSpecs
  * Use `create(BatchGetPartSpecsResponseSchema)` to create a new message.
  */
 export const BatchGetPartSpecsResponseSchema: GenMessage<BatchGetPartSpecsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 1);
+  messageDesc(file_agni_v1_param_service, 3);
 
 /**
  * @generated from message agni.v1.param.GetGenerationRequest
@@ -70,7 +130,7 @@ export type GetGenerationRequest = Message<"agni.v1.param.GetGenerationRequest">
  * Use `create(GetGenerationRequestSchema)` to create a new message.
  */
 export const GetGenerationRequestSchema: GenMessage<GetGenerationRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 2);
+  messageDesc(file_agni_v1_param_service, 4);
 
 /**
  * @generated from message agni.v1.param.GetGenerationResponse
@@ -87,7 +147,7 @@ export type GetGenerationResponse = Message<"agni.v1.param.GetGenerationResponse
  * Use `create(GetGenerationResponseSchema)` to create a new message.
  */
 export const GetGenerationResponseSchema: GenMessage<GetGenerationResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 3);
+  messageDesc(file_agni_v1_param_service, 5);
 
 /**
  * @generated from message agni.v1.param.ResolvePartSpecsRequest
@@ -113,7 +173,7 @@ export type ResolvePartSpecsRequest = Message<"agni.v1.param.ResolvePartSpecsReq
  * Use `create(ResolvePartSpecsRequestSchema)` to create a new message.
  */
 export const ResolvePartSpecsRequestSchema: GenMessage<ResolvePartSpecsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 4);
+  messageDesc(file_agni_v1_param_service, 6);
 
 /**
  * @generated from message agni.v1.param.ResolvePartSpecsResponse
@@ -147,7 +207,7 @@ export type ResolvePartSpecsResponse = Message<"agni.v1.param.ResolvePartSpecsRe
  * Use `create(ResolvePartSpecsResponseSchema)` to create a new message.
  */
 export const ResolvePartSpecsResponseSchema: GenMessage<ResolvePartSpecsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 5);
+  messageDesc(file_agni_v1_param_service, 7);
 
 /**
  * Resolution says how one asked-for parameter of one part was answered.
@@ -186,7 +246,7 @@ export type Resolution = Message<"agni.v1.param.Resolution"> & {
  * Use `create(ResolutionSchema)` to create a new message.
  */
 export const ResolutionSchema: GenMessage<Resolution> = /*@__PURE__*/
-  messageDesc(file_agni_v1_param_service, 6);
+  messageDesc(file_agni_v1_param_service, 8);
 
 /**
  * PartSpecService is the READ side of a published PartSpec corpus, and part of the engine's contract
@@ -244,6 +304,20 @@ export const PartSpecService: GenService<{
     methodKind: "unary";
     input: typeof ResolvePartSpecsRequestSchema;
     output: typeof ResolvePartSpecsResponseSchema;
+  },
+  /**
+   * ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+   * the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+   * generation it was read at. A reader that sees the generation move between pages starts again,
+   * since a page token names a place in one generation. A server that cannot list its corpus
+   * answers UNIMPLEMENTED.
+   *
+   * @generated from rpc agni.v1.param.PartSpecService.ListPartSpecs
+   */
+  listPartSpecs: {
+    methodKind: "unary";
+    input: typeof ListPartSpecsRequestSchema;
+    output: typeof ListPartSpecsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_param_service, 0);

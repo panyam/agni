@@ -328,7 +328,7 @@ asks for one (agni issue 2122). warmSeeds: true warms one for every design a req
 keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
 {{- if include "agni.otelOn" . }}{{ $_ := set $cfg "otel" true }}{{ end -}}
-{{- with include "agni.paramsURL" . }}{{ $_ := set $cfg "params_url" . }}{{ end -}}
+{{- with include "agni.paramsURL" . }}{{ $_ := set $cfg "datasheets" (list .) }}{{ end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -38,7 +39,7 @@ func conformanceModels(t *testing.T) map[string]check.Model {
 	out := map[string]check.Model{}
 	for _, sc := range sidecars {
 		fixture := strings.TrimSuffix(sc, ".expect.yaml")
-		m, err := readModelWithParams(fixture, filepath.Join("testdata", "conformance", "params"))
+		m, err := readModelWithDatasheets(context.Background(), fixture, []string{filepath.Join("testdata", "conformance", "params")})
 		if err != nil {
 			t.Fatalf("readModel %s: %v", fixture, err)
 		}

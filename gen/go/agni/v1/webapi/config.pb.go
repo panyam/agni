@@ -57,8 +57,19 @@ type AnalysisConfig struct {
 	Conventions *config.NamingConvention `protobuf:"bytes,1,opt,name=conventions,proto3" json:"conventions,omitempty"`
 	// profile_uris are the interface-profile declarations composed into the catalog.
 	ProfileUris []string `protobuf:"bytes,3,rep,name=profile_uris,json=profileUris,proto3" json:"profile_uris,omitempty"`
-	// param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+	// param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+	// through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+	// fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+	// to say so.
+	//
+	// Deprecated: Marked as deprecated in agni/v1/webapi/config.proto.
 	ParamUris []string `protobuf:"bytes,4,rep,name=param_uris,json=paramUris,proto3" json:"param_uris,omitempty"`
+	// datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+	// seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+	// which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+	// project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+	// refuses a folder (agni issue 2523).
+	DatasheetUris []string `protobuf:"bytes,20,rep,name=datasheet_uris,json=datasheetUris,proto3" json:"datasheet_uris,omitempty"`
 	// checklists are the project's review manifests by name, in the order project.yaml writes them
 	// (agni issue 828). The first is the project's default, and a review runs it when no checklist is
 	// named. They are VALUES like conventions, because a review run takes its manifest as a value
@@ -197,9 +208,17 @@ func (x *AnalysisConfig) GetProfileUris() []string {
 	return nil
 }
 
+// Deprecated: Marked as deprecated in agni/v1/webapi/config.proto.
 func (x *AnalysisConfig) GetParamUris() []string {
 	if x != nil {
 		return x.ParamUris
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetDatasheetUris() []string {
+	if x != nil {
+		return x.DatasheetUris
 	}
 	return nil
 }
@@ -586,12 +605,13 @@ var File_agni_v1_webapi_config_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\"\x8a\t\n" +
+	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\"\xb5\t\n" +
 	"\x0eAnalysisConfig\x12B\n" +
 	"\vconventions\x18\x01 \x01(\v2 .agni.v1.config.NamingConventionR\vconventions\x12!\n" +
-	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12\x1d\n" +
+	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12!\n" +
 	"\n" +
-	"param_uris\x18\x04 \x03(\tR\tparamUris\x12>\n" +
+	"param_uris\x18\x04 \x03(\tB\x02\x18\x01R\tparamUris\x12%\n" +
+	"\x0edatasheet_uris\x18\x14 \x03(\tR\rdatasheetUris\x12>\n" +
 	"\n" +
 	"checklists\x18\f \x03(\v2\x1e.agni.v1.webapi.NamedChecklistR\n" +
 	"checklists\x124\n" +

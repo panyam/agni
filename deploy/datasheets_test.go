@@ -37,8 +37,8 @@ func TestTheDatasheetPieceRunsReadPodsOverABucketCorpus(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"agni"} {
-		if v, _ := argValue(flagsOf(t, ms, name), "--params-url"); v != "http://agni-params:8090" {
-			t.Errorf("%s reads --params-url=%q; want the read pods' Service", name, v)
+		if v, _ := argValue(flagsOf(t, ms, name), "--datasheets"); v != "http://agni-params:8090" {
+			t.Errorf("%s reads --datasheets=%q; want the read pods' Service", name, v)
 		}
 	}
 }
@@ -65,12 +65,12 @@ func TestOneReadPodSharesTheCorpusClaimAndTwoAreRefused(t *testing.T) {
 // datasheet service for several installs does. With neither, the agni pods read no corpus.
 func TestParamsURLNamesAnotherReleasesReadService(t *testing.T) {
 	ms := mustRender(t, "params.url=http://ds-params.datasheets.svc:8090")
-	if v, _ := argValue(flagsOf(t, ms, "agni"), "--params-url"); v != "http://ds-params.datasheets.svc:8090" {
-		t.Errorf("agni reads --params-url=%q; want params.url", v)
+	if v, _ := argValue(flagsOf(t, ms, "agni"), "--datasheets"); v != "http://ds-params.datasheets.svc:8090" {
+		t.Errorf("agni reads --datasheets=%q; want params.url", v)
 	}
 	ms = mustRender(t)
-	if v, ok := argValue(flagsOf(t, ms, "agni"), "--params-url"); ok {
-		t.Errorf("with no datasheet piece and no params.url, agni reads --params-url=%q; want none", v)
+	if v, ok := argValue(flagsOf(t, ms, "agni"), "--datasheets"); ok {
+		t.Errorf("with no datasheet piece and no params.url, agni reads --datasheets=%q; want none", v)
 	}
 	for _, m := range ms {
 		if m.Metadata.Name == "agni-params" {

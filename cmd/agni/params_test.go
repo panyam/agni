@@ -88,7 +88,7 @@ func TestParamsRendersTheRecord(t *testing.T) {
 	seedParams(t, filepath.Join(dir, "p"), staleSpec)
 	t.Chdir(dir)
 
-	got := paramsOut(t, "params", "ACME-LDO", "--params", "p")
+	got := paramsOut(t, "params", "ACME-LDO", "--datasheets", "p")
 	for _, want := range []string{
 		"ACME-LDO", "Acme", "ldo",
 		"ACME-LDO Rev B", // the document revision the corpus holds
@@ -114,7 +114,7 @@ func TestParamsNamesBothRevisionsForAStaleVerification(t *testing.T) {
 	seedParams(t, filepath.Join(dir, "p"), staleSpec)
 	t.Chdir(dir)
 
-	got := paramsOut(t, "params", "ACME-LDO", "--params", "p")
+	got := paramsOut(t, "params", "ACME-LDO", "--datasheets", "p")
 	if !strings.Contains(got, "stale") {
 		t.Errorf("a verification pinned to a superseded revision must report stale:\n%s", got)
 	}
@@ -138,10 +138,10 @@ func TestParamsMPNMatchIsCaseInsensitiveButNotFuzzy(t *testing.T) {
 	seedParams(t, filepath.Join(dir, "p"), staleSpec)
 	t.Chdir(dir)
 
-	if got := paramsOut(t, "params", "acme-ldo", "--params", "p"); !strings.Contains(got, "ACME-LDO") {
+	if got := paramsOut(t, "params", "acme-ldo", "--datasheets", "p"); !strings.Contains(got, "ACME-LDO") {
 		t.Errorf("lower-cased MPN did not match:\n%s", got)
 	}
-	if err := paramsErr(t, "params", "ACME-LDO-2", "--params", "p"); err == nil {
+	if err := paramsErr(t, "params", "ACME-LDO-2", "--datasheets", "p"); err == nil {
 		t.Error("a near-miss MPN matched; it is a different part until a human says otherwise")
 	}
 }
@@ -153,7 +153,7 @@ func TestParamsMissIsAnError(t *testing.T) {
 	seedParams(t, filepath.Join(dir, "p"), staleSpec)
 	t.Chdir(dir)
 
-	err := paramsErr(t, "params", "NOSUCHPART", "--params", "p")
+	err := paramsErr(t, "params", "NOSUCHPART", "--datasheets", "p")
 	if err == nil {
 		t.Fatal("a miss returned no error")
 	}
@@ -172,7 +172,7 @@ func TestParamsNeedsACorpus(t *testing.T) {
 	}
 	// Naming both routes in, since "no corpus" without them leaves the reader to guess which flag
 	// they were supposed to pass.
-	for _, want := range []string{"--params", "--design"} {
+	for _, want := range []string{"--datasheets", "--design"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("the error does not mention %s: %v", want, err)
 		}
@@ -186,7 +186,7 @@ func TestParamsJSONIsTheRecordItself(t *testing.T) {
 	seedParams(t, filepath.Join(dir, "p"), staleSpec)
 	t.Chdir(dir)
 
-	got := paramsOut(t, "params", "ACME-LDO", "--params", "p", "--format", "json")
+	got := paramsOut(t, "params", "ACME-LDO", "--datasheets", "p", "--format", "json")
 	var spec parampb.PartSpec
 	if err := protojson.Unmarshal([]byte(got), &spec); err != nil {
 		t.Fatalf("output is not a PartSpec: %v\n%s", err, got)
@@ -238,7 +238,7 @@ parameters {
 }
 `
 	}
-	mk("project.yaml", "name: board\ntitle: Test project\nparams: [params]\n")
+	mk("project.yaml", "name: board\ntitle: Test project\ndatasheets: [file://./params]\n")
 	mk("params/seeded.textproto", spec("4.6"))
 	mk("designs/board/design.yaml", "name: board\nextends: ../../project.yaml\ntitle: Test board\nentry: board.edn\n")
 	mk("designs/board/board.edn", mpnEDN)
@@ -247,7 +247,7 @@ parameters {
 	mk("other/unseeded-by-project.textproto", strings.Replace(spec("12"), `mpn: "ACME-SEEDED"`, `mpn: "ACME-OTHER"`, 1))
 	t.Chdir(proj)
 
-	got := paramsOut(t, "params", "ACME-SEEDED", "--design", "designs/board/board.edn", "--params", "other")
+	got := paramsOut(t, "params", "ACME-SEEDED", "--design", "designs/board/board.edn", "--datasheets", "other")
 	if !strings.Contains(got, "4.6") {
 		t.Errorf("the project's own params/ did not win over --params for a part it seeds (Overlay.SpecsOver):\n%s", got)
 	}
@@ -261,7 +261,7 @@ parameters {
 	var out, notes bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&notes)
-	cmd.SetArgs([]string{"params", "ACME-OTHER", "--design", "designs/board/board.edn", "--params", "other"})
+	cmd.SetArgs([]string{"params", "ACME-OTHER", "--design", "designs/board/board.edn", "--datasheets", "other"})
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("a part only --params seeds was not answered inside the project: %v", err)
 	}
@@ -280,7 +280,7 @@ func TestParamsDesignFlagFallsBackToTheCorpusFlag(t *testing.T) {
 	}
 	t.Chdir(dir)
 
-	if got := paramsOut(t, "params", "ACME-LDO", "--design", "board.edn", "--params", "p"); !strings.Contains(got, "ACME-LDO Rev B") {
+	if got := paramsOut(t, "params", "ACME-LDO", "--design", "board.edn", "--datasheets", "p"); !strings.Contains(got, "ACME-LDO Rev B") {
 		t.Errorf("a design in no project must fall through to --params:\n%s", got)
 	}
 }

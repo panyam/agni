@@ -146,7 +146,7 @@ func TestReviewGateSeesWhatSeverityCannot(t *testing.T) {
 		args := append([]string{"--checklist", checklist, "--intent-path", intentDoc, "--format", "json"}, extra...)
 		return answeredFromJSON(t, runReview(t, append(args, design)...))
 	}
-	withParams, failsWith := answered("--params", params)
+	withParams, failsWith := answered("--datasheets", params)
 	withoutParams, failsWithout := answered()
 
 	if withoutParams >= withParams {
@@ -157,7 +157,7 @@ func TestReviewGateSeesWhatSeverityCannot(t *testing.T) {
 	}
 	// The floor is set to what the seeded run answers, so it holds there and trips once the corpus goes.
 	floor := strconv.Itoa(withParams)
-	mustNotGate(t, "--checklist", checklist, "--intent-path", intentDoc, "--params", params, "--min-answered", floor, design)
+	mustNotGate(t, "--checklist", checklist, "--intent-path", intentDoc, "--datasheets", params, "--min-answered", floor, design)
 	mustGate(t, "--checklist", checklist, "--intent-path", intentDoc, "--min-answered", floor, design)
 	// And the severity-shaped gate is quiet across both.
 	mustNotGate(t, "--checklist", checklist, "--intent-path", intentDoc, "--fail-on-outcome", "fail", "--min-answered", "0", design)

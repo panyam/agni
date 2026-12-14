@@ -206,3 +206,13 @@ func distinct(mpns []string) []string {
 	}
 	return out
 }
+
+// List lists the published corpus when it can be listed whole (agni issue 2523). It lists what was
+// published, never what derive would fill.
+func (s *DerivingStore) List(ctx context.Context) ([]*parampb.PartSpec, uint64, error) {
+	lister, ok := s.Fetcher.(param.Lister)
+	if !ok {
+		return nil, 0, param.ErrNotListable
+	}
+	return lister.List(ctx)
+}

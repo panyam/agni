@@ -52,7 +52,7 @@ and not the other.
 
 Without that datasheet the terminal still fails, since the rule cannot tell an RTC that
 integrates its capacitors from one that does not. The verdict then says which IC on the net it
-could not read, so a reader knows the finding may be a design choice that `--params` would
+could not read, so a reader knows the finding may be a design choice that `--datasheets` would
 settle. The datalog twin reads no datasheet, so it keeps reporting the terminal either way.
 
 ### For software readers

@@ -107,10 +107,9 @@ func findingCount(t *testing.T, out string) int {
 	return len(resp.Findings)
 }
 
-// Adding Glasgow from a mount copies the params folder its design.yaml names as an artifact of type
-// ARTIFACT_TYPE_PARAMS, and the design's config names it, so U15's TPD3S014 spec reaches a check by
-// name (agni issue 1922).
-func TestAnAddedDesignCopiesItsParams(t *testing.T) {
+// Adding Glasgow from a mount copies no params folder, though its design.yaml names one under
+// datasheets: a server reads datasheet facts from its own datasheet service (agni issue 2523).
+func TestAnAddedDesignCopiesNoDatasheetsFolder(t *testing.T) {
 	ctx := context.Background()
 	boards, err := filepath.Abs(filepath.Join("..", "..", "tools", "samples", "boards"))
 	if err != nil {
@@ -126,16 +125,21 @@ func TestAnAddedDesignCopiesItsParams(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if uris := added.GetDesigns()[0].GetConfig().GetParamUris(); len(uris) != 1 || !strings.HasSuffix(uris[0], "/params") {
-		t.Errorf("glasgow's params folders = %v; want the view's params artifact", uris)
+	//lint:ignore SA1019 the field no new design names.
+	if uris := added.GetDesigns()[0].GetConfig().GetParamUris(); len(uris) != 0 {
+		t.Errorf("glasgow's params folders = %v; want none", uris)
 	}
 	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/glasgow"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.ContainsFunc(arts.GetArtifacts(), func(a *webapi.Artifact) bool {
-		return a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_PARAMS && a.GetName() == "designs/glasgow/artifacts/params" && len(a.GetFiles()) > 0
+	if len(arts.GetArtifacts()) == 0 {
+		t.Fatal("the control: glasgow has no artifacts at all")
+	}
+	if slices.ContainsFunc(arts.GetArtifacts(), func(a *webapi.Artifact) bool {
+		//lint:ignore SA1019 the type no new import makes.
+		return a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_PARAMS || strings.HasSuffix(a.GetName(), "/params")
 	}) {
-		t.Errorf("glasgow's artifacts = %v; want a params artifact holding the TPD3S014 spec", arts.GetArtifacts())
+		t.Errorf("glasgow's artifacts = %v; want no params folder", arts.GetArtifacts())
 	}
 }

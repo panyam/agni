@@ -21,7 +21,7 @@ import (
 	"github.com/panyam/oneauth/core"
 )
 
-// This test covers the whole read path of `agni serve --params-url`. agnids serves a published
+// This test covers the whole read path of `agni serve --datasheets`. agnids serves a published
 // corpus, and the engine's Connect client fetches through param.Remote. A part published while both
 // run reaches the next prefetch once the generation is re-checked (agni issue 749).
 func TestParamsURLReadsThePublishedCorpus(t *testing.T) {
@@ -147,7 +147,7 @@ func TestServeIndexesTheCorpusAtStart(t *testing.T) {
 
 // agnids --auth tokens refuses a PartSpec call with no token or a bad one as unauthenticated, and
 // answers one carrying a token `agni token create` made in the shared store, the way agni serve's
-// --params-url sends it (agni issue 1765).
+// --datasheets sends it (agni issue 1765).
 func TestAnAgnidsWithAuthAsksForAToken(t *testing.T) {
 	dir := draftCorpus(t)
 	if _, err := runAgnids(t, "index", dir); err != nil {

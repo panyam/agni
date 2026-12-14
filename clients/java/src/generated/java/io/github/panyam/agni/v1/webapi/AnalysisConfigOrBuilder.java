@@ -98,44 +98,121 @@ public interface AnalysisConfigOrBuilder extends
 
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @return A list containing the paramUris.
    */
-  java.util.List<java.lang.String>
+  @java.lang.Deprecated java.util.List<java.lang.String>
       getParamUrisList();
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @return The count of paramUris.
    */
-  int getParamUrisCount();
+  @java.lang.Deprecated int getParamUrisCount();
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @param index The index of the element to return.
    * @return The paramUris at the given index.
    */
-  java.lang.String getParamUris(int index);
+  @java.lang.Deprecated java.lang.String getParamUris(int index);
   /**
    * <pre>
-   * param_uris are the seeded datasheet parameter sets. A run checks part limits against them.
+   * param_uris named folders of PartSpecs that agni read itself. agni reads datasheet facts only
+   * through a datasheet service now, so a config naming one is refused, with datasheet_uris as the
+   * fix (agni issue 2523). The field stays so a stored config that names one still loads far enough
+   * to say so.
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/config.proto;l=49
    * @param index The index of the value to return.
    * @return The bytes of the paramUris at the given index.
    */
-  com.google.protobuf.ByteString
+  @java.lang.Deprecated com.google.protobuf.ByteString
       getParamUrisBytes(int index);
+
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @return A list containing the datasheetUris.
+   */
+  java.util.List<java.lang.String>
+      getDatasheetUrisList();
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @return The count of datasheetUris.
+   */
+  int getDatasheetUrisCount();
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetUris at the given index.
+   */
+  java.lang.String getDatasheetUris(int index);
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services a run reads part facts from, in order: the first that
+   * seeds a part answers for it. Each is an http:// or https:// service, or a folder on the host,
+   * which agni serves with `agnids params serve` and reads as a client (`datasheets:` in
+   * project.yaml, a folder as file://./params). A host with no folders, such as the browser engine,
+   * refuses a folder (agni issue 2523).
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 20 [json_name = "datasheetUris"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetUris at the given index.
+   */
+  com.google.protobuf.ByteString
+      getDatasheetUrisBytes(int index);
 
   /**
    * <pre>

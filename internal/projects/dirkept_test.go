@@ -1,3 +1,5 @@
+//lint:file-ignore SA1019 a record stored before agni issue 2523 may name params folders, and this exercises it.
+
 package projects
 
 import (

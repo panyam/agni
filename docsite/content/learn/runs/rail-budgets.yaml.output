@@ -1,4 +1,4 @@
-#agni-run dfce9c38af30b48e
+#agni-run 4aa74645e4b23a8a
 intent/rail-current-capacity  1 fail, 1 pass
     fail            3V3  U1 supplies "3V3" rated at IOUT 0.5A, below the 0.8A the declaration
                          asks for

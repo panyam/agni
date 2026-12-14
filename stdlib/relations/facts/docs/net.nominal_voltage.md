@@ -57,7 +57,7 @@ on the SET, and a rule authored against this relation has to account for that.
 that is not a rail (`Model.IsRailNet`). For each remaining net it reads the volts claim that counts
 (`Model.NameVoltage`), and emits one row with `Num` set to the voltage and a citation to the net's IR
 provenance. A regulator internal has no rail role and no counting volts claim, since the default
-pack's overrides beat both (agni 2414). This relation is netlist-tier, so it needs no `--params` and is
+pack's overrides beat both (agni 2414). This relation is netlist-tier, so it needs no `--datasheets` and is
 populated on any read design.
 
 ### Datalog
@@ -68,7 +68,7 @@ List every rail with a name-derived nominal:
 net.nominal_voltage(?net, ?v) => ?net, ?v
 ```
 
-Join to a datasheet recommended window (needs `--params`) to compare a rail against the part it
+Join to a datasheet recommended window (needs `--datasheets`) to compare a rail against the part it
 feeds. See `param.range`:
 
 ```

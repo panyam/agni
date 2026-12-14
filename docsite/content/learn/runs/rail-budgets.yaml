@@ -7,4 +7,4 @@
 fixture: cmd/agni/testdata/intent
 from_root: true
 script: |
-  agni check --verdicts --rule intent/rail-current-capacity --rule intent/rail-current-margin cmd/agni/testdata/intent/rails.edn --intent-path cmd/agni/testdata/intent/rails-over.yaml --params cmd/agni/testdata/intent/params
+  agni check --verdicts --rule intent/rail-current-capacity --rule intent/rail-current-margin cmd/agni/testdata/intent/rails.edn --intent-path cmd/agni/testdata/intent/rails-over.yaml --datasheets cmd/agni/testdata/intent/params

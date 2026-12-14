@@ -32,7 +32,7 @@ func (r *recordingResolver) ResolveConfig(_ context.Context, cfg *webapi.Analysi
 		out.Sources = append(out.Sources, check.NewSource(namespace+"-profiles", nil))
 		out.Profiles = true
 	}
-	for range cfg.GetParamUris() {
+	for range cfg.GetDatasheetUris() {
 		out.Specs = r.specs
 	}
 	return out, nil
@@ -53,9 +53,9 @@ func (*fakeErr) Error() string { return "fake resolve failure" }
 func TestRequestConfigResolvesRefTiers(t *testing.T) {
 	res := &recordingResolver{specs: someSpecs()}
 	req := &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{
-		ProfileUris: []string{"mount://m/profiles"},
-		ParamUris:   []string{"mount://m/params"},
-		Intent:      &configpb.DesignIntent{Modules: []*configpb.IntentModule{{Name: "MCU", Class: "ic"}}},
+		ProfileUris:   []string{"mount://m/profiles"},
+		DatasheetUris: []string{"mount://m/params"},
+		Intent:        &configpb.DesignIntent{Modules: []*configpb.IntentModule{{Name: "MCU", Class: "ic"}}},
 	}}
 	ov, err := OverlayFor(context.Background(), res, nil, nil, nil, req, "")
 	if err != nil {
@@ -110,7 +110,7 @@ func TestRequestConfigLayersOverTheProject(t *testing.T) {
 func TestRequestCorpusWinsOverTheProject(t *testing.T) {
 	res := &recordingResolver{specs: someSpecs()}
 	project := &webapi.Project{Name: "projects/acme", Config: &webapi.AnalysisConfig{}}
-	req := &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{ParamUris: []string{"mount://m/mine"}}}
+	req := &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{DatasheetUris: []string{"mount://m/mine"}}}
 	ov, err := OverlayFor(context.Background(), res, nil, project, &webapi.Design{}, req, "")
 	if err != nil {
 		t.Fatalf("OverlayFor: %v", err)
@@ -174,11 +174,11 @@ func TestProjectRefsAlsoNeedAResolver(t *testing.T) {
 // drop its project's profiles, which reads as the project having none.
 func TestMergeConfigLayersFieldWise(t *testing.T) {
 	di := &configpb.DesignIntent{Modules: []*configpb.IntentModule{{Name: "MCU", Class: "ic"}}}
-	p := &webapi.AnalysisConfig{ProfileUris: []string{"p"}, ParamUris: []string{"q"},
+	p := &webapi.AnalysisConfig{ProfileUris: []string{"p"}, DatasheetUris: []string{"q"},
 		Checklists: []*webapi.NamedChecklist{{Name: "review"}}}
 	d := &webapi.AnalysisConfig{Intent: di}
 	got := mergeConfig(p, d)
-	if len(got.GetProfileUris()) != 1 || len(got.GetParamUris()) != 1 {
+	if len(got.GetProfileUris()) != 1 || len(got.GetDatasheetUris()) != 1 {
 		t.Errorf("the project's ref tiers must survive a design that declares intent, got %+v", got)
 	}
 	if got.GetIntent() != di || len(got.GetChecklists()) != 1 {

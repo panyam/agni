@@ -65,7 +65,7 @@ a rail voltage from a low-confidence extraction correctly drags the whole findin
 ### When it reports no finding
 
 - **With no seeded datasheet set**, the rule has no params tier to read, so `check.Available` gates
-  it to not-applicable without `--params`. Unevaluable, never clean.
+  it to not-applicable without `--datasheets`. Unevaluable, never clean.
 - **The FET is unseeded**, or its spec carries no breakdown row. Each (FET, rail) pair reports
   not-considered with that reason, never a pass.
 - **The rail's voltage is unknown**, because no driving part declares an output and the name carries

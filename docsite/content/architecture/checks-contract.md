@@ -42,7 +42,7 @@ any one caller.
 - **`run`** records which overlay tiers were attached. Without it a reader cannot tell a design with no
   datasheet violations from a run that had no datasheet corpus. It is derived from the RESOLVED
   overlay, never from the caller's flags, because the two differ once a design belongs to a project.
-  The run composes the project's config whether or not anyone passed `--params`. This document once
+  The run composes the project's config whether or not anyone passed `--datasheets`. This document once
   shipped a `run` built from the caller's own flags, and that bug failed in the reassuring direction
   (see [Provenance is read off the resolved overlay](#provenance-is-read-off-the-resolved-overlay)).
 - **`catalog`** lists the rules that actually ran. It separates a clean design from a run that

@@ -135,43 +135,55 @@ public interface RuleSetConfigOrBuilder extends
 
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @return A list containing the paramUris.
    */
-  java.util.List<java.lang.String>
+  @java.lang.Deprecated java.util.List<java.lang.String>
       getParamUrisList();
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @return The count of paramUris.
    */
-  int getParamUrisCount();
+  @java.lang.Deprecated int getParamUrisCount();
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @param index The index of the element to return.
    * @return The paramUris at the given index.
    */
-  java.lang.String getParamUris(int index);
+  @java.lang.Deprecated java.lang.String getParamUris(int index);
   /**
    * <pre>
-   * param_uris are datasheet parameter folders, `params:` in project.yaml.
+   * param_uris named folders of PartSpecs. A rule set naming one is refused, as AnalysisConfig's is
+   * (agni issue 2523).
    * </pre>
    *
-   * <code>repeated string param_uris = 4 [json_name = "paramUris"];</code>
+   * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
+   * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
+   *     See agni/v1/webapi/rulesets.proto;l=86
    * @param index The index of the value to return.
    * @return The bytes of the paramUris at the given index.
    */
-  com.google.protobuf.ByteString
+  @java.lang.Deprecated com.google.protobuf.ByteString
       getParamUrisBytes(int index);
 
   /**
@@ -400,4 +412,49 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue);
    */
   io.github.panyam.agni.v1.config.AssertOrBuilder getAssertsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @return A list containing the datasheetUris.
+   */
+  java.util.List<java.lang.String>
+      getDatasheetUrisList();
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @return The count of datasheetUris.
+   */
+  int getDatasheetUrisCount();
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @param index The index of the element to return.
+   * @return The datasheetUris at the given index.
+   */
+  java.lang.String getDatasheetUris(int index);
+  /**
+   * <pre>
+   * datasheet_uris are the datasheet services the rule set reads part facts from, as
+   * AnalysisConfig's are.
+   * </pre>
+   *
+   * <code>repeated string datasheet_uris = 11 [json_name = "datasheetUris"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the datasheetUris at the given index.
+   */
+  com.google.protobuf.ByteString
+      getDatasheetUrisBytes(int index);
 }

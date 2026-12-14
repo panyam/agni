@@ -226,7 +226,7 @@ func TestRegulatorOutputAbsMaxConformance(t *testing.T) {
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetArgs([]string{"--format", "json", "--rule", "regulator-output-exceeds-abs-max",
-		"--params", "testdata/conformance/regparams", "testdata/conformance/regout.fires.edn"})
+		"--datasheets", "testdata/conformance/regparams", "testdata/conformance/regout.fires.edn"})
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("check: %v", err)
 	}
@@ -271,7 +271,7 @@ func TestFetVdssConformance(t *testing.T) {
 	var out bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetArgs([]string{"--format", "json", "--rule", "fet-vdss-below-switched-rail",
-		"--params", "testdata/conformance/fetparams", "testdata/conformance/fetvdss.fires.edn"})
+		"--datasheets", "testdata/conformance/fetparams", "testdata/conformance/fetvdss.fires.edn"})
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("check: %v", err)
 	}

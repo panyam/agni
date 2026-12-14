@@ -35,7 +35,7 @@ func TestDescriptorRoundTrip(t *testing.T) {
 
 	t.Run("project, config declared", func(t *testing.T) {
 		var b bytes.Buffer
-		in := Sources{Extends: "../house/project.yaml", Profiles: []string{"ifaces"}, Params: []string{"specs"}, Symbols: []string{"syms"}, Lib: []string{"rules/lib"}, Queries: []string{"tables", "more.yaml"}}
+		in := Sources{Extends: "../house/project.yaml", Profiles: []string{"ifaces"}, Datasheets: []string{"file://./specs", "https://ds.example.com"}, Symbols: []string{"syms"}, Lib: []string{"rules/lib"}, Queries: []string{"tables", "more.yaml"}}
 		if err := WriteProject(&b, "", "p", "P", in); err != nil {
 			t.Fatalf("WriteProject: %v", err)
 		}

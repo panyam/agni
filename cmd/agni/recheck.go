@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/service"
 )
@@ -107,7 +106,9 @@ func recheckParts(ctx context.Context, prep *service.Preparer, names func(contex
 // designs, and tells w when it moved, so a publish makes the parts that follow the corpus again, such
 // as a board's class layer, without waiting for a request (agni issue 2501). An unreachable corpus
 // is logged once until it answers again, and the server keeps serving.
-func watchCorpus(ctx context.Context, corpus *param.Remote, interval time.Duration, w *packWrites, log *serveLog) {
+func watchCorpus(ctx context.Context, corpus interface {
+	Refresh(context.Context) (bool, error)
+}, interval time.Duration, w *packWrites, log *serveLog) {
 	tick := time.NewTicker(interval)
 	defer tick.Stop()
 	down := false

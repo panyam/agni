@@ -148,7 +148,7 @@ func TestCoverageLineMatchesTheVerdictsFooter(t *testing.T) {
 // --speclib`, rather than a projection the CLI built. So its json carries what a design query's json
 // carries, a kind per column and the work it cost (agni issue 1045).
 func TestSpecLibAnswersThroughTheService(t *testing.T) {
-	out := runCLI(t, queryCmd(), "--speclib", "--params", filepath.Join("..", "..", "examples", "tutorial-project", "params"),
+	out := runCLI(t, queryCmd(), "--speclib", "--datasheets", filepath.Join("..", "..", "examples", "tutorial-project", "params"),
 		"param.max(?m, ?s, ?v) => ?m, ?s, ?v", "--format", "json")
 	var resp struct {
 		Columns     []string `json:"columns"`

@@ -40,7 +40,7 @@ func unlistedProject(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	kept := strings.ReplaceAll(strings.ReplaceAll(string(raw), "profiles: [profiles]\n", ""), "params: [params]\n", "")
+	kept := strings.ReplaceAll(strings.ReplaceAll(string(raw), "profiles: [profiles]\n", ""), "datasheets: [file://./params]\n", "")
 	if kept == string(raw) {
 		t.Fatal("the tutorial project.yaml no longer lists profiles and params as this test expects")
 	}
@@ -54,7 +54,7 @@ func unlistedProject(t *testing.T) string {
 // names no folder the descriptor lists (lib/, queries/) or that is no tier (boards/).
 func wantUnlistedNote(t *testing.T, surface, got string) {
 	t.Helper()
-	if !strings.Contains(got, "profiles/ and params/ sit beside") || !strings.Contains(got, `"profiles: [profiles]"`) || !strings.Contains(got, `"params: [params]"`) {
+	if !strings.Contains(got, "profiles/ and params/ sit beside") || !strings.Contains(got, `"profiles: [profiles]"`) || !strings.Contains(got, `"datasheets: [file://./params]"`) {
 		t.Errorf("%s noted %q; want profiles/ and params/ named with the lines that list them", surface, got)
 	}
 	for _, other := range []string{"lib/", "queries/", "boards/"} {

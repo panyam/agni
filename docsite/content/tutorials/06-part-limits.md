@@ -9,9 +9,9 @@ correctly and will still fail. Deciding that needs a number that exists only on 
 datasheet.
 
 A parameter set is that number, in a form a rule can compare against. `params/` holds one file per
-part worth checking. The project names that directory in its `project.yaml` (`params: [params]`),
+part worth checking. The project names that directory in its `project.yaml` (`datasheets: [file://./params]`),
 the same way it names `profiles/`. So naming the design is enough for `check` and `review` to pick
-the corpus up, and neither command carries a `--params` flag below.
+the corpus up, and neither command carries a `--datasheets` flag below.
 
 ## Silent without it
 

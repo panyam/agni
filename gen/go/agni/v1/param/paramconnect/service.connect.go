@@ -42,6 +42,9 @@ const (
 	// PartSpecServiceResolvePartSpecsProcedure is the fully-qualified name of the PartSpecService's
 	// ResolvePartSpecs RPC.
 	PartSpecServiceResolvePartSpecsProcedure = "/agni.v1.param.PartSpecService/ResolvePartSpecs"
+	// PartSpecServiceListPartSpecsProcedure is the fully-qualified name of the PartSpecService's
+	// ListPartSpecs RPC.
+	PartSpecServiceListPartSpecsProcedure = "/agni.v1.param.PartSpecService/ListPartSpecs"
 )
 
 // PartSpecServiceClient is a client for the agni.v1.param.PartSpecService service.
@@ -65,6 +68,12 @@ type PartSpecServiceClient interface {
 	// pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
 	// published.
 	ResolvePartSpecs(context.Context, *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error)
+	// ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+	// the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+	// generation it was read at. A reader that sees the generation move between pages starts again,
+	// since a page token names a place in one generation. A server that cannot list its corpus
+	// answers UNIMPLEMENTED.
+	ListPartSpecs(context.Context, *param.ListPartSpecsRequest) (*param.ListPartSpecsResponse, error)
 }
 
 // NewPartSpecServiceClient constructs a client for the agni.v1.param.PartSpecService service. By
@@ -96,6 +105,12 @@ func NewPartSpecServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(partSpecServiceMethods.ByName("ResolvePartSpecs")),
 			connect.WithClientOptions(opts...),
 		),
+		listPartSpecs: connect.NewClient[param.ListPartSpecsRequest, param.ListPartSpecsResponse](
+			httpClient,
+			baseURL+PartSpecServiceListPartSpecsProcedure,
+			connect.WithSchema(partSpecServiceMethods.ByName("ListPartSpecs")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -104,6 +119,7 @@ type partSpecServiceClient struct {
 	batchGetPartSpecs *connect.Client[param.BatchGetPartSpecsRequest, param.BatchGetPartSpecsResponse]
 	getGeneration     *connect.Client[param.GetGenerationRequest, param.GetGenerationResponse]
 	resolvePartSpecs  *connect.Client[param.ResolvePartSpecsRequest, param.ResolvePartSpecsResponse]
+	listPartSpecs     *connect.Client[param.ListPartSpecsRequest, param.ListPartSpecsResponse]
 }
 
 // BatchGetPartSpecs calls agni.v1.param.PartSpecService.BatchGetPartSpecs.
@@ -133,6 +149,15 @@ func (c *partSpecServiceClient) ResolvePartSpecs(ctx context.Context, req *param
 	return nil, err
 }
 
+// ListPartSpecs calls agni.v1.param.PartSpecService.ListPartSpecs.
+func (c *partSpecServiceClient) ListPartSpecs(ctx context.Context, req *param.ListPartSpecsRequest) (*param.ListPartSpecsResponse, error) {
+	response, err := c.listPartSpecs.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // PartSpecServiceHandler is an implementation of the agni.v1.param.PartSpecService service.
 type PartSpecServiceHandler interface {
 	// BatchGetPartSpecs returns the current spec for each part number that has one. A part number
@@ -154,6 +179,12 @@ type PartSpecServiceHandler interface {
 	// pair is RESOLUTION_SOURCE_UNRESOLVED. Deriving moves no generation, since nothing was
 	// published.
 	ResolvePartSpecs(context.Context, *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error)
+	// ListPartSpecs pages through every published spec, in order of part number, so a reader can query
+	// the corpus itself rather than one design's parts (agni issues 196, 2523). Each page carries the
+	// generation it was read at. A reader that sees the generation move between pages starts again,
+	// since a page token names a place in one generation. A server that cannot list its corpus
+	// answers UNIMPLEMENTED.
+	ListPartSpecs(context.Context, *param.ListPartSpecsRequest) (*param.ListPartSpecsResponse, error)
 }
 
 // NewPartSpecServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -181,6 +212,12 @@ func NewPartSpecServiceHandler(svc PartSpecServiceHandler, opts ...connect.Handl
 		connect.WithSchema(partSpecServiceMethods.ByName("ResolvePartSpecs")),
 		connect.WithHandlerOptions(opts...),
 	)
+	partSpecServiceListPartSpecsHandler := connect.NewUnaryHandlerSimple(
+		PartSpecServiceListPartSpecsProcedure,
+		svc.ListPartSpecs,
+		connect.WithSchema(partSpecServiceMethods.ByName("ListPartSpecs")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.param.PartSpecService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PartSpecServiceBatchGetPartSpecsProcedure:
@@ -189,6 +226,8 @@ func NewPartSpecServiceHandler(svc PartSpecServiceHandler, opts ...connect.Handl
 			partSpecServiceGetGenerationHandler.ServeHTTP(w, r)
 		case PartSpecServiceResolvePartSpecsProcedure:
 			partSpecServiceResolvePartSpecsHandler.ServeHTTP(w, r)
+		case PartSpecServiceListPartSpecsProcedure:
+			partSpecServiceListPartSpecsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -208,4 +247,8 @@ func (UnimplementedPartSpecServiceHandler) GetGeneration(context.Context, *param
 
 func (UnimplementedPartSpecServiceHandler) ResolvePartSpecs(context.Context, *param.ResolvePartSpecsRequest) (*param.ResolvePartSpecsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.param.PartSpecService.ResolvePartSpecs is not implemented"))
+}
+
+func (UnimplementedPartSpecServiceHandler) ListPartSpecs(context.Context, *param.ListPartSpecsRequest) (*param.ListPartSpecsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.param.PartSpecService.ListPartSpecs is not implemented"))
 }

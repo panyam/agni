@@ -790,6 +790,28 @@ pub struct GetDatasheetRequest {
     pub pdf: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPartSpecsRequest {
+    /// page_size caps the specs in one page. Zero or less asks for the server's default, and a server
+    /// may return fewer than asked.
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    /// page_token is the next_page_token of the page before, empty for the first page.
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPartSpecsResponse {
+    /// specs holds the page's specs in order of part number, compared case-insensitively.
+    #[prost(message, repeated, tag="1")]
+    pub specs: ::prost::alloc::vec::Vec<PartSpec>,
+    /// next_page_token asks for the page after this one, and is empty on the last page.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// generation is the corpus generation this page was read at.
+    #[prost(uint64, tag="3")]
+    pub generation: u64,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BatchGetPartSpecsRequest {
     #[prost(string, repeated, tag="1")]
     pub mpns: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,

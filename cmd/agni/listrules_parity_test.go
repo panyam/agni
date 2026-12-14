@@ -40,17 +40,21 @@ func TestListRulesAvailableIsWhatARunRuns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The gateway's supply-exceeds-abs-max is a datasheet-tier rule, and its project's datasheets
+	// folder ungates it on the server. The browser engine serves no folder and leaves it out (agni
+	// issue 2523), so there the rule is skipped, and its listing has to say so too.
 	hosts := []struct {
-		name string
-		c    parityClients
+		name       string
+		c          parityClients
+		datasheets bool
 	}{
-		{"server", newParityClients(t, servedParityMux(t, hostMounts))},
-		{"browser engine", newParityClients(t, eng.Handler)},
+		{"server", newParityClients(t, servedParityMux(t, hostMounts)), true},
+		{"browser engine", newParityClients(t, eng.Handler), false},
 	}
 	// runs and skips name a rule each fixture's run must run and one it must skip, so both directions
 	// of the comparison are exercised on every fixture. The gateway's supply-exceeds-abs-max is a
-	// datasheet-tier rule, and its project's params/ ungates it. Agni issue 940 hid a rule of that
-	// shape. track-width is gated on the board tier.
+	// datasheet-tier rule, and its project's datasheets folder ungates it. Agni issue 940 hid a rule
+	// of that shape. track-width is gated on the board tier.
 	designs := []struct{ name, uri, runs, skips string }{
 		{"tutorial gateway in its project", "mount://tut/boards/gateway", "supply-exceeds-abs-max", "unconnected-pin"},
 		{"bare KiCad schematic", "mount://com/dangling-wire.kicad_sch", "wire-no-junction", "track-width"},
@@ -60,7 +64,11 @@ func TestListRulesAvailableIsWhatARunRuns(t *testing.T) {
 	for _, h := range hosts {
 		for _, d := range designs {
 			t.Run(h.name+"/"+d.name, func(t *testing.T) {
-				listedAgreesWithRun(t, h.c, d.uri, d.runs, d.skips)
+				runs, skips := d.runs, d.skips
+				if !h.datasheets && runs == "supply-exceeds-abs-max" {
+					runs, skips = "single-pin-net", "supply-exceeds-abs-max"
+				}
+				listedAgreesWithRun(t, h.c, d.uri, runs, skips)
 			})
 		}
 	}

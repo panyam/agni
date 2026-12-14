@@ -64,7 +64,7 @@ Engine analysis lives under `core/`, format readers under `readers/` (`readers/f
 registry and Loader), and the shipped rules, relations, profiles and intent under `stdlib/`. The
 embedding surface is `service/` and `mountset/`, over goapplib storage's `mounts` (agni 1759). `datasheet/` is its own Go module and
 depends on the root, never the reverse (C34, C18). The datasheet service is agnids, read and write, and agni
-is only its client through `--params-url` (agni 2523). The Datalog engine is the separate module
+is only its client through `--datasheets` (agni 2523). The Datalog engine is the separate module
 `github.com/panyam/jaala`. A language change is a jaala PR and tag first. Notes older than this
 layout name old directories, so grep the symbol, not the directory.
 

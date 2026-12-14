@@ -1083,8 +1083,8 @@ public final class DesignServiceGrpc {
      * series and intent come from the proposal and the request, so the server writes nothing into the
      * mount. A proposal the request does not name is not added.
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
-     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
-     * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
+     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
+     * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
      * extends a project, the server keeps that project as a library and a rule set, as `agni designs
      * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
      * symbol folders are shared rather than copied into each design, and a new series goes in the
@@ -1503,8 +1503,8 @@ public final class DesignServiceGrpc {
      * series and intent come from the proposal and the request, so the server writes nothing into the
      * mount. A proposal the request does not name is not added.
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
-     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
-     * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
+     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
+     * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
      * extends a project, the server keeps that project as a library and a rule set, as `agni designs
      * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
      * symbol folders are shared rather than copied into each design, and a new series goes in the
@@ -1902,8 +1902,8 @@ public final class DesignServiceGrpc {
      * series and intent come from the proposal and the request, so the server writes nothing into the
      * mount. A proposal the request does not name is not added.
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
-     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
-     * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
+     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
+     * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
      * extends a project, the server keeps that project as a library and a rule set, as `agni designs
      * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
      * symbol folders are shared rather than copied into each design, and a new series goes in the
@@ -2288,8 +2288,8 @@ public final class DesignServiceGrpc {
      * series and intent come from the proposal and the request, so the server writes nothing into the
      * mount. A proposal the request does not name is not added.
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
-     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
-     * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
+     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
+     * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
      * extends a project, the server keeps that project as a library and a rule set, as `agni designs
      * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
      * symbol folders are shared rather than copied into each design, and a new series goes in the
@@ -2687,8 +2687,8 @@ public final class DesignServiceGrpc {
      * series and intent come from the proposal and the request, so the server writes nothing into the
      * mount. A proposal the request does not name is not added.
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
-     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). It keeps the folders
-     * named under `params:` the same way, as ARTIFACT_TYPE_PARAMS (agni issue 1922). When its design.yaml
+     * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
+     * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
      * extends a project, the server keeps that project as a library and a rule set, as `agni designs
      * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
      * symbol folders are shared rather than copied into each design, and a new series goes in the

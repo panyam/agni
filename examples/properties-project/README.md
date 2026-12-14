@@ -70,13 +70,13 @@ The query reads the board folder, so the project's `params/` load. `effective` r
 datasheet, `max` reads 3.06 V from it, and `min` reads 1.8 V from the name.
 
 The same datasheet claims can come from a server's corpus. `agnids params serve`, the datasheet
-service's read side, serves this project's `params/` over `PartSpecService`, and `agni serve --params-url` reads it, as it would read a datasheet
+service's read side, serves this project's `params/` over `PartSpecService`, and `agni serve --datasheets` reads it, as it would read a datasheet
 service (agni issue 2474). A design in a project without its own `params:` then gets U2's and U3's
 claims from the served folder.
 
 ```
 bin/agnids params serve examples/properties-project/params
-bin/agni serve --params-url http://127.0.0.1:8090
+bin/agni serve --datasheets http://127.0.0.1:8090
 ```
 
 The project's `keys:` block declares `domain` and `type`, the two keys its assignments set beyond the

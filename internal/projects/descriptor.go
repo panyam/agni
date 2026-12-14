@@ -15,13 +15,13 @@ package projects
 import (
 	"fmt"
 	"io"
+	"net/url"
 	"path"
 	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/pack"
 	"github.com/panyam/agni/core/review"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
@@ -29,6 +29,7 @@ import (
 	"github.com/panyam/agni/internal/yamlpb"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/agni/stdlib/rules/intent"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // The two descriptor file names, confined to this package for the reason in the package doc.
@@ -58,11 +59,17 @@ type descriptorYAML struct {
 	// mount:// URIs. Nothing is found by its folder's name, so a tier is in the run only when this
 	// list names it.
 	Profiles []string `yaml:"profiles,omitempty"`
-	Params   []string `yaml:"params,omitempty"`
-	Symbols  []string `yaml:"symbols,omitempty"`
-	Lib      []string `yaml:"lib,omitempty"`
-	Queries  []string `yaml:"queries,omitempty"`
-	Rules    []string `yaml:"rules,omitempty"`
+	// Datasheets are the datasheet services the run reads part facts from, first answer wins: an
+	// http:// or https:// service, or file:// and a folder relative to this descriptor, which agni
+	// serves with agnids (agni issue 2523).
+	Datasheets []string `yaml:"datasheets,omitempty"`
+	// Params is read only to refuse it. agni reads no folder of PartSpecs itself, and the refusal
+	// names the datasheets: entry that replaces it (agni issue 2523).
+	Params  []string `yaml:"params,omitempty"`
+	Symbols []string `yaml:"symbols,omitempty"`
+	Lib     []string `yaml:"lib,omitempty"`
+	Queries []string `yaml:"queries,omitempty"`
+	Rules   []string `yaml:"rules,omitempty"`
 	// The design's own files, relative to its folder.
 	Entry      string   `yaml:"entry,omitempty"`
 	Companions []string `yaml:"companions,omitempty"`
@@ -96,11 +103,12 @@ type descriptorYAML struct {
 type Sources struct {
 	Extends  string
 	Profiles []string
-	Params   []string
-	Symbols  []string
-	Lib      []string
-	Queries  []string
-	Rules    []string
+	// Datasheets are written as in the descriptor: an http(s) URL, or file:// and a relative folder.
+	Datasheets []string
+	Symbols    []string
+	Lib        []string
+	Queries    []string
+	Rules      []string
 	// ChecklistDirs are the checklists written as a folder of item files (agni issue 1812). The
 	// config holds each one's name until ResolveChecklistDirs reads its folder.
 	ChecklistDirs []ChecklistDir
@@ -108,7 +116,7 @@ type Sources struct {
 
 func (y descriptorYAML) sources() Sources {
 	return Sources{
-		Extends: strings.TrimSpace(y.Extends), Profiles: y.Profiles, Params: y.Params,
+		Extends: strings.TrimSpace(y.Extends), Profiles: y.Profiles, Datasheets: y.Datasheets,
 		Symbols: y.Symbols, Lib: y.Lib, Queries: y.Queries, Rules: y.Rules,
 	}
 }
@@ -211,6 +219,13 @@ func parseDescriptor(r io.Reader, file string) (descriptorYAML, *webapi.Analysis
 	if !y.Revisions.IsZero() {
 		return fail(fmt.Errorf("line %d: revisions is no longer read; give each revision its own folder (agni 1692), with its own %s naming the same series", y.Revisions.Line, DesignDescriptor))
 	}
+	if len(y.Params) > 0 {
+		fix := make([]string, len(y.Params))
+		for i, p := range y.Params {
+			fix[i] = DatasheetFolderRef(p)
+		}
+		return fail(fmt.Errorf("params is no longer read: agni reads datasheet facts only through a datasheet service, and starts one over a folder you name under datasheets, so write datasheets: [%s] (agni issue 2523)", strings.Join(fix, ", ")))
+	}
 	if err := validID("name", y.Name); err != nil {
 		return fail(err)
 	}
@@ -247,7 +262,12 @@ func parseDescriptor(r io.Reader, file string) (descriptorYAML, *webapi.Analysis
 			return fail(fmt.Errorf("extends %q must name a %s, the descriptor this one layers on", src.Extends, ProjectDescriptor))
 		}
 	}
-	for field, refs := range map[string][]string{"profiles": src.Profiles, "params": src.Params, "symbols": src.Symbols, "lib": src.Lib, "queries": src.Queries, "rules": src.Rules} {
+	for _, ref := range src.Datasheets {
+		if err := validDatasheet(ref); err != nil {
+			return fail(err)
+		}
+	}
+	for field, refs := range map[string][]string{"profiles": src.Profiles, "symbols": src.Symbols, "lib": src.Lib, "queries": src.Queries, "rules": src.Rules} {
 		for _, ref := range refs {
 			if err := validSource(field, ref); err != nil {
 				return fail(err)
@@ -435,6 +455,46 @@ func validSource(field, ref string) error {
 	return nil
 }
 
+// DatasheetFolderScheme starts a datasheets entry naming a folder beside the descriptor, as in
+// file://./params. Any other entry is an http:// or https:// datasheet service.
+const DatasheetFolderScheme = "file://"
+
+// DatasheetFolderRef is the datasheets entry for a folder at rel beside the descriptor, as
+// file://./params or file://../shared/params.
+func DatasheetFolderRef(rel string) string {
+	rel = CleanRel(rel)
+	if !strings.HasPrefix(rel, ".") {
+		rel = "./" + rel
+	}
+	return DatasheetFolderScheme + rel
+}
+
+// DatasheetFolder returns the descriptor-relative folder a datasheets entry names, and false for a
+// service URL.
+func DatasheetFolder(ref string) (string, bool) {
+	rest, ok := strings.CutPrefix(strings.TrimSpace(ref), DatasheetFolderScheme)
+	if !ok {
+		return "", false
+	}
+	return rest, true
+}
+
+// validDatasheet checks a datasheets entry's shape: an http:// or https:// URL with a host, or
+// file:// and a path relative to the descriptor.
+func validDatasheet(ref string) error {
+	if dir, ok := DatasheetFolder(ref); ok {
+		if strings.Contains(dir, "://") {
+			return fmt.Errorf("datasheets %q: a folder is file:// and a path relative to the descriptor, as file://./params", ref)
+		}
+		return validSource("datasheets", dir)
+	}
+	u, err := url.Parse(strings.TrimSpace(ref))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return fmt.Errorf("datasheets %q: name a datasheet service as http:// or https://, or a folder beside the descriptor as file://./params", ref)
+	}
+	return nil
+}
+
 // WriteProject writes a `project.yaml`, the write half of ParseProject. It lives here so the
 // descriptor SHAPE has one definition, and TestDescriptorRoundTrip pins the two halves together.
 //
@@ -480,7 +540,7 @@ func WriteDesign(w io.Writer, header, id, title, entry string, companions []stri
 
 func (y *descriptorYAML) setSources(src Sources) {
 	y.Extends = src.Extends
-	y.Profiles, y.Params, y.Symbols, y.Lib, y.Queries, y.Rules = src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries, src.Rules
+	y.Profiles, y.Datasheets, y.Symbols, y.Lib, y.Queries, y.Rules = src.Profiles, src.Datasheets, src.Symbols, src.Lib, src.Queries, src.Rules
 }
 
 // writeDescriptor emits the optional comment header then the marshalled document.

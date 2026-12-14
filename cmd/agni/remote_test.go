@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -24,7 +25,7 @@ func remoteParityServer(t *testing.T) (url, design string, served func() []strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	mux := servedMuxFor(t, []mounts.Mount{mountset.Folder("tut", root)}, nil)
+	mux := servedMuxReading(t, []mounts.Mount{mountset.Folder("tut", root)}, nil, folderSpecs(t, filepath.Join(root, "params")))
 	var mu sync.Mutex
 	var procs []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -100,12 +101,23 @@ func TestRemoteAnswersAsTheLocalCommandDoes(t *testing.T) {
 			if len(strings.TrimSpace(local)) < 40 {
 				t.Fatalf("the local run printed %d bytes, too few to compare:\n%s", len(local), local)
 			}
+			// The local run reads the project's datasheets folder, and the server reads the same facts
+			// from its own datasheet service, which a citation names as the shared corpus (agni issue
+			// 2523). The facts agree, and only that name differs.
+			cited := len(sharedCorpus.FindAllString(remote, -1))
+			remote = sharedCorpus.ReplaceAllString(remote, `"corpus":${1}"project"`)
 			if local != remote {
 				t.Errorf("--remote printed something else.\n--- local\n%s\n--- remote\n%s", local, remote)
+			}
+			if strings.Contains(c.name, "json") && strings.Contains(c.name, "check") && cited == 0 {
+				t.Errorf("--remote cited no fact from the server's datasheet service, so this case proves nothing about it")
 			}
 		})
 	}
 }
+
+// sharedCorpus matches a citation's corpus name in JSON, whatever spacing protojson chose.
+var sharedCorpus = regexp.MustCompile(`"corpus":(\s*)"shared"`)
 
 // TestRemoteRefusesWhatItCannotSend holds the two refusals --remote makes rather than answering from
 // somewhere else. It refuses a flag that configures this process's engine. It also refuses a design
@@ -119,9 +131,9 @@ func TestRemoteRefusesWhatItCannotSend(t *testing.T) {
 		cmd.SetArgs(append(args, "--remote", url))
 		return cmd.Execute()
 	}
-	err := run(checkCmd, design, "--params", t.TempDir())
-	if err == nil || !strings.Contains(err.Error(), "--params configures the engine in this process") {
-		t.Errorf("check --params --remote: err = %v, want the local-only refusal", err)
+	err := run(checkCmd, design, "--datasheets", t.TempDir())
+	if err == nil || !strings.Contains(err.Error(), "--datasheets configures the engine in this process") {
+		t.Errorf("check --datasheets --remote: err = %v, want the local-only refusal", err)
 	}
 	err = run(func() *cobra.Command { return withTiming(queryCmd(), true) }, design, `component.mpn(?r, ?m) => ?r`, "--timing")
 	if err == nil || !strings.Contains(err.Error(), "--timing times this process") {

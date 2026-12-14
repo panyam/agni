@@ -55,7 +55,7 @@ pin-tracking rules are the worked example.
 the rail role, and emits one row per remaining net with a volts claim that counts
 (`Model.NameVoltage`), with `Num` set to the voltage and a citation to the net's IR provenance. A
 regulator internal's volts claim is beaten by the default pack's overrides (agni 2414), so it has no
-row. The relation is netlist-tier and needs no `--params`.
+row. The relation is netlist-tier and needs no `--datasheets`.
 
 ### Datalog
 

@@ -64,13 +64,14 @@ public enum ArtifactType
   ARTIFACT_TYPE_SYMBOLS(5),
   /**
    * <pre>
-   * ARTIFACT_TYPE_PARAMS is a folder of PartSpec `.textproto` files, the datasheet facts the
-   * design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
-   * stored design checks with the same specs its folder does.
+   * ARTIFACT_TYPE_PARAMS was a folder of PartSpec `.textproto` files a stored design kept (agni issue
+   * 1922). agni reads datasheet facts only through a datasheet service, so a design.yaml names
+   * `datasheets:` services, and a stored design holding one of these is refused (agni issue 2523).
    * </pre>
    *
-   * <code>ARTIFACT_TYPE_PARAMS = 6;</code>
+   * <code>ARTIFACT_TYPE_PARAMS = 6 [deprecated = true];</code>
    */
+  @java.lang.Deprecated
   ARTIFACT_TYPE_PARAMS(6),
   /**
    * <pre>
@@ -144,14 +145,14 @@ public enum ArtifactType
   public static final int ARTIFACT_TYPE_SYMBOLS_VALUE = 5;
   /**
    * <pre>
-   * ARTIFACT_TYPE_PARAMS is a folder of PartSpec `.textproto` files, the datasheet facts the
-   * design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
-   * stored design checks with the same specs its folder does.
+   * ARTIFACT_TYPE_PARAMS was a folder of PartSpec `.textproto` files a stored design kept (agni issue
+   * 1922). agni reads datasheet facts only through a datasheet service, so a design.yaml names
+   * `datasheets:` services, and a stored design holding one of these is refused (agni issue 2523).
    * </pre>
    *
-   * <code>ARTIFACT_TYPE_PARAMS = 6;</code>
+   * <code>ARTIFACT_TYPE_PARAMS = 6 [deprecated = true];</code>
    */
-  public static final int ARTIFACT_TYPE_PARAMS_VALUE = 6;
+  @java.lang.Deprecated public static final int ARTIFACT_TYPE_PARAMS_VALUE = 6;
   /**
    * <pre>
    * ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml

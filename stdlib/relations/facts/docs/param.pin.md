@@ -17,7 +17,7 @@ a query can still match on it and a finding can print it.
 function table may have no type column at all, and a pin whose name and number are known is still
 worth recording.
 
-This is the datasheet tier of the query surface. It is EMPTY unless `agni` runs with `--params <dir>`
+This is the datasheet tier of the query surface. It is EMPTY unless `agni` runs with `--datasheets <dir>`
 pointing at a seeded `PartSpec` corpus. It is also empty for a spec seeded before pin binding
 existed. A rule reading it then reports not-applicable rather than a false pass.
 
@@ -54,11 +54,11 @@ MPN and spec, and dedupes by MPN. A `PartSpec` describes a type, so emitting per
 multiply every fact by its placement count. It then emits one row per `spec.Pins` entry via
 `specParamPinRows`. `Object` is `Pin.id`, `Value` is `Pin.name`, `Qualifier` is the function token,
 and `Cites` is the pin's own datasheet provenance, which `param.Validate` requires. Empty without
-`--params`.
+`--datasheets`.
 
 ### Datalog
 
-Both queries need `--params`. List every supply terminal of every seeded part:
+Both queries need `--datasheets`. List every supply terminal of every seeded part:
 
 ```
 param.pin(?mpn, ?pin, ?name, "power_input") => ?mpn, ?pin, ?name

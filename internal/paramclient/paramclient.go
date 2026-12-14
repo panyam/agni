@@ -6,6 +6,7 @@ package paramclient
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -73,3 +74,36 @@ func (c *Client) Generation(ctx context.Context) (uint64, error) {
 	}
 	return resp.GetGeneration(), nil
 }
+
+// listTries bounds how many times List starts again when the corpus moves under it.
+const listTries = 3
+
+// List implements param.Lister through ListPartSpecs, page by page (agni issue 2523). A generation
+// that moves between pages starts the listing again, so the answer is one generation's corpus, and
+// a corpus still moving after a few tries is an error. A server that cannot list answers
+// Unimplemented, which List returns.
+func (c *Client) List(ctx context.Context) ([]*parampb.PartSpec, uint64, error) {
+	for range listTries {
+		var out []*parampb.PartSpec
+		var gen uint64
+		token, moved := "", false
+		for first := true; first || token != ""; first = false {
+			resp, err := c.rpc.ListPartSpecs(ctx, &parampb.ListPartSpecsRequest{PageToken: token})
+			if err != nil {
+				return nil, 0, err
+			}
+			if !first && resp.GetGeneration() != gen {
+				moved = true
+				break
+			}
+			gen, token = resp.GetGeneration(), resp.GetNextPageToken()
+			out = append(out, resp.GetSpecs()...)
+		}
+		if !moved {
+			return out, gen, nil
+		}
+	}
+	return nil, 0, fmt.Errorf("the corpus moved while it was listed, %d times in a row", listTries)
+}
+
+var _ param.Lister = (*Client)(nil)

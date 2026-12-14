@@ -147,7 +147,7 @@ spec:
 ---
 # The read side, agnids params serve from the datasheet image (agni issues 2481, 2516). The datasheet
 # service is agnids, read and write, and agni is its client. The read side holds no state, so it runs
-# as many pods as the serve pods need, and the agni pods read its Service with --params-url. The
+# as many pods as the serve pods need, and the agni pods read its Service with --datasheets. The
 # workbench's crash or its PDF extraction's memory never takes it down.
 apiVersion: apps/v1
 kind: Deployment

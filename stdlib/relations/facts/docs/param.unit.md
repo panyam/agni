@@ -8,7 +8,7 @@ part in the design, carrying the unit the vendor PRINTED that parameter in: `"mV
 so that a comparison can trust them. This relation keeps the vendor's own spelling.
 
 This is the datasheet tier of the query surface. It is EMPTY unless `agni` is run with
-`--params <dir>` pointing at a seeded `PartSpec` corpus, so it is skip-not-false-pass by construction.
+`--datasheets <dir>` pointing at a seeded `PartSpec` corpus, so it is skip-not-false-pass by construction.
 
 ### For hardware engineers
 
@@ -66,11 +66,11 @@ naming the part, the symbol and the printed unit, so an empty answer does not re
 `paramUnitFacts` in `stdlib/relations/facts.go` iterates `Model.Components()`, reads each component's
 MPN via `Model.ComponentMPN` and its spec via `Model.PartSpec`, dedupes by MPN, and emits one row per
 `spec.Parameters` entry with `Value` set to the parameter's printed `unit`. It shares the join and
-dedup shape of `paramFacts`. Empty without `--params`.
+dedup shape of `paramFacts`. Empty without `--datasheets`.
 
 ### Datalog
 
-Needs `--params`. List every parameter's printed unit:
+Needs `--datasheets`. List every parameter's printed unit:
 
 ```
 param.unit(?mpn, ?sym, ?unit) => ?mpn, ?sym, ?unit

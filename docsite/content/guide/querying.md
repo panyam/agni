@@ -21,14 +21,14 @@ Each fact is a named relation with a few fields. You query them by name:
 | `component.mpn(ref, mpn)` | a part's manufacturer part number | the schematic |
 | `component.class(ref, class)` | a device class the part is in (a family tag too: a TVS is both `tvs` and `diode`) | the schematic |
 | `component.net(ref, net)` | a part sits on a net | the schematic |
-| `param.max(mpn, symbol, value)` | a datasheet limit | `--params` (see [Datasheets](../datasheets/)) |
+| `param.max(mpn, symbol, value)` | a datasheet limit | `--datasheets` (see [Datasheets](../datasheets/)) |
 | `net.reaches(from, net)` | nets reachable through passives | the connectivity |
 | `net.route(from, net, path)` | the same walk, plus what it crossed to get there | the connectivity |
 | `board.track_width(net, mm)` | a net's thinnest copper track | the PCB |
 | `board.via_drill(net, mm)` | a net's smallest {{ explainable "via" }} drill | the PCB |
 | `board.layer(net, layer)` | a layer the net is routed on | the PCB |
 
-The datasheet facts need a parameter set (`--params`), and the board facts need a `.kicad_pcb` or an
+The datasheet facts need a parameter set (`--datasheets`), and the board facts need a `.kicad_pcb` or an
 IPC-2581 board. Ask for a fact your design doesn't carry and you simply get no rows. The tool never
 makes one up.
 
@@ -258,7 +258,7 @@ cites both sides, the schematic and the datasheet page, so you can open each and
 ### Find undatasheeted parts (negation)
 
 `not` keeps the rows where a fact is **absent**. The datasheet join populates `component.mpn`, so
-pass `--params` to ask for "parts on a net that have no MPN":
+pass `--datasheets` to ask for "parts on a net that have no MPN":
 
 {{ agniRun "content/guide/runs/query-negation.yaml" }}
 
@@ -849,7 +849,7 @@ breadcrumb above walks back up. The drawer lists the open design's project libra
 shipped one, as `--relations --design` does.
 
 Datasheet relations (`param.max`, `param.typ`) answer in the viewer when the design's project has a
-`params/` corpus or the server was started with `--params`, the same corpus `agni query` reads.
+`params/` corpus or the server was started with `--datasheets`, the same corpus `agni query` reads.
 
 A click on the drawing selects what you clicked and describes it in the **Properties** panel, and
 leaves the query box alone. Properties lists a few **Ask** questions for what you selected ("What

@@ -9,11 +9,11 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/query"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -21,6 +21,7 @@ import (
 	"github.com/panyam/agni/stdlib/lib"
 	"github.com/panyam/agni/stdlib/profiles"
 	"github.com/panyam/agni/stdlib/rulefiles"
+	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/jaala/datalog"
 )
 
@@ -40,6 +41,21 @@ type ConfigResolver struct {
 	// reader's name space, such as a host path for a loader reading the host filesystem. Nil spells
 	// it as its path in Root, and a Host's loader opens that.
 	SymbolPath func(uri mounts.URI) (string, error)
+	// Datasheets opens the datasheet services a config names, in order, so the first that seeds a
+	// part answers for it (agni issue 2523). A folder arrives as its mount:// URI, and a service as
+	// its http:// or https:// URL. The host decides what it can open. The CLI starts agnids over a
+	// folder on disk, and a host with no folder leaves it out and says so through note. Nil opens
+	// none, as on the browser engine, and leaves every one out.
+	Datasheets func(ctx context.Context, uris []string, note func(string)) (param.ParamProvider, error)
+	// Note receives a line for each datasheet service the run leaves out. Nil drops the lines, and
+	// the run's provenance still says no datasheet tier was attached.
+	Note func(string)
+}
+
+// LeftOutNote is the line for a datasheet service a host cannot open, such as a folder a client
+// uploaded or the browser engine holds.
+func LeftOutNote(namespace, uri string) string {
+	return fmt.Sprintf("note: %s names datasheets %s, which this host can't serve, so the run reads no datasheet facts from it; publish it to a datasheet service and name its URL (agni issue 2523)", namespace, uri)
 }
 
 // ResolveConfig loads what an AnalysisConfig's URIs point at, whether it came from a project
@@ -48,7 +64,7 @@ type ConfigResolver struct {
 // A tier that fails to load is an ERROR, not a skip. Imagine an operator who wrote a profiles
 // directory and silently got the built-ins. They would read the clean report as a clean design
 // (C24). A tier the config does not name is not an error, because the loops below run zero times.
-func (c *ConfigResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisConfig, namespace string) (service.ResolvedConfig, error) {
+func (c *ConfigResolver) ResolveConfig(ctx context.Context, cfg *webapi.AnalysisConfig, namespace string) (service.ResolvedConfig, error) {
 	var out service.ResolvedConfig
 	// read records every directory this resolution opened, so the digest covers what was read rather
 	// than what the config named. One URI can resolve to different bytes on two servers.
@@ -67,30 +83,27 @@ func (c *ConfigResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisCo
 		out.InterfaceProfiles = append(out.InterfaceProfiles, ps...)
 		out.Profiles = true
 	}
-	// Every params folder seeds the project, and the first folder that seeds a part decides it (agni
-	// issue 2474).
-	var specs param.ParamSet
-	for _, uri := range cfg.GetParamUris() {
-		d, sub, err := c.source(uri)
-		if err != nil {
-			return service.ResolvedConfig{}, err
-		}
-		read = append(read, d)
-		set, err := param.LoadSet(sub)
-		if err != nil {
-			return service.ResolvedConfig{}, fmt.Errorf("%s params %s: %w", namespace, uri, err)
-		}
-		if specs == nil {
-			specs = param.ParamSet{}
-		}
-		for mpn, spec := range set {
-			if _, seeded := specs[mpn]; !seeded {
-				specs[mpn] = spec
+	//lint:ignore SA1019 read only to refuse a config stored before agni issue 2523.
+	if uris := cfg.GetParamUris(); len(uris) > 0 {
+		return service.ResolvedConfig{}, fmt.Errorf("%s names params folders %s, and agni reads datasheet facts only through a datasheet service: name them under datasheets, as file://./params beside a project.yaml on this machine, or a datasheet service URL (agni issue 2523)", namespace, strings.Join(uris, ", "))
+	}
+	if uris := cfg.GetDatasheetUris(); len(uris) > 0 {
+		note := func(uri string) {
+			if c.Note != nil {
+				c.Note(LeftOutNote(namespace, uri))
 			}
 		}
-	}
-	if specs != nil {
-		out.Specs = specs
+		if c.Datasheets == nil {
+			for _, u := range uris {
+				note(u)
+			}
+		} else {
+			specs, err := c.Datasheets(ctx, uris, note)
+			if err != nil {
+				return service.ResolvedConfig{}, fmt.Errorf("%s datasheets: %w", namespace, err)
+			}
+			out.Specs = specs
+		}
 	}
 	for _, uri := range cfg.GetSymbolPathUris() {
 		u, err := mounts.ParseURI(uri)
@@ -172,9 +185,10 @@ func (c *ConfigResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisCo
 		}
 		out.Rules = append(out.Rules, pr)
 	}
-	// A resolution that read nothing still gets a digest identifying it as such. Symbol paths go in
-	// as NAMES, since this call never opens them.
-	digest, err := DigestConfig(read, cfg.GetSymbolPathUris())
+	// A resolution that read nothing still gets a digest identifying it as such. Symbol paths and
+	// datasheet services go in as NAMES, since this call never opens their files. A datasheet
+	// service's answers change while it runs, and a model's identity follows its generation.
+	digest, err := DigestConfig(read, append(slices.Clone(cfg.GetSymbolPathUris()), cfg.GetDatasheetUris()...))
 	if err != nil {
 		return service.ResolvedConfig{}, fmt.Errorf("%s config digest: %w", namespace, err)
 	}

@@ -11,9 +11,9 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/readers/formats"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // DesignDescriptorName is the file that declares a folder's design. internal/projects owns the name
@@ -178,11 +178,12 @@ func (p *proposer) declared() {
 // sorts files.
 type projectSources struct {
 	Profiles []string `yaml:"profiles"`
-	Params   []string `yaml:"params"`
-	Symbols  []string `yaml:"symbols"`
-	Lib      []string `yaml:"lib"`
-	Queries  []string `yaml:"queries"`
-	Rules    []string `yaml:"rules"`
+	// Datasheets names folders as file://./params, and services by URL, which name no file here.
+	Datasheets []string `yaml:"datasheets"`
+	Symbols    []string `yaml:"symbols"`
+	Lib        []string `yaml:"lib"`
+	Queries    []string `yaml:"queries"`
+	Rules      []string `yaml:"rules"`
 }
 
 func (p *proposer) projects() {
@@ -201,7 +202,13 @@ func (p *proposer) projects() {
 		if yaml.Unmarshal(text, &src) != nil {
 			continue
 		}
-		for _, list := range [][]string{src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries, src.Rules} {
+		var folders []string
+		for _, ref := range src.Datasheets {
+			if dir, ok := strings.CutPrefix(strings.TrimSpace(ref), "file://"); ok {
+				folders = append(folders, dir)
+			}
+		}
+		for _, list := range [][]string{src.Profiles, folders, src.Symbols, src.Lib, src.Queries, src.Rules} {
 			for _, ref := range list {
 				named := path.Clean(joinPath(d, ref))
 				for _, g := range p.files {

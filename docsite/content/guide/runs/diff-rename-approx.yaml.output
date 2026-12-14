@@ -1,4 +1,4 @@
-#agni-run 25c8cfd12c38634b
+#agni-run 6015f381cb6fe183
 diff boards/gateway-rev-b/gateway-rev-b.edn -> boards/gateway/gateway-rev-c.edn
 
 Components: +1  -0  ~0

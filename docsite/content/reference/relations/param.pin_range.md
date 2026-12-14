@@ -61,11 +61,11 @@ the rows a query is most likely to compare.
 param projectors and emits through `specParamPinRangeRows`, which skips parameters with an empty
 `pin_refs` and otherwise emits one row per referenced pin. `Value` is the symbol, `Qualifier` the
 kind token, `Min` and `Num` the reduced bounds (each nil when the datasheet omitted that end), and
-`Cites` the parameter's datasheet provenance. Empty without `--params`.
+`Cites` the parameter's datasheet provenance. Empty without `--datasheets`.
 
 ### Datalog
 
-All queries need `--params`. Every per-pin recommended-operating window in the corpus:
+All queries need `--datasheets`. Every per-pin recommended-operating window in the corpus:
 
 ```
 param.pin_range(?mpn, ?pin, ?sym, "recommended_operating", ?min, ?max) => ?mpn, ?pin, ?sym, ?min, ?max
