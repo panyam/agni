@@ -9,8 +9,16 @@ import { workbenchIsland, type RegionView } from "./regionview.js";
 import { realPdfSource } from "./pdfrender.js";
 import { paramsPanelIsland } from "./paramspanel.js";
 import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
-import { currentDs, dsToUrl, hasDatasheet, type DsLocation } from "@agni/web-shared/dsrouter.js";
+import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
+import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
+import { findDocument } from "./resolve.js";
+import { listingClient } from "./api.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
+
+// resolving is the part and parameter the page was opened to resolve, from /datasheets/resolve/
+// (agni issue 261). While it is set, every document opened, from the listing or the tree, opens for
+// that part, and the address bar keeps the resolve URL so a refresh asks the listing again.
+let resolving: DsResolve | null = null;
 
 // restoring guards the URL feedback loop, like the viewer's main.ts. While replaying a URL (initial
 // load or back/forward) we load the datasheet but must not push a duplicate history entry.
@@ -20,7 +28,7 @@ let restoring = false;
 // and not mid-restore, so normal navigation builds a back-stack while a replay does not.
 function syncUrl(loc: DsLocation): void {
   document.title = hasDatasheet(loc) ? `${loc.path || loc.mount} — Agni datasheets` : "Agni datasheets";
-  if (restoring) return;
+  if (restoring || resolving) return;
   const url = dsToUrl(loc);
   if (url !== window.location.pathname) window.history.pushState(null, "", url);
 }
@@ -32,6 +40,7 @@ class DatasheetsRoot extends BaseComponent {
   // A deep-link restore must go through open. Calling view.load + tree.setState directly skips
   // whatever open adds, such as recording the datasheet as recent (#318).
   open: ((mount: string, path: string) => void) | null = null;
+  resolveBar: ResolveView | null = null;
 
   override performLocalInit(): LCMComponent[] {
     const children: LCMComponent[] = [];
@@ -51,7 +60,7 @@ class DatasheetsRoot extends BaseComponent {
     let treeView: DsTreeView | null = null;
     // open is the single "show this datasheet" action, shared by a tree click and a URL restore.
     const open = (mount: string, path: string): void => {
-      region.view.load(mount, path);
+      region.view.load(mount, path, resolving ?? undefined);
       treeView?.setState({ mount, path });
       syncUrl({ mount, path });
       // Feeds the landing page's Recent list. A deep link and back/forward come through here too, so
@@ -65,6 +74,13 @@ class DatasheetsRoot extends BaseComponent {
     this.open = open;
 
     children.push(tree.island, region.island, params.island);
+    // The resolve bar is optional, so a page without its hole still opens datasheets.
+    const resolveEl = document.getElementById("ds-resolve");
+    if (resolveEl) {
+      const bar = resolveBarIsland(resolveEl, this._eventBus, open);
+      this.resolveBar = bar.view;
+      children.push(bar.island);
+    }
     return children;
   }
 }
@@ -73,8 +89,31 @@ const bus = new EventBus();
 const controller = new LifecycleController(bus);
 const root = new DatasheetsRoot("app", document.body, bus);
 void controller.initializeFromRoot(root).then(() => {
+  // applyResolve asks the listing for the part's document and opens it when there is exactly one.
+  // With several the bar lists them, and with none the person picks one in the tree.
+  const applyResolve = async (want: DsResolve): Promise<void> => {
+    resolving = want;
+    document.title = `${want.mpn}${want.symbol ? " " + want.symbol : ""} — Agni datasheets`;
+    root.resolveBar?.setState({ want });
+    try {
+      const found = await findDocument(listingClient(), want.mpn);
+      root.resolveBar?.setState({ want, found });
+      if (found.kind === "open") root.open?.(found.mount, found.path);
+    } catch (e) {
+      console.error("listing failed", e);
+      root.resolveBar?.setState({ want, error: "Asking the corpus listing failed (see console)." });
+    }
+  };
+
   // applyUrl opens whatever the current URL addresses, at boot and on every popstate.
   const applyUrl = (): void => {
+    const want = parseResolveUrl(window.location.pathname);
+    if (want) {
+      void applyResolve(want);
+      return;
+    }
+    resolving = null;
+    root.resolveBar?.setState(null);
     const loc = currentDs();
     if (!hasDatasheet(loc)) return; // bare /datasheets, leave the empty shell
     restoring = true;

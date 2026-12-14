@@ -92,6 +92,11 @@ func TestWorkbenchServesItsWholePage(t *testing.T) {
 	if one := do("POST", "/agni.v1.webapi.WorkspaceService/GetMount", `{"name":"ds"}`); one.Code != 200 || !strings.Contains(one.Body.String(), `"mount://ds"`) {
 		t.Errorf("WorkspaceService.GetMount = %d %s, want the ds mount", one.Code, one.Body.String())
 	}
+	// A review's unmet item links here, and the page asks the listing for the part's document
+	// (agni issue 261).
+	if r := do("GET", "/datasheets/resolve/RP2040/IOVDD", ""); r.Code != 200 || !strings.Contains(r.Body.String(), `id="ds-resolve"`) {
+		t.Errorf("GET /datasheets/resolve/RP2040/IOVDD = %d, want the workbench page with its resolve bar", r.Code)
+	}
 	if old := do("GET", "/datasheets/files/ds/ti/LM1117.pdf?page=2", ""); old.Code != 301 || old.Header().Get("Location") != "/datasheets/mounts/ds/ti/LM1117.pdf?page=2" {
 		t.Errorf("GET /datasheets/files/... = %d -> %q, want 301 to /datasheets/mounts/ds/ti/LM1117.pdf?page=2", old.Code, old.Header().Get("Location"))
 	}

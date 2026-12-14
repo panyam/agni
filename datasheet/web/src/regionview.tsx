@@ -7,6 +7,8 @@ import type { Document } from "./gen/agni/v1/doc/doc_pb.js";
 import type { PartSpec, Parameter, Pin, PinRelation } from "./gen/agni/v1/param/param_pb.js";
 import type { Draft, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { datasheetClient } from "./api.js";
+import type { DsResolve } from "@agni/web-shared/dsrouter.js";
+import { sameMpn } from "./resolve.js";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import {
   wheelZoomFactor,
@@ -85,12 +87,15 @@ async function listDrafts(documentUri: string): Promise<{ drafts: Draft[]; noCor
 export interface RegionViewState {
   mount: string;
   path: string;
+  // want is set when the datasheet was opened to resolve a part's value (agni issue 261). Its MPN
+  // picks that part's draft among the drafts citing this datasheet, and names a new one.
+  want?: DsResolve;
 }
 
 // RegionView is the presenter-facing handle the boot code wires the tree and the params panel to.
 // It opens a datasheet, or jumps to a parameter's page and selects its region (click-to-locate).
 export interface RegionView {
-  load(mount: string, path: string): void;
+  load(mount: string, path: string, want?: DsResolve): void;
   locate(page: number, regionId: string): void;
 }
 
@@ -206,9 +211,9 @@ function Workbench(props: {
   const [data] = createResource(
     () => {
       const s = props.state();
-      return s ? { mount: s.mount, path: s.path, k: reload() } : null;
+      return s ? { mount: s.mount, path: s.path, want: s.want, k: reload() } : null;
     },
-    async (s: { mount: string; path: string; k: number }) => {
+    async (s: { mount: string; path: string; want?: DsResolve; k: number }) => {
       const client = datasheetClient();
       const uri = artifactUri(s.mount, s.path);
       const [doc, docResp, drafts, ann] = await Promise.all([
@@ -219,7 +224,9 @@ function Workbench(props: {
       ]);
       const docIR = docResp.document as Document | undefined;
       const docHash = docIR?.contentHash ?? "";
-      const d = drafts.drafts[0];
+      // A resolve request names its part, so its draft opens rather than whichever comes first.
+      const wanted = s.want?.mpn ?? "";
+      const d = (wanted ? drafts.drafts.find((x) => sameMpn(x.mpn, wanted)) : undefined) ?? (wanted ? undefined : drafts.drafts[0]);
       blank = () => emptySpec(s.path, docIR?.title || s.path, docHash);
       citing = drafts.drafts.map((x) => x.mpn);
       spec = d?.spec ?? blank();
@@ -229,7 +236,7 @@ function Workbench(props: {
       version = d?.version ?? "";
       draftMpn = d?.mpn ?? "";
       docUris = d ? [...d.documentUris] : [];
-      suggestion = suggestMpn(s.path);
+      suggestion = wanted || suggestMpn(s.path);
       let loadNote = "";
       if (drafts.noCorpus) {
         loadNote = "Drafts are kept in the corpus, and this server has none, so nothing here will be saved. Start agnids serve with --corpus.";
@@ -1047,6 +1054,6 @@ export function workbenchIsland(
   const island = new SolidIsland("ds-view", el, () => <Workbench state={state} onParamsChange={onParamsChange} bridge={bridge} pdf={pdf} />, eventBus);
   return {
     island,
-    view: { load: (mount, path) => setState({ mount, path }), locate: (p, r) => bridge.locate(p, r) },
+    view: { load: (mount, path, want) => setState({ mount, path, want }), locate: (p, r) => bridge.locate(p, r) },
   };
 }

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { workbenchIsland } from "./regionview.jsx";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import { fitInto } from "@agni/web-shared/panzoom.js";
+import { emptySpec } from "./bank.js";
 
 // The datasheet workbench's first component test. What kept it untested was one dependency. pdf.js
 // rasterizes onto a 2d canvas context, which jsdom does not have, so nothing could render this
@@ -142,5 +143,32 @@ describe("workbench viewport", () => {
     const e = new WheelEvent("wheel", { deltaY: -120, clientX: 10, clientY: 10, bubbles: true, cancelable: true });
     viewport.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
+  });
+});
+
+// A resolve request opens its part's draft (agni issue 261). A family datasheet is cited by one draft
+// per part, and the first one listed is whichever the store returns first.
+describe("workbench opened to resolve a part", () => {
+  const draft = (mpn: string) => ({ mpn, version: "v1", documentUris: ["mount://ds/rp/rp-family.pdf"], spec: emptySpec("rp/rp-family.pdf", "RP family", "") });
+
+  function openFor(mpn: string) {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp/rp-family.pdf", { mpn, symbol: "IOVDD" });
+    return el;
+  }
+
+  it("shows the part's own draft, not the first one citing the datasheet", async () => {
+    client.listDrafts.mockResolvedValueOnce({ drafts: [draft("RP2350"), draft("RP2040")] } as never);
+    const el = openFor("rp2040");
+    await vi.waitFor(() => expect(el.querySelector(".tx-draft.active")?.textContent).toBe("RP2040"));
+  });
+
+  it("offers the part's MPN for a new draft when none exists for it", async () => {
+    client.listDrafts.mockResolvedValueOnce({ drafts: [draft("RP2350")] } as never);
+    const el = openFor("RP2040");
+    await vi.waitFor(() => expect((el.querySelector('input[placeholder="LM1117"]') as HTMLInputElement | null)?.value).toBe("RP2040"));
   });
 });

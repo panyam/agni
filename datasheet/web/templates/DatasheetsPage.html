@@ -82,6 +82,16 @@
   .ps-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ps-val { color: #555; font-size: 11px; }
   .ps-page { color: #2b4a8b; background: #e8edf8; border: 1px solid #c4d2ef; border-radius: 8px; font-size: 10px; padding: 0 5px; }
+  /* resolve bar (agni 261): the part a review asked for, above the tree */
+  .rs-bar { margin: 0 0 10px; padding: 6px 8px; border: 1px solid #c4d2ef; background: #eef3fe; border-radius: 4px; font-size: 12px; }
+  .rs-want { display: flex; gap: 6px; align-items: baseline; margin-bottom: 4px; }
+  .rs-mpn { font-weight: 600; color: #1d4ed8; }
+  .rs-symbol { font-family: ui-monospace, Menlo, Consolas, monospace; color: #7c3aed; }
+  .rs-note { color: #555; }
+  .rs-error { color: #b00; }
+  .rs-choices { list-style: none; margin: 4px 0 0; padding: 0; }
+  .rs-choice { display: flex; gap: 6px; width: 100%; text-align: left; border: 1px solid #c4d2ef; background: #fff; border-radius: 4px; padding: 3px 6px; margin-top: 3px; font: inherit; font-size: 12px; cursor: pointer; }
+  .rs-kind { color: #888; font-size: 11px; }
   /* transcribe panel */
   .tx-panel { flex: 0 0 320px; overflow: auto; border-left: 1px solid #ddd; background: #fff; padding: 10px; }
   .tx-panel h3 { font-size: 12px; margin: 0 0 6px; color: #333; text-transform: uppercase; letter-spacing: 0.03em; }
@@ -131,6 +141,8 @@
   <div class="ds-sidebar">
     <!-- Same as the browse page: the heading carries the way back to the landing page. -->
     <h1>{{ if .ViewerURL }}<a class="ld-home" href="{{ .ViewerURL }}/">Agni</a>{{ else }}Agni{{ end }} / Datasheets</h1>
+    <!-- agni 261: which part and parameter /datasheets/resolve/ asks for, and what the listing answered -->
+    <div id="ds-resolve" data-component="ds-resolve"></div>
     <!-- WS13-006: the datasheet-tree island mounts here (reuses WorkspaceService, filtered to PDFs) -->
     <div id="ds-tree" data-component="ds-tree"></div>
     <h2>Extracted</h2>
