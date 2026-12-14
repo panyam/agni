@@ -16,9 +16,13 @@ name: ci
 # a pull request that touches anything else still runs everything. CLAUDE.md, CONSTRAINTS.md,
 # CONTRIBUTING.md and RELEASING.md are not listed, since tests or scripts read them, and neither is
 # docsite/**, since its tests read every page.
+#
+# devci's merge queue (panyam/devloop#122) merges queued PRs onto main and pushes the result to
+# mq/batch-<sha>. This workflow tests that branch, and devci moves main to the commit once every
+# check on it passes.
 on:
   push:
-    branches: [main]
+    branches: [main, "mq/**"]
     paths-ignore:
       - README.md
       - CHANGELOG.md
@@ -196,11 +200,16 @@ jobs:
   # the gate's wall time. Five shards run on five runners. Each shard starts its own server and
   # Chromium, so the specs inside it still run serially, as vitest.browser.config.ts requires. Each
   # shard also pays its own setup and builds, which is why there are five rather than ten.
+  #
+  # A PR push skips the suite. It runs on devci's merge-queue batches (mq/**) and on main, so nothing
+  # merges through the queue without it (panyam/devloop#122). Over 104 PR runs from 2026-12-12 to
+  # 2026-12-14, 3 failed on this suite alone, and each was a real bug. Each PR run now asks for 7
+  # runners instead of 12, so two PRs at once no longer wait for runners.
 
   browser-test:
     name: browser-test (${{ matrix.shard }}/5)
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
