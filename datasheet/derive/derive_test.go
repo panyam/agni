@@ -266,6 +266,55 @@ func TestExtractSymbollessTable(t *testing.T) {
 	}
 }
 
+// A table that spells its value columns out, as the RP2040 datasheet's Table 643 does ("Minimum",
+// "Maximum"), derives like one that abbreviates them, and a Unicode minus reads as a minus (agni
+// issue 2524).
+func TestLongColumnNamesDerive(t *testing.T) {
+	d := &docpb.Document{
+		ContentHash: "sha256:test", Producer: "hand", PageCount: 1, Title: "RP2040 Datasheet",
+		Pages: []*docpb.Page{{
+			Number: 590, Width: 612, Height: 792,
+			Tables: []*docpb.Table{{
+				Id: "p590.t1", Title: "Absolute maximum ratings for digital IO",
+				Bbox: &docpb.BBox{X: 10, Y: 10, Width: 100, Height: 50},
+				Rows: 2, Cols: 6, Confidence: 1,
+				Cells: []*docpb.Cell{
+					{Row: 0, Col: 0, Text: "Parameter", IsHeader: true},
+					{Row: 0, Col: 1, Text: "Symbol", IsHeader: true},
+					{Row: 0, Col: 2, Text: "Minimum", IsHeader: true},
+					{Row: 0, Col: 3, Text: "Maximum", IsHeader: true},
+					{Row: 0, Col: 4, Text: "Units", IsHeader: true},
+					{Row: 0, Col: 5, Text: "Comment", IsHeader: true},
+					{Row: 1, Col: 0, Text: "I/O Supply Voltage"},
+					{Row: 1, Col: 1, Text: "IOVDD"},
+					{Row: 1, Col: 2, Text: "\u22120.5"},
+					{Row: 1, Col: 3, Text: "3.63"},
+					{Row: 1, Col: 4, Text: "V"},
+				},
+			}},
+		}},
+	}
+	d.Pages[0].Tables[0].ContentHash = doc.TableHash(d.Pages[0].Tables[0])
+	recipes := []*derivepb.Recipe{{
+		Name: "rp", DocTitlePattern: "RP2040",
+		Tables: []*derivepb.TableRule{{TitlePattern: "(?i)absolute maximum", LimitKind: "LIMIT_KIND_ABSOLUTE_MAX"}},
+	}}
+	spec, manifest, err := Run(d, recipes, nil, Identity{MPN: "RP2040"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(spec.Parameters) != 1 {
+		t.Fatalf("parameters = %v, gaps = %v; want the IOVDD row", spec.Parameters, manifest.Gaps)
+	}
+	p := spec.Parameters[0]
+	if p.Symbol != "IOVDD" || p.Value.GetMax() != 3.63 || p.Value.GetMin() != -0.5 || p.Unit != "V" {
+		t.Errorf("IOVDD row = %+v, want -0.5 to 3.63 V", p)
+	}
+	if r := manifest.ParameterRegions[0]; r.Page != 590 || r.Row != 1 || r.Col != 3 {
+		t.Errorf("region = %v, want page 590 row 1 column 3, the Maximum cell", r)
+	}
+}
+
 // Every emitted parameter has a region in the manifest, in the same order, naming a cell that
 // exists and holds the value, so a proposal can cite it (agni issue 261).
 func TestManifestLocatesEveryParameter(t *testing.T) {

@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `cca52df38`.
+Last pruned 2026-12-14, at `7952c879f`.
 
 ## At a glance
 
@@ -22,13 +22,12 @@ Last pruned 2026-12-14, at `cca52df38`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (2 of 12, active). A run asks the corpus for what its rules read (PR
-  2488), and `ProposeCandidates` offers a cited value from the datasheet's doc-IR (PR 2517, #261's
-  first half). #1715 closed: agni-samples v0.1.24 carries RP Micro, an RP2040 board, and pins the
-  RP2040 datasheet by URL and sha256, never committed; `make samples-oracle` fetches it. IOVDD is a
-  supply alias (PR 2520). #2516's listing merged in PR 2508. The exercise has never run: #2524 (P1)
-  builds `make -C exercises datasheets` on RP Micro's RP2040, so it comes first. Then #261's
-  workbench half, whose first decision is how a part links to its sheet, since the listing is read-only.
+- **#1711, datasheets** (5 of 14, active). PR 2530 (7952c879f) closed #261 and #2531: the
+  workbench opens at `/datasheets/resolve/<mpn>/<symbol>`, finds the part's document through the
+  listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
+  Next: `exercises/datasheets.sh` step 3 still `waits 261`, which now FAILs as closed. It should
+  build the row as the workbench's `acceptedParameter` does and pass, then run the exercise
+  (`make setup`, `make samples-oracle`) and log it on #1711.
 - **#2505, shared datasheet corpus** (5 of 7, active). PR 2508 (cca52df38) closed #2501, #2481,
   #2502, #2504 and #2516: the datasheet service is agnids, read pods `agnids params serve` and the
   workbench over one corpus at a URL; drawings build without it; a listing names a part's sheet.
@@ -38,7 +37,7 @@ Last pruned 2026-12-14, at `cca52df38`.
   (agni reads facts only as a service client). Follow-ups are on #2515.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
-- This run (datasheets): PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
+- This run (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
 - Earlier run: mission #2191 (viewer, server memory) closed at `16215745`. #2325 and the mission's

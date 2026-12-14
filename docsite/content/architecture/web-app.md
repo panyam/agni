@@ -95,7 +95,9 @@ There are six server-rendered shells, each with its own bundle, so a page downlo
 | `/libraries/`, `/libraries/<id>`, `/rulesets/`, `/rulesets/<id>` | `LibraryPage` | `library.js` | The libraries or the rule sets a server keeps, with forms that keep one from a dropped project folder or link one from a mount, or what one holds, synced, unlinked, replaced from a folder or deleted (agni issues 1697, 2451). The server reads the folder's `project.yaml` and asks only for the files that kind names (`ImportLibraryFiles`, `ImportRuleSetFiles`). One set of panels shows both kinds |
 
 `agnids` serves the extraction workbench, rather than `agni serve` (agni issue 744). The workbench
-is `DatasheetsPage` at `/datasheets/mounts/<mount>/<path>`, with its own bundle `datasheets.js`. It
+is `DatasheetsPage` at `/datasheets/mounts/<mount>/<path>`, with its own bundle `datasheets.js`.
+`/datasheets/resolve/<mpn>/<symbol>` opens the same page at the document the corpus listing names
+for the part, and its Candidates panel proposes that symbol's value (agni issue 261). It
 is built from its own package, `datasheet/web`, in the pnpm workspace beside this `web/`. The two
 share only the plain
 TS modules in `web-shared/` (URIs, recents, pan and zoom maths, the workbench's URL format, and the

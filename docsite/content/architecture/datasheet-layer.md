@@ -110,7 +110,10 @@ also 1.0/1.1, A/B, bare dates, "Rev K.1"), so "how many revisions behind" has no
 <details>
 <summary>Who writes a verification, and why hand transcription counts as one</summary>
 
-Hand transcription in the workbench writes one. Typing a value off the page IS a confirmation, and
+Hand transcription in the workbench writes one, and so does accepting a proposed candidate there,
+since the person saw its quote highlighted on the page first (agni issue 261). The accepted row keeps
+the proposer's provenance method, so the corpus still records what found the value. Typing a value
+off the page IS a confirmation, and
 the layer had always said so implicitly by stamping `confidence: 1.0` on a hand-entered row. It
 could not say WHICH revision, so the claim never expired.
 
@@ -375,6 +378,12 @@ top-left), the full-text source (`PageText`), and `FindTableForProv`, which reso
 to a table. **Tier 2**
 is deferred to the extraction store, so "not extracted yet" is searchable rather than a dead end.
 
+`pdf2doc --pages FIRST-LAST` decomposes only those PDF pages, as `make pdf2doc PAGES=` does. The
+pages keep their PDF page numbers, which is what pdf.js renders and a citation names, and can differ
+from the number printed on the page: the RP2040 datasheet's Table 643 sits on PDF page 591, printed
+590. `page_count` stays the whole document's, since the decomposed pages may be a subset of it. Three
+pages of the RP2040's 615 take seconds (agni issue 2524).
+
 Running `datasheet/tools/pdf2doc` (docling 2.x) over two real datasheets taught three things.
 Structure is solid, with every table validating for grid consistency and hash match, including a
 32x8 table. Table titles come back empty, because datasheet tables are headed rather than captioned,
@@ -404,10 +413,10 @@ flowchart LR
 | Stage | What it does |
 |---|---|
 | **1. Classification by candidate titles** | Real producers emit datasheet tables untitled, and often fold the section band into the table as a merged header cell. Classification tries candidates in order: the producer-attached title, then embedded band cells, then heading-like blocks above the table (nearest first, with a small overlap tolerance because real detected boxes touch). The first candidate that matches a recipe rule becomes the title and limit kind. Unmatched tables go into the gap list rather than being silently skipped |
-| **2. Header-row detection and tokenization** | The column-header row is found by recognized names (Symbol, Parameter, Test Conditions, Min, Typ, Max, Units, Ratings), scanning past band rows. TI-shaped tables with an unlabeled row-label column fall back to column 0, leaving symbol empty rather than guessing. Value cells tokenize by shape, conditions parse two structured forms, and everything else is kept raw-only, which the comparison semantics above then correctly exclude |
+| **2. Header-row detection and tokenization** | The column-header row is found by recognized names (Symbol, Parameter, Test Conditions, Min, Typ, Max, Units, Ratings), scanning past band rows. Minimum, Typical and Maximum read as Min, Typ and Max, and a value printed with U+2212 reads as negative (agni issue 2524). TI-shaped tables with an unlabeled row-label column fall back to column 0, leaving symbol empty rather than guessing. Value cells tokenize by shape, conditions parse two structured forms, and everything else is kept raw-only, which the comparison semantics above then correctly exclude |
 | **3. Pin function and pin-mux tables** | A separate path yielding terminals rather than values, and the one stage needing the recipe to declare something the document does not say. Below |
 | **4. Patches, applied last** | One pinned human correction to one cell of one exact document, keyed by document content hash plus pre-patch table hash, so a new revision or a re-detection stops it matching. Empty text clears a cell and a patch at an empty position inserts. So a clear-plus-insert pair corrects a producer cell-placement error, as in the real LM1117 case where docling put the abs-max 20 under MIN. Applying patches last means a verified fix cannot regress |
-| **5. Validation and emission** | The emitted PartSpec must pass `param.Validate`, and every parameter carries provenance with the stage's version as its method (`derive/v1`) and confidence 0.9, and only human verification grants 1.0 |
+| **5. Validation and emission** | The emitted PartSpec must pass `param.Validate`, and every parameter carries provenance with the stage's version as its method (`derive/v2`) and confidence 0.9, and only human verification grants 1.0 |
 
 Stage 3's layout comes in two shapes, both common. A flat header has one column labelled `NO.` or
 `PIN`. A banded header puts a spanning `PIN` cell above several columns of designators, and those
@@ -723,6 +732,14 @@ not in its cited region, and the response counts the refusals. A candidate carri
 limit kind, and never its conditions, so the person confirms those before publishing. agnids hands
 the service the corpus's own proposals, from the same recipes `DerivingStore` resolves with, then
 retrieval, which points at passages and proposes no value.
+
+The workbench is where a person does this. A review's unmet entry names LM1117 and VIN, and
+`/datasheets/resolve/LM1117/VIN` asks `ListDatasheets` for LM1117's document and opens it. With
+several listed the person picks one, and with none they pick a PDF in the tree, which the draft then
+cites. The Candidates panel shows each proposal's value, cell and quote, and a click highlights the
+cited region on the page. Accept puts the row in the part's draft under the condition the person
+names, blank for none, and Publish makes it the spec. A candidate with no value has no Accept, and
+the person transcribes that one by hand, so the path works with every proposer off.
 
 A rule reports the parts it could not judge. The rail rules give each supply pin of a part with no
 comparable supply row a not-considered verdict, and `Verdict.Missing` names the part, the symbols and

@@ -3,6 +3,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { workbenchIsland } from "./regionview.jsx";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import { fitInto } from "@agni/web-shared/panzoom.js";
+import { emptySpec } from "./bank.js";
+import { create } from "@bufbuild/protobuf";
+import { DocumentSchema } from "./gen/agni/v1/doc/doc_pb.js";
+import { ProposeCandidatesResponseSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
+import { LimitKind } from "./gen/agni/v1/param/param_pb.js";
 
 // The datasheet workbench's first component test. What kept it untested was one dependency. pdf.js
 // rasterizes onto a 2d canvas context, which jsdom does not have, so nothing could render this
@@ -20,6 +25,7 @@ const client = vi.hoisted(() => ({
   getAnnotations: vi.fn(async () => ({ sets: [] })),
   saveDraft: vi.fn(async () => ({ version: "v2", problems: [] })),
   extractDocIR: vi.fn(async () => ({})),
+  proposeCandidates: vi.fn(async () => ({ extracted: true, refused: 0, candidates: [] as unknown[] })),
 }));
 vi.mock("./api.js", () => ({ datasheetClient: () => client }));
 
@@ -142,5 +148,150 @@ describe("workbench viewport", () => {
     const e = new WheelEvent("wheel", { deltaY: -120, clientX: 10, clientY: 10, bubbles: true, cancelable: true });
     viewport.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
+  });
+});
+
+// A resolve request opens its part's draft (agni issue 261). A family datasheet is cited by one draft
+// per part, and the first one listed is whichever the store returns first.
+describe("workbench opened to resolve a part", () => {
+  const draft = (mpn: string) => ({ mpn, version: "v1", documentUris: ["mount://ds/rp/rp-family.pdf"], spec: emptySpec("rp/rp-family.pdf", "RP family", "") });
+
+  function openFor(mpn: string) {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp/rp-family.pdf", { mpn, symbol: "IOVDD" });
+    return el;
+  }
+
+  it("shows the part's own draft, not the first one citing the datasheet", async () => {
+    client.listDrafts.mockResolvedValueOnce({ drafts: [draft("RP2350"), draft("RP2040")] } as never);
+    const el = openFor("rp2040");
+    await vi.waitFor(() => expect(el.querySelector(".tx-draft.active")?.textContent).toBe("RP2040"));
+  });
+
+  it("offers the part's MPN for a new draft when none exists for it", async () => {
+    client.listDrafts.mockResolvedValueOnce({ drafts: [draft("RP2350")] } as never);
+    const el = openFor("RP2040");
+    await vi.waitFor(() => expect((el.querySelector('input[placeholder="LM1117"]') as HTMLInputElement | null)?.value).toBe("RP2040"));
+  });
+});
+
+// Accepting a proposed value is the confirmation a draft waits for (agni issue 261). With no draft
+// for the part yet, Accept starts one under the resolve request's MPN and saves the row verified.
+describe("accepting a proposed value", () => {
+  it("saves the row into the part's draft, verified, with the proposer's method", async () => {
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { contentHash: "abc", title: "RP2040 Datasheet" }),
+    } as never);
+    client.proposeCandidates.mockResolvedValueOnce(
+      create(ProposeCandidatesResponseSchema, {
+        extracted: true,
+        candidates: [
+          {
+            candidate: { citation: { page: 643, regionId: "p643.t1", row: 3, col: 4, quote: "3.63" }, source: "derived", confidence: 0.9 },
+            parameter: { symbol: "IOVDD", limitKind: LimitKind.ABSOLUTE_MAX, value: { max: 3.63 }, unit: "V", prov: { page: 643, method: "derived" } },
+          },
+        ],
+      }) as never,
+    );
+    client.saveDraft.mockClear();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp2040/rp2040-datasheet.pdf", { mpn: "RP2040", symbol: "IOVDD" });
+
+    await vi.waitFor(() => expect(el.querySelector(".cd-accept-btn")).toBeTruthy());
+    expect(client.proposeCandidates).toHaveBeenCalledWith(expect.objectContaining({ mpn: "RP2040", symbol: "IOVDD", uri: "mount://ds/rp2040/rp2040-datasheet.pdf" }));
+    (el.querySelector(".cd-accept-btn") as HTMLButtonElement).click();
+
+    await vi.waitFor(() => expect(client.saveDraft.mock.calls.some((c) => (c as unknown as [{ draft: { spec: { parameters: unknown[] } } }])[0].draft.spec.parameters.length === 1)).toBe(true));
+    const saved = (client.saveDraft.mock.calls[client.saveDraft.mock.calls.length - 1] as unknown as [{ draft: { mpn: string; spec: { parameters: { symbol: string; prov?: { method: string }; verification?: { docContentHash: string } }[] } } }])[0].draft;
+    expect(saved.mpn).toBe("RP2040");
+    const p = saved.spec.parameters[0];
+    expect(p.symbol).toBe("IOVDD");
+    expect(p.prov?.method).toBe("derived");
+    expect(p.verification?.docContentHash).toBe("abc");
+  });
+});
+
+// A draft started from the family datasheet, accepting a value while reading the errata (agni issue
+// 2531). The row cites the errata, which joins the draft's documents.
+describe("a row written while reading another datasheet of the draft", () => {
+  it("cites the open datasheet, not the draft's first document", async () => {
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { contentHash: "sha256:errata", title: "RP errata" }),
+    } as never);
+    client.listDrafts.mockResolvedValueOnce({
+      drafts: [{ mpn: "RP2040", version: "v1", documentUris: ["mount://ds/rp/family.pdf"], spec: emptySpec("rp/family.pdf", "RP family", "sha256:family") }],
+    } as never);
+    client.proposeCandidates.mockResolvedValueOnce(
+      create(ProposeCandidatesResponseSchema, {
+        extracted: true,
+        candidates: [
+          {
+            candidate: { citation: { page: 2, regionId: "p2.t1", row: 1, col: 2, quote: "3.6" }, source: "derive/v1", confidence: 0.9 },
+            parameter: { symbol: "IOVDD", limitKind: LimitKind.ABSOLUTE_MAX, value: { max: 3.6 }, unit: "V", prov: { page: 2, method: "derive/v1" } },
+          },
+        ],
+      }) as never,
+    );
+    client.saveDraft.mockClear();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp/errata.pdf", { mpn: "RP2040", symbol: "IOVDD" });
+
+    await vi.waitFor(() => expect(el.querySelector(".cd-accept-btn")).toBeTruthy());
+    (el.querySelector(".cd-accept-btn") as HTMLButtonElement).click();
+    type Saved = { draft: { spec: { docs: { id: string; locator: string; contentHash: string }[]; parameters: { prov?: { docRef: string }; verification?: { docContentHash: string } }[] } } };
+    await vi.waitFor(() => expect(client.saveDraft.mock.calls.length).toBeGreaterThan(0));
+    const saved = (client.saveDraft.mock.calls[client.saveDraft.mock.calls.length - 1] as unknown as [Saved])[0].draft.spec;
+    expect(saved.docs.map((d) => [d.id, d.locator, d.contentHash])).toEqual([
+      ["family", "rp/family.pdf", "sha256:family"],
+      ["errata", "rp/errata.pdf", "sha256:errata"],
+    ]);
+    expect(saved.parameters[0].prov?.docRef).toBe("errata");
+    expect(saved.parameters[0].verification?.docContentHash).toBe("sha256:errata");
+  });
+});
+
+// A located region is panned into view (agni issue 2531). The person has zoomed into the top of the
+// page, and the cited table sits near its foot, out of sight until locate moves the page.
+describe("locating a region", () => {
+  it("pans a region out of sight to the viewport's middle, keeping the zoom", async () => {
+    const table = { x: 100, y: 650, width: 300, height: 100 };
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { pages: [{ number: 1, width: PAGE_W, height: PAGE_H, tables: [{ id: "p1.t1", bbox: table }] }] }),
+    } as never);
+    const { el, view } = openWorkbench();
+    await settled(el);
+    const viewport = el.querySelector(".ds-viewport") as HTMLElement;
+    for (let i = 0; i < 4; i++) {
+      viewport.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
+    }
+    await settled(el);
+    const scale = renders[renders.length - 1].scale;
+    const at = (): { tx: number; ty: number } => {
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(transformOf(el));
+      return { tx: Number(m?.[1]), ty: Number(m?.[2]) };
+    };
+    // Zoomed toward the top-left, the table's middle is below the viewport.
+    expect(at().ty + (table.y + table.height / 2) * scale).toBeGreaterThan(VIEWPORT_H);
+
+    view.locate(1, "p1.t1");
+    await vi.waitFor(() => expect(at().tx + (table.x + table.width / 2) * scale).toBeCloseTo(VIEWPORT_W / 2, 1));
+    expect(at().ty + (table.y + table.height / 2) * scale).toBeCloseTo(VIEWPORT_H / 2, 1);
+    expect(cssScaleOf(el)).toBeCloseTo(1, 3);
+    expect(el.querySelector(".ds-region.selected")).toBeTruthy();
   });
 });

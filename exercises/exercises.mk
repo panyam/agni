@@ -428,3 +428,14 @@ exercise-public-demo: $(if $(DEMO_URL),,demo-site)
 # closed. It takes EXERCISE_OUT and needs no network beyond gh.
 exercise-properties: agni
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/properties.sh
+
+# The datasheets mission's exercise (mission #1711, agni issue 2524): RP Micro's RP2040 (agni-samples'
+# boards/rp-micro) from a check blocked on its datasheet to a judged one. It builds a corpus under
+# $(EXERCISE_OUT)/datasheets whose index.yaml lists the RP2040 datasheet remote/datasheets.pin fetches,
+# decomposes its pages 590-592 with pdf2doc --pages, and runs agnids over it with agni serve reading
+# it by --params-url. Steps: blocked naming the datasheet, a cited candidate, the confirmation (WAIT
+# #261 for the workbench; the exercise publishes through the same rpcs), then the check judging U1.
+# It needs make samples-oracle and docling (make setup), and takes EXERCISE_OUT, EXERCISE_PORT and
+# EXERCISE_DS_PORT.
+exercise-datasheets: agni agnids
+	AGNI=$(CURDIR)/bin/agni AGNIDS=$(CURDIR)/bin/agnids PDF2DOC_PY=$(PDF2DOC_PY) EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/datasheets.sh

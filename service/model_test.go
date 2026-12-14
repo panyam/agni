@@ -129,6 +129,18 @@ func TestBuildModelPrefetchesARemoteCorpus(t *testing.T) {
 	if len(spy.asked) != 2 || spy.asked[0] != "U-SEEDED" || spy.asked[1] != "RC0603" {
 		t.Errorf("Prefetch asked for %v, want the design's two MPNs", spy.asked)
 	}
+	// A part numbered only by the design's BOM is asked for by its BOM number, as the model joins it.
+	bom := &ir.Design{
+		Components: []*ir.Component{{RefDes: "U1"}, {RefDes: "R1", Mpn: "RC0603"}},
+		Bom:        []*ir.BomLine{{RefDes: []string{"U1"}, Mpn: "RP2040"}},
+	}
+	spy = &prefetchSpy{}
+	if _, err := BuildModel(context.Background(), fakeLoader{design: bom}, testURI(t, "m", "d"), mounts.URI{}, spy); err != nil {
+		t.Fatal(err)
+	}
+	if len(spy.asked) != 2 || spy.asked[0] != "RP2040" || spy.asked[1] != "RC0603" {
+		t.Errorf("Prefetch asked for %v, want RP2040 from the BOM, then RC0603", spy.asked)
+	}
 	spy = &prefetchSpy{err: errors.New("connection refused")}
 	_, err := BuildModel(context.Background(), fakeLoader{design: d}, testURI(t, "m", "d"), mounts.URI{}, spy)
 	if !errors.Is(err, ErrUnavailable) {

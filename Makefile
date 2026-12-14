@@ -1224,8 +1224,8 @@ DATASHEET_DIR ?= datasheets
 # for that PDF.
 #   make pdf2doc PDF=datasheets/ti/LM1117/LM1117.pdf OUT=datasheets/ti/LM1117/LM1117.doc.textproto
 pdf2doc:
-	@[ -n "$(PDF)" ] && [ -n "$(OUT)" ] || { echo "usage: make pdf2doc PDF=<file.pdf> OUT=<file.doc.textproto>"; exit 2; }
-	$(PDF2DOC_PY) datasheet/tools/pdf2doc/pdf2doc.py $(PDF) -o $(OUT)
+	@[ -n "$(PDF)" ] && [ -n "$(OUT)" ] || { echo "usage: make pdf2doc PDF=<file.pdf> OUT=<file.doc.textproto> [PAGES=<first>-<last>]"; exit 2; }
+	$(PDF2DOC_PY) datasheet/tools/pdf2doc/pdf2doc.py $(PDF) -o $(OUT) $(if $(PAGES),--pages $(PAGES))
 	cd datasheet && $(GO) run ./tools/pdf2doc/validate $(abspath $(OUT))
 
 # Report-only extraction status: per part, whether each PDF has a fresh, stale, or absent doc-IR, and,

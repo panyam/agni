@@ -34,26 +34,32 @@ func WithParamProvider(specs param.ParamProvider) ModelOption {
 	return func(m *irModel) { m.specs = specs }
 }
 
-// buildMPN fills the design-side join key. It takes the BOM line's MPN where a BOM covers the
-// ref_des, else the component's own mpn.
-func (m *irModel) buildMPN() {
-	m.mpn = map[string]string{}
-	for _, line := range m.d.Bom {
-		if line.Mpn == "" {
+// buildMPN fills the design-side join key, as PartNumbers reads it.
+func (m *irModel) buildMPN() { m.mpn = PartNumbers(m.d) }
+
+// PartNumbers maps each ref_des to the part number the datasheet tier joins on: the BOM line's MPN
+// where a BOM covers the ref_des, else the component's own mpn. A ref_des with neither is absent. A
+// model's ComponentMPN answers from it, and a server prefetches its corpus from it, so a part whose
+// number comes only from a BOM is fetched as well as joined (agni issue 2524).
+func PartNumbers(d *ir.Design) map[string]string {
+	out := map[string]string{}
+	for _, line := range d.GetBom() {
+		if line.GetMpn() == "" {
 			continue
 		}
-		for _, ref := range line.RefDes {
-			m.mpn[ref] = line.Mpn
+		for _, ref := range line.GetRefDes() {
+			out[ref] = line.GetMpn()
 		}
 	}
-	for _, c := range m.d.Components {
-		if _, ok := m.mpn[c.RefDes]; ok {
+	for _, c := range d.GetComponents() {
+		if _, ok := out[c.GetRefDes()]; ok {
 			continue
 		}
 		if v := c.GetMpn(); v != "" {
-			m.mpn[c.RefDes] = v
+			out[c.GetRefDes()] = v
 		}
 	}
+	return out
 }
 
 // attachParams runs the two passes that need a provider, the datasheet class tier and the datasheet
