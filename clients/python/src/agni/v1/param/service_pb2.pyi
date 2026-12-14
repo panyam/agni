@@ -50,13 +50,15 @@ class ResolvePartSpecsResponse(_message.Message):
     def __init__(self, specs: _Optional[_Iterable[_Union[_param_pb2.PartSpec, _Mapping]]] = ..., generation: _Optional[int] = ..., resolutions: _Optional[_Iterable[_Union[Resolution, _Mapping]]] = ...) -> None: ...
 
 class Resolution(_message.Message):
-    __slots__ = ("mpn", "symbol", "source", "document")
+    __slots__ = ("mpn", "symbol", "source", "document", "manufacturer")
     MPN_FIELD_NUMBER: _ClassVar[int]
     SYMBOL_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     mpn: str
     symbol: str
     source: _param_pb2.ResolutionSource
     document: str
-    def __init__(self, mpn: _Optional[str] = ..., symbol: _Optional[str] = ..., source: _Optional[_Union[_param_pb2.ResolutionSource, str]] = ..., document: _Optional[str] = ...) -> None: ...
+    manufacturer: str
+    def __init__(self, mpn: _Optional[str] = ..., symbol: _Optional[str] = ..., source: _Optional[_Union[_param_pb2.ResolutionSource, str]] = ..., document: _Optional[str] = ..., manufacturer: _Optional[str] = ...) -> None: ...

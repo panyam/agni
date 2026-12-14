@@ -3283,6 +3283,9 @@ impl serde::Serialize for Resolution {
         if !self.document.is_empty() {
             len += 1;
         }
+        if !self.manufacturer.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.param.Resolution", len)?;
         if !self.mpn.is_empty() {
             struct_ser.serialize_field("mpn", &self.mpn)?;
@@ -3298,6 +3301,9 @@ impl serde::Serialize for Resolution {
         if !self.document.is_empty() {
             struct_ser.serialize_field("document", &self.document)?;
         }
+        if !self.manufacturer.is_empty() {
+            struct_ser.serialize_field("manufacturer", &self.manufacturer)?;
+        }
         struct_ser.end()
     }
 }
@@ -3312,6 +3318,7 @@ impl<'de> serde::Deserialize<'de> for Resolution {
             "symbol",
             "source",
             "document",
+            "manufacturer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -3320,6 +3327,7 @@ impl<'de> serde::Deserialize<'de> for Resolution {
             Symbol,
             Source,
             Document,
+            Manufacturer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -3345,6 +3353,7 @@ impl<'de> serde::Deserialize<'de> for Resolution {
                             "symbol" => Ok(GeneratedField::Symbol),
                             "source" => Ok(GeneratedField::Source),
                             "document" => Ok(GeneratedField::Document),
+                            "manufacturer" => Ok(GeneratedField::Manufacturer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -3368,6 +3377,7 @@ impl<'de> serde::Deserialize<'de> for Resolution {
                 let mut symbol__ = None;
                 let mut source__ = None;
                 let mut document__ = None;
+                let mut manufacturer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mpn => {
@@ -3394,6 +3404,12 @@ impl<'de> serde::Deserialize<'de> for Resolution {
                             }
                             document__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Manufacturer => {
+                            if manufacturer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturer"));
+                            }
+                            manufacturer__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Resolution {
@@ -3401,6 +3417,7 @@ impl<'de> serde::Deserialize<'de> for Resolution {
                     symbol: symbol__.unwrap_or_default(),
                     source: source__.unwrap_or_default(),
                     document: document__.unwrap_or_default(),
+                    manufacturer: manufacturer__.unwrap_or_default(),
                 })
             }
         }
