@@ -8,6 +8,9 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
+// houseKeys declares the two keys the properties example's house sets beyond the engine's (agni 2413).
+var houseKeys = map[string]*configpb.KeySpec{"domain": {Type: "string"}, "type": {Type: "string"}}
+
 func claimsByKey(cs []NameClaim) map[string]NameClaim {
 	out := map[string]NameClaim{}
 	for _, c := range cs {
@@ -19,7 +22,7 @@ func claimsByKey(cs []NameClaim) map[string]NameClaim {
 // The ticket's pattern sets three keys on PMIC_IO_1V8, each with the assignment as its producer, and
 // reads the volts group as a number (agni 2412).
 func TestAssignmentNamedGroupsSetKeys(t *testing.T) {
-	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{{
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Keys: houseKeys, Assign: []*configpb.Assignment{{
 		Name:  "rail-volts",
 		Match: []string{`^(?P<domain>[A-Z]+)_(?P<type>IO|CORE)_(?P<volts>\d+V\d+)$`},
 	}}})
@@ -159,7 +162,7 @@ func TestAssignmentLoadErrors(t *testing.T) {
 
 // An exact name selects one net, and its sets apply to that net alone.
 func TestNameIsSelectsOneNet(t *testing.T) {
-	v, err := BuildRoleVocab(&configpb.NamingLexicon{Assign: []*configpb.Assignment{{
+	v, err := BuildRoleVocab(&configpb.NamingLexicon{Keys: houseKeys, Assign: []*configpb.Assignment{{
 		Name: "battery", NameIs: "VBAT", Sets: map[string]string{"domain": "battery", "volts": "3.7"},
 	}}})
 	if err != nil {

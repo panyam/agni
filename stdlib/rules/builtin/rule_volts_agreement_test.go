@@ -69,7 +69,7 @@ func TestVoltsAgreementComparesTheDeclaredVoltage(t *testing.T) {
 	for _, vd := range voltsAgreementVerdicts(context.Background(), check.NewModel(d, check.WithIntent(di))) {
 		got[vd.Subjects[0].Ref] = vd
 	}
-	if f := got["5V0"].Finding; f == nil || !strings.Contains(f.Message, "the design declares 3.3 V (intent:5V0), and the name says 5 V (assign:voltage)") {
+	if f := got["5V0"].Finding; f == nil || !strings.Contains(f.Message, "the design declares 3.3 V (intent:5V0), and the name says 4.75 to 5.25 V (assign:voltage)") {
 		t.Errorf("5V0 = %+v, want a finding naming both claims", got["5V0"])
 	}
 	if got["PMIC_CORE_3V3"].Outcome != check.Pass {

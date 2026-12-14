@@ -24,6 +24,9 @@ type NameClaim struct {
 	// Num and Unit hold a numeric key's value, such as 3.3 and "V" for volts. Num is nil otherwise.
 	Num  *float64
 	Unit string
+	// Min and Max widen Num by the key's tolerance, so a 3V3 name reads 3.135 to 3.465 V under the
+	// default 5% (agni 2413). Both are nil for a key that is not a voltage or a current.
+	Min, Max *float64
 	// Producer is "assign:<name>", Origin is "builtin" or "conventions" for the pattern that matched,
 	// and Rule says which pattern matched, as a sentence.
 	Producer, Origin, Rule string
@@ -56,6 +59,9 @@ type assignment struct {
 	overrides []string
 	yieldsTo  []string
 	tokens    bool
+	// keys is the schema the assignment's values are read under. Nil reads volts alone as a number,
+	// as before keys had types.
+	keys keySchema
 }
 
 // beats reports whether a beats b on a net both select: a names b in its overrides, or b names a in
@@ -145,6 +151,34 @@ func (a *assignment) check() error {
 	return nil
 }
 
+// checkKeys checks every key the assignment sets against the schema: each key its sets name, with
+// its value, and each key a named group of a pattern reads (agni 2413). A group's text is read at
+// match time, and a text that is not of the key's type makes no claim.
+func (a *assignment) checkKeys(keys keySchema) error {
+	for _, kv := range a.sets {
+		if err := keys.checkSet(a.name, kv[0], kv[1]); err != nil {
+			return err
+		}
+	}
+	for _, p := range a.pats {
+		if p.positional {
+			if err := keys.checkGroup(a.name, PropVolts); err != nil {
+				return err
+			}
+			continue
+		}
+		for _, g := range p.re.SubexpNames()[1:] {
+			if g == "" {
+				continue
+			}
+			if err := keys.checkGroup(a.name, g); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // ParseVolts reads a voltage as a name spells it: 5V, +5V, 3V3, 12V0, 3.3V, or a bare number. It is
 // the parser of the volts key until keys get types in a pack (agni 2413).
 func ParseVolts(s string) (float64, bool) {
@@ -183,6 +217,18 @@ func (a *assignment) claim(key, value string, p assignPattern) (NameClaim, bool)
 		Rule: "the name matches the " + a.name + " pattern " + p.src}
 	if p.src == "" {
 		c.Origin, c.Rule = a.isOrigin, "the name is "+a.nameIs
+	}
+	if spec, ok := a.keys[key]; ok {
+		v, ok := spec.read(value)
+		if !ok {
+			return NameClaim{}, false
+		}
+		c.Value, c.Num, c.Unit = v.text, v.num, v.unit
+		if v.num != nil {
+			lo, hi := spec.widen(*v.num)
+			c.Min, c.Max = &lo, &hi
+		}
+		return c, true
 	}
 	if key == PropVolts {
 		v, ok := ParseVolts(value)

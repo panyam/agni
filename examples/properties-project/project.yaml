@@ -20,9 +20,16 @@ params: [params]
 # MY_HAPPY_ELEPHANT brings in an external 8.2 V supply on J2, and its name says none of that. The
 # elephant assignment selects that one net with name_is and states its properties by hand, each a
 # claim with assign:elephant as its producer.
+#
+# keys declares the two keys this house sets beyond the engine's own (agni 2413). The engine declares
+# role and volts, and an assignment that sets an undeclared key fails to load. type is an enum, so a
+# name with a type outside IO, CORE and AUX makes no type claim.
 conventions:
   name: properties
   lexicon:
+    keys:
+      domain: {type: string}
+      type: {type: enum, values: [IO, CORE, AUX]}
     net:
       rail:
         patterns: ["_[0-9]+V[0-9]$"]

@@ -58,6 +58,30 @@ func TestIntentRowsBecomeDeclaredClaims(t *testing.T) {
 	}
 }
 
+// A row's volts claim is a range: a nominal widened by its tolerance, or min and max with their
+// middle as the point (agni 2413).
+func TestAnIntentRowDeclaresAVoltageRange(t *testing.T) {
+	di := &configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{
+		"VBAT":     {Nominal: nominal(3.7), Tolerance: nominal(0.1)},
+		"BLAH_3V0": {Min: nominal(2.9), Max: nominal(3.1)},
+	}}
+	m := NewModel(renamedRailDesign(), WithIntent(di))
+	for net, want := range map[string][3]float64{"VBAT": {3.7, 3.33, 4.07}, "BLAH_3V0": {3.0, 2.9, 3.1}} {
+		var got *ir.Property
+		for _, p := range m.NetClaims(netNamed(m, net)) {
+			if p.GetKey() == "volts" && p.GetSource().GetKind() == ir.PropertySourceKind_PROPERTY_SOURCE_KIND_DECLARED {
+				got = p
+			}
+		}
+		if got == nil || got.Min == nil || got.Max == nil {
+			t.Fatalf("%s declared volts claim = %v, want a range", net, got)
+		}
+		if d := got.GetNum() - want[0]; d > 1e-9 || d < -1e-9 || got.GetMin()-want[1] > 1e-9 || want[1]-got.GetMin() > 1e-9 || got.GetMax()-want[2] > 1e-9 || want[2]-got.GetMax() > 1e-9 {
+			t.Errorf("%s declared volts = %g from %g to %g, want %g from %g to %g", net, got.GetNum(), got.GetMin(), got.GetMax(), want[0], want[1], want[2])
+		}
+	}
+}
+
 // A selector that finds no pin selects nothing and says why, and stamps no claim.
 func TestAnUnmatchedSelectorSaysWhy(t *testing.T) {
 	di := &configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{

@@ -35,6 +35,10 @@ type Declaration struct {
 	// where it is rather than by its name (agni 2416). The key is then a label, and a rule finds the
 	// row's net through Model.IntentNet. selector-unmatched reports a selector that finds none.
 	Selectors map[string]string
+	// VoltageRanges maps a nets row's key to the range its voltage is declared within, from min and
+	// max or from a nominal and its tolerance (agni 2413). A row with a bare nominal has none, since
+	// its claim is a point. The model stamps the same range on the row's declared volts claim.
+	VoltageRanges map[string]VoltageRange
 	// Subsystems lists the named architectural subsystems that the design must instantiate, such as a
 	// clock tree, a reset scheme or the power tree. Each compiles to one rule, intent/subsystem-<slug>.
 	// A subsystem fails when its declared source component is absent or any of its declared nets is
@@ -360,4 +364,9 @@ type Exposure struct {
 	Ref string
 	// Exposure is ExposureInternal or ExposureExternal.
 	Exposure string
+}
+
+// VoltageRange is a nets row's declared voltage range, in volts. A side the row leaves open is nil.
+type VoltageRange struct {
+	Min, Max *float64
 }

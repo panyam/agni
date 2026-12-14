@@ -63,10 +63,9 @@ func (m *irModel) stampIntent() {
 				Producer: classify.ProducerIntent + key, Rule: "the design's intent row " + key + ", " + r.why,
 			}
 		}
-		if row.Nominal != nil {
-			v := row.GetNominal()
-			r.net.Properties = append(r.net.Properties, &ir.Property{Key: classify.PropVolts,
-				Value: strconv.FormatFloat(v, 'g', -1, 64), Num: &v, Unit: "V", Source: src()})
+		if p := intentVolts(row); p != nil {
+			p.Source = src()
+			r.net.Properties = append(r.net.Properties, p)
 		}
 		if d := strings.TrimSpace(row.GetDomain()); d != "" {
 			r.net.Properties = append(r.net.Properties, &ir.Property{Key: classify.PropDomain, Value: d, Source: src()})
@@ -119,4 +118,29 @@ func (m *irModel) selectNet(sel *configpb.NetSelector) intentRow {
 	}
 	sort.Strings(names)
 	return intentRow{nil, fmt.Sprintf("%s's pins named %s are on %d nets, %s", ref, pin, len(nets), strings.Join(names, ", "))}
+}
+
+// intentVolts is a row's declared volts claim, or nil when the row declares no voltage (agni 2413). A
+// nominal is the point, widened by the row's tolerance when it gives one. Bounds give the range, and
+// with no nominal the point is their middle, or the one bound given.
+func intentVolts(row *configpb.NetIntent) *ir.Property {
+	lo, hi := row.Min, row.Max
+	var num float64
+	switch {
+	case row.Nominal != nil:
+		num = row.GetNominal()
+		if row.Tolerance != nil {
+			l, h := classify.WidenBy(num, row.GetTolerance())
+			lo, hi = &l, &h
+		}
+	case lo != nil && hi != nil:
+		num = (*lo + *hi) / 2
+	case lo != nil:
+		num = *lo
+	case hi != nil:
+		num = *hi
+	default:
+		return nil
+	}
+	return &ir.Property{Key: classify.PropVolts, Value: strconv.FormatFloat(num, 'g', -1, 64), Num: &num, Unit: "V", Min: lo, Max: hi}
 }
