@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-13, at `be0a404bd`.
+Last pruned 2026-12-14, at `8f05d7574`.
 
 ## At a glance
 
@@ -20,28 +20,26 @@ Last pruned 2026-12-13, at `be0a404bd`.
   11 merged PRs ago, so run it before picking a ticket. PR 2484 (#2480) writes a board's features
   and analysis copper one layer at a time: the pour board's ingest peak fell from 256 to 259 MiB to
   185 to 189, and every part keeps its bytes. A cold viewer's peak now comes from the rule step, at
-  222 to 232 MiB, which no ticket tracks yet. Next on memory: #2478 holds the parsed board as lean
-  (about 56 of the 128.7 MiB the ingest step still keeps), and its worktree has the measuring
-  program. #2486 (P3): parts with float fields hash differently on arm64 and amd64. #2464 (wasm
-  without protobuf) can start, with its size measurement first.
+  222 to 232 MiB, which no ticket tracks yet. #2478 and #2486 have closed. #2464 (wasm without
+  protobuf) can start, with its size measurement first.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - **#2409, properties** (16 of 22, active). PR 2490 closed #2413, #2421 to #2424 and #2491: typed
   keys, part reads, claim links, pack drafts, the claims section and the Pack panel. Exercise step 6
-  fails on main since PR 2488 (#1207) added not-considered rows its baseline lacks; step 7 waits on
-  #2425 alone. Next is #2425 (P3), then #2426 and #2473. #2500 holds the Pack panel follow-ups.
+  fails on main since PR 2488 (#1207) added not-considered rows its baseline lacks, and PR 2514 adds
+  them. Step 7 waits on #2425 alone. Next is #2425 (P3), then #2426 and #2473. #2500 holds the Pack
+  panel follow-ups.
 - **#1611, markup** (2 of 10, active). PR 2487 closed #1612 and #1613. `make -C exercises markup`
   walks the cut and `boards/jetson-cut-r2`, and `architecture/design-marks.md` is the design. Its
-  9 controls pass, and every other step waits on its ticket. Next is #2397 (P1), team
-  acknowledgements, then #1594. Each of those tickets has a comment on what the page decided.
+  9 controls pass, and every other step waits on its ticket. #2397 has closed, and next is #1594. Each of those tickets has a comment on what the page decided.
 - **#1711, datasheets** (0 of 11, active since 2026-12-13). Its exercise cannot run until #1715
   finds a datasheet PDF that agni-samples may carry. PR 2488 (#1207) makes a run ask the corpus for
   what its rules read. agnids derives a value from the part's doc-IR, and a value derive cannot
   prove the conditions of waits for a person, so the check reads blocked and names the datasheet.
   #261 (P1) is the next step: the cited path from that blocked check to a confirmed value. #195
   (upload) comes next, then #2481, whose read pods serve no derivation.
-- This run: PR 2487 merged and closed #1612 and #1613. The markup exercise ran on the cut and on
-  Jetson before the merge. A wasmengine flake went on #2325.
+- This run: PR 2490 merged and closed six #2409 tickets; PR 2514 fixes the properties exercise's
+  step 6 baseline. Pruned #2478, #2486 and #2397, which have closed.
 
 ## Across threads
 
