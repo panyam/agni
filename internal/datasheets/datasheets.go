@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -44,7 +45,11 @@ func FindAgnids(named string) (string, error) {
 	}
 	looked := []string{"--agnids", "$" + EnvAgnids}
 	if self, err := os.Executable(); err == nil {
-		beside := filepath.Join(filepath.Dir(self), "agnids")
+		name := "agnids"
+		if runtime.GOOS == "windows" {
+			name += ".exe"
+		}
+		beside := filepath.Join(filepath.Dir(self), name)
 		if p, err := checkExecutable(beside); err == nil {
 			return p, nil
 		}
