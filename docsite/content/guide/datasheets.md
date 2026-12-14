@@ -163,6 +163,21 @@ agnids serve --addr :8090 --corpus params/
 agni serve --mount boards=~/boards --datasheets http://localhost:8090
 ```
 
+A team's existing folder of specs is already a corpus. Its `*.textproto` files are the published
+specs, and an `index.yaml` beside them is the listing, which is optional. To bring it into a corpus
+a server reads, copy the folder in and index it:
+
+```
+aws s3 sync team-sheets/ s3://agni/datasheets/
+agnids index s3://agni/datasheets
+```
+
+`agnids index` validates every spec, refuses two files claiming one MPN, and checks the listing
+when there is one. Any failure names the file and leaves the old index in place, so a running server
+keeps serving what it served. A server started after the copy indexes the corpus itself, so a
+restart works too. Without a listing, a part with a spec is judged as usual. A part with no spec then
+reads as missing, with no datasheet named to open (agni issue 2536).
+
 Each request fetches its design's parts in one batch. Suppose a spec is promoted into the corpus
 while both servers run. Requests see it within a few seconds, with no restart, because the server
 re-checks the index generation. If the corpus cannot be reached, a check fails with an error naming

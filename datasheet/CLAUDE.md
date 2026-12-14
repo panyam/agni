@@ -22,16 +22,16 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 - **A workbench draft is a DRAFT that no check reads.** It is saved unvalidated on purpose, keyed by MPN and citing its datasheets, at `<corpus>/drafts/<MPN>.draft.json` under `agnids serve --corpus`.
 - `PublishDraft` or `agnids publish <mpn> --corpus <dir>` validates a draft into `<mpn>.textproto` (agni 749).
 - **A refused publish answers 200 with a `reason`**, so a script reads the answer, never the status (`deploy/team/seed.sh`, agni 2502).
-- **The listing's contract is rows.** `PutListing` takes `Datasheet` rows, and `param.IndexListing` keeps them as `index.yaml`, the corpus tooling's file (agni 2516). `agnids params listing` turns that file into rows. Code a command calls bridges YAML through `structpb`, never `encoding/json` (C31's `TestNoCommandCallsAHandRolledEncoderInAnotherPackage`).
+- **The listing's contract is rows.** `PutListing` takes `Datasheet` rows, and `folder.IndexListing` keeps them as `index.yaml`, the corpus tooling's file (agni 2516). `agnids params listing` turns that file into rows. Code a command calls bridges YAML through `structpb`, never `encoding/json` (C31's `TestNoCommandCallsAHandRolledEncoderInAnotherPackage`).
 - **Never read drafts in `LoadSet`.** A half-finished transcription would fail the whole all-or-nothing load.
-- **agnids never writes into a mount.** A PDF's doc-IR and annotations go in the corpus at `derived/<sha256 of the PDF>/` (`osderived.go`, agni 1734), a folder or a bucket (agni 2516). pdf2doc writes into a temp folder, and the doc-IR is copied in once it validates. One written beside the PDF by `make pdf2doc` is still read when the store has none. Nothing under the corpus may end in `.textproto` unless it is a PartSpec, since `param.LoadSet` reads every one, so the stored doc-IR is `doc.txtpb`.
+- **agnids never writes into a mount.** A PDF's doc-IR and annotations go in the corpus at `derived/<sha256 of the PDF>/` (`osderived.go`, agni 1734), a folder or a bucket (agni 2516). pdf2doc writes into a temp folder, and the doc-IR is copied in once it validates. One written beside the PDF by `make pdf2doc` is still read when the store has none. Nothing under the corpus may end in `.textproto` unless it is a PartSpec, since `folder.LoadSet` reads every one, so the stored doc-IR is `doc.txtpb`.
 - **agnids reads `agni serve`'s runtime mounts** from `--store` and `--uploads` through a read-only `mountset.Table` over goapplib's mounts registry, and never makes one (agni 1735, 1759). Every adapter resolves through the table, never a `[]mounts.Mount` taken at startup.
 - **A PR does not build the agnids image** (`images-agnids.yml` runs on a published release, agni 1741). A PR that changes `Dockerfile.agnids` or the pdf2doc locks starts it by hand with `gh workflow run images-agnids.yml --ref <branch>`, which builds both architectures and runs `hack/image_smoke.sh` with the real docling.
 - The workbench saves nothing until an MPN is confirmed.
 - **`/datasheets/resolve/<mpn>/<symbol>` opens a part's listed document with its Candidates panel** (agni 261). Accept verifies the row as the person's and keeps the proposer's `method`. `web/browser/datasheet-resolve.spec.ts` walks it over LM1117 and builds its own agnids.
 - **Publishing and the corpus index belong to the datasheet service** (`datasheet/corpus`). Publishing writes `corpus.index.json` (MPN, file, hash, a generation) beside the specs.
 - `agnids index [--check]` rebuilds or verifies the index, and `agnids serve --corpus` refreshes it at start.
-- All of them build from `param.LoadCorpus`. `LoadSet` makes the same walk, so the index and every eager load agree.
+- All of them build from `folder.LoadCorpus`. `LoadSet` makes the same walk, so the index and every eager load agree.
 - The files are the source of truth, and no check reads the index.
 
 ## A shared corpus

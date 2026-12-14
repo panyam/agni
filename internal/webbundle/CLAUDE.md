@@ -10,6 +10,6 @@ This file covers how an installed `agni` binary finds its viewer, and how script
 - **`make dist V=...` builds the release tarballs, and `hack/dist_smoke.sh` runs one from an empty directory.** The gate's `dist-check` runs both for the host platform, since a release job can fail on Linux where a Mac passes.
 - **macOS tar needs `COPYFILE_DISABLE=1`.** Without it every file gets a `._` shadow, and the template loader reads the shadow.
 - **A loose file gets the minted mount `files`, never `local`.** `local` is the browser's drop mount, and the Load page refuses it on the server engine.
-- **`agni` does not serve the datasheets workbench** (agni 744). `agnids serve` serves it (`make dsserve`). `agni serve --datasheets-url <url>` makes the landing page link to it.
+- **`agni` does not serve the datasheets workbench** (agni 744). `agnids serve` serves it (`make dsserve`). `agni serve --workbench-url <url>` makes the landing page link to it.
 - **A script starting a server for itself passes `--addr 127.0.0.1:0` and `--web-dir`**, then reads the URL off the banner. The banner names the port the kernel chose (agni 1121).
 - **A server started outside the repo root with no `--web-dir` serves the API alone.** Every MCP answer then says it has no link.
