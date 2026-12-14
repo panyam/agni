@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -11,6 +12,10 @@ import (
 	"strings"
 	"testing"
 
+	"connectrpc.com/connect"
+
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/internal/paramclient"
 	"github.com/panyam/agni/internal/storeurl"
 )
@@ -72,6 +77,57 @@ func TestParamsServeReadsACorpusInABucket(t *testing.T) {
 	got, gen, err = client.BatchGet(context.Background(), []string{"XQ7731", "YB2"})
 	if err != nil || gen != 2 || len(got) != 2 {
 		t.Errorf("after a publish BatchGet = %v at %d, %v; want both at generation 2", got, gen, err)
+	}
+}
+
+// A team's read pods name the datasheet for a part the corpus has no spec for, from the corpus's
+// index.yaml in its bucket (agni issue 2516). Before the index is written the same part is unresolved.
+func TestParamsServeNamesAListedDatasheetForAPartWithNoSpec(t *testing.T) {
+	t.Setenv("AWS_ACCESS_KEY_ID", "test")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "test")
+	t.Setenv("AWS_REGION", "us-east-1")
+	endpoint, s3c := fakeS3(t)
+	putS3(t, s3c, "corpus/xq7731.textproto", []byte("mpn: \"XQ7731\"\nmanufacturer: \"Example\"\ndevice_class: \"tvs\"\n"))
+	h, _, err := partSpecHandler(context.Background(), "s3://designs/corpus", storeurl.WithEndpoints(endpoint, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	ctx := context.Background()
+	client := paramclient.New(srv.URL, "")
+	sourceOf := func() (parampb.ResolutionSource, string) {
+		t.Helper()
+		_, _, res, err := client.Resolve(ctx, []string{"MAX20403AFLA/VY"}, []string{"VIN"})
+		if err != nil || len(res) != 1 {
+			t.Fatalf("Resolve = %v, %v; want one resolution", res, err)
+		}
+		return res[0].GetSource(), res[0].GetDocument()
+	}
+	if got, _ := sourceOf(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_UNRESOLVED {
+		t.Fatalf("before the index MAX20403AFLA/VY = %v; want UNRESOLVED (the control)", got)
+	}
+
+	putS3(t, s3c, "corpus/index.yaml", []byte(`documents:
+  - pdf: adi/MAX20403/MAX20403.pdf
+    kind: datasheet
+    source_url: https://example.com/max20403.pdf
+    covers: [MAX20403]
+    variants: [MAX20403AFLA/VY]
+`))
+	if got, doc := sourceOf(); got != parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON || doc != "https://example.com/max20403.pdf" {
+		t.Errorf("after the index MAX20403AFLA/VY = %v naming %q; want NEEDS_PERSON naming the source_url", got, doc)
+	}
+	listing := paramconnect.NewDatasheetListingServiceClient(http.DefaultClient, srv.URL)
+	rows, err := listing.ListDatasheets(ctx, &parampb.ListDatasheetsRequest{Variant: "max20403afla/vy"})
+	if err != nil || len(rows.GetDatasheets()) != 1 || rows.GetDatasheets()[0].GetPdf() != "adi/MAX20403/MAX20403.pdf" {
+		t.Errorf("ListDatasheets(MAX20403AFLA/VY) = %v, %v; want the one row", rows, err)
+	}
+	if rows, err := listing.ListDatasheets(ctx, &parampb.ListDatasheetsRequest{Variant: "MAX20403"}); err != nil || len(rows.GetDatasheets()) != 0 {
+		t.Errorf("ListDatasheets by a designation the sheet covers = %v, %v; want no rows", rows, err)
+	}
+	if _, err := listing.GetDatasheet(ctx, &parampb.GetDatasheetRequest{Pdf: "nope.pdf"}); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Errorf("GetDatasheet(nope.pdf) = %v; want NotFound", err)
 	}
 }
 

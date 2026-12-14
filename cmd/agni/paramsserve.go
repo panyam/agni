@@ -27,8 +27,11 @@ func paramsServeCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "serve <corpus>",
 		Short: "Serve a corpus of PartSpec textprotos as a PartSpecService, for agni serve --params-url",
-		Long: `Serve every PartSpec in a corpus over the contract's PartSpecService, the two rpcs
-agni serve --params-url reads: BatchGetPartSpecs and GetGeneration.
+		Long: `Serve every PartSpec in a corpus over the contract's PartSpecService, which agni serve
+--params-url reads, and the corpus's index.yaml over DatasheetListingService.
+
+A part with no published spec that index.yaml lists by ordering code resolves NEEDS_PERSON, naming the
+row's source_url, so a run says which datasheet to read. These servers derive nothing.
 
 The corpus is a folder, a path or file:///path, or a bucket prefix, s3://<bucket>/<prefix>,
 gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which agnids serve --corpus
@@ -100,8 +103,13 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 	if err != nil {
 		return nil, "", fmt.Errorf("%s: %w", dir, err)
 	}
+	// The corpus's index.yaml names each part's datasheet, so a part with no spec resolves NEEDS_PERSON
+	// with the sheet to open rather than UNRESOLVED (agni issue 2516). The read pods mount no PDFs, so
+	// a row's document is where it was downloaded from.
+	listing := param.NewIndexListing(fsys, "")
 	mux := http.NewServeMux()
-	mux.Handle(paramconnect.NewPartSpecServiceHandler(service.NewPartSpecService(store), server.CodedErrors()))
+	mux.Handle(paramconnect.NewPartSpecServiceHandler(service.NewPartSpecService(param.Listed{Fetcher: store, Listing: listing}), server.CodedErrors()))
+	mux.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
 	// A chart's probes ask here, and a corpus that stopped answering fails them.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if _, err := store.Generation(r.Context()); err != nil {
