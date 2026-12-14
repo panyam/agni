@@ -2,7 +2,10 @@ package render
 
 import (
 	"math"
+	"slices"
 	"testing"
+
+	"google.golang.org/protobuf/proto"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 )
@@ -147,4 +150,49 @@ func TestAPadFeatureCarriesItsCorners(t *testing.T) {
 			t.Errorf("outline point (%d, %d) is not 0.5 mm along an edge from a corner of the pad at (15, 0) mm", p.GetX(), p.GetY())
 		}
 	}
+}
+
+// Asking for each layer in BoardFeatureLayers' order gives BoardFeatures grouped by layer, as a host
+// that writes one layer at a time sets them out (agni issue 2480).
+func TestBoardFeaturesOneLayerAtATimeMatchTheWholeList(t *testing.T) {
+	for name, b := range map[string]*geom.BoardGeometry{"features": featureBoard(), "jetson cut": chunkBoard(t)} {
+		all := BoardFeatures(b)
+		var order []string
+		grouped := map[string][]*geom.BoardFeature{}
+		for _, f := range all {
+			if grouped[f.GetLayer()] == nil {
+				order = append(order, f.GetLayer())
+			}
+			grouped[f.GetLayer()] = append(grouped[f.GetLayer()], f)
+		}
+		layers := BoardFeatureLayers(b)
+		if !slices.Equal(layers, order) {
+			t.Errorf("%s: BoardFeatureLayers = %v, want the order BoardFeatures reaches them, %v", name, layers, order)
+		}
+		if len(layers) < 2 {
+			t.Fatalf("%s: features on %d layers, want several, so this test checks nothing", name, len(layers))
+		}
+		for _, layer := range layers {
+			got := BoardFeaturesWhere(b, func(_ geom.BoardFeature_Kind, l string) bool { return l == layer })
+			if !featuresEqual(got, grouped[layer]) {
+				t.Errorf("%s: %d features on %s, want BoardFeatures' %d in its order", name, len(got), layer, len(grouped[layer]))
+			}
+		}
+		parts := func(k geom.BoardFeature_Kind, _ string) bool {
+			return k == geom.BoardFeature_KIND_PAD || k == geom.BoardFeature_KIND_COURTYARD
+		}
+		var want []*geom.BoardFeature
+		for _, f := range all {
+			if parts(f.GetKind(), "") {
+				want = append(want, f)
+			}
+		}
+		if got := BoardFeaturesWhere(b, parts); !featuresEqual(got, want) || len(want) == 0 {
+			t.Errorf("%s: %d pad and courtyard features, want BoardFeatures' %d", name, len(got), len(want))
+		}
+	}
+}
+
+func featuresEqual(a, b []*geom.BoardFeature) bool {
+	return slices.EqualFunc(a, b, func(x, y *geom.BoardFeature) bool { return proto.Equal(x, y) })
 }
