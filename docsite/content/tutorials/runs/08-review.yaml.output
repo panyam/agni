@@ -14,7 +14,7 @@ Design: `boards/jetson`
 | P1 | every rail carries a bulk capacitor | pass |  |
 | P2 | every rail carries decoupling | pass |  |
 | P3 | the input is protected against reverse polarity | fail | reverse-blocking-absent: VCC_IN (connector feeds a power input with no reverse-blocking element in the path) |
-| P4 | no part is operated above its absolute-maximum supply voltage | needs-data | seed VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ on AK3LPHEF1-156.2500T (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ on AP22615AWU-7 (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ on AT24CS01-SSHM-B (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ on ECS-2016MV-250-CN-TR (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ on ECS-327MVATX-2-CN-TR3 (no spec) (+17 more); no seeded datasheet value for VIN/VCC/VDD/VDDA/VBAT/VSUP/V+ on this design |
+| P4 | no part is operated above its absolute-maximum supply voltage | needs-data | seed VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD on AK3LPHEF1-156.2500T (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD on AP22615AWU-7 (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD on AT24CS01-SSHM-B (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD on ECS-2016MV-250-CN-TR (no spec), VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD on ECS-327MVATX-2-CN-TR3 (no spec) (+17 more); no seeded datasheet value for VIN/VCC/VDD/VDDA/VBAT/VSUP/V+/IOVDD on this design |
 | P5 | every rail is probeable during bring-up | fail | test-point-coverage: /CSI/CSIA_3V3 (rail carries no test point; bring-up and factory test cannot probe it); test-point-coverage: /CSI/CSIA_5V (rail carries no test point; bring-up and factory test cannot probe it); test-point-coverage: /CSI/CSIA_I2C_VCC (rail carries no test point; bring-up and factory test cannot probe it); (+26 more) |
 
 ## Interfaces
