@@ -23,6 +23,6 @@ export function workspaceClient(baseUrl = API_BASE): Client<typeof WorkspaceServ
 
 // listingClient returns a typed client for the corpus listing, which says which document covers a
 // part (agni issue 2516). agnids serves it beside the workbench when it has a corpus with a listing.
-export function listingClient(baseUrl = "/"): Client<typeof DatasheetListingService> {
+export function listingClient(baseUrl = API_BASE): Client<typeof DatasheetListingService> {
   return createClient(DatasheetListingService, createConnectTransport({ baseUrl }));
 }
