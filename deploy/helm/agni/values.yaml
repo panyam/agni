@@ -345,6 +345,11 @@ datasheets:
   # The claim also holds what the workbench derives from a datasheet PDF.
   corpusSize: 10Gi
   resources: {}
+  # command replaces the workbench image's entrypoint, and extraVolumes and extraVolumeMounts add to
+  # its pod, as a dev install mounts its own agnids build (deploy/team).
+  command: []
+  extraVolumes: []
+  extraVolumeMounts: []
   # The read side: agni params serve from the agni image, which the agni pods read with --params-url.
   # More than one needs corpus to be a bucket.
   params:

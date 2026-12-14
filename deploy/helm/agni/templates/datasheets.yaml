@@ -46,6 +46,10 @@ spec:
         - name: agnids
           image: "{{ .Values.datasheets.image.repository }}:{{ .Values.datasheets.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.datasheets.command }}
+          command:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           args:
             - serve
             - --addr=:8090
@@ -93,6 +97,9 @@ spec:
             - name: ca
               mountPath: /etc/agni/ca
               readOnly: true
+            {{- with .Values.datasheets.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- with .Values.datasheets.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
@@ -121,6 +128,9 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- with .Values.datasheets.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -195,23 +205,41 @@ spec:
               port: http
             periodSeconds: 30
             timeoutSeconds: 3
-          {{- if not $bucket }}
           volumeMounts:
+            - name: ca
+              mountPath: /etc/agni/ca
+              readOnly: true
+            {{- if not $bucket }}
             - name: corpus
               mountPath: /corpus
               readOnly: true
-          {{- end }}
+            {{- end }}
+            {{- /* The read pods run the agni binary, so they take the agni pods' extra mounts, such as
+            a build that replaces the image's. */}}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- with (.Values.datasheets.params | default dict).resources }}
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-      {{- if not $bucket }}
       volumes:
+        - name: ca
+          {{- if .Values.caConfigMap }}
+          configMap:
+            name: {{ .Values.caConfigMap }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- if not $bucket }}
         - name: corpus
           persistentVolumeClaim:
             claimName: {{ include "agni.name" . }}-corpus
             readOnly: true
-      {{- end }}
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
