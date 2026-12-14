@@ -49,24 +49,35 @@ concurrency:
 # day, testall-dist hung in the shared setup action for over 30 minutes, and GitHub's default limit
 # is six hours. A hung runner now fails its job, and the PR shows the failure.
 jobs:
-  # Whether a push needs the jobs below that list it in needs (agni issue 2392). A PR push that
-  # changes only exercises/ or the docs paths-ignore skips, after a green run on the PR's previous
-  # head, runs scan alone. scripts/ci_changes.sh says why in its log.
+  # Which groups and Go packages a push needs (agni issue 2544). A pull request from a branch of this
+  # repo runs what ci/affected.yaml maps its diff from the base to. A push to main or mq/**, and a
+  # fork's pull request, run everything. scripts/ci_changes.sh prints each choice and its reason.
+  # setup-go's cache is off: ciaffected builds in seconds, and the shared cache is 2 GB.
   changes:
     if: vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      heavy: ${{ steps.changes.outputs.heavy }}
+      go: ${{ steps.changes.outputs.go }}
+      web-docs: ${{ steps.changes.outputs.web-docs }}
+      dist: ${{ steps.changes.outputs.dist }}
+      stores: ${{ steps.changes.outputs.stores }}
+      browser-test: ${{ steps.changes.outputs.browser-test }}
+      clients: ${{ steps.changes.outputs.clients }}
+      go_pkgs: ${{ steps.changes.outputs.go_pkgs }}
     env:
-      BEFORE: ${{ github.event.before }}
-      AFTER: ${{ github.event.pull_request.head.sha }}
-      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      FORK: ${{ github.event.pull_request.head.repo.fork }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
 
       - id: changes
         run: make ci-changes
@@ -74,7 +85,7 @@ jobs:
   # The Go engine and the generated-tree checks.
   testall-go:
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -103,14 +114,17 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - run: make ci-go
+      # A pull request tests the packages its change affects. Empty means every package.
+      - env:
+          GO_TEST_PKGS: ${{ needs.changes.outputs.go_pkgs }}
+        run: make ci-go
 
   # The wasm engine and the web packages' unit suites, then the docsite's captures and images. The two
   # targets share the samples and the bundle build, and together they take less time than
   # testall-stores.
   testall-web-docs:
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.web-docs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -128,7 +142,7 @@ jobs:
   # The examples, the Python client and the release archives.
   testall-dist:
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.dist == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -155,7 +169,7 @@ jobs:
   # `make ci-stores` without BACKENDS still runs all three.
   testall-stores:
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.stores == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -176,7 +190,10 @@ jobs:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
-      - run: make ci-stores
+      # hack/test_stores.sh keeps the affected packages among its own, or all of them when none is.
+      - env:
+          GO_TEST_PKGS: ${{ needs.changes.outputs.go_pkgs }}
+        run: make ci-stores
 
   # The scanners read source alone, so this job needs Go and nothing the other jobs build. It also runs
   # scripts/local-ci check-workflows, which compares the Node, pnpm and Go versions the workflows set
@@ -209,7 +226,7 @@ jobs:
   browser-test:
     name: browser-test (${{ matrix.shard }}/5)
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true' && github.event_name != 'pull_request'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.browser-test == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -270,7 +287,7 @@ jobs:
   # waits on an open ticket doesn't fail it, and any other failing step does.
   clients:
     needs: changes
-    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.heavy == 'true'
+    if: (vars.CI_MODE != 'local' || github.event.pull_request.head.repo.fork) && needs.changes.outputs.clients == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
