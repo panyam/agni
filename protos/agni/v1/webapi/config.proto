@@ -212,3 +212,12 @@ message OverlayConfig {
   // capture.
   reserved 1, 2;
 }
+
+// RenderedPack is a pack written as YAML, ready to save or to commit to the pack's repo.
+message RenderedPack {
+  bytes content = 1;
+  // content_type is "application/yaml".
+  string content_type = 2;
+  // filename is "project.yaml".
+  string filename = 3;
+}
