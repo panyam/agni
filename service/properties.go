@@ -679,16 +679,11 @@ func (s *PropertyService) ListAssignments(ctx context.Context, req *webapi.ListA
 	return &webapi.ListAssignmentsResponse{Assignments: all}, nil
 }
 
-// lensKey reports whether the colour-by lens offers key, judged from its claims: a key whose claims
-// carry a unit, a voltage or a current, is not offered, since a lens colours by a closed set of
-// values (agni issue 2425).
-func lensKey(claims []*ir.Property) bool {
-	for _, p := range claims {
-		if p.GetUnit() != "" {
-			return false
-		}
-	}
-	return true
+// lensKey reports whether the colour-by lens offers key under the snapshot's convention: a voltage or
+// a current is not offered, since a lens colours by a closed set of values (agni issue 2425).
+func lensKey(snap Snap, key string) bool {
+	conv, _ := conventionOf(snap)
+	return !classify.Measured(classify.KeyType(conv.GetLexicon(), key))
 }
 
 // netDisagrees reports whether a net's counting claims of different kinds disagree on any compared
@@ -704,7 +699,7 @@ func netDisagrees(claims []*ir.Property) bool {
 
 // ListLensKeys returns the keys the lens offers on the snapshot, in name order.
 func (s *PropertyService) ListLensKeys(ctx context.Context, req *webapi.ListLensKeysRequest) (*webapi.ListLensKeysResponse, error) {
-	_, m, err := s.claimModel(ctx, req.GetSnapshot())
+	snap, m, err := s.claimModel(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err
 	}
@@ -734,7 +729,7 @@ func (s *PropertyService) ListLensKeys(ctx context.Context, req *webapi.ListLens
 	}
 	out := &webapi.ListLensKeysResponse{}
 	for _, key := range slices.Sorted(maps.Keys(byKey)) {
-		if !lensKey(byKey[key]) {
+		if !lensKey(snap, key) {
 			continue
 		}
 		out.Keys = append(out.Keys, &webapi.LensKey{Key: key, Nets: clamp32(nets[key]), Values: clamp32(len(values[key]))})
@@ -749,23 +744,21 @@ func (s *PropertyService) ListKeyValues(ctx context.Context, req *webapi.ListKey
 	if key == "" {
 		return nil, fmt.Errorf("%w: ListKeyValues needs a key", ErrInvalidArgument)
 	}
-	_, m, err := s.claimModel(ctx, req.GetSnapshot())
+	snap, m, err := s.claimModel(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err
 	}
+	if !lensKey(snap, key) {
+		return nil, fmt.Errorf("%w: %s is a voltage or a current, and the lens colours by a key with a closed set of values", ErrInvalidArgument, key)
+	}
 	out := &webapi.ListKeyValuesResponse{}
-	var keyed []*ir.Property
 	for _, n := range m.Nets() {
 		claims := m.NetClaims(n)
 		v := &webapi.NetValue{Net: n.GetName(), Disagrees: netDisagrees(claims)}
 		if r, ok := classify.ReadProperty(claims, key, classify.ReadEffective); ok {
 			v.Value = r.Text
-			keyed = append(keyed, r.Claim)
 		}
 		out.Nets = append(out.Nets, v)
-	}
-	if !lensKey(keyed) {
-		return nil, fmt.Errorf("%w: %s is a voltage or a current, and the lens colours by a key with a closed set of values", ErrInvalidArgument, key)
 	}
 	return out, nil
 }
