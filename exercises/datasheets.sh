@@ -7,8 +7,8 @@
 #   0  fixture sanity: the board reads with U1 as RP2040, and the PDF is the pinned one
 #   1  blocked: a review lists U1 as unmet, NEEDS_PERSON, naming its datasheet
 #   2  proposed: ProposeCandidates offers Table 643's IOVDD row, cited to its cell
-#   3  confirmed: a person confirms and publishes the row (WAIT #261 for the workbench; the exercise
-#      makes the same SaveDraft and PublishDraft calls the workbench will)
+#   3  confirmed: a person accepts the row and publishes it, by the SaveDraft and PublishDraft calls
+#      the workbench's Accept and Publish make (agni issue 261)
 #   4  judged: the same review judges U1, and its IOVDD pins pass against 3.63 V
 #
 # It runs agnids over a corpus it builds under EXERCISE_OUT: an index.yaml listing the PDF for RP2040,
@@ -40,7 +40,8 @@ mkdir -p "$corpus"
 
 closed=" "
 if command -v gh >/dev/null 2>&1; then
-  for n in 261; do
+  # The tickets a step waits on. None is left since #261 closed.
+  for n in ; do
     [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
   done
 else
@@ -158,21 +159,24 @@ else
   no "no IOVDD candidate with maximum 3.63 V cited on page 591 (see $out/propose.json)"
 fi
 
-step 3 "confirmed: a person confirms the row and publishes it"
-waits 261 "the workbench has no panel to confirm a proposed value"
-# The workbench's part, by its rpcs: the candidate's row becomes a draft, the person states its
-# conditions (TA over the operating range, so unconditional) and stands behind it, and publishes.
+step 3 "confirmed: a person accepts the row and publishes it"
+# The workbench's Accept, by its rpcs (acceptedParameter in datasheet/web/src/bank.ts). The candidate's
+# row keeps the proposer's method and confidence. The person names its condition (TA over the
+# operating range, so unconditional), and their verification pins the datasheet's revision.
 python3 -I - "$out/propose.json" "$out/draft.json" "$doc" "$pdfsum" <<'EOF'
-import json, sys
+import datetime, json, sys
 prop, dst, doc, sha = sys.argv[1:5]
-row = next(c["parameter"] for c in json.load(open(prop)).get("candidates", [])
-           if c["parameter"].get("value", {}).get("max") == 3.63)
+cand = next(c for c in json.load(open(prop)).get("candidates", [])
+            if c["parameter"].get("value", {}).get("max") == 3.63)
+row = cand["parameter"]
+row.setdefault("name", row["symbol"])
+row.setdefault("attributes", {})["region"] = cand["candidate"]["citation"]["regionId"]
 row["conditionCoverage"] = "CONDITION_COVERAGE_UNCONDITIONAL"
-row["prov"]["method"] = "hand"
-row["prov"]["confidence"] = 1
-row.setdefault("name", "I/O Supply Voltage")
+title = "RP2040 Datasheet, RP-008371-DS-2"
+row["verification"] = {"by": "datasheets-exercise", "docContentHash": "sha256:" + sha, "docRevision": title,
+                       "at": datetime.date.today().isoformat()}
 spec = {"mpn": "RP2040", "manufacturer": "Raspberry Pi Ltd",
-        "docs": [{"id": "ds", "title": "RP2040 Datasheet, RP-008371-DS-2", "vendor": "Raspberry Pi Ltd",
+        "docs": [{"id": "ds", "title": title, "vendor": "Raspberry Pi Ltd",
                   "locator": doc, "contentHash": "sha256:" + sha}],
         "parameters": [row]}
 json.dump({"draft": {"mpn": "RP2040", "spec": spec, "documentUris": [doc]}, "baseVersion": ""}, open(dst, "w"))
@@ -181,7 +185,12 @@ if curl -fsS -H 'Content-Type: application/json' -d @"$out/draft.json" \
      "$dsurl/agni.v1.dsapi.DatasheetService/SaveDraft" >"$out/save.json" 2>"$out/save.log" &&
    curl -fsS -H 'Content-Type: application/json' -d '{"mpn":"RP2040"}' \
      "$dsurl/agni.v1.dsapi.DatasheetService/PublishDraft" >"$out/publish.json" 2>"$out/publish.log"; then
-  echo "published RP2040's confirmed IOVDD row"
+  published=$(json "$out/publish.json" 'd.get("published", False)' 2>/dev/null || echo False)
+  if [[ $published == True ]]; then
+    pass "RP2040's IOVDD row published, verified, keeping the proposer's method"
+  else
+    no "PublishDraft refused the accepted row (see $out/publish.json)"
+  fi
 else
   no "saving or publishing the confirmed row failed (see $out/save.json, $out/publish.json)"
 fi
