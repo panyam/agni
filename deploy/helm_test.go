@@ -1065,6 +1065,39 @@ func TestTheChartRefusesIngestOverOnePodsClaim(t *testing.T) {
 	}
 }
 
+// sharedFiles says file:// paths sit on a volume every pod mounts, such as an RWX volume or a one-node
+// cluster's host path (agni issue 2546). With it, two serve pods and an ingest pod keep their uploads
+// and answers in a folder, and two read pods share a folder corpus with no claim. The store still has
+// to be Postgres or Datastore, and without the value the chart refuses each folder as before.
+func TestSharedFilesLetsEveryPodUseOneFolder(t *testing.T) {
+	folders := []string{"replicas=2", "diagnostics.key=true", "ingest.enabled=true", "store=postgres://agni@db/agni",
+		"uploads=file:///shared/uploads", "serve.answers_store=file:///shared/answers",
+		"datasheets.enabled=true", "datasheets.sameHost=true", "datasheets.corpus=file:///shared/datasheets", "datasheets.params.replicas=2"}
+	if _, err := render(t, append(slices.Clone(required), folders...)...); err == nil || !strings.Contains(err.Error(), "shares the uploads") {
+		t.Fatalf("folders with no sharedFiles = %v; want the uploads refused (the control)", err)
+	}
+	ms := mustRender(t, append(slices.Clone(folders), "sharedFiles=true")...)
+	if v, _ := argValue(flagsOf(t, ms, "agni-datasheets"), "--corpus"); v != "file:///shared/datasheets" {
+		t.Errorf("the workbench reads --corpus=%q; want the shared folder", v)
+	}
+	for _, m := range ms {
+		if m.Kind == "PersistentVolumeClaim" && strings.HasSuffix(m.Metadata.Name, "-corpus") {
+			t.Errorf("the chart makes %s for a corpus in a shared folder", m.Metadata.Name)
+		}
+	}
+	if read := find(t, ms, "Deployment", "agni-params"); read.Spec.Replicas == nil || *read.Spec.Replicas != 2 {
+		t.Errorf("the read pods run %v replicas; want 2 over the shared folder", read.Spec.Replicas)
+	}
+	store := append(slices.Clone(folders), "sharedFiles=true", "store=file:///shared/meta")
+	if _, err := render(t, append(slices.Clone(required), store...)...); err == nil || !strings.Contains(err.Error(), "shares one store") {
+		t.Errorf("a file:// store with sharedFiles = %v; want it refused, since a folder store is not safe to share", err)
+	}
+	noAnswers := append(slices.Clone(folders[:5]), "sharedFiles=true")
+	if _, err := render(t, append(slices.Clone(required), noAnswers...)...); err == nil || !strings.Contains(err.Error(), "set serve.answers_store") {
+		t.Errorf("ingest with no answers store and sharedFiles = %v; want it refused", err)
+	}
+}
+
 // The chart's pods export no OpenTelemetry unless asked. otel.enabled turns on --otel, and
 // otel.endpoint names the collector in the standard variable (agni issue 2145).
 func TestTheChartExportsOTelWhenAsked(t *testing.T) {

@@ -3,7 +3,9 @@
 {{- /* The corpus is a bucket prefix the workbench writes and any number of read pods read, or the
 workbench's claim, which one read pod shares on the workbench's node (agni issue 2481). */ -}}
 {{- $corpus := include "agni.dsCorpus" . -}}
-{{- $bucket := regexMatch "^(s3|gs|azblob)://" $corpus -}}
+{{- /* A corpus folder sharedFiles names sits on a volume every pod mounts, so it is treated as a
+bucket is: no corpus claim, and any number of read pods (agni issue 2546). */ -}}
+{{- $bucket := or (regexMatch "^(s3|gs|azblob)://" $corpus) (and .Values.sharedFiles .Values.datasheets.corpus) -}}
 {{- $readers := int ((.Values.datasheets.params | default dict).replicas | default 1) -}}
 {{- if and (not $bucket) (gt $readers 1) -}}
 {{- fail "set datasheets.corpus to a bucket prefix, such as s3://<bucket>/<prefix>, to run more than one read pod: the corpus claim mounts on one node" -}}
