@@ -65,7 +65,8 @@ func serveCmd() *cobra.Command {
 			if len(access.grants) > 0 && !access.checks() {
 				return fmt.Errorf("--grant opens a private source to people who sign in, and agnids checks a caller only through agni serve's connections, so it needs --auth %s and --connections-key", authgate.Tokens)
 			}
-			st, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.ReadOnly())
+			st, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.ReadOnly(),
+				storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
 			if err != nil {
 				return err
 			}
@@ -142,9 +143,9 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&viewerURL, "viewer-url", "", "where the viewer (`agni serve`) is served, e.g. http://host:8080; the workbench's heading links home there, and is plain text when this is empty")
 	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --params-url`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agni params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. Empty serves neither, and the workbench cannot save")
 	c.Flags().StringVar(&workDir, "work-dir", "", "a folder on this machine for what the workbench derives from a datasheet PDF, its doc-IR and its annotations, which PDF extraction writes as files. Empty is the --corpus folder, or nowhere for a bucket corpus, and then the workbench extracts nothing")
-	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus reads and writes, for an S3-compatible store such as MinIO. Empty is AWS")
-	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus reads and writes. Empty is Google's")
-	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus reads and writes, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
+	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus or --uploads reads, for an S3-compatible store such as MinIO. Empty is AWS")
+	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus or --uploads reads. Empty is Google's")
+	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus or --uploads reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
 	c.Flags().StringVar(&storeURL, "store", "", "agni serve's --store, as a URL such as file:///srv/agni/meta, sqlite:///srv/agni.db, postgres://agni@db/agni or datastore://project?namespace=agni; with --uploads, the workbench also serves the mounts agni serve made at runtime, such as a GitHub snapshot, and sees a new one within a second. It only reads them")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "agni serve's --uploads-cache, the local folder in front of an s3:// or gs:// --uploads, where the views are. It only reads them (agni issue 1730)")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "agni serve's --uploads, as a URL such as file:///srv/agni/files, where the runtime mounts' files are. Needs --store")

@@ -173,9 +173,12 @@ step "4. one part number from two manufacturers, and approved alternates"
 check 2503 "a 2N7002 with no maker named is judged against both makers' entries" \
   eval '[ -n "$d3" ] && [ "$(as_admin params 2N7002 --format json | jq -s length)" = 2 ]'
 
-step "5. sign in to the workbench"
-check 2502 "alice's token lists the workbench's drafts" \
-  eval 'curl -s -f --cacert "$AGNI_CA_FILE" -H "Authorization: Bearer $(cat "$TEAM_DATA/state/accounts/alice.token")" -H "Content-Type: application/json" -d "{}" "$dsurl/agni.v1.dsapi.DatasheetService/ListDrafts" >/dev/null'
+step "5. the workbench takes the team's tokens"
+# The workbench reads agni's Postgres, so a token agni minted signs a person in there too.
+check 2502 "the team's token reads the workbench's drafts" \
+  eval 'rpc "$dsurl" agni.v1.dsapi.DatasheetService/GetDraft "{\"mpn\":\"NO-SUCH-PART\"}" >/dev/null'
+check 2502 "a call with no token is refused (the control)" \
+  eval '[ "$(curl -s -o /dev/null -w "%{http_code}" --cacert "$AGNI_CA_FILE" -H "Content-Type: application/json" -d "{\"mpn\":\"NO-SUCH-PART\"}" "$dsurl/agni.v1.dsapi.DatasheetService/GetDraft")" = 401 ]'
 
 printf '\n%s pass, %s wait, %s fail. Logs: %s\n' \
   "$(printf '%s\n' "${rows[@]}" | grep -c '^PASS' || true)" "$(printf '%s\n' "${rows[@]}" | grep -c '^WAIT' || true)" \

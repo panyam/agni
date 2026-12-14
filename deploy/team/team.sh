@@ -13,6 +13,10 @@
 #   team.sh reload    build this checkout into the running dev install and restart its pods
 #   team.sh watch     reload each time a Go, template or web source file changes
 #   team.sh ca        print how to make this machine's browser trust the install's CA
+#   team.sh ds-up     install the datasheet side as its own release beside agni: read pods and a
+#                     workbench over a corpus in the bucket, which agni's pods then read
+#   team.sh ds-down   take the datasheet side down, agni first, keeping the corpus
+#   team.sh ds-reset  ds-down, delete the corpus, then ds-up
 #
 # AGNI_VERSION=dev, the default, runs this checkout: the image gives the symbol libraries, and the
 # binary and web assets come from TEAM_DATA/node/dev, which reload rebuilds. A release tag runs that
@@ -31,6 +35,12 @@ agni=${AGNI:-$root/bin/agni}
 namespace="agni-team"
 url=https://localhost:$port
 store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
+# The datasheet side is a release of its own (agni issue 2502), in a namespace of its own, over the
+# same Postgres, so the team's tokens sign people in there too, and the same bucket.
+ds_namespace="agni-team-ds"
+ds_release="agni-ds"
+ds_url=https://ds.localhost:$port
+ds_params_url="http://$ds_release-params.$ds_namespace.svc:8090"
 
 mkdir -p "$data/state" "$data/node"
 data=$(cd "$data" && pwd -P)
@@ -38,6 +48,8 @@ out=$data/state
 node=$data/node
 export KUBECONFIG=$data/kubeconfig
 export AGNI_CA_FILE=$out/ca.pem
+# ds.on says the datasheet side is up, so agni's pods read its corpus.
+ds_on=$out/ds.on
 
 step() { printf '\n== %s\n' "$*"; }
 pass() { echo "ok: $*"; }
@@ -64,8 +76,12 @@ build_dev() {
   (cd "$root" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
     -ldflags "-X github.com/panyam/agni/internal/version.stamped=$stamp" -o "$node/dev/agni.new" ./cmd/agni) ||
     die "agni didn't build for linux/$arch"
+  (cd "$root/datasheet" && CGO_ENABLED=0 GOOS=linux GOARCH=$arch go build -trimpath \
+    -ldflags "-X github.com/panyam/agni/internal/version.stamped=$stamp" -o "$node/dev/agnids.new" ./cmd/agnids) ||
+    die "agnids didn't build for linux/$arch"
   # A new file, so a pod still running keeps the binary it started with until it restarts.
   mv -f "$node/dev/agni.new" "$node/dev/agni"
+  mv -f "$node/dev/agnids.new" "$node/dev/agnids"
   rsync -a --delete "$root/web/templates" "$root/web/static" "$node/dev/web/"
   echo "$stamp" >"$node/dev/stamp"
   pass "built $stamp for linux/$arch"
@@ -104,6 +120,9 @@ diagnostics:
 brand:
   note: "The team install on this machine, at $version"
 VALUES
+  if [ -f "$ds_on" ]; then
+    printf 'params:\n  url: %s\n' "$ds_params_url"
+  fi
   if [ "$version" = dev ]; then
     cat <<VALUES
 extraVolumes:
@@ -114,6 +133,62 @@ extraVolumeMounts:
   - {name: dev-web, mountPath: /srv/agni/web, readOnly: true}
 VALUES
   fi
+}
+
+# ds_values prints the chart values of the datasheet release: the chart's datasheet piece alone, over
+# agni's Postgres and a corpus under the bucket's datasheets/ prefix. At dev the workbench runs the
+# agnids that build_dev made, in the agni image, with PDF extraction off, and the read pods run its
+# agni.
+ds_values() {
+  cat <<VALUES
+render:
+  only: [datasheets]
+publicURL: $url
+trustedProxies: [10.244.0.0/16]
+store: "postgres://agni@postgres.$namespace.svc:5432/agni?sslmode=disable"
+uploads: s3://agni/uploads
+caConfigMap: agni-ca
+image:
+  repository: $image
+  tag: "$version"
+serve:
+  s3_endpoint: http://s3.$namespace.svc:8333
+env:
+  - {name: PGPASSWORD, value: agni}
+  - {name: AWS_ACCESS_KEY_ID, value: exercise}
+  - {name: AWS_SECRET_ACCESS_KEY, value: exercise}
+  - {name: AWS_REGION, value: us-east-1}
+datasheets:
+  enabled: true
+  host: ds.localhost
+  tlsSecret: agni-ds-tls
+  corpus: s3://agni/datasheets
+  params:
+    replicas: 2
+VALUES
+  if [ "$version" = dev ]; then
+    cat <<VALUES
+  image:
+    repository: $image
+    tag: "$version"
+  command: [/usr/local/bin/agnids]
+  extraVolumes:
+    - {name: dev-agnids, hostPath: {path: /team/dev/agnids, type: File}}
+  extraVolumeMounts:
+    - {name: dev-agnids, mountPath: /usr/local/bin/agnids, readOnly: true}
+extraVolumes:
+  - {name: dev-bin, hostPath: {path: /team/dev/agni, type: File}}
+extraVolumeMounts:
+  - {name: dev-bin, mountPath: /usr/local/bin/agni, readOnly: true}
+VALUES
+  fi
+}
+
+# agni_release installs or upgrades the agni release with values(), and waits for it.
+agni_release() {
+  values >"$out/values.yaml"
+  helm upgrade --install agni "$(chart)" -n "$namespace" -f "$root/deploy/team/values.yaml" -f "$out/values.yaml" \
+    --wait --timeout 6m >"$out/helm.log" 2>&1 || die "the chart didn't install; see $out/helm.log"
 }
 
 # accounts makes alice and bob as local accounts, each with a password kept in
@@ -162,9 +237,7 @@ up() {
     pids=()
   fi
   step "agni at $version"
-  values >"$out/values.yaml"
-  helm upgrade --install agni "$(chart)" -n "$namespace" -f "$root/deploy/team/values.yaml" -f "$out/values.yaml" \
-    --wait --timeout 6m >"$out/helm.log" 2>&1 || die "the chart didn't install; see $out/helm.log"
+  agni_release
   local ok=0
   for _ in $(seq 1 150); do
     curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/healthz" && { ok=1; break; }
@@ -186,6 +259,12 @@ up() {
 
 down() {
   cluster_up || { echo "no cluster $cluster"; return 0; }
+  # The datasheet side reads agni's Postgres and bucket, so it goes first.
+  if kubectl get namespace "$ds_namespace" >/dev/null 2>&1; then
+    helm uninstall "$ds_release" -n "$ds_namespace" --wait >/dev/null 2>&1 || true
+    kubectl delete namespace "$ds_namespace" --wait --timeout 3m >/dev/null 2>&1 || true
+  fi
+  rm -f "$ds_on"
   helm uninstall agni -n "$namespace" --wait >/dev/null 2>&1 || true
   kubectl delete namespace "$namespace" --wait --timeout 3m >/dev/null 2>&1 || true
   pass "the namespace is gone; the data stays in $node"
@@ -207,6 +286,9 @@ reset() {
 status() {
   cluster_up || { echo "no cluster $cluster; make team-up makes it"; return 0; }
   kubectl -n "$namespace" get pods 2>/dev/null || true
+  [ -f "$ds_on" ] && kubectl -n "$ds_namespace" get pods 2>/dev/null
+  [ -f "$ds_on" ] && echo "
+$ds_url       the datasheet workbench; agni's pods read its corpus at $ds_params_url"
   cat <<EOF
 
 $url                  agni at $version, from cluster $cluster
@@ -219,7 +301,9 @@ EOF
 
 seed() {
   [ -s "$out/admin.token" ] || die "no team token; make team-up first"
-  AGNI=$agni REMOTE=$url SAMPLES_DIR=$samples SEED_DIR=$data/seed AGNI_TOKEN=$(cat "$out/admin.token") \
+  local ds=""
+  [ -f "$ds_on" ] && ds=$ds_url
+  AGNI=$agni REMOTE=$url DS_URL=$ds SAMPLES_DIR=$samples SEED_DIR=$data/seed AGNI_TOKEN=$(cat "$out/admin.token") \
     "$root/deploy/team/seed.sh" ${ONE:+"$ONE"}
 }
 
@@ -227,10 +311,13 @@ reload() {
   [ "$version" = dev ] || die "reload builds this checkout, so it needs AGNI_VERSION=dev"
   has_namespace || die "no install to reload; make team-up first"
   build_dev
-  kube rollout restart deploy -l app.kubernetes.io/name=agni >/dev/null
-  local d
-  for d in $(kube get deploy -l app.kubernetes.io/name=agni -o name); do
-    kube rollout status "$d" --timeout 3m >/dev/null || die "$d didn't roll out"
+  local ns d
+  for ns in "$namespace" "$ds_namespace"; do
+    kubectl get namespace "$ns" >/dev/null 2>&1 || continue
+    kubectl -n "$ns" rollout restart deploy -l app.kubernetes.io/name=agni >/dev/null
+    for d in $(kubectl -n "$ns" get deploy -l app.kubernetes.io/name=agni -o name); do
+      kubectl -n "$ns" rollout status "$d" --timeout 3m >/dev/null || die "$d didn't roll out"
+    done
   done
   pass "every agni pod runs $(cat "$node/dev/stamp")"
 }
@@ -246,6 +333,73 @@ watch() {
       reload || echo "reload failed; fix it and save again"
     fi
   done
+}
+
+# ds_up installs the datasheet release beside agni, then has agni's pods read its corpus. agni serve
+# refuses to start over a corpus it can't reach, so the read pods answer first.
+ds_up() {
+  has_namespace || die "no agni install; make team-up first"
+  if [ "$version" != dev ]; then
+    local ds_image=ghcr.io/panyam/agnids:$version arch
+    docker image inspect "$ds_image" >/dev/null 2>&1 || docker pull -q "$ds_image" >/dev/null || die "no image $ds_image"
+    arch=$(docker version -f '{{.Server.Arch}}')
+    if ! docker save --platform "linux/$arch" "$ds_image" -o "$out/ds-image.tar" ||
+      ! kind load image-archive "$out/ds-image.tar" --name "$cluster" >>"$out/kind.log" 2>&1; then
+      die "couldn't load $ds_image into kind"
+    fi
+    rm -f "$out/ds-image.tar"
+  fi
+  step "the datasheet side, $ds_release in $ds_namespace"
+  kubectl create namespace "$ds_namespace" >/dev/null 2>&1 || true
+  # The workbench checks the team's tokens and people's sealed connections, so it takes agni's
+  # Secret, and the team's CA. Its host gets a certificate from that CA.
+  kubectl -n "$namespace" get secret agni -o json | jq 'del(.metadata.namespace,.metadata.resourceVersion,.metadata.uid,.metadata.creationTimestamp)' |
+    kubectl -n "$ds_namespace" apply -f - >/dev/null
+  kubectl -n "$namespace" get configmap agni-ca -o json | jq 'del(.metadata.namespace,.metadata.resourceVersion,.metadata.uid,.metadata.creationTimestamp)' |
+    kubectl -n "$ds_namespace" apply -f - >/dev/null
+  if [ ! -s "$out/ds.pem" ]; then
+    openssl req -newkey rsa:2048 -nodes -subj "/CN=ds.localhost" -keyout "$out/ds.key" -out "$out/ds.csr" 2>/dev/null
+    printf 'subjectAltName=DNS:ds.localhost\n' >"$out/ds-san.ext"
+    openssl x509 -req -in "$out/ds.csr" -CA "$out/ca.pem" -CAkey "$out/ca.key" -CAcreateserial -days 365 \
+      -extfile "$out/ds-san.ext" -out "$out/ds.pem" 2>/dev/null || die "couldn't sign the workbench's certificate"
+  fi
+  kubectl -n "$ds_namespace" create secret tls agni-ds-tls --cert="$out/ds.pem" --key="$out/ds.key" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  ds_values >"$out/ds-values.yaml"
+  helm upgrade --install "$ds_release" "$(chart)" -n "$ds_namespace" -f "$out/ds-values.yaml" \
+    --wait --timeout 6m >"$out/ds-helm.log" 2>&1 || die "the datasheet release didn't install; see $out/ds-helm.log"
+  local ok=0
+  for _ in $(seq 1 150); do
+    curl -s -f -o /dev/null --cacert "$out/ca.pem" "$ds_url/healthz" && { ok=1; break; }
+    sleep 0.2
+  done
+  [ "$ok" = 1 ] || die "the workbench didn't answer at $ds_url/healthz"
+  step "agni reads the corpus at $ds_params_url"
+  touch "$ds_on"
+  agni_release
+  pass "the workbench is at $ds_url, and agni's pods read its corpus"
+}
+
+# ds_down has agni stop reading the corpus, then uninstalls the datasheet release. The corpus stays
+# in the bucket.
+ds_down() {
+  cluster_up || { echo "no cluster $cluster"; return 0; }
+  if [ -f "$ds_on" ]; then
+    rm -f "$ds_on"
+    has_namespace && agni_release
+  fi
+  helm uninstall "$ds_release" -n "$ds_namespace" --wait >/dev/null 2>&1 || true
+  kubectl delete namespace "$ds_namespace" --wait --timeout 3m >/dev/null 2>&1 || true
+  pass "the datasheet side is gone; the corpus stays in the bucket"
+}
+
+# ds_reset takes the datasheet side down, deletes the corpus from the bucket, and brings it up.
+ds_reset() {
+  ds_down
+  kube exec deploy/s3 -- sh -c 'echo "fs.rm -r /buckets/agni/datasheets" | weed shell' >/dev/null 2>&1 ||
+    no "couldn't delete the corpus from the bucket; it may hold nothing yet"
+  pass "deleted the corpus"
+  ds_up
 }
 
 ca() {
@@ -266,6 +420,10 @@ case ${1:-} in
   reload) reload ;;
   watch) watch ;;
   ca) ca ;;
+  ds-up) ds_up ;;
+  ds-down) ds_down ;;
+  ds-reset) ds_reset ;;
+  ds-values) ds_values ;;
   values) values ;;
   *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
