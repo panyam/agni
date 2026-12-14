@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseDsUrl, dsToUrl, emptyDs, hasDatasheet } from "./dsrouter.js";
+import { parseDsUrl, dsToUrl, emptyDs, hasDatasheet, parseResolveUrl, resolveToUrl } from "./dsrouter.js";
 
 describe("dsrouter", () => {
   it("round-trips a datasheet location", () => {
@@ -27,5 +27,29 @@ describe("dsrouter", () => {
 
   it("needs a mount and at least one path segment", () => {
     expect(parseDsUrl("/datasheets/mounts/onlymount")).toEqual(emptyDs());
+  });
+
+  it("round-trips a part and the parameter a person is asked for", () => {
+    const r = { mpn: "RP2040", symbol: "IOVDD" };
+    expect(resolveToUrl(r)).toBe("/datasheets/resolve/RP2040/IOVDD");
+    expect(parseResolveUrl(resolveToUrl(r))).toEqual(r);
+  });
+
+  it("resolves a part with no parameter named", () => {
+    expect(resolveToUrl({ mpn: "LM1117", symbol: "" })).toBe("/datasheets/resolve/LM1117");
+    expect(parseResolveUrl("/datasheets/resolve/LM1117")).toEqual({ mpn: "LM1117", symbol: "" });
+  });
+
+  it("encodes a part number with a slash or a space", () => {
+    const r = { mpn: "LM1117MP-3.3/NOPB", symbol: "V IN" };
+    const url = resolveToUrl(r);
+    expect(url).toBe("/datasheets/resolve/LM1117MP-3.3%2FNOPB/V%20IN");
+    expect(parseResolveUrl(url)).toEqual(r);
+  });
+
+  it("reads no part from a URL that is not a resolve URL", () => {
+    expect(parseResolveUrl("/datasheets/resolve/")).toBeNull();
+    expect(parseResolveUrl("/datasheets/mounts/ds/ti/LM1117.pdf")).toBeNull();
+    expect(parseDsUrl("/datasheets/resolve/RP2040/IOVDD")).toEqual(emptyDs());
   });
 });

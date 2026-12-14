@@ -4,9 +4,12 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { Document } from "./gen/agni/v1/doc/doc_pb.js";
-import type { PartSpec, Parameter, Pin, PinRelation } from "./gen/agni/v1/param/param_pb.js";
-import type { Draft, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
+import { SourceDocSchema, type PartSpec, type Parameter, type Pin, type PinRelation, type SourceDoc } from "./gen/agni/v1/param/param_pb.js";
+import { create } from "@bufbuild/protobuf";
+import type { Draft, ProposedCandidate, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { datasheetClient } from "./api.js";
+import type { DsResolve } from "@agni/web-shared/dsrouter.js";
+import { sameMpn } from "./resolve.js";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import {
   wheelZoomFactor,
@@ -14,6 +17,7 @@ import {
   panBy,
   fitInto,
   clampScale,
+  centerOn,
   type PanZoom,
 } from "@agni/web-shared/panzoom.js";
 import {
@@ -53,6 +57,9 @@ import {
   importSpecJson,
   newParameter,
   adoptDocRevision,
+  acceptedParameter,
+  openDoc,
+  sourceDocFor,
   handVerification,
   today,
   paramsForRegion,
@@ -68,6 +75,7 @@ import {
   type NewRelationFields,
 } from "./bank.js";
 import { TranscribePanel } from "./transcribe.js";
+import { CandidatesPanel } from "./candidates.jsx";
 
 // listDrafts finds the drafts citing a datasheet. A server with no corpus keeps no drafts, which is
 // reported as noCorpus so the workbench can say why nothing will save, rather than failing the load.
@@ -85,12 +93,15 @@ async function listDrafts(documentUri: string): Promise<{ drafts: Draft[]; noCor
 export interface RegionViewState {
   mount: string;
   path: string;
+  // want is set when the datasheet was opened to resolve a part's value (agni issue 261). Its MPN
+  // picks that part's draft among the drafts citing this datasheet, and names a new one.
+  want?: DsResolve;
 }
 
 // RegionView is the presenter-facing handle the boot code wires the tree and the params panel to.
 // It opens a datasheet, or jumps to a parameter's page and selects its region (click-to-locate).
 export interface RegionView {
-  load(mount: string, path: string): void;
+  load(mount: string, path: string, want?: DsResolve): void;
   locate(page: number, regionId: string): void;
 }
 
@@ -206,9 +217,9 @@ function Workbench(props: {
   const [data] = createResource(
     () => {
       const s = props.state();
-      return s ? { mount: s.mount, path: s.path, k: reload() } : null;
+      return s ? { mount: s.mount, path: s.path, want: s.want, k: reload() } : null;
     },
-    async (s: { mount: string; path: string; k: number }) => {
+    async (s: { mount: string; path: string; want?: DsResolve; k: number }) => {
       const client = datasheetClient();
       const uri = artifactUri(s.mount, s.path);
       const [doc, docResp, drafts, ann] = await Promise.all([
@@ -219,17 +230,19 @@ function Workbench(props: {
       ]);
       const docIR = docResp.document as Document | undefined;
       const docHash = docIR?.contentHash ?? "";
-      const d = drafts.drafts[0];
+      // A resolve request names its part, so its draft opens rather than whichever comes first.
+      const wanted = s.want?.mpn ?? "";
+      const d = (wanted ? drafts.drafts.find((x) => sameMpn(x.mpn, wanted)) : undefined) ?? (wanted ? undefined : drafts.drafts[0]);
       blank = () => emptySpec(s.path, docIR?.title || s.path, docHash);
       citing = drafts.drafts.map((x) => x.mpn);
       spec = d?.spec ?? blank();
       // Backfill the revision on an older spec that has none, so a new verification can be
       // invalidated. See adoptDocRevision in bank.ts.
-      adoptDocRevision(spec, docHash);
+      adoptDocRevision(spec, docHash, s.path);
       version = d?.version ?? "";
       draftMpn = d?.mpn ?? "";
       docUris = d ? [...d.documentUris] : [];
-      suggestion = suggestMpn(s.path);
+      suggestion = wanted || suggestMpn(s.path);
       let loadNote = "";
       if (drafts.noCorpus) {
         loadNote = "Drafts are kept in the corpus, and this server has none, so nothing here will be saved. Start agnids serve with --corpus.";
@@ -339,9 +352,14 @@ function Workbench(props: {
   });
 
   // Expose click-to-locate, which jumps to a parameter's page and selects its region.
+  // The region is panned into view at the current zoom, since a table low on a page is otherwise out of
+  // sight at the zoom the page opened with (agni issue 2531).
   props.bridge.locate = (page: number, regionId: string): void => {
-    setPageNum(clampPage(page, numPages()));
+    const pn = clampPage(page, numPages());
+    setPageNum(pn);
     setSelected(regionId);
+    const r = [...regionsForPage(data()?.doc, pn), ...userRegions.filter((u) => u.page === pn)].find((x) => x.id === regionId);
+    if (r?.bbox && viewportEl) applyView(centerOn(view(), r.bbox, viewportEl.clientWidth, viewportEl.clientHeight));
   };
 
   // problems is the server's verdict on the last save. Empty means "nothing known yet" until the
@@ -476,6 +494,57 @@ function Workbench(props: {
       console.error("publish failed", e);
       setNote("Publishing failed (see console).");
     }
+  };
+
+  // docNow is the SourceDoc the draft cites the open datasheet as, or undefined when it does not cite
+  // it yet. docForWrite adds one first, so a row written while reading this datasheet cites it rather
+  // than the draft's first document (agni issue 2531).
+  const docNow = (): SourceDoc | undefined => {
+    const s = props.state();
+    return s && spec ? openDoc(spec, s.path) : undefined;
+  };
+  const docForWrite = (): SourceDoc | undefined => {
+    const s = props.state();
+    if (!s || !spec) return undefined;
+    const d = data()?.doc;
+    return sourceDocFor(spec, s.path, d?.title || s.path, d?.contentHash ?? "");
+  };
+
+  // proposeFor asks the datasheet service for cited values of symbol in this datasheet (agni issue
+  // 261). The part is the draft's, else the resolve request's, else the file name's guess.
+  const proposeFor = async (symbol: string) => {
+    const s = props.state();
+    if (!s) throw new Error("no datasheet open");
+    return datasheetClient().proposeCandidates({
+      uri: artifactUri(s.mount, s.path),
+      mpn: draftMpn || s.want?.mpn || suggestion,
+      symbol,
+      docRef: docNow()?.id ?? "",
+    });
+  };
+
+  // locateCited shows a candidate's cited region. A retrieval hit cites a text block, and the text
+  // layer is off by default, so it is turned on for the region to show.
+  const locateCited = (page: number, regionId: string): void => {
+    const cited = regionsForPage(data()?.doc, page).find((r) => r.id === regionId);
+    if (cited?.kind === "text" && !layers().text) toggleLayer("text");
+    props.bridge.locate(page, regionId);
+  };
+
+  // acceptCandidate puts an accepted candidate's row in the draft, verified by this author. With no
+  // draft yet it starts one for the resolve request's part, since accepting a value for it is the
+  // confirmation a draft waits for.
+  const acceptCandidate = async (pc: ProposedCandidate, condition: string): Promise<void> => {
+    const s = props.state();
+    if (!s) return;
+    if (!draftMpn) await startDraft(s.want?.mpn || suggestion);
+    if (!spec || !draftMpn) throw new Error("no draft to accept into");
+    const doc = docForWrite();
+    const p = acceptedParameter(pc, condition, doc?.id ?? "", handVerification(doc, author, today()));
+    if (!p) return;
+    spec.parameters.push(p);
+    commit();
+    await flushSave();
   };
 
   // annSave persists THIS author's overlay (drawn boxes + type tags) to the server, best-effort and
@@ -772,6 +841,13 @@ function Workbench(props: {
       rev();
       return draftMpn;
     },
+    // doc is what the panel shows as the open datasheet's document. Before the draft cites it, that
+    // is the doc-IR's title and revision, unsaved.
+    doc: (): SourceDoc => {
+      rev();
+      const d = data()?.doc;
+      return docNow() ?? create(SourceDocSchema, { title: d?.title ?? "", contentHash: d?.contentHash ?? "" });
+    },
     suggestedMpn: (): string => {
       rev();
       return suggestion;
@@ -801,7 +877,10 @@ function Workbench(props: {
       // docTitle is the document's identity as the vendor prints it (number + revision), not a
       // part name. Editing it does NOT re-date existing verifications, because each one snapshotted
       // the title as it stood when it was performed.
-      if (patch.docTitle !== undefined && spec.docs[0]) spec.docs[0].title = patch.docTitle;
+      if (patch.docTitle !== undefined) {
+        const d = docForWrite();
+        if (d) d.title = patch.docTitle;
+      }
       commit();
     },
     addParam: (f: NewParamFields): void => {
@@ -809,8 +888,9 @@ function Workbench(props: {
       if (r && spec) {
         // The verification is built from the document AS IT STANDS NOW, so the revision it pins to
         // is the one the author is looking at rather than whatever the spec is re-read against later.
-        const v = handVerification(spec.docs[0], author, today());
-        spec.parameters.push(newParameter(f, r, r.page ?? pageNum(), spec.docs[0]?.id ?? "", v));
+        const d = docForWrite();
+        const v = handVerification(d, author, today());
+        spec.parameters.push(newParameter(f, r, r.page ?? pageNum(), d?.id ?? "", v));
         commit();
       }
     },
@@ -822,7 +902,7 @@ function Workbench(props: {
     addPin: (f: NewPinFields): void => {
       const r = selectedRegion();
       if (r && spec) {
-        spec.pins.push(newPin(f, r, r.page ?? pageNum(), spec.docs[0]?.id ?? ""));
+        spec.pins.push(newPin(f, r, r.page ?? pageNum(), docForWrite()?.id ?? ""));
         commit();
       }
     },
@@ -864,7 +944,7 @@ function Workbench(props: {
     addRelation: (f: NewRelationFields): void => {
       const r = selectedRegion();
       if (r && spec) {
-        spec.relations.push(newRelation(f, r, r.page ?? pageNum(), spec.docs[0]?.id ?? ""));
+        spec.relations.push(newRelation(f, r, r.page ?? pageNum(), docForWrite()?.id ?? ""));
         commit();
       }
     },
@@ -1017,7 +1097,15 @@ function Workbench(props: {
                       </span>
                     </div>
                   </div>
-                  <TranscribePanel {...handlers} />
+                  <TranscribePanel {...handlers}>
+                    <CandidatesPanel
+                      symbol={() => props.state()?.want?.symbol ?? ""}
+                      extracted={() => data()?.extracted ?? false}
+                      propose={proposeFor}
+                      locate={locateCited}
+                      accept={acceptCandidate}
+                    />
+                  </TranscribePanel>
                 </div>
               </>
             )}
@@ -1047,6 +1135,6 @@ export function workbenchIsland(
   const island = new SolidIsland("ds-view", el, () => <Workbench state={state} onParamsChange={onParamsChange} bridge={bridge} pdf={pdf} />, eventBus);
   return {
     island,
-    view: { load: (mount, path) => setState({ mount, path }), locate: (p, r) => bridge.locate(p, r) },
+    view: { load: (mount, path, want) => setState({ mount, path, want }), locate: (p, r) => bridge.locate(p, r) },
   };
 }

@@ -2,7 +2,7 @@
 // server-side with optimistic locking (see regionview). The workbench UI state holds user-drawn
 // regions and per-region routing types. It is PER-USER and lives in localStorage, so two people
 // transcribing one datasheet do not clobber each other's boxes and tags.
-import { create, toJsonString, fromJson } from "@bufbuild/protobuf";
+import { clone, create, toJsonString, fromJson } from "@bufbuild/protobuf";
 import {
   PartSpecSchema,
   ParameterSchema,
@@ -14,6 +14,7 @@ import {
   PinNumberSchema,
   PinRelationSchema,
   VerificationSchema,
+  SourceDocSchema,
   LimitKind,
   ConditionCoverage,
   PinFunction,
@@ -31,6 +32,7 @@ import {
   AnnotationSetSchema,
   RegionAnnotationSchema,
   type AnnotationSet,
+  type ProposedCandidate,
 } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import type { Region, RegionType } from "./regions.js";
 
@@ -65,6 +67,28 @@ export function emptySpec(path: string, docTitle: string, contentHash: string): 
   });
 }
 
+// openDoc finds the SourceDoc a draft cites the datasheet at path as, by its locator, or returns
+// undefined when the draft does not cite it yet. A draft started from a family datasheet and then
+// opened from its errata cites the family sheet first, so docs[0] is not the open one (agni issue
+// 2531).
+export function openDoc(spec: PartSpec, path: string): SourceDoc | undefined {
+  return spec.docs.find((d) => d.locator === path);
+}
+
+// sourceDocFor returns the SourceDoc for the datasheet at path, adding one when the draft does not
+// cite it yet, so a row written while reading it cites it. The new one's id is docId(path), with a
+// number after it when another document in the draft already has that id.
+export function sourceDocFor(spec: PartSpec, path: string, title: string, contentHash: string): SourceDoc {
+  const have = openDoc(spec, path);
+  if (have) return have;
+  const base = docId(path);
+  let id = base;
+  for (let n = 2; spec.docs.some((d) => d.id === id); n++) id = `${base}-${n}`;
+  const d = create(SourceDocSchema, { id, title, locator: path, contentHash });
+  spec.docs.push(d);
+  return d;
+}
+
 // suggestMpn guesses the part number a datasheet is for from its file name, as the starting value a
 // new draft offers (agni issue 749). For example, ti/LM1117.pdf suggests LM1117. It is only ever a
 // suggestion. A draft is keyed by its MPN, nothing is saved until the author confirms or edits it,
@@ -74,8 +98,9 @@ export function suggestMpn(path: string): string {
   return base.replace(/\.pdf$/i, "").trim();
 }
 
-// adoptDocRevision copies the corpus's current revision onto the spec's first SourceDoc and reports
-// whether that changed anything.
+// adoptDocRevision copies the corpus's current revision onto the SourceDoc for path, or onto the
+// spec's first SourceDoc when no path is given, and reports whether that changed anything. A draft
+// that does not cite path yet changes nothing.
 //
 // A spec saved before the workbench recorded a hash has none (#289). A verification added to it
 // would read "unknown" forever. It would carry a human's name, and the review layer would distrust
@@ -83,8 +108,8 @@ export function suggestMpn(path: string): string {
 //
 // It does NOT overwrite an existing hash that disagrees. A disagreement is a real re-seed, and
 // adopting the new hash would re-validate every verification pinned to the old revision.
-export function adoptDocRevision(spec: PartSpec, contentHash: string): boolean {
-  const d = spec.docs[0];
+export function adoptDocRevision(spec: PartSpec, contentHash: string, path?: string): boolean {
+  const d = path === undefined ? spec.docs[0] : openDoc(spec, path);
   if (!d || !contentHash || d.contentHash) return false;
   d.contentHash = contentHash;
   return true;
@@ -327,6 +352,34 @@ export function newParameter(
     }),
     verification,
   });
+}
+
+// acceptedParameter is the row a proposed candidate becomes when a person accepts it in the
+// workbench (agni issue 261). The person saw the quote highlighted on the page before accepting, so
+// this is a human confirmation, as hand transcription is, and it carries their verification. It
+// differs from a hand-transcribed row only in its provenance method and confidence, which name the
+// proposer. condition is the raw condition the value holds under, and blank means unconditional,
+// as in newParameter. docRef is the SourceDoc the draft cites this datasheet as.
+//
+// Returns null for a candidate with no value, such as a retrieval hit that points at a passage. A
+// person transcribes that one by hand.
+export function acceptedParameter(
+  pc: ProposedCandidate,
+  condition: string,
+  docRef: string,
+  verification?: Verification,
+): Parameter | null {
+  const cited = pc.candidate?.citation;
+  if (!pc.parameter?.value || !cited) return null;
+  const p = clone(ParameterSchema, pc.parameter);
+  if (!p.name) p.name = p.symbol;
+  p.attributes[REGION_ATTR] = cited.regionId;
+  p.conditions = condition.trim() ? [create(ConditionSchema, { raw: condition.trim() })] : [];
+  p.conditionCoverage = p.conditions.length ? ConditionCoverage.COMPLETE : ConditionCoverage.UNCONDITIONAL;
+  p.prov ??= create(ParamProvenanceSchema, {});
+  p.prov.docRef = docRef;
+  p.verification = verification;
+  return p;
 }
 
 // paramsForRegion returns the parameters transcribed against a region id (via REGION_ATTR), so the

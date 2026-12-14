@@ -1,8 +1,13 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { LimitKind, ConditionCoverage, PinFunction, PinRelationKind, Modality } from "./gen/agni/v1/param/param_pb.js";
+import { create } from "@bufbuild/protobuf";
+import { LimitKind, ConditionCoverage, PinFunction, PinRelationKind, Modality, VerificationSchema } from "./gen/agni/v1/param/param_pb.js";
+import { ProposedCandidateSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import type { BBox } from "./gen/agni/v1/doc/doc_pb.js";
 import type { Region } from "./regions.js";
 import {
+  acceptedParameter,
+  openDoc,
+  sourceDocFor,
   suggestMpn,
   newParameter,
   emptySpec,
@@ -419,5 +424,89 @@ describe("verification on hand transcription", () => {
     const p = newParameter(fields(), region, 4, spec.docs[0].id, handVerification(spec.docs[0], "alice", "2026-08-14"));
     spec.docs[0].title = "SNOS412Q - REVISED JANUARY 2023";
     expect(p.verification?.docRevision).toBe("LM1117");
+  });
+});
+
+// A proposed row the person accepts (agni issue 261). Hand transcription and acceptance both carry a
+// human verification, and only the provenance method and confidence tell them apart.
+describe("acceptedParameter", () => {
+  const proposed = (value?: { max: number }) =>
+    create(ProposedCandidateSchema, {
+      candidate: { citation: { page: 643, regionId: "p643.t1", row: 3, col: 4, quote: "3.63" }, source: "derived", confidence: 0.9 },
+      parameter: {
+        symbol: "IOVDD",
+        limitKind: LimitKind.ABSOLUTE_MAX,
+        value,
+        unit: "V",
+        attributes: { quote: "3.63" },
+        prov: { docRef: "src", page: 643, tableOrFigure: "p643.t1 r3c4", method: "derived", confidence: 0.9 },
+      },
+    });
+  const verified = create(VerificationSchema, { by: "ana", docContentHash: "abc", at: "2026-12-14" });
+
+  it("keeps the proposer's provenance and adds the person's verification", () => {
+    const p = acceptedParameter(proposed({ max: 3.63 }), "", "RP2040", verified)!;
+    expect(p.value?.max).toBe(3.63);
+    expect(p.name).toBe("IOVDD");
+    expect(p.attributes[REGION_ATTR]).toBe("p643.t1");
+    expect(p.attributes.quote).toBe("3.63");
+    expect(p.prov?.method).toBe("derived");
+    expect(p.prov?.docRef).toBe("RP2040");
+    expect(p.prov?.tableOrFigure).toBe("p643.t1 r3c4");
+    expect(p.verification?.by).toBe("ana");
+    expect(p.conditionCoverage).toBe(ConditionCoverage.UNCONDITIONAL);
+  });
+
+  it("records a condition the person names", () => {
+    const p = acceptedParameter(proposed({ max: 3.63 }), " TA = 25 °C ", "RP2040", verified)!;
+    expect(p.conditions.map((c) => c.raw)).toEqual(["TA = 25 °C"]);
+    expect(p.conditionCoverage).toBe(ConditionCoverage.COMPLETE);
+  });
+
+  it("leaves the proposal it was given alone", () => {
+    const pc = proposed({ max: 3.63 });
+    acceptedParameter(pc, "", "RP2040", verified);
+    expect(pc.parameter?.attributes[REGION_ATTR]).toBeUndefined();
+    expect(pc.parameter?.verification).toBeUndefined();
+  });
+
+  it("accepts nothing from a candidate with no value", () => {
+    expect(acceptedParameter(proposed(undefined), "", "RP2040", verified)).toBeNull();
+  });
+});
+
+// A draft started from a family datasheet and then opened from its errata (agni issue 2531). Rows
+// written while reading the errata cite the errata.
+describe("sourceDocFor", () => {
+  const family = () => emptySpec("rp/family.pdf", "RP family", "sha256:family");
+
+  it("finds the document the draft already cites at that path", () => {
+    const spec = family();
+    expect(sourceDocFor(spec, "rp/family.pdf", "ignored", "ignored")).toBe(spec.docs[0]);
+    expect(spec.docs.length).toBe(1);
+  });
+
+  it("adds the open datasheet when the draft does not cite it yet", () => {
+    const spec = family();
+    expect(openDoc(spec, "rp/errata.pdf")).toBeUndefined();
+    const d = sourceDocFor(spec, "rp/errata.pdf", "RP errata", "sha256:errata");
+    expect(d).toMatchObject({ id: "errata", title: "RP errata", locator: "rp/errata.pdf", contentHash: "sha256:errata" });
+    expect(spec.docs.map((x) => x.id)).toEqual(["family", "errata"]);
+    expect(openDoc(spec, "rp/errata.pdf")).toBe(d);
+  });
+
+  it("numbers an id another document in the draft already has", () => {
+    const spec = family();
+    expect(sourceDocFor(spec, "other/family.pdf", "", "").id).toBe("family-2");
+    expect(sourceDocFor(spec, "third/family.pdf", "", "").id).toBe("family-3");
+  });
+
+  it("adopts a revision onto the document at path only", () => {
+    const spec = family();
+    spec.docs[0].contentHash = "";
+    expect(adoptDocRevision(spec, "sha256:errata", "rp/errata.pdf")).toBe(false);
+    expect(spec.docs[0].contentHash).toBe("");
+    expect(adoptDocRevision(spec, "sha256:family", "rp/family.pdf")).toBe(true);
+    expect(spec.docs[0].contentHash).toBe("sha256:family");
   });
 });
