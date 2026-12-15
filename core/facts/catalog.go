@@ -8,7 +8,7 @@ type RelationInfo struct {
 	Name    string
 	Args    []string
 	Summary string
-	Kind    string // "netlist" | "board" | "datasheet" | "predicate" | "derived" | "extension"
+	Kind    string // "netlist" | "drawing" | "board" | "datasheet" | "predicate" | "derived" | "extension"
 	// Detail is the relation's reference markdown (WS14-005), or "" when the relation has no doc
 	// yet. A discovery surface shows Summary in a list and Detail on demand. It is not part of the
 	// arity-vs-schema assertion.
@@ -68,6 +68,7 @@ type ArgKind struct {
 const (
 	KindNetlist   = "netlist"
 	KindBoard     = "board"
+	KindDrawing   = "drawing"
 	KindDatasheet = "datasheet"
 	KindPredicate = "predicate"
 	KindDerived   = "derived"
@@ -75,4 +76,4 @@ const (
 )
 
 // KindOrder is the display order of the kind groups, most-common first.
-var KindOrder = []string{KindNetlist, KindBoard, KindDatasheet, KindDerived, KindPredicate, KindExtension}
+var KindOrder = []string{KindNetlist, KindDrawing, KindBoard, KindDatasheet, KindDerived, KindPredicate, KindExtension}

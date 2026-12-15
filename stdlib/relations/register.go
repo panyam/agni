@@ -58,6 +58,9 @@ var builtinSchema = map[string][]facts.Field{
 	RelParamPinRelation: {facts.FieldSubject, facts.FieldObject, facts.FieldValue, facts.FieldQualifier, facts.FieldMin, facts.FieldNum}, // param.pin_relation(mpn, subject_pin, reference_pin, modality, min, max)
 	RelPartAudience:     {facts.FieldSubject, facts.FieldObject},                                                                         // part.audience(mpn, who)
 	RelComponentOnNet:   {facts.FieldSubject, facts.FieldObject},                                                                         // component.net(ref, net)
+	RelComponentSheet:   {facts.FieldSubject, facts.FieldValue},                                                                          // component.sheet(ref, sheet)
+	RelNetSheet:         {facts.FieldSubject, facts.FieldValue},                                                                          // net.sheet(net, sheet)
+	RelPinSheet:         {facts.FieldSubject, facts.FieldObject, facts.FieldValue},                                                       // pin.sheet(ref, pin, sheet)
 	// Pin tier (WS3-038), pin-granular relations queryable with no evaluator change.
 	RelPin:               {facts.FieldSubject, facts.FieldObject},                   // component.pin(ref, pin)
 	RelPinRole:           {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // pin.role(ref, pin, role)
@@ -137,6 +140,9 @@ var builtinSchema = map[string][]facts.Field{
 // net.route in walk.go and the str.* string tests with the vocabulary itself.
 var builtinCatalog = []facts.RelationInfo{
 	{Name: "component.mpn", Args: []string{"ref_des", "mpn"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the design-side part identity (manufacturer part number)", Kind: facts.KindNetlist},
+	{Name: "component.sheet", Args: []string{"ref_des", "sheet"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a schematic sheet draws one of the part's units", Kind: facts.KindDrawing},
+	{Name: "net.sheet", Args: []string{"net", "sheet"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a schematic sheet draws the net, by a wire, a label or a power symbol", Kind: facts.KindDrawing},
+	{Name: "pin.sheet", Args: []string{"ref_des", "pin", "sheet"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}}, Summary: "a schematic sheet draws the unit the pin belongs to", Kind: facts.KindDrawing},
 	{Name: "component.net", Args: []string{"ref_des", "net"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "net": {Entity: check.KindNet}}, Summary: "a component sits on a net", Kind: facts.KindNetlist},
 	{Name: "entity", Args: []string{"name", "kind"}, ArgKinds: map[string]facts.ArgKind{"name": {KindArg: "kind"}, "kind": {ValidOptions: []string{check.KindComponent, check.KindNet, check.KindBus}}}, Summary: "a thing exists in the design under this name, with kind one of component/net/bus. The relation to start a name search from, since every other one ranges over an association and so misses whatever it does not reach (a part with no connections, a net with nothing on it)", Kind: facts.KindNetlist},
 	{Name: "net.max_voltage", Args: []string{"net", "volts"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "volts": {Unit: unitVolt}}, Summary: "a net's declared rail voltage", Kind: facts.KindNetlist},
