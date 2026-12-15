@@ -9,6 +9,7 @@ import "agni/v1/config/bom.proto";
 import "agni/v1/config/intent.proto";
 import "agni/v1/config/naming.proto";
 import "agni/v1/config/packs.proto";
+import "agni/v1/ir/ir.proto";
 
 // This file defines AnalysisConfig. It is the one shape for the config that decides WHAT a design is
 // checked against.
@@ -152,6 +153,10 @@ message AnalysisConfig {
   map<string, agni.v1.config.EdgeClass> edge_classes = 17;
   map<string, agni.v1.config.GroupKind> group_kinds = 18;
   repeated agni.v1.config.Assert asserts = 19;
+  // approved_parts are the parts the team approves, each with every maker part it may be built with,
+  // `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+  // one of the same part_number. A design read under this config carries them.
+  repeated agni.v1.ir.ApprovedPart approved_parts = 21;
 }
 
 // NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
