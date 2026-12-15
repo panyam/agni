@@ -29,8 +29,8 @@ func libraryIOCmds(remote func(cmd *cobra.Command) (*remoteServer, error)) []*co
 		Use:   "export <id> <folder>",
 		Short: "Write a library as a project.yaml in a folder",
 		Long: `export writes the library's project.yaml into the folder, making the folder when it is missing:
-its BOM mapping, naming lexicon, symbol and library folders and approved parts. The library's own
-files stay on the server, and export names how many it left there.`,
+its BOM mapping, naming lexicon, symbol and library folders and approved parts. It leaves the
+library's own files on the server, and says how many it left.`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			r, err := remote(cmd)
@@ -56,7 +56,7 @@ files stay on the server, and export names how many it left there.`,
 			}
 			fmt.Fprintln(cmd.OutOrStdout(), path)
 			if n := len(lib.GetFiles()); n > 0 {
-				fmt.Fprintf(cmd.ErrOrStderr(), "note: %s keeps %d files of its own, which stay on the server\n", name, n)
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: %s keeps %d files of its own, and export left them on the server\n", name, n)
 			}
 			return nil
 		},
