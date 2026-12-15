@@ -824,38 +824,42 @@ read pods with `--datasheets` (`datasheets.url`).
 ### A pushed datasheet, kept as parts
 
 A team's workbench in a cluster reads PDFs from its mounts, and before agni issue 2577 nothing put
-one there. `agnids push <pdf> --remote <url>` now keeps a datasheet as a design is kept
-([parts](../parts/#datasheets-as-parts)). It runs pdf2doc on the pusher's machine, so the workbench
-reads no PDF. The doc-IR becomes one part per page, each a `doc.Page` message's bytes named by their
-SHA-256, and a `DocumentCatalog` holds the `Document`'s header and its pages' refs in order. The
-pages go in the parts store agni serve keeps design parts in, the PDF goes in `--uploads` by its
-hash, and a record in `--store` names the datasheet, `datasheets/{sha256 of the PDF}`.
+one there. Now a datasheet is kept as a design is kept ([parts](../parts/#datasheets-as-parts)).
+pdf2doc runs on the pusher's machine, so the workbench reads no PDF.
 
-`upload.Uploader` does the push. It reads 20 pages at a time with `pdf2doc --pages`, splits each run
-as it goes, and sends a `PartsSink` the parts it lacks. It then sends the PDF and writes the record
-through a `RecordSink`. A 600-page PDF is never one doc-IR in memory. `upload.Remote` implements both
-sinks over `DatasheetStoreService`. A server could run the same Uploader with sinks over its own
-stores.
+`agnids datasheets create <pdf> --remote <url>` makes the datasheet. It reads the PDF's SHA-256, and
+its page count from the PDF's page tree, `/Count`, with no pdf2doc (`datasheet/pdfpages`, which
+unpacks compressed object streams). `CreateDatasheet` takes only those and the metadata, so a
+browser form can call it with WebCrypto and pdf.js. The name is `datasheets/{sha256 of the PDF}`.
+Creating the same PDF again answers the datasheet already there, unchanged, and `UpdateDatasheet`
+changes its title, maker, covers, variants and source URL. The command then sends the PDF to
+`--uploads`, unless `--no-pdf` keeps it on the pusher's machine for a vendor whose licence forbids a
+copy. The server takes a PDF only for a datasheet of its hash and page count. The command prints the
+datasheet's URL, `<remote>/datasheets/{sha256}`, which answers its record.
 
-`DatasheetStoreService` writes and reads the records. `FindMissingDatasheetBlobs` names the parts
-the server lacks, so a PDF pushed twice sends nothing. `UpdateDatasheet` names any still missing in
-a `BlobsMissing` detail, as a design's write does. The server checks what it can. Each part hashes
-to its name and parses as a page. The pages run 1 to `page_count` with none missing or repeated, the
-catalog is of this PDF, and an uploaded PDF hashes to its name. It cannot judge how well pdf2doc
-read a page, so the record names the producer and the pusher. Under `--auth` a push needs a
-signed-in caller, as a publish does. `ListDatasheets` finds a family datasheet by any ordering code
-or designation it names.
+`agnids push <url> <pdf> [--pages A-B]` reads pages into the datasheet. It never creates one, and it
+refuses a PDF other than the datasheet's. `upload.Uploader` reads the range 20 pages at a time with
+`pdf2doc --pages`, splits each run into one part per page, sends a `PartsSink` the parts it lacks,
+and names the pages through a `RecordSink`. `upload.Remote` implements both over
+`DatasheetStoreService`, and a server could run the same Uploader with sinks over its own stores.
 
-With `--no-pdf` the PDF stays on the pusher's machine, for a vendor whose licence forbids a copy.
-The record says so and keeps `source_url`, and the pages are still served.
+Each page is a record of its own, `datasheets/{d}/pages/{n}`, naming its part, its producer and its
+pusher. So two pushes of disjoint ranges run at once and never write the same record. A page that
+already names the same part is left as it is, so pushing a range again changes nothing. A page that
+names another part, as a second producer's read would, keeps the first, and the push reports it as
+kept. The server checks what it can. Each part hashes to its name and parses as the page of its
+number, each number is within `page_count`, and the pages were read from this datasheet's PDF. It
+cannot judge how well pdf2doc read a page, so the record names who read it. Under `--auth` a write
+needs a signed-in caller, as a publish does. `ListDatasheets` finds a family datasheet by any
+ordering code or designation it names.
 
-agnids serves a page's part at `/datasheets/parts/{hash}`, and
-`/datasheets/pushed/{datasheet}/pages/{page}/raw` redirects there with `Cache-Control: no-cache`.
-The workbench opens a mounted PDF as before. When the PDF's bytes are a pushed datasheet's and the
-corpus holds no derived doc-IR for it, `GetDocument` with `pages_from_parts` answers the header
-alone. The workbench then fetches the page the person reaches and the pages either side. Without
-the flag, and for derive and candidates, the doc-IR is joined from its parts. A doc-IR in a corpus's
-`derived/<sha>/` folder still comes first and whole.
+A datasheet with some pages read is normal. It reports `pages_present` of `page_count`, and derive
+runs over the pages present. The workbench opens a mounted PDF as before. When the PDF's bytes are
+a pushed datasheet's and the corpus holds no derived doc-IR for it, `GetDocument` with
+`pages_from_parts` answers the header and the pages present. The workbench says "Pages 2 of 5
+extracted", fetches the part of the page the person reaches and the pages either side, and draws a
+page not read yet with no regions. A doc-IR in a corpus's `derived/<sha>/` folder still comes first
+and whole.
 
 ### Which document covers a part
 

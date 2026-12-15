@@ -412,7 +412,9 @@ manifest, so they go after a day too, and the next read that needs one makes it 
 
 A pushed datasheet keeps parts in the same store, and no manifest names them. Any such owner writes
 a `BlobRefs` record under `--store`'s `blobrefs` kind, keyed by its name, listing the parts it keeps
-and the blobs it keeps in `--uploads` (agni issue 2577). The parts sweep and the uploads sweep keep
+and the blobs it keeps in `--uploads` (agni issue 2577). A datasheet writes one per page,
+`datasheets/{d}/pages/{n}`, and one for its PDF, `datasheets/{d}/pdf`, so pushes of disjoint pages
+never write the same record. The parts sweep and the uploads sweep keep
 whatever any record names, through `service.BlobRefStore`. The engine reads the records without
 knowing the owner's kind, so it imports nothing of the datasheet module (C34). An owner writes its
 record before it names a part anywhere else, and deletes it last.
@@ -420,22 +422,24 @@ record before it names a part anywhere else, and deletes it last.
 ## Datasheets as parts
 
 A datasheet's doc-IR is kept as parts too ([the datasheet layer](../datasheet-layer/#a-pushed-datasheet-kept-as-parts)).
-Each page is one part, a `doc.Page` message's bytes, and a `DocumentCatalog` part names them in
-order. They go in the parts store this page describes, through `service.MakePart` and
-`service.PutPart`, so a hash names the same bytes in both modules and a page over 1 KiB has its
-brotli copy. agnids opens the store from `--answers-store`, as agni serve does.
+Each page is one part, a `doc.Page` message's bytes. They go in the parts store this page describes,
+through `service.MakePart` and `service.PutPart`, so a hash names the same bytes in both modules and
+a page over 1 KiB has its brotli copy. agnids opens the store from `--answers-store`, as agni serve
+does. No catalog part is kept. Each page is a record of its own, so pages arrive in any order and a
+reader lists the pages present.
 
 | Resource | Is |
 |---|---|
 | `datasheets/{datasheet}` | a record in `--store`, `{datasheet}` the PDF's SHA-256 in hex |
-| `datasheets/{datasheet}/pages/{page}` | one page's part, `{page}` its number |
+| `datasheets/{datasheet}/pages/{page}` | a record naming one page's part, `{page}` its number |
+| `/datasheets/{datasheet}` | the datasheet's record as JSON, the URL `agnids datasheets create` prints |
 | `/datasheets/parts/{hash}` | a part's bytes, through goapplib's `blobs.Handler` |
 | `/datasheets/pushed/{datasheet}/pages/{page}/raw` | a `no-cache` redirect to the page's part |
 | `/datasheets/pushed/{datasheet}/pdf` | the PDF, when it is kept |
 
 agnids's own gate decides who reads them, as it does every rpc, so a part needs no token. The
 workbench's `/datasheets/raw/` takes every path one segment under `/datasheets/`, so a pushed
-datasheet's paths sit under `/datasheets/pushed/`.
+datasheet's byte paths sit under `/datasheets/pushed/`.
 
 ## Measuring the switch
 

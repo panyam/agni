@@ -43,6 +43,7 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 
 ## Pushed datasheets
 
-- **A pushed datasheet is a record in `--store`, one part per page, and its PDF in `--uploads`** (agni 2577). `agnids push` runs `upload.Uploader`, which reads 20 pages at a time and sends through a `PartsSink` and a `RecordSink`. `architecture/datasheet-layer.md` has the design.
-- The pages go in agni serve's parts store, which agnids opens from `--answers-store`. A `blobrefs` record keeps them and the PDF from agni serve's sweeps, so the root never reads a datasheet record (C34).
+- **A datasheet is a record in `--store`, a record per page naming its part, and its PDF in `--uploads`** (agni 2577). `agnids datasheets create` makes it from the PDF's hash and page count (`datasheet/pdfpages`, no pdf2doc). `agnids push <url> <pdf> --pages A-B` runs `upload.Uploader` and never creates. `architecture/datasheet-layer.md` has the design.
+- Each page is its own record and its own `blobrefs` record, so pushes of disjoint ranges never write the same key. A page with another part keeps the first. agni serve's sweeps read `blobrefs` only, so the root never reads a datasheet record (C34).
+- The datasheet record is `{id}/datasheet` and pages `{id}/pages/{n}` under the `datasheets` kind. A file store can't hold a record and a folder of one name.
 - A corpus's `derived/<sha>/doc.txtpb` still comes before a pushed datasheet's pages, so the workbench's Extract reads as before.

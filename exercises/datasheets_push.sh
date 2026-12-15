@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-# Pushing a datasheet as per-page parts (mission #1711, agni issue 2577). A person pushes a PDF to
-# agnids with `agnids push`, which reads it with pdf2doc on their machine and sends one part per
-# page. It reads the pages back by name and by hash, removes the PDF's blob as a team that may not
-# keep it would, and reads the pages again.
+# Keeping a datasheet as per-page parts (mission #1711, agni issue 2577). A person creates a datasheet
+# on agnids from a PDF, then pushes its pages with `agnids push`, which reads them with pdf2doc on
+# their machine and sends one part per page. Two pushes of disjoint ranges run at once. It reads the
+# pages back by name and by hash, removes the PDF's blob as a team that may not keep it would, and
+# reads the pages again.
 #
 #   0  fixture sanity: a synthetic PDF of 45 pages, and agnids serve over a store, uploads and an
 #      answers store in EXERCISE_OUT
-#   1  push --no-pdf: 45 pages read in runs of 20, 45 parts sent, the record says the PDF isn't kept
-#   2  push again with the PDF: no part sent, the PDF sent
-#   3  push a third time: nothing sent
-#   4  find it by an ordering code, and read page 23 by its name and its part
-#   5  remove the PDF's blob: the PDF answers 404, and every page is still served
+#   1  push before create: refused, since push never creates
+#   2  create: the datasheet's URL, 0 of 45 pages read, the PDF stored; creating again prints the same
+#   3  two pushes at once, pages 1-20 and 21-45: both land, 45 of 45 pages read
+#   4  push every page again: nothing sent, every page unchanged
+#   5  find it by an ordering code, and read page 23 by its name and its part
+#   6  remove the PDF's blob: the PDF answers 404, and every page is still served
 #
 # The PDF is made by datasheets_push.py, and so is the doc-IR, by a pdf2doc stand-in, so the
 # exercise needs no download and no docling. PDF2DOC runs the real one, such as
@@ -42,7 +44,7 @@ stop() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; }
 trap 'stop' EXIT
 json() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))' "$1" "$2"; }
 rpc() { curl -fsS -X POST -H 'Content-Type: application/json' -d "$2" "$url/datasheets/api/agni.v1.dsapi.DatasheetStoreService/$1"; }
-push() { "$agnids" push "$out/SYNTH0104.pdf" --remote "$url" --pdf2doc "$pdf2doc" --mpn SYNTH0104PWR --cover SYNTH0104 \
+create() { "$agnids" datasheets create "$out/SYNTH0104.pdf" --remote "$url" --mpn SYNTH0104PWR --cover SYNTH0104 \
   --maker "Example Semiconductor" --source-url https://example.com/synth0104.pdf "$@"; }
 
 step 0 "fixture sanity"
@@ -60,36 +62,58 @@ else
   exit 1
 fi
 name=datasheets/$sum
+dsurl=$url/$name
+push() { "$agnids" push "$dsurl" "$out/SYNTH0104.pdf" --remote "$url" --pdf2doc "$pdf2doc" "$@"; }
 
-step 1 "push --no-pdf"
-push --no-pdf >"$out/push1.out" 2>"$out/push1.err"
-cat "$out/push1.err" "$out/push1.out"
-if grep -q "read 20 of 45 pages" "$out/push1.err" && grep -q "pushed: 45 pages, 45 parts sent, 0 the server held, PDF sent: false" "$out/push1.err" &&
-  grep -q "PDF stored: false" "$out/push1.out"; then
-  pass "45 pages read in runs of 20, 45 parts sent, and the record keeps no PDF"
+step 1 "push before create"
+if push >"$out/push0.out" 2>"$out/push0.err"; then
+  no "a push before the create was taken"
+elif grep -q "not_found" "$out/push0.err"; then
+  pass "refused: $(tail -1 "$out/push0.err" | cut -c1-90)"
 else
-  no "the first push reported otherwise"
+  no "the push failed otherwise (see $out/push0.err)"
 fi
 
-step 2 "push again with the PDF"
-push >"$out/push2.out" 2>"$out/push2.err"
-cat "$out/push2.err"
-if grep -q "pushed: 45 pages, 0 parts sent, 45 the server held, PDF sent: true" "$out/push2.err"; then
-  pass "no part sent, and the PDF sent"
+step 2 "create"
+create >"$out/create.out" 2>"$out/create.err"
+create >"$out/create2.out" 2>&1
+cat "$out/create.out"
+if [ "$(head -1 "$out/create.out")" = "$dsurl" ] && grep -q "0 of 45 pages read, PDF stored: true" "$out/create.out" &&
+  [ "$(head -1 "$out/create2.out")" = "$dsurl" ]; then
+  pass "created at $dsurl with its PDF, and the same URL again"
 else
-  no "the second push sent parts, or no PDF"
+  no "create printed otherwise"
 fi
 
-step 3 "push a third time"
+step 3 "two pushes at once"
+push --pages 1-20 >"$out/push1.out" 2>"$out/push1.err" &
+p1=$!
+push --pages 21-45 >"$out/push2.out" 2>"$out/push2.err" &
+p2=$!
+ok=1
+wait "$p1" || ok=0
+wait "$p2" || ok=0
+tail -1 "$out/push1.err"
+tail -1 "$out/push2.err"
+cat "$out/push2.out"
+rpc GetDatasheet "{\"name\":\"$name\"}" >"$out/datasheet.json"
+present=$(json "$out/datasheet.json" 'd.get("pagesPresent", 0)')
+if [ "$ok" = 1 ] && grep -q "pushed 20 pages: 20 parts sent" "$out/push1.err" && grep -q "pushed 25 pages: 25 parts sent" "$out/push2.err" && [ "$present" = 45 ]; then
+  pass "pages 1-20 and 21-45 landed at once, and the datasheet has 45 of 45 pages"
+else
+  no "the parallel pushes answered otherwise, with $present pages present"
+fi
+
+step 4 "push every page again"
 push >"$out/push3.out" 2>"$out/push3.err"
-cat "$out/push3.err"
-if grep -q "pushed: 45 pages, 0 parts sent, 45 the server held, PDF sent: false" "$out/push3.err"; then
-  pass "nothing sent"
+tail -1 "$out/push3.err"
+if grep -q "pushed 45 pages: 0 parts sent, 45 the server held; 0 pages recorded, 45 unchanged, 0 kept" "$out/push3.err"; then
+  pass "nothing sent, every page unchanged"
 else
-  no "the third push sent something"
+  no "the push sent or changed something"
 fi
 
-step 4 "find it and read a page"
+step 5 "find it and read a page"
 rpc ListDatasheets '{"filter":"part = \"synth0104pwr\""}' >"$out/list.json"
 rpc GetDatasheetPage "{\"name\":\"$name/pages/23\"}" >"$out/page23.json"
 found=$(json "$out/list.json" 'len(d.get("datasheets", []))')
@@ -103,7 +127,7 @@ else
   no "the datasheet or its page 23 did not read back"
 fi
 
-step 5 "remove the PDF's blob"
+step 6 "remove the PDF's blob"
 pdfcode=$(curl -s -o /dev/null -w '%{http_code}' "$url/datasheets/pushed/$sum/pdf")
 # The uploads keep a blob at blobs/sha256/<first two hex digits>/<the rest>.
 blob=$(find "$out/uploads/blobs" -type f -path "*/${sum:0:2}/${sum:2}" | head -1)

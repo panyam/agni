@@ -241,21 +241,25 @@ numbers seeds that part.
 
 ### Pushing a datasheet
 
-Say a team runs agni on a cluster, and someone downloads the TXB0104's datasheet. `agnids push`
-reads it with pdf2doc on their machine and sends it to the workbench (agni issue 2577):
+Say a team runs agni on a cluster, and someone downloads the TXB0104's datasheet. They create it on
+the workbench, then push its pages, which pdf2doc reads on their machine (agni issue 2577):
 
 ```
-agnids push txb0104.pdf --remote https://ds.example --mpn TXB0104PWR --mpn TXB0104RGYR \
+agnids datasheets create txb0104.pdf --remote https://ds.example --mpn TXB0104PWR --mpn TXB0104RGYR \
   --cover TXB0104 --maker "Texas Instruments" --source-url https://www.ti.com/lit/ds/symlink/txb0104.pdf
+agnids push https://ds.example/datasheets/<sha256> txb0104.pdf --remote https://ds.example
 ```
 
-pdf2doc reads 20 pages at a time, which `--pages-per-run` changes. Each page becomes one part, and
-push sends only the parts the server lacks, then the PDF, then the datasheet's record. It prints a
-line per run. Pushing the same PDF again sends nothing. `--no-pdf` keeps the PDF on your machine, for
-a vendor whose licence forbids a copy on the server. The record then says the PDF isn't kept, and it
-keeps the source URL. The pages are still served, and the workbench reads them when the PDF it opens
-from a mount has the same bytes. A server started with `--auth tokens` asks for `AGNI_TOKEN` or the
-token `agni login` kept, as publishing a spec does.
+Create reads the PDF's hash and page count, makes the datasheet, sends the PDF, and prints the
+datasheet's URL. Creating it again prints the same URL and changes nothing. `--no-pdf` keeps the PDF
+on your machine, for a vendor whose licence forbids a copy on the server. The datasheet then keeps
+the source URL, and its pages are still served.
+
+Push reads 20 pages at a time, which `--pages-per-run` changes, and sends only the pages the server
+lacks. `--pages 1-20` reads a range, so two machines can push `1-20` and `21-45` at once. Pushing a
+range again sends nothing. A datasheet with some pages read is normal, and the workbench says how
+many are read and shows the others with no regions. A server started with `--auth tokens` asks for
+`AGNI_TOKEN` or the token `agni login` kept, as publishing a spec does.
 
 The workbench needs `--store`, `--uploads` and `--answers-store`, the values agni serve takes. The
 pages go in agni serve's parts store, and agni serve's sweep keeps them. The Helm chart passes
