@@ -227,6 +227,64 @@ func TestFindAgnidsTriesTheFlagThenTheEnvironmentThenThePath(t *testing.T) {
 	}
 }
 
+// Windows runs agnids.exe and never a bare agnids, and Go reports no execute bit for either (agni
+// issue 2582). Elsewhere the execute bit decides.
+func TestAWindowsExecutableIsKnownByItsExeSuffix(t *testing.T) {
+	dir := t.TempDir()
+	file := func(name string, mode os.FileMode) (string, os.FileInfo) {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, nil, mode); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(p, mode); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p, info
+	}
+	exe, exeInfo := file("agnids.exe", 0o644)
+	bare, bareInfo := file("agnids", 0o644)
+	run, runInfo := file("agnids-run", 0o755)
+	cases := []struct {
+		p    string
+		info os.FileInfo
+		goos string
+		want bool
+	}{
+		{exe, exeInfo, "windows", true},
+		{bare, bareInfo, "windows", false},
+		{run, runInfo, "linux", true},
+		{bare, bareInfo, "linux", false},
+		{dir, mustStat(t, dir), "windows", false},
+	}
+	for _, c := range cases {
+		if got := executable(c.p, c.info, c.goos); got != c.want {
+			t.Errorf("executable(%s) on %s = %v, want %v", filepath.Base(c.p), c.goos, got, c.want)
+		}
+	}
+	if len(cases) != 5 {
+		t.Fatalf("ran %d cases, want 5", len(cases))
+	}
+	if got := ExeName("agnids", "windows"); got != "agnids.exe" {
+		t.Errorf("ExeName on windows = %q, want agnids.exe", got)
+	}
+	if got := ExeName("agnids", "darwin"); got != "agnids" {
+		t.Errorf("ExeName on darwin = %q, want agnids", got)
+	}
+}
+
+func mustStat(t *testing.T, p string) os.FileInfo {
+	t.Helper()
+	info, err := os.Stat(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return info
+}
+
 // A folder's service answers every maker's entry for a part number it was not told to prefetch, as its
 // Lookup answers the first (agni issue 2503). Its embedded Remote alone answers none.
 func TestAFoldersServiceAnswersEveryMakersEntryOnLookup(t *testing.T) {

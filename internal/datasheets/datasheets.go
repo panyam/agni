@@ -45,11 +45,7 @@ func FindAgnids(named string) (string, error) {
 	}
 	looked := []string{"--agnids", "$" + EnvAgnids}
 	if self, err := os.Executable(); err == nil {
-		name := "agnids"
-		if runtime.GOOS == "windows" {
-			name += ".exe"
-		}
-		beside := filepath.Join(filepath.Dir(self), name)
+		beside := filepath.Join(filepath.Dir(self), ExeName("agnids", runtime.GOOS))
 		if p, err := checkExecutable(beside); err == nil {
 			return p, nil
 		}
@@ -67,10 +63,31 @@ func checkExecutable(p string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("agnids %s: %w", p, err)
 	}
-	if info.IsDir() || info.Mode()&0o111 == 0 {
+	if !executable(p, info, runtime.GOOS) {
 		return "", fmt.Errorf("agnids %s is not an executable file", p)
 	}
 	return p, nil
+}
+
+// ExeName is the file name goos runs a program called name from. Windows runs only a file whose name
+// ends in .exe (agni issue 2582).
+func ExeName(name, goos string) string {
+	if goos == "windows" {
+		return name + ".exe"
+	}
+	return name
+}
+
+// executable reports whether goos would run the file at p. Windows has no execute bit, and Go reports
+// every Windows file without one, so there the .exe suffix decides.
+func executable(p string, info os.FileInfo, goos string) bool {
+	if info.IsDir() {
+		return false
+	}
+	if goos == "windows" {
+		return strings.EqualFold(filepath.Ext(p), ".exe")
+	}
+	return info.Mode()&0o111 != 0
 }
 
 // Options configure a Pool.
