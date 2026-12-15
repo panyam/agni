@@ -3,7 +3,10 @@
 ### What it means
 
 A component is joined to a seeded datasheet spec, and one of its supply pins is on a rail. The
-rail's name states a nominal voltage above **that pin's own** absolute-maximum rating. The rating
+rail's voltage is above **that pin's own** absolute-maximum rating. The voltage is the top of what
+the rail claims: what its name states, a regulator's datasheet output, or what the design's intent
+declares for it, such as `nets: VCC_IN: {nominal: 24}` for a rail whose name states none (agni
+issue 2612). The rating
 comes from a limit row that the datasheet binds to that terminal.
 
 ![a supply pin on a rail above that pin's own absolute maximum is flagged; each pin under its own limit is fine](images/pin-exceeds-abs-max.svg)
@@ -40,17 +43,17 @@ Every input that cannot be trusted is a skip, never a guess:
 - a supply pin on no net, or one that the datasheet binds no comparable row to -> skipped;
 - limit rows that are under-specified or carry text-only conditions are not compared
   (param.MachineComparable);
-- a rail name with no parseable nominal, or with conflicting nominals, is not compared.
+- a rail that states no voltage, by its name, a regulator or the design's intent, is not compared.
 
 ### Query structure
 
-join components to specs by MPN, resolve each supply pin onto a spec pin, and compare the rail's
-nominal against the abs-max rows bound to that pin.
+join components to specs by MPN, resolve each supply pin onto a spec pin, and compare the top of
+the rail's voltage claims against the abs-max rows bound to that pin.
 
     select C in components where spec(C) has pin bindings
       for P in pins(C) where electrical_type(P) == power_in
         S = resolve_pin(spec(C), name(P), designator(P), package(C))   -- may refuse
         for R in abs_max rows bound to S
-          nominal(net(P)) > max(R) -> finding
+          max_claim(net(P)) > max(R) -> finding
 
-Reads: param.pin, param.pin_range, pin.electrical_type, net.name, on_net. Tier R.
+Reads: param.pin, param.pin_range, pin.electrical_type, net.property, on_net. Tier R.

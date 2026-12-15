@@ -270,7 +270,7 @@ var pinExceedsAbsMax = &check.Rule{
 	Impact:     "Exceeding an absolute-maximum rating is outside the vendor's stress envelope: the part may be damaged immediately or degrade in the field. Unlike the part-level check, this compares against the limit the datasheet states for THIS terminal, so a part whose supplies are rated differently is answered per supply rather than against its most restrictive one.",
 	Remedy:     "Move this terminal to a rail inside its own rated maximum. A part's supplies are often rated differently from one another, so work from this pin's number rather than the part's.",
 	Primitives: []string{"select", "traverse", "pin-role", "param-join"},
-	Reads:      []string{"param.pin", "param.pin_range", "pin.electrical_type", "net.name", "on_net"},
+	Reads:      []string{"param.pin", "param.pin_range", "pin.electrical_type", "net.property", "on_net"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryDatasheet,
 		check.KeyTier:         "R",
