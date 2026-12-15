@@ -14,6 +14,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`bom.quantity(line, quantity)`](bom.quantity/) | the quantity a bill of materials line states; no row when the BOM states none (agni issue 373) |
 | [`bus(label, kind)`](bus/) | a reader-detected bus not yet expanded into member nets (WS1-034) |
 | [`component.attr(ref_des, key, value)`](component.attr/) | a component-level attribute (e.g. interface, MPN) |
+| [`component.cell_mpn(ref_des, mpn)`](component.cell_mpn/) | the part number the component's library cell states for itself |
 | [`component.class(ref_des, class)`](component.class/) | a device class the part is in (a family tag too, e.g. a TVS is both tvs and diode) |
 | [`component.dnp(ref_des)`](component.dnp/) | the part is marked do-not-populate: it stays in the netlist but is not fitted, so nothing should credit it with a role |
 | [`component.exposed_connector(ref_des)`](component.exposed_connector/) | a connector the design intent does not declare internal, so the board exposes it to a cable or a hand |
