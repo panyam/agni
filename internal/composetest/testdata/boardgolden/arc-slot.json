@@ -176,6 +176,126 @@
    ]
   },
   {
+   "Relation": "board.part_layer",
+   "Subject": "J1",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement J1"
+   ]
+  },
+  {
+   "Relation": "board.part_layer",
+   "Subject": "J1",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement J1"
+   ]
+  },
+  {
+   "Relation": "board.part_layer",
+   "Subject": "J2",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement J2"
+   ]
+  },
+  {
+   "Relation": "board.part_layer",
+   "Subject": "J2",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement J2"
+   ]
+  },
+  {
+   "Relation": "board.pin_layer",
+   "Subject": "J1",
+   "Object": "S1",
+   "Value": "F.Cu",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board pad J1.S1"
+   ]
+  },
+  {
+   "Relation": "board.pin_layer",
+   "Subject": "J1",
+   "Object": "S1",
+   "Value": "B.Cu",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board pad J1.S1"
+   ]
+  },
+  {
+   "Relation": "board.pin_layer",
+   "Subject": "J2",
+   "Object": "S1",
+   "Value": "F.Cu",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board pad J2.S1"
+   ]
+  },
+  {
+   "Relation": "board.pin_layer",
+   "Subject": "J2",
+   "Object": "S1",
+   "Value": "B.Cu",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board pad J2.S1"
+   ]
+  },
+  {
    "Relation": "board.track_width",
    "Subject": "SHLD",
    "Object": "",
