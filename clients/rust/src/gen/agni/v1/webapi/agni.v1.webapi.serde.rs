@@ -36852,6 +36852,9 @@ impl serde::Serialize for Operation {
         if !self.draft.is_empty() {
             len += 1;
         }
+        if !self.snapshot.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Operation", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -36893,6 +36896,9 @@ impl serde::Serialize for Operation {
         if !self.draft.is_empty() {
             struct_ser.serialize_field("draft", &self.draft)?;
         }
+        if !self.snapshot.is_empty() {
+            struct_ser.serialize_field("snapshot", &self.snapshot)?;
+        }
         struct_ser.end()
     }
 }
@@ -36919,6 +36925,7 @@ impl<'de> serde::Deserialize<'de> for Operation {
             "done_time",
             "doneTime",
             "draft",
+            "snapshot",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -36935,6 +36942,7 @@ impl<'de> serde::Deserialize<'de> for Operation {
             UpdateTime,
             DoneTime,
             Draft,
+            Snapshot,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -36968,6 +36976,7 @@ impl<'de> serde::Deserialize<'de> for Operation {
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
                             "doneTime" | "done_time" => Ok(GeneratedField::DoneTime),
                             "draft" => Ok(GeneratedField::Draft),
+                            "snapshot" => Ok(GeneratedField::Snapshot),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -36999,6 +37008,7 @@ impl<'de> serde::Deserialize<'de> for Operation {
                 let mut update_time__ = None;
                 let mut done_time__ = None;
                 let mut draft__ = None;
+                let mut snapshot__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -37079,6 +37089,12 @@ impl<'de> serde::Deserialize<'de> for Operation {
                             }
                             draft__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Snapshot => {
+                            if snapshot__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("snapshot"));
+                            }
+                            snapshot__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Operation {
@@ -37094,6 +37110,7 @@ impl<'de> serde::Deserialize<'de> for Operation {
                     update_time: update_time__,
                     done_time: done_time__,
                     draft: draft__.unwrap_or_default(),
+                    snapshot: snapshot__.unwrap_or_default(),
                 })
             }
         }
@@ -39145,6 +39162,205 @@ impl<'de> serde::Deserialize<'de> for PartsState {
             }
         }
         deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PartsUnprepared {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.snapshot.is_empty() {
+            len += 1;
+        }
+        if !self.producer.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.PartsUnprepared", len)?;
+        if !self.snapshot.is_empty() {
+            struct_ser.serialize_field("snapshot", &self.snapshot)?;
+        }
+        if !self.producer.is_empty() {
+            struct_ser.serialize_field("producer", &self.producer)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PartsUnprepared {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "snapshot",
+            "producer",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Snapshot,
+            Producer,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "snapshot" => Ok(GeneratedField::Snapshot),
+                            "producer" => Ok(GeneratedField::Producer),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PartsUnprepared;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.PartsUnprepared")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PartsUnprepared, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut snapshot__ = None;
+                let mut producer__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Snapshot => {
+                            if snapshot__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("snapshot"));
+                            }
+                            snapshot__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Producer => {
+                            if producer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("producer"));
+                            }
+                            producer__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(PartsUnprepared {
+                    snapshot: snapshot__.unwrap_or_default(),
+                    producer: producer__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.PartsUnprepared", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PrepareSnapshotRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.snapshot.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.PrepareSnapshotRequest", len)?;
+        if let Some(v) = self.snapshot.as_ref() {
+            struct_ser.serialize_field("snapshot", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PrepareSnapshotRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "snapshot",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Snapshot,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "snapshot" => Ok(GeneratedField::Snapshot),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PrepareSnapshotRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.PrepareSnapshotRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PrepareSnapshotRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut snapshot__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Snapshot => {
+                            if snapshot__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("snapshot"));
+                            }
+                            snapshot__ = map_.next_value()?;
+                        }
+                    }
+                }
+                Ok(PrepareSnapshotRequest {
+                    snapshot: snapshot__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.PrepareSnapshotRequest", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Project {

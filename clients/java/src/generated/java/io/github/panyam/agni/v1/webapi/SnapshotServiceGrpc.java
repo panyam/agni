@@ -222,6 +222,37 @@ public final class SnapshotServiceGrpc {
     return getUploadBlobsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest,
+      io.github.panyam.agni.v1.webapi.Operation> getPrepareSnapshotMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "PrepareSnapshot",
+      requestType = io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Operation.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest,
+      io.github.panyam.agni.v1.webapi.Operation> getPrepareSnapshotMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest, io.github.panyam.agni.v1.webapi.Operation> getPrepareSnapshotMethod;
+    if ((getPrepareSnapshotMethod = SnapshotServiceGrpc.getPrepareSnapshotMethod) == null) {
+      synchronized (SnapshotServiceGrpc.class) {
+        if ((getPrepareSnapshotMethod = SnapshotServiceGrpc.getPrepareSnapshotMethod) == null) {
+          SnapshotServiceGrpc.getPrepareSnapshotMethod = getPrepareSnapshotMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest, io.github.panyam.agni.v1.webapi.Operation>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "PrepareSnapshot"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Operation.getDefaultInstance()))
+              .setSchemaDescriptor(new SnapshotServiceMethodDescriptorSupplier("PrepareSnapshot"))
+              .build();
+        }
+      }
+    }
+    return getPrepareSnapshotMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -368,6 +399,22 @@ public final class SnapshotServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.UploadBlobsResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getUploadBlobsMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+     * answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+     * with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+     * FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+     * it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+     * parts into the answers store the replicas share, and the serve replica then finds them by the
+     * snapshot's content. A definition already queued or being prepared answers that operation.
+     * </pre>
+     */
+    default void prepareSnapshot(io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Operation> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getPrepareSnapshotMethod(), responseObserver);
+    }
   }
 
   /**
@@ -510,6 +557,23 @@ public final class SnapshotServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getUploadBlobsMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+     * answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+     * with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+     * FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+     * it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+     * parts into the answers store the replicas share, and the serve replica then finds them by the
+     * snapshot's content. A definition already queued or being prepared answers that operation.
+     * </pre>
+     */
+    public void prepareSnapshot(io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Operation> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getPrepareSnapshotMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -611,6 +675,22 @@ public final class SnapshotServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getUploadBlobsMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+     * answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+     * with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+     * FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+     * it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+     * parts into the answers store the replicas share, and the serve replica then finds them by the
+     * snapshot's content. A definition already queued or being prepared answers that operation.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Operation prepareSnapshot(io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getPrepareSnapshotMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -711,6 +791,22 @@ public final class SnapshotServiceGrpc {
     public io.github.panyam.agni.v1.webapi.UploadBlobsResponse uploadBlobs(io.github.panyam.agni.v1.webapi.UploadBlobsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getUploadBlobsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+     * answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+     * with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+     * FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+     * it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+     * parts into the answers store the replicas share, and the serve replica then finds them by the
+     * snapshot's content. A definition already queued or being prepared answers that operation.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Operation prepareSnapshot(io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getPrepareSnapshotMethod(), getCallOptions(), request);
     }
   }
 
@@ -819,6 +915,23 @@ public final class SnapshotServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getUploadBlobsMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+     * answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+     * with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+     * FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+     * it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+     * parts into the answers store the replicas share, and the serve replica then finds them by the
+     * snapshot's content. A definition already queued or being prepared answers that operation.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Operation> prepareSnapshot(
+        io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getPrepareSnapshotMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_INGEST = 0;
@@ -827,6 +940,7 @@ public final class SnapshotServiceGrpc {
   private static final int METHODID_UPDATE_SNAPSHOT = 3;
   private static final int METHODID_DELETE_SNAPSHOT = 4;
   private static final int METHODID_UPLOAD_BLOBS = 5;
+  private static final int METHODID_PREPARE_SNAPSHOT = 6;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -868,6 +982,10 @@ public final class SnapshotServiceGrpc {
         case METHODID_UPLOAD_BLOBS:
           serviceImpl.uploadBlobs((io.github.panyam.agni.v1.webapi.UploadBlobsRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.UploadBlobsResponse>) responseObserver);
+          break;
+        case METHODID_PREPARE_SNAPSHOT:
+          serviceImpl.prepareSnapshot((io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Operation>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -929,6 +1047,13 @@ public final class SnapshotServiceGrpc {
               io.github.panyam.agni.v1.webapi.UploadBlobsRequest,
               io.github.panyam.agni.v1.webapi.UploadBlobsResponse>(
                 service, METHODID_UPLOAD_BLOBS)))
+        .addMethod(
+          getPrepareSnapshotMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.PrepareSnapshotRequest,
+              io.github.panyam.agni.v1.webapi.Operation>(
+                service, METHODID_PREPARE_SNAPSHOT)))
         .build();
   }
 
@@ -983,6 +1108,7 @@ public final class SnapshotServiceGrpc {
               .addMethod(getUpdateSnapshotMethod())
               .addMethod(getDeleteSnapshotMethod())
               .addMethod(getUploadBlobsMethod())
+              .addMethod(getPrepareSnapshotMethod())
               .build();
         }
       }

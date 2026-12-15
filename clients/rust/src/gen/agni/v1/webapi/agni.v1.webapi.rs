@@ -3318,6 +3318,140 @@ impl SourceChange {
         }
     }
 }
+/// Operation is one piece of the server's long-running work on a design, today the preparation a
+/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+/// is still queued share its next preparation, so each finishes with it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Operation {
+    /// name is "operations/{operation}", minted by the server. Output only.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// design is the design the work is on, "designs/{design}".
+    #[prost(string, tag="2")]
+    pub design: ::prost::alloc::string::String,
+    /// kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+    /// SnapshotService.PrepareSnapshot.
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(enumeration="OperationState", tag="4")]
+    pub state: i32,
+    /// producers_done and producers count the design's producers, such as the board and the sheets,
+    /// that this preparation has finished, out of how many it runs.
+    #[prost(int32, tag="5")]
+    pub producers_done: i32,
+    #[prost(int32, tag="6")]
+    pub producers: i32,
+    /// error says why a FAILED operation failed.
+    #[prost(string, tag="7")]
+    pub error: ::prost::alloc::string::String,
+    /// generation is the parts manifest's generation the work left, once it is DONE.
+    #[prost(int64, tag="8")]
+    pub generation: i64,
+    #[prost(message, optional, tag="9")]
+    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="10")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
+    #[prost(message, optional, tag="11")]
+    pub done_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
+    /// rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+    #[prost(string, tag="12")]
+    pub draft: ::prost::alloc::string::String,
+    /// snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+    /// host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+    /// the definition names one.
+    #[prost(string, tag="13")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetOperationRequest {
+    /// "operations/{operation}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListOperationsRequest {
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub filter: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListOperationsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub operations: ::prost::alloc::vec::Vec<Operation>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WaitOperationRequest {
+    /// "operations/{operation}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// timeout_ms is how long to wait at most. 0 uses the server's limit.
+    #[prost(int64, tag="2")]
+    pub timeout_ms: i64,
+}
+/// OperationState is where an operation stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum OperationState {
+    Unspecified = 0,
+    /// QUEUED: waiting for its design's turn.
+    Queued = 1,
+    Running = 2,
+    Done = 3,
+    Failed = 4,
+}
+impl OperationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "OPERATION_STATE_UNSPECIFIED",
+            Self::Queued => "OPERATION_STATE_QUEUED",
+            Self::Running => "OPERATION_STATE_RUNNING",
+            Self::Done => "OPERATION_STATE_DONE",
+            Self::Failed => "OPERATION_STATE_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "OPERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "OPERATION_STATE_QUEUED" => Some(Self::Queued),
+            "OPERATION_STATE_RUNNING" => Some(Self::Running),
+            "OPERATION_STATE_DONE" => Some(Self::Done),
+            "OPERATION_STATE_FAILED" => Some(Self::Failed),
+            _ => None,
+        }
+    }
+}
+/// PrepareSnapshotRequest names what to prepare by its definition, as an Ingest does, since the
+/// replica that asks may not be the one that holds the snapshot.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PrepareSnapshotRequest {
+    #[prost(message, optional, tag="1")]
+    pub snapshot: ::core::option::Option<Snapshot>,
+}
+/// PartsUnprepared is the detail on the FAILED_PRECONDITION a --role serve replica answers for a
+/// snapshot whose parts nobody prepared (agni issue 2628). A client that finds it may offer to
+/// prepare the snapshot with PrepareSnapshot, and ask again once its operation is DONE.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PartsUnprepared {
+    /// snapshot is the snapshot asked about, "snapshots/{snapshot}".
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// producer names the parts it lacked, such as "sheets" or "board".
+    #[prost(string, tag="2")]
+    pub producer: ::prost::alloc::string::String,
+}
 /// Snapshot is one loaded design. The fields up to overlay are its DEFINITION, which a client sets on
 /// Ingest and changes with UpdateSnapshot. The rest are output only.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -5122,115 +5256,6 @@ pub mod view_agreement {
         pub schematic: i32,
         #[prost(int32, tag="3")]
         pub board: i32,
-    }
-}
-/// Operation is one piece of the server's long-running work on a design, today the preparation a
-/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
-/// is still queued share its next preparation, so each finishes with it.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct Operation {
-    /// name is "operations/{operation}", minted by the server. Output only.
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// design is the design the work is on, "designs/{design}".
-    #[prost(string, tag="2")]
-    pub design: ::prost::alloc::string::String,
-    /// kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
-    #[prost(string, tag="3")]
-    pub kind: ::prost::alloc::string::String,
-    #[prost(enumeration="OperationState", tag="4")]
-    pub state: i32,
-    /// producers_done and producers count the design's producers, such as the board and the sheets,
-    /// that this preparation has finished, out of how many it runs.
-    #[prost(int32, tag="5")]
-    pub producers_done: i32,
-    #[prost(int32, tag="6")]
-    pub producers: i32,
-    /// error says why a FAILED operation failed.
-    #[prost(string, tag="7")]
-    pub error: ::prost::alloc::string::String,
-    /// generation is the parts manifest's generation the work left, once it is DONE.
-    #[prost(int64, tag="8")]
-    pub generation: i64,
-    #[prost(message, optional, tag="9")]
-    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    #[prost(message, optional, tag="10")]
-    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
-    #[prost(message, optional, tag="11")]
-    pub done_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
-    /// rule set's (agni issue 2422). Its producers_done and producers count the designs read.
-    #[prost(string, tag="12")]
-    pub draft: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetOperationRequest {
-    /// "operations/{operation}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ListOperationsRequest {
-    #[prost(int32, tag="1")]
-    pub page_size: i32,
-    #[prost(string, tag="2")]
-    pub page_token: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
-    pub filter: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct ListOperationsResponse {
-    #[prost(message, repeated, tag="1")]
-    pub operations: ::prost::alloc::vec::Vec<Operation>,
-    /// next_page_token is empty when the last page has been reached.
-    #[prost(string, tag="2")]
-    pub next_page_token: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct WaitOperationRequest {
-    /// "operations/{operation}"
-    #[prost(string, tag="1")]
-    pub name: ::prost::alloc::string::String,
-    /// timeout_ms is how long to wait at most. 0 uses the server's limit.
-    #[prost(int64, tag="2")]
-    pub timeout_ms: i64,
-}
-/// OperationState is where an operation stands.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum OperationState {
-    Unspecified = 0,
-    /// QUEUED: waiting for its design's turn.
-    Queued = 1,
-    Running = 2,
-    Done = 3,
-    Failed = 4,
-}
-impl OperationState {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "OPERATION_STATE_UNSPECIFIED",
-            Self::Queued => "OPERATION_STATE_QUEUED",
-            Self::Running => "OPERATION_STATE_RUNNING",
-            Self::Done => "OPERATION_STATE_DONE",
-            Self::Failed => "OPERATION_STATE_FAILED",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "OPERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
-            "OPERATION_STATE_QUEUED" => Some(Self::Queued),
-            "OPERATION_STATE_RUNNING" => Some(Self::Running),
-            "OPERATION_STATE_DONE" => Some(Self::Done),
-            "OPERATION_STATE_FAILED" => Some(Self::Failed),
-            _ => None,
-        }
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -51,6 +51,9 @@ const (
 	// SnapshotServiceUploadBlobsProcedure is the fully-qualified name of the SnapshotService's
 	// UploadBlobs RPC.
 	SnapshotServiceUploadBlobsProcedure = "/agni.v1.webapi.SnapshotService/UploadBlobs"
+	// SnapshotServicePrepareSnapshotProcedure is the fully-qualified name of the SnapshotService's
+	// PrepareSnapshot RPC.
+	SnapshotServicePrepareSnapshotProcedure = "/agni.v1.webapi.SnapshotService/PrepareSnapshot"
 )
 
 // SnapshotServiceClient is a client for the agni.v1.webapi.SnapshotService service.
@@ -73,6 +76,14 @@ type SnapshotServiceClient interface {
 	// drop a blob that no snapshot holds, so a client sends a blob only when an Ingest reports it
 	// missing.
 	UploadBlobs(context.Context, *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error)
+	// PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+	// answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+	// with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+	// FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+	// it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+	// parts into the answers store the replicas share, and the serve replica then finds them by the
+	// snapshot's content. A definition already queued or being prepared answers that operation.
+	PrepareSnapshot(context.Context, *webapi.PrepareSnapshotRequest) (*webapi.Operation, error)
 }
 
 // NewSnapshotServiceClient constructs a client for the agni.v1.webapi.SnapshotService service. By
@@ -122,17 +133,24 @@ func NewSnapshotServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(snapshotServiceMethods.ByName("UploadBlobs")),
 			connect.WithClientOptions(opts...),
 		),
+		prepareSnapshot: connect.NewClient[webapi.PrepareSnapshotRequest, webapi.Operation](
+			httpClient,
+			baseURL+SnapshotServicePrepareSnapshotProcedure,
+			connect.WithSchema(snapshotServiceMethods.ByName("PrepareSnapshot")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // snapshotServiceClient implements SnapshotServiceClient.
 type snapshotServiceClient struct {
-	ingest         *connect.Client[webapi.IngestRequest, webapi.Snapshot]
-	getSnapshot    *connect.Client[webapi.GetSnapshotRequest, webapi.Snapshot]
-	listSnapshots  *connect.Client[webapi.ListSnapshotsRequest, webapi.ListSnapshotsResponse]
-	updateSnapshot *connect.Client[webapi.UpdateSnapshotRequest, webapi.Snapshot]
-	deleteSnapshot *connect.Client[webapi.DeleteSnapshotRequest, emptypb.Empty]
-	uploadBlobs    *connect.Client[webapi.UploadBlobsRequest, webapi.UploadBlobsResponse]
+	ingest          *connect.Client[webapi.IngestRequest, webapi.Snapshot]
+	getSnapshot     *connect.Client[webapi.GetSnapshotRequest, webapi.Snapshot]
+	listSnapshots   *connect.Client[webapi.ListSnapshotsRequest, webapi.ListSnapshotsResponse]
+	updateSnapshot  *connect.Client[webapi.UpdateSnapshotRequest, webapi.Snapshot]
+	deleteSnapshot  *connect.Client[webapi.DeleteSnapshotRequest, emptypb.Empty]
+	uploadBlobs     *connect.Client[webapi.UploadBlobsRequest, webapi.UploadBlobsResponse]
+	prepareSnapshot *connect.Client[webapi.PrepareSnapshotRequest, webapi.Operation]
 }
 
 // Ingest calls agni.v1.webapi.SnapshotService.Ingest.
@@ -189,6 +207,15 @@ func (c *snapshotServiceClient) UploadBlobs(ctx context.Context, req *webapi.Upl
 	return nil, err
 }
 
+// PrepareSnapshot calls agni.v1.webapi.SnapshotService.PrepareSnapshot.
+func (c *snapshotServiceClient) PrepareSnapshot(ctx context.Context, req *webapi.PrepareSnapshotRequest) (*webapi.Operation, error) {
+	response, err := c.prepareSnapshot.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // SnapshotServiceHandler is an implementation of the agni.v1.webapi.SnapshotService service.
 type SnapshotServiceHandler interface {
 	// Ingest creates a snapshot from a source. It resolves the design's tiers and composes its config,
@@ -209,6 +236,14 @@ type SnapshotServiceHandler interface {
 	// drop a blob that no snapshot holds, so a client sends a blob only when an Ingest reports it
 	// missing.
 	UploadBlobs(context.Context, *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error)
+	// PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+	// answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+	// with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+	// FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+	// it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+	// parts into the answers store the replicas share, and the serve replica then finds them by the
+	// snapshot's content. A definition already queued or being prepared answers that operation.
+	PrepareSnapshot(context.Context, *webapi.PrepareSnapshotRequest) (*webapi.Operation, error)
 }
 
 // NewSnapshotServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -254,6 +289,12 @@ func NewSnapshotServiceHandler(svc SnapshotServiceHandler, opts ...connect.Handl
 		connect.WithSchema(snapshotServiceMethods.ByName("UploadBlobs")),
 		connect.WithHandlerOptions(opts...),
 	)
+	snapshotServicePrepareSnapshotHandler := connect.NewUnaryHandlerSimple(
+		SnapshotServicePrepareSnapshotProcedure,
+		svc.PrepareSnapshot,
+		connect.WithSchema(snapshotServiceMethods.ByName("PrepareSnapshot")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.SnapshotService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SnapshotServiceIngestProcedure:
@@ -268,6 +309,8 @@ func NewSnapshotServiceHandler(svc SnapshotServiceHandler, opts ...connect.Handl
 			snapshotServiceDeleteSnapshotHandler.ServeHTTP(w, r)
 		case SnapshotServiceUploadBlobsProcedure:
 			snapshotServiceUploadBlobsHandler.ServeHTTP(w, r)
+		case SnapshotServicePrepareSnapshotProcedure:
+			snapshotServicePrepareSnapshotHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -299,4 +342,8 @@ func (UnimplementedSnapshotServiceHandler) DeleteSnapshot(context.Context, *weba
 
 func (UnimplementedSnapshotServiceHandler) UploadBlobs(context.Context, *webapi.UploadBlobsRequest) (*webapi.UploadBlobsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.UploadBlobs is not implemented"))
+}
+
+func (UnimplementedSnapshotServiceHandler) PrepareSnapshot(context.Context, *webapi.PrepareSnapshotRequest) (*webapi.Operation, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.SnapshotService.PrepareSnapshot is not implemented"))
 }

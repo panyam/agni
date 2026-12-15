@@ -69,7 +69,110 @@ func (x SnapshotUnavailable_Reason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SnapshotUnavailable_Reason.Descriptor instead.
 func (SnapshotUnavailable_Reason) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{13, 0}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{15, 0}
+}
+
+// PrepareSnapshotRequest names what to prepare by its definition, as an Ingest does, since the
+// replica that asks may not be the one that holds the snapshot.
+type PrepareSnapshotRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Snapshot      *Snapshot              `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrepareSnapshotRequest) Reset() {
+	*x = PrepareSnapshotRequest{}
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepareSnapshotRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepareSnapshotRequest) ProtoMessage() {}
+
+func (x *PrepareSnapshotRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepareSnapshotRequest.ProtoReflect.Descriptor instead.
+func (*PrepareSnapshotRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *PrepareSnapshotRequest) GetSnapshot() *Snapshot {
+	if x != nil {
+		return x.Snapshot
+	}
+	return nil
+}
+
+// PartsUnprepared is the detail on the FAILED_PRECONDITION a --role serve replica answers for a
+// snapshot whose parts nobody prepared (agni issue 2628). A client that finds it may offer to
+// prepare the snapshot with PrepareSnapshot, and ask again once its operation is DONE.
+type PartsUnprepared struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// snapshot is the snapshot asked about, "snapshots/{snapshot}".
+	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	// producer names the parts it lacked, such as "sheets" or "board".
+	Producer      string `protobuf:"bytes,2,opt,name=producer,proto3" json:"producer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PartsUnprepared) Reset() {
+	*x = PartsUnprepared{}
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PartsUnprepared) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PartsUnprepared) ProtoMessage() {}
+
+func (x *PartsUnprepared) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PartsUnprepared.ProtoReflect.Descriptor instead.
+func (*PartsUnprepared) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *PartsUnprepared) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+func (x *PartsUnprepared) GetProducer() string {
+	if x != nil {
+		return x.Producer
+	}
+	return ""
 }
 
 // Snapshot is one loaded design. The fields up to overlay are its DEFINITION, which a client sets on
@@ -156,7 +259,7 @@ type Snapshot struct {
 
 func (x *Snapshot) Reset() {
 	*x = Snapshot{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[0]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -168,7 +271,7 @@ func (x *Snapshot) String() string {
 func (*Snapshot) ProtoMessage() {}
 
 func (x *Snapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[0]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -181,7 +284,7 @@ func (x *Snapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Snapshot.ProtoReflect.Descriptor instead.
 func (*Snapshot) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{0}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Snapshot) GetName() string {
@@ -316,7 +419,7 @@ type SnapshotFile struct {
 
 func (x *SnapshotFile) Reset() {
 	*x = SnapshotFile{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[1]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -328,7 +431,7 @@ func (x *SnapshotFile) String() string {
 func (*SnapshotFile) ProtoMessage() {}
 
 func (x *SnapshotFile) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[1]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -341,7 +444,7 @@ func (x *SnapshotFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SnapshotFile.ProtoReflect.Descriptor instead.
 func (*SnapshotFile) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{1}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SnapshotFile) GetPath() string {
@@ -387,7 +490,7 @@ type SnapshotTiers struct {
 
 func (x *SnapshotTiers) Reset() {
 	*x = SnapshotTiers{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[2]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -399,7 +502,7 @@ func (x *SnapshotTiers) String() string {
 func (*SnapshotTiers) ProtoMessage() {}
 
 func (x *SnapshotTiers) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[2]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -412,7 +515,7 @@ func (x *SnapshotTiers) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SnapshotTiers.ProtoReflect.Descriptor instead.
 func (*SnapshotTiers) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{2}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SnapshotTiers) GetNetlistUri() string {
@@ -467,7 +570,7 @@ type SnapshotConsistency struct {
 
 func (x *SnapshotConsistency) Reset() {
 	*x = SnapshotConsistency{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[3]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -479,7 +582,7 @@ func (x *SnapshotConsistency) String() string {
 func (*SnapshotConsistency) ProtoMessage() {}
 
 func (x *SnapshotConsistency) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[3]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -492,7 +595,7 @@ func (x *SnapshotConsistency) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SnapshotConsistency.ProtoReflect.Descriptor instead.
 func (*SnapshotConsistency) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{3}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SnapshotConsistency) GetBoardOnly() []string {
@@ -545,7 +648,7 @@ type IngestRequest struct {
 
 func (x *IngestRequest) Reset() {
 	*x = IngestRequest{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -557,7 +660,7 @@ func (x *IngestRequest) String() string {
 func (*IngestRequest) ProtoMessage() {}
 
 func (x *IngestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -570,7 +673,7 @@ func (x *IngestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestRequest.ProtoReflect.Descriptor instead.
 func (*IngestRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *IngestRequest) GetSnapshot() *Snapshot {
@@ -603,7 +706,7 @@ type GetSnapshotRequest struct {
 
 func (x *GetSnapshotRequest) Reset() {
 	*x = GetSnapshotRequest{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -615,7 +718,7 @@ func (x *GetSnapshotRequest) String() string {
 func (*GetSnapshotRequest) ProtoMessage() {}
 
 func (x *GetSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -628,7 +731,7 @@ func (x *GetSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*GetSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetSnapshotRequest) GetName() string {
@@ -651,7 +754,7 @@ type ListSnapshotsRequest struct {
 
 func (x *ListSnapshotsRequest) Reset() {
 	*x = ListSnapshotsRequest{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -663,7 +766,7 @@ func (x *ListSnapshotsRequest) String() string {
 func (*ListSnapshotsRequest) ProtoMessage() {}
 
 func (x *ListSnapshotsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -676,7 +779,7 @@ func (x *ListSnapshotsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSnapshotsRequest.ProtoReflect.Descriptor instead.
 func (*ListSnapshotsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListSnapshotsRequest) GetPageSize() int32 {
@@ -711,7 +814,7 @@ type ListSnapshotsResponse struct {
 
 func (x *ListSnapshotsResponse) Reset() {
 	*x = ListSnapshotsResponse{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -723,7 +826,7 @@ func (x *ListSnapshotsResponse) String() string {
 func (*ListSnapshotsResponse) ProtoMessage() {}
 
 func (x *ListSnapshotsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -736,7 +839,7 @@ func (x *ListSnapshotsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSnapshotsResponse.ProtoReflect.Descriptor instead.
 func (*ListSnapshotsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListSnapshotsResponse) GetSnapshots() []*Snapshot {
@@ -769,7 +872,7 @@ type UpdateSnapshotRequest struct {
 
 func (x *UpdateSnapshotRequest) Reset() {
 	*x = UpdateSnapshotRequest{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -781,7 +884,7 @@ func (x *UpdateSnapshotRequest) String() string {
 func (*UpdateSnapshotRequest) ProtoMessage() {}
 
 func (x *UpdateSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -794,7 +897,7 @@ func (x *UpdateSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UpdateSnapshotRequest) GetSnapshot() *Snapshot {
@@ -827,7 +930,7 @@ type DeleteSnapshotRequest struct {
 
 func (x *DeleteSnapshotRequest) Reset() {
 	*x = DeleteSnapshotRequest{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -839,7 +942,7 @@ func (x *DeleteSnapshotRequest) String() string {
 func (*DeleteSnapshotRequest) ProtoMessage() {}
 
 func (x *DeleteSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -852,7 +955,7 @@ func (x *DeleteSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DeleteSnapshotRequest) GetName() string {
@@ -878,7 +981,7 @@ type BlobsMissing struct {
 
 func (x *BlobsMissing) Reset() {
 	*x = BlobsMissing{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -890,7 +993,7 @@ func (x *BlobsMissing) String() string {
 func (*BlobsMissing) ProtoMessage() {}
 
 func (x *BlobsMissing) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -903,7 +1006,7 @@ func (x *BlobsMissing) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlobsMissing.ProtoReflect.Descriptor instead.
 func (*BlobsMissing) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{10}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *BlobsMissing) GetSha256() []string {
@@ -929,7 +1032,7 @@ type UploadBlobsRequest struct {
 
 func (x *UploadBlobsRequest) Reset() {
 	*x = UploadBlobsRequest{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -941,7 +1044,7 @@ func (x *UploadBlobsRequest) String() string {
 func (*UploadBlobsRequest) ProtoMessage() {}
 
 func (x *UploadBlobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -954,7 +1057,7 @@ func (x *UploadBlobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadBlobsRequest.ProtoReflect.Descriptor instead.
 func (*UploadBlobsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UploadBlobsRequest) GetContents() [][]byte {
@@ -974,7 +1077,7 @@ type UploadBlobsResponse struct {
 
 func (x *UploadBlobsResponse) Reset() {
 	*x = UploadBlobsResponse{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -986,7 +1089,7 @@ func (x *UploadBlobsResponse) String() string {
 func (*UploadBlobsResponse) ProtoMessage() {}
 
 func (x *UploadBlobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -999,7 +1102,7 @@ func (x *UploadBlobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadBlobsResponse.ProtoReflect.Descriptor instead.
 func (*UploadBlobsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UploadBlobsResponse) GetSha256() []string {
@@ -1029,7 +1132,7 @@ type SnapshotUnavailable struct {
 
 func (x *SnapshotUnavailable) Reset() {
 	*x = SnapshotUnavailable{}
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1144,7 @@ func (x *SnapshotUnavailable) String() string {
 func (*SnapshotUnavailable) ProtoMessage() {}
 
 func (x *SnapshotUnavailable) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_snapshot_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1157,7 @@ func (x *SnapshotUnavailable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SnapshotUnavailable.ProtoReflect.Descriptor instead.
 func (*SnapshotUnavailable) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_webapi_snapshot_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SnapshotUnavailable) GetName() string {
@@ -1082,7 +1185,12 @@ var File_agni_v1_webapi_snapshot_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xaf\x05\n" +
+	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1fagni/v1/webapi/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"N\n" +
+	"\x16PrepareSnapshotRequest\x124\n" +
+	"\bsnapshot\x18\x01 \x01(\v2\x18.agni.v1.webapi.SnapshotR\bsnapshot\"I\n" +
+	"\x0fPartsUnprepared\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x1a\n" +
+	"\bproducer\x18\x02 \x01(\tR\bproducer\"\xaf\x05\n" +
 	"\bSnapshot\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vrevision_id\x18\x02 \x01(\tR\n" +
@@ -1160,14 +1268,15 @@ const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\x06Reason\x12\x16\n" +
 	"\x12REASON_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eREASON_MISSING\x10\x01\x12\x10\n" +
-	"\fREASON_STALE\x10\x022\xfb\x03\n" +
+	"\fREASON_STALE\x10\x022\xd1\x04\n" +
 	"\x0fSnapshotService\x12A\n" +
 	"\x06Ingest\x12\x1d.agni.v1.webapi.IngestRequest\x1a\x18.agni.v1.webapi.Snapshot\x12K\n" +
 	"\vGetSnapshot\x12\".agni.v1.webapi.GetSnapshotRequest\x1a\x18.agni.v1.webapi.Snapshot\x12\\\n" +
 	"\rListSnapshots\x12$.agni.v1.webapi.ListSnapshotsRequest\x1a%.agni.v1.webapi.ListSnapshotsResponse\x12Q\n" +
 	"\x0eUpdateSnapshot\x12%.agni.v1.webapi.UpdateSnapshotRequest\x1a\x18.agni.v1.webapi.Snapshot\x12O\n" +
 	"\x0eDeleteSnapshot\x12%.agni.v1.webapi.DeleteSnapshotRequest\x1a\x16.google.protobuf.Empty\x12V\n" +
-	"\vUploadBlobs\x12\".agni.v1.webapi.UploadBlobsRequest\x1a#.agni.v1.webapi.UploadBlobsResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\vUploadBlobs\x12\".agni.v1.webapi.UploadBlobsRequest\x1a#.agni.v1.webapi.UploadBlobsResponse\x12T\n" +
+	"\x0fPrepareSnapshot\x12&.agni.v1.webapi.PrepareSnapshotRequest\x1a\x19.agni.v1.webapi.OperationB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_snapshot_proto_rawDescOnce sync.Once
@@ -1182,54 +1291,60 @@ func file_agni_v1_webapi_snapshot_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_snapshot_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_webapi_snapshot_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_agni_v1_webapi_snapshot_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_agni_v1_webapi_snapshot_proto_goTypes = []any{
 	(SnapshotUnavailable_Reason)(0), // 0: agni.v1.webapi.SnapshotUnavailable.Reason
-	(*Snapshot)(nil),                // 1: agni.v1.webapi.Snapshot
-	(*SnapshotFile)(nil),            // 2: agni.v1.webapi.SnapshotFile
-	(*SnapshotTiers)(nil),           // 3: agni.v1.webapi.SnapshotTiers
-	(*SnapshotConsistency)(nil),     // 4: agni.v1.webapi.SnapshotConsistency
-	(*IngestRequest)(nil),           // 5: agni.v1.webapi.IngestRequest
-	(*GetSnapshotRequest)(nil),      // 6: agni.v1.webapi.GetSnapshotRequest
-	(*ListSnapshotsRequest)(nil),    // 7: agni.v1.webapi.ListSnapshotsRequest
-	(*ListSnapshotsResponse)(nil),   // 8: agni.v1.webapi.ListSnapshotsResponse
-	(*UpdateSnapshotRequest)(nil),   // 9: agni.v1.webapi.UpdateSnapshotRequest
-	(*DeleteSnapshotRequest)(nil),   // 10: agni.v1.webapi.DeleteSnapshotRequest
-	(*BlobsMissing)(nil),            // 11: agni.v1.webapi.BlobsMissing
-	(*UploadBlobsRequest)(nil),      // 12: agni.v1.webapi.UploadBlobsRequest
-	(*UploadBlobsResponse)(nil),     // 13: agni.v1.webapi.UploadBlobsResponse
-	(*SnapshotUnavailable)(nil),     // 14: agni.v1.webapi.SnapshotUnavailable
-	(*OverlayConfig)(nil),           // 15: agni.v1.webapi.OverlayConfig
-	(*fieldmaskpb.FieldMask)(nil),   // 16: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),           // 17: google.protobuf.Empty
+	(*PrepareSnapshotRequest)(nil),  // 1: agni.v1.webapi.PrepareSnapshotRequest
+	(*PartsUnprepared)(nil),         // 2: agni.v1.webapi.PartsUnprepared
+	(*Snapshot)(nil),                // 3: agni.v1.webapi.Snapshot
+	(*SnapshotFile)(nil),            // 4: agni.v1.webapi.SnapshotFile
+	(*SnapshotTiers)(nil),           // 5: agni.v1.webapi.SnapshotTiers
+	(*SnapshotConsistency)(nil),     // 6: agni.v1.webapi.SnapshotConsistency
+	(*IngestRequest)(nil),           // 7: agni.v1.webapi.IngestRequest
+	(*GetSnapshotRequest)(nil),      // 8: agni.v1.webapi.GetSnapshotRequest
+	(*ListSnapshotsRequest)(nil),    // 9: agni.v1.webapi.ListSnapshotsRequest
+	(*ListSnapshotsResponse)(nil),   // 10: agni.v1.webapi.ListSnapshotsResponse
+	(*UpdateSnapshotRequest)(nil),   // 11: agni.v1.webapi.UpdateSnapshotRequest
+	(*DeleteSnapshotRequest)(nil),   // 12: agni.v1.webapi.DeleteSnapshotRequest
+	(*BlobsMissing)(nil),            // 13: agni.v1.webapi.BlobsMissing
+	(*UploadBlobsRequest)(nil),      // 14: agni.v1.webapi.UploadBlobsRequest
+	(*UploadBlobsResponse)(nil),     // 15: agni.v1.webapi.UploadBlobsResponse
+	(*SnapshotUnavailable)(nil),     // 16: agni.v1.webapi.SnapshotUnavailable
+	(*OverlayConfig)(nil),           // 17: agni.v1.webapi.OverlayConfig
+	(*fieldmaskpb.FieldMask)(nil),   // 18: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),           // 19: google.protobuf.Empty
+	(*Operation)(nil),               // 20: agni.v1.webapi.Operation
 }
 var file_agni_v1_webapi_snapshot_proto_depIdxs = []int32{
-	15, // 0: agni.v1.webapi.Snapshot.overlay:type_name -> agni.v1.webapi.OverlayConfig
-	3,  // 1: agni.v1.webapi.Snapshot.tiers:type_name -> agni.v1.webapi.SnapshotTiers
-	4,  // 2: agni.v1.webapi.Snapshot.consistency:type_name -> agni.v1.webapi.SnapshotConsistency
-	2,  // 3: agni.v1.webapi.Snapshot.files:type_name -> agni.v1.webapi.SnapshotFile
-	1,  // 4: agni.v1.webapi.IngestRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
-	1,  // 5: agni.v1.webapi.ListSnapshotsResponse.snapshots:type_name -> agni.v1.webapi.Snapshot
-	1,  // 6: agni.v1.webapi.UpdateSnapshotRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
-	16, // 7: agni.v1.webapi.UpdateSnapshotRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,  // 8: agni.v1.webapi.SnapshotUnavailable.reason:type_name -> agni.v1.webapi.SnapshotUnavailable.Reason
-	5,  // 9: agni.v1.webapi.SnapshotService.Ingest:input_type -> agni.v1.webapi.IngestRequest
-	6,  // 10: agni.v1.webapi.SnapshotService.GetSnapshot:input_type -> agni.v1.webapi.GetSnapshotRequest
-	7,  // 11: agni.v1.webapi.SnapshotService.ListSnapshots:input_type -> agni.v1.webapi.ListSnapshotsRequest
-	9,  // 12: agni.v1.webapi.SnapshotService.UpdateSnapshot:input_type -> agni.v1.webapi.UpdateSnapshotRequest
-	10, // 13: agni.v1.webapi.SnapshotService.DeleteSnapshot:input_type -> agni.v1.webapi.DeleteSnapshotRequest
-	12, // 14: agni.v1.webapi.SnapshotService.UploadBlobs:input_type -> agni.v1.webapi.UploadBlobsRequest
-	1,  // 15: agni.v1.webapi.SnapshotService.Ingest:output_type -> agni.v1.webapi.Snapshot
-	1,  // 16: agni.v1.webapi.SnapshotService.GetSnapshot:output_type -> agni.v1.webapi.Snapshot
-	8,  // 17: agni.v1.webapi.SnapshotService.ListSnapshots:output_type -> agni.v1.webapi.ListSnapshotsResponse
-	1,  // 18: agni.v1.webapi.SnapshotService.UpdateSnapshot:output_type -> agni.v1.webapi.Snapshot
-	17, // 19: agni.v1.webapi.SnapshotService.DeleteSnapshot:output_type -> google.protobuf.Empty
-	13, // 20: agni.v1.webapi.SnapshotService.UploadBlobs:output_type -> agni.v1.webapi.UploadBlobsResponse
-	15, // [15:21] is the sub-list for method output_type
-	9,  // [9:15] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	3,  // 0: agni.v1.webapi.PrepareSnapshotRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
+	17, // 1: agni.v1.webapi.Snapshot.overlay:type_name -> agni.v1.webapi.OverlayConfig
+	5,  // 2: agni.v1.webapi.Snapshot.tiers:type_name -> agni.v1.webapi.SnapshotTiers
+	6,  // 3: agni.v1.webapi.Snapshot.consistency:type_name -> agni.v1.webapi.SnapshotConsistency
+	4,  // 4: agni.v1.webapi.Snapshot.files:type_name -> agni.v1.webapi.SnapshotFile
+	3,  // 5: agni.v1.webapi.IngestRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
+	3,  // 6: agni.v1.webapi.ListSnapshotsResponse.snapshots:type_name -> agni.v1.webapi.Snapshot
+	3,  // 7: agni.v1.webapi.UpdateSnapshotRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
+	18, // 8: agni.v1.webapi.UpdateSnapshotRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,  // 9: agni.v1.webapi.SnapshotUnavailable.reason:type_name -> agni.v1.webapi.SnapshotUnavailable.Reason
+	7,  // 10: agni.v1.webapi.SnapshotService.Ingest:input_type -> agni.v1.webapi.IngestRequest
+	8,  // 11: agni.v1.webapi.SnapshotService.GetSnapshot:input_type -> agni.v1.webapi.GetSnapshotRequest
+	9,  // 12: agni.v1.webapi.SnapshotService.ListSnapshots:input_type -> agni.v1.webapi.ListSnapshotsRequest
+	11, // 13: agni.v1.webapi.SnapshotService.UpdateSnapshot:input_type -> agni.v1.webapi.UpdateSnapshotRequest
+	12, // 14: agni.v1.webapi.SnapshotService.DeleteSnapshot:input_type -> agni.v1.webapi.DeleteSnapshotRequest
+	14, // 15: agni.v1.webapi.SnapshotService.UploadBlobs:input_type -> agni.v1.webapi.UploadBlobsRequest
+	1,  // 16: agni.v1.webapi.SnapshotService.PrepareSnapshot:input_type -> agni.v1.webapi.PrepareSnapshotRequest
+	3,  // 17: agni.v1.webapi.SnapshotService.Ingest:output_type -> agni.v1.webapi.Snapshot
+	3,  // 18: agni.v1.webapi.SnapshotService.GetSnapshot:output_type -> agni.v1.webapi.Snapshot
+	10, // 19: agni.v1.webapi.SnapshotService.ListSnapshots:output_type -> agni.v1.webapi.ListSnapshotsResponse
+	3,  // 20: agni.v1.webapi.SnapshotService.UpdateSnapshot:output_type -> agni.v1.webapi.Snapshot
+	19, // 21: agni.v1.webapi.SnapshotService.DeleteSnapshot:output_type -> google.protobuf.Empty
+	15, // 22: agni.v1.webapi.SnapshotService.UploadBlobs:output_type -> agni.v1.webapi.UploadBlobsResponse
+	20, // 23: agni.v1.webapi.SnapshotService.PrepareSnapshot:output_type -> agni.v1.webapi.Operation
+	17, // [17:24] is the sub-list for method output_type
+	10, // [10:17] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_snapshot_proto_init() }
@@ -1238,13 +1353,14 @@ func file_agni_v1_webapi_snapshot_proto_init() {
 		return
 	}
 	file_agni_v1_webapi_config_proto_init()
+	file_agni_v1_webapi_operations_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_snapshot_proto_rawDesc), len(file_agni_v1_webapi_snapshot_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   14,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

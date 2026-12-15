@@ -1,4 +1,5 @@
 from agni.v1.webapi import config_pb2 as _config_pb2
+from agni.v1.webapi import operations_pb2 as _operations_pb2
 from google.protobuf import empty_pb2 as _empty_pb2
 from google.protobuf import field_mask_pb2 as _field_mask_pb2
 from google.protobuf.internal import containers as _containers
@@ -9,6 +10,20 @@ from collections.abc import Iterable as _Iterable, Mapping as _Mapping
 from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
+
+class PrepareSnapshotRequest(_message.Message):
+    __slots__ = ("snapshot",)
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    snapshot: Snapshot
+    def __init__(self, snapshot: _Optional[_Union[Snapshot, _Mapping]] = ...) -> None: ...
+
+class PartsUnprepared(_message.Message):
+    __slots__ = ("snapshot", "producer")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    PRODUCER_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    producer: str
+    def __init__(self, snapshot: _Optional[str] = ..., producer: _Optional[str] = ...) -> None: ...
 
 class Snapshot(_message.Message):
     __slots__ = ("name", "revision_id", "uri", "board_uri", "geometry_uri", "as_named", "overlay", "tiers", "consistency", "project", "files", "flatten_hierarchy", "refresh", "design", "rule_sets", "ignore_default_rule_sets", "routing_key")
