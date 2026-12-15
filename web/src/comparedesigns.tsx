@@ -143,8 +143,8 @@ function RelatedList(props: { current: string; onPick: (t: CompareTarget) => voi
 }
 
 // listStored pages through the server's stored designs that a reader opens, by series then id. A
-// server without --store answers with none.
-async function listStored(): Promise<Design[]> {
+// server without --store answers with none. The viewer's Open menu lists them too (agni issue 2569).
+export async function listStored(): Promise<Design[]> {
   const c = designClient();
   const out: Design[] = [];
   let pageToken = "";

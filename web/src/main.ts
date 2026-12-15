@@ -71,6 +71,7 @@ import { highlightMenu, loadHighlightStyle, loadShowAll } from "./highlightstyle
 import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageDesign, pageFlattens, withBoard, withFlatten, type ViewerLocation } from "./router.js";
 import { storedFilesControl, takeAddNote, type FilesControl } from "./designslots.js";
 import { designAddIsland } from "./designaddmenu.js";
+import { designOpenIsland } from "./designopenmenu.js";
 import { createSignal } from "solid-js";
 import { pickBoard } from "./boardpicker.js";
 import { overlayPath, showDeclared } from "./declareboard.js";
@@ -778,6 +779,9 @@ class AppRoot extends BaseComponent {
     if (addNote) showEngineNote(addNote);
     const designAddEl = document.getElementById("design-add");
     const designAdd = designAddEl ? designAddIsland(designAddEl, this._eventBus, storedFiles, showEngineNote) : null;
+    // The Open menu opens another stored design's viewer page, or the Load page for local files.
+    const designOpenEl = document.getElementById("design-open");
+    const designOpen = designOpenEl ? designOpenIsland(designOpenEl, this._eventBus, stored?.name ?? "") : null;
     const sheetOverview = sheetOverviewPanelIsland(sheetOverviewEl, this._eventBus, {
       // Choosing a sheet closes the Sheets drawer, so the sheet chosen is in view (agni issue 1542).
       onSelect: (sheetId) => {
@@ -1633,6 +1637,7 @@ class AppRoot extends BaseComponent {
       ...(comparePick.designs ? [comparePick.designs] : []),
       ...(seriesNav ? [seriesNav] : []),
       ...(designAdd ? [designAdd] : []),
+      ...(designOpen ? [designOpen] : []),
       sheetTabs.island,
       controls.island,
       ...(stepBar ? [stepBar.island] : []),
