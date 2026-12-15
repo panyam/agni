@@ -773,7 +773,7 @@ class AppRoot extends BaseComponent {
     const [storedFiles, setStoredFiles] = createSignal<FilesControl | undefined>();
     const stored = pageDesign(window.location.pathname, window.location.search);
     if (stored) void storedFilesControl(stored.name, stored.ruleSets).then(setStoredFiles, () => undefined);
-    // An add from the top bar's Add menu reloads the page on the design's new version, and the notice
+    // An add from the top bar's Files menu reloads the page on the design's new version, and the notice
     // says what it added (agni issue 2569).
     const addNote = stored ? takeAddNote(stored.name) : "";
     if (addNote) showEngineNote(addNote);

@@ -134,7 +134,7 @@ export interface AddOutcome {
 }
 
 // FilesControl is what the viewer needs to change a stored design's files, in the Sheets panel's
-// slots and the top bar's Add menu: the design's artifacts, and an upload of one kind. The page
+// slots and the top bar's Files menu: the design's artifacts, and an upload of one kind. The page
 // supplies both, so neither makes a call itself. upload resolves once the server took the files and
 // prepared the design, and the page then opens the new version. status hears each round of the
 // upload. preparing, when set, says how the design's preparation stands, an upload's or one still

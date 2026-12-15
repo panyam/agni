@@ -39,12 +39,15 @@ describe("the viewer's Add menu", () => {
     expect(el.querySelector('[data-testid="design-add"]')).toBeNull();
   });
 
-  it("offers each kind on a stored design, and a slot the design holds is replaced", async () => {
+  it("offers each kind on a stored design, naming what each slot holds", async () => {
     const { el } = mount({ artifacts: async () => held, upload: vi.fn() });
     expect(el.hidden).toBe(false);
+    expect(el.querySelector('[data-testid="design-add"]')?.textContent).toBe("Files ▾");
     (el.querySelector('[data-testid="design-add"]') as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(el.querySelector('.design-add-item[data-kind="schematic"]')?.textContent).toBe("Replace schematic…"));
-    expect([...el.querySelectorAll(".design-add-item")].map((b) => b.textContent)).toEqual(["Replace schematic…", "Add board…", "Add netlist…", "Add symbol library…"]);
+    await vi.waitFor(() => expect(el.querySelector('.design-add-item[data-kind="schematic"] .design-add-held')?.textContent).toBe(" g.kicad_sch"));
+    // A slot kind reads by its name alone, held or not. Only a symbol library, which a design holds several of, reads "Add".
+    expect([...el.querySelectorAll(".design-add-item")].map((b) => b.firstChild?.textContent)).toEqual(["Schematic…", "Board…", "Netlist…", "Add symbol library…"]);
+    expect([...el.querySelectorAll(".design-add-item")].map((b) => b.querySelector(".design-add-held")?.textContent ?? null)).toEqual([" g.kicad_sch", " none", " none", null]);
   });
 
   it("picks a folder for a board and only files for a netlist", async () => {

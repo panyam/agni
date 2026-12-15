@@ -1,4 +1,4 @@
-// The top bar's Add menu (agni issue 2569). A reader looking at a stored design adds a schematic,
+// The top bar's Files menu (agni issue 2569). A reader looking at a stored design adds a schematic,
 // board, netlist or symbol library to it without leaving the viewer. Each item opens a picker for
 // that kind, and the pick goes up through the same FilesControl as the Sheets panel's slots. The
 // top bar's notice line says how the upload stands and what it did.
@@ -10,19 +10,28 @@ import type { Artifact } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb
 import { FilePicker, kindWords, type FilesControl } from "./designslots.js";
 import { kindChoice, SLOT_KINDS, slotArtifact, type ArtifactKind, type Picked } from "./libraryupload.js";
 
-// ADD_KINDS are the Add menu's items, in the order it shows them.
+// ADD_KINDS are the Files menu's items, in the order it shows them.
 export const ADD_KINDS: ArtifactKind[] = ["schematic", "board", "netlist", "symbols"];
 
-// addLabel is an item's words. A slot the design already holds is replaced, so its item says so.
-export function addLabel(kind: ArtifactKind, held: Artifact[]): string {
-  const replace = SLOT_KINDS.includes(kind) && slotArtifact(kind, held) !== undefined;
-  return `${replace ? "Replace" : "Add"} ${kindWords(kind)}…`;
+// addLabel is an item's words. A design reads one netlist, schematic and board, and an item for one
+// of them names the kind alone, since a pick sets the slot whether it holds one or not. A design may
+// hold several symbol libraries, so that item adds one.
+export function addLabel(kind: ArtifactKind): string {
+  return SLOT_KINDS.includes(kind) ? `${kindChoice(kind).label}…` : `Add ${kindWords(kind)}…`;
+}
+
+// heldWords says what a slot holds now: its artifact's main file, else its id, or "none". A kind
+// with no slot says nothing.
+export function heldWords(kind: ArtifactKind, held: Artifact[]): string {
+  if (!SLOT_KINDS.includes(kind)) return "";
+  const a = slotArtifact(kind, held);
+  return a ? a.entry || a.name.slice(a.name.lastIndexOf("/") + 1) : "none";
 }
 
 // errorText is the server's own message for a Connect error, and the error's text otherwise.
 const errorText = (e: unknown): string => ConnectError.from(e).rawMessage || String(e);
 
-// DesignAddMenu is the Add button and its list. note shows a line in the top bar's notice.
+// DesignAddMenu is the Files button and its list. note shows a line in the top bar's notice.
 export function DesignAddMenu(props: { control: FilesControl; note: (s: string) => void }) {
   const [open, setOpen] = createSignal(false);
   const [held, setHeld] = createSignal<Artifact[]>([]);
@@ -61,7 +70,7 @@ export function DesignAddMenu(props: { control: FilesControl; note: (s: string) 
   return (
     <div class="design-add-inner" ref={host}>
       <button type="button" class="mode-btn design-add-btn" data-testid="design-add" disabled={busy()} onClick={toggle}>
-        Add ▾
+        Files ▾
       </button>
       <Show when={open()}>
         <div class="panels-list design-add-list" data-testid="design-add-list">
@@ -69,7 +78,8 @@ export function DesignAddMenu(props: { control: FilesControl; note: (s: string) 
             {(kind) => (
               <>
                 <button type="button" class="panels-item design-add-item" data-kind={kind} onClick={() => setPicking(picking() === kind ? null : kind)}>
-                  {addLabel(kind, held())}
+                  {addLabel(kind)}
+                  <Show when={heldWords(kind, held())}>{(w) => <span class="design-add-held"> {w()}</span>}</Show>
                 </button>
                 <Show when={picking() === kind}>
                   <div class="design-add-pick" data-testid={`design-add-${kind}`}>
@@ -86,7 +96,7 @@ export function DesignAddMenu(props: { control: FilesControl; note: (s: string) 
   );
 }
 
-// designAddIsland mounts the Add menu in el once control answers a control, and shows el then. A
+// designAddIsland mounts the Files menu in el once control answers a control, and shows el then. A
 // design the viewer may not change answers none, and el stays hidden.
 export function designAddIsland(el: HTMLElement, eventBus: EventBus | null, control: Accessor<FilesControl | undefined>, note: (s: string) => void): SolidIsland {
   return new SolidIsland(

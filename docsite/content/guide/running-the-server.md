@@ -409,11 +409,11 @@ designs by series, with a search box over titles and names. Picking one opens it
 open design is marked. The menu's last item, **From your machine…**, opens the Load page for files on
 the reader's own machine. A server that keeps no designs shows only that item.
 
-Beside it, an **Add** menu shows on the same designs as the slots.
-Say a design has a schematic and no board yet. **Add board…** opens a picker, and the reader picks the
-`.kicad_pcb` with its `.kicad_pro`, or the board's folder. The menu offers a schematic, board, netlist
-and symbol library. A slot the design already holds reads **Replace** in place of **Add**. A symbol
-library goes in beside any the design holds. The upload goes up as the design page's does, and the
+Beside it, a **Files** menu shows on the same designs as the slots. Say a design has a schematic and
+no board yet. **Board…** opens a picker, and the reader picks the `.kicad_pcb` with its `.kicad_pro`,
+or the board's folder. The menu offers **Schematic…**, **Board…** and **Netlist…**, and each shows in
+grey the file its slot holds now, or "none". A pick sets the slot whether it holds one or not.
+**Add symbol library…** adds one beside any the design holds. The upload goes up as the design page's does, and the
 viewer waits until the server has prepared the design. It then reopens on the new version, and the top
 bar's notice line says what was added and names any file the server left out. A refusal or a failed
 preparation shows in the same line, and the page stays. A frozen revision shows no menu, since it takes
