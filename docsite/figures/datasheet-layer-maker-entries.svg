@@ -1,0 +1,44 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="datasheet-layer-maker-entries-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="datasheet-layer-maker-entries-title">One part number has two entries in the corpus, one from Maker A and one from Maker B. Three placements of that part number are judged differently. A placement that names Maker A is judged against Maker A's entry alone. A placement that names Maker C, which has no entry, is left unjudged and never judged on another maker's figures. A placement that names no maker is judged once per entry, and the worse verdict about it is kept, so it passes only if every maker's entry passes it. Each placement's judging entries are highlighted.</title>
+  <g fill="currentColor" font-size="10.5" font-weight="600" opacity="0.6">
+    <text x="20" y="24">the placement</text>
+    <text x="250" y="24">the part number's entries</text>
+    <text x="440" y="24">the verdict</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="20" y="40" width="200" height="40" rx="3"/>
+    <rect x="20" y="100" width="200" height="40" rx="3"/>
+    <rect x="20" y="160" width="200" height="40" rx="3"/>
+    <rect x="330" y="46" width="60" height="28" rx="3" stroke-dasharray="3 3"/>
+    <rect x="250" y="106" width="60" height="28" rx="3" stroke-dasharray="3 3"/>
+    <rect x="330" y="106" width="60" height="28" rx="3" stroke-dasharray="3 3"/>
+  </g>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1.6">
+    <rect x="250" y="46" width="60" height="28" rx="3"/>
+    <rect x="250" y="166" width="60" height="28" rx="3"/>
+    <rect x="330" y="166" width="60" height="28" rx="3"/>
+  </g>
+  <g font-size="10.5" font-family="monospace" text-anchor="middle">
+    <text x="280" y="64" fill="var(--accent-color)">A</text>
+    <text x="360" y="64" fill="currentColor" opacity="0.45">B</text>
+    <text x="280" y="124" fill="currentColor" opacity="0.45">A</text>
+    <text x="360" y="124" fill="currentColor" opacity="0.45">B</text>
+    <text x="280" y="184" fill="var(--accent-color)">A</text>
+    <text x="360" y="184" fill="var(--accent-color)">B</text>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.8">
+    <text x="32" y="64">names Maker A</text>
+    <text x="32" y="124">names Maker C, with no entry</text>
+    <text x="32" y="184">names no maker</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="440" y="58">judged on Maker A's</text>
+    <text x="440" y="72">entry alone</text>
+    <text x="440" y="118">unjudged, never judged on</text>
+    <text x="440" y="132">another maker's figures</text>
+    <text x="440" y="178">one run per entry, and the</text>
+    <text x="440" y="192">worse verdict is kept</text>
+  </g>
+  <text x="320" y="230" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a failure cites the maker whose figures failed, and a pass cites every maker</text>
+  <text x="320" y="246" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">param.SameMaker matches two spellings of one maker, and check.MakerMisses lists the rest</text>
+</svg>

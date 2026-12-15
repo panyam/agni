@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 392" role="img" aria-labelledby="datasheet-layer-trust-gates-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="datasheet-layer-trust-gates-title">A parameter row a rule reads passes three gates in order before any comparison. The first gate, param.UnderSpecified, asks whether the row's conditions were captured. If not, the row is skipped and the rule says nothing. The second gate, param.MachineComparable, asks whether every condition is structured. If one exists only as text, the row is shown to a person beside its citation and never compared automatically. The third gate, param.InBaseUnit, asks whether the printed unit is in the closed vocabulary. If not, the review item reads needs-data and names the part, the symbol and the printed unit. A row that passes all three is compared in SI base units, and that outcome is highlighted.</title>
+  <defs>
+    <marker id="datasheet-layer-trust-gates-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="40" y="16" width="250" height="32" rx="3"/>
+    <rect x="40" y="78" width="250" height="44" rx="3"/>
+    <rect x="40" y="152" width="250" height="44" rx="3"/>
+    <rect x="40" y="226" width="250" height="44" rx="3"/>
+    <rect x="345" y="78" width="270" height="44" rx="3" stroke-dasharray="4 3"/>
+    <rect x="345" y="152" width="270" height="44" rx="3" stroke-dasharray="4 3"/>
+    <rect x="345" y="226" width="270" height="44" rx="3" stroke-dasharray="4 3"/>
+  </g>
+  <rect x="40" y="300" width="250" height="36" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.6" marker-end="url(#datasheet-layer-trust-gates-arrow)">
+    <line x1="165" y1="48" x2="165" y2="76"/>
+    <line x1="165" y1="122" x2="165" y2="150"/>
+    <line x1="165" y1="196" x2="165" y2="224"/>
+    <line x1="165" y1="270" x2="165" y2="298"/>
+    <line x1="290" y1="100" x2="343" y2="100"/>
+    <line x1="290" y1="174" x2="343" y2="174"/>
+    <line x1="290" y1="248" x2="343" y2="248"/>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="172" y="140">yes</text>
+    <text x="172" y="214">yes</text>
+    <text x="172" y="288">yes</text>
+    <text x="308" y="95">no</text>
+    <text x="308" y="169">no</text>
+    <text x="308" y="243">no</text>
+  </g>
+  <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.85">
+    <text x="165" y="36">a parameter row a rule reads</text>
+    <text x="165" y="96">conditions captured?</text>
+    <text x="165" y="170">every condition structured?</text>
+    <text x="165" y="244">unit in the closed vocabulary?</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="monospace" text-anchor="middle" opacity="0.6">
+    <text x="165" y="112">param.UnderSpecified</text>
+    <text x="165" y="186">param.MachineComparable</text>
+    <text x="165" y="260">param.InBaseUnit</text>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.8">
+    <text x="355" y="96">skip the row, and the rule says nothing</text>
+    <text x="355" y="170">show a person, beside its citation</text>
+    <text x="355" y="244">the review item reads needs-data</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="355" y="112">coverage is not COMPLETE or UNCONDITIONAL</text>
+    <text x="355" y="186">a condition held only as raw text</text>
+    <text x="355" y="260">its note names part, symbol and printed unit</text>
+  </g>
+  <text x="165" y="322" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">compared in SI base units</text>
+  <text x="320" y="364" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">each gate refuses rather than guesses, and no gate ever turns a refusal into a pass</text>
+  <text x="320" y="380" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">every extractor in core/check reads through the same three gates</text>
+</svg>
