@@ -48,6 +48,7 @@ func serveCmd() *cobra.Command {
 	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, storeURL, uploadsURL, uploadsCache, answersStore string
 	var s3Endpoint, gcsEndpoint, azblobEndpoint string
 	var auth, tlsCert, tlsKey, recipesDir, patchesDir, documentsMount, importCorpus string
+	var otelOn bool
 	var trustedProxy, grantFlags []string
 	var grantsFile string
 	var access tableAccess
@@ -174,10 +175,17 @@ func serveCmd() *cobra.Command {
 			} else {
 				fmt.Fprintf(cmd.ErrOrStderr(), "serving the datasheets workbench from %s at %s://%s/datasheets/ with %d mount(s) (Ctrl-C to stop)\n", webDir, scheme, displayAddr(addr), len(table.List()))
 			}
-			return listen(&http.Server{Addr: addr, Handler: guard(mux, tokens, proxies), ReadHeaderTimeout: 10 * time.Second}, tlsCert, tlsKey)
+			// The span wraps the guard, so a refused sign-in is a span too.
+			h, stopOTel, err := startOTel(cmd.Context(), "agnids-serve", otelOn, guard(mux, tokens, proxies), cmd.ErrOrStderr())
+			if err != nil {
+				return err
+			}
+			defer stopOTel()
+			return listen(&http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second}, tlsCert, tlsKey)
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", ":8090", "address to listen on")
+	c.Flags().BoolVar(&otelOn, "otel", false, otelFlagHelp)
 	c.Flags().StringArrayVar(&specs, "mount", nil, "expose a folder of datasheets as name=path (repeatable)")
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
 	c.Flags().StringVar(&webDir, "web-dir", "datasheet/web", "directory holding the workbench's built assets (templates/DatasheetsPage.html, static/datasheets.js, static/pdf.worker.js); the default is where a repo checkout keeps them, after `make ui`")

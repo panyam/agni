@@ -43,7 +43,7 @@ func paramsCmd() *cobra.Command {
 // the corpus it reads. It holds no state, so a chart runs as many as its serve pods need.
 func paramsServeCmd() *cobra.Command {
 	var addr, storeURL, s3Endpoint, gcsEndpoint, azblobEndpoint string
-	var exitWithStdin bool
+	var exitWithStdin, otelOn bool
 	c := &cobra.Command{
 		Use:   "serve [<corpus>]",
 		Short: "Serve a corpus of PartSpec textprotos as a PartSpecService, for agni --datasheets",
@@ -113,11 +113,17 @@ It has no sign-in, so it listens on localhost unless --addr says otherwise.
 					cancel()
 				}()
 			}
-			srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+			h, stopOTel, err := startOTel(ctx, "agnids-params", otelOn, mux, cmd.ErrOrStderr())
+			if err != nil {
+				return err
+			}
+			defer stopOTel()
+			srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
 			return skhttp.ListenAndServeGraceful(srv, skhttp.WithListener(ln), skhttp.WithContext(ctx))
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", "127.0.0.1:8090", "address to listen on")
+	c.Flags().BoolVar(&otelOn, "otel", false, otelFlagHelp)
 	c.Flags().StringVar(&storeURL, "store", "", "agni serve's --store, such as postgres://agni@db/agni, whose corpus to serve in place of a folder")
 	c.Flags().BoolVar(&exitWithStdin, "exit-with-stdin", false, "stop when stdin closes, as agni starts a local datasheet service")
 	_ = c.Flags().MarkHidden("exit-with-stdin")
