@@ -1579,6 +1579,9 @@ func TestTheChartServesMCP(t *testing.T) {
 			if v, _ := argValue(flags, flag); v != want {
 				t.Errorf("with %v, %s = %q; want %q", c.sets, flag, v, want)
 			}
+		}
+	}
+}
 
 // A release that runs the datasheet pods tells agni where the workbench is, so the landing page shows
 // its Datasheets card with no workbench_url written by hand (agni issue 2562). The URL is the
