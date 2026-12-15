@@ -3,7 +3,7 @@ import { create, toBinary } from "@bufbuild/protobuf";
 import { DocumentSchema, PageSchema, type Page } from "./gen/agni/v1/doc/doc_pb.js";
 import { DocumentCatalogSchema } from "./gen/agni/v1/dsapi/datasheets_pb.js";
 import type { PartRef } from "./gen/agni/v1/webapi/design_view_pb.js";
-import { PartPages, openPushedPages } from "./partpages.js";
+import { PartPages, openPushedPages, pageSpans } from "./partpages.js";
 
 // A pushed datasheet of five pages, each part named by its page number for the test's fetch. The
 // real fetch checks a part's SHA-256 (tsappkit's fetchBlob), so the names here need not be hashes.
@@ -75,5 +75,19 @@ describe("a pushed datasheet's pages", () => {
     expect(await pages.around(1, doc)).toBe(false);
     await vi.waitFor(() => expect(doc.pages.map((p) => p.number)).toEqual([2]));
     expect(fetchPart).toHaveBeenCalledTimes(2);
+  });
+});
+
+// Pushes of ranges leave gaps. Pages 1-20 and 30-50 of 50 read as two runs read and the gap between,
+// in page order.
+describe("the runs of pages read", () => {
+  it("lists 1-20, the gap 21-29, then 30-50", () => {
+    const read = [...Array.from({ length: 21 }, (_, i) => 50 - i), ...Array.from({ length: 20 }, (_, i) => i + 1)];
+    expect(pageSpans(read, 50)).toEqual([
+      { from: 1, to: 20, read: true },
+      { from: 21, to: 29, read: false },
+      { from: 30, to: 50, read: true },
+    ]);
+    expect(pageSpans([], 3)).toEqual([{ from: 1, to: 3, read: false }]);
   });
 });

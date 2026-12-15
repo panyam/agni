@@ -385,6 +385,9 @@ func (s *DatasheetStore) BatchCreateDatasheetPages(ctx context.Context, req *dsa
 	if err != nil {
 		return nil, err
 	}
+	if req.GetProducer() == "" {
+		return nil, fmt.Errorf("%w: pages need their producer, the doc-IR's, such as docling/2.5.1", service.ErrInvalidArgument)
+	}
 	if req.GetContentHash() != rec.GetContentHash() {
 		return nil, fmt.Errorf("%w: the pages were read from %q, and %s is %s", service.ErrInvalidArgument, req.GetContentHash(), rec.GetName(), rec.GetContentHash())
 	}

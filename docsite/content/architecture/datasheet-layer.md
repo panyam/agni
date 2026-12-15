@@ -853,12 +853,14 @@ cannot judge how well pdf2doc read a page, so the record names who read it. Unde
 needs a signed-in caller, as a publish does. `ListDatasheets` finds a family datasheet by any
 ordering code or designation it names.
 
-A datasheet with some pages read is normal. It reports `pages_present` of `page_count`, and derive
-runs over the pages present. The workbench opens a mounted PDF as before. When the PDF's bytes are
+A datasheet with some pages read is normal, gaps included. Say one person pushes pages 1-20 and
+another 30-50. The datasheet reports 41 of 50 pages, lists them in page order, and has no record for
+21 to 29 until someone pushes them. Derive runs over the pages present. The workbench opens a mounted PDF as before. When the PDF's bytes are
 a pushed datasheet's and the corpus holds no derived doc-IR for it, `GetDocument` with
-`pages_from_parts` answers the header and the pages present. The workbench says "Pages 2 of 5
-extracted", fetches the part of the page the person reaches and the pages either side, and draws a
-page not read yet with no regions. A doc-IR in a corpus's `derived/<sha>/` folder still comes first
+`pages_from_parts` answers the header and the pages present. The workbench says how many pages are read and lists
+the runs in order, such as "1–20, 21–29 (not yet), 30–50". It still walks every page of the PDF,
+fetches the part of the page the person reaches and the pages either side, and draws a page not
+read yet with no regions. A doc-IR in a corpus's `derived/<sha>/` folder still comes first
 and whole.
 
 ### Which document covers a part

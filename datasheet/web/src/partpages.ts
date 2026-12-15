@@ -54,6 +54,14 @@ export class PartPages {
     return this.catalog.pages.length;
   }
 
+  // spans are the document's pages in order, as runs read and runs not read yet.
+  spans(): PageSpan[] {
+    return pageSpans(
+      this.catalog.pages.map((p) => p.number),
+      this.pageCount,
+    );
+  }
+
   // page reads page n, once however often it is asked for. A number the catalog lacks answers
   // undefined.
   page(n: number): Promise<Page | undefined> {
@@ -106,4 +114,26 @@ export function insertPage(doc: Document, pg: Page): boolean {
   if (at < 0) doc.pages.push(pg);
   else doc.pages.splice(at, 0, pg);
   return true;
+}
+
+// PageSpan is a run of pages from..to, all read or all not read yet.
+export interface PageSpan {
+  from: number;
+  to: number;
+  read: boolean;
+}
+
+// pageSpans splits pages 1..total into runs, in page order, by whether each is among read. Pushes of
+// ranges can leave gaps, such as 1-20 and 30-50 with 21-29 not read yet, and a gap is a run of its
+// own rather than hidden.
+export function pageSpans(read: number[], total: number): PageSpan[] {
+  const have = new Set(read);
+  const out: PageSpan[] = [];
+  for (let n = 1; n <= total; n++) {
+    const r = have.has(n);
+    const last = out[out.length - 1];
+    if (last && last.read === r) last.to = n;
+    else out.push({ from: n, to: n, read: r });
+  }
+  return out;
 }

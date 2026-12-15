@@ -9,10 +9,12 @@
 #      answers store in EXERCISE_OUT
 #   1  push before create: refused, since push never creates
 #   2  create: the datasheet's URL, 0 of 45 pages read, the PDF stored; creating again prints the same
-#   3  two pushes at once, pages 1-20 and 21-45: both land, 45 of 45 pages read
-#   4  push every page again: nothing sent, every page unchanged
-#   5  find it by an ordering code, and read page 23 by its name and its part
-#   6  remove the PDF's blob: the PDF answers 404, and every page is still served
+#   3  two pushes at once, pages 1-20 and 30-45: both land, 36 of 45 pages read, listed in page order
+#      with 21-29 not read yet
+#   4  push 21-29: the gap fills, 45 of 45 pages read
+#   5  push every page again: nothing sent, every page unchanged
+#   6  find it by an ordering code, and read page 23 by its name and its part
+#   7  remove the PDF's blob: the PDF answers 404, and every page is still served
 #
 # The PDF is made by datasheets_push.py, and so is the doc-IR, by a pdf2doc stand-in, so the
 # exercise needs no download and no docling. PDF2DOC runs the real one, such as
@@ -85,10 +87,10 @@ else
   no "create printed otherwise"
 fi
 
-step 3 "two pushes at once"
+step 3 "two pushes at once, leaving a gap"
 push --pages 1-20 >"$out/push1.out" 2>"$out/push1.err" &
 p1=$!
-push --pages 21-45 >"$out/push2.out" 2>"$out/push2.err" &
+push --pages 30-45 >"$out/push2.out" 2>"$out/push2.err" &
 p2=$!
 ok=1
 wait "$p1" || ok=0
@@ -97,14 +99,29 @@ tail -1 "$out/push1.err"
 tail -1 "$out/push2.err"
 cat "$out/push2.out"
 rpc GetDatasheet "{\"name\":\"$name\"}" >"$out/datasheet.json"
+rpc ListDatasheetPages "{\"parent\":\"$name\"}" >"$out/pages-gap.json"
 present=$(json "$out/datasheet.json" 'd.get("pagesPresent", 0)')
-if [ "$ok" = 1 ] && grep -q "pushed 20 pages: 20 parts sent" "$out/push1.err" && grep -q "pushed 25 pages: 25 parts sent" "$out/push2.err" && [ "$present" = 45 ]; then
-  pass "pages 1-20 and 21-45 landed at once, and the datasheet has 45 of 45 pages"
+order=$(json "$out/pages-gap.json" '",".join(str(p["number"]) for p in d["pages"])')
+want=$(python3 -I -c 'print(",".join(str(n) for n in list(range(1, 21)) + list(range(30, 46))))')
+echo "pages present: $present; listed: $order"
+if [ "$ok" = 1 ] && grep -q "pushed 20 pages: 20 parts sent" "$out/push1.err" && grep -q "pushed 16 pages: 16 parts sent" "$out/push2.err" &&
+  [ "$present" = 36 ] && [ "$order" = "$want" ]; then
+  pass "pages 1-20 and 30-45 landed at once: 36 of 45 pages, listed in order, 21-29 not read yet"
 else
   no "the parallel pushes answered otherwise, with $present pages present"
 fi
 
-step 4 "push every page again"
+step 4 "fill the gap"
+push --pages 21-29 >"$out/push-gap.out" 2>"$out/push-gap.err"
+tail -1 "$out/push-gap.err"
+cat "$out/push-gap.out"
+if grep -q "pushed 9 pages: 9 parts sent" "$out/push-gap.err" && grep -q "45 of 45 pages read" "$out/push-gap.out"; then
+  pass "pages 21-29 filled the gap: 45 of 45 pages"
+else
+  no "the gap push answered otherwise"
+fi
+
+step 5 "push every page again"
 push >"$out/push3.out" 2>"$out/push3.err"
 tail -1 "$out/push3.err"
 if grep -q "pushed 45 pages: 0 parts sent, 45 the server held; 0 pages recorded, 45 unchanged, 0 kept" "$out/push3.err"; then
@@ -113,7 +130,7 @@ else
   no "the push sent or changed something"
 fi
 
-step 5 "find it and read a page"
+step 6 "find it and read a page"
 rpc ListDatasheets '{"filter":"part = \"synth0104pwr\""}' >"$out/list.json"
 rpc GetDatasheetPage "{\"name\":\"$name/pages/23\"}" >"$out/page23.json"
 found=$(json "$out/list.json" 'len(d.get("datasheets", []))')
@@ -127,7 +144,7 @@ else
   no "the datasheet or its page 23 did not read back"
 fi
 
-step 6 "remove the PDF's blob"
+step 7 "remove the PDF's blob"
 pdfcode=$(curl -s -o /dev/null -w '%{http_code}' "$url/datasheets/pushed/$sum/pdf")
 # The uploads keep a blob at blobs/sha256/<first two hex digits>/<the rest>.
 blob=$(find "$out/uploads/blobs" -type f -path "*/${sum:0:2}/${sum:2}" | head -1)

@@ -133,11 +133,15 @@ func TestPagesNeedTheirDatasheetAndItsPDF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: other.GetContentHash(), Pages: otherRefs})
+	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Pages: f.refsOf[:1]})
+	if !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("pages with no producer answered %v, want an invalid argument", err)
+	}
+	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: other.GetContentHash(), Producer: "docpartstest/1", Pages: otherRefs})
 	if !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("pages of another PDF answered %v, want an invalid argument", err)
 	}
-	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Pages: f.refsOf[4:5]})
+	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Producer: "docpartstest/1", Pages: f.refsOf[4:5]})
 	var missing *MissingError
 	if !errors.As(err, &missing) || len(missing.Hashes) != 1 {
 		t.Errorf("a page whose part wasn't sent answered %v, want it named missing", err)
@@ -147,7 +151,7 @@ func TestPagesNeedTheirDatasheetAndItsPDF(t *testing.T) {
 	}
 	invalid := func(what string, pages ...*dsapi.DocumentPage) {
 		t.Helper()
-		_, err := f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Pages: pages})
+		_, err := f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Producer: "docpartstest/1", Pages: pages})
 		if !errors.Is(err, service.ErrInvalidArgument) {
 			t.Errorf("%s answered %v, want an invalid argument", what, err)
 		}
@@ -421,5 +425,71 @@ func TestAStorelessServerSaysSo(t *testing.T) {
 	}
 	if d, err := none.Document(context.Background(), strings.Repeat("a", 64)); d != nil || err != nil {
 		t.Errorf("a server with no store read a document %v (%v), want none", d, err)
+	}
+}
+
+// Two pushes leave a gap, and that is fine: one pushes pages 1-20 and another 30-50 of a 50-page PDF.
+// The datasheet reports 41 of 50 pages, lists them in page order, and has no record for 21 to 29. A
+// folder store lists its records by name, "10" before "2", so the order is the store's own.
+func TestPushesWithAGapListInPageOrder(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	pdf := docpartstest.PDF("TXB0104", 50)
+	d := docpartstest.Doc(pdf, "TXB0104", 50)
+	pages, refs, err := docparts.Pages(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "datasheets/" + strings.TrimPrefix(d.GetContentHash(), "sha256:")
+	if _, err := f.store.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{ContentHash: d.GetContentHash(), PageCount: 50}}); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	errs := make([]error, 2)
+	for i, r := range [][2]int{{30, 50}, {1, 20}} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			up := &dsapi.UploadDatasheetBlobsRequest{}
+			for _, p := range pages[r[0]-1 : r[1]] {
+				up.Parts = append(up.Parts, p.Bytes)
+			}
+			if _, errs[i] = f.store.UploadDatasheetBlobs(ctx, up); errs[i] != nil {
+				return
+			}
+			_, errs[i] = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: name, ContentHash: d.GetContentHash(), Producer: "docpartstest/1", Pages: refs[r[0]-1 : r[1]]})
+		}()
+	}
+	wg.Wait()
+	if errs[0] != nil || errs[1] != nil {
+		t.Fatalf("the pushes answered %v and %v", errs[0], errs[1])
+	}
+	rec, err := f.store.GetDatasheet(ctx, &dsapi.GetDatasheetRequest{Name: name})
+	if err != nil || rec.GetPagesPresent() != 41 || rec.GetPageCount() != 50 {
+		t.Errorf("the datasheet reports %d of %d pages (%v), want 41 of 50", rec.GetPagesPresent(), rec.GetPageCount(), err)
+	}
+	list, err := f.store.ListDatasheetPages(ctx, &dsapi.ListDatasheetPagesRequest{Parent: name})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []int32
+	for _, p := range list.GetPages() {
+		got = append(got, p.GetNumber())
+	}
+	var want []int32
+	for n := int32(1); n <= 50; n++ {
+		if n <= 20 || n >= 30 {
+			want = append(want, n)
+		}
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("the pages list as %v, want 1 to 20 then 30 to 50", got)
+	}
+	joined, err := f.store.Document(ctx, strings.TrimPrefix(name, "datasheets/"))
+	if err != nil || len(joined.GetPages()) != 41 || joined.GetPages()[20].GetNumber() != 30 {
+		t.Errorf("the doc-IR holds %d pages (%v), want 41 with page 30 after page 20", len(joined.GetPages()), err)
+	}
+	if err := doc.Validate(joined); err != nil {
+		t.Errorf("the doc-IR with a gap fails validation: %v", err)
 	}
 }

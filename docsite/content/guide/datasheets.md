@@ -257,8 +257,9 @@ the source URL, and its pages are still served.
 
 Push reads 20 pages at a time, which `--pages-per-run` changes, and sends only the pages the server
 lacks. `--pages 1-20` reads a range, so two machines can push `1-20` and `21-45` at once. Pushing a
-range again sends nothing. A datasheet with some pages read is normal, and the workbench says how
-many are read and shows the others with no regions. A server started with `--auth tokens` asks for
+range again sends nothing. A datasheet with some pages read is normal, gaps included. The workbench
+lists the runs read in page order, marks a gap such as 21-29 as not extracted yet, and shows its
+pages with no regions. A server started with `--auth tokens` asks for
 `AGNI_TOKEN` or the token `agni login` kept, as publishing a spec does.
 
 The workbench needs `--store`, `--uploads` and `--answers-store`, the values agni serve takes. The

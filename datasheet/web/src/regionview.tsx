@@ -273,7 +273,7 @@ function Workbench(props: {
       setSelected("");
       setNote(loadNote);
       // A pushed datasheet may have some pages read, and says how many of how many.
-      const pushed = partPages ? { present: docResp.pagesPresent, total: partPages.pageCount } : null;
+      const pushed = partPages ? { present: docResp.pagesPresent, total: partPages.pageCount, spans: partPages.spans() } : null;
       return { extracted: docResp.extracted, doc: docIR, extractAvailable: docResp.extractAvailable, pushed };
     },
   );
@@ -1025,7 +1025,18 @@ function Workbench(props: {
                     when={!d().pushed}
                     fallback={
                       <span class="ds-extracted ds-pushed">
-                        Pages {d().pushed?.present} of {d().pushed?.total} extracted
+                        Pages {d().pushed?.present} of {d().pushed?.total} extracted:{" "}
+                        <For each={d().pushed?.spans ?? []}>
+                          {(sp) => (
+                            <span
+                              class={sp.read ? "ds-span-read" : "ds-span-gap"}
+                              title={sp.read ? "extracted" : "not extracted yet"}
+                            >
+                              {sp.from === sp.to ? `${sp.from}` : `${sp.from}–${sp.to}`}
+                              {sp.read ? "" : " (not yet)"}{" "}
+                            </span>
+                          )}
+                        </For>
                       </span>
                     }
                   >
