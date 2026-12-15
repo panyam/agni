@@ -8,24 +8,19 @@ import {
   emptyProject,
   entryNotice,
   isOverridden,
-  projectLabel,
   PLAIN_LABEL,
 } from "./project.js";
 
-// ProjectBar is the top-bar strip that states which project the open design resolved to, and lets a
-// reader take that project's config back off. Why it exists is on project.ts.
+// ProjectBar is the top-bar strip that lets a reader take the open design's project config back off,
+// says when the open file is a companion of the design's entry, and shows a resolution failure. It
+// names no project (agni issue 2573). Why the toggle exists is on project.ts.
 //
 // The toggle answers "are these findings yours or the engine's" by subtraction, re-running the design
 // under the built-in catalog. It is hidden for a design with no project (canGoPlain).
 function ProjectBar(props: { state: () => ProjectState; onPlain: (plain: boolean) => void }) {
   return (
     <div class={`projbar${isOverridden(props.state()) ? " projbar-overridden" : ""}`}>
-      <span class="projbar-label" title="the project whose config produced the answers on screen">
-        project
-      </span>
-      <span class="projbar-name">{projectLabel(props.state())}</span>
-      {/* The control is labelled for the ACTION and the name beside it states the RESULT, so the two
-          do not render the same string twice when the box is ticked. */}
+      {/* The bar names no project (agni issue 2573). The crumb names a stored design's series. */}
       <Show when={canGoPlain(props.state())}>
         <label class="projbar-plain" title={`re-run this design under the ${PLAIN_LABEL}, ignoring its project's config`}>
           <input

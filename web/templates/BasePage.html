@@ -1358,12 +1358,9 @@
        is styled for the same reason the vocabulary bar's is, one level up: with the built-in catalog
        chosen, a project's rules are not running, and rules that do not run leave no trace to notice. */
     .projbar { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 0 6px; }
-    .projbar-label { color: var(--fg-888); text-transform: uppercase; letter-spacing: 0.04em; font-size: 9px; }
-    .projbar-name { color: var(--fg-444); font-weight: 600; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .projbar-plain { display: flex; align-items: center; gap: 3px; color: var(--fg-666); cursor: pointer; }
     .projbar-plain-box { margin: 0; }
     .projbar-overridden { background: var(--bg-fffbeb); border: 1px solid var(--line-fde68a); border-radius: 4px; }
-    .projbar-overridden .projbar-name { color: var(--fg-b45309); }
     /* The companion notice names another file and is the one line here a reader must not miss, so it
        gets the same bounded-and-ellipsised treatment the convention error gets: full text on hover,
        fixed top-bar height regardless of how long a design's entry name runs. */

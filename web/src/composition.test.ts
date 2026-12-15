@@ -310,8 +310,9 @@ describe("a deep-link open reaches every service the page needs", () => {
   // End to end through the real root, a stubbed resolution reaches the real bar and renders. This
   // assertion fails if the project bar is ever unwired again, and it does not depend on how the
   // wiring is spelled.
+  // The bar names no project (agni issue 2573). It offers the opt-out only once a project resolves.
   it("renders the resolved project into the bar", () => {
-    expect(document.querySelector(".projbar")?.textContent ?? "").toContain("Demo project");
+    expect(document.querySelector(".projbar .projbar-plain-box"), "the bar offers no opt-out, so no project reached it").not.toBeNull();
   });
 });
 

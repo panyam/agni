@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
 import { projectBarIsland } from "./projectbar.jsx";
-import { type ProjectState, emptyProject, NO_PROJECT_LABEL, PLAIN_LABEL } from "./project.js";
+import { type ProjectState, emptyProject, NO_PROJECT_LABEL } from "./project.js";
 
 function mount(over: Partial<ProjectState> = {}) {
   const onPlain = vi.fn();
@@ -21,16 +21,15 @@ const inProject: Partial<ProjectState> = {
 };
 
 describe("projectBar", () => {
-  it("names the project whose config produced the answers", () => {
-    const { el } = mount(inProject);
-    expect(el.querySelector(".projbar-name")?.textContent).toBe("Sample Board");
-  });
-
-  // Blank reads as "still resolving", and belonging to no project is an ordinary answer rather than a
-  // missing one, since most files on a mounted folder are in no project at all.
-  it("states no-project rather than going blank", () => {
-    const { el } = mount({});
-    expect(el.querySelector(".projbar-name")?.textContent).toBe(NO_PROJECT_LABEL);
+  // The bar names no project, in one or in none (agni issue 2573).
+  it("shows no project label", () => {
+    for (const over of [inProject, {}]) {
+      const { el } = mount(over);
+      expect(el.querySelector(".projbar-name")).toBeNull();
+      expect(el.querySelector(".projbar-label")).toBeNull();
+      expect(el.textContent).not.toContain(NO_PROJECT_LABEL);
+      document.body.replaceChildren();
+    }
   });
 
   it("offers the built-in-catalog opt-out for a design in a project, and emits the choice", () => {
@@ -51,9 +50,9 @@ describe("projectBar", () => {
 
   // The acceptance criterion from the issue is that viewing a project design under the built-in
   // catalog is visible on screen, not merely remembered from a control someone touched.
-  it("says the built-in catalog is in effect, and styles that state", () => {
+  it("styles the built-in catalog's state, with the opt-out ticked", () => {
     const { el } = mount({ ...inProject, plain: true });
-    expect(el.querySelector(".projbar-name")?.textContent).toBe(PLAIN_LABEL);
+    expect((el.querySelector(".projbar-plain-box") as HTMLInputElement).checked).toBe(true);
     expect(el.querySelector(".projbar")?.className).toContain("projbar-overridden");
   });
 

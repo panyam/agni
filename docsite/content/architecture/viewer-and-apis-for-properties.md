@@ -26,7 +26,7 @@ Much of this extends work mission #1264 built.
 | Coverage panel, `GetInterfaceCoverage` | each detected interface, each required signal with its state | the Groups panel, and Coverage goes |
 | Walk panel, `WalkDesign`, `ListWalkKinds` | a walk by kind from a pin, and goal questions | the Paths panel over `FindPaths` |
 | Rules panel, `ListRules` | the catalog, selection, availability | the same, with each rule's template, params, pack and implementation |
-| Project bar and convention bar | the project in effect, and a built-in catalog toggle | the stack bar |
+| Project bar and convention bar | a built-in catalog toggle, with no project named (agni issue 2573) | the stack bar |
 | `LexiconService` | `GetLexicon`, `ExplainNet`, `CompareLexicons`, `RenderConvention` | a view over `PropertyService`, deprecated |
 | `LibraryService`, `RuleSetService` | a library or a rule set as one `AnalysisConfig` with files (agni issue 2451) | the same document, read part by part, edited through drafts |
 
