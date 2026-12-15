@@ -718,6 +718,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.asserts.is_empty() {
             len += 1;
         }
+        if !self.approved_parts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.AnalysisConfig", len)?;
         if let Some(v) = self.conventions.as_ref() {
             struct_ser.serialize_field("conventions", v)?;
@@ -770,6 +773,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.asserts.is_empty() {
             struct_ser.serialize_field("asserts", &self.asserts)?;
         }
+        if !self.approved_parts.is_empty() {
+            struct_ser.serialize_field("approvedParts", &self.approved_parts)?;
+        }
         struct_ser.end()
     }
 }
@@ -808,6 +814,8 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             "group_kinds",
             "groupKinds",
             "asserts",
+            "approved_parts",
+            "approvedParts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -829,6 +837,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             EdgeClasses,
             GroupKinds,
             Asserts,
+            ApprovedParts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -867,6 +876,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             "edgeClasses" | "edge_classes" => Ok(GeneratedField::EdgeClasses),
                             "groupKinds" | "group_kinds" => Ok(GeneratedField::GroupKinds),
                             "asserts" => Ok(GeneratedField::Asserts),
+                            "approvedParts" | "approved_parts" => Ok(GeneratedField::ApprovedParts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -903,6 +913,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                 let mut edge_classes__ = None;
                 let mut group_kinds__ = None;
                 let mut asserts__ = None;
+                let mut approved_parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Conventions => {
@@ -1013,6 +1024,12 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             }
                             asserts__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ApprovedParts => {
+                            if approved_parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvedParts"));
+                            }
+                            approved_parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(AnalysisConfig {
@@ -1033,6 +1050,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                     edge_classes: edge_classes__.unwrap_or_default(),
                     group_kinds: group_kinds__.unwrap_or_default(),
                     asserts: asserts__.unwrap_or_default(),
+                    approved_parts: approved_parts__.unwrap_or_default(),
                 })
             }
         }

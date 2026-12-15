@@ -9,6 +9,7 @@ package webapi
 import (
 	checks "github.com/panyam/agni/gen/go/agni/v1/checks"
 	config "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -157,9 +158,13 @@ type AnalysisConfig struct {
 	Bom *config.BomMapping `protobuf:"bytes,16,opt,name=bom,proto3" json:"bom,omitempty"`
 	// edge_classes, group_kinds and asserts say what to check, as a rule set does (agni 2491). They
 	// load and are checked, and nothing evaluates them yet.
-	EdgeClasses   map[string]*config.EdgeClass `protobuf:"bytes,17,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	GroupKinds    map[string]*config.GroupKind `protobuf:"bytes,18,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Asserts       []*config.Assert             `protobuf:"bytes,19,rep,name=asserts,proto3" json:"asserts,omitempty"`
+	EdgeClasses map[string]*config.EdgeClass `protobuf:"bytes,17,rep,name=edge_classes,json=edgeClasses,proto3" json:"edge_classes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	GroupKinds  map[string]*config.GroupKind `protobuf:"bytes,18,rep,name=group_kinds,json=groupKinds,proto3" json:"group_kinds,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Asserts     []*config.Assert             `protobuf:"bytes,19,rep,name=asserts,proto3" json:"asserts,omitempty"`
+	// approved_parts are the parts the team approves, each with every maker part it may be built with,
+	// `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+	// one of the same part_number. A design read under this config carries them.
+	ApprovedParts []*ir.ApprovedPart `protobuf:"bytes,21,rep,name=approved_parts,json=approvedParts,proto3" json:"approved_parts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -310,6 +315,13 @@ func (x *AnalysisConfig) GetGroupKinds() map[string]*config.GroupKind {
 func (x *AnalysisConfig) GetAsserts() []*config.Assert {
 	if x != nil {
 		return x.Asserts
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetApprovedParts() []*ir.ApprovedPart {
+	if x != nil {
+		return x.ApprovedParts
 	}
 	return nil
 }
@@ -605,7 +617,7 @@ var File_agni_v1_webapi_config_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\"\xb5\t\n" +
+	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x13agni/v1/ir/ir.proto\"\xf6\t\n" +
 	"\x0eAnalysisConfig\x12B\n" +
 	"\vconventions\x18\x01 \x01(\v2 .agni.v1.config.NamingConventionR\vconventions\x12!\n" +
 	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12!\n" +
@@ -628,7 +640,8 @@ const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\fedge_classes\x18\x11 \x03(\v2/.agni.v1.webapi.AnalysisConfig.EdgeClassesEntryR\vedgeClasses\x12O\n" +
 	"\vgroup_kinds\x18\x12 \x03(\v2..agni.v1.webapi.AnalysisConfig.GroupKindsEntryR\n" +
 	"groupKinds\x120\n" +
-	"\aasserts\x18\x13 \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x1a>\n" +
+	"\aasserts\x18\x13 \x03(\v2\x16.agni.v1.config.AssertR\aasserts\x12?\n" +
+	"\x0eapproved_parts\x18\x15 \x03(\v2\x18.agni.v1.ir.ApprovedPartR\rapprovedParts\x1a>\n" +
 	"\x10LibraryDocsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aY\n" +
@@ -682,9 +695,10 @@ var file_agni_v1_webapi_config_proto_goTypes = []any{
 	(*config.DesignIntent)(nil),     // 9: agni.v1.config.DesignIntent
 	(*config.BomMapping)(nil),       // 10: agni.v1.config.BomMapping
 	(*config.Assert)(nil),           // 11: agni.v1.config.Assert
-	(*checks.ReviewManifest)(nil),   // 12: agni.v1.checks.ReviewManifest
-	(*config.EdgeClass)(nil),        // 13: agni.v1.config.EdgeClass
-	(*config.GroupKind)(nil),        // 14: agni.v1.config.GroupKind
+	(*ir.ApprovedPart)(nil),         // 12: agni.v1.ir.ApprovedPart
+	(*checks.ReviewManifest)(nil),   // 13: agni.v1.checks.ReviewManifest
+	(*config.EdgeClass)(nil),        // 14: agni.v1.config.EdgeClass
+	(*config.GroupKind)(nil),        // 15: agni.v1.config.GroupKind
 }
 var file_agni_v1_webapi_config_proto_depIdxs = []int32{
 	8,  // 0: agni.v1.webapi.AnalysisConfig.conventions:type_name -> agni.v1.config.NamingConvention
@@ -696,15 +710,16 @@ var file_agni_v1_webapi_config_proto_depIdxs = []int32{
 	6,  // 6: agni.v1.webapi.AnalysisConfig.edge_classes:type_name -> agni.v1.webapi.AnalysisConfig.EdgeClassesEntry
 	7,  // 7: agni.v1.webapi.AnalysisConfig.group_kinds:type_name -> agni.v1.webapi.AnalysisConfig.GroupKindsEntry
 	11, // 8: agni.v1.webapi.AnalysisConfig.asserts:type_name -> agni.v1.config.Assert
-	12, // 9: agni.v1.webapi.NamedChecklist.manifest:type_name -> agni.v1.checks.ReviewManifest
-	0,  // 10: agni.v1.webapi.OverlayConfig.config:type_name -> agni.v1.webapi.AnalysisConfig
-	13, // 11: agni.v1.webapi.AnalysisConfig.EdgeClassesEntry.value:type_name -> agni.v1.config.EdgeClass
-	14, // 12: agni.v1.webapi.AnalysisConfig.GroupKindsEntry.value:type_name -> agni.v1.config.GroupKind
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	12, // 9: agni.v1.webapi.AnalysisConfig.approved_parts:type_name -> agni.v1.ir.ApprovedPart
+	13, // 10: agni.v1.webapi.NamedChecklist.manifest:type_name -> agni.v1.checks.ReviewManifest
+	0,  // 11: agni.v1.webapi.OverlayConfig.config:type_name -> agni.v1.webapi.AnalysisConfig
+	14, // 12: agni.v1.webapi.AnalysisConfig.EdgeClassesEntry.value:type_name -> agni.v1.config.EdgeClass
+	15, // 13: agni.v1.webapi.AnalysisConfig.GroupKindsEntry.value:type_name -> agni.v1.config.GroupKind
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_config_proto_init() }

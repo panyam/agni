@@ -153,6 +153,11 @@ pub struct AnalysisConfig {
     pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
     #[prost(message, repeated, tag="19")]
     pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
+    /// approved_parts are the parts the team approves, each with every maker part it may be built with,
+    /// `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+    /// one of the same part_number. A design read under this config carries them.
+    #[prost(message, repeated, tag="21")]
+    pub approved_parts: ::prost::alloc::vec::Vec<super::ir::ApprovedPart>,
 }
 /// NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
 /// that name.
