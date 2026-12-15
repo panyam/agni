@@ -230,6 +230,7 @@ func TestParamsJSONIsTheRecordItself(t *testing.T) {
 // visibly wrong answer rather than an identical one.
 func TestParamsLayersTheProjectOverTheFlag(t *testing.T) {
 	proj := t.TempDir()
+	stopDatasheetsAtEnd(t)
 	mk := func(rel, body string) {
 		p := filepath.Join(proj, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
