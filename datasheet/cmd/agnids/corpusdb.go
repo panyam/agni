@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -21,7 +23,7 @@ func corpusCmd() *cobra.Command {
 		Use:   "corpus",
 		Short: "Load a corpus folder into --store, or write the store's corpus out as a folder",
 	}
-	c.AddCommand(corpusImportCmd(), corpusExportCmd())
+	c.AddCommand(corpusImportCmd(), corpusExportCmd(), corpusDeleteCmd())
 	return c
 }
 
@@ -151,5 +153,69 @@ It may be a bucket prefix.
 		},
 	}
 	f.add(c)
+	return c
+}
+
+// importOnce loads the corpus at folder into kept when kept holds none yet (agni issue 2537). A folder
+// holding nothing, such as a bucket prefix nobody wrote, loads nothing, so a later start can still
+// import it.
+func importOnce(ctx context.Context, kept *corpusdb.Corpus, folder string, notes io.Writer, opts ...storeurl.Option) error {
+	empty, err := kept.Empty(ctx)
+	if err != nil || !empty {
+		return err
+	}
+	src, err := openCorpusURL(ctx, folder, false, opts...)
+	if err != nil {
+		return err
+	}
+	fsys, err := src.FS(ctx)
+	if err != nil {
+		return err
+	}
+	es, err := fs.ReadDir(fsys, ".")
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if !slices.ContainsFunc(es, func(e fs.DirEntry) bool { return !strings.HasPrefix(e.Name(), ".") }) {
+		return nil
+	}
+	if err := kept.Import(ctx, fsys); err != nil {
+		return err
+	}
+	specs, gen, err := kept.List(ctx)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(notes, "note: imported the corpus at %s into --store: %d specs, generation %d\n", folder, len(specs), gen)
+	return nil
+}
+
+func corpusDeleteCmd() *cobra.Command {
+	var store string
+	c := &cobra.Command{
+		Use:   "delete",
+		Short: "Delete the corpus --store holds",
+		Long: `Delete every record of the corpus in --store: its specs, drafts, listing and derived files.
+Pushed datasheets and their pages stay. Export it first to keep a copy.
+
+  agnids corpus delete --store postgres://agni@db/agni`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if store == "" {
+				return fmt.Errorf("--store is required")
+			}
+			st, _, err := storeurl.Open(store, "")
+			if err != nil {
+				return err
+			}
+			defer st.Close()
+			if err := st.Records.DeleteDir(cmd.Context(), corpusdb.Kind); err != nil {
+				return err
+			}
+			fmt.Fprintln(cmd.OutOrStdout(), "deleted the corpus in --store")
+			return nil
+		},
+	}
+	c.Flags().StringVar(&store, "store", "", "agni serve's --store, which holds the corpus (required)")
 	return c
 }
