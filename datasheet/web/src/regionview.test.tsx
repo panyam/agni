@@ -4,8 +4,9 @@ import { workbenchIsland } from "./regionview.jsx";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import { fitInto } from "@agni/web-shared/panzoom.js";
 import { emptySpec } from "./bank.js";
-import { create } from "@bufbuild/protobuf";
-import { DocumentSchema } from "./gen/agni/v1/doc/doc_pb.js";
+import { create, toBinary } from "@bufbuild/protobuf";
+import { DocumentSchema, PageSchema } from "./gen/agni/v1/doc/doc_pb.js";
+import { DocumentCatalogSchema } from "./gen/agni/v1/dsapi/datasheets_pb.js";
 import { ProposeCandidatesResponseSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { LimitKind } from "./gen/agni/v1/param/param_pb.js";
 
@@ -27,7 +28,22 @@ const client = vi.hoisted(() => ({
   extractDocIR: vi.fn(async () => ({})),
   proposeCandidates: vi.fn(async () => ({ extracted: true, refused: 0, candidates: [] as unknown[] })),
 }));
-vi.mock("./api.js", () => ({ datasheetClient: () => client }));
+// A pushed datasheet's record and parts (agni issue 2577): the catalog and each page, by hash.
+const pushed = vi.hoisted(() => ({
+  parts: new Map<string, ArrayBuffer>(),
+  fetched: [] as string[],
+  store: { getDatasheet: async () => ({ catalog: { hash: "catalog" } }) },
+}));
+vi.mock("./api.js", () => ({
+  datasheetClient: () => client,
+  datasheetStoreClient: () => pushed.store,
+  partFetcher: () => async (ref: { hash: string }) => {
+    pushed.fetched.push(ref.hash);
+    const b = pushed.parts.get(ref.hash);
+    if (!b) throw new Error(`no part ${ref.hash}`);
+    return b;
+  },
+}));
 
 // PAGE_PTS is the stub page's size in PDF points, roughly US Letter, so the fit assertion below is
 // a real ratio rather than a number that happens to come out even.
@@ -293,5 +309,43 @@ describe("locating a region", () => {
     expect(at().ty + (table.y + table.height / 2) * scale).toBeCloseTo(VIEWPORT_H / 2, 1);
     expect(cssScaleOf(el)).toBeCloseTo(1, 3);
     expect(el.querySelector(".ds-region.selected")).toBeTruthy();
+  });
+});
+
+// A pushed datasheet opens from its header, and each page's regions come from its part when the
+// person reaches the page, with the pages beside it fetched ahead (agni issue 2577).
+describe("a pushed datasheet", () => {
+  it("reads each page's regions from its part as the person reaches it", async () => {
+    const buf = (b: Uint8Array): ArrayBuffer => b.slice().buffer as ArrayBuffer;
+    pushed.parts.clear();
+    pushed.fetched.length = 0;
+    const n = 5;
+    for (let i = 1; i <= n; i++) {
+      const page = create(PageSchema, { number: i, width: PAGE_W, height: PAGE_H, tables: [{ id: `p${i}.t1`, bbox: { x: 72, y: 100, width: 300, height: 80 } }] });
+      pushed.parts.set(`page-${i}`, buf(toBinary(PageSchema, page)));
+    }
+    const catalog = create(DocumentCatalogSchema, {
+      contentHash: "sha256:txb",
+      pageCount: n,
+      pages: Array.from({ length: n }, (_, i) => ({ number: i + 1, part: { hash: `page-${i + 1}` } })),
+    });
+    pushed.parts.set("catalog", buf(toBinary(DocumentCatalogSchema, catalog)));
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      datasheet: "datasheets/txb",
+      document: create(DocumentSchema, { contentHash: "sha256:txb", title: "TXB0104", pageCount: n }),
+    } as never);
+    const { el, view } = openWorkbench();
+
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
+    expect(client.getDocument).toHaveBeenLastCalledWith(expect.objectContaining({ pagesFromParts: true }));
+    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["catalog", "page-1", "page-2"]));
+
+    // The stub PDF has 3 pages, so page 3 is its last, and the catalog's page 4 is fetched ahead.
+    view.locate(3, "p3.t1");
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p3.t1"]')).toBeTruthy());
+    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["catalog", "page-1", "page-2", "page-3", "page-4"]));
+    expect(el.querySelector('[data-region="p1.t1"]')).toBeNull();
   });
 });
