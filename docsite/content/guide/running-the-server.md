@@ -404,7 +404,12 @@ mounted folder show the "Use a board…" strip instead, since neither can change
 design's new version through `/designs/<id>/view`, keeping the page's `ruleset=`, so the viewer reopens
 on its first sheet. A refused upload leaves the page where it is and shows the server's message.
 
-The viewer's top bar has an **Add** menu beside "Open files…" on the same designs (agni issue 2569).
+The viewer's top bar has an **Open** menu on every page (agni issue 2569). It lists the server's stored
+designs by series, with a search box over titles and names. Picking one opens its viewer page, and the
+open design is marked. The menu's last item, **From your machine…**, opens the Load page for files on
+the reader's own machine. A server that keeps no designs shows only that item.
+
+Beside it, an **Add** menu shows on the same designs as the slots.
 Say a design has a schematic and no board yet. **Add board…** opens a picker, and the reader picks the
 `.kicad_pcb` with its `.kicad_pro`, or the board's folder. The menu offers a schematic, board, netlist
 and symbol library. A slot the design already holds reads **Replace** in place of **Add**. A symbol
