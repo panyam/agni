@@ -343,7 +343,26 @@ func (s *QueryService) read(ctx context.Context, snap Snap, qs ...query.Query) (
 	if err != nil {
 		return nil, err
 	}
-	return &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap, parts: s.boardParts, sheetParts: s.sheetParts}, nil
+	d := &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap, parts: s.boardParts, sheetParts: s.sheetParts}
+	if drawingTierFor(reg, qs...) {
+		if err := d.attachDrawing(ctx); err != nil {
+			return nil, err
+		}
+	}
+	return d, nil
+}
+
+// drawingTierFor reports whether any of qs names a drawing relation, its own rules and the library
+// members it calls included, as boardTierFor reads them (agni issue 2591).
+func drawingTierFor(reg *facts.Registry, qs ...query.Query) bool {
+	for _, q := range qs {
+		for _, rel := range query.Calls(reg, q) {
+			if check.TierOf(rel) == check.TierDrawing {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // boardTierFor returns ReadBoard when any of qs names a board.* relation or predicate. A query's own
