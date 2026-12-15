@@ -155,14 +155,14 @@ groups:
       - ./service
 
   # make testall-stores: hack/test_stores.sh's packages on postgres, and agnids from the datasheet
-  # module. It builds ui first. cmd/agni's tests read the same files as in the go group.
+  # module. It builds ui first. cmd/agni's tests read the same files as in the go group, except the
+  # docsite and deploy/: their tests check flags, commands and the chart, never a store, and the go
+  # group runs them.
   stores:
     paths:
       - web/**
       - web-shared/**
-      - docsite/**
       - demo/**
-      - deploy/**
       - clients/wirefixtures/**
     go:
       - ./internal/records/...
