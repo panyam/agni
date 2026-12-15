@@ -8,6 +8,7 @@ import "agni/v1/candidate/candidate.proto";
 import "agni/v1/doc/doc.proto";
 import "agni/v1/param/listing.proto";
 import "agni/v1/param/param.proto";
+import "google/protobuf/timestamp.proto";
 
 // This file defines DatasheetService, the datasheet PRODUCER's API. It is in a package of its own
 // rather than agni.v1.webapi, so the engine's API has no producer message (C34, agni issue 744).
@@ -150,6 +151,11 @@ message Draft {
   // version is an opaque token, the stored draft's content hash. The client passes it back as
   // base_version on its next save.
   string version = 4;
+  // updated_by names who saved the draft last, as the transport named the caller, and update_time
+  // when (agni issue 2578). Both are empty on a draft saved before they were kept, and on a server
+  // with no sign-in updated_by is empty. Output only: SaveDraft sets them.
+  string updated_by = 5;
+  google.protobuf.Timestamp update_time = 6;
 }
 
 message GetDraftRequest {
@@ -166,7 +172,8 @@ message GetDraftResponse {
 }
 
 message ListDraftsRequest {
-  // document_uri names a datasheet; every draft citing it is returned.
+  // document_uri names a datasheet; every draft citing it is returned. Empty returns every draft, as
+  // the workbench's landing page lists them (agni issue 2578).
   string document_uri = 1;
 }
 

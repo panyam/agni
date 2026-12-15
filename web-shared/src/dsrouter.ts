@@ -81,3 +81,19 @@ export function parseResolveUrl(pathname: string): DsResolve | null {
   if (segs.length === 0) return null;
   return { mpn: segs[0], symbol: segs[1] ?? "" };
 }
+
+// A pushed datasheet's page is /datasheets/<id>, where id is the 64 lowercase hex digits of its PDF's
+// SHA-256 (agni issues 2577, 2578). It is the URL `agnids datasheets create` prints. A browser asks
+// for the page there, and an API client gets the record as JSON from the same URL.
+const DS_PUSHED = /^\/datasheets\/([0-9a-f]{64})\/?$/;
+
+// pushedToUrl renders a pushed datasheet's id, or its name "datasheets/<id>", as its page's URL.
+export function pushedToUrl(idOrName: string): string {
+  return "/datasheets/" + idOrName.replace(/^datasheets\//, "");
+}
+
+// parsePushedUrl reads a pushed datasheet's id back out of a pathname, or returns null when the path
+// names none. Any other single segment under /datasheets/, such as healthz, is not a datasheet.
+export function parsePushedUrl(pathname: string): string | null {
+  return DS_PUSHED.exec(pathname)?.[1] ?? null;
+}

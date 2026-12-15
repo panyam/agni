@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/panyam/agni/datasheet/folder"
 
@@ -20,6 +21,8 @@ import (
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // ErrConflict is the optimistic-concurrency failure. A SaveDraft gets it when its base_version no
@@ -57,7 +60,8 @@ type StoredLoader interface {
 // Get matches an MPN case-insensitively and returns (nil, false, nil) when there is no draft. A part
 // number can have a draft per maker (agni issue 2503). maker picks one, and an empty maker picks the
 // draft naming none, or the part number's only draft. Publish picks its draft the same way.
-// ListByDocument returns the drafts citing a datasheet URI, ordered by MPN. Save is
+// ListByDocument returns the drafts citing a datasheet URI, ordered by MPN, or every draft for an
+// empty URI. Save is
 // compare-and-swap. baseVersion must equal the stored version, and an empty baseVersion asserts
 // absence. Otherwise Save returns ErrConflict. On success it returns the new version. Publish
 // validates the draft and makes it the current published spec. It returns a *PublishRefused when
@@ -120,6 +124,15 @@ type DatasheetService struct {
 	extractor   DocExtractor
 	annotations AnnotationStore
 	sources     []candidate.Source
+	// clock stamps a saved draft's update_time. Nil reads time.Now, and a test sets it.
+	clock func() time.Time
+}
+
+func (s *DatasheetService) now() time.Time {
+	if s.clock != nil {
+		return s.clock()
+	}
+	return time.Now()
 }
 
 // NewDatasheetService returns a DatasheetService backed by the given doc-IR loader, draft store,
@@ -246,13 +259,15 @@ func (s *DatasheetService) GetDraft(ctx context.Context, req *dsapi.GetDraftRequ
 	return &dsapi.GetDraftResponse{Found: found, Draft: d}, nil
 }
 
-// ListDrafts returns the drafts citing a datasheet.
+// ListDrafts returns the drafts citing a datasheet, or every draft when the request names none.
 func (s *DatasheetService) ListDrafts(ctx context.Context, req *dsapi.ListDraftsRequest) (*dsapi.ListDraftsResponse, error) {
 	if s.drafts == nil {
 		return nil, ErrNoCorpus
 	}
-	if _, err := service.ParseArtifactURI(req.GetDocumentUri()); err != nil {
-		return nil, err
+	if req.GetDocumentUri() != "" {
+		if _, err := service.ParseArtifactURI(req.GetDocumentUri()); err != nil {
+			return nil, err
+		}
 	}
 	ds, err := s.drafts.ListByDocument(ctx, req.GetDocumentUri())
 	if err != nil {
@@ -285,6 +300,11 @@ func (s *DatasheetService) SaveDraft(ctx context.Context, req *dsapi.SaveDraftRe
 	// after the write, whether the draft is any good. Rejecting an invalid save would leave the
 	// author with a document they cannot save and cannot fix through the UI. PublishDraft
 	// validates.
+	//
+	// The draft records who saved it and when, for the landing page's list (agni issue 2578).
+	d = proto.Clone(d).(*dsapi.Draft)
+	d.UpdatedBy = service.CallerFrom(ctx).Subject
+	d.UpdateTime = timestamppb.New(s.now())
 	version, err := s.drafts.Save(ctx, d, req.GetBaseVersion())
 	if err != nil {
 		return nil, err

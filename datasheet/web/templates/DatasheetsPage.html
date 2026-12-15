@@ -2,6 +2,112 @@
 
 {{ define "HeadExtra" }}
 <style>
+  /* Colours for the landing page and the pushed datasheet's page (agni issue 2578). Their rules name
+     these variables, never a colour. */
+  :root {
+    --ds-fg: #1c1c1c;
+    --ds-muted: #6b6b6b;
+    --ds-faint: #999;
+    --ds-border: #ddd;
+    --ds-rule: #eee;
+    --ds-panel: #fff;
+    --ds-wash: #f7f7f5;
+    --ds-accent: #2563eb;
+    --ds-accent-fg: #fff;
+    --ds-accent-wash: #eef3fe;
+    --ds-ok: #1a7e3f;
+    --ds-ok-wash: #e7f5ec;
+    --ds-warn: #b9770f;
+    --ds-warn-wash: #fdf5e6;
+    --ds-bad: #b00;
+    --ds-bad-wash: #fdf0ee;
+    --ds-code: #f3f3f0;
+  }
+  /* The main area shows one hole at a time, as the body's data-ds-view says. */
+  body[data-ds-view="landing"] #ds-view,
+  body[data-ds-view="pushed"] #ds-view,
+  body:not([data-ds-view="landing"]) #ds-landing,
+  body:not([data-ds-view="pushed"]) #ds-pushed { display: none; }
+  body[data-ds-view="landing"] .ds-extracted-sec,
+  body[data-ds-view="pushed"] .ds-extracted-sec { display: none; }
+  /* A pushed datasheet's page (agni 2578): a header, a page bar, and the page at the viewport's width. */
+  #ds-pushed, .pv-page { height: 100%; }
+  .pv-page { display: flex; flex-direction: column; background: var(--ds-panel); color: var(--ds-fg); }
+  .pv-head { flex: 0 0 auto; padding: 10px 14px 8px; border-bottom: 1px solid var(--ds-border); }
+  .pv-title { font-size: 16px; margin: 0 0 2px; }
+  .pv-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--ds-muted); font-size: 12px; margin-bottom: 4px; }
+  .pv-parts { font-weight: 600; color: var(--ds-fg); }
+  .pv-extracted { font-size: 12px; color: var(--ds-ok); font-weight: 600; }
+  .pv-span { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; color: var(--ds-ok); }
+  .pv-span-gap { color: var(--ds-faint); font-weight: 400; }
+  .pv-span:hover { text-decoration: underline; }
+  .pv-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 14px; border-bottom: 1px solid var(--ds-border); font-size: 12px; }
+  .pv-state-read { color: var(--ds-ok); }
+  .pv-state-gap { color: var(--ds-warn); }
+  .pv-body { flex: 1 1 auto; min-height: 0; display: flex; }
+  .pv-viewport { flex: 1 1 auto; min-width: 0; overflow: auto; background: var(--ds-wash); padding: 16px; }
+  .pv-sheet { position: relative; width: 100%; max-width: 900px; margin: 0 auto; background: var(--ds-panel); box-shadow: 0 1px 6px var(--ds-border); }
+  .pv-sheet canvas { display: block; width: 100%; height: 100%; }
+  .pv-region { position: absolute; box-sizing: border-box; border: 1.5px solid var(--ds-accent); background: var(--ds-accent-wash); opacity: 0.85; cursor: pointer; }
+  .pv-region.kind-figure { border-color: var(--ds-ok); background: var(--ds-ok-wash); }
+  .pv-region.selected { outline: 2px solid var(--ds-warn); z-index: 2; }
+  .pv-nopdf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--ds-warn); background: var(--ds-warn-wash); border-radius: 4px; font-size: 12px; }
+  .pv-nopdf-label { font-weight: 600; color: var(--ds-warn); }
+  .pv-source { color: var(--ds-accent); }
+  .pv-attach { border: 1px solid var(--ds-accent); background: var(--ds-accent); color: var(--ds-accent-fg); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+  .pv-attach input { display: none; }
+  .pv-attach-ok { margin: 6px 0; font-size: 12px; color: var(--ds-ok); }
+  .pv-text { position: absolute; font-size: 11px; line-height: 1.25; color: var(--ds-fg); overflow: hidden; }
+  .pv-text.selected { outline: 2px solid var(--ds-warn); background: var(--ds-warn-wash); }
+  .pv-facts { flex: 0 0 300px; overflow: auto; border-left: 1px solid var(--ds-border); padding: 10px; background: var(--ds-panel); }
+  .pv-facts h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ds-muted); margin: 0 0 6px; }
+  .pv-fact-list { list-style: none; margin: 0; padding: 0; }
+  .pv-fact { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; text-align: left; border: 1px solid transparent; border-bottom-color: var(--ds-rule); background: none; font: inherit; font-size: 12px; color: inherit; padding: 5px 4px; cursor: pointer; }
+  .pv-fact:hover { background: var(--ds-accent-wash); }
+  .pv-fact-name { font-weight: 600; }
+  .pv-fact-val { color: var(--ds-muted); }
+  .pv-fact-part, .pv-cite { font-size: 11px; color: var(--ds-faint); }
+  .pv-quote { grid-column: 1 / -1; font-size: 11px; background: var(--ds-code); padding: 2px 4px; border-radius: 3px; }
+  .pv-region-tag { position: absolute; top: -15px; left: -1px; font-size: 10px; background: var(--ds-panel); color: var(--ds-fg); padding: 0 3px; white-space: nowrap; pointer-events: none; }
+  #ds-landing { height: 100%; overflow: auto; background: var(--ds-panel); }
+  .ld-page { max-width: 980px; margin: 0 auto; padding: 24px 28px 48px; color: var(--ds-fg); }
+  .ld-title { font-size: 20px; margin: 0 0 4px; }
+  .ld-lead { color: var(--ds-muted); margin: 0 0 16px; }
+  .ld-link { border: 0; background: none; padding: 0; font: inherit; color: var(--ds-accent); cursor: pointer; text-decoration: underline; }
+  .ld-sec { margin: 0 0 22px; }
+  .ld-sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ds-muted); margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--ds-rule); display: flex; align-items: baseline; gap: 10px; }
+  .ld-search-label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+  .ld-search-input { font: inherit; font-size: 15px; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ds-border); border-radius: 6px; color: var(--ds-fg); }
+  .ld-search-input:focus { outline: 2px solid var(--ds-accent-wash); border-color: var(--ds-accent); }
+  .ld-note, .ld-none { color: var(--ds-faint); font-size: 12px; padding: 6px 0; }
+  .ld-results, .ld-list { list-style: none; margin: 6px 0 0; padding: 0; }
+  .ld-result, .ld-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 4px; border-bottom: 1px solid var(--ds-rule); }
+  .ld-part { font-weight: 600; color: var(--ds-accent); text-decoration: none; }
+  .ld-part:hover { text-decoration: underline; }
+  .ld-maker, .ld-meta { color: var(--ds-muted); font-size: 12px; }
+  .ld-badge { font-size: 11px; padding: 0 7px; border-radius: 9px; border: 1px solid var(--ds-border); background: var(--ds-wash); color: var(--ds-muted); }
+  .ld-badge-published { border-color: var(--ds-ok); background: var(--ds-ok-wash); color: var(--ds-ok); }
+  .ld-badge-draft { border-color: var(--ds-warn); background: var(--ds-warn-wash); color: var(--ds-warn); }
+  .ld-badge-datasheet { border-color: var(--ds-accent); background: var(--ds-accent-wash); color: var(--ds-accent); }
+  .ld-toggle { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  .ld-symbols { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+  .ld-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .ld-add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .ld-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ds-muted); }
+  .ld-field input { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--ds-border); border-radius: 4px; color: var(--ds-fg); }
+  .ld-field-wide, .ld-picked { grid-column: 1 / -1; }
+  .ld-picked { font-size: 12px; color: var(--ds-fg); }
+  .ld-sha { font-size: 11px; word-break: break-all; }
+  .ld-create, .ld-copy { border: 1px solid var(--ds-accent); background: var(--ds-accent); color: var(--ds-accent-fg); border-radius: 4px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 12px; }
+  .ld-create:disabled { opacity: 0.5; cursor: default; }
+  .ld-hint { color: var(--ds-faint); font-size: 12px; }
+  .ld-error { margin-top: 8px; padding: 6px 8px; border: 1px solid var(--ds-bad); background: var(--ds-bad-wash); color: var(--ds-bad); border-radius: 4px; font-size: 12px; }
+  .ld-created { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--ds-ok); background: var(--ds-ok-wash); border-radius: 4px; display: flex; flex-direction: column; gap: 6px; }
+  .ld-cmd-row { display: flex; gap: 8px; align-items: flex-start; }
+  .ld-cmd { flex: 1 1 auto; font-size: 12px; background: var(--ds-code); border: 1px solid var(--ds-border); border-radius: 4px; padding: 6px 8px; word-break: break-all; }
+  .ds-landing-link { color: inherit; text-decoration: none; }
+  .ds-landing-link:hover { text-decoration: underline; }
+  .ds-browse > summary { cursor: pointer; font-size: 12px; color: var(--ds-muted); padding: 4px 0; }
   .ds-app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
   .ds-sidebar { flex: 0 0 300px; border-right: 1px solid #ddd; overflow: auto; padding: 8px; background: #fafafa; display: flex; flex-direction: column; }
   .ds-sidebar h1 { font-size: 13px; margin: 0 0 8px; color: #333; }
@@ -159,16 +265,26 @@
 <div class="ds-app">
   <div class="ds-sidebar">
     <!-- Same as the browse page: the heading carries the way back to the landing page. -->
-    <h1>{{ if .ViewerURL }}<a class="ld-home" href="{{ .ViewerURL }}/">Agni</a>{{ else }}Agni{{ end }} / Datasheets</h1>
+    <h1>{{ if .ViewerURL }}<a class="ld-home" href="{{ .ViewerURL }}/">Agni</a>{{ else }}Agni{{ end }} / <a class="ds-landing-link" href="/datasheets/">Datasheets</a></h1>
     <!-- agni 261: which part and parameter /datasheets/resolve/ asks for, and what the listing answered -->
     <div id="ds-resolve" data-component="ds-resolve"></div>
-    <!-- WS13-006: the datasheet-tree island mounts here (reuses WorkspaceService, filtered to PDFs) -->
-    <div id="ds-tree" data-component="ds-tree"></div>
-    <h2>Extracted</h2>
-    <!-- the extracted-parameters list; click a row to locate its page + region -->
-    <div id="ds-params" data-component="ds-params"></div>
+    <!-- WS13-006: the datasheet-tree island mounts here (reuses WorkspaceService, filtered to PDFs).
+         agni 2578: it sits closed behind Browse files, since the landing page asks for a part. -->
+    <details id="ds-browse" class="ds-browse">
+      <summary>Browse files</summary>
+      <div id="ds-tree" data-component="ds-tree"></div>
+    </details>
+    <div class="ds-extracted-sec">
+      <h2>Extracted</h2>
+      <!-- the extracted-parameters list; click a row to locate its page + region -->
+      <div id="ds-params" data-component="ds-params"></div>
+    </div>
   </div>
   <div class="ds-main">
+    <!-- agni 2578: the landing page, shown while no document is open -->
+    <div id="ds-landing" data-component="ds-landing"></div>
+    <!-- agni 2578: a pushed datasheet's page, at /datasheets/<sha256> -->
+    <div id="ds-pushed" data-component="ds-pushed"></div>
     <!-- WS13-006: the workbench (page viewer + marquee edit + transcribe panel) mounts here -->
     <div id="ds-view" data-component="ds-view"></div>
   </div>

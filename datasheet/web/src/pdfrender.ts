@@ -3,6 +3,7 @@
 // datasheet leaves the deployment boundary (C16).
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from "pdfjs-dist";
 import type { PdfSource, RenderedPage } from "./pdfsource.js";
+import { countPdfPages, type CountPages } from "./adddatasheet.js";
 
 // build.mjs bundles the pdf.js worker, and agnids serves it at /datasheets/static/pdf.worker.js. It
 // loads from the same origin, with no CDN and no network beyond agnids.
@@ -43,4 +44,11 @@ export function rawDatasheetUrl(mount: string, path: string): string {
 // realPdfSource is the shipped implementation. The composition root (datasheets.ts) passes it to
 // the workbench, which knows only the port, so a test supplies a stub without loading pdf.js
 // (docsite/content/architecture/web-client.md#a-library-that-cannot-load-is-a-component-that-cannot-be-tested).
-export const realPdfSource: PdfSource = { loadPdf, renderPage, rawDatasheetUrl };
+export const realPdfSource: PdfSource & { countPages: CountPages } = {
+  loadPdf,
+  renderPage,
+  rawDatasheetUrl,
+  // countPages reads a picked PDF's page count for the landing page's Add a datasheet (agni issue
+  // 2578).
+  countPages: (bytes) => countPdfPages(getDocument, bytes),
+};

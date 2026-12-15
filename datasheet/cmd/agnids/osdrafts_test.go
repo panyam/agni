@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/datasheet/folder"
@@ -71,6 +72,18 @@ func TestOSDraftStoreListsADocumentsDrafts(t *testing.T) {
 	}
 	if len(ds) != 2 || ds[0].GetMpn() != "LM1117-3.3" || ds[1].GetMpn() != "LM1117-5.0" {
 		t.Errorf("drafts citing the family datasheet = %v", ds)
+	}
+	// No document lists every draft, as the workbench's landing page asks (agni issue 2578).
+	every, err := st.ListByDocument(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mpns []string
+	for _, d := range every {
+		mpns = append(mpns, d.GetMpn())
+	}
+	if strings.Join(mpns, " ") != "LM1117-3.3 LM1117-5.0 TXB0104" {
+		t.Errorf("every draft = %v, want all three in MPN order", mpns)
 	}
 }
 

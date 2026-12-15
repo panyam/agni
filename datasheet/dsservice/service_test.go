@@ -5,8 +5,10 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/panyam/agni/core/param"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
@@ -420,5 +422,41 @@ func TestPutListingWritesOnlyRowsItCanKey(t *testing.T) {
 	}
 	if _, err := NewDatasheetService(nil, nil, nil, nil).PutListing(ctx, &dsapi.PutListingRequest{Datasheets: good}); !errors.Is(err, ErrNoCorpus) {
 		t.Errorf("PutListing with no corpus = %v; want ErrNoCorpus", err)
+	}
+}
+
+// A saved draft records who saved it and when, for the landing page's list (agni issue 2578). A
+// stamp the client sends is replaced, since only the server knows the caller and the time.
+func TestSaveDraftRecordsWhoSavedItAndWhen(t *testing.T) {
+	store := &fakeDraftStore{}
+	svc := NewDatasheetService(&fakeDocLoader{}, store, &fakeDocExtractor{}, &fakeAnnotationStore{})
+	at := time.Date(2026, 12, 14, 9, 30, 0, 0, time.UTC)
+	svc.clock = func() time.Time { return at }
+	ctx := service.WithCaller(context.Background(), service.Caller{Subject: "ana@example.com"})
+	sent := &dsapi.Draft{Mpn: "TXB0104", Spec: &parampb.PartSpec{Mpn: "TXB0104"}, UpdatedBy: "mallory", UpdateTime: timestamppb.New(at.Add(-time.Hour))}
+	if _, err := svc.SaveDraft(ctx, &dsapi.SaveDraftRequest{Draft: sent}); err != nil {
+		t.Fatal(err)
+	}
+	if got := store.saved.GetUpdatedBy(); got != "ana@example.com" {
+		t.Errorf("saved by %q, want the caller ana@example.com", got)
+	}
+	if got := store.saved.GetUpdateTime().AsTime(); !got.Equal(at) {
+		t.Errorf("saved at %v, want the server's %v", got, at)
+	}
+	if sent.GetUpdatedBy() != "mallory" {
+		t.Errorf("the request's draft was changed in place to %q", sent.GetUpdatedBy())
+	}
+}
+
+// An empty document_uri lists every draft, and a malformed one is still refused.
+func TestListDraftsWithNoDocumentListsEvery(t *testing.T) {
+	ctx := context.Background()
+	svc := NewDatasheetService(&fakeDocLoader{}, &fakeDraftStore{draft: &dsapi.Draft{Mpn: "X"}}, &fakeDocExtractor{}, &fakeAnnotationStore{})
+	resp, err := svc.ListDrafts(ctx, &dsapi.ListDraftsRequest{})
+	if err != nil || len(resp.GetDrafts()) != 1 {
+		t.Fatalf("ListDrafts with no document = %v, %v; want the store's one draft", resp, err)
+	}
+	if _, err := svc.ListDrafts(ctx, &dsapi.ListDraftsRequest{DocumentUri: "not a uri"}); err == nil {
+		t.Error("a malformed document_uri was accepted")
 	}
 }

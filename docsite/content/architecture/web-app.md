@@ -97,7 +97,16 @@ There are six server-rendered shells, each with its own bundle, so a page downlo
 `agnids` serves the extraction workbench, rather than `agni serve` (agni issue 744). The workbench
 is `DatasheetsPage` at `/datasheets/mounts/<mount>/<path>`, with its own bundle `datasheets.js`.
 `/datasheets/resolve/<mpn>/<symbol>` opens the same page at the document the corpus listing names
-for the part, and its Candidates panel proposes that symbol's value (agni issue 261). It
+for the part, and its Candidates panel proposes that symbol's value (agni issue 261). Bare
+`/datasheets/` opens on the landing page, which asks which part (agni issue 2578). It searches the
+pushed datasheets, the corpus listing, the published specs and the drafts in the browser, lists the
+parts the boards need data for through a `NeedsCall` port, and creates a datasheet from a PDF's
+hash and page count with `CreateDatasheet`. The mounted folders' tree sits behind Browse files.
+`/datasheets/<sha256>` is a pushed datasheet's page: its pages with the gaps, each extracted page's
+regions from its part, the PDF when it is stored, and the facts citing it. agnids answers that URL
+with the page when `Accept` names `text/html` and with the record as JSON otherwise or for
+`?format=json`. The body's `data-ds-view`, `landing`, `document` or `pushed`, says which hole the
+page shows. It
 is built from its own package, `datasheet/web`, in the pnpm workspace beside this `web/`. The two
 share only the plain
 TS modules in `web-shared/` (URIs, recents, pan and zoom maths, the workbench's URL format, and the

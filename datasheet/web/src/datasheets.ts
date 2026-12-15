@@ -1,6 +1,7 @@
 // Entry point for the extraction workbench (the /datasheets page, WS13-006). A tree selection loads
 // a datasheet into the region viewer. The URL holds the open datasheet
-// (/datasheets/mounts/<mount>/<path>), so a refresh or a shared link reopens it. The page shapes are
+// (/datasheets/mounts/<mount>/<path>), so a refresh or a shared link reopens it. With no document
+// open, the page shows the landing page, which asks which part (agni issue 2578). The page shapes are
 // in docsite/content/architecture/web-app.md#the-pages.
 
 import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
@@ -12,8 +13,26 @@ import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
 import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
 import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
 import { findDocument } from "./resolve.js";
-import { listingClient } from "./api.js";
+import { catalogClients, datasheetClient, datasheetStoreClient, listingClient, needsCall, partFetcher, partSpecClient } from "./api.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
+import { landingIsland } from "./landing.js";
+import { pushedViewIsland, type PushedViewHandle } from "./pushedview.js";
+import { parsePushedUrl } from "@agni/web-shared/dsrouter.js";
+
+// DsView is what the page's main area shows. The body carries it as data-ds-view, and the page's
+// CSS shows the matching hole. landing is the opening page, document the workbench over one
+// mounted datasheet, and pushed a pushed datasheet's page.
+export type DsView = "landing" | "document" | "pushed";
+
+function showView(v: DsView): void {
+  document.body.dataset.dsView = v;
+}
+
+// openBrowse shows the mounted folders' tree, which sits closed behind Browse files.
+function openBrowse(): void {
+  const el = document.getElementById("ds-browse");
+  if (el instanceof HTMLDetailsElement) el.open = true;
+}
 
 // resolving is the part and parameter the page was opened to resolve, from /datasheets/resolve/
 // (agni issue 261). While it is set, every document opened, from the listing or the tree, opens for
@@ -41,6 +60,7 @@ class DatasheetsRoot extends BaseComponent {
   // whatever open adds, such as recording the datasheet as recent (#318).
   open: ((mount: string, path: string) => void) | null = null;
   resolveBar: ResolveView | null = null;
+  pushed: PushedViewHandle | null = null;
 
   override performLocalInit(): LCMComponent[] {
     const children: LCMComponent[] = [];
@@ -60,6 +80,9 @@ class DatasheetsRoot extends BaseComponent {
     let treeView: DsTreeView | null = null;
     // open is the single "show this datasheet" action, shared by a tree click and a URL restore.
     const open = (mount: string, path: string): void => {
+      showView("document");
+      // A mounted document shows where it sits in the tree.
+      openBrowse();
       region.view.load(mount, path, resolving ?? undefined);
       treeView?.setState({ mount, path });
       syncUrl({ mount, path });
@@ -81,6 +104,33 @@ class DatasheetsRoot extends BaseComponent {
       this.resolveBar = bar.view;
       children.push(bar.island);
     }
+    // A pushed datasheet's page, at /datasheets/<sha256> (agni issue 2578).
+    const pushedEl = document.getElementById("ds-pushed");
+    if (pushedEl) {
+      const pv = pushedViewIsland(pushedEl, this._eventBus, {
+        store: datasheetStoreClient(),
+        fetchPart: partFetcher(),
+        pdf: realPdfSource,
+        facts: { batchGetPartSpecs: (r) => partSpecClient().batchGetPartSpecs(r), listDrafts: (r) => datasheetClient().listDrafts(r) },
+      });
+      this.pushed = pv.view;
+      children.push(pv.island);
+    }
+    // The landing page is optional too, so an older page shell still opens datasheets.
+    const landingEl = document.getElementById("ds-landing");
+    if (landingEl) {
+      const store = datasheetStoreClient();
+      const landing = landingIsland(landingEl, this._eventBus, {
+        browse: openBrowse,
+        catalog: catalogClients(),
+        needs: needsCall(),
+        countPages: (bytes) => realPdfSource.countPages(bytes),
+        create: (req) => store.createDatasheet(req),
+        origin: window.location.origin,
+        copy: (text) => navigator.clipboard.writeText(text),
+      });
+      children.push(landing.island);
+    }
     return children;
   }
 }
@@ -93,12 +143,15 @@ void controller.initializeFromRoot(root).then(() => {
   // With several the bar lists them, and with none the person picks one in the tree.
   const applyResolve = async (want: DsResolve): Promise<void> => {
     resolving = want;
+    showView("document");
     document.title = `${want.mpn}${want.symbol ? " " + want.symbol : ""} — Agni datasheets`;
     root.resolveBar?.setState({ want });
     try {
       const found = await findDocument(listingClient(), want.mpn);
       root.resolveBar?.setState({ want, found });
       if (found.kind === "open") root.open?.(found.mount, found.path);
+      // With no single document, the person picks one in the tree.
+      else openBrowse();
     } catch (e) {
       console.error("listing failed", e);
       root.resolveBar?.setState({ want, error: "Asking the corpus listing failed (see console)." });
@@ -114,8 +167,20 @@ void controller.initializeFromRoot(root).then(() => {
     }
     resolving = null;
     root.resolveBar?.setState(null);
+    const id = parsePushedUrl(window.location.pathname);
+    if (id && root.pushed) {
+      showView("pushed");
+      document.title = "Datasheet — Agni datasheets";
+      root.pushed.open(id);
+      return;
+    }
     const loc = currentDs();
-    if (!hasDatasheet(loc)) return; // bare /datasheets, leave the empty shell
+    if (!hasDatasheet(loc)) {
+      // Bare /datasheets/, the landing page.
+      showView("landing");
+      document.title = "Agni datasheets";
+      return;
+    }
     restoring = true;
     try {
       // The same action a tree click takes. syncUrl pushes nothing while restoring.

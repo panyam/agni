@@ -1000,7 +1000,7 @@ function Workbench(props: {
 
   return (
     <div class="ds-workbench">
-      <Show when={props.state()} fallback={<div class="ds-empty">Select a datasheet to scan.</div>}>
+      <Show when={props.state()} fallback={<div class="ds-empty" />}>
         <Show when={!data.loading} fallback={<div class="ds-empty">Loading datasheet…</div>}>
           <Show when={data()} fallback={<div class="ds-error">Failed to load datasheet.</div>}>
             {(d) => (
