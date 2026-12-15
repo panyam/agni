@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-15, at `52b9d8f6e`.
+Last pruned 2026-12-15, at `2c83c6f37`.
 
 ## At a glance
 
@@ -43,11 +43,12 @@ Last pruned 2026-12-15, at `52b9d8f6e`.
   #2537 (P1, specs, drafts and the listing into `--store`).
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
-  `board.mount_layer`. Pad layers per part and pin are #2598.
+  `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
+  `board.pin_layer`, expanded at query time from the board's parts with no repack.
 - PR 2600 (52b9d8f6e) closed #2599: a mounted folder's project applies the rule sets linked from
   that folder, push files a new series in the project its project.yaml declares, refuses a new series
   into a project that doesn't apply the rule set and warns on such an append. `agni designs add` is
-  #2603. v0.19.5 waits on #2598.
+  #2603, in progress. v0.19.5 waits on #2603.
 - **#2505, shared datasheet corpus** (9 of 11, active). PR 2527 (401dfe96a) closed #2523: agni
   reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
   PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
