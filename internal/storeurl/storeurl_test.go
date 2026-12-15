@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/records/recordstest"
 	"github.com/panyam/oneauth/core"
 )
@@ -118,7 +119,7 @@ func TestOpenKeepsAFileStoreAsFolders(t *testing.T) {
 // empty until agni serve makes it (agni issue 1847).
 func TestAReadOnlyOpenMakesNoFolder(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "meta")
-	st, _, err := Open(fileURL(dir), "", ReadOnly())
+	st, _, err := Open(fileurl.FromPath(dir), "", ReadOnly())
 	if err != nil {
 		t.Fatalf("a read-only Open of a missing folder: %v", err)
 	}
@@ -131,7 +132,7 @@ func TestAReadOnlyOpenMakesNoFolder(t *testing.T) {
 	}
 
 	// The control: a server that writes the store makes the folder.
-	st2, _, err := Open(fileURL(dir), "")
+	st2, _, err := Open(fileurl.FromPath(dir), "")
 	if err != nil {
 		t.Fatal(err)
 	}

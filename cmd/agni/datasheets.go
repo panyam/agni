@@ -14,6 +14,7 @@ import (
 
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/internal/datasheets"
+	"github.com/panyam/agni/internal/fileurl"
 )
 
 // agnidsPath is --agnids, the binary a folder's datasheet service runs. Empty asks
@@ -66,7 +67,7 @@ func osDatasheets(resolve func(mounts.URI) (string, error)) func(context.Context
 			if err != nil {
 				return nil, fmt.Errorf("datasheets %s: %w", u, err)
 			}
-			mapped = append(mapped, "file://"+filepath.ToSlash(host))
+			mapped = append(mapped, fileurl.FromPath(host))
 		}
 		return datasheetPool().Layer(ctx, param.CorpusProject, mapped)
 	}
@@ -110,7 +111,7 @@ func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, 
 			if err != nil {
 				return nil, nil, err
 			}
-			uri = "file://" + filepath.ToSlash(abs)
+			uri = fileurl.FromPath(abs)
 		}
 		svc, err := datasheetPool().Open(ctx, uri)
 		if err != nil {
@@ -145,7 +146,7 @@ func speclibCorpus(ctx context.Context, values []string) (param.ParamSet, string
 			if err != nil {
 				return nil, "", err
 			}
-			uri = "file://" + filepath.ToSlash(abs)
+			uri = fileurl.FromPath(abs)
 		}
 		specs, err := datasheetPool().List(ctx, uri)
 		if err != nil {
