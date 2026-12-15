@@ -192,7 +192,7 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
   };
 
   // A page is read when the person reaches it, with its neighbours fetched ahead, and each page that
-  // lands redraws the page.
+  // arrives redraws the page.
   createEffect(() => {
     const d = data();
     const n = pageNum();

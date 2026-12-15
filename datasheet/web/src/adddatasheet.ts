@@ -14,7 +14,7 @@ export type CountPages = (bytes: Uint8Array) => Promise<number>;
 export type OpenPdf = (src: { data: Uint8Array }) => { promise: Promise<{ numPages: number }>; destroy(): Promise<void> };
 
 // countPdfPages reads the page count with pdf.js. pdf.js may take the buffer it is given, so it gets
-// a copy and the caller's bytes stay readable.
+// a copy, and the caller can still read its bytes.
 export async function countPdfPages(open: OpenPdf, bytes: Uint8Array): Promise<number> {
   const task = open({ data: bytes.slice() });
   try {

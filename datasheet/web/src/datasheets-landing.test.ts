@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
 
 // The datasheets page booted at bare /datasheets/ (agni issue 2578). A new user on a team install
-// used to land on "Select a datasheet to scan." with nothing to select. The page now opens on the
+// used to see "Select a datasheet to scan." with nothing to select. The page now opens on the
 // landing page, which asks which part. The workbench itself is real here, so its empty state is the
 // one a person would see. The tree and pdf.js are mocked as in datasheets.test.ts.
 const stubIsland = () => ({

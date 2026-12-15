@@ -313,7 +313,7 @@ function AddDatasheet(props: { deps: LandingDeps }) {
           <button class="ld-create" type="submit" disabled={!picked() || busy()}>
             {busy() ? "Creating…" : "Create datasheet"}
           </button>
-          <span class="ld-hint"> The PDF stays on this machine. Creating sends its hash and page count.</span>
+          <span class="ld-hint"> Creating sends only the PDF's hash and page count.</span>
         </div>
       </form>
       <Show when={error()}>
