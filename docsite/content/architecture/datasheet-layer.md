@@ -826,7 +826,14 @@ A team's install keeps its tokens, accounts and marks in `--store`, and the corp
 too (agni issue 2537, `datasheet/corpusdb`). `agnids serve --store <url>` with no `--corpus` keeps
 the published specs, the drafts, the listing and the derived files as records of the store's
 `corpus` kind. `agnids params serve --store <url>` is the read side over the same records. With both
-flags, `--corpus` names the corpus and agnids prints a note saying to move it.
+flags, `--corpus` names the corpus, for a workbench that can only read the store, such as compose's,
+which mounts agni's volume read-only. `--import-corpus <folder>` loads a folder into the store's
+corpus at start when the store holds none yet, and a later start leaves the store's corpus alone.
+
+The chart keeps the corpus in the store when its `store` is Postgres or Datastore. The workbench
+then loads `datasheets.corpus`, or a corpus claim an earlier release made, with `--import-corpus`,
+and any number of read pods read the store. A file or sqlite store sits on agni's claim, so its
+corpus stays a folder or a bucket.
 
 | Record | Holds |
 |---|---|
