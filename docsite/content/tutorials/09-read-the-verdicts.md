@@ -134,7 +134,7 @@ into agreement, its reports stop being evidence.
 On a server with a store, the Checks panel records that decision for the team as an
 acknowledgement. The finding keeps its verdict and moves under Acknowledged, and it goes back to
 the failing list on a later revision where what the rule judged changed ([Acknowledging
-findings](../../guide/running-the-server/#acknowledging-findings)).
+findings](../../guide/server-designs/#acknowledging-findings)).
 
 ## Next
 

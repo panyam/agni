@@ -468,7 +468,7 @@ two differ only in the mount, so a check, a diff and a report read both the same
 moves a followed link to its source's newest version. A push webhook or a poll calls the same sync
 when a followed source moves, or notes the new version as `newer_version` on a design whose
 `on_source_change` is mark (agni issue 1726). "Linking an artifact to a mount" in
-[running the server](../../guide/running-the-server/#linking-an-artifact-to-a-mount) walks through it.
+[running the server](../../guide/server-designs/#linking-an-artifact-to-a-mount) walks through it.
 
 The server reads each artifact to find its type and its entry, with the grouping `ProposeDesigns`
 uses on a dropped folder. Files that make two designs are refused, since the artifact would hold two

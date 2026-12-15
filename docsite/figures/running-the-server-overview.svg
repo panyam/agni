@@ -1,0 +1,58 @@
+<svg viewBox="0 0 640 280" role="img" aria-labelledby="running-the-server-overview-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="running-the-server-overview-title">A running server. Folders on your machine are bind-mounted with -v into the container under /workspace, and each becomes a mount named after the folder. The container also holds the symbol libraries, and an optional --store and --uploads that can live on a volume. A browser opens the viewer on port 8080, the agni CLI sends a request and the design's files with --remote, and an orchestrator probes GET /healthz.</title>
+  <defs>
+    <marker id="running-the-server-overview-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="12" y="22">YOUR MACHINE</text>
+    <text x="206" y="22">CONTAINER, AGNI SERVE :8080</text>
+    <text x="478" y="22">CLIENTS</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35">
+    <rect x="12" y="48" width="140" height="40" rx="3"/>
+    <rect x="12" y="100" width="140" height="40" rx="3"/>
+    <rect x="12" y="200" width="140" height="40" rx="3"/>
+    <rect x="200" y="34" width="244" height="232" rx="4"/>
+    <rect x="478" y="48" width="150" height="52" rx="3"/>
+    <rect x="478" y="120" width="150" height="52" rx="3"/>
+    <rect x="478" y="192" width="150" height="52" rx="3"/>
+  </g>
+  <path d="M 212 152 L 432 152" fill="none" stroke="currentColor" stroke-width="1" opacity="0.2"/>
+  <g fill="currentColor" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">
+    <text x="24" y="73">~/boards</text>
+    <text x="24" y="125">~/datasheets</text>
+    <text x="24" y="225">a volume</text>
+    <text x="212" y="66">/workspace/boards</text>
+    <text x="212" y="118">/workspace/datasheets</text>
+    <text x="212" y="226">--store, --uploads</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5">
+    <text x="212" y="82">mount boards</text>
+    <text x="212" y="134">mount datasheets</text>
+  </g>
+  <g fill="currentColor" font-size="11.5" font-weight="600" opacity="0.85">
+    <text x="212" y="180">symbol libraries</text>
+    <text x="490" y="70">browser</text>
+    <text x="490" y="142">agni CLI</text>
+    <text x="490" y="214">orchestrator</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="212" y="196">KiCad, xschem and gEDA, built in</text>
+    <text x="212" y="242">kept designs and uploads, optional</text>
+    <text x="490" y="88">opens the viewer</text>
+    <text x="490" y="160">sends --remote calls</text>
+    <text x="490" y="232">GET /healthz</text>
+    <text x="164" y="62">-v</text>
+    <text x="164" y="114">-v</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#running-the-server-overview-arrow)">
+    <path d="M 152 68 L 198 68"/>
+    <path d="M 152 120 L 198 120"/>
+    <path d="M 152 220 L 198 220"/>
+    <path d="M 478 74 L 446 74"/>
+    <path d="M 478 146 L 446 146"/>
+    <path d="M 478 218 L 446 218"/>
+  </g>
+</svg>
