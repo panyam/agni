@@ -27,6 +27,8 @@ import (
 	"github.com/panyam/agni/datasheet/dsservice"
 	derivepb "github.com/panyam/agni/datasheet/gen/go/agni/v1/derive"
 	"github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi/dsapiconnect"
+	"github.com/panyam/agni/datasheet/prepare"
+	"github.com/panyam/agni/datasheet/upload"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -51,6 +53,8 @@ func serveCmd() *cobra.Command {
 	var auth, tlsCert, tlsKey, recipesDir, patchesDir, documentsMount, importCorpus string
 	var otelOn bool
 	var docCacheBytes int64
+	var role string
+	var prepareEvery time.Duration
 	var trustedProxy, grantFlags []string
 	var grantsFile string
 	var access tableAccess
@@ -117,6 +121,35 @@ func serveCmd() *cobra.Command {
 				return err
 			}
 			defer closeParts()
+			if err := checkRole(role, pdf2doc, datasheets); err != nil {
+				return err
+			}
+			// A datasheet's preparing is an operation where agni keeps its own, so either server
+			// answers for it (agni issue 2577).
+			ops, err := openOperations(st)
+			if err != nil {
+				return err
+			}
+			prep := &prepare.Preparer{Store: datasheets, Ops: ops, Extract: upload.Pdf2Doc{Cmd: strings.Fields(pdf2doc)}}
+			if role != roleServe {
+				lease, err := openLease(st)
+				if err != nil {
+					return err
+				}
+				ctx, cancel := context.WithCancel(cmd.Context())
+				defer cancel()
+				go runPreparer(ctx, prep, lease, prepareEvery, cmd.ErrOrStderr())
+			}
+			if role == rolePrepare {
+				fmt.Fprintf(cmd.ErrOrStderr(), "reading uploaded datasheets into pages every %s, with /healthz at %s (Ctrl-C to stop)\n", prepareEvery, displayAddr(addr))
+				return listen(&http.Server{Addr: addr, Handler: healthzMux(), ReadHeaderTimeout: 10 * time.Second}, tlsCert, tlsKey)
+			}
+			if datasheets != nil {
+				datasheets.WithPrepareQueue(func(ctx context.Context, name string) (string, error) {
+					op, err := prep.Queue(ctx, name)
+					return op.GetName(), err
+				})
+			}
 			// One cache of parsed doc-IRs serves every request and every path to a document, mounted or
 			// pushed, so editors of one datasheet share one parse (agni issue 2617).
 			caches := docCaches{docs: doccache.New(docCacheBytes), pdfs: newPDFHashes()}
@@ -174,6 +207,7 @@ func serveCmd() *cobra.Command {
 				}
 			}
 			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusAt, kept, store, listing, datasheets, caches)
+			handleOperations(mux, ops)
 			scheme := "http"
 			if tlsCert != "" {
 				scheme = "https"
@@ -194,6 +228,8 @@ func serveCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&addr, "addr", ":8090", "address to listen on")
 	c.Flags().BoolVar(&otelOn, "otel", false, otelFlagHelp)
+	c.Flags().StringVar(&role, "role", roleServe, "what this process does (agni issue 2577): serve answers the workbench and its API; prepare reads each PDF uploaded alone, such as one attached in the browser, into page parts with --pdf2doc, as an operation `agni operations list` shows, and answers only /healthz; both does the two, for one machine. A preparing role needs --pdf2doc, --store, --uploads and --answers-store, and preparers sharing a store take turns under a lease. pdf2doc is heavy, so a cluster runs it apart from the workbench")
+	c.Flags().DurationVar(&prepareEvery, "prepare-every", 10*time.Second, "how often a preparing --role looks for datasheets whose PDF is stored and whose pages are missing")
 	c.Flags().Int64Var(&docCacheBytes, "cache-doc-bytes", doccache.DefaultBytes, "how many bytes of parsed datasheet doc-IRs the workbench keeps in memory, so every editor of one datasheet reads one parse (agni issue 2617). The least recently read goes first. 0 parses on every request")
 	c.Flags().StringArrayVar(&specs, "mount", nil, "expose a folder of datasheets as name=path (repeatable)")
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
@@ -338,14 +374,25 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 		mux.Handle("/datasheets/", page)
 		mux.Handle("GET /{$}", http.RedirectHandler("/datasheets/", http.StatusFound))
 	}
+	handleHealthz(mux)
+	return mux
+}
+
+// handleHealthz answers the liveness probe at /healthz, and under /datasheets/ too, where an ingress
+// on the viewer's host reaches it (agni issue 2528).
+func handleHealthz(mux *http.ServeMux) {
 	healthz := func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		fmt.Fprintln(w, "ok")
 	}
 	mux.HandleFunc("GET /healthz", healthz)
-	// The probe answers under /datasheets/ too, where an ingress on the viewer's host reaches it
-	// (agni issue 2528).
 	mux.HandleFunc("GET /datasheets/healthz", healthz)
+}
+
+// healthzMux answers the probe alone, for --role prepare.
+func healthzMux() *http.ServeMux {
+	mux := http.NewServeMux()
+	handleHealthz(mux)
 	return mux
 }
 
