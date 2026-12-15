@@ -827,7 +827,9 @@ export const ViewerPageService: GenService<{
     output: typeof SelectFindingResponseSchema;
   },
   /**
-   * LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+   * LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+   * With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+   * location names it. An entity no sheet draws is an error (agni issue 2587).
    *
    * @generated from rpc agni.v1.viewer.ViewerPageService.LocateEntity
    */

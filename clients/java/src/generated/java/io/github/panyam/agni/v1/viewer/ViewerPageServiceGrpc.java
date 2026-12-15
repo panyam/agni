@@ -463,7 +463,9 @@ public final class ViewerPageServiceGrpc {
 
     /**
      * <pre>
-     * LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+     * LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+     * With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+     * location names it. An entity no sheet draws is an error (agni issue 2587).
      * </pre>
      */
     default void locateEntity(io.github.panyam.agni.v1.viewer.LocateEntityRequest request,
@@ -634,7 +636,9 @@ public final class ViewerPageServiceGrpc {
 
     /**
      * <pre>
-     * LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+     * LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+     * With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+     * location names it. An entity no sheet draws is an error (agni issue 2587).
      * </pre>
      */
     public void locateEntity(io.github.panyam.agni.v1.viewer.LocateEntityRequest request,
@@ -780,7 +784,9 @@ public final class ViewerPageServiceGrpc {
 
     /**
      * <pre>
-     * LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+     * LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+     * With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+     * location names it. An entity no sheet draws is an error (agni issue 2587).
      * </pre>
      */
     public io.github.panyam.agni.v1.viewer.LocateEntityResponse locateEntity(io.github.panyam.agni.v1.viewer.LocateEntityRequest request) throws io.grpc.StatusException {
@@ -920,7 +926,9 @@ public final class ViewerPageServiceGrpc {
 
     /**
      * <pre>
-     * LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+     * LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+     * With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+     * location names it. An entity no sheet draws is an error (agni issue 2587).
      * </pre>
      */
     public io.github.panyam.agni.v1.viewer.LocateEntityResponse locateEntity(io.github.panyam.agni.v1.viewer.LocateEntityRequest request) {
@@ -1064,7 +1072,9 @@ public final class ViewerPageServiceGrpc {
 
     /**
      * <pre>
-     * LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+     * LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+     * With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+     * location names it. An entity no sheet draws is an error (agni issue 2587).
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.viewer.LocateEntityResponse> locateEntity(

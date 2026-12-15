@@ -78,7 +78,9 @@ type ViewerPageServiceClient interface {
 	LocateVerdict(context.Context, *viewer.LocateVerdictRequest) (*viewer.LocateVerdictResponse, error)
 	// SelectFinding focuses one finding of the last run, as clicking its row does.
 	SelectFinding(context.Context, *viewer.SelectFindingRequest) (*viewer.SelectFindingResponse, error)
-	// LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+	// LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+	// With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+	// location names it. An entity no sheet draws is an error (agni issue 2587).
 	LocateEntity(context.Context, *viewer.LocateEntityRequest) (*viewer.LocateEntityResponse, error)
 	// ShowSheet opens one sheet of the open design, on the canvas or in an open sheet view.
 	ShowSheet(context.Context, *viewer.ShowSheetRequest) (*viewer.ShowSheetResponse, error)
@@ -288,7 +290,9 @@ type ViewerPageServiceHandler interface {
 	LocateVerdict(context.Context, *viewer.LocateVerdictRequest) (*viewer.LocateVerdictResponse, error)
 	// SelectFinding focuses one finding of the last run, as clicking its row does.
 	SelectFinding(context.Context, *viewer.SelectFindingRequest) (*viewer.SelectFindingResponse, error)
-	// LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+	// LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+	// With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+	// location names it. An entity no sheet draws is an error (agni issue 2587).
 	LocateEntity(context.Context, *viewer.LocateEntityRequest) (*viewer.LocateEntityResponse, error)
 	// ShowSheet opens one sheet of the open design, on the canvas or in an open sheet view.
 	ShowSheet(context.Context, *viewer.ShowSheetRequest) (*viewer.ShowSheetResponse, error)
