@@ -12,6 +12,9 @@ import (
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/datasheet/doc"
+	"github.com/panyam/agni/datasheet/docparts"
+	"github.com/panyam/agni/datasheet/dsservice"
+	"github.com/panyam/agni/service"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 )
 
@@ -35,20 +38,68 @@ type osDocLoader struct {
 // Document reads the doc-IR for the datasheet at uri. mountset.Table.Resolve classifies an unknown mount or
 // a path escaping the mount, as service.ErrNotFound or ErrInvalidPath. No doc-IR returns (nil, nil).
 // An unparseable one returns a parse error, and the service classifies it as invalid.
+//
+// It reads the corpus's derived doc-IR first, so an existing corpus and the workbench's Extract read
+// as before. Then a pushed datasheet of the same PDF, joined from its page parts (agni issue 2577).
+// Then the doc-IR an older layout wrote beside the PDF.
 func (l *osDocLoader) Document(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
-	if l.derived.corpus != nil {
-		dir, err := l.derived.dir(ctx, uri)
+	if d, err := l.corpusDocument(ctx, uri); d != nil || err != nil {
+		return d, err
+	}
+	if l.derived.datasheets != nil {
+		id, err := l.derived.hash(ctx, uri)
 		if err != nil {
 			return nil, err
 		}
-		data, err := l.derived.read(ctx, path.Join(dir, docFile))
-		if err != nil {
-			return nil, err
-		}
-		if data != nil {
-			return doc.Load(bytes.NewReader(data))
+		if d, err := l.derived.datasheets.Document(ctx, id); d != nil || err != nil {
+			return d, err
 		}
 	}
+	return l.sibling(ctx, uri)
+}
+
+// Stored names the pushed datasheet the workbench reads uri's pages from, and its catalog's header
+// with no pages, when no doc-IR in the corpus comes first (agni issue 2577). It answers "" when there
+// is none.
+func (l *osDocLoader) Stored(ctx context.Context, uri mounts.URI) (string, *docpb.Document, error) {
+	if l.derived.datasheets == nil {
+		return "", nil, nil
+	}
+	if d, err := l.corpusDocument(ctx, uri); d != nil || err != nil {
+		return "", nil, err
+	}
+	id, err := l.derived.hash(ctx, uri)
+	if err != nil {
+		return "", nil, err
+	}
+	rec, cat, err := l.derived.datasheets.Catalog(ctx, id)
+	if errors.Is(err, service.ErrNotFound) || errors.Is(err, dsservice.ErrNoDatasheetStore) {
+		return "", nil, nil
+	}
+	if err != nil {
+		return "", nil, err
+	}
+	return rec.GetName(), docparts.Header(cat), nil
+}
+
+// corpusDocument is the doc-IR the corpus derived for uri, or nil.
+func (l *osDocLoader) corpusDocument(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
+	if l.derived.corpus == nil {
+		return nil, nil
+	}
+	dir, err := l.derived.dir(ctx, uri)
+	if err != nil {
+		return nil, err
+	}
+	data, err := l.derived.read(ctx, path.Join(dir, docFile))
+	if err != nil || data == nil {
+		return nil, err
+	}
+	return doc.Load(bytes.NewReader(data))
+}
+
+// sibling is the doc-IR an older layout wrote beside the PDF, or nil.
+func (l *osDocLoader) sibling(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
 	abs, err := l.derived.legacy(ctx, uri, docSibling)
 	if err != nil {
 		return nil, err

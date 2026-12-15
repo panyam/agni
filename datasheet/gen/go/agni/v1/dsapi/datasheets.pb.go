@@ -51,7 +51,8 @@ type StoredDatasheet struct {
 	Catalog    *webapi.PartRef        `protobuf:"bytes,11,opt,name=catalog,proto3" json:"catalog,omitempty"`
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	// pdf_uri fetches the PDF when it is stored, and is empty otherwise. Output only.
+	// pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
+	// otherwise. Output only.
 	PdfUri        string `protobuf:"bytes,14,opt,name=pdf_uri,json=pdfUri,proto3" json:"pdf_uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -341,7 +342,8 @@ type DatasheetPage struct {
 	Number int32           `protobuf:"varint,2,opt,name=number,proto3" json:"number,omitempty"`
 	Part   *webapi.PartRef `protobuf:"bytes,3,opt,name=part,proto3" json:"part,omitempty"`
 	// raw_uri fetches the part's bytes, "/datasheets/parts/{hash}". The page's own
-	// "/datasheets/{datasheet}/pages/{page}/raw" redirects there.
+	// "/datasheets/pushed/{datasheet}/pages/{page}/raw" redirects there, as a design's part's raw
+	// path does.
 	RawUri        string `protobuf:"bytes,4,opt,name=raw_uri,json=rawUri,proto3" json:"raw_uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

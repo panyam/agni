@@ -43,6 +43,12 @@ type DocLoader interface {
 	Document(ctx context.Context, uri mounts.URI) (*docpb.Document, error)
 }
 
+// StoredLoader is a DocLoader that also names the pushed datasheet whose page parts hold uri's
+// doc-IR, with the doc-IR's header and no pages, or "" when none does (agni issue 2577).
+type StoredLoader interface {
+	Stored(ctx context.Context, uri mounts.URI) (string, *docpb.Document, error)
+}
+
 // DraftStore keeps drafts and publishes them (agni issue 749). A draft is the editing copy of a
 // PartSpec. DraftStore is the published corpus's store and holds both entity types. It holds drafts
 // by MPN, and it holds the published specs and the index that the contract's PartSpecService reads.
@@ -180,6 +186,15 @@ func (s *DatasheetService) GetDocument(ctx context.Context, req *dsapi.GetDocume
 	u, err := service.ParseArtifactURI(req.GetUri())
 	if err != nil {
 		return nil, err
+	}
+	if sl, ok := s.loader.(StoredLoader); ok && req.GetPagesFromParts() {
+		name, header, err := sl.Stored(ctx, u)
+		if err != nil {
+			return nil, service.ClassifyLoadErr(err)
+		}
+		if name != "" {
+			return &dsapi.GetDocumentResponse{Extracted: true, Document: header, Datasheet: name, ExtractAvailable: s.extractor.Available()}, nil
+		}
 	}
 	d, err := s.loader.Document(ctx, u)
 	if err != nil {

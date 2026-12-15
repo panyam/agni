@@ -44,7 +44,7 @@ import (
 // DatasheetService holds the workbench's whole API, including its folder tree, so agnids can be
 // hosted apart from the engine's `agni serve` (agni issue 744).
 func serveCmd() *cobra.Command {
-	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, storeURL, uploadsURL, uploadsCache string
+	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, storeURL, uploadsURL, uploadsCache, answersStore string
 	var s3Endpoint, gcsEndpoint, azblobEndpoint string
 	var auth, tlsCert, tlsKey, recipesDir, patchesDir, documentsMount string
 	var trustedProxy, grantFlags []string
@@ -135,7 +135,12 @@ func serveCmd() *cobra.Command {
 					return err
 				}
 			}
-			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusAt, store, listing)
+			datasheets, closeParts, err := openDatasheetStore(cmd.Context(), st, answersStore, auth != "", storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
+			if err != nil {
+				return err
+			}
+			defer closeParts()
+			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusAt, store, listing, datasheets)
 			scheme := "http"
 			if tlsCert != "" {
 				scheme = "https"
@@ -162,6 +167,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus or --uploads reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")
 	c.Flags().StringVar(&storeURL, "store", "", "agni serve's --store, as a URL such as file:///srv/agni/meta, sqlite:///srv/agni.db, postgres://agni@db/agni or datastore://project?namespace=agni; with --uploads, the workbench also serves the mounts agni serve made at runtime, such as a GitHub snapshot, and sees a new one within a second. It only reads them")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "agni serve's --uploads-cache, the local folder in front of an s3:// or gs:// --uploads, where the views are. It only reads them (agni issue 1730)")
+	c.Flags().StringVar(&answersStore, "answers-store", "", "agni serve's --answers-store, such as file:///srv/agni/answers or a bucket prefix. A pushed datasheet's pages go in its parts store, beside a design's parts, and agni serve's sweep keeps them (agni issue 2577). With --store, and --uploads for the PDFs, agnids push writes here. Empty keeps no pushed datasheets")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "agni serve's --uploads, as a URL such as file:///srv/agni/files, where the runtime mounts' files are. Needs --store")
 	c.Flags().StringVar(&auth, "auth", "", "ask every caller who they are: \""+authgate.Tokens+"\" accepts the tokens `agni token create` keeps in --store, the same ones agni serve accepts, and refuses a call without one (agni issue 1765). A browser signs in at /signin. Needs --store, and --tls-cert and --tls-key unless --addr is on localhost or --trusted-proxy names the proxy that ends TLS")
 	c.Flags().StringVar(&access.connectionsKey, "connections-key", "", "agni serve's --connections-key, as env:NAME or file:/abs/path (agni issue 1778). With --auth, a caller sees a private mount when their own connection in --store reads its repo. agnids reads people's tokens and never refreshes or writes one, so a signed-in token that has expired reads as no until agni serve refreshes it. Without it, --auth hides every private mount. Needs --auth, --store and --uploads")
@@ -189,14 +195,14 @@ func newWorkbenchMux(ms *mountset.Table, access workbenchAccess, webDir string, 
 			panic(err)
 		}
 	}
-	return newWorkbenchMuxFor(ms, access, webDir, pdf2doc, viewerURL, c, corpusStore, listing)
+	return newWorkbenchMuxFor(ms, access, webDir, pdf2doc, viewerURL, c, corpusStore, listing, nil)
 }
 
 // newWorkbenchMuxFor routes everything agnids serves: the DatasheetService API, the raw PDFs the
 // workbench renders, its static bundle, the page itself, and a liveness probe. It is separate from
 // serveCmd so a test can drive the real routes without a listener. c is the corpus, which holds the
 // published specs, the drafts and what the workbench derives from a PDF, and listing its index.yaml.
-func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, c *storeurl.Corpus, corpusStore param.Fetcher, listing param.Listing) *http.ServeMux {
+func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir string, pdf2doc []string, viewerURL string, c *storeurl.Corpus, corpusStore param.Fetcher, listing param.Listing, datasheets *dsservice.DatasheetStore) *http.ServeMux {
 	mux := http.NewServeMux()
 	// api holds the Connect services. Each answers at its root path, for agnids hosted alone and for
 	// agni serve's --datasheets, and again under APIPrefix, where the page calls them. On the viewer's
@@ -213,7 +219,7 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	// are only read (agni issue 1734), and a bucket corpus keeps them across a restart (agni issue
 	// 2516).
 	guard := access.guard
-	d := derived{mounts: ms, guard: guard, corpus: c}
+	d := derived{mounts: ms, guard: guard, corpus: c, datasheets: datasheets}
 	svc := dsservice.NewDatasheetService(&osDocLoader{derived: d}, drafts,
 		&osDocExtractor{derived: d, cmd: pdf2doc}, &osAnnotationStore{derived: d})
 	// A corpus that derives also proposes, from the same recipes, and retrieval points a person at the
@@ -242,6 +248,12 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	// (agni issue 2516).
 	if listing != nil {
 		api.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
+	}
+	// Pushed datasheets, kept as a design is kept (agni issue 2577). Registered with no store too, so a
+	// caller is told what to start agnids with.
+	api.Handle(dsapiconnect.NewDatasheetStoreServiceHandler(datasheets, dsserver.CodedErrors()))
+	if datasheets != nil {
+		handlePushed(mux, datasheets)
 	}
 	mux.Handle("/", api)
 	mux.Handle(APIPrefix+"/", http.StripPrefix(APIPrefix, api))

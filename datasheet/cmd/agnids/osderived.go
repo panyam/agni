@@ -35,6 +35,9 @@ type derived struct {
 	// corpus is the corpus store. Nil means the server has no store, so nothing derived can be
 	// written.
 	corpus *storeurl.Corpus
+	// datasheets keeps pushed datasheets, whose pages are parts (agni issue 2577). Nil, or one with
+	// no stores, holds none.
+	datasheets *dsservice.DatasheetStore
 }
 
 // dir returns the corpus path of the derived folder for the datasheet at uri. It hashes the PDF, so a PDF the mount
@@ -43,6 +46,16 @@ func (d derived) dir(ctx context.Context, uri mounts.URI) (string, error) {
 	if d.corpus == nil {
 		return "", dsservice.ErrNoCorpus
 	}
+	id, err := d.hash(ctx, uri)
+	if err != nil {
+		return "", err
+	}
+	return path.Join(derivedDir, id), nil
+}
+
+// hash is the hex SHA-256 of the PDF at uri, which keys what is derived from it and names it as a
+// pushed datasheet.
+func (d derived) hash(ctx context.Context, uri mounts.URI) (string, error) {
 	pdf, err := d.resolve(ctx, uri)
 	if err != nil {
 		return "", err
@@ -59,7 +72,7 @@ func (d derived) dir(ctx context.Context, uri mounts.URI) (string, error) {
 	if _, err := io.Copy(h, f); err != nil {
 		return "", err
 	}
-	return path.Join(derivedDir, hex.EncodeToString(h.Sum(nil))), nil
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 // read returns the corpus file at p, or nil when there is none.

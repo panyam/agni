@@ -108,7 +108,8 @@ export type StoredDatasheet = Message<"agni.v1.dsapi.StoredDatasheet"> & {
   updateTime?: Timestamp | undefined;
 
   /**
-   * pdf_uri fetches the PDF when it is stored, and is empty otherwise. Output only.
+   * pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
+   * otherwise. Output only.
    *
    * @generated from field: string pdf_uri = 14;
    */
@@ -223,7 +224,8 @@ export type DatasheetPage = Message<"agni.v1.dsapi.DatasheetPage"> & {
 
   /**
    * raw_uri fetches the part's bytes, "/datasheets/parts/{hash}". The page's own
-   * "/datasheets/{datasheet}/pages/{page}/raw" redirects there.
+   * "/datasheets/pushed/{datasheet}/pages/{page}/raw" redirects there, as a design's part's raw
+   * path does.
    *
    * @generated from field: string raw_uri = 4;
    */

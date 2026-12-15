@@ -82,9 +82,14 @@ func (ValidationProblem_Kind) EnumDescriptor() ([]byte, []int) {
 type GetDocumentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// uri names the datasheet document.
-	Uri           string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// pages_from_parts says the caller reads a pushed datasheet's pages from their parts (agni issue
+	// 2577). When the doc-IR is a pushed datasheet's, the answer then carries its header with no pages
+	// and names the datasheet, and the caller fetches its catalog and pages. Without it, the answer
+	// carries every page as before.
+	PagesFromParts bool `protobuf:"varint,2,opt,name=pages_from_parts,json=pagesFromParts,proto3" json:"pages_from_parts,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *GetDocumentRequest) Reset() {
@@ -124,6 +129,13 @@ func (x *GetDocumentRequest) GetUri() string {
 	return ""
 }
 
+func (x *GetDocumentRequest) GetPagesFromParts() bool {
+	if x != nil {
+		return x.PagesFromParts
+	}
+	return false
+}
+
 type GetDocumentResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// extracted is true when a derived doc-IR exists for this datasheet. False means "not yet
@@ -136,8 +148,11 @@ type GetDocumentResponse struct {
 	// (--pdf2doc), so the workbench can offer an "Extract (first pass)" action on an un-extracted
 	// datasheet. False means the operator did not enable extraction on this deployment.
 	ExtractAvailable bool `protobuf:"varint,3,opt,name=extract_available,json=extractAvailable,proto3" json:"extract_available,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// datasheet names the pushed datasheet, "datasheets/{datasheet}", whose page parts hold this doc-IR,
+	// when the request asked for pages_from_parts and the doc-IR is one. document then has no pages.
+	Datasheet     string `protobuf:"bytes,4,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetDocumentResponse) Reset() {
@@ -189,6 +204,13 @@ func (x *GetDocumentResponse) GetExtractAvailable() bool {
 		return x.ExtractAvailable
 	}
 	return false
+}
+
+func (x *GetDocumentResponse) GetDatasheet() string {
+	if x != nil {
+		return x.Datasheet
+	}
+	return ""
 }
 
 type ExtractDocIRRequest struct {
@@ -1514,13 +1536,15 @@ var File_agni_v1_dsapi_datasheet_proto protoreflect.FileDescriptor
 
 const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\"&\n" +
+	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\"P\n" +
 	"\x12GetDocumentRequest\x12\x10\n" +
-	"\x03uri\x18\x01 \x01(\tR\x03uri\"\x93\x01\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\x12(\n" +
+	"\x10pages_from_parts\x18\x02 \x01(\bR\x0epagesFromParts\"\xb1\x01\n" +
 	"\x13GetDocumentResponse\x12\x1c\n" +
 	"\textracted\x18\x01 \x01(\bR\textracted\x121\n" +
 	"\bdocument\x18\x02 \x01(\v2\x15.agni.v1.doc.DocumentR\bdocument\x12+\n" +
-	"\x11extract_available\x18\x03 \x01(\bR\x10extractAvailable\"'\n" +
+	"\x11extract_available\x18\x03 \x01(\bR\x10extractAvailable\x12\x1c\n" +
+	"\tdatasheet\x18\x04 \x01(\tR\tdatasheet\"'\n" +
 	"\x13ExtractDocIRRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\"I\n" +
 	"\x14ExtractDocIRResponse\x121\n" +

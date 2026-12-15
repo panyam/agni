@@ -78,14 +78,7 @@ func Split(d *docpb.Document) (pages []Part, cat *dsapi.DocumentCatalog, catPart
 // Join reads cat's pages through open and answers the Document they make. A part whose bytes don't
 // hash to its ref, or that isn't a page of the number the catalog gives it, is an error.
 func Join(cat *dsapi.DocumentCatalog, open func(hash string) ([]byte, error)) (*docpb.Document, error) {
-	d := &docpb.Document{
-		ContentHash:  cat.GetContentHash(),
-		SourceFormat: cat.GetSourceFormat(),
-		Title:        cat.GetTitle(),
-		Producer:     cat.GetProducer(),
-		PageCount:    cat.GetPageCount(),
-		Attributes:   cat.GetAttributes(),
-	}
+	d := Header(cat)
 	for _, p := range cat.GetPages() {
 		b, err := open(p.GetPart().GetHash())
 		if err != nil {
@@ -101,6 +94,18 @@ func Join(cat *dsapi.DocumentCatalog, open func(hash string) ([]byte, error)) (*
 		d.Pages = append(d.Pages, pg)
 	}
 	return d, nil
+}
+
+// Header is the Document cat holds, with no pages.
+func Header(cat *dsapi.DocumentCatalog) *docpb.Document {
+	return &docpb.Document{
+		ContentHash:  cat.GetContentHash(),
+		SourceFormat: cat.GetSourceFormat(),
+		Title:        cat.GetTitle(),
+		Producer:     cat.GetProducer(),
+		PageCount:    cat.GetPageCount(),
+		Attributes:   cat.GetAttributes(),
+	}
 }
 
 // ParsePage checks that b hashes to ref and parses it as a page.

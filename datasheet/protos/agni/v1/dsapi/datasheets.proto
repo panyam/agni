@@ -78,7 +78,8 @@ message StoredDatasheet {
   agni.v1.webapi.PartRef catalog = 11;
   google.protobuf.Timestamp create_time = 12;
   google.protobuf.Timestamp update_time = 13;
-  // pdf_uri fetches the PDF when it is stored, and is empty otherwise. Output only.
+  // pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
+  // otherwise. Output only.
   string pdf_uri = 14;
 }
 
@@ -108,7 +109,8 @@ message DatasheetPage {
   int32 number = 2;
   agni.v1.webapi.PartRef part = 3;
   // raw_uri fetches the part's bytes, "/datasheets/parts/{hash}". The page's own
-  // "/datasheets/{datasheet}/pages/{page}/raw" redirects there.
+  // "/datasheets/pushed/{datasheet}/pages/{page}/raw" redirects there, as a design's part's raw
+  // path does.
   string raw_uri = 4;
 }
 
