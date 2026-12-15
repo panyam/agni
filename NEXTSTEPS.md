@@ -138,7 +138,7 @@ Last pruned 2026-12-15, at `45318ba58`.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.36, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
-  ci-actions v0.1.6.** v0.19.6 is the latest release.
+  ci-actions v0.1.6.** v0.19.7 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule

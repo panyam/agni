@@ -84,6 +84,8 @@ or a connection. Never add a free-text field to it.
   write `agnids` beside `agni`, which agni starts for a `datasheets: [file://./params]` folder.
   A test gets one from `agnidstest.Setenv` (agni 2523).
 - `make testall` is the full gate and CI runs exactly it. From a worktree run `make -k testall`.
+- **Merge a PR with the `queue` label, not `gh pr merge`.** A PR run skips `browser-test`, and only
+  a merge-queue batch runs it before main. Run `make browser-test` yourself for a viewer or docs change.
 - CI lives in `scripts/ci.sh`. `make ci` runs every group locally, and `make ci-<group>` runs one.
   Workflows only set up tools and call `make ci-<group>`, and `scripts/local-ci check-workflows`
   fails any other `run:` step. `make hooks` installs the pre-push hook (panyam/ci-actions local-ci).
