@@ -85,6 +85,11 @@ call to one tab, where `pageservice.ts` answers it as it answers postMessage.
 A tab learns its room and a relay token from `ViewerRoomService.JoinViewerRoom`. The room is
 resolved the way a report's links are (`linkMountPath`, C32), so a tab opened on a design's folder
 and one opened on its entry share a room, and an agent naming the design either way reaches both.
+A stored design's tab shows its entry's uploaded file, `uploads/<id>/<hash>/...`, and joins that
+file's room. An agent names the design as the analysis tools do, `designs/<id>`, and the room
+resolves the name to the design's current entry first (agni issue 2586). `designs/<id>@<rev>`
+reaches that revision's. The name follows the design when its files are replaced, so an agent never
+learns the hash.
 The token admits its holder to that one room. The server makes a signing key at start and signs each
 token with it, so a restart turns away a page that has not joined yet. When the page opens another
 design in place, `syncUrl` moves the tab to that design's room.

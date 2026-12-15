@@ -37,7 +37,7 @@ var descriptions = map[string]string{
 }
 
 // toolNote ends every page tool's description, saying how a call picks its tab.
-const toolNote = " design names the design the tab shows, as mount/path. A call goes to the tab named by page (list_pages lists them), " +
+const toolNote = " design names the design the tab shows, as mount/path, or as designs/{design} or designs/{design}@{rev} for one the server stores. A call goes to the tab named by page (list_pages lists them), " +
 	"else the tab of that design the reader looked at last, among the tabs whose reader turned on \"let my agents drive this tab\"."
 
 // ToolDecls returns the page tools for the bridge to declare. There is one per ViewerPageService

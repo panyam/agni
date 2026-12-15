@@ -58,3 +58,45 @@ func TestJoiningNamesADesign(t *testing.T) {
 		t.Fatalf("an empty design answered %v, want an invalid argument", err)
 	}
 }
+
+// lookupDesigns is a DesignLookup over a fixed map of names to entries.
+type lookupDesigns map[string]string
+
+func (l lookupDesigns) Design(_ context.Context, name string) (*webapi.Design, error) {
+	entry, ok := l[name]
+	if !ok {
+		return nil, ErrNotFound
+	}
+	return &webapi.Design{Name: name, EntryUri: entry}, nil
+}
+
+// An agent names a stored design as designs/<id>, as the analysis tools do, and reaches the room of
+// the tab showing its entry (agni issue 2586). designs/<id>@<rev> reaches that revision's. The tab
+// joins by the entry's path, so both names must give one room.
+func TestAStoredDesignsNameReachesTheRoomOfItsEntry(t *testing.T) {
+	svc := NewViewerRoomService(&ProjectResolver{
+		Store:   declaringStore{design: withCompanion()},
+		Designs: lookupDesigns{"designs/demo": "mount://m/d/board.edn", "designs/demo@1": "mount://m/d/other.edn"},
+	}, fixedTokens{}, "/relay/")
+	ctx := context.Background()
+	cases := map[string]string{
+		"designs/demo":   "design:m/d/board.edn",
+		"designs/demo@1": "design:m/d/other.edn",
+		"m/d/board.edn":  "design:m/d/board.edn",
+	}
+	for name, want := range cases {
+		if room, err := svc.Room(ctx, name); err != nil || room != want {
+			t.Errorf("Room(%q) = %q, %v; want %q", name, room, err, want)
+		}
+	}
+	if len(cases) != 3 {
+		t.Fatalf("ran %d names, want 3", len(cases))
+	}
+	if _, err := svc.Room(ctx, "designs/absent"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("an unknown stored design answered %v, want not found", err)
+	}
+	noStore := NewViewerRoomService(&ProjectResolver{Store: declaringStore{design: withCompanion()}}, fixedTokens{}, "/relay/")
+	if _, err := noStore.Room(ctx, "designs/demo"); !errors.Is(err, ErrFailedPrecondition) {
+		t.Errorf("a host that stores no designs answered %v, want a failed precondition", err)
+	}
+}
