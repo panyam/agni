@@ -53,12 +53,18 @@ func (l *IndexListing) Datasheets(context.Context) ([]*parampb.Datasheet, error)
 		return nil, err
 	}
 	for _, d := range out {
-		d.Document = d.GetSourceUrl()
-		if l.mount != "" {
-			d.Document = "mount://" + l.mount + "/" + path.Clean(d.GetPdf())
-		}
+		d.Document = DocumentOf(d, l.mount)
 	}
 	return out, nil
+}
+
+// DocumentOf is where a listing row's document is read: its PDF in mount, the mount that holds the
+// corpus's PDFs, or its source_url when mount is empty.
+func DocumentOf(d *parampb.Datasheet, mount string) string {
+	if mount != "" {
+		return "mount://" + mount + "/" + path.Clean(d.GetPdf())
+	}
+	return d.GetSourceUrl()
 }
 
 // ParseIndex parses an index.yaml's documents, so a writer can refuse a listing the readers could

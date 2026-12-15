@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/panyam/agni/datasheet/corpusdb"
 	"github.com/panyam/agni/datasheet/folder"
 
 	skhttp "github.com/panyam/servicekit/http"
@@ -41,10 +42,10 @@ func paramsCmd() *cobra.Command {
 // read side of the datasheet service: `agni --datasheets` reads it, and the workbench writes
 // the corpus it reads. It holds no state, so a chart runs as many as its serve pods need.
 func paramsServeCmd() *cobra.Command {
-	var addr, s3Endpoint, gcsEndpoint, azblobEndpoint string
+	var addr, storeURL, s3Endpoint, gcsEndpoint, azblobEndpoint string
 	var exitWithStdin bool
 	c := &cobra.Command{
-		Use:   "serve <corpus>",
+		Use:   "serve [<corpus>]",
 		Short: "Serve a corpus of PartSpec textprotos as a PartSpecService, for agni --datasheets",
 		Long: `Serve every PartSpec in a corpus over the contract's PartSpecService, which agni serve
 --datasheets reads, and the corpus's index.yaml over DatasheetListingService.
@@ -61,16 +62,36 @@ generation moves, so a spec the workbench publishes reaches the next fetch. One 
 answers at generation 1. The corpus loads all or nothing, so a spec that does not
 parse stops the server at start.
 
+With --store in place of a corpus folder, it serves the corpus agnids serve keeps in agni serve's
+--store, and answers at the store's generation (agni issue 2537).
+
 It has no sign-in, so it listens on localhost unless --addr says otherwise.
 
   agnids params serve examples/properties-project/params
   agnids params serve s3://datasheets/corpus --addr :8090
+  agnids params serve --store postgres://agni@db/agni --addr :8090
   agni serve --datasheets http://127.0.0.1:8090`,
-		Args: cobra.ExactArgs(1),
+		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			mux, dir, err := partSpecHandler(cmd.Context(), args[0], storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
-			if err != nil {
-				return err
+			var mux http.Handler
+			var dir string
+			switch {
+			case len(args) == 1 && storeURL != "":
+				return fmt.Errorf("name a corpus folder or --store, not both")
+			case storeURL != "":
+				h, closeStore, err := storePartSpecHandler(cmd.Context(), storeURL)
+				if err != nil {
+					return err
+				}
+				defer closeStore()
+				mux, dir = h, "--store"
+			case len(args) == 1:
+				var err error
+				if mux, dir, err = partSpecHandler(cmd.Context(), args[0], storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)); err != nil {
+					return err
+				}
+			default:
+				return fmt.Errorf("name a corpus folder, or --store for the corpus agnids serve keeps there")
 			}
 			ln, err := net.Listen("tcp", addr)
 			if err != nil {
@@ -97,6 +118,7 @@ It has no sign-in, so it listens on localhost unless --addr says otherwise.
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", "127.0.0.1:8090", "address to listen on")
+	c.Flags().StringVar(&storeURL, "store", "", "agni serve's --store, such as postgres://agni@db/agni, whose corpus to serve in place of a folder")
 	c.Flags().BoolVar(&exitWithStdin, "exit-with-stdin", false, "stop when stdin closes, as agni starts a local datasheet service")
 	_ = c.Flags().MarkHidden("exit-with-stdin")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// corpus reads, for an S3-compatible store such as MinIO. Empty is AWS")
@@ -142,7 +164,27 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 	// The corpus's index.yaml names each part's datasheet, so a part with no spec resolves NEEDS_PERSON
 	// with the sheet to open rather than UNRESOLVED (agni issue 2516). The read pods mount no PDFs, so
 	// a row's document is where it was downloaded from.
-	listing := folder.NewIndexListing(fsys, "")
+	return partSpecMux(store, folder.NewIndexListing(fsys, "")), dir, nil
+}
+
+// storePartSpecHandler serves the corpus agnids serve keeps in the store at storeURL (agni issue
+// 2537). close releases the store.
+func storePartSpecHandler(ctx context.Context, storeURL string) (http.Handler, func() error, error) {
+	st, _, err := storeurl.Open(storeURL, "", storeurl.ReadOnly())
+	if err != nil {
+		return nil, nil, err
+	}
+	kept, err := corpusdb.Open(ctx, st.Sub(corpusdb.Kind))
+	if err != nil {
+		_ = st.Close()
+		return nil, nil, fmt.Errorf("--store's corpus: %w", err)
+	}
+	return partSpecMux(kept, documentsListing{kept, ""}), st.Close, nil
+}
+
+// partSpecMux serves store and listing over PartSpecService and DatasheetListingService, with a
+// probe that fails when the corpus stops answering.
+func partSpecMux(store param.Fetcher, listing param.Listing) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle(paramconnect.NewPartSpecServiceHandler(service.NewPartSpecService(param.Listed{Fetcher: store, Listing: listing}), server.CodedErrors()))
 	mux.Handle(paramconnect.NewDatasheetListingServiceHandler(service.NewDatasheetListingService(listing), server.CodedErrors()))
@@ -154,7 +196,7 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 		}
 		fmt.Fprintln(w, "ok")
 	})
-	return mux, dir, nil
+	return mux
 }
 
 // paramsListingCmd prints the rows of a corpus listing file as the contract's Datasheet messages

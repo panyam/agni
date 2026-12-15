@@ -65,7 +65,7 @@ func newPushedServer(t *testing.T, gated bool, webDir ...string) (*pushedServer,
 	}
 	s.hash = d.GetContentHash()
 	s.name = "datasheets/" + strings.TrimPrefix(s.hash, "sha256:")
-	mux := newWorkbenchMuxFor(tableOf([]mounts.Mount{mountset.Folder("m", pdfs)}), workbenchAccess{}, strings.Join(webDir, ""), nil, "", nil, nil, nil, ds)
+	mux := newWorkbenchMuxFor(tableOf([]mounts.Mount{mountset.Folder("m", pdfs)}), workbenchAccess{}, strings.Join(webDir, ""), nil, "", nil, nil, nil, nil, ds)
 	key := ""
 	var h http.Handler = mux
 	if gated {
