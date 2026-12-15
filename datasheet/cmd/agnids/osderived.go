@@ -12,6 +12,7 @@ import (
 	"path"
 
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/agni/datasheet/corpusdb"
 	"github.com/panyam/agni/datasheet/dsservice"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/mountset"
@@ -32,9 +33,11 @@ type derived struct {
 	// guard refuses a caller who can't read a private mount's repo, and is nil on a server that
 	// doesn't ask (agni issue 1778).
 	guard *service.AccessGuard
-	// corpus is the corpus store. Nil means the server has no store, so nothing derived can be
-	// written.
+	// corpus is the corpus folder or bucket. With kept nil too, the server has no corpus, so nothing
+	// derived can be written.
 	corpus *storeurl.Corpus
+	// kept is the corpus in --store (agni issue 2537). It holds the derived files when it is set.
+	kept *corpusdb.Corpus
 	// datasheets keeps pushed datasheets, whose pages are parts (agni issue 2577). Nil, or one with
 	// no stores, holds none.
 	datasheets *dsservice.DatasheetStore
@@ -43,7 +46,7 @@ type derived struct {
 // dir returns the corpus path of the derived folder for the datasheet at uri. It hashes the PDF, so a PDF the mount
 // lacks is service.ErrNotFound. A server with no corpus returns dsservice.ErrNoCorpus.
 func (d derived) dir(ctx context.Context, uri mounts.URI) (string, error) {
-	if d.corpus == nil {
+	if !d.stored() {
 		return "", dsservice.ErrNoCorpus
 	}
 	id, err := d.hash(ctx, uri)
@@ -75,8 +78,14 @@ func (d derived) hash(ctx context.Context, uri mounts.URI) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
+// stored reports whether the server has a corpus to keep derived files in.
+func (d derived) stored() bool { return d.kept != nil || d.corpus != nil }
+
 // read returns the corpus file at p, or nil when there is none.
 func (d derived) read(ctx context.Context, p string) ([]byte, error) {
+	if d.kept != nil {
+		return d.kept.ReadDerived(ctx, p)
+	}
 	fsys, err := d.corpus.FS(ctx)
 	if err != nil {
 		return nil, err
@@ -90,6 +99,9 @@ func (d derived) read(ctx context.Context, p string) ([]byte, error) {
 
 // list returns the names of the files in the corpus folder p, none when there is no such folder.
 func (d derived) list(ctx context.Context, p string) ([]string, error) {
+	if d.kept != nil {
+		return d.kept.ListDerived(ctx, p)
+	}
 	fsys, err := d.corpus.FS(ctx)
 	if err != nil {
 		return nil, err
@@ -113,6 +125,9 @@ func (d derived) list(ctx context.Context, p string) ([]string, error) {
 // write puts data at the corpus path p, over whatever is there. Each derived file has one writer,
 // the extraction or the annotation's author, so it needs no guard.
 func (d derived) write(ctx context.Context, p string, data []byte) error {
+	if d.kept != nil {
+		return d.kept.WriteDerived(ctx, p, data)
+	}
 	_, err := d.corpus.Put(ctx, p, data, mounts.AnyVersion)
 	return err
 }

@@ -82,7 +82,7 @@ func (s *osAnnotationStore) Get(ctx context.Context, uri mounts.URI) ([]*dsapi.A
 		byFile[name] = set
 		return nil
 	}
-	if s.derived.corpus != nil {
+	if s.derived.stored() {
 		dir, err := s.derived.dir(ctx, uri)
 		if err != nil {
 			return nil, err

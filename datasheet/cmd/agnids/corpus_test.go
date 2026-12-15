@@ -312,3 +312,76 @@ func TestMergeMuxRefusesAnInvalidResultAndWritesNothing(t *testing.T) {
 		t.Errorf("a refused merge changed the corpus")
 	}
 }
+
+// A corpus folder loads into --store and comes back out as the same files.
+func TestCorpusImportAndExportRoundTripThroughTheStore(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "params")
+	if err := os.CopyFS(src, os.DirFS("../../../examples/tutorial-project/params")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runAgnids(t, "index", src); err != nil {
+		t.Fatal(err)
+	}
+	store := "sqlite://" + filepath.Join(t.TempDir(), "agni.db")
+	out, err := runAgnids(t, "corpus", "import", src, "--store", store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "imported") {
+		t.Errorf("import said %q", out)
+	}
+	if _, err := runAgnids(t, "corpus", "import", src, "--store", store); err == nil {
+		t.Error("a second import into one store succeeded")
+	}
+	dst := filepath.Join(t.TempDir(), "out")
+	if _, err := runAgnids(t, "corpus", "export", dst, "--store", store); err != nil {
+		t.Fatal(err)
+	}
+	want, got := treeOf(t, src), treeOf(t, dst)
+	if len(want) == 0 {
+		t.Fatal("the source corpus has no files")
+	}
+	for p, data := range want {
+		if got[p] != data {
+			t.Errorf("%s did not come back unchanged", p)
+		}
+	}
+	if len(got) != len(want) {
+		t.Errorf("export wrote %d files, the source has %d", len(got), len(want))
+	}
+	if _, err := runAgnids(t, "corpus", "export", dst, "--store", store); err == nil {
+		t.Error("an export over a folder with files in it succeeded")
+	}
+}
+
+// treeOf reads every file under dir by its slash path.
+func treeOf(t *testing.T, dir string) map[string]string {
+	t.Helper()
+	out := map[string]string{}
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		// The folder driver keeps its write locks in .goapplib-locks/.
+		if strings.HasPrefix(d.Name(), ".") {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if d.IsDir() {
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(dir, p)
+		out[filepath.ToSlash(rel)] = string(b)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}

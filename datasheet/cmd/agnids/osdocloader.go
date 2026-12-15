@@ -85,7 +85,7 @@ func (l *osDocLoader) Stored(ctx context.Context, uri mounts.URI) (*dsapi.Datash
 
 // corpusDocument is the doc-IR the corpus derived for uri, or nil.
 func (l *osDocLoader) corpusDocument(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
-	if l.derived.corpus == nil {
+	if !l.derived.stored() {
 		return nil, nil
 	}
 	dir, err := l.derived.dir(ctx, uri)
