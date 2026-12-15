@@ -191,6 +191,26 @@ describe("workbench opened to resolve a part", () => {
     await vi.waitFor(() => expect(el.querySelector(".tx-draft.active")?.textContent).toBe("RP2040"));
   });
 
+  // agni issue 2633: a needs row names the maker, the start form shows it, and the draft starts
+  // naming it, looked up under that maker.
+  it("starts the part's draft naming the maker the link names", async () => {
+    client.listDrafts.mockResolvedValueOnce({ drafts: [] } as never);
+    client.getDraft.mockClear();
+    client.saveDraft.mockClear();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+    island.activate();
+    view.load("ds", "rp/rp-family.pdf", { mpn: "RP2040", symbol: "IOVDD", maker: "Raspberry Pi Ltd" });
+    await vi.waitFor(() => expect((el.querySelector("[data-testid=start-maker]") as HTMLInputElement | null)?.value).toBe("Raspberry Pi Ltd"));
+    [...el.querySelectorAll("button")].find((b) => b.textContent === "Start draft")!.click();
+    await vi.waitFor(() => expect(client.saveDraft).toHaveBeenCalled());
+    expect(client.getDraft).toHaveBeenCalledWith({ mpn: "RP2040", manufacturer: "Raspberry Pi Ltd" });
+    const saved = (client.saveDraft.mock.calls[0] as unknown as [{ draft: { mpn: string; spec: { manufacturer: string } } }])[0].draft;
+    expect(saved.mpn).toBe("RP2040");
+    expect(saved.spec.manufacturer).toBe("Raspberry Pi Ltd");
+  });
+
   it("offers the part's MPN for a new draft when none exists for it", async () => {
     client.listDrafts.mockResolvedValueOnce({ drafts: [draft("RP2350")] } as never);
     const el = openFor("RP2040");

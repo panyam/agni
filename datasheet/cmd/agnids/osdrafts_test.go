@@ -266,3 +266,43 @@ func TestTwoMakersDraftsForOnePartNumberPublishApart(t *testing.T) {
 		t.Errorf("after the republish the corpus loads %v with %d entries; want still two", err, len(set.Candidates("ACME-LDO-1V8")))
 	}
 }
+
+// Start draft saves a draft naming no maker, under the MPN alone. The maker typed after it saves
+// into that same draft against its version, and every later save follows on, so the draft ends up
+// naming its maker where it started. A plain draft that names another maker is still that maker's
+// (agni issue 2633).
+func TestADraftStartedWithNoMakerTakesTheMakerItIsGiven(t *testing.T) {
+	st := newOSDraftStore(t.TempDir())
+	ctx := context.Background()
+	v1, err := st.Save(ctx, draftFor("TXB0104"), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	named := draftFor("TXB0104")
+	named.Spec.Manufacturer = "Texas Instruments"
+	v2, err := st.Save(ctx, named, v1)
+	if err != nil {
+		t.Fatalf("saving the maker onto the draft Start draft made = %v; want it saved", err)
+	}
+	if _, err := st.Save(ctx, named, v2); err != nil {
+		t.Fatalf("the next save naming the maker = %v; want it saved", err)
+	}
+	for _, maker := range []string{"", "texas instruments", "Texas Instruments"} {
+		if d, found, err := st.Get(ctx, "TXB0104", maker); err != nil || !found || d.GetSpec().GetManufacturer() != "Texas Instruments" {
+			t.Errorf("Get(TXB0104, %q) = %v, %v, %v; want the draft naming Texas Instruments", maker, d, found, err)
+		}
+	}
+	entries, err := os.ReadDir(filepath.Join(st.c.Dir(), "drafts"))
+	if err != nil || len(entries) != 1 || entries[0].Name() != "TXB0104.draft.json" {
+		t.Errorf("drafts/ holds %v, %v; want the one draft, still in TXB0104.draft.json", entries, err)
+	}
+
+	other := draftFor("TXB0104")
+	other.Spec.Manufacturer = "Nexperia"
+	if _, err := st.Save(ctx, other, ""); err != nil {
+		t.Fatalf("another maker's first save = %v; want a draft of its own", err)
+	}
+	if d, found, err := st.Get(ctx, "TXB0104", "Nexperia"); err != nil || !found || d.GetSpec().GetManufacturer() != "Nexperia" {
+		t.Errorf("Get naming Nexperia = %v, %v, %v; want its own draft", d, found, err)
+	}
+}

@@ -38,7 +38,7 @@ export async function readNeeds(call: NeedsCall | null, allRevisions: boolean): 
 
 // needTarget opens the part's resolve page for the first parameter it needs.
 export function needTarget(r: NeedRow): string {
-  return resolveToUrl({ mpn: r.mpn, symbol: r.symbols[0] ?? "" });
+  return resolveToUrl({ mpn: r.mpn, symbol: r.symbols[0] ?? "", maker: r.maker });
 }
 
 // WorkItem is the part of agni's DatasheetWorkItem the list reads (agni.v1.webapi, agni issue 2578).

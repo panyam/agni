@@ -243,6 +243,8 @@ function Workbench(props: {
       blank = () => emptySpec(s.path, docIR?.title || s.path, docHash);
       citing = drafts.drafts.map((x) => x.mpn);
       spec = d?.spec ?? blank();
+      // A needs row knows the part's maker, so a new draft starts naming it (agni issue 2633).
+      if (!d && s.want?.maker) spec.manufacturer = s.want.maker;
       // Backfill the revision on an older spec that has none, so a new verification can be
       // invalidated. See adoptDocRevision in bank.ts.
       adoptDocRevision(spec, docHash, s.path);
@@ -411,7 +413,7 @@ function Workbench(props: {
       setRev((v) => v + 1);
     } catch (e) {
       if (e instanceof ConnectError && e.code === Code.Aborted) {
-        const resp = await client.getDraft({ mpn: draftMpn });
+        const resp = await client.getDraft({ mpn: draftMpn, manufacturer: spec.manufacturer });
         if (resp.found && resp.draft) {
           spec = resp.draft.spec ?? spec;
           version = resp.draft.version;
@@ -435,9 +437,13 @@ function Workbench(props: {
     mpn = mpn.trim();
     if (!s || !spec || !mpn) return;
     try {
-      const existing = await datasheetClient().getDraft({ mpn });
+      // The maker typed before starting finds that maker's draft, and one with no maker yet takes it
+      // (agni issue 2633).
+      const maker = spec.manufacturer.trim();
+      const existing = await datasheetClient().getDraft({ mpn, manufacturer: maker });
       if (existing.found && existing.draft?.spec) {
         spec = existing.draft.spec;
+        if (maker && !spec.manufacturer.trim()) spec.manufacturer = maker;
         version = existing.draft.version;
         draftMpn = existing.draft.mpn;
         docUris = [...existing.draft.documentUris];

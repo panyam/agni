@@ -155,3 +155,22 @@ func TestLoadPinMuxRefusals(t *testing.T) {
 		})
 	}
 }
+
+// A part takes facts only from a spec naming its maker (agni issue 2503), so a spec naming none is
+// refused with that reason rather than published where no part reads it (agni issue 2633). The same
+// spec naming its maker publishes.
+func TestPromoteRefusesASpecNamingNoMaker(t *testing.T) {
+	spec, _ := draftOf(t, "lm1117.textproto")
+	if spec.GetManufacturer() == "" {
+		t.Fatal("the fixture names no maker, so it can't show a refusal of one with none")
+	}
+	if _, err := PromoteSpec(spec, fstest.MapFS{}, nil); err != nil {
+		t.Fatalf("the fixture naming its maker = %v; want it promoted", err)
+	}
+	spec.Manufacturer = "  "
+	_, err := PromoteSpec(spec, fstest.MapFS{}, nil)
+	var pe *PromoteError
+	if !errors.As(err, &pe) || !strings.Contains(pe.Reason, "names no manufacturer") || !strings.Contains(pe.Reason, "takes facts only from a spec naming its maker") {
+		t.Errorf("promoting a spec naming no maker = %v; want a PromoteError saying why", err)
+	}
+}

@@ -138,7 +138,8 @@ A draft is saved without validation, so work is never lost. No check reads it, b
 `folder.LoadSet` loads `*.textproto` only and drafts are `drafts/<MPN>.draft.json`. A draft reaches
 the engine through [publishing](../../guide/datasheets/#publishing-a-workbench-draft), with
 `PublishDraft` or `agnids publish`. Publishing runs `param.Validate`, refuses a draft that fails,
-writes `<mpn>.textproto` into the corpus, and records it in the corpus's index. The draft is kept as
+refuses one naming no manufacturer, since no part would read it (agni issue 2633), writes
+`<mpn>.textproto` into the corpus, and records it in the corpus's index. The draft is kept as
 the start of the next edit.
 Publishing and the index belong to the datasheet service (`datasheet/corpus`), because publishing a
 spec is the producer's step, while the engine only reads specs through `core/param` (C34).
@@ -987,7 +988,9 @@ every maker's when they agree (`param.ClassFor`), in the read, the model and the
 A `Resolution` names the maker of the entry it describes, so a value one maker's entry lacks needs a
 person with that maker named. The workbench keeps a draft per maker, in a file named for the part
 number and the maker, and promotion puts a new maker's entry in a file of its own. `GetDraft` and
-`PublishDraft` take an optional manufacturer.
+`PublishDraft` take an optional manufacturer. A draft naming no maker yet, as one started before its
+maker was typed, sits under the part number alone and takes the first maker a save names, in place
+(agni issue 2633). The Start draft form asks for the maker, and a needs row's link fills it in.
 
 A design and a corpus can spell one maker two ways that `param.SameMaker` doesn't match, such as a
 typo or `Acme Semi` for `Acme Semiconductor`. The part then has no entry, though the corpus has its

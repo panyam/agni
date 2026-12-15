@@ -84,7 +84,7 @@ agnids)
 			|| { echo "::error::$1 failed"; docker logs "$name"; exit 1; }
 	}
 	rpc agni.v1.dsapi.DatasheetService/SaveDraft \
-		'{"draft": {"mpn": "SMOKE-1", "spec": {"mpn": "SMOKE-1"}, "documentUris": ["mount://smoke/PART/part.pdf"]}}' >/dev/null
+		'{"draft": {"mpn": "SMOKE-1", "spec": {"mpn": "SMOKE-1", "manufacturer": "Smoke Parts"}, "documentUris": ["mount://smoke/PART/part.pdf"]}}' >/dev/null
 	pub="$(rpc agni.v1.dsapi.DatasheetService/PublishDraft '{"mpn": "SMOKE-1"}')"
 	# protojson varies its whitespace on purpose, so match with a pattern rather than a literal.
 	grep -Eq '"published": ?true' <<<"$pub" || { echo "::error::PublishDraft did not publish: $pub"; exit 1; }

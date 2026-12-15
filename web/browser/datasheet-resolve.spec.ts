@@ -69,7 +69,7 @@ afterAll(async () => {
 });
 
 describe("resolving a part's value in the workbench", () => {
-  it("opens the listed datasheet, accepts a cited candidate and publishes it", async () => {
+  it("opens the listed datasheet, accepts a cited candidate, and publishes it once it names its maker", async () => {
     await withPage(browser, async (page) => {
       await page.goto(`${server.base}/datasheets/resolve/LM1117/VIN`);
       await expect.poll(() => page.locator(".rs-note").textContent(), { timeout: 30_000 }).toBe("Opened LM1117 LDO.");
@@ -91,13 +91,26 @@ describe("resolving a part's value in the workbench", () => {
       await recommended.locator(".cd-done").waitFor();
       await expect.poll(() => page.locator(".tx-draft.active").textContent()).toBe("LM1117");
 
+      // Accept started the draft with no maker. A part reads only a spec naming its maker, so
+      // publishing it is refused, and the page says why (agni issue 2633).
+      await page.getByRole("button", { name: "Publish LM1117" }).click();
+      await expect.poll(() => page.locator(".ds-note").textContent()).toContain("names no manufacturer");
+      expect(existsSync(join(corpus, "LM1117.textproto"))).toBe(false);
+
+      // The maker typed after the draft started saves into it, with no conflict, and publishing
+      // then writes it. Every save before agni issue 2633 answered 409 here.
+      await page.getByLabel("Manufacturer").fill("Texas Instruments");
+      await page.waitForTimeout(1500);
+      expect(await page.locator(".ds-note").textContent()).not.toContain("Reloaded");
       await page.getByRole("button", { name: "Publish LM1117" }).click();
       await expect.poll(() => page.locator(".ds-note").textContent()).toContain("Published LM1117");
+      expect(await page.locator(".ds-note").textContent()).not.toContain("Reloaded");
     });
 
     const published = join(corpus, "LM1117.textproto");
     expect(existsSync(published)).toBe(true);
     const spec = readFileSync(published, "utf8");
+    expect(spec).toMatch(/manufacturer: "Texas Instruments"/);
     expect(spec).toMatch(/symbol: "VIN"/);
     expect(spec).toMatch(/max: 15/);
     // The proposer names itself, as derive/v1, where a hand-transcribed row says hand.

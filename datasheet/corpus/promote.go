@@ -62,9 +62,9 @@ func (e *PromoteError) Error() string {
 // slip a duplicate past the rule. prev is the index currently written, or nil. The new index advances
 // its generation from prev.
 //
-// Promote refuses four things with a *PromoteError: a draft that does not parse, a draft that
-// Validate rejects (with every problem listed), a corpus that does not load as it stands, and an MPN
-// another corpus file already seeds. A corpus file may already hold the SAME MPN under the promoted
+// Promote refuses five things with a *PromoteError: a draft that does not parse, a draft that
+// Validate rejects (with every problem listed), a draft naming no manufacturer (agni issue 2633), a
+// corpus that does not load as it stands, and an MPN another corpus file already seeds. A corpus file may already hold the SAME MPN under the promoted
 // file's name. Promote replaces that file rather than refusing it.
 func Promote(draft []byte, corpus fs.FS, prev *Index) (*Promoted, error) {
 	spec := &parampb.PartSpec{}
@@ -78,6 +78,11 @@ func Promote(draft []byte, corpus fs.FS, prev *Index) (*Promoted, error) {
 func PromoteSpec(spec *parampb.PartSpec, corpus fs.FS, prev *Index) (*Promoted, error) {
 	if err := ready(spec, "the draft"); err != nil {
 		return nil, err
+	}
+	// A part takes facts only from a spec naming its maker (agni issue 2503), so a spec naming none
+	// would answer for no part (agni issue 2633).
+	if strings.TrimSpace(spec.GetManufacturer()) == "" {
+		return nil, &PromoteError{Reason: fmt.Sprintf("the draft for %q names no manufacturer, and a part takes facts only from a spec naming its maker, so no part would read it; set its Manufacturer and publish again", spec.GetMpn())}
 	}
 	ix, err := Build(corpus)
 	if err != nil {

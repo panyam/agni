@@ -59,6 +59,13 @@ func (s *draftStore) Get(ctx context.Context, mpn, maker string) (*dsapi.Draft, 
 	return d, d != nil, err
 }
 
+// takesMaker says whether d, a draft under its MPN alone, is maker's draft: it names maker, or it
+// names no maker yet and takes this one (agni issue 2633).
+func takesMaker(d *dsapi.Draft, maker string) bool {
+	have := d.GetSpec().GetManufacturer()
+	return strings.TrimSpace(have) == "" || param.SameMaker(have, maker)
+}
+
 // locateDraft finds mpn's draft from maker and the file it is in (agni issue 2503). A maker's draft
 // is in the file its key names, or in the MPN's own file when an older agnids wrote it there. With no
 // maker named it is the draft naming none, else the part number's only draft. Several makers' drafts
@@ -78,8 +85,10 @@ func locateDraft(fsys fs.FS, mpn, maker string) (string, *dsapi.Draft, error) {
 		if d, err := read(p); d != nil || err != nil {
 			return p, d, err
 		}
+		// A draft under the MPN alone is the maker's when it names that maker, or names none yet,
+		// as Start draft leaves it, so the maker a later save names lands in it (agni issue 2633).
 		d, err := read(plain)
-		if d != nil && param.SameMaker(d.GetSpec().GetManufacturer(), maker) {
+		if d != nil && takesMaker(d, maker) {
 			return plain, d, nil
 		}
 		return p, nil, err

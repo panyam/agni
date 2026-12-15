@@ -54,24 +54,28 @@ export function currentDs(): DsLocation {
 // DsResolve names a part and the parameter a person is asked to find for it, such as RP2040 and
 // IOVDD (agni issue 261). A review's unmet item names both. The workbench finds the part's document
 // through the corpus listing, so the URL names no file. symbol is empty when only the part is named.
+// maker is the part's manufacturer when the link knows it, as a needs row does, so a draft started
+// from it names its maker from the first save (agni issue 2633).
 export interface DsResolve {
   mpn: string;
   symbol: string;
+  maker?: string;
 }
 
 const DS_RESOLVE_PREFIX = "/datasheets/resolve/";
 
-// resolveToUrl renders a resolve request as /datasheets/resolve/<mpn>[/<symbol>]. Each segment is
-// percent-encoded whole, so a part number with a slash, such as LM1117MP-3.3/NOPB, stays one
-// segment.
+// resolveToUrl renders a resolve request as /datasheets/resolve/<mpn>[/<symbol>][?maker=<maker>].
+// Each segment is percent-encoded whole, so a part number with a slash, such as LM1117MP-3.3/NOPB,
+// stays one segment.
 export function resolveToUrl(r: DsResolve): string {
   const segs = [r.mpn, r.symbol].filter((s) => s !== "").map(encodeURIComponent);
-  return DS_RESOLVE_PREFIX + segs.join("/");
+  const maker = r.maker?.trim() ? "?" + new URLSearchParams({ maker: r.maker.trim() }).toString() : "";
+  return DS_RESOLVE_PREFIX + segs.join("/") + maker;
 }
 
-// parseResolveUrl reads a resolve request back out of a pathname, or returns null when the path is
-// not one or names no part.
-export function parseResolveUrl(pathname: string): DsResolve | null {
+// parseResolveUrl reads a resolve request back out of a pathname and its query, or returns null when
+// the path is not one or names no part.
+export function parseResolveUrl(pathname: string, search = ""): DsResolve | null {
   if (!pathname.startsWith(DS_RESOLVE_PREFIX)) return null;
   const segs = pathname
     .slice(DS_RESOLVE_PREFIX.length)
@@ -79,7 +83,8 @@ export function parseResolveUrl(pathname: string): DsResolve | null {
     .filter((s) => s !== "")
     .map(decodeURIComponent);
   if (segs.length === 0) return null;
-  return { mpn: segs[0], symbol: segs[1] ?? "" };
+  const maker = new URLSearchParams(search).get("maker")?.trim() ?? "";
+  return maker ? { mpn: segs[0], symbol: segs[1] ?? "", maker } : { mpn: segs[0], symbol: segs[1] ?? "" };
 }
 
 // A pushed datasheet's page is /datasheets/<id>, where id is the 64 lowercase hex digits of its PDF's
