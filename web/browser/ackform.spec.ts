@@ -40,7 +40,7 @@ describe("the acknowledge form", () => {
       await page.locator("[data-ack-reason]").waitFor();
       const after = (await subject.boundingBox())!.width;
       expect(after, `the subject column went from ${before} to ${after} px wide`).toBeGreaterThan(before * 0.9);
-      for (const sel of ["[data-ack-scope]", ".check-ack-save"]) {
+      for (const sel of [".check-ack-save", ".check-ack-cancel"]) {
         const button = row.locator(sel);
         // One line of a button with its padding is about 1.6 font sizes tall, and two lines about 2.8.
         const tall = await button.evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize));

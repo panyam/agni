@@ -21,8 +21,8 @@
 // - a row's data-action="resolve" resolves it, and the panel's data-action="hide-resolved" hides
 //   the resolved rows (#1615)
 // - a row's data-mark-link holds a link that opens the design at the mark (#1614)
-// - a finding row's data-action="acknowledge" opens [data-ack-reason] and [data-ack-scope], team or
-//   personal. The acknowledged row moves into [data-checks-group="acknowledged"] and carries
+// - a finding row's data-action="acknowledge" opens [data-ack-reason], with ack and cancel. Once
+//   personal acknowledgements exist, [data-ack-scope] chooses team or personal. The acknowledged row moves into [data-checks-group="acknowledged"] and carries
 //   data-ack-state, one of acknowledged, changed and missing (#2397, #2398)
 //
 // The gate walks the cut of Jetson (examples/cross-probe-project) and reopens it at boards/jetson-cut-r2,
@@ -255,7 +255,8 @@ for (const name of chosen) {
             await showPanel(page, "checks");
             await findingRow(page, a).locator('[data-action="acknowledge"]').click({ timeout: 5_000 });
             await page.locator("[data-ack-reason]").first().fill(a.reason);
-            await page.locator(`[data-ack-scope="${a.scope}"]`).first().click({ timeout: 5_000 });
+            // The form offers a scope choice only once personal acknowledgements exist (#2398).
+            if (a.scope !== "team") await page.locator(`[data-ack-scope="${a.scope}"]`).first().click({ timeout: 5_000 });
             await page.keyboard.press("Enter");
             const grouped = page.locator('[data-checks-group="acknowledged"]').locator(`.check-locate[title^="locate ${a.kind} ${a.subject}"]`);
             await grouped.first().waitFor({ state: "attached", timeout: 10_000 });
