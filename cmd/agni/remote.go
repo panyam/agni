@@ -20,6 +20,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/store"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/internal/credentials"
 	"github.com/panyam/agni/internal/teamca"
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/service"
@@ -72,7 +73,7 @@ func dialRemote(ctx context.Context, raw string) (*remoteServer, error) {
 	// A shared server asks every call for a token (agni issue 1627). `agni token create` made it on
 	// the server and the caller passes it in AGNI_TOKEN, or `agni login` kept it (agni issue 1772).
 	if token := remoteToken(r.url); token != "" {
-		r.http = &http.Client{Transport: bearerTransport{token: token, next: rt}}
+		r.http = &http.Client{Transport: credentials.Bearer(token, rt)}
 	}
 	ctx, cancel := context.WithTimeout(ctx, remoteMountTimeout)
 	defer cancel()
@@ -460,7 +461,7 @@ func (r *remoteServer) getRuleSet(ctx context.Context, name string) (*storepb.Ke
 }
 
 // envToken names the variable a CLI command reads its --remote server's token from.
-const envToken = "AGNI_TOKEN"
+const envToken = credentials.EnvToken
 
 // bearerTransport sends a bearer token on every request.
 // routeKey is a remote command's routing key, learned from its first Ingest (agni issue 1827).
@@ -502,15 +503,4 @@ func (t routingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 		r.Header.Set(service.RoutingHeader, k)
 	}
 	return t.next.RoundTrip(r)
-}
-
-type bearerTransport struct {
-	token string
-	next  http.RoundTripper
-}
-
-func (b bearerTransport) RoundTrip(r *http.Request) (*http.Response, error) {
-	r = r.Clone(r.Context())
-	r.Header.Set("Authorization", "Bearer "+b.token)
-	return b.next.RoundTrip(r)
 }

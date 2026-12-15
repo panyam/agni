@@ -120,6 +120,45 @@ func datasheetID(name string) (string, error) {
 	return id, nil
 }
 
+// FindMissingDatasheetBlobs implements DatasheetStoreService.
+func (s *DatasheetStore) FindMissingDatasheetBlobs(ctx context.Context, req *dsapi.FindMissingDatasheetBlobsRequest) (*dsapi.FindMissingDatasheetBlobsResponse, error) {
+	if err := s.ready(); err != nil {
+		return nil, err
+	}
+	if _, err := s.writer(ctx); err != nil {
+		return nil, err
+	}
+	out := &dsapi.FindMissingDatasheetBlobsResponse{}
+	for _, h := range req.GetParts() {
+		hash, err := blobs.ParseHash(h)
+		if err != nil {
+			return nil, fmt.Errorf("%w: part %q: %v", service.ErrInvalidArgument, h, err)
+		}
+		ok, err := s.parts.Has(ctx, hash)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			out.Parts = append(out.Parts, h)
+		}
+	}
+	if h := req.GetContentHash(); h != "" {
+		if s.uploads == nil {
+			return nil, fmt.Errorf("%w: this server keeps no PDFs; start agnids serve with --uploads, or push with --no-pdf", service.ErrFailedPrecondition)
+		}
+		hash, err := blobs.ParseHash(h)
+		if err != nil {
+			return nil, fmt.Errorf("%w: content hash %q: %v", service.ErrInvalidArgument, h, err)
+		}
+		ok, err := s.uploads.Has(ctx, hash)
+		if err != nil {
+			return nil, err
+		}
+		out.Pdf = !ok
+	}
+	return out, nil
+}
+
 // UploadDatasheetBlobs implements DatasheetStoreService.
 func (s *DatasheetStore) UploadDatasheetBlobs(ctx context.Context, req *dsapi.UploadDatasheetBlobsRequest) (*dsapi.UploadDatasheetBlobsResponse, error) {
 	if err := s.ready(); err != nil {

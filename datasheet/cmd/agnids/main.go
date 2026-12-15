@@ -29,6 +29,6 @@ func rootCmd() *cobra.Command {
 		SilenceErrors: true,
 		Version:       version.Version(),
 	}
-	root.AddCommand(serveCmd(), paramsCmd(), deriveCmd(), publishCmd(), mergeMuxCmd(), indexCmd(), opscmd.Version("agnids"), opscmd.Healthcheck("agnids", "localhost:8090"))
+	root.AddCommand(serveCmd(), paramsCmd(), deriveCmd(), publishCmd(), mergeMuxCmd(), indexCmd(), pushCmd(), opscmd.Version("agnids"), opscmd.Healthcheck("agnids", "localhost:8090"))
 	return root
 }

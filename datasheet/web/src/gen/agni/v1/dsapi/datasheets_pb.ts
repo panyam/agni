@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/dsapi/datasheets.proto.
  */
 export const file_agni_v1_dsapi_datasheets: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hZ25pL3YxL2RzYXBpL2RhdGFzaGVldHMucHJvdG8SDWFnbmkudjEuZHNhcGki4AIKD1N0b3JlZERhdGFzaGVldBIMCgRuYW1lGAEgASgJEhQKDGNvbnRlbnRfaGFzaBgCIAEoCRINCgV0aXRsZRgDIAEoCRINCgVtYWtlchgEIAEoCRISCgpwYWdlX2NvdW50GAUgASgFEg4KBmNvdmVycxgGIAMoCRIQCgh2YXJpYW50cxgHIAMoCRISCgpzb3VyY2VfdXJsGAggASgJEhAKCHByb2R1Y2VyGAkgASgJEhIKCnBkZl9zdG9yZWQYCiABKAgSKAoHY2F0YWxvZxgLIAEoCzIXLmFnbmkudjEud2ViYXBpLlBhcnRSZWYSLwoLY3JlYXRlX3RpbWUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdwZGZfdXJpGA4gASgJIpYCCg9Eb2N1bWVudENhdGFsb2cSFAoMY29udGVudF9oYXNoGAEgASgJEhUKDXNvdXJjZV9mb3JtYXQYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIcHJvZHVjZXIYBCABKAkSEgoKcGFnZV9jb3VudBgFIAEoBRJCCgphdHRyaWJ1dGVzGAYgAygLMi4uYWduaS52MS5kc2FwaS5Eb2N1bWVudENhdGFsb2cuQXR0cmlidXRlc0VudHJ5EioKBXBhZ2VzGAcgAygLMhsuYWduaS52MS5kc2FwaS5Eb2N1bWVudFBhZ2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiRQoMRG9jdW1lbnRQYWdlEg4KBm51bWJlchgBIAEoBRIlCgRwYXJ0GAIgASgLMhcuYWduaS52MS53ZWJhcGkuUGFydFJlZiJlCg1EYXRhc2hlZXRQYWdlEgwKBG5hbWUYASABKAkSDgoGbnVtYmVyGAIgASgFEiUKBHBhcnQYAyABKAsyFy5hZ25pLnYxLndlYmFwaS5QYXJ0UmVmEg8KB3Jhd191cmkYBCABKAkihQEKFlVwZGF0ZURhdGFzaGVldFJlcXVlc3QSMQoJZGF0YXNoZWV0GAEgASgLMh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSDwoHY2F0YWxvZxgCIAEoDBIQCgh3aXRoX3BkZhgDIAEoCBIVCg1hbGxvd19taXNzaW5nGAQgASgIIk8KG1VwbG9hZERhdGFzaGVldEJsb2JzUmVxdWVzdBINCgVwYXJ0cxgBIAMoDBILCgNwZGYYAiABKAwSFAoMY29udGVudF9oYXNoGAMgASgJIi0KHFVwbG9hZERhdGFzaGVldEJsb2JzUmVzcG9uc2USDQoFcGFydHMYASADKAkiIwoTR2V0RGF0YXNoZWV0UmVxdWVzdBIMCgRuYW1lGAEgASgJIk4KFUxpc3REYXRhc2hlZXRzUmVxdWVzdBIOCgZmaWx0ZXIYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiZQoWTGlzdERhdGFzaGVldHNSZXNwb25zZRIyCgpkYXRhc2hlZXRzGAEgAygLMh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiYKFkRlbGV0ZURhdGFzaGVldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIZChdEZWxldGVEYXRhc2hlZXRSZXNwb25zZSIrChlMaXN0RGF0YXNoZWV0UGFnZXNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCSJJChpMaXN0RGF0YXNoZWV0UGFnZXNSZXNwb25zZRIrCgVwYWdlcxgBIAMoCzIcLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0UGFnZSInChdHZXREYXRhc2hlZXRQYWdlUmVxdWVzdBIMCgRuYW1lGAEgASgJMrwFChVEYXRhc2hlZXRTdG9yZVNlcnZpY2USWAoPVXBkYXRlRGF0YXNoZWV0EiUuYWduaS52MS5kc2FwaS5VcGRhdGVEYXRhc2hlZXRSZXF1ZXN0Gh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSbwoUVXBsb2FkRGF0YXNoZWV0QmxvYnMSKi5hZ25pLnYxLmRzYXBpLlVwbG9hZERhdGFzaGVldEJsb2JzUmVxdWVzdBorLmFnbmkudjEuZHNhcGkuVXBsb2FkRGF0YXNoZWV0QmxvYnNSZXNwb25zZRJSCgxHZXREYXRhc2hlZXQSIi5hZ25pLnYxLmRzYXBpLkdldERhdGFzaGVldFJlcXVlc3QaHi5hZ25pLnYxLmRzYXBpLlN0b3JlZERhdGFzaGVldBJdCg5MaXN0RGF0YXNoZWV0cxIkLmFnbmkudjEuZHNhcGkuTGlzdERhdGFzaGVldHNSZXF1ZXN0GiUuYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0c1Jlc3BvbnNlEmAKD0RlbGV0ZURhdGFzaGVldBIlLmFnbmkudjEuZHNhcGkuRGVsZXRlRGF0YXNoZWV0UmVxdWVzdBomLmFnbmkudjEuZHNhcGkuRGVsZXRlRGF0YXNoZWV0UmVzcG9uc2USaQoSTGlzdERhdGFzaGVldFBhZ2VzEiguYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0UGFnZXNSZXF1ZXN0GikuYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0UGFnZXNSZXNwb25zZRJYChBHZXREYXRhc2hlZXRQYWdlEiYuYWduaS52MS5kc2FwaS5HZXREYXRhc2hlZXRQYWdlUmVxdWVzdBocLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0UGFnZUI3WjVnaXRodWIuY29tL3BhbnlhbS9hZ25pL2RhdGFzaGVldC9nZW4vZ28vYWduaS92MS9kc2FwaWIGcHJvdG8z", [file_agni_v1_webapi_design_view, file_google_protobuf_timestamp]);
+  fileDesc("Ch5hZ25pL3YxL2RzYXBpL2RhdGFzaGVldHMucHJvdG8SDWFnbmkudjEuZHNhcGki4AIKD1N0b3JlZERhdGFzaGVldBIMCgRuYW1lGAEgASgJEhQKDGNvbnRlbnRfaGFzaBgCIAEoCRINCgV0aXRsZRgDIAEoCRINCgVtYWtlchgEIAEoCRISCgpwYWdlX2NvdW50GAUgASgFEg4KBmNvdmVycxgGIAMoCRIQCgh2YXJpYW50cxgHIAMoCRISCgpzb3VyY2VfdXJsGAggASgJEhAKCHByb2R1Y2VyGAkgASgJEhIKCnBkZl9zdG9yZWQYCiABKAgSKAoHY2F0YWxvZxgLIAEoCzIXLmFnbmkudjEud2ViYXBpLlBhcnRSZWYSLwoLY3JlYXRlX3RpbWUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdwZGZfdXJpGA4gASgJIpYCCg9Eb2N1bWVudENhdGFsb2cSFAoMY29udGVudF9oYXNoGAEgASgJEhUKDXNvdXJjZV9mb3JtYXQYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIcHJvZHVjZXIYBCABKAkSEgoKcGFnZV9jb3VudBgFIAEoBRJCCgphdHRyaWJ1dGVzGAYgAygLMi4uYWduaS52MS5kc2FwaS5Eb2N1bWVudENhdGFsb2cuQXR0cmlidXRlc0VudHJ5EioKBXBhZ2VzGAcgAygLMhsuYWduaS52MS5kc2FwaS5Eb2N1bWVudFBhZ2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiRQoMRG9jdW1lbnRQYWdlEg4KBm51bWJlchgBIAEoBRIlCgRwYXJ0GAIgASgLMhcuYWduaS52MS53ZWJhcGkuUGFydFJlZiJlCg1EYXRhc2hlZXRQYWdlEgwKBG5hbWUYASABKAkSDgoGbnVtYmVyGAIgASgFEiUKBHBhcnQYAyABKAsyFy5hZ25pLnYxLndlYmFwaS5QYXJ0UmVmEg8KB3Jhd191cmkYBCABKAkihQEKFlVwZGF0ZURhdGFzaGVldFJlcXVlc3QSMQoJZGF0YXNoZWV0GAEgASgLMh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSDwoHY2F0YWxvZxgCIAEoDBIQCgh3aXRoX3BkZhgDIAEoCBIVCg1hbGxvd19taXNzaW5nGAQgASgIIk8KG1VwbG9hZERhdGFzaGVldEJsb2JzUmVxdWVzdBINCgVwYXJ0cxgBIAMoDBILCgNwZGYYAiABKAwSFAoMY29udGVudF9oYXNoGAMgASgJIkcKIEZpbmRNaXNzaW5nRGF0YXNoZWV0QmxvYnNSZXF1ZXN0Eg0KBXBhcnRzGAEgAygJEhQKDGNvbnRlbnRfaGFzaBgCIAEoCSI/CiFGaW5kTWlzc2luZ0RhdGFzaGVldEJsb2JzUmVzcG9uc2USDQoFcGFydHMYASADKAkSCwoDcGRmGAIgASgIIi0KHFVwbG9hZERhdGFzaGVldEJsb2JzUmVzcG9uc2USDQoFcGFydHMYASADKAkiIwoTR2V0RGF0YXNoZWV0UmVxdWVzdBIMCgRuYW1lGAEgASgJIk4KFUxpc3REYXRhc2hlZXRzUmVxdWVzdBIOCgZmaWx0ZXIYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiZQoWTGlzdERhdGFzaGVldHNSZXNwb25zZRIyCgpkYXRhc2hlZXRzGAEgAygLMh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiYKFkRlbGV0ZURhdGFzaGVldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIZChdEZWxldGVEYXRhc2hlZXRSZXNwb25zZSIrChlMaXN0RGF0YXNoZWV0UGFnZXNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCSJJChpMaXN0RGF0YXNoZWV0UGFnZXNSZXNwb25zZRIrCgVwYWdlcxgBIAMoCzIcLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0UGFnZSInChdHZXREYXRhc2hlZXRQYWdlUmVxdWVzdBIMCgRuYW1lGAEgASgJMrwGChVEYXRhc2hlZXRTdG9yZVNlcnZpY2USWAoPVXBkYXRlRGF0YXNoZWV0EiUuYWduaS52MS5kc2FwaS5VcGRhdGVEYXRhc2hlZXRSZXF1ZXN0Gh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSfgoZRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9icxIvLmFnbmkudjEuZHNhcGkuRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9ic1JlcXVlc3QaMC5hZ25pLnYxLmRzYXBpLkZpbmRNaXNzaW5nRGF0YXNoZWV0QmxvYnNSZXNwb25zZRJvChRVcGxvYWREYXRhc2hlZXRCbG9icxIqLmFnbmkudjEuZHNhcGkuVXBsb2FkRGF0YXNoZWV0QmxvYnNSZXF1ZXN0GisuYWduaS52MS5kc2FwaS5VcGxvYWREYXRhc2hlZXRCbG9ic1Jlc3BvbnNlElIKDEdldERhdGFzaGVldBIiLmFnbmkudjEuZHNhcGkuR2V0RGF0YXNoZWV0UmVxdWVzdBoeLmFnbmkudjEuZHNhcGkuU3RvcmVkRGF0YXNoZWV0El0KDkxpc3REYXRhc2hlZXRzEiQuYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0c1JlcXVlc3QaJS5hZ25pLnYxLmRzYXBpLkxpc3REYXRhc2hlZXRzUmVzcG9uc2USYAoPRGVsZXRlRGF0YXNoZWV0EiUuYWduaS52MS5kc2FwaS5EZWxldGVEYXRhc2hlZXRSZXF1ZXN0GiYuYWduaS52MS5kc2FwaS5EZWxldGVEYXRhc2hlZXRSZXNwb25zZRJpChJMaXN0RGF0YXNoZWV0UGFnZXMSKC5hZ25pLnYxLmRzYXBpLkxpc3REYXRhc2hlZXRQYWdlc1JlcXVlc3QaKS5hZ25pLnYxLmRzYXBpLkxpc3REYXRhc2hlZXRQYWdlc1Jlc3BvbnNlElgKEEdldERhdGFzaGVldFBhZ2USJi5hZ25pLnYxLmRzYXBpLkdldERhdGFzaGVldFBhZ2VSZXF1ZXN0GhwuYWduaS52MS5kc2FwaS5EYXRhc2hlZXRQYWdlQjdaNWdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZGF0YXNoZWV0L2dlbi9nby9hZ25pL3YxL2RzYXBpYgZwcm90bzM", [file_agni_v1_webapi_design_view, file_google_protobuf_timestamp]);
 
 /**
  * StoredDatasheet is one pushed document, a record in --store.
@@ -315,6 +315,58 @@ export const UploadDatasheetBlobsRequestSchema: GenMessage<UploadDatasheetBlobsR
   messageDesc(file_agni_v1_dsapi_datasheets, 5);
 
 /**
+ * @generated from message agni.v1.dsapi.FindMissingDatasheetBlobsRequest
+ */
+export type FindMissingDatasheetBlobsRequest = Message<"agni.v1.dsapi.FindMissingDatasheetBlobsRequest"> & {
+  /**
+   * parts are page parts' hashes, "sha256:<hex>".
+   *
+   * @generated from field: repeated string parts = 1;
+   */
+  parts: string[];
+
+  /**
+   * content_hash is the PDF's hash, or empty to ask about parts alone.
+   *
+   * @generated from field: string content_hash = 2;
+   */
+  contentHash: string;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.FindMissingDatasheetBlobsRequest.
+ * Use `create(FindMissingDatasheetBlobsRequestSchema)` to create a new message.
+ */
+export const FindMissingDatasheetBlobsRequestSchema: GenMessage<FindMissingDatasheetBlobsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 6);
+
+/**
+ * @generated from message agni.v1.dsapi.FindMissingDatasheetBlobsResponse
+ */
+export type FindMissingDatasheetBlobsResponse = Message<"agni.v1.dsapi.FindMissingDatasheetBlobsResponse"> & {
+  /**
+   * parts are the request's parts the server lacks, in the request's order.
+   *
+   * @generated from field: repeated string parts = 1;
+   */
+  parts: string[];
+
+  /**
+   * pdf is true when the request named a PDF the server lacks.
+   *
+   * @generated from field: bool pdf = 2;
+   */
+  pdf: boolean;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.FindMissingDatasheetBlobsResponse.
+ * Use `create(FindMissingDatasheetBlobsResponseSchema)` to create a new message.
+ */
+export const FindMissingDatasheetBlobsResponseSchema: GenMessage<FindMissingDatasheetBlobsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 7);
+
+/**
  * @generated from message agni.v1.dsapi.UploadDatasheetBlobsResponse
  */
 export type UploadDatasheetBlobsResponse = Message<"agni.v1.dsapi.UploadDatasheetBlobsResponse"> & {
@@ -331,7 +383,7 @@ export type UploadDatasheetBlobsResponse = Message<"agni.v1.dsapi.UploadDatashee
  * Use `create(UploadDatasheetBlobsResponseSchema)` to create a new message.
  */
 export const UploadDatasheetBlobsResponseSchema: GenMessage<UploadDatasheetBlobsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 6);
+  messageDesc(file_agni_v1_dsapi_datasheets, 8);
 
 /**
  * @generated from message agni.v1.dsapi.GetDatasheetRequest
@@ -348,7 +400,7 @@ export type GetDatasheetRequest = Message<"agni.v1.dsapi.GetDatasheetRequest"> &
  * Use `create(GetDatasheetRequestSchema)` to create a new message.
  */
 export const GetDatasheetRequestSchema: GenMessage<GetDatasheetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 7);
+  messageDesc(file_agni_v1_dsapi_datasheets, 9);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetsRequest
@@ -381,7 +433,7 @@ export type ListDatasheetsRequest = Message<"agni.v1.dsapi.ListDatasheetsRequest
  * Use `create(ListDatasheetsRequestSchema)` to create a new message.
  */
 export const ListDatasheetsRequestSchema: GenMessage<ListDatasheetsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 8);
+  messageDesc(file_agni_v1_dsapi_datasheets, 10);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetsResponse
@@ -405,7 +457,7 @@ export type ListDatasheetsResponse = Message<"agni.v1.dsapi.ListDatasheetsRespon
  * Use `create(ListDatasheetsResponseSchema)` to create a new message.
  */
 export const ListDatasheetsResponseSchema: GenMessage<ListDatasheetsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 9);
+  messageDesc(file_agni_v1_dsapi_datasheets, 11);
 
 /**
  * @generated from message agni.v1.dsapi.DeleteDatasheetRequest
@@ -422,7 +474,7 @@ export type DeleteDatasheetRequest = Message<"agni.v1.dsapi.DeleteDatasheetReque
  * Use `create(DeleteDatasheetRequestSchema)` to create a new message.
  */
 export const DeleteDatasheetRequestSchema: GenMessage<DeleteDatasheetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 10);
+  messageDesc(file_agni_v1_dsapi_datasheets, 12);
 
 /**
  * @generated from message agni.v1.dsapi.DeleteDatasheetResponse
@@ -435,7 +487,7 @@ export type DeleteDatasheetResponse = Message<"agni.v1.dsapi.DeleteDatasheetResp
  * Use `create(DeleteDatasheetResponseSchema)` to create a new message.
  */
 export const DeleteDatasheetResponseSchema: GenMessage<DeleteDatasheetResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 11);
+  messageDesc(file_agni_v1_dsapi_datasheets, 13);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetPagesRequest
@@ -454,7 +506,7 @@ export type ListDatasheetPagesRequest = Message<"agni.v1.dsapi.ListDatasheetPage
  * Use `create(ListDatasheetPagesRequestSchema)` to create a new message.
  */
 export const ListDatasheetPagesRequestSchema: GenMessage<ListDatasheetPagesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 12);
+  messageDesc(file_agni_v1_dsapi_datasheets, 14);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetPagesResponse
@@ -471,7 +523,7 @@ export type ListDatasheetPagesResponse = Message<"agni.v1.dsapi.ListDatasheetPag
  * Use `create(ListDatasheetPagesResponseSchema)` to create a new message.
  */
 export const ListDatasheetPagesResponseSchema: GenMessage<ListDatasheetPagesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 13);
+  messageDesc(file_agni_v1_dsapi_datasheets, 15);
 
 /**
  * @generated from message agni.v1.dsapi.GetDatasheetPageRequest
@@ -488,7 +540,7 @@ export type GetDatasheetPageRequest = Message<"agni.v1.dsapi.GetDatasheetPageReq
  * Use `create(GetDatasheetPageRequestSchema)` to create a new message.
  */
 export const GetDatasheetPageRequestSchema: GenMessage<GetDatasheetPageRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 14);
+  messageDesc(file_agni_v1_dsapi_datasheets, 16);
 
 /**
  * DatasheetStoreService keeps pushed datasheets: their records, their page parts and their PDFs.
@@ -515,6 +567,18 @@ export const DatasheetStoreService: GenService<{
     methodKind: "unary";
     input: typeof UpdateDatasheetRequestSchema;
     output: typeof StoredDatasheetSchema;
+  },
+  /**
+   * FindMissingDatasheetBlobs answers which of the request's page parts, and whether the PDF, the
+   * server lacks. An uploader asks it for each run of pages it reads, so it sends only what is
+   * missing and never holds a long PDF's pages at once. Pushing a PDF a second time sends nothing.
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.FindMissingDatasheetBlobs
+   */
+  findMissingDatasheetBlobs: {
+    methodKind: "unary";
+    input: typeof FindMissingDatasheetBlobsRequestSchema;
+    output: typeof FindMissingDatasheetBlobsResponseSchema;
   },
   /**
    * UploadDatasheetBlobs stores page parts and a PDF by the hash of their bytes. Each part must

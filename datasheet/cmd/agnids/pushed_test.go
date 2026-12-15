@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,11 +16,13 @@ import (
 	"connectrpc.com/connect"
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/oneauth/core"
+	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/datasheet/docparts"
 	"github.com/panyam/agni/datasheet/docparts/docpartstest"
 	"github.com/panyam/agni/datasheet/dsservice"
+	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	"github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi/dsapiconnect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -223,5 +227,88 @@ func TestAPushNeedsWhatPublishingNeeds(t *testing.T) {
 	rec, _ := s.push(t, alice, false)
 	if !strings.HasSuffix(rec.GetProducer(), "via agnids push, by alice") {
 		t.Errorf("the record's producer is %q, want alice named as the pusher", rec.GetProducer())
+	}
+}
+
+// fakePdf2Doc writes a pdf2doc stand-in into a temp folder: a shell script that copies the doc-IR of
+// the range --pages names, which the test wrote beside it, to -o. It answers the command to pass
+// as --pdf2doc.
+func fakePdf2Doc(t *testing.T, pdf []byte, pages int, ranges ...string) string {
+	t.Helper()
+	dir := t.TempDir()
+	whole := docpartstest.Doc(pdf, "TXB0104", pages)
+	for _, r := range ranges {
+		var first, last int32
+		if _, err := fmt.Sscanf(r, "%d-%d", &first, &last); err != nil {
+			t.Fatal(err)
+		}
+		d := proto.Clone(whole).(*docpb.Document)
+		d.Pages = d.Pages[first-1 : min(last, int32(pages))]
+		b, err := prototext.Marshal(d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, r+".txtpb"), b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	script := filepath.Join(dir, "pdf2doc.sh")
+	body := `#!/bin/sh
+# args: <pdf> --pages F-L -o OUT
+cp "$(dirname "$0")/$3.txtpb" "$5"
+`
+	if err := os.WriteFile(script, []byte(body), 0o700); err != nil { // #nosec G306 -- a test's own script
+		t.Fatal(err)
+	}
+	return "sh " + script
+}
+
+// agnids push reads the PDF here in runs, sends the pages and the PDF, and prints how it went.
+// Pushed again, it sends nothing. With --no-pdf the record keeps the source URL (agni issue 2577).
+func TestAgnidsPushSendsAPDFAsPages(t *testing.T) {
+	s, _ := newPushedServer(t, false)
+	pdfPath := filepath.Join(t.TempDir(), "TXB0104.pdf")
+	if err := os.WriteFile(pdfPath, s.pdf, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pdf2doc := fakePdf2Doc(t, s.pdf, 3, "1-2", "3-3")
+	push := func(extra ...string) (string, string) {
+		t.Helper()
+		var out, errs bytes.Buffer
+		cmd := rootCmd()
+		cmd.SetArgs(append([]string{"push", pdfPath, "--remote", s.url, "--pdf2doc", pdf2doc, "--pages-per-run", "2",
+			"--mpn", "TXB0104PWR", "--cover", "TXB0104", "--maker", "Texas Instruments", "--source-url", "https://www.ti.com/lit/ds/symlink/txb0104.pdf"}, extra...))
+		cmd.SetOut(&out)
+		cmd.SetErr(&errs)
+		if err := cmd.Execute(); err != nil {
+			t.Fatalf("agnids push: %v\n%s", err, errs.String())
+		}
+		return out.String(), errs.String()
+	}
+	out, progress := push("--no-pdf")
+	if !strings.Contains(out, s.name) || !strings.Contains(out, "PDF stored: false") {
+		t.Errorf("agnids push --no-pdf printed %q, want %s with no PDF stored", out, s.name)
+	}
+	for _, line := range []string{"read 2 of 3 pages, 2 parts sent", "read 3 of 3 pages, 3 parts sent", "pushed: 3 pages, 3 parts sent, 0 the server held, PDF sent: false"} {
+		if !strings.Contains(progress, line) {
+			t.Errorf("agnids push reported %q, want a line %q", progress, line)
+		}
+	}
+	_, progress = push()
+	if !strings.Contains(progress, "pushed: 3 pages, 0 parts sent, 3 the server held, PDF sent: true") {
+		t.Errorf("a second push reported %q, want no parts sent and the PDF sent", progress)
+	}
+	_, progress = push()
+	if !strings.Contains(progress, "pushed: 3 pages, 0 parts sent, 3 the server held, PDF sent: false") {
+		t.Errorf("a third push reported %q, want nothing sent", progress)
+	}
+	c := dsapiconnect.NewDatasheetStoreServiceClient(http.DefaultClient, s.url+APIPrefix)
+	got, err := c.ListDatasheets(context.Background(), &dsapi.ListDatasheetsRequest{Filter: `part = "txb0104pwr"`})
+	if err != nil || len(got.GetDatasheets()) != 1 {
+		t.Fatalf("listing by the pushed ordering code found %v (%v), want the datasheet", got, err)
+	}
+	rec := got.GetDatasheets()[0]
+	if !rec.GetPdfStored() || rec.GetMaker() != "Texas Instruments" || rec.GetSourceUrl() == "" || !strings.HasPrefix(rec.GetProducer(), "docpartstest/1 via agnids push") {
+		t.Errorf("the record is %v, want the PDF stored, the maker, the source URL and the producer", rec)
 	}
 }
