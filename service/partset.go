@@ -9,6 +9,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/panyam/goapplib/compress"
@@ -184,6 +185,54 @@ func newPart(m proto.Message) (designPart, error) {
 		ref.Encodings = []string{partEncoding}
 	}
 	return designPart{ref: ref, bytes: bs}, nil
+}
+
+// MakePart marshals m into a part's bytes and the ref that names them, as a design's producers make
+// theirs. A module that keeps parts in the same store, such as the datasheet module's pages (agni
+// issue 2577), makes them with it, so a hash names the same bytes everywhere.
+func MakePart(m proto.Message) (*webapi.PartRef, []byte, error) {
+	p, err := newPart(m)
+	return p.ref, p.bytes, err
+}
+
+// PartType is the media type of a part that decodes as the message named full.
+func PartType(full string) string { return partTypePrefix + full }
+
+// PutPart writes a part MakePart made to store, and its brotli copy when ref lists one, through
+// stage under encoding. A nil stage uses one of one worker with CopyEncoder under "br". Bytes that
+// don't hash to ref's hash are refused.
+func PutPart(ctx context.Context, store PartStore, stage *compress.Stage, encoding string, ref *webapi.PartRef, b []byte) error {
+	if stage == nil {
+		stage, encoding = defaultCopies(), partEncoding
+	}
+	h, err := store.Put(ctx, bytes.NewReader(b))
+	if err != nil {
+		return err
+	}
+	if string(h) != ref.GetHash() {
+		return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(ref), h, ref.GetHash())
+	}
+	if len(ref.GetEncodings()) == 0 {
+		return nil
+	}
+	out, err := stage.Compress(ctx, encoding, b)
+	if err != nil {
+		return err
+	}
+	return store.PutEncoded(ctx, h, partEncoding, bytes.NewReader(out))
+}
+
+var (
+	copiesOnce sync.Once
+	copies     *compress.Stage
+)
+
+// defaultCopies is PutPart's stage when its caller has none.
+func defaultCopies() *compress.Stage {
+	copiesOnce.Do(func() {
+		copies = compress.NewStage(compress.StageOptions{Workers: 1, Encoders: []compress.Encoder{CopyEncoder()}})
+	})
+	return copies
 }
 
 // partEmitter makes parts from messages and hands each to emit, for a producer.
