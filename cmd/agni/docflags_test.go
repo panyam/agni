@@ -43,6 +43,9 @@ var docFlagExceptions = map[string]string{
 	"--rm":            "docker compose run and podman compose run",
 	"--entrypoint":    "docker compose run and podman compose run",
 	"--fixture":       "ciaffected replay, from panyam/devloop, which checks ci/affected.yaml against past PR failures (agni issue 2544)",
+
+	"--prepare-every":   "agnids serve --role prepare: how often it looks for uploaded PDFs to read into pages (agni issue 2577)",
+	"--cache-doc-bytes": "agnids serve: the byte budget of the parsed doc-IRs the workbench keeps in memory (agni issue 2617)",
 }
 
 // TestDocsNameNoFlagTheCLILacks is issue 636's guard. It covers the half that

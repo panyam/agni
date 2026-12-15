@@ -50,7 +50,7 @@ func TestASpanNamesTheRouteNotTheDatasheet(t *testing.T) {
 		}
 		text := s.Name()
 		for _, a := range s.Attributes() {
-			text += " " + string(a.Key) + "=" + a.Value.Emit()
+			text += " " + string(a.Key) + "=" + a.Value.String()
 		}
 		if strings.Contains(text, sha) || strings.Contains(text, mpn) {
 			t.Errorf("%s: span names the datasheet or part: %s", cases[i].path, text)

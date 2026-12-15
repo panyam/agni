@@ -141,7 +141,8 @@ func TestKeysFollowTheContent(t *testing.T) {
 	if BytesKey("corpus", []byte("x")) == BytesKey("sibling", []byte("x")) {
 		t.Error("two kinds of source share a key")
 	}
-	if BytesKey("corpus", []byte("x")) != BytesKey("corpus", []byte("x")) {
+	once, again := BytesKey("corpus", []byte("x")), BytesKey("corpus", append([]byte{}, 'x'))
+	if once != again {
 		t.Error("one content has two keys")
 	}
 }
