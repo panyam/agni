@@ -798,7 +798,14 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
-   "Missing": null,
+   "Missing": {
+    "MPN": "GRM155R61H104KE14D",
+    "Manufacturer": "",
+    "Symbol": "VDC/VR/VRATED/WV",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
    "Context": null,
    "Finding": null
   },
@@ -815,7 +822,14 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
-   "Missing": null,
+   "Missing": {
+    "MPN": "GRM155R61H104KE14D",
+    "Manufacturer": "",
+    "Symbol": "VDC/VR/VRATED/WV",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
    "Context": null,
    "Finding": null
   },
@@ -832,7 +846,14 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
-   "Missing": null,
+   "Missing": {
+    "MPN": "CC0402MRX5R5BB106",
+    "Manufacturer": "",
+    "Symbol": "VDC/VR/VRATED/WV",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
    "Context": null,
    "Finding": null
   },
@@ -866,7 +887,14 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
-   "Missing": null,
+   "Missing": {
+    "MPN": "GRM155R61H104KE14D",
+    "Manufacturer": "",
+    "Symbol": "VDC/VR/VRATED/WV",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
    "Context": null,
    "Finding": null
   },
@@ -883,7 +911,14 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
-   "Missing": null,
+   "Missing": {
+    "MPN": "GRM155R61E105KE11J",
+    "Manufacturer": "",
+    "Symbol": "VDC/VR/VRATED/WV",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
    "Context": null,
    "Finding": null
   },
@@ -917,7 +952,14 @@
    ],
    "Witness": null,
    "Reason": "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against",
-   "Missing": null,
+   "Missing": {
+    "MPN": "GRM155R61H104KE14D",
+    "Manufacturer": "",
+    "Symbol": "VDC/VR/VRATED/WV",
+    "SpecAbsent": true,
+    "Source": 0,
+    "Document": ""
+   },
    "Context": null,
    "Finding": null
   },
