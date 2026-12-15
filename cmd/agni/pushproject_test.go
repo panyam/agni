@@ -84,3 +84,76 @@ func TestAPushIntoAMountedFoldersProjectGetsItsChecklist(t *testing.T) {
 		t.Errorf("checklists of designs/gateway = %v in %q; want review first, then house\npush printed:\n%s", names, project, out)
 	}
 }
+
+// seriesProject is the project the series of the stored design sits in.
+func seriesProject(t *testing.T, url, design string) string {
+	t.Helper()
+	ctx := context.Background()
+	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).GetDesign(ctx, &webapi.GetDesignRequest{Name: design})
+	if err != nil {
+		t.Fatalf("GetDesign %s: %v", design, err)
+	}
+	s, err := webapiconnect.NewProjectServiceClient(http.DefaultClient, url).GetSeries(ctx, &webapi.GetSeriesRequest{Name: d.GetSeries()})
+	if err != nil {
+		t.Fatalf("GetSeries %s: %v", d.GetSeries(), err)
+	}
+	return s.GetProject()
+}
+
+// Two boards from the folder, one pushed with --project and one without, in either order, sit in the
+// one project the folder declares, and the server lists one project of its title. Each board gets
+// the folder's checklist (agni issue 2599).
+func TestPushesWithAndWithoutProjectLeaveOneProject(t *testing.T) {
+	for name, order := range map[string][2][]string{
+		"--project first": {{"--project", "gateway"}, nil},
+		"--project last":  {nil, {"--project", "gateway"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			url, tut := servedTutorial(t)
+			for i, board := range []string{"gateway", "gateway-rev-b"} {
+				// gateway-rev-b's design.yaml names gateway's series, so it starts a series of its own.
+				args := append([]string{"push", filepath.Join(tut, "boards", board), "--yes", "--new-series"}, order[i]...)
+				if out, err := runDesigns(t, url, args...); err != nil {
+					t.Fatalf("designs %v: %v\n%s", args, err, out)
+				}
+			}
+			list, err := webapiconnect.NewProjectServiceClient(http.DefaultClient, url).ListProjects(context.Background(), &webapi.ListProjectsRequest{Filter: `title = "Sample Board review project"`})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var names []string
+			for _, p := range list.GetProjects() {
+				names = append(names, p.GetName())
+			}
+			if !slices.Equal(names, []string{"projects/gateway"}) {
+				t.Errorf("projects titled Sample Board review project = %v; want projects/gateway alone", names)
+			}
+			for _, d := range []string{"designs/gateway", "designs/gateway-rev-b"} {
+				if p := seriesProject(t, url, d); p != "projects/gateway" {
+					t.Errorf("%s's series sits in %q; want projects/gateway", d, p)
+				}
+				if _, lists := checklistsOf(t, url, d); len(lists) == 0 || lists[0] != "review" {
+					t.Errorf("checklists of %s = %v; want review first", d, lists)
+				}
+			}
+		})
+	}
+}
+
+// A push with no --project puts a new series in the project whose id its project.yaml declares when
+// that project applies the rule set, even when another project applying it is listed first (agni
+// issue 2599).
+func TestPushPrefersTheProjectItsProjectYAMLDeclares(t *testing.T) {
+	url, tut := servedTutorial(t)
+	if _, err := webapiconnect.NewProjectServiceClient(http.DefaultClient, url).CreateProject(context.Background(), &webapi.CreateProjectRequest{
+		ProjectId: "aaa", Project: &webapi.Project{Title: "Another team", DefaultRuleSets: []string{"rulesets/gateway"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runDesigns(t, url, "push", filepath.Join(tut, "boards", "gateway"), "--yes"); err != nil {
+		t.Fatalf("designs push: %v\n%s", err, out)
+	}
+	if p := seriesProject(t, url, "designs/gateway"); p != "projects/gateway" {
+		t.Errorf("the new series sits in %q; want projects/gateway, which its project.yaml declares, over projects/aaa", p)
+	}
+}

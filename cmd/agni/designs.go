@@ -366,7 +366,7 @@ check of the design by name applies the project's rules. --no-project skips all 
 				return err
 			}
 			if !noProject {
-				if po.library, po.ruleSet, po.projectTitle, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
+				if po.library, po.ruleSet, po.projectID, po.projectTitle, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
 					return err
 				}
 			}
@@ -762,26 +762,27 @@ func (c *designsClient) artifactName(ctx context.Context, arg, artifact string) 
 }
 
 // pushExtends keeps the project.yaml that dir's design.yaml extends as a library and a rule set,
-// under the project's name, and returns their names and the project's title (agni issues 1746, 2451).
+// under the project's name, and returns their names and the project's id and title (agni issues
+// 1746, 2451).
 // A design.yaml extending nothing returns "". One the server holds with the same hash is not written
 // again. An extends naming a mount:// URI names a project this machine cannot read, so it is noted
 // and skipped.
-func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (library, ruleSet, title string, err error) {
+func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (library, ruleSet, id, title string, err error) {
 	extends := readLocalDescriptor(filepath.Join(dir, service.DesignDescriptorName)).Extends
 	if extends == "" {
-		return "", "", "", nil
+		return "", "", "", "", nil
 	}
 	if strings.Contains(extends, "://") {
 		fmt.Fprintf(w, "note: the design extends %s, which push cannot read; keep it with agni libraries push and agni rulesets push\n", extends)
-		return "", "", "", nil
+		return "", "", "", "", nil
 	}
 	p, err := readLocalProject(filepath.Join(dir, filepath.FromSlash(extends)))
 	if err != nil {
-		return "", "", "", fmt.Errorf("the design's extends: %w (pass --no-project to push the design alone)", err)
+		return "", "", "", "", fmt.Errorf("the design's extends: %w (pass --no-project to push the design alone)", err)
 	}
 	lib, set, err := service.ProjectParts(p.id, p.record)
 	if err != nil {
-		return "", "", "", fmt.Errorf("%s: %w", p.descriptor, err)
+		return "", "", "", "", fmt.Errorf("%s: %w", p.descriptor, err)
 	}
 	// keep sends the folder for one part unless the server holds it with the same hash.
 	keep := func(want *storepb.KeptRecord, have func() (keptView, error), put func() (keptView, error)) error {
@@ -808,7 +809,7 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 		return libraryView(l), err
 	})
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	err = keep(set, func() (keptView, error) {
 		s, err := c.sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: set.GetName()})
@@ -818,27 +819,40 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 		return ruleSetView(s), err
 	})
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
-	return lib.GetName(), set.GetName(), orDefault(p.title, p.id), nil
+	return lib.GetName(), set.GetName(), p.id, orDefault(p.title, p.id), nil
 }
 
-// projectApplying returns the stored project that checks under ruleSet by default, making one titled
-// title when the server has none, as AddDesigns does (agni issue 2451).
-func (c *designsClient) projectApplying(ctx context.Context, ruleSet, title string) (string, error) {
+// projectApplying returns the project a new series of a design checked under ruleSet goes in: the
+// project id, the one its project.yaml declares, when that project applies ruleSet, else the first
+// listed that applies it, else a new one titled title (agni issues 2451, 2599). After agni issue 2599
+// a mounted folder's project applies the rule sets linked from its folder, so a push from that
+// folder finds it and makes no second project of the same title.
+func (c *designsClient) projectApplying(ctx context.Context, ruleSet, id, title string) (string, error) {
+	first := ""
 	for token, pages := "", 0; ; pages++ {
 		resp, err := c.projects.ListProjects(ctx, &webapi.ListProjectsRequest{PageToken: token})
 		if err != nil {
 			return "", err
 		}
 		for _, p := range resp.GetProjects() {
-			if slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
+			if !slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
+				continue
+			}
+			if p.GetName() == service.ProjectName(id) {
 				return p.GetName(), nil
+			}
+			if first == "" {
+				first = p.GetName()
 			}
 		}
 		if token = resp.GetNextPageToken(); token == "" || pages > 10000 {
 			break
 		}
+	}
+	if first != "" {
+		return first, nil
 	}
 	p, err := c.projects.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: title, DefaultRuleSets: []string{ruleSet}}})
 	if err != nil {

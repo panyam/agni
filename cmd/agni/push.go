@@ -31,9 +31,10 @@ import (
 type pushOptions struct {
 	id, title, series, project, predecessor string
 	// library and ruleSet, when not empty, are what pushExtends kept from the project.yaml the
-	// design extends, and projectTitle is its title. The design reads under the library, and a new
-	// series goes in the project that checks under the rule set (agni issue 2451).
-	library, ruleSet, projectTitle string
+	// design extends, and projectID and projectTitle are its id and title. The design reads under the
+	// library, and a new series goes in the project that checks under the rule set (agni issues 2451,
+	// 2599).
+	library, ruleSet, projectID, projectTitle string
 	// yes writes the series into design.yaml without asking, and append and newSeries answer the
 	// copy guard.
 	yes, append, newSeries bool
@@ -201,7 +202,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 				return err
 			}
 		case o.ruleSet != "":
-			if project, err = c.projectApplying(ctx, o.ruleSet, o.projectTitle); err != nil {
+			if project, err = c.projectApplying(ctx, o.ruleSet, o.projectID, o.projectTitle); err != nil {
 				return err
 			}
 		}
