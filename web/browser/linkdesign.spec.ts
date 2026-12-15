@@ -12,7 +12,6 @@
 //	LINK_WALK_FILE    the schematic's path in the repo
 //	LINK_WALK_OLD     the tag or commit to link first
 //	LINK_WALK_NEW     the tag or commit to move to
-//	LINK_WALK_DESIGN  the design id to make, bb when unset
 //	LINK_WALK_MOUNT   the mount to add, board when unset
 //
 // SCREENSHOT_DIR keeps a screenshot of each page it reaches.
@@ -39,7 +38,9 @@ const newRef = process.env.LINK_WALK_NEW ?? "1.1.3";
 // commits maps each ref to the commit it names. A commit names itself.
 let commits: Record<string, string> = {};
 const commitOf = (ref: string): string => commits[ref] ?? ref;
-const design = process.env.LINK_WALK_DESIGN ?? "bb";
+// design is the id the server picks for the walk's design, read off its page once New makes it
+// (agni issue 2568).
+let design = "";
 const mountName = process.env.LINK_WALK_MOUNT ?? "board";
 
 let browser: Browser;
@@ -142,11 +143,11 @@ describe("linking a design from a repo", () => {
       // New makes an empty design, and its page links the schematic (agni issue 2203).
       await page.goto(`${base}/designs/`);
       await page.getByTestId("new-btn").click();
-      await page.locator('[data-source="empty"]').click();
       const made = page.getByTestId("new-design");
-      await made.locator('input[name="id"]').fill(design);
+      await made.locator('input[name="title"]').fill("Linked board");
       await made.locator("button.lb-submit").click();
-      await page.waitForURL(`${base}/designs/${design}`, { timeout: 60_000 });
+      await page.waitForURL((u) => /^\/designs\/[a-z0-9]+$/.test(u.pathname), { timeout: 60_000 });
+      design = new URL(page.url()).pathname.slice("/designs/".length);
       const form = page.getByTestId("link-artifact");
       await form.locator("summary").click();
 

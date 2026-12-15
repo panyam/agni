@@ -4,7 +4,7 @@
 // design's own page lists its artifacts, and replaces or deletes one. Files go up as the CLI's
 // `agni designs push` sends them (libraryupload.ts), and the server groups a folder into artifacts.
 
-import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
@@ -17,7 +17,7 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
@@ -272,16 +272,12 @@ export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, 
   }
 }
 
-// DESIGN_ID is the server's pattern for a design id.
-const DESIGN_ID = /^[a-z0-9][a-z0-9._-]*$/;
-
-// NewDesign makes a design, empty or from uploaded files (agni issue 2203). An empty design gets
-// its artifacts on its own page, each from its own source. Uploading a folder at once stays as a
-// shortcut, since a whole KiCad folder is the common case. A design it made and could not fill is
-// deleted, so a failure leaves nothing behind.
-function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => void }) {
-  const mode = () => props.mode;
-  const [id, setId] = createSignal("");
+// NewDesign makes a design, empty or from uploaded files (agni issue 2203). It asks for the files and
+// a title alone (agni issue 2568). The server picks the id, and an empty title takes the picked
+// folder's name. Series and predecessor wait under More. With no files the design is empty, and its
+// page adds the artifacts. files false says the server keeps no files, so the form offers no picker.
+// A design it made and could not fill is deleted, so a failure leaves nothing behind.
+function NewDesign(props: { files: boolean; onDone: (id: string) => void }) {
   const [title, setTitle] = createSignal("");
   const [series, setSeries] = createSignal("");
   const [picked, setPicked] = createSignal<Picked | null>(null);
@@ -294,18 +290,20 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   // design (agni issue 2318).
   const [preparing, setPreparing] = createSignal<Preparing | null>(null);
   const [predecessor, setPredecessor] = createSignal("");
-  // made is the new design's id, which the server assigns when the form names none.
+  // made is the new design's id, which the server assigns.
   const [made, setMade] = createSignal("");
-  const ready = () => (id() === "" || DESIGN_ID.test(id())) && (mode() === "empty" || picked() !== null);
+  const folder = () => {
+    const p = picked();
+    return p ? pickedFolder(p) : "";
+  };
   const submit = async () => {
-    if (!ready()) return;
     setBusy(true);
     try {
-      const d = { id: id(), title: title(), series: series(), predecessor: await designNameOf(predecessor()) };
+      const d = { id: "", title: title().trim() || folder(), series: series(), predecessor: await designNameOf(predecessor()) };
       const files = picked();
       let unread: string[] = [];
       let failed = "";
-      if (mode() === "upload" && files) {
+      if (files) {
         const r = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
         unread = r.unread;
         setMade(designId(r.name));
@@ -336,22 +334,17 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
         void submit();
       }}
     >
-      <h2>{mode() === "empty" ? "Empty design" : "New from folder"}</h2>
-      <label>
-        Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-      </label>
-      <label>
-        Title <input name="title" placeholder="Baseboard rev 1.1.3" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-      </label>
-      <label>
-        Series <SeriesPicker value={series()} onChange={setSeries} />
-      </label>
-      <label>
-        After <input name="predecessor" placeholder="the series' latest, or series/…@n in any series" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
-      </label>
-      <Show when={mode() === "upload"}>
+      <h2>New design</h2>
+      <Show
+        when={props.files}
+        fallback={
+          <p class="lb-note" data-testid="new-no-files">
+            {noFiles}
+          </p>
+        }
+      >
         <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
-        <Show when={picked()}>
+        <Show when={picked()} fallback={<p class="lb-note">Or pick nothing, and add the files on the design's page.</p>}>
           {(p) => (
             <p class="lb-note" data-testid="new-picked">
               {pickWords(summarize(p()))}
@@ -359,11 +352,23 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
           )}
         </Show>
       </Show>
+      <label>
+        Title <input name="title" placeholder={folder() || (props.files ? "the folder's name" : "Baseboard rev 1.1.3")} value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+      </label>
+      <details class="lb-more" data-testid="new-more">
+        <summary>More</summary>
+        <label>
+          Series <SeriesPicker value={series()} onChange={setSeries} />
+        </label>
+        <label>
+          After <input name="predecessor" placeholder="the series' latest, or series/…@n in any series" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
+        </label>
+      </details>
       <Show
         when={leftOut()}
         fallback={
-          <button type="submit" class="lb-submit" disabled={busy() || !ready()}>
-            {mode() === "empty" ? "Create" : "Create and upload"}
+          <button type="submit" class="lb-submit" disabled={busy()}>
+            {picked() ? "Create and upload" : "Create"}
           </button>
         }
       >
@@ -382,23 +387,13 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   );
 }
 
-// SOURCES are the New dialog's first step. An empty design gets its artifacts on its own page, and
-// the other two make a design and its artifacts in one step (agni issues 2186, 2203). off says why
-// a choice is off on this server, from its features, or "" when it is on.
-const SOURCES = [
-  { id: "empty", label: "Empty design", note: "Name it here, then add each artifact on its page: upload one, or link one from a mount.", off: (f: DesignFeatures) => (f.store ? "" : noStore) },
-  { id: "upload", label: "New from folder", note: "Drop a design's folder, and the server groups its files into artifacts.", off: (f: DesignFeatures) => (f.files ? "" : noFiles) },
-  { id: "github", label: "Import from GitHub", note: "Copy one commit of a repo into the server.", off: (f: DesignFeatures) => (f.import ? "" : noImport) },
-] as const;
-
-type Source = (typeof SOURCES)[number]["id"];
-
-// NewDesignDialog is the New button's dialog (agni issue 2186). Its first step picks how to start the
-// design, and its second shows that choice's fields. A choice this server can't make is off, with
-// the reason as its tooltip (agni issue 2202). Escape, Cancel or a click on the backdrop closes it. A
-// failure keeps it open with the form's status line.
+// NewDesignDialog is the New button's dialog (agni issues 2186, 2568). It opens on the new-design
+// form, and a button below it swaps in the GitHub import. A choice this server can't make is off,
+// with the reason as its tooltip (agni issue 2202). Escape, Cancel or a click on the backdrop closes
+// it. A failure keeps it open with the form's status line.
 export function NewDesignDialog(props: { features: DesignFeatures; onClose: () => void; onDone: (id: string) => void }) {
-  const [source, setSource] = createSignal<Source | null>(null);
+  const [github, setGithub] = createSignal(false);
+  const importOff = () => (props.features.import ? "" : noImport);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") props.onClose();
   };
@@ -413,32 +408,19 @@ export function NewDesignDialog(props: { features: DesignFeatures; onClose: () =
       }}
     >
       <div class="lb-dialog" role="dialog" aria-modal="true" aria-label="New design" data-testid="new-dialog">
-        <Switch>
-          <Match when={source() === null}>
-            <h2>New design</h2>
-            <ul class="lb-sources">
-              <For each={SOURCES}>
-                {(s) => (
-                  <li>
-                    <button type="button" class="lb-source" data-source={s.id} disabled={s.off(props.features) !== ""} title={s.off(props.features)} onClick={() => setSource(s.id)}>
-                      <span class="lb-label">{s.label}</span>
-                      <span class="lb-note">{s.off(props.features) || s.note}</span>
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Match>
-          <Match when={source() === "github"}>
-            <ImportFromGitHub onDone={props.onDone} />
-          </Match>
-          <Match when={source() === "empty" || source() === "upload"}>
-            <NewDesign mode={source() as "empty" | "upload"} onDone={props.onDone} />
-          </Match>
-        </Switch>
+        <Show when={github()} fallback={<NewDesign files={props.features.files} onDone={props.onDone} />}>
+          <ImportFromGitHub onDone={props.onDone} />
+        </Show>
         <p class="lb-dialog-actions">
-          <Show when={source() !== null}>
-            <button type="button" data-action="back" onClick={() => setSource(null)}>
+          <Show
+            when={github()}
+            fallback={
+              <button type="button" class="lb-dialog-other" data-source="github" disabled={importOff() !== ""} title={importOff()} onClick={() => setGithub(true)}>
+                Import from GitHub instead
+              </button>
+            }
+          >
+            <button type="button" data-action="back" onClick={() => setGithub(false)}>
               Back
             </button>
           </Show>

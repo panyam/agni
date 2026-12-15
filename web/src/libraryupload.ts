@@ -40,6 +40,15 @@ export function stripCommonFolder(files: Picked): Picked {
   return out;
 }
 
+// pickedFolder is the folder every picked path shares, as a dropped folder's files do, or "" for a
+// loose set of files. A new design with no title takes it (agni issue 2568).
+export function pickedFolder(files: Picked): string {
+  const paths = Object.keys(files);
+  if (paths.length === 0 || !paths[0].includes("/")) return "";
+  const top = paths[0].split("/")[0];
+  return paths.every((p) => p.startsWith(top + "/")) ? top : "";
+}
+
 // hidden reports a path the server refuses, a dot-file or one under a dot-folder.
 function hidden(path: string): boolean {
   return path.split("/").some((seg) => seg.startsWith("."));

@@ -378,11 +378,14 @@ revision in that series.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
 every design the server holds, by series with each design's revision number. Its **New** button opens a
-dialog with three choices (agni issues 2186, 2203). "Empty design" asks for an id, a title and a
-series' name, and makes a design with no artifacts. With no series, the design gets a series of its own. "New from folder" makes a design from a dropped
-folder. When it leaves out files no reader opens, it names them and waits for **Open the design**,
-since the design's page cannot know (agni issue 2212). "Import from GitHub" copies one commit of a
-repo. A design's page, `/designs/<id>`, lists
+dialog on the new-design form (agni issues 2186, 2203, 2568). The form asks for a design's folder and
+a title, and both may be left empty. The server picks the design's id. An empty title takes the
+folder's name. With no folder, the design has no artifacts, and its page adds them. A series and a
+predecessor wait under **More**. With no series, the design gets a series of its own. When an upload
+leaves out files no reader opens, the form names them and waits for **Open the design**, since the
+design's page cannot know (agni issue 2212). **Import from GitHub instead** swaps in a form that
+copies one commit of a repo. It names the design after the repo and the folder, so an import of the
+same folder again adds a revision. A design's page, `/designs/<id>`, lists
 its artifacts and replaces or deletes one. Its **Add artifact** block adds one more, uploaded or
 linked from a mount, and each artifact records where it came from. The folder browser is at
 `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
@@ -407,8 +410,7 @@ on its first sheet. A refused upload leaves the page where it is and shows the s
 The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names
 `design_store` when the server has `--store`, `design_files` when it also has `--uploads`, and
 `design_import` when it imports from GitHub. A server with no store says so in place of "No designs
-yet", and turns New off. A store with no uploads makes empty designs, and turns off the choices that
-send files.
+yet", and turns New off. A store with no uploads makes empty designs, and its form offers no folder.
 
 A folder upload sends only the files a design reads or keeps (agni issue 2204). The page shows the
 pick's file count and size first. The server answers the manifest with the hashes it needs and the

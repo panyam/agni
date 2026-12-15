@@ -233,7 +233,7 @@ step "the designs page links the repo at 1.1.2, moves it to 1.1.3, and opens bot
 stop
 serve --web-dir "$root/web"
 if (cd "$root/web" && LINK_WALK_SERVER="$url" LINK_WALK_REPO="${source#github://}" LINK_WALK_FILE="$board.kicad_sch" \
-  LINK_WALK_OLD="$v112" LINK_WALK_NEW="$v113" LINK_WALK_DESIGN=bb-form LINK_WALK_MOUNT=jetson-form \
+  LINK_WALK_OLD="$v112" LINK_WALK_NEW="$v113" LINK_WALK_MOUNT=jetson-form \
   SCREENSHOT_DIR="$out/walk" pnpm exec vitest run --config vitest.browser.config.ts browser/linkdesign.spec.ts) >"$out/walk.log" 2>&1; then
   echo "PASS: the form linked, moved and opened both revisions; screenshots in $out/walk"
 else

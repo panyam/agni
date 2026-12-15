@@ -185,7 +185,8 @@ describe("the library list", () => {
   });
 
   // agni issue 2186: the list leads, and a New button opens the forms in a dialog.
-  it("shows no form until New opens a dialog that picks where the files come from", async () => {
+  // agni issue 2568: the dialog opens on the new-design form itself, and GitHub is one button away.
+  it("shows no form until New opens a dialog on the new-design form, with GitHub one button away", async () => {
     fake.designs = [];
     const el = mount((e) => libraryIsland(e, null));
     await vi.waitFor(() => expect(el.querySelector('[data-testid="library-status"]')?.textContent).toBe("No designs yet. Press New to add one."));
@@ -197,15 +198,17 @@ describe("the library list", () => {
     await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
     q('[data-testid="new-btn"]')!.click();
     expect(q('[data-testid="new-dialog"]')?.getAttribute("role")).toBe("dialog");
-    expect([...el.querySelectorAll<HTMLElement>("[data-source]")].map((b) => b.dataset.source)).toEqual(["empty", "upload", "github"]);
+    expect(q('[data-testid="new-design"] h2')?.textContent).toBe("New design");
+    expect(q('[data-testid="new-design"] [data-testid="new-files"]')).not.toBeNull();
+    expect(q('[data-testid="new-design"] button.lb-submit')?.textContent).toBe("Create");
+    expect([...el.querySelectorAll<HTMLElement>("[data-source]")].map((b) => b.dataset.source)).toEqual(["github"]);
 
-    q('[data-source="upload"]')!.click();
-    expect(q('[data-testid="new-design"] h2')?.textContent).toBe("New from folder");
-    expect(q('[data-testid="new-design"] button.lb-submit')?.textContent).toBe("Create and upload");
-    q('[data-action="back"]')!.click();
     q('[data-source="github"]')!.click();
     expect(q('[data-testid="import-design"]')).not.toBeNull();
     expect(q('[data-testid="new-design"]')).toBeNull();
+    q('[data-action="back"]')!.click();
+    expect(q('[data-testid="new-design"]')).not.toBeNull();
+    expect(q('[data-action="back"]'), "the form itself has nowhere to go back to").toBeNull();
 
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(q('[data-testid="new-dialog"]'), "Escape closes it").toBeNull();
@@ -238,29 +241,33 @@ describe("the library list", () => {
     await vi.waitFor(() => expect(nb().disabled).toBe(false));
     expect(el.querySelector('[data-testid="library-status"]')?.textContent).toBe("No designs yet. Press New to add one.");
     nb().click();
-    const choice = (id: string) => el.querySelector(`[data-source="${id}"]`) as HTMLButtonElement;
-    expect([choice("empty").disabled, choice("upload").disabled, choice("github").disabled]).toEqual([false, true, true]);
-    expect(choice("upload").title).toBe(noFiles);
-    expect(choice("github").title).toBe(noImport);
+    const form = el.querySelector('[data-testid="new-design"]') as HTMLElement;
+    expect(form.querySelector('[data-testid="new-files"]')).toBeNull();
+    expect(form.querySelector('[data-testid="new-no-files"]')?.textContent).toBe(noFiles);
+    expect((form.querySelector("button.lb-submit") as HTMLButtonElement).disabled).toBe(false);
+    const github = el.querySelector('[data-source="github"]') as HTMLButtonElement;
+    expect(github.disabled).toBe(true);
+    expect(github.title).toBe(noImport);
   });
 
   // agni issue 2203: New asks for the design's names alone, and its page adds the artifacts.
-  it("makes an empty design from its id, title, a series found by title, and a predecessor", async () => {
+  // agni issue 2568: it asks for no id, and series and predecessor wait under More.
+  it("makes an empty design with no id, from a title, and a series and predecessor under More", async () => {
     fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", latestRevision: 2 }), create(SeriesSchema, { name: "series/sram", title: "RAM controller" })];
     fake.design = create(DesignSchema, { name: "designs/d2" });
     const el = mount((e) => libraryIsland(e, null));
     const q = (sel: string) => el.querySelector(sel) as HTMLElement | null;
     await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
     q('[data-testid="new-btn"]')!.click();
-    q('[data-source="empty"]')!.click();
     const form = q('[data-testid="new-design"]')!;
-    expect(form.querySelector("h2")?.textContent).toBe("Empty design");
-    expect(form.querySelector('[data-testid="new-files"]')).toBeNull();
+    expect(form.querySelector('input[name="id"]')).toBeNull();
+    const more = form.querySelector('details[data-testid="new-more"]') as HTMLDetailsElement;
+    expect(more.open).toBe(false);
+    expect(more.querySelector('select[name="series"]')).not.toBeNull();
+    expect(more.querySelector('input[name="predecessor"]')).not.toBeNull();
     const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
     expect(submit.textContent).toBe("Create");
-    set(form.querySelector('input[name="id"]'), "Bad id");
-    await vi.waitFor(() => expect(submit.disabled).toBe(true));
-    set(form.querySelector('input[name="id"]'), "bb");
+    set(form.querySelector('input[name="title"]'), "Bring-up board");
     await vi.waitFor(() => expect(form.querySelectorAll('select[name="series"] option').length).toBe(3));
     set(form.querySelector('input[name="find-series"]'), "dv");
     await vi.waitFor(() => expect([...form.querySelectorAll('select[name="series"] option')].map((o) => (o as HTMLOptionElement).value)).toEqual(["", "series/sdv0"]));
@@ -269,7 +276,28 @@ describe("the library list", () => {
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
     submit.click();
     await vi.waitFor(() => expect(fake.madeDesigns).toHaveLength(1));
-    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "series/sdv0", predecessor: "designs/d2" } }]);
+    expect(fake.madeDesigns).toEqual([{ designId: "", design: { title: "Bring-up board", series: "series/sdv0", predecessor: "designs/d2" } }]);
+  });
+
+  // agni issue 2568: a picked folder fills the title a person left empty.
+  it("titles a design from its folder's name when the title is left empty", async () => {
+    const el = mount((e) => libraryIsland(e, null));
+    const q = (sel: string) => el.querySelector(sel) as HTMLElement | null;
+    await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
+    q('[data-testid="new-btn"]')!.click();
+    const form = q('[data-testid="new-design"]')!;
+    const input = form.querySelector('[data-testid="new-files-folder"]') as HTMLInputElement;
+    const file = new File(["x"], "jetson-cut.kicad_sch");
+    Object.defineProperty(file, "webkitRelativePath", { value: "jetson-cut/jetson-cut.kicad_sch" });
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(form.querySelector('[data-testid="new-picked"]')).not.toBeNull());
+    expect((form.querySelector('input[name="title"]') as HTMLInputElement).placeholder).toBe("jetson-cut");
+    const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
+    expect(submit.textContent).toBe("Create and upload");
+    submit.click();
+    await vi.waitFor(() => expect(fake.madeDesigns).toHaveLength(1));
+    expect(fake.madeDesigns).toEqual([{ designId: "", design: { title: "jetson-cut", series: "", predecessor: "" } }]);
   });
 
   it("says when the server keeps no designs", () => {
