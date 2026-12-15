@@ -89,13 +89,19 @@ func cliDocPages(root *cobra.Command) map[string]string {
 	index.WriteString("This page and the pages under it are generated from `agni <command> --help` by `make cli-docs`, ")
 	index.WriteString("so they match the CLI they were built with. [CLI reference]({{.Site.PathPrefix}}/guide/cli-reference/) ")
 	index.WriteString("lists the global flags every command takes, the `agni.yaml` file and the formats agni reads.\n\n")
-	index.WriteString("| Command | What it does |\n|---|---|\n")
-	for _, c := range root.Commands() {
-		if !documented(c) {
-			continue
+	for _, g := range root.Groups() {
+		fmt.Fprintf(&index, "## %s\n\n| Command | What it does |\n|---|---|\n", strings.TrimSuffix(g.Title, ":"))
+		for _, c := range root.Commands() {
+			if documented(c) && c.GroupID == g.ID {
+				fmt.Fprintf(&index, "| [%s](%s/) | %s |\n", c.Name(), c.Name(), cell(c.Short))
+			}
 		}
-		fmt.Fprintf(&index, "| [%s](%s/) | %s |\n", c.Name(), c.Name(), cell(c.Short))
-		pages[c.Name()+".md"] = commandPage(c, global)
+		index.WriteString("\n")
+	}
+	for _, c := range root.Commands() {
+		if documented(c) {
+			pages[c.Name()+".md"] = commandPage(c, global)
+		}
 	}
 	pages["index.md"] = index.String()
 	return pages
@@ -289,6 +295,30 @@ func plainMarkdown(s string) string {
 		b.WriteString(part)
 	}
 	return b.String()
+}
+
+// TestEveryCommandHasAGroup keeps `agni --help` and the command reference's index whole. A command
+// missing from commandGroups would print under "Additional Commands" and drop out of the index.
+func TestEveryCommandHasAGroup(t *testing.T) {
+	root := rootCmd()
+	known := map[string]bool{}
+	for _, g := range commandGroups {
+		for _, c := range g.commands {
+			if known[c] {
+				t.Errorf("%s is in two groups", c)
+			}
+			known[c] = true
+		}
+	}
+	for _, c := range root.Commands() {
+		if documented(c) && c.GroupID == "" {
+			t.Errorf("agni %s has no group; add it to commandGroups in main.go", c.Name())
+		}
+		delete(known, c.Name())
+	}
+	for c := range known {
+		t.Errorf("commandGroups names %s, which is not a command", c)
+	}
 }
 
 // TestFlagValueNamesAreOneWord guards terminal help. pflag shows a flag's first backticked word as

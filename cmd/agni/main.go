@@ -121,7 +121,39 @@ func rootCmd() *cobra.Command {
 			"folder it stands for. A KiCad board takes a part's height from the model it finds there "+
 			"(repeatable). Defaults to "+envModelVars+" when unset.")
 	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), explainCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), librariesCmd(), ruleSetsCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
+	groupCommands(root)
 	return root
+}
+
+// commandGroups sorts the commands by task, for `agni --help` and the generated command reference.
+// TestEveryCommandHasAGroup fails when a new command is missing here.
+var commandGroups = []struct {
+	id, title string
+	commands  []string
+}{
+	{"read", "Read one design:", []string{"stats", "check", "review", "checklists", "query", "trace", "walk", "lengths", "pinmap", "lexicon", "explain", "params", "stackup", "board"}},
+	{"draw", "Draw, convert and summarize a design:", []string{"render", "emit", "intake", "trial", "tabulate"}},
+	{"compare", "Compare two revisions:", []string{"diff"}},
+	{"project", "Start a project:", []string{"start", "propose"}},
+	{"view", "Look at a design:", []string{"open", "serve", "site", "native", "mcp"}},
+	{"keep", "Keep a run:", []string{"results", "import-results"}},
+	{"server", "Work with an agni server:", []string{"designs", "series", "projects", "libraries", "rulesets", "reports", "operations", "mounts", "connections", "login", "token", "users", "healthcheck"}},
+	{"dev", "Develop and operate agni:", []string{"validate", "census", "telemetry", "version"}},
+}
+
+func groupCommands(root *cobra.Command) {
+	group := map[string]string{}
+	for _, g := range commandGroups {
+		root.AddGroup(&cobra.Group{ID: g.id, Title: g.title})
+		for _, c := range g.commands {
+			group[c] = g.id
+		}
+	}
+	for _, c := range root.Commands() {
+		c.GroupID = group[c.Name()]
+	}
+	root.SetHelpCommandGroupID("dev")
+	root.SetCompletionCommandGroupID("dev")
 }
 
 // symbolPaths holds the --symbol-path search directories for resolving xschem/gEDA symbols.
