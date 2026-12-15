@@ -50,6 +50,8 @@ private static final long serialVersionUID = 0L;
     uri_ = "";
     defaultRuleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    defaultLibraries_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -353,6 +355,79 @@ private static final long serialVersionUID = 0L;
     return defaultRuleSets_.getByteString(index);
   }
 
+  public static final int DEFAULT_LIBRARIES_FIELD_NUMBER = 13;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList defaultLibraries_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * default_libraries names the libraries every design in this project reads under, each
+   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+   * libraries, so a design's library wins where the two set the same thing. A design that names a
+   * library itself, at any version, reads it at its own place. An empty list takes the server's
+   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+   * </pre>
+   *
+   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+   * @return A list containing the defaultLibraries.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getDefaultLibrariesList() {
+    return defaultLibraries_;
+  }
+  /**
+   * <pre>
+   * default_libraries names the libraries every design in this project reads under, each
+   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+   * libraries, so a design's library wins where the two set the same thing. A design that names a
+   * library itself, at any version, reads it at its own place. An empty list takes the server's
+   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+   * </pre>
+   *
+   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+   * @return The count of defaultLibraries.
+   */
+  public int getDefaultLibrariesCount() {
+    return defaultLibraries_.size();
+  }
+  /**
+   * <pre>
+   * default_libraries names the libraries every design in this project reads under, each
+   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+   * libraries, so a design's library wins where the two set the same thing. A design that names a
+   * library itself, at any version, reads it at its own place. An empty list takes the server's
+   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+   * </pre>
+   *
+   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+   * @param index The index of the element to return.
+   * @return The defaultLibraries at the given index.
+   */
+  public java.lang.String getDefaultLibraries(int index) {
+    return defaultLibraries_.get(index);
+  }
+  /**
+   * <pre>
+   * default_libraries names the libraries every design in this project reads under, each
+   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+   * libraries, so a design's library wins where the two set the same thing. A design that names a
+   * library itself, at any version, reads it at its own place. An empty list takes the server's
+   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+   * </pre>
+   *
+   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the defaultLibraries at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getDefaultLibrariesBytes(int index) {
+    return defaultLibraries_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -382,6 +457,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < defaultRuleSets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 12, defaultRuleSets_.getRaw(i));
     }
+    for (int i = 0; i < defaultLibraries_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 13, defaultLibraries_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -406,6 +484,14 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getDefaultRuleSetsList().size();
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < defaultLibraries_.size(); i++) {
+        dataSize += computeStringSizeNoTag(defaultLibraries_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getDefaultLibrariesList().size();
     }
     return size;
   }
@@ -444,6 +530,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getDefaultRuleSetsList()
         .equals(other.getDefaultRuleSetsList())) return false;
+    if (!getDefaultLibrariesList()
+        .equals(other.getDefaultLibrariesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -468,6 +556,10 @@ private static final long serialVersionUID = 0L;
     if (getDefaultRuleSetsCount() > 0) {
       hash = (37 * hash) + DEFAULT_RULE_SETS_FIELD_NUMBER;
       hash = (53 * hash) + getDefaultRuleSetsList().hashCode();
+    }
+    if (getDefaultLibrariesCount() > 0) {
+      hash = (37 * hash) + DEFAULT_LIBRARIES_FIELD_NUMBER;
+      hash = (53 * hash) + getDefaultLibrariesList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -633,6 +725,8 @@ private static final long serialVersionUID = 0L;
       }
       defaultRuleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      defaultLibraries_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -686,6 +780,10 @@ private static final long serialVersionUID = 0L;
         defaultRuleSets_.makeImmutable();
         result.defaultRuleSets_ = defaultRuleSets_;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        defaultLibraries_.makeImmutable();
+        result.defaultLibraries_ = defaultLibraries_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -726,6 +824,16 @@ private static final long serialVersionUID = 0L;
         } else {
           ensureDefaultRuleSetsIsMutable();
           defaultRuleSets_.addAll(other.defaultRuleSets_);
+        }
+        onChanged();
+      }
+      if (!other.defaultLibraries_.isEmpty()) {
+        if (defaultLibraries_.isEmpty()) {
+          defaultLibraries_ = other.defaultLibraries_;
+          bitField0_ |= 0x00000020;
+        } else {
+          ensureDefaultLibrariesIsMutable();
+          defaultLibraries_.addAll(other.defaultLibraries_);
         }
         onChanged();
       }
@@ -780,6 +888,11 @@ private static final long serialVersionUID = 0L;
               defaultRuleSets_.add(input.readStringRequireUtf8());
               break;
             } // case 98
+            case 106: {
+              ensureDefaultLibrariesIsMutable();
+              defaultLibraries_.add(input.readStringRequireUtf8());
+              break;
+            } // case 106
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1508,6 +1621,198 @@ private static final long serialVersionUID = 0L;
       ensureDefaultRuleSetsIsMutable();
       defaultRuleSets_.add(value);
       bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList defaultLibraries_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureDefaultLibrariesIsMutable() {
+      if (!defaultLibraries_.isModifiable()) {
+        defaultLibraries_ = new com.google.protobuf.LazyStringArrayList(defaultLibraries_);
+      }
+      bitField0_ |= 0x00000020;
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @return A list containing the defaultLibraries.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getDefaultLibrariesList() {
+      defaultLibraries_.makeImmutable();
+      return defaultLibraries_;
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @return The count of defaultLibraries.
+     */
+    public int getDefaultLibrariesCount() {
+      return defaultLibraries_.size();
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @param index The index of the element to return.
+     * @return The defaultLibraries at the given index.
+     */
+    public java.lang.String getDefaultLibraries(int index) {
+      return defaultLibraries_.get(index);
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the defaultLibraries at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getDefaultLibrariesBytes(int index) {
+      return defaultLibraries_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @param index The index to set the value at.
+     * @param value The defaultLibraries to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDefaultLibraries(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDefaultLibrariesIsMutable();
+      defaultLibraries_.set(index, value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @param value The defaultLibraries to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDefaultLibraries(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureDefaultLibrariesIsMutable();
+      defaultLibraries_.add(value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @param values The defaultLibraries to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllDefaultLibraries(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureDefaultLibrariesIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, defaultLibraries_);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDefaultLibraries() {
+      defaultLibraries_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000020);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * default_libraries names the libraries every design in this project reads under, each
+     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+     * libraries, so a design's library wins where the two set the same thing. A design that names a
+     * library itself, at any version, reads it at its own place. An empty list takes the server's
+     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+     * </pre>
+     *
+     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
+     * @param value The bytes of the defaultLibraries to add.
+     * @return This builder for chaining.
+     */
+    public Builder addDefaultLibrariesBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureDefaultLibrariesIsMutable();
+      defaultLibraries_.add(value);
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }

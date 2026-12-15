@@ -359,13 +359,15 @@ holds series, and each series names its project (agni issue 2441).
 | `create [<id>] [--title]` | make a project with no series; the server assigns its id when none is given |
 | `add <project> <design>...` | move the series of each design into the project, each design as `<id>`, `designs/<id>` or `series/<id>@<n>`, and print the series |
 | `rulesets <project> [<rule set>...]` | set the rule sets a check of the project's designs applies first, in order, each as `<id>` or `rulesets/<id>`; naming none clears them (agni issue 2451) |
-| `get <project>` | print a project's series and default rule sets |
+| `libraries <project> [<id>...]` | replace the project's default libraries, which every design in it reads under before its own (agni issue 2607). Naming none clears them, and its designs then read under the server's, `serve --default-library` |
+| `get <project>` | print a project's series, default libraries and default rule sets |
 
 ### `libraries` and `rulesets`
 
 Keep the libraries and the rule sets an `agni serve --store` holds (agni issue 2451). A library,
-`libraries/<id>`, says how to read a design: its symbols, part libraries, BOM mapping and naming
-lexicon. A design names the libraries it reads under. A rule set, `rulesets/<id>`, says what to check
+`libraries/<id>`, says how to read a design: its symbols, derived relations, BOM mapping and
+naming lexicon. A design names the libraries it reads under, and a project names more that every one
+of its designs reads under. A rule set, `rulesets/<id>`, says what to check
 a design for: its rules, query sets, profiles, params, checklists and naming rules. A project names
 its default rule sets, and `check`, `review` and `reports create` take more with `--rule-set <id>`.
 Both commands take the same subcommands, and every one needs `--remote <url>`.
@@ -860,6 +862,7 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 | `--compress-workers <n>` | how many brotli copies the server writes at once, of parts and of cached answers (default 1). Each worker reuses one encoder, about 14 MB for a 4 MB part, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders (see [A design as parts](../../architecture/parts/#the-compression-stage), agni issue 2258) |
 | `--part-copy-level <n>` | the brotli quality, 0 to 11, of each part's copy (default 5). Level 9 writes the same bytes as 5; level 11 writes about 40% less on the pour board and 16% less on Jetson, at 60 to 75 times the time and four to five times the encoder memory, so it suits a server that prepares designs in the background. The answer cache keeps its own copies at 5 on the same stage (see [A design as parts](../../architecture/parts/#the-compression-stage), agni issue 2279) |
 | `--cache-parts-dir <dir>` | the local folder in front of a bucket `--answers-store`'s parts, as a path or `file://` URL. It keeps a copy of each part past a restart, so a restarted server sends them from disk; a temp folder a stop removes when empty, and refused with a `file://` `--answers-store` (agni issue 2277) |
+| `--default-library <id>` | a library every design reads under when its project names no default libraries, or when it is in no project, as `<id>` or `libraries/<id>`; repeatable, in the order they layer. A design's own libraries layer after it (agni issue 2607) |
 | `--ingest-mount <mount>` | a mount whose folders become stored designs as they arrive, each artifact following its file as a linked design's does, prepared into parts before anyone opens them; repeatable. The server looks at start, on each `--poll` pass and on an Event Grid or Graph change, reads the source as it is now rather than the mount's pinned view, adds a file that landed late to the design its folder made, and leaves alone a design id the mount did not make. Needs `--store` and `--uploads` (agni issue 2268) |
 | `--warm-seeds` | build a design's browser-engine seed in the background whenever a request names it (default true); false builds one only when a `wasm` page asks, which halves a large board's first-open peak on a server whose viewers use the server engine (see [Analysing in the visitor's browser](../running-the-server/#analysing-in-the-visitors-browser), agni issue 2122) |
 | `--diagnostics <file>` | append JSON lines to this file at every `--diagnostics-interval`: one for the server's memory and design cache, and one for each design a request touched; every field is a number or a word from a fixed list, and `-` writes to standard output (see [Watch a running server](../sizing-a-server/#watch-a-running-server), agni issue 2123) |

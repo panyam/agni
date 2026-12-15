@@ -39,14 +39,15 @@ export type LibraryConfig = Message<"agni.v1.webapi.LibraryConfig"> & {
   symbolPathUris: string[];
 
   /**
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.<member>.
    *
    * @generated from field: repeated string library_uris = 2;
    */
   libraryUris: string[];
 
   /**
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    *
    * @generated from field: repeated agni.v1.webapi.LibraryModule library_modules = 3;
    */

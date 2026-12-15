@@ -759,7 +759,18 @@ describe("createAndUpload", () => {
       importDesignFiles: async () => create(ImportDesignFilesResponseSchema, { unread: ["README.md"] }),
       updateArtifact: async () => ({}) as never,
     };
-    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual({ name: "designs/bb", unread: ["README.md"] });
+    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual({ name: "designs/bb", unread: ["README.md"], extendsLeftOut: "" });
+  });
+
+  // agni issue 2607: an upload whose design.yaml extends a project it did not hold says so.
+  it("returns the extends the import left out", async () => {
+    const c = {
+      createDesign: async ({ designId }: { designId: string }) => create(DesignSchema, { name: `designs/${designId}` }),
+      deleteDesign: async () => undefined,
+      importDesignFiles: async () => create(ImportDesignFilesResponseSchema, { extendsLeftOut: "../../project.yaml" }),
+      updateArtifact: async () => ({}) as never,
+    };
+    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual({ name: "designs/bb", unread: [], extendsLeftOut: "../../project.yaml" });
   });
 });
 

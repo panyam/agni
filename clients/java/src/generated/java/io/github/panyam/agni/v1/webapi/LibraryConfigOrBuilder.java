@@ -53,7 +53,8 @@ public interface LibraryConfigOrBuilder extends
 
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -63,7 +64,8 @@ public interface LibraryConfigOrBuilder extends
       getLibraryUrisList();
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -72,7 +74,8 @@ public interface LibraryConfigOrBuilder extends
   int getLibraryUrisCount();
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -82,7 +85,8 @@ public interface LibraryConfigOrBuilder extends
   java.lang.String getLibraryUris(int index);
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -94,7 +98,7 @@ public interface LibraryConfigOrBuilder extends
 
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -103,7 +107,7 @@ public interface LibraryConfigOrBuilder extends
       getLibraryModulesList();
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -111,7 +115,7 @@ public interface LibraryConfigOrBuilder extends
   io.github.panyam.agni.v1.webapi.LibraryModule getLibraryModules(int index);
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -119,7 +123,7 @@ public interface LibraryConfigOrBuilder extends
   int getLibraryModulesCount();
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -128,7 +132,7 @@ public interface LibraryConfigOrBuilder extends
       getLibraryModulesOrBuilderList();
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>

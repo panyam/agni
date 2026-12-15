@@ -127,9 +127,40 @@ Naming none clears the list.`,
 			return nil
 		},
 	}
+	libraries := &cobra.Command{
+		Use:   "libraries <project> [<library>...]",
+		Short: "Set the libraries every design in the project reads under, in order",
+		Long: `libraries replaces the project's default libraries with the ones named, each as <id> or
+libraries/<id>, in the order they layer (agni issue 2607). Every design in the project reads under
+them, before its own libraries, so a design's own library wins where the two set the same thing.
+Naming none clears the list, and the project's designs then read under the server's default
+libraries, agni serve --default-library.`,
+		Args: cobra.MinimumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			name, err := resolveProject(cmd.Context(), c, args[0])
+			if err != nil {
+				return err
+			}
+			p, err := c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
+				Project:    &webapi.Project{Name: name, DefaultLibraries: libraryNames(args[1:])},
+				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_libraries"}},
+			})
+			if err != nil {
+				return err
+			}
+			for _, k := range p.GetDefaultLibraries() {
+				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", p.GetName(), k)
+			}
+			return nil
+		},
+	}
 	get := &cobra.Command{
 		Use:   "get <project>",
-		Short: "Print a project's designs and default rule sets, one per line",
+		Short: "Print a project's series, default libraries and default rule sets, one per line",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
@@ -152,12 +183,15 @@ Naming none clears the list.`,
 			for _, s := range series.GetSeries() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  series\t%s\t%q\n", s.GetName(), s.GetTitle())
 			}
+			for _, k := range p.GetDefaultLibraries() {
+				fmt.Fprintf(cmd.OutOrStdout(), "  library\t%s\n", k)
+			}
 			for _, k := range p.GetDefaultRuleSets() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  rule set\t%s\n", k)
 			}
 			return nil
 		},
 	}
-	cmd.AddCommand(create, add, ruleSets, get)
+	cmd.AddCommand(create, add, ruleSets, libraries, get)
 	return cmd
 }

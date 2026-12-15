@@ -174,8 +174,15 @@ type Project struct {
 	// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
 	// project has none.
 	DefaultRuleSets []string `protobuf:"bytes,12,rep,name=default_rule_sets,json=defaultRuleSets,proto3" json:"default_rule_sets,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// default_libraries names the libraries every design in this project reads under, each
+	// "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+	// libraries, so a design's library wins where the two set the same thing. A design that names a
+	// library itself, at any version, reads it at its own place. An empty list takes the server's
+	// default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+	// frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+	DefaultLibraries []string `protobuf:"bytes,13,rep,name=default_libraries,json=defaultLibraries,proto3" json:"default_libraries,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Project) Reset() {
@@ -239,6 +246,13 @@ func (x *Project) GetConfig() *AnalysisConfig {
 func (x *Project) GetDefaultRuleSets() []string {
 	if x != nil {
 		return x.DefaultRuleSets
+	}
+	return nil
+}
+
+func (x *Project) GetDefaultLibraries() []string {
+	if x != nil {
+		return x.DefaultLibraries
 	}
 	return nil
 }
@@ -1380,8 +1394,8 @@ type UpdateProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// project names the project and carries the new values.
 	Project *Project `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
-	// update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
-	// changes all three.
+	// update_mask names the fields to change, `title`, `default_rule_sets` or `default_libraries`. An
+	// empty mask changes all three.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1603,13 +1617,14 @@ var File_agni_v1_webapi_project_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\n" +
-	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xeb\x01\n" +
+	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\x02\n" +
 	"\aProject\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03uri\x18\x03 \x01(\tR\x03uri\x126\n" +
 	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12*\n" +
-	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSetsJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSets\x12+\n" +
+	"\x11default_libraries\x18\r \x03(\tR\x10defaultLibrariesJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
 	"\x10\vJ\x04\b\v\x10\fR\adesignsR\rdefault_packs\"\xd8\t\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +

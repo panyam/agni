@@ -2884,6 +2884,14 @@ pub struct Project {
     /// project has none.
     #[prost(string, repeated, tag="12")]
     pub default_rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// default_libraries names the libraries every design in this project reads under, each
+    /// "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+    /// libraries, so a design's library wins where the two set the same thing. A design that names a
+    /// library itself, at any version, reads it at its own place. An empty list takes the server's
+    /// default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+    /// frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+    #[prost(string, repeated, tag="13")]
+    pub default_libraries: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Design is one declared design: an identity, an entry file, and its companion views.
 ///
@@ -3198,8 +3206,8 @@ pub struct UpdateProjectRequest {
     /// project names the project and carries the new values.
     #[prost(message, optional, tag="1")]
     pub project: ::core::option::Option<Project>,
-    /// update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
-    /// changes all three.
+    /// update_mask names the fields to change, `title`, `default_rule_sets` or `default_libraries`. An
+    /// empty mask changes all three.
     #[prost(message, optional, tag="2")]
     pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
 }
@@ -4337,6 +4345,12 @@ pub struct ImportDesignFilesResponse {
     /// operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
     #[prost(string, tag="4")]
     pub operation: ::prost::alloc::string::String,
+    /// extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+    /// not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+    /// project's config. Its project's default libraries, or a library named on the design, supply it
+    /// instead. Empty when the design.yaml names no extends, or the upload holds it.
+    #[prost(string, tag="5")]
+    pub extends_left_out: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetPartsManifestRequest {
@@ -5972,10 +5986,11 @@ pub struct LibraryConfig {
     /// symbol_path_uris are folders of schematic symbols, `symbols:` in project.yaml.
     #[prost(string, repeated, tag="1")]
     pub symbol_path_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// library_uris are part libraries, `library:` in project.yaml.
+    /// library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+    /// members register under its module path, such as house.<member>.
     #[prost(string, repeated, tag="2")]
     pub library_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// library_modules and library_docs are part library modules sent as values.
+    /// library_modules and library_docs are modules of derived relations sent as values.
     #[prost(message, repeated, tag="3")]
     pub library_modules: ::prost::alloc::vec::Vec<LibraryModule>,
     #[prost(map="string, string", tag="4")]

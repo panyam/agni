@@ -301,7 +301,7 @@ own. So `flatten_hierarchy: false` turns a whole read off, and deleting the line
 from the descriptor is kept.
 
 The project goes up in two parts (agni issue 2451). A library, `libraries/<id>`, says how to read
-a design: its symbol folders, part libraries, `bom_mapping:` and naming lexicon. A rule set,
+a design: its symbol folders, derived relations (`lib:`), `bom_mapping:` and naming lexicon. A rule set,
 `rulesets/<id>`, says what to check it for: its profiles, params, query sets, rules, checklists and
 naming rules. `agni libraries push` and `agni rulesets push` each read their part from a
 `project.yaml`. A check names rule sets, and the server reads the design under its libraries:
@@ -356,11 +356,15 @@ agni reports list designs/memory_unit --remote http://localhost:8080
 one before it. On a stored design the server's catalog decides the rules, so `--rule` names go as
 written and `--tag` is refused.
 
-A design reads under its libraries first, then its project's default rule sets, the project its
-series names, then the `--rule-set` ones (agni issues 2433, 2451). A rule set named twice applies
+A design reads under its project's default libraries first, the project its series names, then
+its own libraries, then its project's default rule sets, then the `--rule-set` ones (agni issues
+2433, 2451, 2607). A rule set named twice applies
 once, and `--ignore-default-rule-sets` leaves the project's out. The design's libraries always
 apply, since without them it reads wrong. A new revision starts with its predecessor's libraries.
-`agni projects rulesets <project> <id>...` sets a project's default rule sets.
+`agni projects rulesets <project> <id>...` sets a project's default rule sets, and `agni projects
+libraries <project> <id>...` its default libraries. A project that names no libraries, and a design
+in no project, read under the server's, which `agni serve --default-library <id>` names, repeatable.
+A team that keeps one lexicon for every board names its library there once.
 
 A revision that ships keeps the report it shipped with. `agni designs freeze` runs one, or keeps
 `--report`, and pins the library versions it read the design under (agni issue 2434):

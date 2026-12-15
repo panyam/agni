@@ -32,6 +32,7 @@ private static final long serialVersionUID = 0L;
     unread_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     operation_ = "";
+    extendsLeftOut_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -252,6 +253,59 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int EXTENDS_LEFT_OUT_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object extendsLeftOut_ = "";
+  /**
+   * <pre>
+   * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+   * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+   * project's config. Its project's default libraries, or a library named on the design, supply it
+   * instead. Empty when the design.yaml names no extends, or the upload holds it.
+   * </pre>
+   *
+   * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+   * @return The extendsLeftOut.
+   */
+  @java.lang.Override
+  public java.lang.String getExtendsLeftOut() {
+    java.lang.Object ref = extendsLeftOut_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      extendsLeftOut_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+   * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+   * project's config. Its project's default libraries, or a library named on the design, supply it
+   * instead. Empty when the design.yaml names no extends, or the upload holds it.
+   * </pre>
+   *
+   * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+   * @return The bytes for extendsLeftOut.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getExtendsLeftOutBytes() {
+    java.lang.Object ref = extendsLeftOut_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      extendsLeftOut_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -277,6 +331,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(operation_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 4, operation_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(extendsLeftOut_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, extendsLeftOut_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -305,6 +362,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(operation_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(4, operation_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(extendsLeftOut_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(5, extendsLeftOut_);
     }
     return size;
   }
@@ -341,6 +401,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getOperation()
         .equals(other.getOperation())) return false;
+    if (!getExtendsLeftOut()
+        .equals(other.getExtendsLeftOut())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -366,6 +428,8 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + OPERATION_FIELD_NUMBER;
     hash = (53 * hash) + getOperation().hashCode();
+    hash = (37 * hash) + EXTENDS_LEFT_OUT_FIELD_NUMBER;
+    hash = (53 * hash) + getExtendsLeftOut().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -519,6 +583,7 @@ private static final long serialVersionUID = 0L;
         manifestBuilder_ = null;
       }
       operation_ = "";
+      extendsLeftOut_ = "";
       return this;
     }
 
@@ -579,6 +644,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.operation_ = operation_;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.extendsLeftOut_ = extendsLeftOut_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -638,6 +706,11 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000008;
         onChanged();
       }
+      if (!other.getExtendsLeftOut().isEmpty()) {
+        extendsLeftOut_ = other.extendsLeftOut_;
+        bitField0_ |= 0x00000010;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -692,6 +765,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 42: {
+              extendsLeftOut_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1405,6 +1483,113 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       operation_ = value;
       bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object extendsLeftOut_ = "";
+    /**
+     * <pre>
+     * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+     * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+     * project's config. Its project's default libraries, or a library named on the design, supply it
+     * instead. Empty when the design.yaml names no extends, or the upload holds it.
+     * </pre>
+     *
+     * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+     * @return The extendsLeftOut.
+     */
+    public java.lang.String getExtendsLeftOut() {
+      java.lang.Object ref = extendsLeftOut_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        extendsLeftOut_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+     * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+     * project's config. Its project's default libraries, or a library named on the design, supply it
+     * instead. Empty when the design.yaml names no extends, or the upload holds it.
+     * </pre>
+     *
+     * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+     * @return The bytes for extendsLeftOut.
+     */
+    public com.google.protobuf.ByteString
+        getExtendsLeftOutBytes() {
+      java.lang.Object ref = extendsLeftOut_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        extendsLeftOut_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+     * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+     * project's config. Its project's default libraries, or a library named on the design, supply it
+     * instead. Empty when the design.yaml names no extends, or the upload holds it.
+     * </pre>
+     *
+     * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+     * @param value The extendsLeftOut to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExtendsLeftOut(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      extendsLeftOut_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+     * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+     * project's config. Its project's default libraries, or a library named on the design, supply it
+     * instead. Empty when the design.yaml names no extends, or the upload holds it.
+     * </pre>
+     *
+     * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExtendsLeftOut() {
+      extendsLeftOut_ = getDefaultInstance().getExtendsLeftOut();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+     * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+     * project's config. Its project's default libraries, or a library named on the design, supply it
+     * instead. Empty when the design.yaml names no extends, or the upload holds it.
+     * </pre>
+     *
+     * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+     * @param value The bytes for extendsLeftOut to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExtendsLeftOutBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      extendsLeftOut_ = value;
+      bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }

@@ -141,4 +141,30 @@ public interface ImportDesignFilesResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getOperationBytes();
+
+  /**
+   * <pre>
+   * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+   * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+   * project's config. Its project's default libraries, or a library named on the design, supply it
+   * instead. Empty when the design.yaml names no extends, or the upload holds it.
+   * </pre>
+   *
+   * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+   * @return The extendsLeftOut.
+   */
+  java.lang.String getExtendsLeftOut();
+  /**
+   * <pre>
+   * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+   * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+   * project's config. Its project's default libraries, or a library named on the design, supply it
+   * instead. Empty when the design.yaml names no extends, or the upload holds it.
+   * </pre>
+   *
+   * <code>string extends_left_out = 5 [json_name = "extendsLeftOut"];</code>
+   * @return The bytes for extendsLeftOut.
+   */
+  com.google.protobuf.ByteString
+      getExtendsLeftOutBytes();
 }

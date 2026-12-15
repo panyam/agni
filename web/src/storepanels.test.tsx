@@ -12,6 +12,7 @@ const fake = vi.hoisted(() => ({
   designs: [] as unknown[],
   filters: [] as string[],
   packs: [] as unknown[],
+  libs: [] as unknown[],
   updates: [] as unknown[],
   pack: undefined as unknown,
   library: undefined as unknown,
@@ -68,7 +69,7 @@ vi.mock("./api.js", () => ({
     },
   }),
   libraryClient: () => ({
-    listLibraries: async () => ({ libraries: [], nextPageToken: "" }),
+    listLibraries: async () => ({ libraries: fake.libs, nextPageToken: "" }),
     getLibrary: async () => fake.library,
   }),
   workspaceClient: () => ({
@@ -94,6 +95,7 @@ beforeEach(() => {
   fake.seriesFilters = [];
   fake.madeSeries = [];
   fake.inProject = null;
+  fake.libs = [];
 });
 
 describe("a project's page", () => {
@@ -130,6 +132,38 @@ describe("a project's page", () => {
     expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultRuleSets: ["rulesets/b", "rulesets/a"] }, updateMask: { paths: ["default_rule_sets"] } });
     await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/b", "rulesets/a"]));
     expect([...el.querySelectorAll("[data-testid=add-ruleset] option")].map((o) => o.textContent)).toContain("c");
+  });
+});
+
+// agni issue 2607: a project names the libraries every one of its designs reads under, and says
+// that a project naming none reads under the server's.
+describe("a project's default libraries", () => {
+  it("says the server's apply while it names none, adds one, and removes it", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", defaultRuleSets: ["rulesets/a"] });
+    fake.designs = [];
+    fake.packs = [create(RuleSetSchema, { name: "rulesets/a" })];
+    fake.libs = [create(LibrarySchema, { name: "libraries/team", title: "Team lexicon" }), create(LibrarySchema, { name: "libraries/esd" })];
+    const el = mount((e) => projectIsland(e, null, "bench"));
+    const listed = () => [...el.querySelectorAll("[data-testid=project-libraries] li")].map((li) => (li as HTMLElement).dataset.library);
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=project-libraries-empty]")?.textContent).toContain("server's default libraries"));
+    expect(listed()).toEqual([]);
+    expect(el.querySelector("[data-testid=project-rulesets-empty]"), "the rule sets list says the server's libraries apply").toBeNull();
+    await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=add-library] option")].map((o) => o.textContent)).toEqual(["add a library…", "Team lexicon", "esd"]));
+
+    const select = el.querySelector("[data-testid=add-library] select") as HTMLSelectElement;
+    select.value = "libraries/team";
+    select.dispatchEvent(new Event("change"));
+    (el.querySelector("[data-testid=add-library] button") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.updates.length).toBe(1));
+    expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultLibraries: ["libraries/team"] }, updateMask: { paths: ["default_libraries"] } });
+    await vi.waitFor(() => expect(listed()).toEqual(["libraries/team"]));
+    expect(el.querySelector("[data-testid=project-libraries-empty]")).toBeNull();
+    expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset), "adding a library moved the rule sets").toEqual(["rulesets/a"]);
+
+    (el.querySelector("[data-testid=project-libraries] li[data-library='libraries/team'] .lb-delete") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.updates.length).toBe(2));
+    expect(fake.updates[1]).toEqual({ project: { name: "projects/bench", defaultLibraries: [] }, updateMask: { paths: ["default_libraries"] } });
+    await vi.waitFor(() => expect(listed()).toEqual([]));
   });
 });
 

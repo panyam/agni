@@ -35,12 +35,13 @@ which file is the analysis source, which files are views of it, its design inten
 it belongs to.
 
 On a server that stores designs, three more nouns join them (agni issues 1704, 2451). A **library**,
-`libraries/{library}`, holds how to read a design: the symbol folders, part libraries, BOM mapping
-and naming lexicon of a `project.yaml`. A **rule set**, `rulesets/{rule_set}`, holds what to check
+`libraries/{library}`, holds how to read a design: the symbol folders, derived relations, BOM
+mapping and naming lexicon of a `project.yaml`. A **rule set**, `rulesets/{rule_set}`, holds what to check
 it for: the profiles, params, query sets, rules, checklists and naming rules. A **report** is one
 check of a stored design against rule sets, kept under the design,
-`designs/{design}/reports/{report}`. A stored design names the libraries it reads under, and a
-stored project names the rule sets its designs are checked under by default. The
+`designs/{design}/reports/{report}`. A stored design names the libraries it reads under. A stored
+project names the libraries every one of its designs reads under, and the rule sets they are checked
+under by default. The
 sections from "Mounted is read-only" on cover them.
 
 Both descriptors share ONE schema (agni issue 1136), and the file's name says which role it plays.
@@ -547,10 +548,23 @@ two jobs: a new revision copied a team's rules forward with its symbols, and a c
 rules without also naming how to read the design. Libraries and rule sets split the two (agni issue
 2451).
 
-A **library**, `libraries/{library}`, says how to read a design. It holds the symbol folders, the
-part libraries and their modules, the BOM mapping, and the naming lexicon, whose assignments stamp
-properties on nets at ingestion (C20). The design reads wrong without them, so a design names its
-libraries on `Design.libraries`, and a new revision copies them from its predecessor.
+A **library**, `libraries/{library}`, says how to read a design. It holds four parts:
+
+- the symbol folders, `symbols:`, which draw a schematic that carries no symbols of its own.
+- the derived relations, `lib:`, files of Datalog whose members register under a module path such
+  as `house.<member>`, and the same modules sent as values.
+- the BOM mapping, `bom_mapping:`, which says which BOM column holds the part number, the value and
+  the maker.
+- the naming lexicon, whose patterns say which nets are rails or grounds, which attributes hold a
+  part number, and which maker names are one maker. Its assignments stamp properties on nets at
+  ingestion (C20).
+
+The design reads wrong without them. A design names its own libraries on `Design.libraries`, and a
+new revision copies them from its predecessor. A project names the libraries every one of its
+designs reads under on `Project.default_libraries` (agni issue 2607). A project that names none,
+and a design in no project, read under the server's default libraries, `agni serve
+--default-library`. So a design made in the browser reads under its team's lexicon without naming a
+library itself.
 
 A **rule set**, `rulesets/{rule_set}`, says what to check a design for. It holds rules, query sets,
 interface profiles, datasheet parameters, review checklists and naming rules. A design needs none of
@@ -589,13 +603,19 @@ leave the rule set out is refused for a new series before push writes anything, 
 series in such a project warns (agni issue 2599). `AddDesigns` makes its new series' project from
 the stored projects alone. `--no-project` skips both.
 
-A snapshot reads a stored design under its libraries, then its project's default rule sets, then
-the rule sets it names on `Snapshot.rule_sets`, and each read looks them up again. They layer between
+A snapshot reads a stored design under its project's default libraries, then its own libraries,
+then its project's default rule sets, then the rule sets it names on `Snapshot.rule_sets`, and each
+read looks them up again. A design that names one of its project's libraries itself, at any version,
+reads it at its own place. A frozen design reads the versions it was frozen with alone, since its
+ship report read the project's libraries and freezing pinned them. Its next revision reads the
+project's libraries from the project again. They layer between
 the design's own config and the request's, each the way a request layers.
-`ignore_default_rule_sets` leaves the project's out and keeps the libraries. A later rule set's
-params replace what came before, and profiles, symbols and part libraries accumulate. A naming
-convention layers field by field: a library's lexicon replaces the lexicon, and a rule set's naming
-rules replace the rules, so both apply. A rule set's profiles register as `<id>-profiles`, the name
+`ignore_default_rule_sets` leaves the project's rule sets out and keeps every library. A later rule
+set's params replace what came before, and profiles, symbols and derived relations accumulate. The
+last library with a BOM mapping sets it, and the design's own `bom_mapping:` wins over every
+library's. A naming convention layers field by field: a library's lexicon replaces the lexicon
+whole, and a rule set's naming rules replace the rules, so both apply. So a design whose own library
+holds a lexicon reads under that one rather than its project's. A rule set's profiles register as `<id>-profiles`, the name
 a project of that id gives them. So a rule set pushed under its project's name reports the same rule
 names as a run on the folder. `DesignSnapshotID` adds the rule set names in order, so one design
 under two lists is two snapshots.
@@ -607,7 +627,8 @@ a folder dropped on the designs page (agni issue 1697). The store writes it into
 Scaffolding intent is still not a server operation. Writing `intent:` from a design is a judgment
 step with a confidentiality boundary, so the server never generates one.
 
-`agni projects rulesets lab b200` sets a stored project's default rule sets. `agni check
+`agni projects rulesets lab b200` sets a stored project's default rule sets, and `agni projects
+libraries lab team` its default libraries. `agni check
 designs/<d> --rule-set <k>` and `agni review designs/<d> --rule-set <k>` check a stored design under
 more rule sets from a terminal. Review takes its checklist from the rule sets, the first one unless
 `--checklist` names another. A later rule set's checklist replaces an earlier one's of the same

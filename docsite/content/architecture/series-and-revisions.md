@@ -190,7 +190,7 @@ Three different things get called "naming", and they live in different places.
 - **Labels** name a project, a series, a design, a library or a rule set for people. They live on
   each record, and they change nothing a check reads.
 - **Naming conventions** decide what a net called `+3V3_SYS` means to a rule. Their lexicon lives in
-  a library, next to symbols, part libraries and the BOM mapping, since it stamps properties on nets
+  a library, next to symbols, derived relations and the BOM mapping, since it stamps properties on nets
   as the design is read. Their naming rules live in a rule set, next to profiles, params, rules,
   query sets and checklists. Both change findings.
 - **A revision label scheme** is how a team labels its revisions, such as "DV0-r17" or "1.1.3".
@@ -199,10 +199,10 @@ Three different things get called "naming", and they live in different places.
   changes no finding, so it goes in neither.
 
 A library answers "how is this design read", a rule set "what is it checked for", and the grouping
-"what belongs together". A design names the libraries it reads under, and a project names the rule
-sets its designs are checked under. Each has a server-assigned id and a label, like everything else
+"what belongs together". A design names the libraries it reads under, and a project names the
+libraries and rule sets every one of its designs reads and is checked under. Each has a server-assigned id and a label, like everything else
 here. A read layers them in this order. Each later layer replaces the lexicon, the naming rules and
-params, and adds profiles, symbols and part libraries.
+params, and adds profiles, symbols and derived relations.
 
 1. The design's own intent.
 2. The design's libraries.

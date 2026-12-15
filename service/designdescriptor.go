@@ -43,6 +43,22 @@ type declared struct {
 	bom string
 	// bomMappingNode is the raw bom_mapping: section. BomMapping binds it.
 	bomMappingNode yaml.Node
+	// extends is the path the descriptor names under `extends:`, as written, "" when it names none.
+	extends string
+}
+
+// extendsLeftOut returns d's extends when files does not hold the file it names, so a read of the
+// files alone goes without that project's config (agni issue 2607). It returns "" when d names no
+// extends or files holds it.
+func (d declared) extendsLeftOut(files []string) string {
+	if d.extends == "" {
+		return ""
+	}
+	target, err := mounts.CleanPath(d.extends)
+	if err == nil && target != "" && slices.Contains(files, target) {
+		return ""
+	}
+	return d.extends
 }
 
 // readDeclared reads the design.yaml among files. No design.yaml, or one that does not parse, gives
@@ -64,12 +80,13 @@ func readDeclared(files []string, read func(string) ([]byte, error)) (declared, 
 		Intent     yaml.Node `yaml:"intent"`
 		Bom        yaml.Node `yaml:"bom"`
 		BomMapping yaml.Node `yaml:"bom_mapping"`
+		Extends    string    `yaml:"extends"`
 	}
 	if yaml.Unmarshal(raw, &y) != nil {
 		return declared{}, nil
 	}
 	clean := func(p string) string { return path.Clean(strings.ReplaceAll(p, "\\", "/")) }
-	out := declared{found: true, intentNode: y.Intent, bomMappingNode: y.BomMapping}
+	out := declared{found: true, intentNode: y.Intent, bomMappingNode: y.BomMapping, extends: strings.TrimSpace(y.Extends)}
 	var bom string
 	if y.Bom.Decode(&bom) == nil && bom != "" {
 		if c, err := mounts.CleanPath(bom); err == nil && c != "" {
