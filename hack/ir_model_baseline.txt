@@ -3,6 +3,7 @@ core/check:RunDesign
 core/check:PartNumbers
 core/check:PartMakers
 core/check:Unnumbered
+core/check:LookupNumbers
 core/classify:PartIndex
 core/classify:Stamp
 core/classify:StampNetRoles

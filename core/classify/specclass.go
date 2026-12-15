@@ -21,16 +21,15 @@ import ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 // deviceClassFor answers the vendor's device_class string for an MPN from the maker the part names,
 // or "" for a part with no spec or no class on it (agni issue 2503). It is a function rather than the
 // param provider so classify does not import the datasheet layer.
-func StampClassesFromSpecs(d *ir.Design, deviceClassFor func(mpn, maker string) string) {
-	StampClassesFromSpecsOf(d, func(c *ir.Component) (string, string) { return c.GetMpn(), c.GetManufacturer() }, deviceClassFor)
-}
-
-// StampClassesFromSpecsOf is StampClassesFromSpecs with each part's number and maker read by partOf,
-// so a model stamps from the number its checks join on: the approved list's, then the BOM's, then
-// the schematic's (agni issue 2503).
-func StampClassesFromSpecsOf(d *ir.Design, partOf func(*ir.Component) (mpn, maker string), deviceClassFor func(mpn, maker string) string) {
+//
+// partOf reads each part's number and maker, so a model stamps from the number its checks join on,
+// the BOM's before the schematic's (agni issue 2503). nil reads the component's own.
+func StampClassesFromSpecs(d *ir.Design, partOf func(*ir.Component) (mpn, maker string), deviceClassFor func(mpn, maker string) string) {
 	if deviceClassFor == nil {
 		return
+	}
+	if partOf == nil {
+		partOf = func(c *ir.Component) (string, string) { return c.GetMpn(), c.GetManufacturer() }
 	}
 	for _, c := range d.GetComponents() {
 		mpn, maker := partOf(c)

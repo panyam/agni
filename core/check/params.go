@@ -493,7 +493,7 @@ func (m *irModel) stampClassesFromParams() {
 	}
 	// The class comes from the part number the checks join on, the BOM's before the schematic's, so a
 	// part reads as one class in the read and in a check (agni issue 2503).
-	classify.StampClassesFromSpecsOf(m.d, func(c *ir.Component) (string, string) {
+	classify.StampClassesFromSpecs(m.d, func(c *ir.Component) (string, string) {
 		return m.mpn[c.GetRefDes()], m.maker[c.GetRefDes()]
 	}, func(mpn, maker string) string {
 		return param.ClassFor(m.specs, mpn, maker, m.lexicon().Maker)

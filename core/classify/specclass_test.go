@@ -53,7 +53,7 @@ func specDesign() *ir.Design {
 // with its evidence, beside rather than instead of what the convention tier established.
 func TestStampClassesFromSpecsAddsWhatOnlyADatasheetKnows(t *testing.T) {
 	d := specDesign()
-	StampClassesFromSpecs(d, func(mpn, _ string) string {
+	StampClassesFromSpecs(d, nil, func(mpn, _ string) string {
 		return map[string]string{"ACME-XTAL": "crystal", "ACME-ORING": "ORing Controller"}[mpn]
 	})
 	// Y1's family tag reads as datasheet-sourced, not convention-sourced, and that is correct
@@ -84,10 +84,10 @@ func TestStampClassesFromSpecsAddsWhatOnlyADatasheetKnows(t *testing.T) {
 func TestStampClassesFromSpecsIsAdditiveAndIdempotent(t *testing.T) {
 	lookup := func(string, string) string { return "crystal" }
 	once := specDesign()
-	StampClassesFromSpecs(once, lookup)
+	StampClassesFromSpecs(once, nil, lookup)
 	twice := specDesign()
-	StampClassesFromSpecs(twice, lookup)
-	StampClassesFromSpecs(twice, lookup)
+	StampClassesFromSpecs(twice, nil, lookup)
+	StampClassesFromSpecs(twice, nil, lookup)
 	for i, c := range twice.Components {
 		if got, first := tagged(c), tagged(once.Components[i]); !eq(got, first) {
 			t.Errorf("%s: running the pass twice gave %v, once gave %v", c.RefDes, got, first)
@@ -104,7 +104,7 @@ func TestStampClassesFromSpecsWithoutACorpusChangesNothing(t *testing.T) {
 		"empty answers": func(string, string) string { return "" },
 	} {
 		d, base := specDesign(), specDesign()
-		StampClassesFromSpecs(d, lookup)
+		StampClassesFromSpecs(d, nil, lookup)
 		for i, c := range d.Components {
 			if got, want := tagged(c), tagged(base.Components[i]); !eq(got, want) {
 				t.Errorf("%s: %s tags = %v, want the untouched %v", name, c.RefDes, got, want)
@@ -143,7 +143,7 @@ func TestAddClassTagRecordsTheStrongerSource(t *testing.T) {
 // tutorial project's own corpus today), and it must not displace the class everything else reads.
 func TestUnrecognisedVendorClassSortsBehindTheKeywordClass(t *testing.T) {
 	d := specDesign()
-	StampClassesFromSpecs(d, func(string, string) string { return "regulator" })
+	StampClassesFromSpecs(d, nil, func(string, string) string { return "regulator" })
 	u1 := d.Components[1]
 	if got := tagged(u1); !eq(got, []string{"ic:convention", "regulator:datasheet"}) {
 		t.Errorf("U1 tags = %v, want the vendor class kept and added, not dropped", got)
@@ -178,7 +178,7 @@ func TestStampClassesFromSpecsAsksForThePartsMaker(t *testing.T) {
 	d := specDesign()
 	d.Components[0].Manufacturer = "Acme"
 	var asked []string
-	StampClassesFromSpecs(d, func(mpn, maker string) string {
+	StampClassesFromSpecs(d, nil, func(mpn, maker string) string {
 		asked = append(asked, mpn+"/"+maker)
 		return ""
 	})

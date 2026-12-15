@@ -68,7 +68,7 @@ func (m *irModel) partCandidates() map[string][]partCandidate {
 			return out
 		}
 		lex := m.lexicon()
-		approved := approvedFor(m.d, m.mpn)
+		approved := approvedFor(m.d.GetApprovedParts(), m.d.GetBom(), m.mpn)
 		for ref, mpn := range m.mpn {
 			if ap := approved[ref]; ap != nil {
 				for _, src := range ap.GetSources() {
@@ -93,18 +93,18 @@ func (m *irModel) partCandidates() map[string][]partCandidate {
 // approvedFor maps each part an approved parts list covers to its entry (agni issue 2503). A part
 // takes the entry whose part number is its BOM line's part_number, the team's own number, else the
 // entry whose part number is its own part number.
-func approvedFor(d *ir.Design, mpn map[string]string) map[string]*ir.ApprovedPart {
-	if len(d.GetApprovedParts()) == 0 {
+func approvedFor(parts []*ir.ApprovedPart, bom []*ir.BomLine, mpn map[string]string) map[string]*ir.ApprovedPart {
+	if len(parts) == 0 {
 		return nil
 	}
 	byKey := map[string]*ir.ApprovedPart{}
-	for _, ap := range d.GetApprovedParts() {
+	for _, ap := range parts {
 		if len(ap.GetSources()) > 0 {
 			byKey[param.MPNKey(ap.GetPartNumber())] = ap
 		}
 	}
 	out := map[string]*ir.ApprovedPart{}
-	for _, line := range d.GetBom() {
+	for _, line := range bom {
 		if ap := byKey[param.MPNKey(line.GetPartNumber())]; ap != nil && line.GetPartNumber() != "" {
 			for _, ref := range line.GetRefDes() {
 				out[ref] = ap
@@ -124,7 +124,9 @@ func approvedFor(d *ir.Design, mpn map[string]string) map[string]*ir.ApprovedPar
 
 // LookupNumbers is every part number a model built over d may ask its datasheet provider for: each
 // placement's own, and every source of the approved parts its placements take (agni issue 2503). A
-// server prefetches them, so an alternate is fetched as well as the part the design names.
+// server prefetches them, so an alternate is fetched as well as the part the design names. It reads
+// the raw design because the prefetch runs before the Model is built, as PartNumbers does for the
+// same prefetch (C19's loading category).
 func LookupNumbers(d *ir.Design) []string {
 	parts := PartNumbers(d)
 	seen := map[string]bool{}
@@ -138,7 +140,7 @@ func LookupNumbers(d *ir.Design) []string {
 	for _, c := range d.GetComponents() {
 		add(parts[c.GetRefDes()])
 	}
-	approved := approvedFor(d, parts)
+	approved := approvedFor(d.GetApprovedParts(), d.GetBom(), parts)
 	refs := slices.Sorted(maps.Keys(approved))
 	for _, ref := range refs {
 		for _, src := range approved[ref].GetSources() {

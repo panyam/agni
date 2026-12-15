@@ -282,7 +282,7 @@ func DeriveDesign(d *ir.Design, lex *classify.Lexicon, deviceClassFor func(mpn, 
 	// The classes only a DATASHEET can establish (agni issue 710, C9's evidence-tier variant). It is
 	// the LAST class pass, for the two orderings in ReadDesign's comment. A read with no corpus skips
 	// it and is unchanged by it.
-	classify.StampClassesFromSpecs(d, deviceClassFor)
+	classify.StampClassesFromSpecs(d, nil, deviceClassFor)
 	// Every net's, component's and pin's properties, each with its source (agni 2411). It reads the
 	// roles and the classes, so it runs after both.
 	lex.StampProperties(d)
