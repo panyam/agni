@@ -98,7 +98,10 @@ describe("the drawer buttons", () => {
       const openTabs = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".dock-drawer-tab")].filter((t) => t.getBoundingClientRect().width > 0 && t.closest<HTMLElement>(".dock-drawer")?.getBoundingClientRect().right! > 0 && t.closest<HTMLElement>(".dock-drawer")!.getBoundingClientRect().left < innerWidth).map((t) => t.dataset.panel));
       const move = async (id: string, to: string) => {
         await page.locator(`.dock-drawer-tab[data-panel="${id}"] .dock-drawer-tab-menu`).click();
-        await page.locator(".dock-menu-item", { hasText: to }).click();
+        // A drawer target shows once its edge is picked, and every label names its edge.
+        const edge = /\b(left|right|top|bottom)\b/.exec(to)?.[1];
+        if (edge) await page.locator(`.dock-menu-edges [data-edge="${edge}"]`).click();
+        await page.locator(`.dock-menu-item[aria-label="${to}"]`).click();
       };
       expect(await rightChips()).toEqual(["Checks", "Review", "Agreement"]);
 
