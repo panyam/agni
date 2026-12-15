@@ -52,13 +52,13 @@ its provenance. Relations:
 
   net.max_voltage(net, volts)        component.mpn(ref_des, mpn)
   net.nominal_voltage(net, volts)    component.net(ref_des, net)
-  param.max(mpn, symbol, max)            param.range(mpn, symbol, kind, min, max)  [--params]
+  param.max(mpn, symbol, max)            param.range(mpn, symbol, kind, min, max)  [--datasheets]
   net.reaches(from, net)                 (transitive: through series pass elements)
 
 A term is a ?variable, a "string", or a number; relations join on shared variables; => projects.
 --examples prints a set of starter queries (the same set the web panel shows).
 
-  agni query board.kicad_sch --params seed/ \
+  agni query board.kicad_sch --datasheets seed/ \
     'component.mpn(?r,?m), param.max(?m,"VIN",?vmax), component.net(?r,?n), net.max_voltage(?n,?rail), ?vmax < ?rail => ?r, ?vmax, ?n, ?rail'`,
 		// --examples takes no arguments, --relations an optional path, --speclib and --set take one,
 		// and a design query takes <file> and <query>.

@@ -1097,7 +1097,7 @@ func reviewCmd() *cobra.Command {
 			"--checklist points at a review manifest (YAML: review areas, each with items bound to a rule, " +
 			"tag, profile, or inline datalog query). Each item resolves to pass, fail, not-applicable (the " +
 			"rule's fact tier is absent), or not-automated (no shipped rule covers it). --profile-path adds " +
-			"overlay interface profiles; --params enables datasheet-backed rules; --board-path attaches a " +
+			"overlay interface profiles; --datasheets enables datasheet-backed rules; --board-path attaches a " +
 			"board-geometry export so board-tier DRC items resolve.\n\n" +
 			"With ONE design, the report is per-item, organized by the manifest's review areas. With SEVERAL " +
 			"(shell-globbed), it is a project rollup: a per-design outcome summary plus a per-item x design " +
