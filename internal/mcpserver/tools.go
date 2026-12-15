@@ -592,7 +592,28 @@ func (s *srv) listDesigns(ctx context.Context) (listed, error) {
 			out.Mounts = append(out.Mounts, m.GetName())
 		}
 	}
-	seen := map[string]bool{}
+	// Every design the server stores (agni issue 1694), named designs/{design}, so a tool reads it
+	// under its project and with the parts the server prepared for it. The uploads mount declares the
+	// same designs as folders, so the store's names are read first and win.
+	var stored []listedDesign
+	named := map[string]bool{}
+	for token := ""; s.api.Design != nil; {
+		ds, err := s.api.Design.ListDesigns(ctx, &webapi.ListDesignsRequest{PageToken: token})
+		if err != nil {
+			return out, err
+		}
+		for _, d := range ds.GetDesigns() {
+			name := d.GetName()
+			if name == "" {
+				name = bare(d.GetUri())
+			}
+			named[d.GetUri()] = true
+			stored = append(stored, listedDesign{Design: name, Title: d.GetTitle(), Project: d.GetConfig().GetExtends(), Series: d.GetSeries()})
+		}
+		if token = ds.GetNextPageToken(); token == "" {
+			break
+		}
+	}
 	if s.o.Folders != nil {
 		// The designs the mounted folders declare, named by path (agni issue 1736). Each names the
 		// project it extends.
@@ -601,37 +622,14 @@ func (s *srv) listDesigns(ctx context.Context) (listed, error) {
 			return out, err
 		}
 		for _, d := range ds {
-			if s.o.Guard.URIString(ctx, d.GetUri()) != nil {
+			if named[d.GetUri()] || s.o.Guard.URIString(ctx, d.GetUri()) != nil {
 				continue
 			}
-			seen[d.GetUri()] = true
 			out.Designs = append(out.Designs, listedDesign{Design: bare(d.GetUri()), Title: d.GetTitle(), Project: d.GetConfig().GetExtends(), Series: d.GetSeries()})
 		}
 	}
-	if s.api.Design == nil {
-		return out, nil
-	}
-	// Every design the server stores (agni issue 1694), named designs/{design}, so a tool reads it
-	// under its project and with the parts the server prepared for it.
-	for token := ""; ; {
-		ds, err := s.api.Design.ListDesigns(ctx, &webapi.ListDesignsRequest{PageToken: token})
-		if err != nil {
-			return out, err
-		}
-		for _, d := range ds.GetDesigns() {
-			if seen[d.GetUri()] {
-				continue
-			}
-			name := d.GetName()
-			if name == "" {
-				name = bare(d.GetUri())
-			}
-			out.Designs = append(out.Designs, listedDesign{Design: name, Title: d.GetTitle(), Project: d.GetConfig().GetExtends(), Series: d.GetSeries()})
-		}
-		if token = ds.GetNextPageToken(); token == "" {
-			return out, nil
-		}
-	}
+	out.Designs = append(out.Designs, stored...)
+	return out, nil
 }
 
 // bare is a mount:// URI as the tools take it, mount/path.
