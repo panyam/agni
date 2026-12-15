@@ -105,8 +105,8 @@ Last pruned 2026-12-15, at `c7449b0fc`.
   design reads its pins alone. An upload whose `extends:` it left out says so. PR 2609 (ca81c9cd2)
   closed #2608: the canvas bar is one row with the sheet steps at its right, the readout and
   agreement chip sit in a status bar, and the back-annotation and hierarchy notes are toasts that
-  close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. None of the
-  three is in v0.19.5. Next, waiting on the user's go: a PR giving the Library page its four parts as
+  close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. All three, with
+  PR 2616's CI fix for the canvas bar, are in v0.19.6. Next, waiting on the user's go: a PR giving the Library page its four parts as
   sections, New and Link behind one New button on the Libraries and Rule sets lists, the projects
   using each, and a new output-only field recording the `project.yaml` a push or upload read it from.
   Whether `Parts` on a cell's view states a part number is still asked on #2584.
@@ -122,7 +122,7 @@ Last pruned 2026-12-15, at `c7449b0fc`.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.36, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
-  ci-actions v0.1.6.** v0.19.5 is the latest release.
+  ci-actions v0.1.6.** v0.19.6 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
