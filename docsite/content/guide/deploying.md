@@ -741,6 +741,24 @@ shape (agni issue 1895). It ships granting nothing. Both agni and the datasheet 
 a person a grant admits sees the repo on both. Edit it, then restart both with
 `docker compose restart agni datasheets`. `AGNI_ACCESS_FILE` in `.env` names another file.
 
+### Who can call /mcp
+
+The chart serves MCP at `/mcp` by default, so Claude Code or another MCP client asks the designs
+questions (see [Asking through an LLM](../asking-with-an-llm/)). It takes calls with no sign-in, from
+`mcp.trustedNetworks`, which is `0.0.0.0/0` until you narrow it. A call acts as `mcp:open`, which
+reads every design that no private source guards. A design linked from a private GitHub repo needs
+a grant to `mcp:open`, as in the `access` list above. Narrow the networks to your own, or sign each
+client in as the viewer signs people in:
+
+```yaml
+mcp:
+  trustedNetworks: ["10.0.0.0/8"]   # or
+  auth: oauth
+```
+
+`mcp.enabled: false` turns it off. A client connects by the URL alone, as
+[Connecting to a shared server](../asking-with-an-llm/#connecting-to-a-shared-server) shows.
+
 ## What leaves the network
 
 The server reads repos, signs people in and checks access through `AGNI_GITHUB_API`, and takes

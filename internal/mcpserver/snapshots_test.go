@@ -74,3 +74,40 @@ func TestReadingOneDesignDoesNotHoldUpAnother(t *testing.T) {
 		t.Errorf("a was ingested %d times for two questions, want once", n)
 	}
 }
+
+// recordingIngester keeps the snapshot definition each ingest asked for.
+type recordingIngester struct{ asked []*webapi.Snapshot }
+
+func (r *recordingIngester) Ingest(_ context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
+	r.asked = append(r.asked, req.GetSnapshot())
+	return &webapi.Snapshot{Name: "snapshots/x"}, nil
+}
+
+func (r *recordingIngester) DeleteSnapshot(context.Context, *webapi.DeleteSnapshotRequest) (*emptypb.Empty, error) {
+	return &emptypb.Empty{}, nil
+}
+
+// A stored design named designs/{design} reads by its name, so it reads under its project and with
+// the parts the server prepared, and a file in a mount still reads by its path.
+func TestAStoredDesignReadsByItsName(t *testing.T) {
+	r := &recordingIngester{}
+	d := newDesigns(r)
+	for _, name := range []string{"designs/jetson@3", "uploads/jetson/abc/board.kicad_sch"} {
+		u, err := designURI(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := d.snapshot(context.Background(), u); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(r.asked) != 2 {
+		t.Fatalf("ingested %d times; want 2", len(r.asked))
+	}
+	if got := r.asked[0]; got.GetDesign() != "designs/jetson@3" || got.GetUri() != "" {
+		t.Errorf("designs/jetson@3 ingested as design %q, uri %q; want design designs/jetson@3 and no uri", got.GetDesign(), got.GetUri())
+	}
+	if got := r.asked[1]; got.GetDesign() != "" || got.GetUri() != "mount://uploads/jetson/abc/board.kicad_sch" {
+		t.Errorf("a mount path ingested as design %q, uri %q; want its mount:// uri", got.GetDesign(), got.GetUri())
+	}
+}

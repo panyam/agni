@@ -322,6 +322,14 @@ uploadsCache.maxBytes, which still applies when it is unset. */ -}}
 {{- /* A pod's viewers read on the server engine, so it builds a browser-engine seed only when a page
 asks for one (agni issue 2122). warmSeeds: true warms one for every design a request names. */ -}}
 {{- $_ := set $cfg "warm_seeds" (.Values.warmSeeds | default false) -}}
+{{- $mcp := .Values.mcp | default dict -}}
+{{- if $mcp.enabled -}}
+{{- $_ := set $cfg "mcp" true -}}
+{{- $_ := set $cfg "mcp_auth" ($mcp.auth | default "none") -}}
+{{- if eq ($mcp.auth | default "none") "none" -}}
+{{- $_ := set $cfg "trusted_network" (required "mcp.auth none needs mcp.trustedNetworks, the networks that may call /mcp, such as [10.0.0.0/8]" $mcp.trustedNetworks) -}}
+{{- end -}}
+{{- end -}}
 {{- $diag := .Values.diagnostics | default dict -}}
 {{- if $diag.enabled -}}
 {{- $_ := set $cfg "diagnostics" "-" -}}

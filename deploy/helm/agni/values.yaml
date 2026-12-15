@@ -128,6 +128,17 @@ bootstrap: {}
 # the same key here. A secret stays a file: or env: reference, never the secret itself.
 serve: {}
 
+# MCP at /mcp, for an LLM client such as Claude Code (agni issue 2273). It answers about every design
+# the server holds, with queries, checks, traces, diffs and reviews as tools. auth: none takes calls
+# with no sign-in from trustedNetworks, and each call acts as mcp:open, which reads every design no
+# private source guards. 0.0.0.0/0 admits ANY address that reaches the ingress, so narrow it to your
+# network, or set auth: oauth to sign each client in as the viewer signs people in. Connect with
+#   claude mcp add --transport http agni https://agni.example.com/mcp
+mcp:
+  enabled: true
+  auth: none
+  trustedNetworks: ["0.0.0.0/0"]
+
 # Whether agni builds a design's browser-engine seed in the background for every design a request
 # names (agni issue 2122). A seed borrows the board the server parsed, but reading the design and
 # packing the board's layers for it added about 90 MiB to Jetson's first open, 1.37 times its peak
