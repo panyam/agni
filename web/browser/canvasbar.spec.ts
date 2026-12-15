@@ -172,3 +172,59 @@ describe("the canvas toolbar", () => {
     }
   }, 180_000);
 });
+
+// agni issue 2608: the back-annotation note says once that the export renamed placements. It shows
+// as a toast with a close button, stays closed for that design in that tab, and Notes in the status
+// bar shows it again.
+describe("the back-annotation toast", () => {
+  const open = async (page: Page, design: string) => {
+    await page.goto(`${base()}/mounts/edif/${design}/view?mode=svg`, { waitUntil: "networkidle" });
+    await page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
+  };
+  const toast = (page: Page) => page.locator('.canvas-toast[data-toast="back-annotated"]');
+
+  it("closes, stays closed on a reload, and comes back from Notes", async () => {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    try {
+      await open(page, "backannotate-only.eds");
+      await toast(page).waitFor({ state: "visible", timeout: 30_000 });
+      expect(await toast(page).locator("#back-annotated-note").textContent()).toContain("back-annotates");
+      expect(await page.locator("#toast-notes").isVisible(), "Notes shows before anything is closed").toBe(false);
+      const sits = await page.evaluate(() => {
+        const t = document.querySelector('.canvas-toast[data-toast="back-annotated"]')!.getBoundingClientRect();
+        const bar = document.querySelector(".canvas-bar")!.getBoundingClientRect();
+        const stage = document.querySelector(".canvas-stage")!.getBoundingClientRect();
+        return { belowBar: t.top >= bar.bottom, right: Math.round(stage.right - t.right), width: t.width };
+      });
+      expect(sits.belowBar, "the toast covers the bar").toBe(true);
+      expect(sits.right, "the toast sits off the stage's right edge").toBe(8);
+      expect(sits.width).toBeLessThanOrEqual(440);
+
+      await toast(page).locator('[data-action="close-toast"]').click();
+      expect(await toast(page).isVisible()).toBe(false);
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
+      await page.waitForFunction(() => document.getElementById("back-annotated-note")?.classList.contains("on"), null, { timeout: 30_000 });
+      expect(await toast(page).isVisible(), "a reload brought the closed toast back").toBe(false);
+      await expect.poll(() => page.locator("#toast-notes").textContent()).toBe("1 note");
+
+      await page.locator("#toast-notes").click();
+      expect(await toast(page).isVisible()).toBe(true);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
+
+  it("shows no toast on a design the export did not rename", async () => {
+    // The control: a toast shown on every open would pass the test above.
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    try {
+      await open(page, "multisheet.eds");
+      await page.waitForTimeout(1500);
+      expect(await page.locator(".canvas-toast:visible").count()).toBe(0);
+      expect(await page.locator("#toast-notes").isVisible()).toBe(false);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
+});

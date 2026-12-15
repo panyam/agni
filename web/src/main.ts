@@ -9,6 +9,7 @@ import { type CompareTarget, comparePickerIsland } from "./comparepicker.js";
 import { seriesNavIsland } from "./seriesnav.js";
 import { controlBarIsland } from "./controlbar.js";
 import { stepBarIsland } from "./stepbar.js";
+import { canvasToasts } from "./canvastoast.js";
 import { agreementIslands, type AgreementBarState } from "./agreementbar.js";
 import { notCompared, readAgreement, type AgreementEntry } from "./agreement.js";
 import { SelectionHistory } from "./selectionhistory.js";
@@ -213,6 +214,14 @@ class AppRoot extends BaseComponent {
     // The design's back-annotation replaced some drawn designators, and this strip names them in the
     // CLI's wording (agni issue 154).
     const setBackAnnotatedNote = drawingStrip(document.getElementById("back-annotated-note"));
+    // The hierarchy and back-annotation notes state a fact about the design once, so each shows as a
+    // toast the reader can close, per design and tab (agni issue 2608).
+    canvasToasts(
+      document.querySelector<HTMLElement>(".canvas-toasts"),
+      document.getElementById("toast-notes") as HTMLButtonElement | null,
+      window.location.pathname,
+      typeof sessionStorage === "undefined" ? null : sessionStorage,
+    );
     const readoutEl = document.getElementById("readout");
     // Clicking the drawing selects what is under the cursor and asks the query engine about it. The
     // wiring is deferred to the end of this method because it needs the query panel, which is built
