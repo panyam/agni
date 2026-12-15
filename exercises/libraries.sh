@@ -227,11 +227,11 @@ step "5. export lab as yaml, import it as lab-copy, and compare"
 check 2638 "BatchGetLibraryAssignments reads assignment i2c by name" \
   eval 'rpc LibraryAssignmentService/BatchGetLibraryAssignments "{\"parent\":\"$lib\",\"names\":[\"$lib/assignments/i2c\"]}" && is "$(get assignments.0.assignment.nameIs)" SDA'
 check 2638 "agni libraries export writes yaml carrying the quantity column, key bus and assignment i2c" \
-  eval '"$agni" libraries export lab "$out/export" --server "$url" && grep -q "quantity_column: Qty" "$out/export/project.yaml" &&
+  eval '"$agni" libraries export lab "$out/export" --remote "$url" && grep -q "quantity_column: Qty" "$out/export/project.yaml" &&
         grep -q "bus:" "$out/export/project.yaml" && grep -q "name: i2c" "$out/export/project.yaml"'
 check 2645 "the exported yaml carries the approved alternate" eval 'grep -q CL05B104KB5NNNC "$out/export/project.yaml"'
 check 2638 "agni libraries import keeps lab-copy from the exported yaml, with lab's config" \
-  eval '"$agni" libraries import lab-copy "$out/export" --server "$url" &&
+  eval '"$agni" libraries import lab-copy "$out/export" --remote "$url" --commit &&
         rpc LibraryService/GetLibrary "{\"name\":\"$lib\"}" && cp "$out/last.json" "$out/lab.json" &&
         rpc LibraryService/GetLibrary "{\"name\":\"libraries/lab-copy\"}" &&
         python3 -c "import json,sys; a,b=(json.load(open(f))[\"config\"] for f in sys.argv[1:]); sys.exit(a!=b)" "$out/lab.json" "$out/last.json"'
