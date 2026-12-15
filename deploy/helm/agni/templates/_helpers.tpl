@@ -332,6 +332,16 @@ keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
 {{- if include "agni.otelOn" . }}{{ $_ := set $cfg "otel" true }}{{ end -}}
 {{- with include "agni.paramsURL" . }}{{ $_ := set $cfg "datasheets" (list .) }}{{ end -}}
+{{- /* The workbench the landing page's Datasheets card opens, when this release runs it: agni's own
+host with sameHost, else the workbench's host. agnids serves its pages under /datasheets/, which
+agni appends (agni issue 2562). serve.workbench_url overrides it. */ -}}
+{{- if and .Values.datasheets.enabled (not (hasKey (.Values.serve | default dict) "workbench_url")) -}}
+{{- if .Values.datasheets.sameHost -}}
+{{- $_ := set $cfg "workbench_url" (trimSuffix "/" .Values.publicURL) -}}
+{{- else if .Values.datasheets.host -}}
+{{- $_ := set $cfg "workbench_url" (printf "https://%s" .Values.datasheets.host) -}}
+{{- end -}}
+{{- end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}
