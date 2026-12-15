@@ -380,9 +380,10 @@ function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: s
   );
 }
 
-// AckControl acknowledges one finding for the team. The reader gives a reason, and Enter keeps it.
-// Choosing the scope returns the cursor to the reason, so Enter after it still submits. Only team
-// scope exists until agni issue 2398.
+// AckControl acknowledges one finding for the team. The reader gives a reason, and Enter or ack
+// keeps it. The reason is required. An empty one keeps nothing and the browser says the field needs
+// filling. Every acknowledgement is team scope until agni issue 2398 adds a personal one, so the form
+// offers no scope choice.
 function AckControl(props: { onSubmit: (reason: string) => void }) {
   const [open, setOpen] = createSignal(false);
   const [reason, setReason] = createSignal("");
@@ -410,17 +411,30 @@ function AckControl(props: { onSubmit: (reason: string) => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           const r = reason().trim();
-          if (!r) return;
+          if (!r) {
+            input?.reportValidity();
+            return;
+          }
           props.onSubmit(r);
           setOpen(false);
         }}
       >
-        <input ref={input} data-ack-reason placeholder="why the team accepts it" value={reason()} onInput={(e) => setReason(e.currentTarget.value)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} />
-        <button type="button" class="check-ack-scope active" data-ack-scope="team" title="Everyone on this server sees it acknowledged" onClick={() => input?.focus()}>
-          team
+        <input
+          ref={input}
+          data-ack-reason
+          required
+          pattern=".*\S.*"
+          title="An acknowledgement needs a reason the team can read later"
+          placeholder="why the team accepts it"
+          value={reason()}
+          onInput={(e) => setReason(e.currentTarget.value)}
+          onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        />
+        <button type="submit" class="check-ack-save" title="Acknowledge for everyone on this server. The finding keeps its verdict and moves under Acknowledged.">
+          ack
         </button>
-        <button type="submit" class="check-ack-save">
-          keep
+        <button type="button" class="check-ack-cancel" data-action="cancel-ack" onClick={() => setOpen(false)}>
+          cancel
         </button>
       </form>
     </Show>

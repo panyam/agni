@@ -620,6 +620,31 @@ describe("acknowledging a finding (agni issue 2397)", () => {
     expect(onAcknowledge).toHaveBeenCalledWith(rail, "load cap fitted at assembly");
   });
 
+  it("keeps nothing without a reason, and says the reason is required", () => {
+    const { el, onAcknowledge } = mountAck({ findings: [rail], canAcknowledge: true });
+    el.querySelector<HTMLButtonElement>('[data-action="acknowledge"]')!.click();
+    const input = el.querySelector<HTMLInputElement>("[data-ack-reason]")!;
+    expect(input.required).toBe(true);
+    input.value = "   ";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const reported = vi.spyOn(input, "reportValidity");
+    el.querySelector<HTMLFormElement>(".check-ack-form")!.dispatchEvent(new Event("submit", { cancelable: true }));
+    expect(onAcknowledge).not.toHaveBeenCalled();
+    expect(reported).toHaveBeenCalled();
+    expect(input.validity.valid).toBe(false);
+  });
+
+  it("offers ack and cancel, and cancel closes the form without keeping anything", () => {
+    const { el, onAcknowledge } = mountAck({ findings: [rail], canAcknowledge: true });
+    el.querySelector<HTMLButtonElement>('[data-action="acknowledge"]')!.click();
+    const form = el.querySelector<HTMLFormElement>(".check-ack-form")!;
+    expect([...form.querySelectorAll("button")].map((b) => b.textContent?.trim())).toEqual(["ack", "cancel"]);
+    form.querySelector<HTMLButtonElement>('[data-action="cancel-ack"]')!.click();
+    expect(el.querySelector(".check-ack-form")).toBeNull();
+    expect(el.querySelector('[data-action="acknowledge"]')).not.toBeNull();
+    expect(onAcknowledge).not.toHaveBeenCalled();
+  });
+
   it("lists an acknowledged finding apart from the failing ones, with its reason and author", () => {
     const { el, onUnacknowledge } = mountAck({ findings: [], acknowledged: [{ ...rail, ack: { ...ack, state: "acknowledged" } }], canAcknowledge: true });
     const group = el.querySelector('[data-checks-group="acknowledged"]')!;
