@@ -6,8 +6,11 @@ name: windows
 # merge, and a break it finds gets a follow-up PR. A change to the files under paths-ignore alone
 # skips it.
 on:
+  # A branch can run it before it merges (agni issue 2585). A branch named ci/windows-* runs it on
+  # every push, and any branch runs it by hand with gh workflow run windows --ref <branch>.
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "ci/windows-*"]
     paths-ignore:
       - README.md
       - CHANGELOG.md
