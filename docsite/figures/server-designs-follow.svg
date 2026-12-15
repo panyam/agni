@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 210" role="img" aria-labelledby="server-designs-follow-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="server-designs-follow-title">Pinning against following. The main branch has commit 3411086e, release 1.1.2, then a push adds 8e087f4f, release 1.1.3. An artifact linked at 3411086e, a commit or a tag, stays on 3411086e after the push. An artifact linked at main, a branch or no ref, moves to 8e087f4f on the next sync, webhook or poll. Each position the design held is a revision, such as designs/bb@584814cd1342 and designs/bb@c82028f4036a.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">LINKED AT</text>
+    <text x="200" y="20">BRANCH main</text>
+  </g>
+  <line x1="200" y1="44" x2="600" y2="44" stroke="currentColor" stroke-width="1" opacity="0.4"/>
+  <g fill="currentColor">
+    <circle cx="280" cy="44" r="5"/>
+    <circle cx="500" cy="44" r="5"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="252" y="68">3411086e</text>
+    <text x="472" y="68">8e087f4f</text>
+    <text x="14" y="114">bb@3411086e</text>
+    <text x="14" y="164">bb@main</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="262" y="82">1.1.2</text>
+    <text x="482" y="82">1.1.3, a push</text>
+    <text x="14" y="128">a commit or a tag, pinned</text>
+    <text x="14" y="178">a branch or no ref, followed</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="230" y="98" width="100" height="26" rx="4"/>
+    <rect x="230" y="148" width="100" height="26" rx="4"/>
+  </g>
+  <rect x="450" y="148" width="100" height="26" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.2"/>
+  <g font-size="10" fill="currentColor">
+    <text x="242" y="115">stays here</text>
+    <text x="242" y="165">before</text>
+    <text x="462" y="165">after a sync</text>
+  </g>
+  <path d="M 332 161 L 446 161" fill="none" stroke="var(--accent-color)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="340" y="154" font-size="10" fill="var(--accent-color)">sync, webhook or poll</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="230" y="198">each position is a revision, designs/bb@&lt;id&gt;</text>
+  </g>
+</svg>

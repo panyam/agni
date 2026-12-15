@@ -1,0 +1,51 @@
+<svg viewBox="0 0 640 270" role="img" aria-labelledby="server-designs-mount-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="server-designs-mount-title">How a runtime mount reaches a design. A GitHub repo at a ref, an S3 or Cloud Storage bucket, a SharePoint or OneDrive folder, or an Azure Blob container becomes a mount, a snapshot of one commit or of each file's version, kept in the uploads. A design's artifact links to a path in the mount. A change at the source reaches the design when agni designs sync runs, a GitHub push webhook, an Event Grid delivery or a Graph notification arrives, or a --poll pass sees it. The design then syncs, or marks the artifact as newer at the source when it is set to mark.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">SOURCE</text>
+    <text x="236" y="20">MOUNT</text>
+    <text x="456" y="20">STORED DESIGN</text>
+    <text x="14" y="182">WHAT TELLS THE SERVER</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="180" height="26" rx="4"/>
+    <rect x="12" y="62" width="180" height="26" rx="4"/>
+    <rect x="12" y="94" width="180" height="26" rx="4"/>
+    <rect x="12" y="126" width="180" height="26" rx="4"/>
+    <rect x="234" y="56" width="180" height="72" rx="4"/>
+    <rect x="454" y="56" width="174" height="72" rx="4"/>
+    <rect x="12" y="192" width="616" height="66" rx="4"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="22" y="47">github://owner/repo</text>
+    <text x="22" y="79">s3:// or gs://</text>
+    <text x="22" y="111">msgraph://</text>
+    <text x="22" y="143">azblob://</text>
+    <text x="246" y="78">jetson</text>
+    <text x="466" y="78">designs/bb</text>
+    <text x="466" y="98">board → jetson/…@ref</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="246" y="98">a snapshot of one commit,</text>
+    <text x="246" y="114">or of each file's version</text>
+    <text x="466" y="116">a linked artifact</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 192 43 L 232 80"/>
+    <path d="M 192 75 L 232 88"/>
+    <path d="M 192 107 L 232 98"/>
+    <path d="M 192 139 L 232 108"/>
+    <path d="M 414 92 L 452 92"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="24" y="214">agni designs sync</text>
+    <text x="184" y="214">GitHub push webhook</text>
+    <text x="360" y="214">Event Grid delivery</text>
+    <text x="24" y="240">Graph notification</text>
+    <text x="184" y="240">--poll pass</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="360" y="234">the design syncs, or marks the</text>
+    <text x="360" y="248">artifact newer at the source</text>
+  </g>
+  <path d="M 540 190 L 540 132" fill="none" stroke="var(--accent-color)" stroke-width="1.2" stroke-dasharray="4 3"/>
+</svg>

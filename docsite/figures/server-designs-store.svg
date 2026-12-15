@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 270" role="img" aria-labelledby="server-designs-store-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="server-designs-store-title">How a stored design is kept. In the store, a project names its default libraries and rule sets and holds a series. The series B200 holds revision 1 and revision 2 of memory_unit, and each revision holds a schematic artifact and a board artifact, recorded as paths and hashes. In the uploads, each file is kept once under its SHA-256. Revision 2 replaced the schematic, so it points at a new schematic file and shares the board file with revision 1.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">THE STORE KEEPS RECORDS</text>
+    <text x="462" y="20">THE UPLOADS KEEP FILES</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="410" height="228" rx="4"/>
+    <rect x="460" y="30" width="168" height="228" rx="4"/>
+    <rect x="24" y="42" width="386" height="204" rx="4"/>
+    <rect x="36" y="74" width="362" height="160" rx="4"/>
+    <rect x="48" y="104" width="160" height="118" rx="4"/>
+    <rect x="226" y="104" width="160" height="118" rx="4"/>
+    <rect x="472" y="74" width="144" height="30" rx="4"/>
+    <rect x="472" y="134" width="144" height="30" rx="4"/>
+    <rect x="472" y="194" width="144" height="30" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="11.5">
+    <text x="34" y="60">project b200</text>
+    <text x="46" y="92">series B200</text>
+    <text x="58" y="124">revision 1</text>
+    <text x="236" y="124">revision 2</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="130" y="60">default libraries and rule sets</text>
+    <text x="126" y="92">a design's revisions, oldest first</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="60" y="152">schematic</text>
+    <text x="60" y="196">board</text>
+    <text x="238" y="152">schematic</text>
+    <text x="238" y="196">board</text>
+    <text x="484" y="94">sha256 a91f…</text>
+    <text x="484" y="154">sha256 3c07…</text>
+    <text x="484" y="214">sha256 e5d2…</text>
+  </g>
+  <g fill="currentColor" font-size="9.5" opacity="0.55">
+    <text x="60" y="166">paths and hashes</text>
+    <text x="238" y="166">replaced</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 118 142 C 118 112, 128 99, 150 99 L 440 99 C 455 99, 462 92, 470 88"/>
+    <path d="M 100 192 C 150 232, 430 232, 470 212"/>
+  </g>
+  <g stroke="var(--accent-color)" stroke-width="1.2" fill="none">
+    <path d="M 300 148 C 380 150, 420 150, 470 150"/>
+    <path d="M 280 192 C 380 200, 420 205, 470 208"/>
+  </g>
+  <g fill="var(--accent-color)" font-size="9.5">
+    <text x="476" y="250">one file, read by both</text>
+  </g>
+</svg>
