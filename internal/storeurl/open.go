@@ -34,6 +34,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/mcpauth"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/records/gaerecords"
@@ -161,7 +162,7 @@ func uploadsLocal(uploads string, o options) (local, remote string, err error) {
 	if err != nil {
 		return "", "", err
 	}
-	return fileURL(abs), strings.TrimSuffix(uploads, "/"), nil
+	return fileurl.FromPath(abs), strings.TrimSuffix(uploads, "/"), nil
 }
 
 // Open opens --store and reads --uploads. An empty store returns nil, and --uploads alone is

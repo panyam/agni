@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protojson"
@@ -47,8 +48,22 @@ parameters {
 `
 
 // seedParams writes one corpus directory and returns its path.
+// stopDatasheetsAtEnd stops the agnids children this process started, when t ends, and gives the next
+// test a fresh pool. A child holds the folder it serves, and Windows won't delete a folder another
+// process holds, so t's TempDir cleanup failed there while the child ran (agni issue 2604). Cleanups
+// run last first, so one registered after t.TempDir runs before its RemoveAll. Only a test that runs
+// alone may call it, since it stops every child the pool holds.
+func stopDatasheetsAtEnd(t *testing.T) {
+	t.Helper()
+	t.Cleanup(func() {
+		closeDatasheets()
+		dsPool, dsPoolOnce = nil, sync.Once{}
+	})
+}
+
 func seedParams(t *testing.T, dir, body string) string {
 	t.Helper()
+	stopDatasheetsAtEnd(t)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -215,6 +230,7 @@ func TestParamsJSONIsTheRecordItself(t *testing.T) {
 // visibly wrong answer rather than an identical one.
 func TestParamsLayersTheProjectOverTheFlag(t *testing.T) {
 	proj := t.TempDir()
+	stopDatasheetsAtEnd(t)
 	mk := func(rel, body string) {
 		p := filepath.Join(proj, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {

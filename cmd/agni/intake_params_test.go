@@ -13,6 +13,7 @@ import (
 // names. It also writes a design under designs/ with an MPN missing from that corpus.
 func writeProjectWithParams(t *testing.T, root string) {
 	t.Helper()
+	stopDatasheetsAtEnd(t)
 	mk := func(rel, body string) {
 		p := filepath.Join(root, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -30,6 +31,7 @@ func writeProjectWithParams(t *testing.T, root string) {
 
 func intakeOut(t *testing.T, args ...string) string {
 	t.Helper()
+	stopDatasheetsAtEnd(t)
 	cmd := rootCmd()
 	var out bytes.Buffer
 	cmd.SetOut(&out)

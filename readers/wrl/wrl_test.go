@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/panyam/agni/internal/sampletest"
 	"github.com/panyam/agni/readers/step"
 )
 
@@ -84,6 +85,7 @@ func TestReadRefusesBrokenFiles(t *testing.T) {
 // and the STEPs from 10.0.6, and SOT-143's body grew 0.1 mm between the two.
 func TestKiCadWRLsReachTheirSTEPsTop(t *testing.T) {
 	dir := filepath.Join("..", "..", "tools", "samples", "remote", "kicad-models")
+	sampletest.RemoteOrSkip(t, dir)
 	files, _ := filepath.Glob(filepath.Join(dir, "*", "*.wrl"))
 	if len(files) < 66 {
 		t.Fatalf("found %d .wrl models under %s, want 66; run `make samples-oracle`", len(files), dir)

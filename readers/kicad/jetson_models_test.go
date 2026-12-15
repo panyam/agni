@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/sampletest"
 )
 
 // antmicroModels is where `make samples-oracle` puts Antmicro's glTF models, which Jetson names
@@ -107,6 +108,7 @@ func outsideMm(ring [][2]float64, p [2]float64) float64 {
 // mirror flips each model's y, the error a wrong axis change makes.
 func jetsonModelFit(t *testing.T, mirror bool) (placed int, outside map[string]float64) {
 	t.Helper()
+	sampletest.RemoteOrSkip(t, antmicroModels)
 	if _, err := os.Stat(antmicroModels); err != nil {
 		t.Fatalf("Antmicro's models are missing, run `make samples-oracle`: %v", err)
 	}

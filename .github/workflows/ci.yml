@@ -113,6 +113,7 @@ jobs:
         with:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+          enableCrossOsArchive: true
 
       # A pull request tests the packages its change affects. Empty means every package.
       - env:
@@ -136,6 +137,7 @@ jobs:
         with:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+          enableCrossOsArchive: true
 
       - run: make ci-web-docs
 
@@ -160,6 +162,7 @@ jobs:
         with:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+          enableCrossOsArchive: true
 
       - run: make ci-dist
 
@@ -183,6 +186,7 @@ jobs:
         with:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+          enableCrossOsArchive: true
 
       # hack/test_stores.sh keeps the affected packages among its own, or all of them when none is.
       - env:
@@ -248,6 +252,7 @@ jobs:
         with:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+          enableCrossOsArchive: true
 
       # scripts/ci.sh passes SHARD on to make browser-test.
       - env:

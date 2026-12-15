@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 
@@ -376,12 +378,15 @@ func TestAWritesPreparationIsAnOperation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var names []string
+	var names, seen []string
 	for _, op := range list.GetOperations() {
 		names = append(names, op.GetName())
+		// Each operation's kind, state and creation time, so a failure says which one is extra or out
+		// of order (agni issue 2604).
+		seen = append(seen, fmt.Sprintf("%s kind=%q state=%s created=%s", op.GetName(), op.GetKind(), op.GetState(), op.GetCreateTime().AsTime().Format(time.RFC3339Nano)))
 	}
 	if len(names) != 2 || names[0] != second || names[1] != first {
-		t.Errorf("designs/gateway's operations = %v; want the second write's, then the first's", names)
+		t.Errorf("designs/gateway's operations = %v; want the second write's (%s), then the first's (%s):\n%s", names, second, first, strings.Join(seen, "\n"))
 	}
 	out, err := runAgni(t, "operations", "list", "--design", "gateway", "--remote", srv.url)
 	if err != nil {

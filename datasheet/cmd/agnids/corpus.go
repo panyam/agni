@@ -15,6 +15,7 @@ import (
 	"github.com/panyam/agni/datasheet/corpus"
 	"github.com/panyam/agni/datasheet/dsservice"
 	"github.com/panyam/agni/datasheet/folder"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/storeurl"
 )
 
@@ -137,14 +138,14 @@ func openCorpusURL(ctx context.Context, value string, existing bool, opts ...sto
 		if !isFile {
 			dir = value
 		}
-		abs, err := filepath.Abs(filepath.FromSlash(dir))
+		abs, err := filepath.Abs(fileurl.Path(dir))
 		if err != nil {
 			return nil, err
 		}
 		if fi, err := os.Stat(abs); existing && (err != nil || !fi.IsDir()) {
 			return nil, fmt.Errorf("--corpus %q is not a directory", value)
 		}
-		value = "file://" + filepath.ToSlash(abs)
+		value = fileurl.FromPath(abs)
 	}
 	return storeurl.OpenCorpus(ctx, "corpus", value, opts...)
 }

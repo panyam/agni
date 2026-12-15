@@ -240,10 +240,17 @@ func TestReplicasSharingAStorePollOnce(t *testing.T) {
 	if len(fs) != 2 {
 		t.Fatalf("%d servers started a follower, want 2", len(fs))
 	}
-	time.Sleep(time.Second)
+	// Five passes take about 500 ms at one every 100 ms. A loaded runner, such as GitHub's Windows one,
+	// ran 4 in a second, so the test waits for the five, up to 10 s, rather than for a fixed second
+	// (agni issue 2604). sharedTerm below still checks that the two never polled in one term.
+	deadline := time.Now().Add(10 * time.Second)
 	a, b := fs[0].polled.Load(), fs[1].polled.Load()
+	for a+b < 5 && time.Now().Before(deadline) {
+		time.Sleep(poll)
+		a, b = fs[0].polled.Load(), fs[1].polled.Load()
+	}
 	if a+b < 5 {
-		t.Fatalf("the replicas ran %d and %d passes in 1 s at one every 100 ms; want one of them polling", a, b)
+		t.Fatalf("the replicas ran %d and %d passes in 10 s at one every 100 ms; want one of them polling", a, b)
 	}
 	mu.Lock()
 	defer mu.Unlock()
