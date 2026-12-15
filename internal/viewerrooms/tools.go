@@ -23,7 +23,8 @@ var descriptions = map[string]string{
 		"Returns where the tab landed and whether a verdict it named was found.",
 	"LocateVerdict": "Focus one verdict in an open viewer tab and draw its proof. id is the verdict id from check; rule and subjects let a tab that has not run that rule ask it.",
 	"SelectFinding": "Focus one finding of the tab's last check run, as clicking its row does. subject is a net name or reference designator.",
-	"LocateEntity":  "Highlight a net, component or pin in an open viewer tab, as clicking a query result does. kind is net, component or pin; pin is set only for a pin.",
+	"LocateEntity":  "Highlight a net, component or pin in an open viewer tab, as clicking a query result does, and zoom to it. kind is net, component or pin; pin is set only for a pin. " +
+		"With no sheet, a tab whose sheet doesn't draw it opens the first sheet that does, and the location returned names that sheet. One no sheet draws is an error.",
 	"ShowSheet": "Open one sheet of the design in an open viewer tab. sheet is a sheet id, as GetLocation reports. " +
 		"view names an open sheet view to show it in, as GetLocation lists them; empty shows it on the canvas.",
 	"OpenSheetView": "Open a sheet view beside the canvas of an open viewer tab, showing one sheet, such as the board beside the schematic. " +

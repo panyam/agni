@@ -307,7 +307,7 @@ export class SvgView {
   //
   // from skips the overlay documents before it, so a view lighting a walk under a selection frames
   // the selection alone (agni issue 1480).
-  revealOverlay(pin?: { ref: string; pin: string }, from = 0): SvgViewState | null {
+  revealOverlay(pin?: { ref: string; pin: string }, from = 0, keep = false): SvgViewState | null {
     let box: RevealBox | null = null;
     // Each drawn element is measured on its own. An <svg>'s own getBBox leaves out a child with no
     // size, and a pin's highlight is a point, a box with no size (agni issue 1326). computeReveal
@@ -328,6 +328,8 @@ export class SvgView {
     const { w, h } = this.docSize();
     const ob = orientBox(this.orientation, w, h, { x: box.x, y: box.y, w: box.w, h: box.h });
     const v = computeReveal(ob, hw, hh);
+    // keep leaves a reader's zoom alone when what is lit is already in view (agni issue 2587).
+    if (keep && keepsSvgView(this.getView(), v, ob, hw, hh)) return this.getView();
     // The view travels to the subject rather than jumping (agni issue 1546).
     this.glide.run(this.getView(), v, (a, b, t) => lerpSvgView(a, b, hw, hh, t), (x) => this.applyView(x));
     // A revealed view holds still as a navigated one does. Otherwise the next resize, such as a
@@ -578,6 +580,16 @@ const REVEAL_MIN_EXTENT = 40;
 // computeReveal returns the pan/zoom that centers the target box in a host of the given
 // size, zoomed so the box fills 1/REVEAL_WINDOW of the view. It is pure, and the DOM
 // measurement (getBBox) happens in revealOverlay, so this is the tested half.
+// keepsSvgView is keepsView for an SVG view: it keeps cur when b, in the oriented document's units,
+// lies wholly inside the host and cur is zoomed in at least as far as to, the view computeReveal
+// gives (agni issue 2587).
+export function keepsSvgView(cur: SvgViewState, to: SvgViewState, b: RevealBox, hostW: number, hostH: number): boolean {
+  if (cur.scale < to.scale) return false;
+  const x0 = b.x * cur.scale + cur.tx;
+  const y0 = b.y * cur.scale + cur.ty;
+  return x0 >= 0 && y0 >= 0 && x0 + b.w * cur.scale <= hostW && y0 + b.h * cur.scale <= hostH;
+}
+
 export function computeReveal(b: RevealBox, hostW: number, hostH: number): SvgViewState {
   const w = Math.max(b.w, REVEAL_MIN_EXTENT);
   const h = Math.max(b.h, REVEAL_MIN_EXTENT);

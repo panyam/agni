@@ -1,6 +1,6 @@
 import { BaseComponent } from "@panyam/tsappkit";
 import { KIND_LINE_LOOP, KIND_POINTS, KIND_TRIANGLES, pickOnly, toRenderable, type DecodedSheet } from "./packed.js";
-import { Camera, boundsOfShown, boundsOfVertices, revealView, type Bounds, type CameraView } from "./camera.js";
+import { Camera, boundsOfShown, boundsOfVertices, keepsView, revealView, type Bounds, type CameraView } from "./camera.js";
 import { wheelZoomFactor } from "@agni/web-shared/panzoom.js";
 import { hexToRgba, Renderer } from "./webgl.js";
 import { Glide, lerpCamera } from "./glide.js";
@@ -354,7 +354,7 @@ export class CanvasComponent extends BaseComponent {
   // reveal frames what the highlight lit, as SvgView's revealOverlay frames its overlay. A pin frames
   // the unit of its part that draws it, since a dot alone is too small to read (agni issue 1419). It
   // returns false when nothing is lit on this sheet.
-  reveal(pin?: { ref: string; pin: string }): boolean {
+  reveal(pin?: { ref: string; pin: string }, keep = false): boolean {
     if (!this.camera || !this.sheet || this.lit.length === 0) return false;
     let box = this.lit.reduce(unionBounds);
     if (pin) box = this.unitOf(box, pin.ref);
@@ -362,6 +362,8 @@ export class CanvasComponent extends BaseComponent {
     const quarter = this.orientation.rot === 90 || this.orientation.rot === 270;
     const camera = this.camera;
     const to = revealView(box, boundsOfVertices(this.sheet.vertices), canvas.width, canvas.height, quarter);
+    // keep leaves a reader's zoom alone when what is lit is already in view (agni issue 2587).
+    if (keep && keepsView(camera.getView(), to, box, canvas.width, canvas.height, quarter)) return true;
     this.touched = true;
     // The view travels to the subject rather than jumping (agni issue 1546). The frame loop draws
     // each step, since it draws whenever the camera's matrix changes.

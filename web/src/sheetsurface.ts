@@ -230,17 +230,20 @@ export class SheetSurface {
   // only names the specs to frame when more is lit than the selection, such as a walk under it. WebGL
   // lights them alone for the reveal and lights everything again in the same turn, so no frame draws
   // the difference.
-  reveal(pin?: { ref: string; pin: string }, only?: HighlightSpec[]): void {
+  //
+  // keep leaves the view alone when what is lit is already in view and the reader is zoomed in at
+  // least as far as the reveal would go (agni issue 2587).
+  reveal(pin?: { ref: string; pin: string }, only?: HighlightSpec[], keep = false): void {
     if (this.drawnBy === "webgl") {
       const gl = this.parts.gl(false);
       if (!gl) return;
       if (only) gl.setHighlights(only);
-      gl.reveal(pin);
+      gl.reveal(pin, keep);
       if (only) gl.setHighlights(this.highlights);
     } else {
       // A reader looks at a view that moved for them, and a spec measures it, so it wakes.
       this.svg.wake();
-      this.svg.revealOverlay(pin, this.revealFrom);
+      this.svg.revealOverlay(pin, this.revealFrom, keep);
     }
   }
 

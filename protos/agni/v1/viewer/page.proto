@@ -35,7 +35,9 @@ service ViewerPageService {
   rpc LocateVerdict(LocateVerdictRequest) returns (LocateVerdictResponse);
   // SelectFinding focuses one finding of the last run, as clicking its row does.
   rpc SelectFinding(SelectFindingRequest) returns (SelectFindingResponse);
-  // LocateEntity highlights a net, part or pin, as clicking a query result cell does.
+  // LocateEntity highlights a net, part or pin, as clicking a query result cell does, and frames it.
+  // With no sheet, a tab whose sheet doesn't draw the entity opens the first sheet that does, and the
+  // location names it. An entity no sheet draws is an error (agni issue 2587).
   rpc LocateEntity(LocateEntityRequest) returns (LocateEntityResponse);
   // ShowSheet opens one sheet of the open design, on the canvas or in an open sheet view.
   rpc ShowSheet(ShowSheetRequest) returns (ShowSheetResponse);

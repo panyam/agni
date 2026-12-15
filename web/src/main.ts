@@ -145,6 +145,10 @@ class AppRoot extends BaseComponent {
   // sheetViews are the views open beside the canvas, which the page contract opens and closes (agni
   // issue 1370). performLocalInit creates them.
   sheetViews: SheetViews | null = null;
+  // locateOnCanvas is the page contract's LocateEntity (agni issue 2587). It opens a sheet that draws
+  // the entity when the one on show doesn't, lights it, and frames it, keeping a reader's zoom on
+  // something already in view. It resolves to nothing, and rejects for an entity no sheet draws.
+  locateOnCanvas: ((kind: string, subject: string, pin: string, sheet?: string) => Promise<void>) | null = null;
 
   override performLocalInit(): LCMComponent[] {
     const children: LCMComponent[] = [];
@@ -1089,9 +1093,28 @@ class AppRoot extends BaseComponent {
     };
     // frameLocated zooms the canvas to what the last locate lit and nothing under it, so a field of
     // findings does not widen the frame. A pin frames the part that draws it.
-    const frameLocated = (sel: Selection) => {
+    const frameLocated = (sel: Selection, keep = false) => {
       const focus = presenter.locatedFocus();
-      surface.reveal(pinOf(sel), focus.length > 0 ? focus : undefined);
+      surface.reveal(pinOf(sel), focus.length > 0 ? focus : undefined, keep);
+    };
+    // A named sheet opens as asked. With none, the sheet on show stays when it draws the entity, and
+    // else the first that does opens. When the engine can't say where the entity is drawn, it lights
+    // on the sheet on show, as before (agni issue 2587).
+    this.locateOnCanvas = async (kind, subject, pin, sheet) => {
+      const sel = kind === "pin" ? selectionFromCell("pin", pin, subject) : selectionFromCell(kind, subject);
+      if (!sel) throw new Error(`a ${kind} named ${JSON.stringify(subject)} is not something the drawing can locate`);
+      if (sheet) {
+        if (sheet !== presenter.currentSheetId()) await presenter.showSheet(sheet);
+      } else {
+        const current = presenter.currentSheetId();
+        const sheets = await drawnOnFor(sel, current === "board")
+          .then((l) => l.sheets)
+          .catch(() => null);
+        if (sheets && sheets.length === 0) throw new Error(`${labelFor(sel)} is drawn on no sheet of the open design`);
+        if (sheets && !sheets.includes(current)) await presenter.showSheet(sheets[0]);
+      }
+      await presenter.locateEntity(kind, subject, undefined, undefined, pin);
+      frameLocated(sel, true);
     };
     // selections is the trail of what the reader selected (agni issue 1588). selected is the current
     // selection, and replaying is set while a step selects one again, so the step records nothing.
@@ -1828,7 +1851,7 @@ void admitted()
     // viewer through it over postMessage. The page starts listening once the URL's design is open,
     // so a host's first request never races the restore. At that point the page also announces
     // itself to its parent.
-    const page: ViewerPageAPI = pageApi(presenter, booted.root.sheetViews ?? undefined);
+    const page: ViewerPageAPI = pageApi(presenter, booted.root.sheetViews ?? undefined, booted.root.locateOnCanvas ?? undefined);
     const dispatch = pageDispatcher(page);
     const shell = document.querySelector<HTMLElement>(".app")?.dataset;
     listenForHosts(window, dispatch, embedOrigins(shell?.embedOrigins));
