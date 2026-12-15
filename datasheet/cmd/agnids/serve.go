@@ -202,7 +202,7 @@ func serveCmd() *cobra.Command {
 			if corpusAt != nil || kept != nil {
 				// PartSpecService resolves what a run asks for and the corpus has not published, from
 				// the part's doc-IR (agni issue 1207).
-				if store, err = derivingStore(store, derived{mounts: table, guard: wa.guard, corpus: corpusAt, kept: kept, docs: caches.docs, pdfs: caches.pdfs}, listing, recipesDir, patchesDir); err != nil {
+				if store, err = derivingStore(store, derived{mounts: table, guard: wa.guard, corpus: corpusAt, kept: kept, datasheets: datasheets, docs: caches.docs, pdfs: caches.pdfs}, listing, recipesDir, patchesDir); err != nil {
 					return err
 				}
 			}

@@ -90,11 +90,47 @@ func (l *osDocLoader) corpusDocument(ctx context.Context, uri mounts.URI) (*docp
 	if !l.derived.stored() {
 		return nil, nil
 	}
-	dir, err := l.derived.dir(ctx, uri)
+	id, err := l.derived.hash(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
-	data, err := l.derived.read(ctx, path.Join(dir, docFile))
+	return l.corpusDocumentOf(ctx, id)
+}
+
+// DatasheetDocument implements dsservice.DatasheetLoader: the doc-IR the corpus derived from the PDF
+// whose hash is id, as Extract wrote it through any mount, then the pushed datasheet's pages joined
+// (agni issue 2595).
+func (l *osDocLoader) DatasheetDocument(ctx context.Context, id string) (*docpb.Document, error) {
+	if d, err := l.corpusDocumentOf(ctx, id); d != nil || err != nil {
+		return d, err
+	}
+	if l.derived.datasheets == nil {
+		return nil, nil
+	}
+	return l.derived.datasheets.Document(ctx, id)
+}
+
+// DatasheetStored implements dsservice.DatasheetLoader, as Stored does for a mounted PDF.
+func (l *osDocLoader) DatasheetStored(ctx context.Context, id string) (*dsapi.Datasheet, *docpb.Document, error) {
+	if l.derived.datasheets == nil {
+		return nil, nil, dsservice.ErrNoDatasheetStore
+	}
+	if d, err := l.corpusDocumentOf(ctx, id); d != nil || err != nil {
+		return nil, nil, err
+	}
+	rec, cat, err := l.derived.datasheets.Catalog(ctx, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	return rec, docparts.Header(cat), nil
+}
+
+// corpusDocumentOf is the doc-IR the corpus derived from the PDF whose hash is id, or nil.
+func (l *osDocLoader) corpusDocumentOf(ctx context.Context, id string) (*docpb.Document, error) {
+	if !l.derived.stored() {
+		return nil, nil
+	}
+	data, err := l.derived.read(ctx, path.Join(derivedDir, id, docFile))
 	if err != nil || data == nil {
 		return nil, err
 	}

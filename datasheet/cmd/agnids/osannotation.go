@@ -14,6 +14,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 )
 
@@ -73,6 +74,36 @@ func safeAuthor(author string) string {
 // the store wins over the same author's beside the PDF. For a datasheet nobody has annotated, Get
 // returns (nil, nil). That is a normal state.
 func (s *osAnnotationStore) Get(ctx context.Context, uri mounts.URI) ([]*dsapi.AnnotationSet, error) {
+	id := ""
+	if s.derived.stored() {
+		var err error
+		if id, err = s.derived.hash(ctx, uri); err != nil {
+			return nil, err
+		}
+	}
+	return s.get(ctx, id, &uri)
+}
+
+// GetDatasheet implements dsservice.DatasheetAnnotations: the overlays of the PDF whose hash is id,
+// which a mounted copy of it reads too (agni issue 2595). A server with no corpus has none.
+func (s *osAnnotationStore) GetDatasheet(ctx context.Context, id string) ([]*dsapi.AnnotationSet, error) {
+	if !s.derived.stored() {
+		return nil, nil
+	}
+	return s.get(ctx, id, nil)
+}
+
+// SaveDatasheet implements dsservice.DatasheetAnnotations, as Save does for a mounted PDF.
+func (s *osAnnotationStore) SaveDatasheet(ctx context.Context, id, author string, set *dsapi.AnnotationSet) error {
+	if !s.derived.stored() {
+		return dsservice.ErrNoCorpus
+	}
+	return s.save(ctx, path.Join(derivedDir, id), author, set)
+}
+
+// get reads the overlays kept under the corpus's derived folder for id, when id is set, then those
+// an older agnids wrote beside the PDF at uri, when uri is set.
+func (s *osAnnotationStore) get(ctx context.Context, id string, uri *mounts.URI) ([]*dsapi.AnnotationSet, error) {
 	byFile := map[string]*dsapi.AnnotationSet{}
 	add := func(name string, data []byte) error {
 		set := &dsapi.AnnotationSet{}
@@ -82,12 +113,8 @@ func (s *osAnnotationStore) Get(ctx context.Context, uri mounts.URI) ([]*dsapi.A
 		byFile[name] = set
 		return nil
 	}
-	if s.derived.stored() {
-		dir, err := s.derived.dir(ctx, uri)
-		if err != nil {
-			return nil, err
-		}
-		folder := path.Join(dir, annotationsFolder)
+	if id != "" {
+		folder := path.Join(derivedDir, id, annotationsFolder)
 		names, err := s.derived.list(ctx, folder)
 		if err != nil {
 			return nil, err
@@ -108,13 +135,16 @@ func (s *osAnnotationStore) Get(ctx context.Context, uri mounts.URI) ([]*dsapi.A
 			}
 		}
 	}
-	old, err := s.derived.legacy(ctx, uri, annotationsDir)
-	if err != nil {
-		return nil, err
-	}
-	entries, err := os.ReadDir(old)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return nil, err
+	var old string
+	var entries []os.DirEntry
+	if uri != nil {
+		var err error
+		if old, err = s.derived.legacy(ctx, *uri, annotationsDir); err != nil {
+			return nil, err
+		}
+		if entries, err = os.ReadDir(old); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
 	}
 	for _, e := range entries {
 		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") || byFile[e.Name()] != nil {
@@ -143,6 +173,11 @@ func (s *osAnnotationStore) Save(ctx context.Context, uri mounts.URI, author str
 	if err != nil {
 		return err
 	}
+	return s.save(ctx, dir, author, set)
+}
+
+// save writes author's overlay under the derived folder dir.
+func (s *osAnnotationStore) save(ctx context.Context, dir, author string, set *dsapi.AnnotationSet) error {
 	file := path.Join(dir, annotationsFolder, safeAuthor(author)+".json")
 	lock := s.lockFor(file)
 	lock.Lock()
