@@ -155,8 +155,19 @@ windows_smoke() {
   (cd web && node browser/smoke.mjs "$(cygpath -w "$bin/agni.exe")" "$(cygpath -w "$PWD/../examples/tutorial-project")" boards/gateway)
 }
 
+# GitHub's Windows runner has no unzip, which hack/fetch_remote.sh extracts with, so an unzip that
+# calls Python's zipfile goes on the PATH (agni issue 2585).
+unzip_on_path() {
+  command -v unzip >/dev/null 2>&1 && return 0
+  local bin
+  bin=$(mktemp -d)
+  cp hack/unzip_shim.sh "$bin/unzip"
+  export PATH="$bin:$PATH"
+}
+
 group_windows() {
   deps
+  unzip_on_path
   step fetch-samples ./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards
   step viewer-bundle bash -c 'cd web && pnpm build'
   step windows-go-test windows_go_test
