@@ -1,0 +1,155 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/panyam/goapplib/storage/mounts"
+
+	"github.com/panyam/agni/datasheet/corpusdb"
+	"github.com/panyam/agni/internal/storeurl"
+)
+
+// corpusCmd moves a corpus between a folder, the interchange format, and --store (agni issue 2537).
+func corpusCmd() *cobra.Command {
+	c := &cobra.Command{
+		Use:   "corpus",
+		Short: "Load a corpus folder into --store, or write the store's corpus out as a folder",
+	}
+	c.AddCommand(corpusImportCmd(), corpusExportCmd())
+	return c
+}
+
+// corpusFlags are the flags import and export share.
+type corpusFlags struct {
+	store                                   string
+	s3Endpoint, gcsEndpoint, azblobEndpoint string
+}
+
+func (f *corpusFlags) add(c *cobra.Command) {
+	c.Flags().StringVar(&f.store, "store", "", "agni serve's --store, such as sqlite:///srv/agni.db or postgres://agni@db/agni, which holds the corpus (required)")
+	c.Flags().StringVar(&f.s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// folder reads, for an S3-compatible store such as MinIO. Empty is AWS")
+	c.Flags().StringVar(&f.gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// folder reads. Empty is Google's")
+	c.Flags().StringVar(&f.azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// folder reads, with {account} for the storage account")
+}
+
+func (f *corpusFlags) opts() []storeurl.Option {
+	return []storeurl.Option{storeurl.WithEndpoints(f.s3Endpoint, f.gcsEndpoint), storeurl.WithAzBlobEndpoint(f.azblobEndpoint)}
+}
+
+// openStoreCorpus opens the corpus --store holds. close releases the store.
+func openStoreCorpus(ctx context.Context, store string) (*corpusdb.Corpus, func() error, error) {
+	if store == "" {
+		return nil, nil, fmt.Errorf("--store is required")
+	}
+	st, _, err := storeurl.Open(store, "")
+	if err != nil {
+		return nil, nil, err
+	}
+	c, err := corpusdb.Open(ctx, st.Sub(corpusdb.Kind))
+	if err != nil {
+		_ = st.Close()
+		return nil, nil, err
+	}
+	return c, st.Close, nil
+}
+
+func corpusImportCmd() *cobra.Command {
+	var f corpusFlags
+	c := &cobra.Command{
+		Use:   "import <folder>",
+		Short: "Load a corpus folder into --store",
+		Long: `Load a corpus folder, the layout agnids serve --corpus keeps, into --store: its published
+specs, its drafts, its listing (index.yaml) and what the workbench derived. The folder must load
+whole, and its index must match its specs, so run agnids index over it first after a hand edit.
+The store must hold no corpus yet. The folder may be a bucket prefix.
+
+  agnids corpus import params/ --store sqlite:///srv/agni.db
+  agnids corpus import s3://agni/datasheets --store postgres://agni@db/agni`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			ctx := cmd.Context()
+			src, err := openCorpusURL(ctx, args[0], true, f.opts()...)
+			if err != nil {
+				return err
+			}
+			fsys, err := src.FS(ctx)
+			if err != nil {
+				return err
+			}
+			c, closeStore, err := openStoreCorpus(ctx, f.store)
+			if err != nil {
+				return err
+			}
+			defer closeStore()
+			if err := c.Import(ctx, fsys); err != nil {
+				return fmt.Errorf("%s: %w", args[0], err)
+			}
+			specs, gen, err := c.List(ctx)
+			if err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "imported %s: %d specs, generation %d\n", args[0], len(specs), gen)
+			return nil
+		},
+	}
+	f.add(c)
+	return c
+}
+
+func corpusExportCmd() *cobra.Command {
+	var f corpusFlags
+	c := &cobra.Command{
+		Use:   "export <folder>",
+		Short: "Write the corpus --store holds out as a corpus folder",
+		Long: `Write the corpus in --store as a corpus folder, the layout agnids corpus import reads, so a
+team can keep it in git, review it in a PR or check it in CI. The folder must be empty or absent.
+It may be a bucket prefix.
+
+  agnids corpus export params/ --store sqlite:///srv/agni.db`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			ctx := cmd.Context()
+			dst, err := openCorpusURL(ctx, args[0], false, f.opts()...)
+			if err != nil {
+				return err
+			}
+			fsys, err := dst.FS(ctx)
+			if err != nil {
+				return err
+			}
+			es, err := fs.ReadDir(fsys, ".")
+			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+				return err
+			}
+			for _, e := range es {
+				// The folder driver keeps its write locks in a dot folder.
+				if !strings.HasPrefix(e.Name(), ".") {
+					return fmt.Errorf("%s is not empty; export writes a whole corpus, so name an empty folder", args[0])
+				}
+			}
+			c, closeStore, err := openStoreCorpus(ctx, f.store)
+			if err != nil {
+				return err
+			}
+			defer closeStore()
+			files := 0
+			if err := c.Export(ctx, func(p string, data []byte) error {
+				files++
+				_, err := dst.Put(ctx, p, data, mounts.AnyVersion)
+				return err
+			}); err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "exported %d files to %s\n", files, args[0])
+			return nil
+		},
+	}
+	f.add(c)
+	return c
+}

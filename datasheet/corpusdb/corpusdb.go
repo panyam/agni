@@ -521,17 +521,8 @@ func (c *Corpus) PutListing(ctx context.Context, rows []*parampb.Datasheet) (uin
 	}
 	keep := map[string]bool{}
 	for i, r := range rows {
-		row, err := protojson.Marshal(r)
-		if err != nil {
-			return 0, err
-		}
-		b, err := json.Marshal(listingRecord{Pos: i, Row: row})
-		if err != nil {
-			return 0, err
-		}
-		key := path.Join(listingDir, seg(r.GetPdf()))
-		keep[key] = true
-		if err := c.st.Put(ctx, key, b); err != nil {
+		keep[path.Join(listingDir, seg(r.GetPdf()))] = true
+		if err := c.putRow(ctx, i, r.GetPdf(), r); err != nil {
 			return 0, err
 		}
 	}
