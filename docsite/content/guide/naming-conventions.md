@@ -3,16 +3,19 @@ title: "Naming conventions"
 description: "Write your net and ref-des house style down once as patterns, and check enforces it on every design."
 ---
 
-Your team probably has a house style for net and
-{{ explainable "reference-designator" "reference-designator" }} names: power nets look like
-`+3V3`, signal nets are `UPPER_SNAKE`, no ref des is reused. A conventions file writes
-that style down once, as patterns, and `check` enforces it on every design. This is the
-simplest way to add your own rules, and it needs no code.
+Your team has a house style for net and
+{{ explainable "reference-designator" "reference-designator" }} names: power nets look like `+3V3`,
+signals are `UPPER_SNAKE`, no ref des is reused. A **convention** writes that style down once, with
+no code. It has two halves:
+
+{{ includeFile "figures/naming-two-halves.svg" }}
+
+- **Rules** say whether a name is allowed, and `check` reports the names that aren't.
+- **The lexicon** says what a name means, so the built-in rules reason about your board in your words.
 
 ## Write a conventions file
 
-A conventions file is a small YAML document naming one or more rules. Each rule is a set of
-allowed patterns and a set of exemptions:
+A rule is a set of allowed patterns and a set of exemptions:
 
 ```yaml
 # example.yaml
@@ -25,143 +28,187 @@ rules:
     exempt: ["^\\+", "^GND"]
 ```
 
-- **`allow`** passes a name that matches any of these patterns.
-- **`exempt`** skips any name matching one of these patterns (here,
-  {{ explainable "rail" "rails" }} starting with `+`, and `GND`).
-- **`name`** (top level) is the namespace, so the rule above appears in the catalog as
-  `example/signal-net-naming`.
+- **`allow`** passes a name that matches any pattern.
+- **`exempt`** skips a name that matches any pattern, here {{ explainable "rail" "rails" }} starting
+  with `+`, and `GND`.
+- **`name`** is the namespace, so the rule is `example/signal-net-naming` in the catalog.
 
 ## Run it
 
-Compose the file into a run with `--conventions`. On a board whose names all conform, the rule runs
-and reports nothing:
+`--conventions` adds the file to a run. On a board that conforms, the rule says how many names it
+looked at, and reports nothing:
 
 {{ agniRun "content/guide/runs/conventions-quiet.yaml" }}
 
-Read the second line as well as the first. It says the rule looked at six names and had nothing to
-report. A rule that ran over nothing would say something different.
-
-Point the same convention at a board that does not follow it and the non-conforming names surface:
+On a board that doesn't, the names that miss `allow` surface. Both carry a trailing character, and
+neither starts with `+`, so `^\+` doesn't exempt them:
 
 {{ agniRun "content/guide/runs/conventions-findings.yaml" }}
 
-Both flagged names carry a trailing character the `allow` pattern does not cover. Neither is exempt
-either. `^\+` exempts a name that *starts* with `+`, and neither of these starts with `+`.
-Tightening `allow`, or narrowing `exempt`, surfaces more names the same way.
-
-A review checklist can bind a convention rule by its namespaced name, such as
-`house/signal-net-naming`. Run that checklist with no convention loaded and the item reads
-`needs-config`, with a note naming the convention it waits on. Loading a convention under another
-name makes the item read `not-automated`, and the note names the convention that was loaded.
+A review checklist can bind the rule by its namespaced name, such as `house/signal-net-naming`. With
+no convention loaded, the item reads `needs-config`. With a convention of another name, it reads
+`not-automated`. Either way its note names the convention.
 
 ## In a project
 
 A project writes the same content as the `conventions:` section of its `project.yaml`, and every run
-on one of its designs composes it with no flag. A team sharing one vocabulary across projects puts it
-in a project of its own, and the other projects name that project with `extends`. See
-[Projects and designs](../../architecture/projects-and-designs/). A `--conventions` file still works
-on a project's design. For that run it replaces the project's section, and the next section
-describes how.
+on its designs uses it with no flag. Teams sharing a vocabulary put it in a project of their own,
+which the others name with `extends`, as
+[Projects and designs](../../architecture/projects-and-designs/) shows. A `--conventions` file
+replaces the project's section for one run.
 
 ## Tool-generated names are exempt by default
 
-CAD tools invent stub names for connections you never named: KiCad `unconnected-(...)`,
-`Net-(...)`, gEDA/EDIF `N$…` autonames. These are never your house style and are **exempt
-automatically**, so a convention only ever flags a name a human actually chose. You do not
-have to list them in `exempt`.
+KiCad's `unconnected-(...)` and `Net-(...)`, and gEDA's and EDIF's `N$…` names, are stubs the tool
+invented. They are exempt automatically, so a convention flags only names a person chose.
 
 ## Scope of a match
 
-By default a pattern matches the **leaf** of a qualified name. A hierarchical net like
-`/amp2/CTRL` is matched on `CTRL`, so one convention works across every sheet without
-encoding the hierarchy into the pattern.
+A pattern matches the **leaf** of a hierarchical name, so `/amp2/CTRL` is tested as `CTRL`, and one
+convention works on every sheet.
 
 ## A server default, and how a request replaces it
 
-`agni serve --conventions house.yaml` makes that config the deployment's default. Its rules join the
-catalog, and every surface that runs rules reads that catalog. Its lexicon becomes the default naming
-vocabulary. So everyone asking that server questions gets the house answer without doing anything.
+A run uses the built-in vocabulary and rules, plus exactly one convention, the first of these that
+exists:
 
-A request may carry its own convention instead, and when it does it **replaces** the server's for
-that request. Both halves go together, so the request's rules replace the server's rules and its
-lexicon replaces the server's vocabulary. Nothing of the deployment's convention survives into a
-request that named its own.
+```mermaid
+flowchart LR
+  R["the request's --conventions"] -->|"none? then"| D["the design's own"]
+  D -->|"none? then"| P["the project's conventions:"]
+  P -->|"none? then"| S["agni serve --conventions"]
+```
 
-That has two consequences.
-
-**Reusing the server's name is fine, and is the natural way to refine it.** A config named `house`
-sent to a server whose default is also named `house` simply replaces it. (Before this was settled,
-that combination failed outright with a duplicate-source error.)
-
-**Replacing is not the same as adding.** If your project wants the house rules *plus* its own, the
-config it sends has to contain both. That is deliberate. Picture a request asking "what does this
-board look like under MY vocabulary". It should get exactly that answer. If the caller could not
-turn the deployment's rules off, it could not ask the question. It also means a finding can
-disappear after you switch conventions because its rule stopped running, not because the design
-improved.
-
-Only the convention is replaced. The built-in rules, and anything from `--profile-path`, are
-unaffected. A request's `--intent-path` replaces the design's intent the same way.
+- **Replacing is not adding.** A request carries the whole convention it wants. If it wants the house
+  rules plus its own, it sends both. That way a request can ask "what does this board look like
+  under my vocabulary", and get exactly that.
+- **A finding can disappear because its rule stopped running**, not because the design improved.
+  The vocabulary bar says which convention the answers on screen came from.
+- **Reusing the server's name is fine.** A `house` convention sent to a server whose default is
+  `house` replaces it.
+- Only the convention is replaced. The built-in rules and `--profile-path` profiles stay. A
+  request's `--intent-path` replaces the design's intent the same way.
 
 ### In the browser
 
-The viewer has a **vocabulary** control in the top bar. It lists the convention configs sitting beside
-the open design, and picking one applies it to everything that runs rules from then on: the checks
-panel, the report, and a review run. For a design whose project declares conventions it offers no
-file, because the project's conventions are already in every run.
-
-The bar always says which vocabulary the answers on screen were computed under, and looks different
-while a request convention is in effect, so you can tell a finding the design fixed from one whose
-rule stopped running (the same caution as above).
-
-Switching discards the findings already on screen rather than keeping them, since they were computed
-by asking a different question.
-
-The **Pack** panel sits in a tab beside Rules (agni issue 2423). Its top half reads a pack part by part:
-the open design's assignments, each with the layer it is defined in, or a library's assignments and
-keys, or a rule set's edge classes, group kinds and asserts, when the server keeps them. An edit goes
-into a draft that the page keeps across a reload: an assignment's `overrides` and `yields_to`, a new
-assignment or key, or a part taken out. **Try here** runs the draft on the open design through
-`CompareAssignments`, and **Try on every design** runs a stored pack's draft on every stored design that
-attaches it. Each changed claim, role or finding is a row that selects its entity. **Commit** writes a
-stored pack's next version, or downloads a linked pack's YAML for its repo, and **Save YAML** writes the
-pack as a project.yaml. In Properties, a claim's source opens its assignment here.
-
-**Colour by**, beside the find box, colours the drawing by one key (agni issue 2425). Pick `domain`
-and each net's path takes the colour of its effective domain, with a legend under the control. The
-eight most common values take a colour each and the rest share "other", a net with no value is grey,
-and a net whose claims disagree, such as rev 2b's `PMIC_IO_1V8` in the properties example, is hatched
-over its colour. The lens offers every key a net has a claim for except a voltage or a current, and
-the page keeps your choice for the next design. On a board it colours the net names, which the N key
-shows, as `PMIC_IO_1V8 · io`, and leaves the copper alone.
-
-Below the pack sit the vocabularies, which edit their patterns, since `CompareAssignments` does not
-change a vocabulary's patterns yet (agni issue 2473). They list each vocabulary the run uses to read
-names, and where each entry came from. It edits a draft of the convention as written, so the draft
-keeps the convention's rules. Add an entry, take one out, turn a vocabulary off or switch the rail
-inference, and the list updates. When you take a single built-in out, the panel writes that
-vocabulary with `replace: true` and states its other entries. A convention has no other way to drop
-a built-in. A built-in ref-des prefix cannot be taken out, since `replace` leaves the prefix table
-alone.
-
-**Try** shows the nets whose roles would change and the findings that would appear or disappear.
-`agni lexicon --try` prints the same rows, and a row selects its net or part. A draft changes
-nothing on the page until you press **Apply**. Apply puts the draft in the vocabulary bar for the
-rest of the session, and a comparison is read under it as well. **Save YAML** writes the file, and
-only the file in your project reaches other people and other commands. Until then `--conventions`
-names it on `check`, `review`, `query`, `stats`, `diff` and `render`. It works in the browser engine
-too, so the public demo has it. Net Properties shows why each role is there.
+- The **vocabulary** control in the top bar lists the convention files beside the open design.
+  Picking one applies it to checks, the report and a review, and clears the findings on screen. A
+  design whose project declares conventions offers none, since they're already in every run.
+- The **Pack** panel, beside Rules, shows the open design's assignments, each with the layer that
+  defines it, or a stored library's or rule set's parts (agni issue 2423). Edits go into a draft that
+  survives a reload. **Try here** runs the draft on the open design, **Try on every design** runs it on
+  every stored design that uses the pack, and each changed claim, role or finding is a row that
+  selects its entity. **Commit** writes a stored pack's next version, or downloads a linked pack's
+  YAML. **Save YAML** writes a `project.yaml`.
+- Below the pack sit the vocabularies, with each entry's source. Add or remove an entry, turn a
+  vocabulary off, or switch rail inference, and **Try** shows the nets whose roles change and the
+  findings that come or go, as `agni lexicon --try` does (agni issue 2473). **Apply** uses the draft
+  for the session. Only **Save YAML** writes a file others see.
+- **Colour by**, beside the find box, colours the drawing by one key, such as `domain` (agni issue
+  2425). The eight most common values get a colour, a net with no value is grey, and a net whose
+  claims disagree is hatched.
 
 ## Teach it your vocabulary
 
-The `rules` block above checks names against your policy. The `lexicon` block is the other half and
-tells the engine what a name *means*, so the built-in rules reason about your board in your words.
+The lexicon tells the engine what names mean. Every value it reads is a **claim** on a net or a pin,
+set by an **assignment**: a pattern that selects names, and the keys it sets on them. The engine's
+own defaults are assignments too, in the default pack (`core/classify/defaultpack.yaml`).
 
-A net can carry several roles at once, and six of them are configurable. Three more net vocabularies
-name the I2C bus lines, a net left open on purpose, and the two halves of a differential pair. The
-pull-up rules judge the I2C lines. The pin vocabularies name supply pins, transistor terminals, a
-package's exposed pad, a diode's anode and cathode, a regulator's feedback and switch pins, and the
-supply pins fed from a cable's bus:
+{{ includeFile "figures/naming-assignment.svg" }}
+
+### Assignments: keys from a name's parts
+
+A house name often says more than one thing. `PMIC_IO_1V8` names a domain, a type and a voltage, and
+one assignment reads all three (agni issue 2412):
+
+```yaml
+lexicon:
+  assign:
+    - name: rail-volts
+      match: ['^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$']
+      sets: {role: rail}
+```
+
+- Each named group sets the key it's named for. A `volts` group reads `1V8` as 1.8 V, widened to 1.71
+  to 1.89 V by its key's tolerance.
+- `sets` adds the same values to every net it selects.
+- `name_is` selects one exact name in place of `match`. `exclude` takes a name back out.
+  `tokens: true` matches each token of the name, as the pack's `voltage` does.
+- A claim's producer is `assign:<name>`. A net keeps every claim, and
+  [`net.property`](../../reference/relations/net.property/) lists them with their producers:
+
+```
+bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property("PMIC_IO_1V8", ?k, ?v, ?s, ?p) => ?k, ?v, ?p'
+```
+
+**Which claim counts.** `overrides:` names assignments this one beats on the nets both select. The
+beaten assignment's claims stay on the net, marked overridden, and don't count. `yields_to:` says the
+same from the losing side. A project can't edit the default pack, so its assignments yield to the
+pack's.
+
+**Overlaps.** Two assignments setting one key to different values, with neither beating the other,
+overlap (agni issue 2415). Say a project adds `rail-prefix`, a rail for every name starting with a
+voltage. On `3V3_FB` the pack says `feedback`, neither claim counts, and every rail rule skips the
+net. `assignment-overlap` reports it once, as an error:
+
+```
+[error] assignment-overlap: 12V_FB (role on 12V_FB, 3V3_FB: "feedback" (assign:feedback) and "rail" (assign:rail-prefix) both set it, and neither assignment overrides the other)
+```
+
+`yields_to: [feedback, switching]` on `rail-prefix` resolves it.
+[`net.conflicting_property`](../../reference/relations/net.conflicting_property/) lists the
+overlapping claims, and `agni explain --net 3V3_FB` marks each one's other side. Two assignments that
+agree both count.
+
+**Pins.** An assignment can select a pin of a part, when a board uses a pin differently from its
+datasheet (agni issue 2417):
+
+```yaml
+lexicon:
+  assign:
+    - name: stb-gpio
+      applies_to: pin
+      pin: {part: SYN-CAN-DUAL, pin: STB}
+      sets: {interface: GPIO}
+```
+
+It sets claims on that pin of every part with that part number. A `role` is a pin-table role:
+`power_in`, `power_out`, `ground`, `input`, `output`, `bidirectional`, `passive` or `no_connect`.
+`pin-claims-agree` reports where it differs from the datasheet, and
+`examples/can-transceiver-project` shows one.
+
+A load error names the assignment, for a missing name, a bad group or key name, an unknown role, a
+`volts` that doesn't read, or an override naming no assignment.
+
+### Keys: what an assignment may set
+
+Every key needs a declared type (agni issue 2413). The engine declares `role`, `volts`, `bus`,
+`pair`, `interface`, `signal` and `channel`, and `keys:` adds the house's own:
+
+```yaml
+lexicon:
+  keys:
+    domain: {type: string}
+    type: {type: enum, values: [IO, CORE, AUX]}
+```
+
+| Type | Reads |
+|---|---|
+| `string` | any text |
+| `enum` | one of its listed values, any case, stored in the listed spelling |
+| `voltage`, `current` | a name's spelling, widened into a range by the key's `tolerance` (0.05 unless a pack sets one) |
+
+So `PMIC_CORE_3V3` claims 3.135 to 3.465 V, and `volts-agreement` compares that range with an intent
+row or a datasheet. A pack may set an engine key's tolerance, not its type. An undeclared key, or a
+value of the wrong type, fails the load:
+
+```
+assignment rail-volts: sets key domain, which no keys block declares; declare it under keys: with its type
+```
+
+### The vocabularies
+
+Each vocabulary is shorthand for patterns added to one of the pack's assignments:
 
 ```yaml
 lexicon:
@@ -195,52 +242,54 @@ lexicon:
         - { a: "IO{n}_L", b: "IO{n}_H" }  # A{n}/B{n}, {n}A/{n}Y, SDA1/SDA2 and SCL1/SCL2 by default
 ```
 
-Patterns are RE2, matched case-insensitively against the **leaf** of a hierarchical name, so
-`/DCDC/12V_SW` is tested as `12V_SW`. They are ADDED to the built-in set unless you say
-`replace: true`, which makes yours the whole vocabulary. `replace: true` with no patterns is how you
-turn a built-in role off entirely. `exclude` takes a name back out even when a pattern matches it,
-since RE2 cannot say "SDA, but not `I2S0_RX_SDA`" in one pattern. Exclusions are added and replaced
-the same way patterns are.
+- Patterns are RE2, case-insensitive, on the name's leaf, so `/DCDC/12V_SW` is tested as `12V_SW`.
+- Patterns **add** to the built-ins. `replace: true` makes yours the whole vocabulary, and with no
+  patterns it turns a role off.
+- `exclude` takes a name back out, since RE2 can't say "SDA, but not `I2S0_RX_SDA`".
+- A project's own `rail` pattern keeps the pack's overrides, so `12V_FB` stays feedback alone.
+- Each role records why: the pattern that matched, or the supply pin an inferred rail feeds.
+  `agni stats <design> --format json --mask design.nets` prints the reasons.
 
-`voltage` reads the voltage stated in a net's name. `rail-not-classified`, the absolute-maximum
-rules, `cap-voltage` and `net.nominal_voltage` all use that voltage. It works a token at a time,
-with the name split on anything but letters, digits, `.` and `+`, so `VDD_3P3_EN` is read as `VDD`,
-`3P3` and `EN`. Each pattern needs a capture group. The first group holds the whole volts and the
-first later group that matched holds the fraction, so the built-in `^\+?(\d+)V(\d+)?$` reads `3V3`
-as 3.3 and `12V` as 12. A name whose tokens state two different voltages, such as `12V_TO_5V`, reads
-as none.
+**`voltage`** reads the voltage a name states, one token at a time, splitting on anything but
+letters, digits, `.` and `+`. So `VDD_3P3_EN` is `VDD`, `3P3` and `EN`. The first capture group is the
+whole volts and the next one that matched is the fraction, so the built-in `^\+?(\d+)V(\d+)?$` reads
+`3V3` as 3.3 and `12V` as 12. A name stating two voltages, such as `12V_TO_5V`, states none.
+`rail-not-classified`, the absolute-maximum rules, `cap-voltage` and `net.nominal_voltage` read it.
 
-Every role a net carries records why. A role from a pattern names the pattern, and an inferred rail
-names the supply pin it feeds. So you can trace an unexpected rail back to the line that made it
-one. The reason travels with the net's roles in the design's IR, so
-`agni stats <design> --format json --mask design.nets` prints it.
+The other vocabularies, briefly:
+
+| Vocabulary | Reads | Notes |
+|---|---|---|
+| `net.negative_rail` | a rail below ground, such as `VEE`, `VNEG`, `-12V` | still a rail. `led-polarity` won't call an LED to VEE reversed (agni issue 1953) |
+| `pin.feedback`, `pin.switching` | a regulator's own pins | a connector on a buck's output reads as an outlet |
+| `pin.cable_supply` | supply pins fed from a cable's bus, such as `VBUS1` | must also match `pin.supply`, so `VBUS_DET` stays out (agni issue 1934) |
+| `pin.anode`, `pin.cathode` | the diode family's pins | match the whole pin name, so `A/K` isn't read |
+| `net.diff_pair` | a suffix pair | matched at the end of the name, longest wins, and the complement keeps its casing, so `usb_p` expects `usb_n`. Declared pairs need none (agni issue 1360) |
+| `pin.through_pair` | two pins carrying one signal across a part | `agni walk` crosses only to the partner. `{n}` is a channel number, never on a connector (agni issue 1338) |
 
 ### Rails inferred from the pins they feed
 
-The built-in `rail` patterns read a supply word at the start of a name (`VCC`, `VDD`, `VIN`), a `+`,
-a voltage such as `3V3` or `P1V8`, an analog or digital supply such as `AVDD` or `CVCC`, a `VTT`
-termination supply and a `SUPPLY_` prefix (agni issue 2012). `agni lexicon` prints every pattern.
+The built-in `rail` patterns read a leading supply word (`VCC`, `VDD`, `VIN`), a `+`, a voltage such as
+`3V3` or `P1V8`, `AVDD`-style supplies, `VTT` and `SUPPLY_` (agni issue 2012). `agni lexicon` prints
+them all.
 
-A rail named after its consumer, such as `LPC_VCC` or `FAN_VDD`, does not start with a supply word,
-so the `rail` patterns miss it. With `infer_rail_from_supply_pins` on, which is the default, a net is
-also a rail when a later token of its name matches the `supply` pin vocabulary AND the net feeds a
-`power_in` pin of a fitted part that is not a connector. The role's reason names that pin. Both halves
-are needed. `EN_VCC` feeds no supply pin and is still a signal, a USB receptacle's own VBUS pin marks
-where a cable delivers power rather than a load, and a supply pin left unwired on its own stub is no
-rail at all. A pour on a board is the other second sign. A net poured on a signal layer with a supply
-word as a later token, such as `TYPEC_VBUS` or `ISO_GPIO_SUPPLY`, is a declared rail, unless its name
-ends in `-` or the word is `VEE` (agni issue 2012). Voltage-named rails such as `CSIA_3V3` are not inferred. `rail-not-classified` still
-reports them, and you still declare them as the section below describes.
+A rail named after what it feeds, such as `FAN_VDD`, needs a second sign. With
+`infer_rail_from_supply_pins` on, the default, a net is a rail when:
+
+- a later token of its name is a supply word, **and**
+- it feeds a `power_in` pin of a fitted part that isn't a connector.
+
+So `EN_VCC`, which feeds no supply pin, stays a signal. A pour on a signal layer is the other second
+sign, so `TYPEC_VBUS` poured on copper is a rail, unless its name ends in `-` or the word is `VEE`.
+A voltage-named rail such as `CSIA_3V3` isn't inferred, and `rail-not-classified` reports it.
 
 ### The four roles that mean "named after a rail, but not a rail"
 
-A regulator's pins are conventionally named for the supply they produce, so a 12V converter's nodes
-are `12V_FB`, `12V_SW`, `12V_MODE1`, `12V_VDRV`. Every one of those matches the `rail` vocabulary on
-its prefix and none of them carries 12V. The engine tells them apart with four
-roles, `feedback`, `switching`, `control` and `gate_drive`. In the default pack, each of the four
-overrides `rail` and `voltage` (agni issue 2414). So a net that matches one of them is not a rail
-and states no voltage. The rail and voltage claims stay on it, marked overridden, and
-[`net.overridden_property`](../../reference/relations/net.overridden_property/) lists them:
+A 12 V converter's nodes are named `12V_FB`, `12V_SW`, `12V_MODE1` and `12V_VDRV`. All match `rail`,
+and none carries 12 V. Four roles override `rail` and `voltage` in the default pack, so these nets
+are not rails and state no voltage (agni issue 2414).
+[`net.overridden_property`](../../reference/relations/net.overridden_property/) lists the claims they
+beat.
 
 | role | typical suffixes | what it is | safe to probe? |
 |---|---|---|---|
@@ -249,159 +298,13 @@ and states no voltage. The rail and voltage claims stay on it, marked overridden
 | `control` | `_EN`, `_MODE1`, `_SEL` | enable and configuration inputs | yes |
 | `gate_drive` | `_VDRV`, `_VGATE`, `_GATE` | the gate driver's own supply, or a gate node such as `30V_GATE` | yes |
 
-The first two are excluded from probe-point rules because probing them is harmful. The last two are
-excluded because they are not rails, so a rule quantifying over rails would be naming the wrong
-subject. If your house convention spells a switched output `3V3_SW` rather than a switch node, narrow
-the `switching` vocabulary with `replace` and the rest keeps working.
-
-The `pin.feedback` and `pin.switching` vocabularies read a regulator's own pins, so a connector on a
-buck's output reads as an outlet when no net is named for the converter. A house that calls the pin
-`FDBK` adds `^FDBK[0-9]*$` to `pin.feedback`. The net vocabularies of the same names read nets only,
-because a pin name carries no rail prefix for a pattern like `_FB$` to end on.
-
-`pin.cable_supply` names the supply pins that draw on a cable's bus, such as a PD controller's
-`VBUS1` (agni issue 1934). A connector net with such a pin on it can take power in, so the
-power-entry rules judge it even when a load switch on the board also drives it. A name counts only
-when `pin.supply` matches it as well, so `VBUS_DET` stays out.
-
-`net.negative_rail` names a rail below ground, such as `VEE`, `VNEG` or `-12V` (agni issue 1953).
-Such a net is still a rail. A rule that reads a rail as above ground leaves it out. An LED from GND
-to VEE conducts, so `led-polarity` does not call it reversed. A house that spells its negative rail
-`VSS_NEG` adds `^VSS_NEG` to `net.negative_rail`.
-
-`pin.anode` and `pin.cathode` apply to the diode family alone, and they match the whole pin name
-rather than its leaf, so a pin named `A/K` is not read. A `diff_pair` entry names a suffix pair
-rather than a pattern, because a rule has to work out the complement of a name. Its suffixes match
-at the end of the whole net name without regard to case, the longest positive suffix wins, and the
-complement keeps the name's casing, so `usb_p` expects `usb_n`. A board that declares its pairs needs no suffix. An Allegro board's
-declared pairs ([`net.group`](../../reference/relations/net.group/)) pass `diff-pair-naming` on the
-declaration, before any name is read (agni issue 1360).
-
-A `through_pair` entry names two pins that carry one signal across a part, such as a level
-translator's `A2` and `B2`. `agni walk` crosses such a part from one pin of a pair to its partner
-alone, rather than through every pin (agni issue 1338). `{n}` stands for a channel number and
-appears in both names or neither, and a name matches whole, without regard to case. A pair holds only
-on a part that has exactly one pin of the partner's name, and never on a connector.
-
-The engine ships its defaults for these vocabularies in this same schema. The six role
-vocabularies and `voltage` are the default pack's assignments, in `core/classify/defaultpack.yaml`,
-and a vocabulary block adds patterns to the assignment of its name. So a project's own `rail`
-pattern keeps the pack's overrides, and `12V_FB` stays feedback alone.
-
-### Assignments: keys from a name's parts
-
-A house name often says more than one thing. `PMIC_IO_1V8` names a domain, a type and a voltage.
-An assignment reads all three (agni issue 2412):
-
-```yaml
-lexicon:
-  assign:
-    - name: rail-volts
-      match: ['^(?P<domain>[A-Z]+)_(?P<type>IO|CORE|AUX)_(?P<volts>\d+V\d+)$']
-      sets: {role: rail}
-```
-
-Each named group sets the key it is named for, and the text it matched is the value. A group named
-`volts` reads its text as a voltage, so `1V8` is 1.8 V, widened into 1.71 to 1.89 V by its key's
-tolerance. `sets` adds the same value to every net the
-assignment selects. `name_is` selects one net by its exact name, in place of `match`. `exclude` takes
-a name out, as on a vocabulary. `tokens: true` matches each token of the name rather than the whole
-leaf, as the default pack's `voltage` does.
-
-Every value is a claim, and its producer is `assign:<name>`. A net keeps every claim, so
-`PMIC_IO_1V8` has two `volts` claims, one from `rail-volts` and one from the pack's `voltage`. They
-agree. [`net.property`](../../reference/relations/net.property/) lists them, and its `producer`
-column tells them apart:
-
-```
-bin/agni query examples/properties-project/boards/rev-1/rev-1.tel 'net.property("PMIC_IO_1V8", ?k, ?v, ?s, ?p) => ?k, ?v, ?p'
-```
-
-`overrides:` names assignments this one beats. On a net both select, every claim of the beaten
-assignment is marked overridden and does not count. An override beats the whole assignment, not one
-key, so a narrower override is a narrower assignment. `yields_to:` says the same thing from the
-losing side. A project cannot edit the default pack, so its assignment yields to the pack's.
-
-Two assignments that set one key on a net to different values, where neither beats the other, are an
-overlap (agni issue 2415). Take a project that adds `rail-prefix`, a rail for every net that starts
-with a voltage. On `3V3_FB` the pack's feedback assignment says `feedback`. Neither claim counts, so
-the net has no role from its name, and every rail rule skips it. The `assignment-overlap` rule
-reports the pair once, at error severity, naming every net it covers:
-
-```
-[error] assignment-overlap: 12V_FB (role on 12V_FB, 3V3_FB: "feedback" (assign:feedback) and "rail" (assign:rail-prefix) both set it, and neither assignment overrides the other)
-```
-
-`yields_to: [feedback, switching]` on `rail-prefix` resolves it.
-[`net.conflicting_property`](../../reference/relations/net.conflicting_property/) lists the claims
-in an overlap, and `agni explain --net 3V3_FB` marks each with the other side. Two assignments that
-set a key to the same value agree, and both claims count.
-
-An assignment can select a pin of a part instead of a net (agni issue 2417). A part's pin table, in
-its datasheet record, says what each pin is, and a board that uses a pin another way says so:
-
-```yaml
-lexicon:
-  assign:
-    - name: stb-gpio
-      applies_to: pin
-      pin: {part: SYN-CAN-DUAL, pin: STB}
-      sets: {interface: GPIO}
-```
-
-It sets declared claims on that pin of every placed part with that part number. A `role` it sets is a
-pin role from a pin table: `power_in`, `power_out`, `ground`, `input`, `output`, `bidirectional`,
-`passive` or `no_connect`. `pin-claims-agree` reports an override that differs from the datasheet at
-info severity. `examples/can-transceiver-project` shows one.
-
-A loading error names the assignment for a missing name, a group or key that is not lowercase
-letters, digits and `_`, a `role` that is not a net role, a `volts` that does not read, and an
-override or a yield that names no assignment. Only nets are selected today.
-
-### Keys: what an assignment may set
-
-A key an assignment sets has to be declared, with its type (agni issue 2413). The engine declares the
-keys its rules and views read: `role`, `volts`, `bus`, `pair`, `interface`, `signal` and `channel`. A
-lexicon's `keys:` block adds the house's own:
-
-```yaml
-lexicon:
-  keys:
-    domain: {type: string}
-    type: {type: enum, values: [IO, CORE, AUX]}
-```
-
-A key's type is `string`, `enum`, `voltage` or `current`. An enum lists its values, and a value reads
-without regard to case and takes the spelling the key declares. A voltage or a current reads a name's
-spelling, and its point widens into a range by the key's `tolerance`, a fraction that is 0.05 unless a
-pack sets one. So `PMIC_CORE_3V3` claims 3.135 to 3.465 V, and that range is what `volts-agreement`
-compares with an intent row or a datasheet. A pack may set an engine key's tolerance, and may not
-change its type.
-
-An assignment that sets an undeclared key fails to load, and so does a value that is not of its key's
-type. The error names the assignment and the key:
-
-```
-assignment rail-volts: sets key domain, which no keys block declares; declare it under keys: with its type
-```
-
-An intent row declares a range too: `min` and `max`, or a `nominal` and its `tolerance`.
+Probe-point rules skip the first two because probing them does harm, and the last two because they
+aren't rails. A house that spells a switched output `3V3_SW` narrows `switching` with `replace`.
 
 ### Component classes
 
-A part's class comes from two signals: its ref-des prefix (`R`, `TP`, `RT`) and the words in its
-part name and attributes (`ferrite`, `tvs`, `crystal`). The `class` block extends both, keyed by the
-class it teaches.
-
-A third signal is the part-number family. Some part numbers belong to a common ESD or TVS family
-(`TPD4E05U06`, `PESD5Z5.0F`, `ESDA25P35`, `USBLC6`, `VBUS54CV`, `SMAJ`, `CDSOD323-T36S`, and their
-neighbours). A part with one of those numbers is a `tvs` whether it sits under a diode, a Zener, an
-IC or an unknown symbol. A family pattern matches the start of a word of the part's text, or the
-start of a whole value, so a pattern can name a series after a hyphen, as `^cdsod323-t\d` does.
-An ESD array is often drawn as a `U` part, and a TVS diode often carries nothing but its part
-number. The bare words `tvs` and `esd` only refine a diode, since an IC whose description mentions
-ESD protection is still an IC. `families` adds to the built-in list, and `replace: true` replaces it
-along with the patterns.
+A part's class comes from its ref-des prefix (`R`, `TP`, `RT`), the words in its name and
+attributes (`ferrite`, `tvs`, `crystal`), and its part-number family. The `class` block extends them:
 
 ```yaml
 lexicon:
@@ -411,36 +314,25 @@ lexicon:
     tvs:        { families: ["^acmeesd"] }   # a house part-number family the built-in list lacks
 ```
 
-A board that plugs into another one has connectors facing nothing a user touches, and those are not a
-class. Whether a connector is the module socket or the cable entry depends on the product rather than
-the part, so it is declared per design in the `components` section of its
-[design intent](../design-intent/), and the exposure rules read it there. That declaration replaced
-the `internal_connector` class. A lexicon naming that class fails to load and says where the
-declaration goes.
+- **Families.** A part in a common ESD or TVS family (`TPD4E05U06`, `PESD5Z5.0F`, `USBLC6`, `SMAJ` and
+  others) is a `tvs` whatever symbol it sits under. A pattern matches the start of a word, so
+  `^cdsod323-t\d` can name a series after a hyphen. The bare words `tvs` and `esd` refine only a diode.
+- **Prefixes** are the ref-des's leading letters, any case, added to the built-ins. Yours win, so a
+  house that writes `F` for ferrites moves `F` off fuse. `exclude_prefixes` takes a built-in out:
+  `diode: { exclude_prefixes: ["D"] }` for a house whose `D` parts are displays.
+- The family tag follows the class, so a `TH12` is both a `thermistor` and a `resistor`.
+- A connector facing another board of the same product isn't a class. Declare it in the design's
+  [intent](../design-intent/), which replaced the `internal_connector` class.
 
-A prefix is the leading run of letters of a ref-des, so `TH` matches `TH12` and a part whose
-library symbol declares `TH?`. Prefixes are matched case-insensitively and are ADDED to the built-in
-table, and a prefix you list wins over a built-in one, so a house that writes `F` for its ferrites
-re-points `F` away from fuse. `replace: true` applies to `patterns` only and leaves prefixes alone,
-so use `exclude_prefixes` to take a built-in prefix out. A house whose `D` parts are
-displays rather than diodes writes `diode: { exclude_prefixes: ["D"] }`, and a `D7` is then classed
-by its part name alone.
-
-The family tag follows the class, so a `TH12` answers both `component.class(TH12, "thermistor")`
-and `component.class(TH12, "resistor")`, exactly as an `RT12` does.
-
-Four things fail at load rather than reading as a convention that matched nothing:
-
-- a class the engine does not ship (`unknown component class "esd_array"`),
-- a prefix holding anything but letters (`T1` can never match, because `T1` is a ref-des),
-- one prefix listed under two classes,
-- an excluded prefix that is not one of that class's built-in prefixes.
+Four mistakes fail the load rather than matching nothing: an unknown class (`unknown component class
+"esd_array"`), a prefix with anything but letters, one prefix under two classes, and an excluded
+prefix that isn't the class's own. A project can't declare a class of its own yet, and
+DECISIONS.md records what would change that.
 
 ### Values written as a bare number
 
-A value with no unit and no multiplier, such as a capacitor marked `100`, has no unit any standard
-agrees on. Only a resistor's bare number is read, as ohms. `value_unit` says what a bare number means
-on another class, and replaces the built-in for the class it names:
+A capacitor marked `100` has no standard unit. Only a resistor's bare number is read, as ohms.
+`value_unit` gives another class one:
 
 ```yaml
 lexicon:
@@ -449,13 +341,12 @@ lexicon:
     inductor: uH
 ```
 
-The unit may carry a multiplier prefix, which scales only a bare number, so a capacitor marked `10u`
-is still 10 µF. A unit the engine cannot read, or a class it does not ship, fails the load.
+A prefix scales only a bare number, so `10u` is still 10 µF.
 
 ### Part numbers, makers, values and do-not-populate
 
-A part's number, its maker, its value and whether it is fitted are read from its attributes, and
-`attribute` names the keys:
+`attribute` names the keys a part's number, maker, value and fitted flag are read from, and
+`manufacturer` names a maker's other spellings:
 
 ```yaml
 lexicon:
@@ -469,16 +360,14 @@ lexicon:
     "Acme Power": { keys: ["ACME", "Acme Pwr"] }  # the other names a maker is stated under
 ```
 
-A part's maker is compared with a datasheet entry's maker by the name `manufacturer` gives it, so a
-schematic's `TI` matches an entry from `Texas Instruments`. The built-in names cover makers such as
-TI, ON Semiconductor and STMicroelectronics. A legal word such as Inc. needs no entry, and neither does
-a division a maker's own name begins, such as Vishay Siliconix for Vishay. `replace: true` on a maker
-drops its built-in names.
-
-A typo or a cut word, such as `Acme Semi` for `Acme Semiconductor`, needs an entry. Until it has
-one, the part is judged against no datasheet entry. `agni lexicon <design> --makers` lists each maker
-the design names for a part number the datasheets have only from other makers, and prints the entry
-to add (agni issue 2551):
+- Keys match any case, in order, and the first non-empty one answers. Lists add to the built-ins
+  unless `replace: true`.
+- A part is unfitted when any `dnp` key holds a `dnp_values` value.
+- A maker matches a datasheet entry by the name `manufacturer` gives it, so `TI` matches `Texas
+  Instruments`. Legal words such as Inc. need no entry, and neither does a division such as Vishay
+  Siliconix.
+- A typo such as `Acme Semi` needs an entry. `agni lexicon <design> --makers` finds them and prints
+  the entry to add (agni issue 2551):
 
 ```
 note: 2 part(s) (U2, U10) name maker "Acme Semi" for AC1234-X; the datasheets have it only from Acme Semiconductor
@@ -490,52 +379,30 @@ lexicon:
     "Acme Semiconductor": { keys: ["Acme Semi"] }
 ```
 
-Keys match without regard to case and are tried in order. The first key holding a non-empty value
-on the part gives the answer. Each list is added to the built-ins, after them, unless you say
-`replace: true`. A part is not fitted when any of its `dnp` keys holds one of the `dnp_values`, so
-KiCad's own flag set to `no` does not hide a house `DNP` field that says `DNP`.
-
-A KiCad symbol's own fields (`Part Number`, `DNP`, a `Description`) are read off the symbol
-instance, while the component keeps only Value, MPN, Manufacturer, Footprint and Datasheet. That is
-deliberate. A part's class is read from every component attribute, and a description such as "card
-edge connector" would otherwise turn an M.2 socket into a test connector. An EDIF part number stated
-on the library cell rather than the placed instance is read with the built-in keys only.
-
-The class must be one the engine already has. A project cannot yet declare a class of its own, such
-as a house `esd_array` refining `diode`. Declaring one would open the class vocabulary, and the
-engine keeps that vocabulary closed. DECISIONS.md records what would change that. `component.class`
-answers with these class names, and the [relation catalog](../../reference/relations/) lists them.
+A KiCad symbol's own fields, such as `Part Number`, `DNP` and `Description`, are read off the symbol
+instance, and the component keeps only Value, MPN, Manufacturer, Footprint and Datasheet. Otherwise a
+description like "card edge connector" would class an M.2 socket as a test connector.
 
 ## See how your names were read
 
-`agni lexicon <design>` lists the vocabularies a run uses to read names. Each pattern appears under
-its vocabulary with its source. A source is built in, or the one convention that won, from the
-server, the project, the design or the request. When a `replace: true` switches a built-in off, the
-built-in is still listed and marked, so you can see it went.
+`agni lexicon <design>` lists each vocabulary a run uses, with each pattern's source: built in, or
+the one convention that won. A built-in switched off by `replace: true` is listed and marked.
 
-`--net` says why one net has its roles, and `--try` reads the design again with a different
-conventions file and says what moves. The design below runs its sensor from its own regulator.
-The regulator's output is `SENSOR_3V3`, and the design's `design.yaml` adds a rail pattern to match
-that name. Tried without it,
-the sensor supply stops being a rail, and the I2C pull-ups that go to it stop counting:
+`--net` says why one net has its roles, and `--try` reads the design again with another conventions
+file and says what moves. Here the sensor's regulator output, `SENSOR_3V3`, is a rail only through
+the design's own pattern. Without it, the I2C pull-ups to it stop counting:
 
 {{ agniRun "content/guide/runs/lexicon.yaml" }}
 
-Once the changes are the ones you meant, carry the file in the project's `conventions:` section.
-A project's or design's convention reaches every command that reads the design. A `--conventions`
-file reaches the commands that take that flag, which are `check`, `review`, `query` and `lexicon`.
-
-`agni lexicon <design> --format yaml` writes the whole effective vocabulary as a conventions file,
-every list stated in full, which is a starting point when you would rather edit the complete list
-than add to it.
-
-The `verify-lexicon` agent skill walks these commands with you on your own board, comparing what agni
-read against your BOM and the nets you know, and ends with a summary that names none of the board's
-parts or nets. [Asking through an LLM](../asking-with-an-llm/#skills-for-your-coding-agent) says how
-to install it in Claude Code, Cursor or Copilot.
+- When the changes are the ones you meant, put the file in the project's `conventions:` section.
+  A `--conventions` file reaches only `check`, `review`, `query` and `lexicon`.
+- `agni lexicon <design> --format yaml` writes the whole effective vocabulary as a starting file.
+- The `verify-lexicon` agent skill walks these commands with you on your own board, and its summary
+  names none of the board's parts or nets.
+  [Asking through an LLM](../asking-with-an-llm/#skills-for-your-coding-agent) says how to install it.
 
 ## Where to go next
 
-- [Checks and reports](../checks-and-reports/) shows that conventions findings read like any
-  other, and that `--fail-on` can gate on them.
-- [CLI reference](../cli-reference/) documents the `--conventions` flag and `agni lexicon`.
+- [Checks and reports](../checks-and-reports/): conventions findings read like any other, and
+  `--fail-on` can gate on them.
+- [CLI reference](../cli-reference/): the `--conventions` flag and `agni lexicon`.

@@ -38,10 +38,12 @@
       <div class="ld-card-title">Designs</div>
       <div class="ld-card-sub">The designs this server holds by series: open one, or upload a new one</div>
     </a>
+    {{ if .Files }}
     <a class="ld-card" id="ld-files" href="/mounts/">
       <div class="ld-card-title">Files</div>
       <div class="ld-card-sub">Browse the mounted folders and open any schematic or board</div>
     </a>
+    {{ end }}
     {{ if .DatasheetsURL }}
     <a class="ld-card" id="ld-datasheets" href="{{ .DatasheetsURL }}/datasheets/">
       <div class="ld-card-title">Datasheets</div>

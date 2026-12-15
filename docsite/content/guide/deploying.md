@@ -141,6 +141,9 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
 - The `replicas` pods run `--role serve`, read those parts and build nothing. They need less memory,
   and `ingest.resources` sizes the ingest pods apart.
 - The chart needs `serve.answers_store` in a bucket, since both share it.
+- A serve pod opens the designs the store keeps, from Designs, and offers no Files, since ingest
+  prepared nothing a mount's path opens (agni issue 2621). `agni designs add` adds a mounted folder's
+  boards as designs.
 - `make exercise-multi-replica` installs and checks this on kind, with two serve pods and one ingest
   pod.
 
@@ -152,9 +155,12 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
 workbench (agni issue 2562).
 
 - `datasheets.host=ds.example.com` gives the workbench its own host, with its own sign-in.
-- `datasheets.corpus` names a bucket prefix, such as `s3://datasheets/corpus`, so
-  `datasheets.params.replicas` can run several read pods. Without it the corpus sits on the
-  workbench's claim, with one read pod.
+- With `store` on postgres or Datastore, the store holds the corpus, and any number of read pods
+  read it (agni issue 2537). The workbench loads `datasheets.corpus`, or an earlier release's corpus
+  claim, into the store once.
+- With a file or sqlite store, `datasheets.corpus` names a bucket prefix, such as
+  `s3://datasheets/corpus`, so `datasheets.params.replicas` can run several read pods. Without it the
+  corpus sits on the workbench's claim, with one read pod.
 - A release that renders only the datasheet piece, `render.only={datasheets}`, serves several agni
   releases. Each sets `datasheets.url` to its read Service,
   `http://<release>-params.<namespace>.svc:8090`.

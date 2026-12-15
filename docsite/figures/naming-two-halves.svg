@@ -1,0 +1,29 @@
+<svg viewBox="0 0 640 210" role="img" aria-labelledby="naming-two-halves-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="naming-two-halves-title">The two halves of a naming convention, applied to the net PMIC_IO_1V8. The rules half asks whether the name is allowed, here whether it is UPPER_SNAKE, and reports a finding when it is not. The lexicon half says what the name means: its domain is PMIC, its type is IO, it is a rail, and it carries 1.71 to 1.89 volts. The built-in rules then reason about the board using those claims.</title>
+  <text x="320" y="30" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" font-weight="600">PMIC_IO_1V8</text>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 290 40 L 170 66"/>
+    <path d="M 350 40 L 470 66"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+    <rect x="12" y="70" width="296" height="126" rx="4"/>
+    <rect x="332" y="70" width="296" height="126" rx="4"/>
+  </g>
+  <g font-size="12" font-weight="600" fill="var(--accent-color)">
+    <text x="24" y="92">rules: is the name allowed?</text>
+    <text x="344" y="92">lexicon: what does the name mean?</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.75">
+    <text x="24" y="116">allow: ["^[A-Z][A-Z0-9_]*$"]</text>
+    <text x="344" y="116">domain  PMIC</text>
+    <text x="344" y="134">type    IO</text>
+    <text x="344" y="152">role    rail</text>
+    <text x="344" y="170">volts   1.71 to 1.89 V</text>
+  </g>
+  <g font-size="10.5" fill="currentColor" opacity="0.6">
+    <text x="24" y="140">a name that matches passes</text>
+    <text x="24" y="158">one that doesn't is a finding,</text>
+    <text x="24" y="176">such as signal-net-naming</text>
+  </g>
+  <text x="344" y="190" font-size="10.5" fill="currentColor" opacity="0.6">the built-in rules read these claims</text>
+</svg>

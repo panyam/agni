@@ -1,0 +1,45 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="naming-assignment-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="naming-assignment-title">How assignments turn names into claims. On PMIC_IO_1V8, the assignment rail-volts matches the whole name with named groups, setting domain, type and volts, and adds role rail. The default pack's voltage assignment reads the 1V8 token too, and the two volts claims agree. On 12V_FB, the pack's rail assignment claims a rail at 12 volts, and the feedback assignment claims role feedback. feedback overrides rail and voltage, so their claims stay on the net marked overridden and do not count, and the net is feedback alone.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">NAME</text>
+    <text x="150" y="20">ASSIGNMENT</text>
+    <text x="400" y="20">CLAIMS ON THE NET</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+    <rect x="12" y="30" width="616" height="112" rx="4"/>
+    <rect x="12" y="156" width="616" height="130" rx="4"/>
+  </g>
+  <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600" fill="currentColor">
+    <text x="24" y="58">PMIC_IO_1V8</text>
+    <text x="24" y="184">12V_FB</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="150" y="58">rail-volts</text>
+    <text x="150" y="112">voltage (pack)</text>
+    <text x="150" y="184">feedback (pack)</text>
+    <text x="150" y="226">rail (pack)</text>
+    <text x="150" y="256">voltage (pack)</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="400" y="58">domain = PMIC</text>
+    <text x="400" y="76">type   = IO</text>
+    <text x="400" y="94">volts  = 1V8</text>
+    <text x="520" y="94">role = rail</text>
+    <text x="400" y="112">volts  = 1V8</text>
+    <text x="400" y="184">role = feedback</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.35" text-decoration="line-through">
+    <text x="400" y="226">role = rail</text>
+    <text x="400" y="256">volts = 12</text>
+  </g>
+  <g font-size="10" fill="currentColor" opacity="0.6">
+    <text x="150" y="74">named groups set keys</text>
+    <text x="150" y="128">reads the 1V8 token: they agree</text>
+    <text x="150" y="200">overrides rail and voltage</text>
+    <text x="500" y="226">overridden, so they</text>
+    <text x="500" y="244">stay on the net and</text>
+    <text x="500" y="262">do not count</text>
+  </g>
+  <path d="M 296 214 C 330 216, 360 220, 392 222" fill="none" stroke="var(--accent-color)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M 296 214 C 330 230, 360 248, 392 252" fill="none" stroke="var(--accent-color)" stroke-width="1.2" stroke-dasharray="4 3"/>
+</svg>

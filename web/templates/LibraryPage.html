@@ -123,7 +123,7 @@
 {{ define "Body" }}
 <div class="lb-app">
   <h1><a class="ld-home" href="/">{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}{{ .BrandName }}</a></h1>
-  <div id="library" data-component="library"></div>
+  <div id="library" data-component="library" data-files="{{ .Files }}"></div>
 </div>
 {{ end }}
 
