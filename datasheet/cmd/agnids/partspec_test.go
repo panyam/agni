@@ -87,7 +87,7 @@ func TestServeWithNoWebDirIsTheAPIAlone(t *testing.T) {
 	if resp, err := http.Get(srv.URL + "/datasheets/"); err != nil || resp.StatusCode != http.StatusNotFound {
 		t.Errorf("the workbench page with no web dir = %v, %v; want 404", resp, err)
 	}
-	if g, err := paramclient.New(srv.URL, "").Generation(context.Background()); err != nil || g != 1 {
+	if g, err := paramclient.New(srv.URL, "").Generation(context.Background()); err != nil || g != 2 {
 		t.Errorf("PartSpecService with no web dir = %d, %v", g, err)
 	}
 }
@@ -127,7 +127,7 @@ func TestServeIndexesTheCorpusAtStart(t *testing.T) {
 	if _, err := openCorpus(dir, &notes); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(notes.String(), "indexed the corpus at start: 1 specs, generation 1") {
+	if !strings.Contains(notes.String(), "indexed the corpus at start: 1 specs, generation 2") {
 		t.Errorf("start note = %q", notes.String())
 	}
 	if _, err := os.Stat(filepath.Join(dir, corpus.IndexFile)); err != nil {
@@ -169,7 +169,7 @@ func TestAnAgnidsWithAuthAsksForAToken(t *testing.T) {
 			t.Errorf("PartSpecService with token %q = %v, want unauthenticated", bad, err)
 		}
 	}
-	if g, err := paramclient.New(srv.URL, made.FullKey).Generation(context.Background()); err != nil || g != 1 {
+	if g, err := paramclient.New(srv.URL, made.FullKey).Generation(context.Background()); err != nil || g != 2 {
 		t.Errorf("PartSpecService with a good token = %d, %v", g, err)
 	}
 	// An ingress on the viewer's host reaches agnids only under /datasheets/, so its probe needs no

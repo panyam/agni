@@ -1,9 +1,12 @@
 package corpus
 
 import (
+	"context"
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/panyam/agni/datasheet/folder"
 )
 
 func twoSpecCorpus(t *testing.T) fstest.MapFS {
@@ -58,12 +61,12 @@ func TestBuildRefusesWhatLoadSetRefuses(t *testing.T) {
 func TestRefreshAdvancesTheGenerationOnlyOnAChange(t *testing.T) {
 	fsys := twoSpecCorpus(t)
 	first, changed, err := Refresh(fsys, nil)
-	if err != nil || !changed || first.Generation != 1 {
-		t.Fatalf("first index: gen %d, changed %v, err %v; want gen 1, changed", first.Generation, changed, err)
+	if err != nil || !changed || first.Generation != 2 {
+		t.Fatalf("first index: gen %d, changed %v, err %v; want gen 2, changed", first.Generation, changed, err)
 	}
 	same, changed, err := Refresh(fsys, first)
-	if err != nil || changed || same.Generation != 1 {
-		t.Errorf("unchanged corpus: gen %d, changed %v, err %v; want gen 1, unchanged", same.Generation, changed, err)
+	if err != nil || changed || same.Generation != 2 {
+		t.Errorf("unchanged corpus: gen %d, changed %v, err %v; want gen 2, unchanged", same.Generation, changed, err)
 	}
 	// A hand edit changes the bytes, so the hash, so the generation.
 	edited := fstest.MapFS{}
@@ -72,8 +75,8 @@ func TestRefreshAdvancesTheGenerationOnlyOnAChange(t *testing.T) {
 	}
 	edited["ti/lm1117.textproto"] = &fstest.MapFile{Data: append(fixtureBytes(t, "lm1117.textproto"), []byte("\n# reviewed\n")...)}
 	next, changed, err := Refresh(edited, first)
-	if err != nil || !changed || next.Generation != 2 {
-		t.Errorf("edited corpus: gen %d, changed %v, err %v; want gen 2, changed", next.Generation, changed, err)
+	if err != nil || !changed || next.Generation != 3 {
+		t.Errorf("edited corpus: gen %d, changed %v, err %v; want gen 3, changed", next.Generation, changed, err)
 	}
 	if d := Diff(first, next); len(d) != 1 || !strings.HasPrefix(d[0], "changed LM1117") {
 		t.Errorf("Diff = %q, want one changed LM1117", d)
@@ -130,5 +133,35 @@ func TestPromoteReturnsTheNextIndex(t *testing.T) {
 	}
 	if !sameEntries(rebuilt.Entries, p.Index.Entries) {
 		t.Errorf("promotion's index disagrees with a rebuild:\n%q", Diff(rebuilt, p.Index))
+	}
+}
+
+// A reader answers a corpus with no index at folder.UnindexedGeneration and caches what it read there.
+// The first index written into that corpus, by a rebuild or a promotion, has to move past it, or the
+// reader keeps its stale answer until the next publish (agni issue 2515).
+func TestTheFirstIndexMovesPastAnUnindexedReader(t *testing.T) {
+	fsys := twoSpecCorpus(t)
+	d, err := folder.NewDirFetcher(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := d.Generation(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	built, _, err := Refresh(fsys, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if built.Generation <= before {
+		t.Errorf("first rebuild: gen %d, want past the unindexed reader's %d", built.Generation, before)
+	}
+	_, draft := draftOf(t, "txb0104.textproto")
+	p, err := Promote(draft, fsys, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Index.Generation <= before {
+		t.Errorf("first promotion: gen %d, want past the unindexed reader's %d", p.Index.Generation, before)
 	}
 }

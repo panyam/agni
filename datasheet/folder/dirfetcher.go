@@ -72,7 +72,7 @@ func (d *DirFetcher) List(context.Context) ([]*parampb.PartSpec, uint64, error) 
 	return d.specs.AllSpecs(), d.gen, nil
 }
 
-// Generation returns the folder's generation: its index's, or 1 without an index.
+// Generation returns the folder's generation, its index's or UnindexedGeneration without one.
 func (d *DirFetcher) Generation(context.Context) (uint64, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -107,11 +107,16 @@ func (d *DirFetcher) refresh() error {
 	return nil
 }
 
-// indexGeneration is the generation in the folder's corpus.index.json, or 1 when it has none.
+// UnindexedGeneration is the generation a reader answers for a corpus with no index. The first index
+// written into such a corpus starts past it, so a reader's cached answer goes stale (agni issue 2515).
+const UnindexedGeneration uint64 = 1
+
+// indexGeneration is the generation in the folder's corpus.index.json, or UnindexedGeneration when it
+// has none.
 func indexGeneration(fsys fs.FS) (uint64, error) {
 	data, err := fs.ReadFile(fsys, CorpusIndexFile)
 	if errors.Is(err, fs.ErrNotExist) {
-		return 1, nil
+		return UnindexedGeneration, nil
 	}
 	if err != nil {
 		return 0, err
