@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `cc396ca48`.
+Last pruned 2026-12-14, at `b3d49225f`.
 
 ## At a glance
 
@@ -57,8 +57,10 @@ Last pruned 2026-12-14, at `cc396ca48`.
   after a rebuild. PR 2565 (5600339d6): a click under Acknowledged selects the finding, and the
   ack form requires a reason, with ack and cancel. PR 2561 (cc396ca48): the chart serves `/mcp` by
   default with no sign-in, MCP links use the public URL, and MCP names a stored design
-  `designs/{design}`. OAuth on the chart is deferred, no ticket. The server still takes an
-  acknowledgement with an empty reason through `CreateMark`; only the viewer refuses one.
+  `designs/{design}`. OAuth on the chart is deferred, no ticket. PR 2572 (b3d49225f) closed #2566
+  and #2567: a comparison reads each stored design by name, so Diff with works on a replicated
+  server, and an acknowledgement's reason is optional. Open: #2570 (Add menu in the viewer), #2571
+  (designs pages, #2568), #2574 (no project bar, #2573).
 - Release run: PR 2558 (67f64574b) closed #2557: `designs push` from a folder whose `design.yaml`
   can't be written stores the design and prints a note. PR 2563 (f265d8db9) closed #2562: the
   Datasheets link no longer doubles `/datasheets`, and the chart and enterprise bundle set the
