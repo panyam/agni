@@ -100,7 +100,7 @@ type CreateRequest struct {
 // Create makes the datasheet for req's PDF from its hash and its page count, and sends the PDF unless
 // req says not to. It answers the datasheet, the one already there when the PDF was created before.
 func (u *Uploader) Create(ctx context.Context, req CreateRequest) (*dsapi.Datasheet, error) {
-	pdf, err := os.ReadFile(req.PDF)
+	pdf, err := os.ReadFile(req.PDF) // #nosec G304 -- the PDF the person named on the command line
 	if err != nil {
 		return nil, err
 	}
@@ -199,7 +199,7 @@ func (u *Uploader) Push(ctx context.Context, req PushRequest) (*dsapi.Datasheet,
 }
 
 func hashFile(path string) (string, error) {
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile(path) // #nosec G304 -- the PDF the person named on the command line
 	if err != nil {
 		return "", err
 	}
