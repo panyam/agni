@@ -84,6 +84,10 @@ const (
 	// board.mount_layer is the side a part sits on, named as the copper layer its placement names,
 	// so the board relations share board.layer's layer names (agni issue 2591).
 	RelBoardMountLayer = "board.mount_layer" // board.mount_layer(ref_des, layer): the copper layer a part is mounted on. doc: facts/docs/board.mount_layer.md
+	// board.part_layer and board.pin_layer are the copper layers a part's or a pin's pads touch, in
+	// the same layer names. A through-hole pad touches every copper layer (agni issue 2598).
+	RelBoardPartLayer = "board.part_layer" // board.part_layer(ref_des, layer): a copper layer one of the part's pads touches. doc: facts/docs/board.part_layer.md
+	RelBoardPinLayer  = "board.pin_layer"  // board.pin_layer(ref_des, pin, layer): a copper layer the pin's pad touches. doc: facts/docs/board.pin_layer.md
 
 	// Drawing-tier relations (agni issue 2591) name the schematic sheets that draw an entity, by the
 	// id a viewer opens the sheet with. They answer from the host's check.Drawing, so a query places
@@ -363,6 +367,7 @@ var modelTiers = []struct {
 	{facts.KindBoard, []facts.TierProjector{
 		boardFacts,
 		mountLayerFacts,
+		padLayerFacts,
 	}},
 	{facts.KindDrawing, plain(
 		drawingFacts,
@@ -1646,6 +1651,38 @@ func mountLayerFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
 		}
 		seen[ref] = true
 		out = append(out, facts.Row{Relation: RelBoardMountLayer, Subject: ref, Object: layer, Cites: cite("board placement " + ref)})
+	}
+	return out, nil
+}
+
+// padLayerFacts projects board.part_layer and board.pin_layer from check.BoardPadLayers, the copper
+// layers each placed pad touches (agni issue 2598). A part gets one row per layer any of its pads
+// touches, and a pin one row per layer its pad touches, each once. A pad with no number is no pin,
+// such as a mounting hole, and counts for its part alone.
+func padLayerFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
+	pads, err := check.BoardPadLayers(ctx, m.Board())
+	if err != nil {
+		return nil, err
+	}
+	var out []facts.Row
+	seen := map[[3]string]bool{}
+	for _, p := range pads {
+		if p.Ref == "" {
+			continue
+		}
+		for _, layer := range p.Layers {
+			if k := [3]string{p.Ref, "", layer}; !seen[k] {
+				seen[k] = true
+				out = append(out, facts.Row{Relation: RelBoardPartLayer, Subject: p.Ref, Object: layer, Cites: cite("board placement " + p.Ref)})
+			}
+			if p.Pad == "" {
+				continue
+			}
+			if k := [3]string{p.Ref, p.Pad, layer}; !seen[k] {
+				seen[k] = true
+				out = append(out, facts.Row{Relation: RelBoardPinLayer, Subject: p.Ref, Object: p.Pad, Value: layer, Cites: cite("board pad " + p.Ref + "." + p.Pad)})
+			}
+		}
 	}
 	return out, nil
 }

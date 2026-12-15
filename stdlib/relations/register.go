@@ -133,6 +133,8 @@ var builtinSchema = map[string][]facts.Field{
 	RelBoardCopper:     {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // board.copper(net, layer, kind)
 	RelBoardZone:       {facts.FieldSubject, facts.FieldObject},                   // board.zone(net, layer)
 	RelBoardMountLayer: {facts.FieldSubject, facts.FieldObject},                   // board.mount_layer(ref, layer)
+	RelBoardPartLayer:  {facts.FieldSubject, facts.FieldObject},                   // board.part_layer(ref, layer)
+	RelBoardPinLayer:   {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // board.pin_layer(ref, pin, layer)
 }
 
 // builtinCatalog is the human-facing metadata for the built-in relations: the picker's name, arg
@@ -152,6 +154,8 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "board.layer", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a net appears on a board copper layer", Kind: facts.KindBoard},
 	{Name: "board.copper", Args: []string{"net", "layer", "kind"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "kind": {ValidOptions: []string{"track", "via", "pour"}}}, Summary: "a net has copper of a kind (track, via or pour) on a board layer, as etched", Kind: facts.KindBoard},
 	{Name: "board.mount_layer", Args: []string{"ref_des", "layer"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the copper layer a part's body is mounted on, which names its side in board.layer's layer names", Kind: facts.KindBoard},
+	{Name: "board.part_layer", Args: []string{"ref_des", "layer"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a copper layer one of the part's pads touches; a through-hole pad touches every copper layer", Kind: facts.KindBoard},
+	{Name: "board.pin_layer", Args: []string{"ref_des", "pin", "layer"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}}, Summary: "a copper layer the pin's pad touches; a through-hole pad touches every copper layer", Kind: facts.KindBoard},
 	{Name: "board.zone", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the designer drew a zone to be filled with a net on a board layer; intent, not copper", Kind: facts.KindBoard},
 	{Name: "board.track_width", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a copper track's width on a net (metres, shown in mm)", Kind: facts.KindBoard},
 	{Name: "board.via_drill", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a via's drill diameter on a net (metres, shown in mm)", Kind: facts.KindBoard},
