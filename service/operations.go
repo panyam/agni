@@ -161,6 +161,10 @@ func (s recordOperations) Delete(ctx context.Context, name string) error {
 // operationID is the id of an operation's name, "operations/{id}".
 func operationID(name string) string { return strings.TrimPrefix(name, "operations/") }
 
+// NewOperationName mints an operation's name as the server does, for a host that keeps operations
+// of its own work in the same store, such as agnids preparing a datasheet (agni issue 2577).
+func NewOperationName(now time.Time) string { return newOperationName(now) }
+
 // newOperationName mints an operation's name: its creation time in nanoseconds, so names sort by
 // age, and random letters, so two servers minting at once differ.
 func newOperationName(now time.Time) string {
