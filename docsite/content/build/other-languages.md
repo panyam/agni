@@ -99,7 +99,9 @@ for net in d.nets:
 
 The messages are `agni.v1.ir` types. Unmasked, `get_design` still returns only the summary, because a
 large board's IR runs to megabytes. `nets` and `ref_des` narrow which entities come back. Over the
-CLI transport the same request runs `agni stats --format json --mask ...`.
+CLI transport the same request runs `agni stats --format json --mask ...`:
+
+{{ agniRun "content/guide/runs/stats-ir.yaml" }}
 
 ## Choosing a transport
 

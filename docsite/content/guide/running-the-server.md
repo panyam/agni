@@ -75,7 +75,7 @@ To avoid typing it every time:
 
 A run says on stderr when the value came from the environment.
 
-**For one design, use [`agni open`](../cli-reference/#open-design).** It picks a free port and prints
+**For one design, use [`agni open`](../../reference/cli/open/).** It picks a free port and prints
 the board's URL. Use `agni serve` for several designs, or for a server other people reach.
 
 ## Symbol libraries are already there
