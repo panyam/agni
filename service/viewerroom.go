@@ -41,14 +41,23 @@ func NewViewerRoomService(projects *ProjectResolver, tokens RoomTokens, relayURL
 	return &ViewerRoomService{projects: projects, tokens: tokens, relayURL: relayURL}
 }
 
-// Room returns the room for a design named as mount/path or a mount:// URI. The room is "design:"
-// followed by the design's declared entry. linkMountPath resolves the entry, as it does for a
-// report's links (C32), so the folder, the entry and a declared companion name one room. An empty
-// design is an invalid argument.
+// Room returns the room for a design named as mount/path, a mount:// URI, or a stored design's name,
+// designs/{design} or designs/{design}@{rev}. The room is "design:" followed by the design's
+// declared entry. linkMountPath resolves the entry, as it does for a report's links (C32), so the
+// folder, the entry and a declared companion name one room. A stored design's name resolves to its
+// entry's file first, the one the tab showing it joins by, so an agent can name it as the analysis
+// tools do (agni issue 2586). An empty design is an invalid argument.
 func (s *ViewerRoomService) Room(ctx context.Context, design string) (string, error) {
 	d := strings.TrimSpace(design)
 	if d == "" {
 		return "", fmt.Errorf("%w: name a design, as mount/path", ErrInvalidArgument)
+	}
+	if stored := storedDesignName(d); stored != "" {
+		entry, err := s.storedEntry(ctx, stored)
+		if err != nil {
+			return "", err
+		}
+		d = entry
 	}
 	if !strings.HasPrefix(d, mounts.Scheme) {
 		d = mounts.Scheme + strings.TrimPrefix(d, "/")
@@ -58,6 +67,32 @@ func (s *ViewerRoomService) Room(ctx context.Context, design string) (string, er
 		return "", err
 	}
 	return "design:" + p, nil
+}
+
+// storedDesignName is design when it names a stored design, designs/{design} or
+// designs/{design}@{rev}, and "" otherwise. A longer path under designs/ is a mount named designs, as
+// the MCP tools read it.
+func storedDesignName(design string) string {
+	rest, ok := strings.CutPrefix(design, designsNamePrefix)
+	if !ok || rest == "" || strings.Contains(rest, "/") {
+		return ""
+	}
+	return design
+}
+
+// storedEntry is the mount:// URI of a stored design's entry, at the revision its name gives.
+func (s *ViewerRoomService) storedEntry(ctx context.Context, name string) (string, error) {
+	if s.projects == nil || s.projects.Designs == nil {
+		return "", fmt.Errorf("%w: this host stores no designs, so %s names no tab; name the design as mount/path", ErrFailedPrecondition, name)
+	}
+	d, err := s.projects.Designs.Design(ctx, name)
+	if err != nil {
+		return "", err
+	}
+	if d.GetEntryUri() == "" {
+		return "", fmt.Errorf("%w: %s has no file a reader opens yet, so no tab shows it", ErrFailedPrecondition, name)
+	}
+	return d.GetEntryUri(), nil
 }
 
 // JoinViewerRoom names the design's room, mints a token for it as the caller, and names the bridges
