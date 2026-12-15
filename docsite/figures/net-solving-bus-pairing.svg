@@ -1,0 +1,61 @@
+<svg viewBox="0 0 640 268" role="img" aria-labelledby="net-solving-bus-pairing-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="net-solving-bus-pairing-title">Two panels of buses crossing a sheet pin. Left, a vector bus. The parent's PP_OUT[8..15] meets the child's PP_OUT[0..7], and members pair by ascending index, so PP_OUT8 joins PP_OUT0, PP_OUT9 joins PP_OUT1, and so on. Right, a group bus. The parent's I2C{SCL SDA INT} meets the child's I2C{SDA SCL}, and members pair by name, so SCL joins SCL and SDA joins SDA whatever their order, and INT has no partner and joins nothing.</title>
+  <g fill="currentColor" font-size="12" font-weight="600" opacity="0.75">
+    <text x="16" y="28">vector bus pairs by bit position</text>
+    <text x="328" y="28">group bus pairs by member name</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
+    <rect x="16" y="38" width="296" height="176" rx="3"/>
+    <rect x="328" y="38" width="296" height="176" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.65">
+    <text x="36" y="62">parent PP_OUT[8..15]</text>
+    <text x="196" y="62">child PP_OUT[0..7]</text>
+    <text x="348" y="62">parent I2C{SCL SDA INT}</text>
+    <text x="508" y="62">child I2C{SDA SCL}</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5">
+    <rect x="36" y="74" width="88" height="20" rx="2"/>
+    <rect x="36" y="102" width="88" height="20" rx="2"/>
+    <rect x="36" y="130" width="88" height="20" rx="2"/>
+    <rect x="36" y="158" width="88" height="20" rx="2"/>
+    <rect x="200" y="74" width="88" height="20" rx="2"/>
+    <rect x="200" y="102" width="88" height="20" rx="2"/>
+    <rect x="200" y="130" width="88" height="20" rx="2"/>
+    <rect x="200" y="158" width="88" height="20" rx="2"/>
+    <rect x="348" y="74" width="88" height="20" rx="2"/>
+    <rect x="348" y="102" width="88" height="20" rx="2"/>
+    <rect x="348" y="130" width="88" height="20" rx="2"/>
+    <rect x="512" y="74" width="88" height="20" rx="2"/>
+    <rect x="512" y="102" width="88" height="20" rx="2"/>
+  </g>
+  <g fill="currentColor" font-family="ui-monospace,monospace" font-size="10.5" text-anchor="middle" opacity="0.85">
+    <text x="80" y="88">PP_OUT8</text>
+    <text x="80" y="116">PP_OUT9</text>
+    <text x="80" y="144">PP_OUT10</text>
+    <text x="80" y="172">PP_OUT11</text>
+    <text x="244" y="88">PP_OUT0</text>
+    <text x="244" y="116">PP_OUT1</text>
+    <text x="244" y="144">PP_OUT2</text>
+    <text x="244" y="172">PP_OUT3</text>
+    <text x="392" y="88">I2C.SCL</text>
+    <text x="392" y="116">I2C.SDA</text>
+    <text x="392" y="144">I2C.INT</text>
+    <text x="556" y="88">I2C.SDA</text>
+    <text x="556" y="116">I2C.SCL</text>
+  </g>
+  <g stroke="var(--accent-color)" stroke-width="1.4">
+    <line x1="124" y1="84" x2="200" y2="84"/>
+    <line x1="124" y1="112" x2="200" y2="112"/>
+    <line x1="124" y1="140" x2="200" y2="140"/>
+    <line x1="124" y1="168" x2="200" y2="168"/>
+    <line x1="436" y1="84" x2="512" y2="112"/>
+    <line x1="436" y1="112" x2="512" y2="84"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="164" y="200" text-anchor="middle">and on to PP_OUT15 and PP_OUT7</text>
+    <text x="476" y="200" text-anchor="middle">INT has no partner and joins nothing</text>
+  </g>
+  <text x="320" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a vector pairs by ascending index, whatever direction either range is written in</text>
+  <text x="320" y="258" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">two group buses with no member name in common join nothing, even at equal width</text>
+</svg>

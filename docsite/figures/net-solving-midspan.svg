@@ -1,0 +1,65 @@
+<svg viewBox="0 0 640 304" role="img" aria-labelledby="net-solving-midspan-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="net-solving-midspan-title">Four panels of KiCad connection points. Top left, a SIG label sits in the middle of a wire and connects, because the reader splits the wire at the label. Top right, a wire ends on the body of another wire at a junction dot and connects, because the reader splits at the dot. Bottom left, a ground symbol's pin touches the middle of the USB D-minus wire and does not connect, which matches kicad-cli. Bottom right, two wires cross with no dot and do not connect, and an end touching a wire body with no dot does not connect either.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
+    <rect x="16" y="16" width="296" height="116" rx="3"/>
+    <rect x="328" y="16" width="296" height="116" rx="3"/>
+    <rect x="16" y="144" width="296" height="116" rx="3"/>
+    <rect x="328" y="144" width="296" height="116" rx="3"/>
+  </g>
+  <g font-size="11.5" font-weight="600">
+    <text x="28" y="36" fill="var(--accent-color)">label mid-span connects</text>
+    <text x="340" y="36" fill="var(--accent-color)">junction dot on a wire body connects</text>
+    <text x="28" y="164" fill="currentColor" opacity="0.75">pin mid-span does not connect</text>
+    <text x="340" y="164" fill="currentColor" opacity="0.75">crossing with no dot does not connect</text>
+  </g>
+  <!-- panel a: label mid-span -->
+  <g stroke="currentColor" stroke-width="1.6" opacity="0.8">
+    <line x1="48" y1="84" x2="280" y2="84"/>
+  </g>
+  <g fill="currentColor" opacity="0.8">
+    <circle cx="48" cy="84" r="3"/>
+    <circle cx="280" cy="84" r="3"/>
+  </g>
+  <line x1="164" y1="66" x2="164" y2="84" stroke="var(--accent-color)" stroke-width="1.2"/>
+  <circle cx="164" cy="84" r="3.6" fill="var(--accent-color)"/>
+  <text x="164" y="60" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">SIG</text>
+  <text x="164" y="116" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.6">the reader splits the wire at the label</text>
+  <!-- panel b: junction dot -->
+  <g stroke="currentColor" stroke-width="1.6" opacity="0.8">
+    <line x1="360" y1="84" x2="592" y2="84"/>
+    <line x1="476" y1="50" x2="476" y2="84"/>
+  </g>
+  <g fill="currentColor" opacity="0.8">
+    <circle cx="360" cy="84" r="3"/>
+    <circle cx="592" cy="84" r="3"/>
+    <circle cx="476" cy="50" r="3"/>
+  </g>
+  <circle cx="476" cy="84" r="4.4" fill="var(--accent-color)"/>
+  <text x="476" y="116" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.6">the reader splits the wire at the dot</text>
+  <!-- panel c: pin mid-span -->
+  <g stroke="currentColor" stroke-width="1.6" opacity="0.8">
+    <line x1="48" y1="198" x2="280" y2="198"/>
+    <line x1="164" y1="200" x2="164" y2="220"/>
+    <line x1="152" y1="220" x2="176" y2="220"/>
+    <line x1="156" y1="225" x2="172" y2="225"/>
+    <line x1="160" y1="230" x2="168" y2="230"/>
+  </g>
+  <circle cx="164" cy="198" r="3.4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+  <g fill="currentColor" font-size="10.5" opacity="0.7">
+    <text x="48" y="188">USB_D- wire</text>
+    <text x="182" y="228">GND pin</text>
+  </g>
+  <text x="164" y="250" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.6">kicad-cli keeps D- and GND apart</text>
+  <!-- panel d: crossing -->
+  <g stroke="currentColor" stroke-width="1.6" opacity="0.8">
+    <line x1="360" y1="204" x2="520" y2="204"/>
+    <line x1="440" y1="176" x2="440" y2="232"/>
+    <line x1="560" y1="176" x2="560" y2="232"/>
+    <line x1="560" y1="204" x2="600" y2="204"/>
+  </g>
+  <circle cx="440" cy="204" r="3.4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+  <circle cx="560" cy="204" r="3.4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+  <text x="476" y="250" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.6">an end on a wire body with no dot stays apart too</text>
+  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the reader splits a wire only at a label or a junction dot strictly inside it</text>
+  <text x="320" y="296" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">pins and other wires' endpoints connect end to end only</text>
+</svg>
