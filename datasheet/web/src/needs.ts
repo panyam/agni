@@ -40,3 +40,26 @@ export async function readNeeds(call: NeedsCall | null, allRevisions: boolean): 
 export function needTarget(r: NeedRow): string {
   return resolveToUrl({ mpn: r.mpn, symbol: r.symbols[0] ?? "" });
 }
+
+// WorkItem is the part of agni's DatasheetWorkItem the list reads (agni.v1.webapi, agni issue 2578).
+export interface WorkItem {
+  mpn: string;
+  manufacturer: string;
+  partMaker: string;
+  symbols: string[];
+  blocked: string[];
+  designs: { name: string; title: string }[];
+}
+
+// needRowsFrom turns agni's work items into the page's rows, in the order agni gives them. A part's
+// maker is the one its spec states, else the one the design names, and a board is named by its
+// title, else its resource name.
+export function needRowsFrom(items: WorkItem[]): NeedRow[] {
+  return items.map((it) => ({
+    mpn: it.mpn,
+    maker: it.manufacturer || it.partMaker,
+    symbols: it.symbols,
+    checksBlocked: it.blocked.length,
+    boards: it.designs.map((d) => d.title || d.name),
+  }));
+}
