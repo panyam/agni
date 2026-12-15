@@ -81,8 +81,8 @@ Last pruned 2026-12-15, at `45318ba58`.
   sections in waves.
 - **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
   cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
-  `kicad-models` tarball, and the 2026-12-15 `make docs-deploy` run passed. PRs 2632 and 2635 are
-  not live until the next release or `make docs-deploy`. Cloudflare Pages and R2 are #2624, and CDN
+  `kicad-models` tarball, and the 2026-12-15 `make docs-deploy` run passed. The 2026-12-15 deploy
+  after PR 2635 put the CLI reference and server pages live. Cloudflare Pages and R2 are #2624, and CDN
   blobs are panyam/goapplib#361.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
