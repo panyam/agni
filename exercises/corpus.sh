@@ -236,7 +236,8 @@ unnumbered=$(summary_d3 | jq -r '.unnumberedParts // [] | join(" ")' || true)
 check 2503 "DV0 @3's summary lists its placements with no part number, the test points among them" \
   eval 'grep -qw TP1 <<<"$unnumbered" && [ "$(wc -w <<<"$unnumbered")" -ge 100 ]'
 check - "U11, which names its SiC437, is not among them (the control)" eval '! grep -qw U11 <<<"$unnumbered"'
-check 2503 "the 100 nF capacitor is judged against both approved alternates" false
+# agni judges approved alternates (agni issue 2503). The samples approve none for DV0 yet (agni issue 2639).
+check 2639 "the 100 nF capacitor is judged against both approved alternates" false
 
 step "5. one sign-in covers agni and the workbench"
 # alice signs in at agni with her password, as a browser does, and the session cookie it sets opens
