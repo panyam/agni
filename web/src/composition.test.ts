@@ -38,6 +38,9 @@ import { join } from "node:path";
 // `agni serve` renders by default. A field this does not know throws. Leaving `{{ ... }}` in an
 // attribute that the bundle reads would test a page no server ever sends.
 const servedFields: Record<string, string> = {
+  // A server of the default role offers Files (agni issue 2621). This entry goes before .Base, which
+  // it holds.
+  '{{ if .Files }} / <a class="ld-home" href="{{ .Base }}mounts/">Files</a>{{ end }}': ' / <a class="ld-home" href="/mounts/">Files</a>',
   "{{ .Engine }}": "server",
   "{{ .WasmMaxBytes }}": "134217728",
   "{{ .Base }}": "/",

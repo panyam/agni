@@ -1561,7 +1561,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle("/", apiOnlyHandler(apiPaths))
 		lines.Printf("note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.", defaultWebDir, envWebDir, assets.why)
 	default:
-		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: workbenchBase(o.datasheetsURL), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, boardLayers: o.boardLayers, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
+		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: workbenchBase(o.datasheetsURL), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, boardLayers: o.boardLayers, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys), servesOnlyPrepared: o.role == roleServe}), mux)
 	}
 
 	// The GitHub App connects GitHub for an import, for a person who signed in any way, or for

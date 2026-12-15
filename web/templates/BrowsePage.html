@@ -3,6 +3,7 @@
 {{ define "HeadExtra" }}
 <style>
   .br-app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+  .br-off { display: block; max-width: 640px; margin: 48px auto; padding: 0 16px; height: auto; width: auto; font: 14px system-ui, sans-serif; color: var(--fg-444); }
   .br-sidebar { flex: 0 0 300px; border-right: 1px solid var(--line-ddd); overflow: auto; padding: 8px; background: var(--bg-fafafa); display: flex; flex-direction: column; }
   .br-sidebar h1 { font-size: 13px; margin: 0 0 8px; color: var(--fg-333); }
   .br-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: var(--bg-f0f0f0); }
@@ -37,6 +38,14 @@
 {{ end }}
 
 {{ define "Body" }}
+{{ if not .Files }}
+<!-- agni issue 2621: a --role serve replica answers only from parts prepared for a design by name,
+     so a file opened from the mounts never opens here. The page says where designs open instead. -->
+<div class="br-app br-off" data-testid="files-off">
+  <h1><a class="ld-home" href="/">{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}{{ .BrandName }}</a></h1>
+  <p>This server opens the designs it keeps, from <a href="/designs/">Designs</a>. It doesn't open files from its mounted folders, since it reads only designs another replica has prepared.</p>
+</div>
+{{ else }}
 <div class="br-app">
   <div class="br-sidebar">
     <!-- The heading is the way back to the landing page. Without it "/" is reachable only by
@@ -62,9 +71,10 @@
   </div>
 </div>
 {{ end }}
+{{ end }}
 
 {{ define "AppScript" }}
-<script type="module" src="/static/browse.js"></script>
+{{ if .Files }}<script type="module" src="/static/browse.js"></script>{{ end }}
 {{ end }}
 
 {{ define "BrowsePage" }}{{ template "BasePage" . }}{{ end }}
