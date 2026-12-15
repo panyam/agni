@@ -22,7 +22,7 @@ Last pruned 2026-12-14, at `cc396ca48`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (8 of 16, active). PR 2556 (114064fa1) closed #2551 and #2553: a part
+- **#1711, datasheets** (9 of 17, active). PR 2556 (114064fa1) closed #2551 and #2553: a part
   whose maker matches no entry for its part number says so in its needs-data cell, and `agni
   lexicon --makers` prints the `manufacturer` entry that joins the two names. agni's image carries
   `agnids`. The same PR closed #2554 (datasheet pods under a platform chart) and #2555 (EDIF
@@ -59,6 +59,11 @@ Last pruned 2026-12-14, at `cc396ca48`.
   default with no sign-in, MCP links use the public URL, and MCP names a stored design
   `designs/{design}`. OAuth on the chart is deferred, no ticket. The server still takes an
   acknowledgement with an empty reason through `CreateMark`; only the viewer refuses one.
+- Release run: PR 2558 (67f64574b) closed #2557: `designs push` from a folder whose `design.yaml`
+  can't be written stores the design and prints a note. PR 2563 (f265d8db9) closed #2562: the
+  Datasheets link no longer doubles `/datasheets`, and the chart and enterprise bundle set the
+  workbench URL. v0.19.2 tagged at `eff89f212`; its release run passed the compose check and
+  published the Helm chart and agnids manifest, which v0.19.0 and v0.19.1 skipped.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
