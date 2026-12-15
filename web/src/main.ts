@@ -69,7 +69,8 @@ import { chooseSheet } from "./sheetfollow.js";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { highlightMenu, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
 import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageDesign, pageFlattens, withBoard, withFlatten, type ViewerLocation } from "./router.js";
-import { storedFilesControl, type FilesControl } from "./designslots.js";
+import { storedFilesControl, takeAddNote, type FilesControl } from "./designslots.js";
+import { designAddIsland } from "./designaddmenu.js";
 import { createSignal } from "solid-js";
 import { pickBoard } from "./boardpicker.js";
 import { overlayPath, showDeclared } from "./declareboard.js";
@@ -771,6 +772,12 @@ class AppRoot extends BaseComponent {
     const [storedFiles, setStoredFiles] = createSignal<FilesControl | undefined>();
     const stored = pageDesign(window.location.pathname, window.location.search);
     if (stored) void storedFilesControl(stored.name, stored.ruleSets).then(setStoredFiles, () => undefined);
+    // An add from the top bar's Add menu reloads the page on the design's new version, and the notice
+    // says what it added (agni issue 2569).
+    const addNote = stored ? takeAddNote(stored.name) : "";
+    if (addNote) showEngineNote(addNote);
+    const designAddEl = document.getElementById("design-add");
+    const designAdd = designAddEl ? designAddIsland(designAddEl, this._eventBus, storedFiles, showEngineNote) : null;
     const sheetOverview = sheetOverviewPanelIsland(sheetOverviewEl, this._eventBus, {
       // Choosing a sheet closes the Sheets drawer, so the sheet chosen is in view (agni issue 1542).
       onSelect: (sheetId) => {
@@ -1625,6 +1632,7 @@ class AppRoot extends BaseComponent {
       comparePick.island,
       ...(comparePick.designs ? [comparePick.designs] : []),
       ...(seriesNav ? [seriesNav] : []),
+      ...(designAdd ? [designAdd] : []),
       sheetTabs.island,
       controls.island,
       ...(stepBar ? [stepBar.island] : []),

@@ -78,11 +78,14 @@ export function wasmMaxBytes(): number {
   return v && Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
 }
 
-// showEngineNote says, in the top bar, that a design left the engine the page asked for.
+// showEngineNote says a line in the top bar's notice, such as that a design left the engine the page
+// asked for, or what an add to a stored design did (agni issue 2569). The line may be cut short in a
+// narrow bar, so its title holds the whole of it.
 export function showEngineNote(text: string): void {
   const el = document.getElementById("engine-note");
   if (!el) return;
   el.textContent = text;
+  el.title = text;
   el.hidden = false;
 }
 

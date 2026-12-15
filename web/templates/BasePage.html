@@ -477,6 +477,14 @@
     .series-nav .series-step { margin-left: 6px; }
     .series-nav .series-compare { margin-left: 8px; font-size: 11px; }
     .drop-open { flex: 0 0 auto; margin: 0 0 5px 8px; font-size: 12px; }
+    /* agni issue 2569: a stored design's Add menu, beside Open files. Its list opens rightward from
+       the button, since the button sits near the bar's left end. */
+    .design-add { position: relative; flex: 0 0 auto; margin: 0 0 2px; font-size: 12px; }
+    .design-add[hidden] { display: none; }
+    .design-add .design-add-list { left: 0; right: auto; min-width: 260px; padding: 2px 0; }
+    .design-add-pick { padding: 4px 10px 8px; border-bottom: 1px solid var(--line-eee); color: var(--fg-555); white-space: normal; }
+    .design-add-pick .lb-note { margin: 0 0 4px; }
+    .design-add-pick .lb-drop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     /* agni issue 1154: the per-tab switch that lets agents drive this tab, shown under --viewer-rooms. */
     .agents-switch { flex: 0 0 auto; margin: 0 0 5px 8px; font-size: 12px; white-space: nowrap; }
     .agents-switch { position: relative; }
