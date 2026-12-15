@@ -449,3 +449,11 @@ exercise-datasheets: agni agnids
 # EXERCISE_DS_PORT, and PDF2DOC to run the real pdf2doc.
 exercise-datasheets-push: agnids
 	AGNIDS=$(CURDIR)/bin/agnids EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/datasheets_push.sh
+
+# The datasheet work list across stored boards (mission #1711, agni issue 2578). Antmicro's Jetson
+# rev 1.1.0 and rev 1.1.3 pushed as one series to agni serve over a store, an answers store and a
+# corpus folder under $(EXERCISE_OUT)/datasheet-work. Steps: ListDatasheetWork lists rev 1.1.3's
+# SIC437AED-T1-GE3 and not rev 1.1.0's SIC431AED-T1-GE3, all_revisions lists both, and a spec
+# published for SIC437AED-T1-GE3 takes it off the list. EXERCISE_WORK_PORT sets the port.
+exercise-datasheet-work: agni agnids samples-oracle samples-revisions
+	AGNI=$(CURDIR)/bin/agni AGNIDS=$(CURDIR)/bin/agnids EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/datasheet_work.sh

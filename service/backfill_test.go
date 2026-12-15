@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	storepb "github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -50,5 +51,46 @@ func TestBackfillQueuesADesignWhoseManifestIsMissingOrStale(t *testing.T) {
 	want := []string{"designs/never", "designs/building", "designs/failed", "designs/old", "designs/no-class-layer"}
 	if !slices.Equal(queued, want) {
 		t.Errorf("Backfill queued %v, want %v", queued, want)
+	}
+}
+
+// With work lists kept, Backfill also queues a design whose manifest is current and that has no work
+// list, and leaves one with both alone. Without manifests it queues by the work list alone (agni
+// issue 2578).
+func TestBackfillQueuesADesignWithNoDatasheetWork(t *testing.T) {
+	ctx := context.Background()
+	manifests := NewMemoryManifests()
+	work := NewMemoryDatasheetWork()
+	done := func(p partProducer) *webapi.PartsEntry {
+		return &webapi.PartsEntry{Producer: p.name(), Version: p.version(), State: webapi.PartsState_PARTS_STATE_DONE}
+	}
+	for _, name := range []string{"designs/listed", "designs/unlisted"} {
+		if _, err := manifests.Put(ctx, name, &webapi.PartsManifest{Name: manifestName(name), Entries: []*webapi.PartsEntry{done(boardParts{}), done(sheetParts{}), done(boardClassParts{})}}, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := work.Put(ctx, &storepb.DatasheetWork{Design: "designs/listed"}); err != nil {
+		t.Fatal(err)
+	}
+	listed := func(context.Context) ([]string, error) { return []string{"designs/listed", "designs/unlisted"}, nil }
+
+	p := NewPreparer(ctx, nil, nil, nil, nil).WithManifests(manifests, nil).WithDatasheetWork(work, nil, nil)
+	p.Close()
+	queued, err := p.Backfill(ctx, listed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"designs/unlisted"}; !slices.Equal(queued, want) {
+		t.Errorf("Backfill queued %v, want %v", queued, want)
+	}
+
+	alone := NewPreparer(ctx, nil, nil, nil, nil).WithDatasheetWork(work, nil, nil)
+	alone.Close()
+	queued, err = alone.Backfill(ctx, listed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"designs/unlisted"}; !slices.Equal(queued, want) {
+		t.Errorf("Backfill with no manifests queued %v, want %v", queued, want)
 	}
 }

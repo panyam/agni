@@ -3730,6 +3730,73 @@ pub struct ListDesignRevisionsResponse {
     #[prost(string, tag="2")]
     pub next_page_token: ::prost::alloc::string::String,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListDatasheetWorkRequest {
+    /// all_revisions counts every revision of each series. By default only each series' latest
+    /// revision counts. An archived design counts in neither, as ListDesigns leaves it out.
+    #[prost(bool, tag="1")]
+    pub all_revisions: bool,
+    /// page_size is the most items to return. 0 uses the server's default.
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    /// page_token continues a previous call. An empty token starts at the first item.
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListDatasheetWorkResponse {
+    #[prost(message, repeated, tag="1")]
+    pub items: ::prost::alloc::vec::Vec<DatasheetWorkItem>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+/// DatasheetWorkItem is one part that stored designs need datasheet facts for (agni issue 2578).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct DatasheetWorkItem {
+    /// mpn is the part number as the designs state it.
+    #[prost(string, tag="1")]
+    pub mpn: ::prost::alloc::string::String,
+    /// manufacturer is the maker a seeded spec names, empty when the corpus has no spec for the part.
+    /// It is a hint, never a search key.
+    #[prost(string, tag="2")]
+    pub manufacturer: ::prost::alloc::string::String,
+    /// spec_absent is true when the corpus has no spec for the part, so a datasheet has to be found
+    /// first. False means a spec exists and lacks the symbols.
+    #[prost(bool, tag="3")]
+    pub spec_absent: bool,
+    /// part_maker and datasheet_makers are set when the corpus has the part number from other makers
+    /// than the part's, as agni.v1.checks.UnmetDependency sets them. The fix is then a lexicon entry.
+    #[prost(string, tag="4")]
+    pub part_maker: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="5")]
+    pub datasheet_makers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// symbols are the parameter symbols the checks asked for, each as a rule asks for it, such as
+    /// "VCC/VDD/VIN" for a set of aliases.
+    #[prost(string, repeated, tag="6")]
+    pub symbols: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// blocked names the checks waiting on the part, ordered and deduplicated across the designs. Its
+    /// length is how many checks the part blocks.
+    #[prost(string, repeated, tag="7")]
+    pub blocked: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// designs are the designs that place the part, ordered by name.
+    #[prost(message, repeated, tag="8")]
+    pub designs: ::prost::alloc::vec::Vec<DatasheetWorkDesign>,
+}
+/// DatasheetWorkDesign is one design that places a part on the datasheet work list.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DatasheetWorkDesign {
+    /// name is "designs/{design}".
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// series is "series/{series}", and revision the design's number in it.
+    #[prost(string, tag="3")]
+    pub series: ::prost::alloc::string::String,
+    #[prost(int32, tag="4")]
+    pub revision: i32,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateReportRequest {
     /// parent is "designs/{design}", or "designs/{design}@{rev}" for a revision of it, by a tag, a commit

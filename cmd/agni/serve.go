@@ -1254,6 +1254,20 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		defer prep.Close()
 		designSvc.OnChange(prep.Arrived).WithOperationOf(prep.OperationOf)
 	}
+	// Each prepared design's datasheet work list sits in --store, so every replica and role lists
+	// it, or in memory without one (agni issue 2578).
+	work := service.NewMemoryDatasheetWork()
+	if o.store != nil {
+		recs, err := storeRecords(o.store, service.DatasheetWorkKind)
+		if err != nil {
+			return err
+		}
+		work = service.DatasheetWorkIn(storeurl.ServiceRecords{Store: recs})
+	}
+	designSvc.WithDatasheetWork(work, specs)
+	if prep != nil {
+		prep.WithDatasheetWork(work, reviewSvc.DatasheetWork, designSvc.Stored)
+	}
 	var manifests service.ManifestStore
 	if o.parts {
 		manifests = service.NewMemoryManifests()

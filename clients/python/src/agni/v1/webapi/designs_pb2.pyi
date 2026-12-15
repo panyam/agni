@@ -201,6 +201,56 @@ class ListDesignRevisionsResponse(_message.Message):
     next_page_token: str
     def __init__(self, revisions: _Optional[_Iterable[_Union[DesignRevision, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
+class ListDatasheetWorkRequest(_message.Message):
+    __slots__ = ("all_revisions", "page_size", "page_token")
+    ALL_REVISIONS_FIELD_NUMBER: _ClassVar[int]
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    all_revisions: bool
+    page_size: int
+    page_token: str
+    def __init__(self, all_revisions: _Optional[bool] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+
+class ListDatasheetWorkResponse(_message.Message):
+    __slots__ = ("items", "next_page_token")
+    ITEMS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    items: _containers.RepeatedCompositeFieldContainer[DatasheetWorkItem]
+    next_page_token: str
+    def __init__(self, items: _Optional[_Iterable[_Union[DatasheetWorkItem, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class DatasheetWorkItem(_message.Message):
+    __slots__ = ("mpn", "manufacturer", "spec_absent", "part_maker", "datasheet_makers", "symbols", "blocked", "designs")
+    MPN_FIELD_NUMBER: _ClassVar[int]
+    MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
+    SPEC_ABSENT_FIELD_NUMBER: _ClassVar[int]
+    PART_MAKER_FIELD_NUMBER: _ClassVar[int]
+    DATASHEET_MAKERS_FIELD_NUMBER: _ClassVar[int]
+    SYMBOLS_FIELD_NUMBER: _ClassVar[int]
+    BLOCKED_FIELD_NUMBER: _ClassVar[int]
+    DESIGNS_FIELD_NUMBER: _ClassVar[int]
+    mpn: str
+    manufacturer: str
+    spec_absent: bool
+    part_maker: str
+    datasheet_makers: _containers.RepeatedScalarFieldContainer[str]
+    symbols: _containers.RepeatedScalarFieldContainer[str]
+    blocked: _containers.RepeatedScalarFieldContainer[str]
+    designs: _containers.RepeatedCompositeFieldContainer[DatasheetWorkDesign]
+    def __init__(self, mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., spec_absent: _Optional[bool] = ..., part_maker: _Optional[str] = ..., datasheet_makers: _Optional[_Iterable[str]] = ..., symbols: _Optional[_Iterable[str]] = ..., blocked: _Optional[_Iterable[str]] = ..., designs: _Optional[_Iterable[_Union[DatasheetWorkDesign, _Mapping]]] = ...) -> None: ...
+
+class DatasheetWorkDesign(_message.Message):
+    __slots__ = ("name", "title", "series", "revision")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    SERIES_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    title: str
+    series: str
+    revision: int
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., series: _Optional[str] = ..., revision: _Optional[int] = ...) -> None: ...
+
 class CreateReportRequest(_message.Message):
     __slots__ = ("parent", "report_id", "report", "project", "ignore_default_rule_sets")
     PARENT_FIELD_NUMBER: _ClassVar[int]
