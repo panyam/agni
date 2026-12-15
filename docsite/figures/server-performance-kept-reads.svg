@@ -1,0 +1,53 @@
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="server-performance-kept-reads-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="server-performance-kept-reads-title">What a kept read keeps and when it is dropped. The server keeps a design's parse, its model with each rule's findings, each sheet's drawing and each packed board layer, and each is a read of its own. Every use checks the files the read opened, walked or looked for. An edited file means the next request reads the design again. Past the byte budget, the least recently used reads go first. A read that cannot fit is refused with resource_exhausted before it runs. A read whose project configuration cannot be identified is never kept.</title>
+  <defs>
+    <marker id="server-performance-kept-reads-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">KEPT, EACH A READ OF ITS OWN</text>
+    <text x="330" y="20">DROPPED OR REFUSED WHEN</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35">
+    <rect x="12" y="32" width="270" height="44" rx="3"/>
+    <rect x="12" y="86" width="270" height="44" rx="3"/>
+    <rect x="12" y="140" width="270" height="44" rx="3"/>
+    <rect x="12" y="194" width="270" height="44" rx="3"/>
+    <rect x="330" y="32" width="298" height="56" rx="3"/>
+    <rect x="330" y="100" width="298" height="56" rx="3"/>
+    <rect x="330" y="168" width="298" height="56" rx="3"/>
+    <rect x="330" y="236" width="298" height="44" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="11.5" font-weight="600" opacity="0.85">
+    <text x="24" y="52">the parse</text>
+    <text x="24" y="106">the model</text>
+    <text x="24" y="160">each sheet's drawing</text>
+    <text x="24" y="214">each packed board layer</text>
+    <text x="342" y="54">a file it touched changes</text>
+    <text x="342" y="122">past the byte budget</text>
+    <text x="342" y="190">a new read cannot fit</text>
+    <text x="342" y="256">its project config is unknown</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="68">schematics and board, from the files</text>
+    <text x="24" y="122">and each rule's findings</text>
+    <text x="24" y="176">one read per sheet</text>
+    <text x="24" y="230">a large board's open holds about 25</text>
+    <text x="342" y="70">the entry, a sub-sheet, a companion, the board,</text>
+    <text x="342" y="82">a symbol library, or a file it found missing</text>
+    <text x="342" y="138">the least recently used reads go first</text>
+    <text x="342" y="150">(--cache-design-bytes)</text>
+    <text x="342" y="206">refused with resource_exhausted before it runs</text>
+    <text x="342" y="218">of two large reads at once, the second</text>
+    <text x="342" y="272">the read is never kept</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5">
+    <text x="24" y="268">next request on the design</text>
+    <text x="24" y="282">answers from memory</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#server-performance-kept-reads-arrow)">
+    <path d="M 282 54 L 328 60"/>
+    <path d="M 282 108 L 328 128"/>
+  </g>
+</svg>
