@@ -550,3 +550,37 @@ func TestDocumentSharesOneJoinUntilAPageArrives(t *testing.T) {
 		t.Errorf("cache: %d hits, %d joins; want 1 hit and 2 joins", h, m)
 	}
 }
+
+// An upload that asks for its pages to be read queues one operation through the host's queue and
+// names it. One that doesn't, as agnids datasheets create sends, queues nothing (agni issue 2577).
+func TestAPDFUploadAskingToPrepareQueuesItsPages(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	var queued []string
+	f.store.WithPrepareQueue(func(_ context.Context, name string) (string, error) {
+		queued = append(queued, name)
+		return "operations/1", nil
+	})
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	resp, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash})
+	if err != nil || resp.GetOperation() != "" || len(queued) != 0 {
+		t.Fatalf("a plain PDF upload = %v, %v, queued %v; want nothing queued", resp, err, queued)
+	}
+	resp, err = f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash, Prepare: true})
+	if err != nil || resp.GetOperation() != "operations/1" || len(queued) != 1 || queued[0] != f.name {
+		t.Errorf("an upload asking to prepare = %v, %v, queued %v; want operations/1 for %s", resp, err, queued, f.name)
+	}
+	// Once every page is there, nothing is left to read.
+	if _, err := f.push(ctx, 1, fixturePages); err != nil {
+		t.Fatal(err)
+	}
+	resp, err = f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash, Prepare: true})
+	if err != nil || resp.GetOperation() != "" || len(queued) != 1 {
+		t.Errorf("asking to prepare a whole datasheet = %v, %v, queued %v; want nothing queued", resp, err, queued)
+	}
+	if _, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Prepare: true}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("asking to prepare with no PDF = %v; want an invalid argument", err)
+	}
+}

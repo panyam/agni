@@ -84,6 +84,9 @@ type DatasheetStore struct {
 	// docs keeps the documents Document joins, keyed by their pages' parts (agni issue 2617). Nil
 	// joins on every call.
 	docs *doccache.Cache
+	// queue queues a datasheet's missing pages to be read on the server (agni issue 2577). Nil
+	// refuses an upload that asks.
+	queue func(ctx context.Context, name string) (string, error)
 }
 
 // NewDatasheetStore returns the service over its ports. A nil parts or records answers every call
@@ -97,6 +100,13 @@ func NewDatasheetStore(parts service.PartStore, uploads blobs.Store, records Rec
 // Document joins again with it.
 func (s *DatasheetStore) WithDocCache(docs *doccache.Cache) *DatasheetStore {
 	s.docs = docs
+	return s
+}
+
+// WithPrepareQueue sets how an upload asking for its pages to be read queues them: queue takes the
+// datasheet's name, "datasheets/{sha256}", and answers the operation's name (agni issue 2577).
+func (s *DatasheetStore) WithPrepareQueue(queue func(ctx context.Context, name string) (string, error)) *DatasheetStore {
+	s.queue = queue
 	return s
 }
 
@@ -326,7 +336,33 @@ func (s *DatasheetStore) UploadDatasheetBlobs(ctx context.Context, req *dsapi.Up
 			return nil, err
 		}
 	}
+	if req.GetPrepare() {
+		op, err := s.prepare(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		out.Operation = op
+	}
 	return out, nil
+}
+
+// prepare queues the pages req's datasheet lacks to be read from its stored PDF, and answers the
+// operation's name, or empty when it has every page.
+func (s *DatasheetStore) prepare(ctx context.Context, req *dsapi.UploadDatasheetBlobsRequest) (string, error) {
+	if len(req.GetPdf()) == 0 {
+		return "", fmt.Errorf("%w: prepare reads the PDF the request carries, and it carries none", service.ErrInvalidArgument)
+	}
+	if s.queue == nil {
+		return "", fmt.Errorf("%w: this server reads no pages itself; run agnids push on the PDF", service.ErrFailedPrecondition)
+	}
+	rec, _, err := s.Catalog(ctx, strings.TrimPrefix(req.GetContentHash(), "sha256:"))
+	if err != nil {
+		return "", err
+	}
+	if rec.GetPagesPresent() >= rec.GetPageCount() {
+		return "", nil
+	}
+	return s.queue(ctx, rec.GetName())
 }
 
 // putPDF keeps a datasheet's PDF, once it hashes to the datasheet's name and has its page count.
