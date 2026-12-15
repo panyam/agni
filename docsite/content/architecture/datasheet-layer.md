@@ -835,7 +835,10 @@ Creating the same PDF again answers the datasheet already there, unchanged, and 
 changes its title, maker, covers, variants and source URL. The command then sends the PDF to
 `--uploads`, unless `--no-pdf` keeps it on the pusher's machine for a vendor whose licence forbids a
 copy. The server takes a PDF only for a datasheet of its hash and page count. The command prints the
-datasheet's URL, `<remote>/datasheets/{sha256}`, which answers its record.
+datasheet's URL, `<remote>/datasheets/{sha256}`. A browser there gets the workbench's page for the
+datasheet, and any other request gets its record as JSON (agni issue 2578). The workbench's landing
+page creates a datasheet the same way, hashing the PDF with WebCrypto and counting its pages with
+pdf.js, and prints the push command.
 
 `agnids push <url> <pdf> [--pages A-B]` reads pages into the datasheet. It never creates one, and it
 refuses a PDF other than the datasheet's. `upload.Uploader` reads the range 20 pages at a time with

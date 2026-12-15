@@ -266,6 +266,43 @@ The workbench needs `--store`, `--uploads` and `--answers-store`, the values agn
 pages go in agni serve's parts store, and agni serve's sweep keeps them. The Helm chart passes
 `serve.answers_store` to the workbench when it is a bucket.
 
+### Opening the workbench on a part
+
+The workbench at `/datasheets/` opens on "Which part?" (agni issue 2578). Type a part number, a
+maker or a title into "Find a part or datasheet". The search reads the pushed datasheets, the corpus
+listing, the published specs and every draft, so it finds a part no board carries too. Each result
+says the part's state: a published spec, a draft with who saved it last and when, a datasheet pushed
+or listed with no spec yet, or no datasheet. A result opens the part's pushed datasheet, else its
+listed document, else `/datasheets/resolve/<mpn>`.
+
+"Parts your boards need data for" lists the parts agni's stored designs need datasheet facts for,
+with the symbols needed, the checks they block and the boards. A row opens
+`/datasheets/resolve/<mpn>/<symbol>` for its first symbol. Until agni serves that list, the section
+says no boards report needs yet. Below it are the drafts and the pushed datasheets, each with "Pages
+X of N extracted" and whether the server keeps its PDF. Browse files shows the mounted folders'
+tree.
+
+Add a datasheet makes one without sending the PDF. Pick the PDF on your machine. The browser reads
+its SHA-256 and page count, and Create datasheet sends those with the part numbers, maker, title and
+source URL. The page prints the datasheet's URL and the command that fills it:
+
+```
+agnids push https://ds.example/datasheets/<sha256> txb0104.pdf --remote https://ds.example --pages 1-50
+```
+
+Split the range to push from several machines at once. Creating needs the permission publishing
+does, and the page shows the server's refusal when a caller lacks it. The browser hashes a file only
+on an https page or localhost.
+
+A datasheet's URL opens its page in a browser. The header names its parts and lists its pages, such
+as "Pages 41 of 50 extracted: 1–20, 21–29 (not yet), 30–50", and the page walks every page number.
+An extracted page shows its regions, and a page not extracted yet shows the PDF alone. The side
+panel lists the facts citing the datasheet, from published specs and drafts, each opening its page
+and region. When the server does not keep the PDF, the page says so, links the source URL, and still
+draws each extracted page's text and regions. Attach PDF sends the PDF only when its SHA-256 is the
+datasheet's. A curl of the same URL, or any request whose `Accept` does not name `text/html`, gets
+the record as JSON, and so does `?format=json`.
+
 ## Where to go next
 
 - [Checks and reports](../checks-and-reports/) walks through reading a report, and these findings
