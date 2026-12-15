@@ -1,0 +1,57 @@
+<svg viewBox="0 0 640 244" role="img" aria-labelledby="checks-contract-round-trip-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="checks-contract-round-trip-title">The self-containment round trip. agni check reads design.kicad_sch and writes run.results.json, a document with seven top-level fields: meta for the tool and build, design for the content hash, run for the tiers attached, catalog for the rules that ran, skipped for the rules gated and why, findings for the violations, and areas for the review item outcomes. The design file is then deleted. agni results reads the document alone and renders the same markdown, byte for byte, because check, review and results render through the same writers.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="12" y="40" width="136" height="40" rx="4"/>
+    <rect x="354" y="40" width="136" height="40" rx="4"/>
+    <rect x="518" y="40" width="110" height="40" rx="4"/>
+  </g>
+  <rect x="12" y="110" width="136" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.4"/>
+  <rect x="176" y="30" width="150" height="158" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <line x1="176" y1="58" x2="326" y2="58" stroke="var(--accent-color)" stroke-width="1" opacity="0.6"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="64">agni check</text>
+    <text x="366" y="64">agni results</text>
+    <text x="24" y="132" opacity="0.6">design.kicad_sch</text>
+    <text x="188" y="48" fill="var(--accent-color)">run.results.json</text>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.85">
+    <text x="188" y="76">meta</text>
+    <text x="188" y="92">design</text>
+    <text x="188" y="108">run</text>
+    <text x="188" y="124">catalog</text>
+    <text x="188" y="140">skipped</text>
+    <text x="188" y="156">findings</text>
+    <text x="188" y="172">areas</text>
+  </g>
+  <g font-size="9.5" fill="currentColor" opacity="0.6">
+    <text x="246" y="76">tool, build</text>
+    <text x="246" y="92">content hash</text>
+    <text x="246" y="108">tiers attached</text>
+    <text x="246" y="124">rules that ran</text>
+    <text x="246" y="140">gated, and why</text>
+    <text x="246" y="156">violations</text>
+    <text x="246" y="172">item outcomes</text>
+  </g>
+  <g font-size="10.5" fill="currentColor" opacity="0.8">
+    <text x="530" y="64">same markdown</text>
+  </g>
+  <g font-size="10" fill="currentColor" opacity="0.6">
+    <text x="24" y="164">rm after the run</text>
+    <text x="530" y="100">identical to the</text>
+    <text x="530" y="114">live run's output</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.6" fill="none">
+    <path d="M148,60 L172,60"/>
+    <path d="M326,60 L350,60"/>
+    <path d="M490,60 L514,60"/>
+    <path d="M80,110 L80,84"/>
+  </g>
+  <g fill="currentColor" opacity="0.6">
+    <path d="M172,56 L176,60 L172,64 Z"/>
+    <path d="M350,56 L354,60 L350,64 Z"/>
+    <path d="M514,56 L518,60 L514,64 Z"/>
+    <path d="M76,84 L80,80 L84,84 Z"/>
+  </g>
+  <text x="320" y="216" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the test deletes the design before it re-renders, so the document alone carries the run</text>
+  <text x="320" y="232" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">check, review and results render through the same writers</text>
+</svg>

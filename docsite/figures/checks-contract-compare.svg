@@ -1,0 +1,41 @@
+<svg viewBox="0 0 640 252" role="img" aria-labelledby="checks-contract-compare-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="checks-contract-compare-title">How agni results --compare splits two results documents. Two overlapping ellipses hold the entities each tool flagged: the left one the entities agni flagged in ours.json, the right one the entities kicad-cli flagged in theirs.json. The split gives three sets, only agni, both, and only kicad-cli, keyed on the entity and never on rule names. Below, a pin finding on R1 pin 2 from one tool and a component finding on R1 from the other both key to component R1, so the difference in granularity is not a disagreement.</title>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.7">
+    <text x="110" y="24">ours.json</text>
+    <text x="450" y="24">theirs.json</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5">
+    <ellipse cx="240" cy="96" rx="150" ry="62"/>
+    <ellipse cx="400" cy="96" rx="150" ry="62"/>
+  </g>
+  <g font-size="11" fill="currentColor" opacity="0.85" text-anchor="middle">
+    <text x="160" y="92">only agni</text>
+    <text x="480" y="92">only kicad-cli</text>
+  </g>
+  <text x="320" y="92" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">both</text>
+  <g font-size="10" fill="currentColor" opacity="0.6" text-anchor="middle">
+    <text x="160" y="110">entities we flagged</text>
+    <text x="480" y="110">entities they flagged</text>
+    <text x="320" y="110">overlap</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="60" y="174" width="120" height="28" rx="4"/>
+    <rect x="270" y="174" width="100" height="28" rx="4"/>
+    <rect x="460" y="174" width="120" height="28" rx="4"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="72" y="192">R1 pin 2</text>
+    <text x="282" y="192" fill="var(--accent-color)">component R1</text>
+    <text x="472" y="192">R1</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.6" fill="none">
+    <path d="M180,188 L266,188"/>
+    <path d="M460,188 L374,188"/>
+  </g>
+  <g fill="currentColor" opacity="0.6">
+    <path d="M262,184 L266,188 L262,192 Z"/>
+    <path d="M378,184 L374,188 L378,192 Z"/>
+  </g>
+  <text x="320" y="226" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a pin finding keys to its component, so granularity is not a disagreement</text>
+  <text x="320" y="242" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">rule co-occurrence across the overlap is reported as an observation, never asserted</text>
+</svg>
