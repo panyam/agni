@@ -22,6 +22,8 @@ type placedLabel struct {
 	maxWidth    int64     // world-space width to condense into (0 = unbounded); see boxTextWidth
 	runs        []textRun // the text split by markup, nil when it draws as one plain run
 	font        string    // the text's own font family (geom.Field.font), "" for the sheet's
+	refDes      string    // the part a placement field belongs to, "" for any other text
+	kind        string    // "cell" for a part's Cell field (geom.PackedLabel.kind), "" otherwise
 }
 
 // collectLabels gathers all schematic text for a sheet in world (Y-up) coordinates:
@@ -71,6 +73,10 @@ func collectLabels(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, style S
 			add(f.Origin.X, f.Origin.Y, f.Value, mk, f.Height, rot+f.RotationDeg, f.Justify, style.Field, 0)
 			if len(out) > n {
 				out[n].font = f.GetFont()
+				out[n].refDes = pl.GetRefDes()
+				if f.GetName() == "Cell" {
+					out[n].kind = "cell"
+				}
 			}
 		}
 	}
@@ -155,14 +161,14 @@ func worksheetLabels(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, textH
 	for i := 0; i+1 < len(fl.colX); i++ {
 		cx := (fl.colX[i] + fl.colX[i+1]) / 2
 		label := fl.colLabel(i)
-		out = append(out, placedLabel{cx, fl.ot - fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
-		out = append(out, placedLabel{cx, fl.ob + fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+		out = append(out, placedLabel{cx, fl.ot - fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, "", "", ""})
+		out = append(out, placedLabel{cx, fl.ob + fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, "", "", ""})
 	}
 	for i := 0; i+1 < len(fl.rowY); i++ {
 		cy := (fl.rowY[i] + fl.rowY[i+1]) / 2
 		label := fl.rowLabel(i)
-		out = append(out, placedLabel{fl.ol + fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
-		out = append(out, placedLabel{fl.or - fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+		out = append(out, placedLabel{fl.ol + fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, "", "", ""})
+		out = append(out, placedLabel{fl.or - fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, "", "", ""})
 	}
 	// Title-block field text from the shared grid, each cell at its cell's center-left. Row 0 is
 	// the top; geom is Y-up, so weight accumulates downward from the box top edge.
@@ -183,7 +189,7 @@ func worksheetLabels(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, textH
 				if cell.text == "" {
 					continue
 				}
-				out = append(out, placedLabel{bx + int64(cell.x0*float64(bw)) + indent, cy, cell.text, th, 0, "left center", style.Annotation, 0, nil, ""})
+				out = append(out, placedLabel{bx + int64(cell.x0*float64(bw)) + indent, cy, cell.text, th, 0, "left center", style.Annotation, 0, nil, "", "", ""})
 			}
 		}
 	}

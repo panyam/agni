@@ -57,6 +57,7 @@ interface LabelInit {
   runs?: { text: string; kind: number }[];
   fontFamily?: string;
   textKind?: string;
+  refDes?: string;
 }
 
 export function labelColumns(labels: LabelInit[]): PackedLabels {
@@ -73,5 +74,6 @@ export function labelColumns(labels: LabelInit[]): PackedLabels {
   });
   // As the Go packer does, a kind column only when some label has a kind, its strings after the records'.
   const kinds = labels.some((l) => l.textKind) ? labels.map((l) => t.of(l.textKind)) : [];
-  return create(PackedLabelsSchema, { strings: t.list, records: new Uint8Array(view.buffer), runs, fonts, kinds });
+  const refDes = labels.some((l) => l.refDes) ? labels.map((l) => t.of(l.refDes)) : [];
+  return create(PackedLabelsSchema, { strings: t.list, records: new Uint8Array(view.buffer), runs, fonts, kinds, refDes });
 }
