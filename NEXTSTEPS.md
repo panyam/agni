@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `b3d49225f`.
+Last pruned 2026-12-15, at `6e2829576`.
 
 ## At a glance
 
@@ -31,6 +31,14 @@ Last pruned 2026-12-14, at `b3d49225f`.
   listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
   `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
   published, then judged. It needs `make setup` and `make samples-oracle`.
+- **Datasheet upload (#2577, P1, under #2505 and #1711).** PR 2579 (6e2829576) did part 1:
+  `agnids datasheets create <pdf>` makes a datasheet (`CreateDatasheet`, id is the PDF's sha256) and
+  prints its URL. `agnids push <url> <pdf> --pages A-B` extracts the range with pdf2doc in 20-page
+  runs on the laptop and stores one part per page in the shared parts store, one record per page, so
+  ranges push in parallel and gaps are normal. `blobrefs` keeps pushed pages and PDFs from both
+  sweeps. Next: #2578, the workbench landing page with a create form (plan on the issue, open
+  questions there), then #2577 PR 2, the same Uploader as `agnids serve --role prepare`, not in the
+  chart. #2537 (P1) moves specs, drafts and the listing into `--store`.
 - **#2505, shared datasheet corpus** (9 of 11, active). PR 2527 (401dfe96a) closed #2523: agni
   reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
   PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
