@@ -3318,8 +3318,9 @@ impl SourceChange {
         }
     }
 }
-/// Operation is one piece of the server's long-running work on a design, today the preparation a
-/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+/// Operation is one piece of the server's long-running work on a design, such as the preparation a
+/// write starts, making the design's parts (agni issue 2318), or on a datasheet, reading a PDF
+/// uploaded alone into page parts (agni issue 2577). Writes that arrive while their design
 /// is still queued share its next preparation, so each finishes with it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Operation {
@@ -3329,8 +3330,8 @@ pub struct Operation {
     /// design is the design the work is on, "designs/{design}".
     #[prost(string, tag="2")]
     pub design: ::prost::alloc::string::String,
-    /// kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-    /// SnapshotService.PrepareSnapshot.
+    /// kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+    /// SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
     #[prost(string, tag="3")]
     pub kind: ::prost::alloc::string::String,
     #[prost(enumeration="OperationState", tag="4")]
@@ -3363,6 +3364,16 @@ pub struct Operation {
     /// the definition names one.
     #[prost(string, tag="13")]
     pub snapshot: ::prost::alloc::string::String,
+    /// datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+    /// issue 2577).
+    #[prost(string, tag="14")]
+    pub datasheet: ::prost::alloc::string::String,
+    /// pages_done and pages count the datasheet's pages read so far, out of how many this operation
+    /// reads: the ones the datasheet lacked when it started.
+    #[prost(int32, tag="15")]
+    pub pages_done: i32,
+    #[prost(int32, tag="16")]
+    pub pages: i32,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetOperationRequest {
@@ -3401,7 +3412,7 @@ pub struct WaitOperationRequest {
 #[repr(i32)]
 pub enum OperationState {
     Unspecified = 0,
-    /// QUEUED: waiting for its design's turn.
+    /// QUEUED: waiting for its design's turn, or for a preparer to take its datasheet.
     Queued = 1,
     Running = 2,
     Done = 3,

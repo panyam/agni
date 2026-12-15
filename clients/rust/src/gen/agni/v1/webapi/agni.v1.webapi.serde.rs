@@ -36855,6 +36855,15 @@ impl serde::Serialize for Operation {
         if !self.snapshot.is_empty() {
             len += 1;
         }
+        if !self.datasheet.is_empty() {
+            len += 1;
+        }
+        if self.pages_done != 0 {
+            len += 1;
+        }
+        if self.pages != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Operation", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -36899,6 +36908,15 @@ impl serde::Serialize for Operation {
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
         }
+        if !self.datasheet.is_empty() {
+            struct_ser.serialize_field("datasheet", &self.datasheet)?;
+        }
+        if self.pages_done != 0 {
+            struct_ser.serialize_field("pagesDone", &self.pages_done)?;
+        }
+        if self.pages != 0 {
+            struct_ser.serialize_field("pages", &self.pages)?;
+        }
         struct_ser.end()
     }
 }
@@ -36926,6 +36944,10 @@ impl<'de> serde::Deserialize<'de> for Operation {
             "doneTime",
             "draft",
             "snapshot",
+            "datasheet",
+            "pages_done",
+            "pagesDone",
+            "pages",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -36943,6 +36965,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
             DoneTime,
             Draft,
             Snapshot,
+            Datasheet,
+            PagesDone,
+            Pages,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -36977,6 +37002,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
                             "doneTime" | "done_time" => Ok(GeneratedField::DoneTime),
                             "draft" => Ok(GeneratedField::Draft),
                             "snapshot" => Ok(GeneratedField::Snapshot),
+                            "datasheet" => Ok(GeneratedField::Datasheet),
+                            "pagesDone" | "pages_done" => Ok(GeneratedField::PagesDone),
+                            "pages" => Ok(GeneratedField::Pages),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -37009,6 +37037,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
                 let mut done_time__ = None;
                 let mut draft__ = None;
                 let mut snapshot__ = None;
+                let mut datasheet__ = None;
+                let mut pages_done__ = None;
+                let mut pages__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -37095,6 +37126,28 @@ impl<'de> serde::Deserialize<'de> for Operation {
                             }
                             snapshot__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Datasheet => {
+                            if datasheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheet"));
+                            }
+                            datasheet__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PagesDone => {
+                            if pages_done__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pagesDone"));
+                            }
+                            pages_done__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Pages => {
+                            if pages__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pages"));
+                            }
+                            pages__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                     }
                 }
                 Ok(Operation {
@@ -37111,6 +37164,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
                     done_time: done_time__,
                     draft: draft__.unwrap_or_default(),
                     snapshot: snapshot__.unwrap_or_default(),
+                    datasheet: datasheet__.unwrap_or_default(),
+                    pages_done: pages_done__.unwrap_or_default(),
+                    pages: pages__.unwrap_or_default(),
                 })
             }
         }

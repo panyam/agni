@@ -200,8 +200,9 @@ public final class OperationServiceGrpc {
     /**
      * <pre>
      * ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-     * `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-     * keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+     * `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+     * datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+     * Any other filter is INVALID_ARGUMENT.
      * </pre>
      */
     default void listOperations(io.github.panyam.agni.v1.webapi.ListOperationsRequest request,
@@ -281,8 +282,9 @@ public final class OperationServiceGrpc {
     /**
      * <pre>
      * ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-     * `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-     * keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+     * `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+     * datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+     * Any other filter is INVALID_ARGUMENT.
      * </pre>
      */
     public void listOperations(io.github.panyam.agni.v1.webapi.ListOperationsRequest request,
@@ -343,8 +345,9 @@ public final class OperationServiceGrpc {
     /**
      * <pre>
      * ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-     * `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-     * keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+     * `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+     * datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+     * Any other filter is INVALID_ARGUMENT.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.ListOperationsResponse listOperations(io.github.panyam.agni.v1.webapi.ListOperationsRequest request) throws io.grpc.StatusException {
@@ -403,8 +406,9 @@ public final class OperationServiceGrpc {
     /**
      * <pre>
      * ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-     * `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-     * keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+     * `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+     * datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+     * Any other filter is INVALID_ARGUMENT.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.ListOperationsResponse listOperations(io.github.panyam.agni.v1.webapi.ListOperationsRequest request) {
@@ -464,8 +468,9 @@ public final class OperationServiceGrpc {
     /**
      * <pre>
      * ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-     * `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-     * keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+     * `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+     * datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+     * Any other filter is INVALID_ARGUMENT.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListOperationsResponse> listOperations(

@@ -21,7 +21,7 @@ public enum OperationState
   OPERATION_STATE_UNSPECIFIED(0),
   /**
    * <pre>
-   * QUEUED: waiting for its design's turn.
+   * QUEUED: waiting for its design's turn, or for a preparer to take its datasheet.
    * </pre>
    *
    * <code>OPERATION_STATE_QUEUED = 1;</code>
@@ -57,7 +57,7 @@ public enum OperationState
   public static final int OPERATION_STATE_UNSPECIFIED_VALUE = 0;
   /**
    * <pre>
-   * QUEUED: waiting for its design's turn.
+   * QUEUED: waiting for its design's turn, or for a preparer to take its datasheet.
    * </pre>
    *
    * <code>OPERATION_STATE_QUEUED = 1;</code>

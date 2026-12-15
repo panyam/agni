@@ -12,11 +12,12 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/operations.proto.
  */
 export const file_agni_v1_webapi_operations: GenFile = /*@__PURE__*/
-  fileDesc("Ch9hZ25pL3YxL3dlYmFwaS9vcGVyYXRpb25zLnByb3RvEg5hZ25pLnYxLndlYmFwaSLmAgoJT3BlcmF0aW9uEgwKBG5hbWUYASABKAkSDgoGZGVzaWduGAIgASgJEgwKBGtpbmQYAyABKAkSLQoFc3RhdGUYBCABKA4yHi5hZ25pLnYxLndlYmFwaS5PcGVyYXRpb25TdGF0ZRIWCg5wcm9kdWNlcnNfZG9uZRgFIAEoBRIRCglwcm9kdWNlcnMYBiABKAUSDQoFZXJyb3IYByABKAkSEgoKZ2VuZXJhdGlvbhgIIAEoAxIvCgtjcmVhdGVfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLdXBkYXRlX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCWRvbmVfdGltZRgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFZHJhZnQYDCABKAkSEAoIc25hcHNob3QYDSABKAkiIwoTR2V0T3BlcmF0aW9uUmVxdWVzdBIMCgRuYW1lGAEgASgJIk4KFUxpc3RPcGVyYXRpb25zUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIOCgZmaWx0ZXIYAyABKAkiYAoWTGlzdE9wZXJhdGlvbnNSZXNwb25zZRItCgpvcGVyYXRpb25zGAEgAygLMhkuYWduaS52MS53ZWJhcGkuT3BlcmF0aW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSI4ChRXYWl0T3BlcmF0aW9uUmVxdWVzdBIMCgRuYW1lGAEgASgJEhIKCnRpbWVvdXRfbXMYAiABKAMqoAEKDk9wZXJhdGlvblN0YXRlEh8KG09QRVJBVElPTl9TVEFURV9VTlNQRUNJRklFRBAAEhoKFk9QRVJBVElPTl9TVEFURV9RVUVVRUQQARIbChdPUEVSQVRJT05fU1RBVEVfUlVOTklORxACEhgKFE9QRVJBVElPTl9TVEFURV9ET05FEAMSGgoWT1BFUkFUSU9OX1NUQVRFX0ZBSUxFRBAEMpUCChBPcGVyYXRpb25TZXJ2aWNlEk4KDEdldE9wZXJhdGlvbhIjLmFnbmkudjEud2ViYXBpLkdldE9wZXJhdGlvblJlcXVlc3QaGS5hZ25pLnYxLndlYmFwaS5PcGVyYXRpb24SXwoOTGlzdE9wZXJhdGlvbnMSJS5hZ25pLnYxLndlYmFwaS5MaXN0T3BlcmF0aW9uc1JlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5MaXN0T3BlcmF0aW9uc1Jlc3BvbnNlElAKDVdhaXRPcGVyYXRpb24SJC5hZ25pLnYxLndlYmFwaS5XYWl0T3BlcmF0aW9uUmVxdWVzdBoZLmFnbmkudjEud2ViYXBpLk9wZXJhdGlvbkIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch9hZ25pL3YxL3dlYmFwaS9vcGVyYXRpb25zLnByb3RvEg5hZ25pLnYxLndlYmFwaSKcAwoJT3BlcmF0aW9uEgwKBG5hbWUYASABKAkSDgoGZGVzaWduGAIgASgJEgwKBGtpbmQYAyABKAkSLQoFc3RhdGUYBCABKA4yHi5hZ25pLnYxLndlYmFwaS5PcGVyYXRpb25TdGF0ZRIWCg5wcm9kdWNlcnNfZG9uZRgFIAEoBRIRCglwcm9kdWNlcnMYBiABKAUSDQoFZXJyb3IYByABKAkSEgoKZ2VuZXJhdGlvbhgIIAEoAxIvCgtjcmVhdGVfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLdXBkYXRlX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCWRvbmVfdGltZRgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFZHJhZnQYDCABKAkSEAoIc25hcHNob3QYDSABKAkSEQoJZGF0YXNoZWV0GA4gASgJEhIKCnBhZ2VzX2RvbmUYDyABKAUSDQoFcGFnZXMYECABKAUiIwoTR2V0T3BlcmF0aW9uUmVxdWVzdBIMCgRuYW1lGAEgASgJIk4KFUxpc3RPcGVyYXRpb25zUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIOCgZmaWx0ZXIYAyABKAkiYAoWTGlzdE9wZXJhdGlvbnNSZXNwb25zZRItCgpvcGVyYXRpb25zGAEgAygLMhkuYWduaS52MS53ZWJhcGkuT3BlcmF0aW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSI4ChRXYWl0T3BlcmF0aW9uUmVxdWVzdBIMCgRuYW1lGAEgASgJEhIKCnRpbWVvdXRfbXMYAiABKAMqoAEKDk9wZXJhdGlvblN0YXRlEh8KG09QRVJBVElPTl9TVEFURV9VTlNQRUNJRklFRBAAEhoKFk9QRVJBVElPTl9TVEFURV9RVUVVRUQQARIbChdPUEVSQVRJT05fU1RBVEVfUlVOTklORxACEhgKFE9QRVJBVElPTl9TVEFURV9ET05FEAMSGgoWT1BFUkFUSU9OX1NUQVRFX0ZBSUxFRBAEMpUCChBPcGVyYXRpb25TZXJ2aWNlEk4KDEdldE9wZXJhdGlvbhIjLmFnbmkudjEud2ViYXBpLkdldE9wZXJhdGlvblJlcXVlc3QaGS5hZ25pLnYxLndlYmFwaS5PcGVyYXRpb24SXwoOTGlzdE9wZXJhdGlvbnMSJS5hZ25pLnYxLndlYmFwaS5MaXN0T3BlcmF0aW9uc1JlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5MaXN0T3BlcmF0aW9uc1Jlc3BvbnNlElAKDVdhaXRPcGVyYXRpb24SJC5hZ25pLnYxLndlYmFwaS5XYWl0T3BlcmF0aW9uUmVxdWVzdBoZLmFnbmkudjEud2ViYXBpLk9wZXJhdGlvbkIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
- * Operation is one piece of the server's long-running work on a design, today the preparation a
- * write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+ * Operation is one piece of the server's long-running work on a design, such as the preparation a
+ * write starts, making the design's parts (agni issue 2318), or on a datasheet, reading a PDF
+ * uploaded alone into page parts (agni issue 2577). Writes that arrive while their design
  * is still queued share its next preparation, so each finishes with it.
  *
  * @generated from message agni.v1.webapi.Operation
@@ -37,8 +38,8 @@ export type Operation = Message<"agni.v1.webapi.Operation"> & {
   design: string;
 
   /**
-   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-   * SnapshotService.PrepareSnapshot.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
    *
    * @generated from field: string kind = 3;
    */
@@ -109,6 +110,27 @@ export type Operation = Message<"agni.v1.webapi.Operation"> & {
    * @generated from field: string snapshot = 13;
    */
   snapshot: string;
+
+  /**
+   * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+   * issue 2577).
+   *
+   * @generated from field: string datasheet = 14;
+   */
+  datasheet: string;
+
+  /**
+   * pages_done and pages count the datasheet's pages read so far, out of how many this operation
+   * reads: the ones the datasheet lacked when it started.
+   *
+   * @generated from field: int32 pages_done = 15;
+   */
+  pagesDone: number;
+
+  /**
+   * @generated from field: int32 pages = 16;
+   */
+  pages: number;
 };
 
 /**
@@ -226,7 +248,7 @@ export enum OperationState {
   UNSPECIFIED = 0,
 
   /**
-   * QUEUED: waiting for its design's turn.
+   * QUEUED: waiting for its design's turn, or for a preparer to take its datasheet.
    *
    * @generated from enum value: OPERATION_STATE_QUEUED = 1;
    */
@@ -279,8 +301,9 @@ export const OperationService: GenService<{
   },
   /**
    * ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-   * `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-   * keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+   * `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+   * datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+   * Any other filter is INVALID_ARGUMENT.
    *
    * @generated from rpc agni.v1.webapi.OperationService.ListOperations
    */

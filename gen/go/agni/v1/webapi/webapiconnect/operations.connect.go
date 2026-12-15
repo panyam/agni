@@ -50,8 +50,9 @@ type OperationServiceClient interface {
 	// is NOT_FOUND.
 	GetOperation(context.Context, *webapi.GetOperationRequest) (*webapi.Operation, error)
 	// ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-	// `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-	// keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+	// `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+	// datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+	// Any other filter is INVALID_ARGUMENT.
 	ListOperations(context.Context, *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error)
 	// WaitOperation answers the operation once it is done or failed, or as it stands when timeout
 	// passes first, as AIP-151's Wait does. A timeout of 0 uses the server's limit, a minute.
@@ -130,8 +131,9 @@ type OperationServiceHandler interface {
 	// is NOT_FOUND.
 	GetOperation(context.Context, *webapi.GetOperationRequest) (*webapi.Operation, error)
 	// ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-	// `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-	// keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+	// `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+	// datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+	// Any other filter is INVALID_ARGUMENT.
 	ListOperations(context.Context, *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error)
 	// WaitOperation answers the operation once it is done or failed, or as it stands when timeout
 	// passes first, as AIP-151's Wait does. A timeout of 0 uses the server's limit, a minute.
