@@ -46,6 +46,9 @@ export interface LandingDeps {
   origin: string;
   // copy puts text on the clipboard.
   copy: (text: string) => Promise<void>;
+  // addParts fills in Add a datasheet's part numbers, as /datasheets/?add=MPN asks when the resolve
+  // page finds no datasheet for a part (agni issue 2595).
+  addParts?: string;
 }
 
 function Search(props: { catalog: Resource<Catalog> }) {
@@ -295,7 +298,7 @@ function AddDatasheet(props: { deps: LandingDeps }) {
         </Show>
         <label class="ld-field">
           Part numbers
-          <input class="ld-parts" ref={parts} placeholder="TXB0104PWR, TXB0104RUTR" />
+          <input class="ld-parts" ref={parts} placeholder="TXB0104PWR, TXB0104RUTR" value={props.deps.addParts ?? ""} />
         </label>
         <label class="ld-field">
           Maker
