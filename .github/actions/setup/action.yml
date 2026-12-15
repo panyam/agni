@@ -51,8 +51,8 @@ runs:
     # it is unreachable.
     #
     # enableCrossOsArchive lets the Windows job restore the corpus a Linux job saved, since it is the
-    # same files on both (agni issue 2585). Every samples and remote-boards cache sets it, since the
-    # flag is part of a cache's version.
+    # same files on both (agni issue 2585). Without it a Windows cache's version carries a
+    # windows-only mark and never matches Linux's. On Linux the flag leaves the version as it was.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: tools/samples
