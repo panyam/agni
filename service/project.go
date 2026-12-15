@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"regexp"
 	"slices"
 	"sort"
@@ -11,8 +12,10 @@ import (
 	"strings"
 
 	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/readers/formats"
 )
@@ -216,6 +219,8 @@ type ProjectService struct {
 	series SeriesRecords
 	// designs archives the designs a forced delete holds, set by WithDesigns (agni issue 2431).
 	designs *DesignService
+	// ruleSets lists the rule sets the server keeps, set by WithFolderRuleSets (agni issue 2599).
+	ruleSets func(context.Context) ([]*storepb.KeptRecord, error)
 }
 
 // ProjectRecords keeps the projects a server stores, each a title and its default packs (agni issue
@@ -249,6 +254,13 @@ func (s *ProjectService) WithRecords(records ProjectRecords) *ProjectService {
 	return s
 }
 
+// WithFolderRuleSets lets a project a mounted folder declares apply the rule sets linked from that
+// folder, and returns s (agni issue 2599). list returns every rule set the server keeps.
+func (s *ProjectService) WithFolderRuleSets(list func(context.Context) ([]*storepb.KeptRecord, error)) *ProjectService {
+	s.ruleSets = list
+	return s
+}
+
 // GetProject returns one project by resource name. A malformed name is ErrInvalidArgument and a
 // well-formed name for a project that does not exist is ErrNotFound, so a client can tell a typo
 // from a project it lacks.
@@ -257,8 +269,10 @@ func (s *ProjectService) GetProject(ctx context.Context, req *webapi.GetProjectR
 	if !ok {
 		return nil, fmt.Errorf("%w: %q is not a project resource name (want \"projects/{project}\")", ErrInvalidArgument, req.GetName())
 	}
-	if p, err := s.mounted(ctx, req.GetName()); err == nil || !errors.Is(err, ErrNotFound) {
-		return p, err
+	if p, err := s.mounted(ctx, req.GetName()); err == nil {
+		return s.applyingLinked(ctx, p)
+	} else if !errors.Is(err, ErrNotFound) {
+		return nil, err
 	}
 	if s.records != nil {
 		return s.records.Get(ctx, id)
@@ -283,8 +297,15 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 	}
 	var all []*webapi.Project
 	if s.store != nil {
-		if all, err = s.store.Projects(ctx); err != nil {
+		mounted, err := s.store.Projects(ctx)
+		if err != nil {
 			return nil, err
+		}
+		for _, p := range mounted {
+			if p, err = s.applyingLinked(ctx, p); err != nil {
+				return nil, err
+			}
+			all = append(all, p)
 		}
 	}
 	if s.records != nil {
@@ -312,6 +333,48 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 		resp.Projects = append(resp.Projects, kept[i])
 	}
 	return resp, nil
+}
+
+// applyingLinked returns p, a project a mounted folder declares, with the rule sets linked from that
+// folder added to its default rule sets (agni issue 2599). A rule set counts when its link reads the
+// same mount and the same folder as p, at any ref, so one pinned at a tag counts too. A link that
+// names the folder's project.yaml names the folder. p's own default rule sets stay first. Nothing is
+// written, so a link or an unlink shows at the next read, and p stays read-only.
+func (s *ProjectService) applyingLinked(ctx context.Context, p *webapi.Project) (*webapi.Project, error) {
+	if s.ruleSets == nil {
+		return p, nil
+	}
+	at, err := mounts.ParseURI(p.GetUri())
+	if err != nil {
+		return p, nil
+	}
+	sets, err := s.ruleSets(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var linked []string
+	for _, r := range sets {
+		src := r.GetSource()
+		if !keptLinked(r) || src.GetMount() != at.Mount {
+			continue
+		}
+		folder := src.GetPath()
+		if path.Base(folder) == ProjectDescriptorName {
+			if folder = path.Dir(folder); folder == "." {
+				folder = ""
+			}
+		}
+		if folder == at.Path {
+			linked = append(linked, r.GetName())
+		}
+	}
+	if len(linked) == 0 {
+		return p, nil
+	}
+	slices.Sort(linked)
+	out := proto.Clone(p).(*webapi.Project)
+	out.DefaultRuleSets = appendNew(p.GetDefaultRuleSets(), linked...)
+	return out, nil
 }
 
 // keptNames checks a list of names of kind k, such as a project's default rule sets or a design's

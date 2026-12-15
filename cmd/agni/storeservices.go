@@ -137,7 +137,8 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			spawn(func() { sweepRecords(ctx, sw, log) })
 		}
 		seriesRecs = projects.NewSeries(recs[storeSeriesDir])
-		projectSvc.WithRecords(projectRecs).WithSeries(seriesRecs)
+		// A mounted folder's project applies the rule sets linked from that folder (agni issue 2599).
+		projectSvc.WithRecords(projectRecs).WithSeries(seriesRecs).WithFolderRuleSets(sets.Records)
 		// Designs stored before series move into series once (agni issue 2435).
 		if err := moveIntoSeries(ctx, st, dirStore, seriesRecs, projectRecs, log); err != nil {
 			return nil, nil, nil, err

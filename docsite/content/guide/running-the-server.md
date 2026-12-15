@@ -320,10 +320,27 @@ server has none of its own to list. A `project.yaml` that declares `intent:` is 
 intent belongs in each design's `design.yaml`.
 
 When the folder's `design.yaml` extends the project, `agni designs push` keeps both parts itself,
-under the project's `name:`. The design then reads under the library. A new series goes in the
-stored project that checks under the rule set by default, made when the server has none, so a check
-of the design by name runs the project's rules with no `--rule-set`. One the server holds with the
-same hash is left alone, and `--no-project` skips both.
+under the project's `name:`. The design then reads under the library. One the server holds with the
+same hash is left alone, and `--no-project` skips both. A check of the design by name runs the
+project's rules with no `--rule-set` when the project its series sits in applies the rule set.
+
+Picture a server that mounts the team's folder and links the folder's library and rule set from it.
+The folder's `project.yaml` declares a project of the same `name:`, and the server serves it
+read-only. That project applies every rule set linked from its folder, at any ref, after its own
+default rule sets (agni issue 2599). So both of these put the board in that project, and the board
+gets the folder's checklists:
+
+```bash
+agni designs push boards/gateway --project gateway --yes --remote http://localhost:8080
+agni designs push boards/gateway-rev-b --new-series --yes --remote http://localhost:8080
+```
+
+Without `--project`, a new series goes in the project whose id the `project.yaml` declares when it
+applies the rule set, else in the first project that applies it. push makes a project only when
+none applies it. A new series with a `--project` that doesn't apply the rule set is refused before
+push writes anything, and the refusal names `agni projects rulesets`. A push that appends to a
+series whose project doesn't apply it goes through with a warning, and `agni projects add <project>
+<design>` moves the series. push ends with a note naming the project the series sits in.
 
 A report keeps such a check under the design, and says later whether the design's files, a library
 or a rule set changed since it ran:

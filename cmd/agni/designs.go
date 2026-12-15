@@ -350,12 +350,19 @@ it needs --append or --new-series.
 The revision's id is --id, else design.yaml's name while no design holds it, else one the server
 assigns. Its predecessor is --predecessor or design.yaml's predecessor, else the series' latest.
 
-When the design.yaml extends a project.yaml, push first keeps that project as a library and a rule
-set, the way agni libraries push and agni rulesets push do, under the project's name (agni issue
-2451). One the server already holds with the same hash is left alone. The design then reads under
-the library, so its symbols, bom_mapping and lexicon apply. A new series goes in the project that
-checks under the rule set by default, made when the server has none and no --project is given, so a
-check of the design by name applies the project's rules. --no-project skips all of it.`,
+When the design.yaml extends a project.yaml, push keeps that project as a library and a rule set,
+the way agni libraries push and agni rulesets push do, under the project's name (agni issue 2451).
+One the server already holds with the same hash is left alone. The design then reads under the
+library, so its symbols, bom_mapping and lexicon apply. A check of the design applies the rule set
+when the project its series sits in lists it among its default rule sets. A project a mounted
+folder's project.yaml declares lists the rule sets linked from that folder (agni issue 2599).
+
+Without --project, a new series goes in the project whose id the project.yaml declares when that
+project applies the rule set, else in the first project that applies it. push makes a project only
+when none applies it. A new series with a --project that doesn't apply the rule set is refused
+before push writes anything. A push appending to a series whose project doesn't apply it goes
+through and warns, naming agni projects rulesets and agni projects add as the fixes. push ends with
+a note naming the project the series sits in. --no-project skips all of it.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if po.append && po.newSeries {
@@ -365,21 +372,18 @@ check of the design by name applies the project's rules. --no-project skips all 
 			if err != nil {
 				return err
 			}
+			o := po
 			if !noProject {
-				if po.library, po.ruleSet, po.projectTitle, err = c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0]); err != nil {
+				x, err := c.pushExtends(cmd.Context(), cmd.OutOrStdout(), args[0])
+				if err != nil {
 					return err
 				}
+				o.library, o.ruleSet, o.projectID, o.projectTitle, o.keep = x.library, x.ruleSet, x.id, x.title, x.keep
 			}
-			o := po
 			o.in = cmd.InOrStdin()
 			o.tty = isTerminal(o.in)
-			if err := c.push(cmd.Context(), cmd.OutOrStdout(), args[0], o); err != nil {
-				return err
-			}
-			if o.library != "" {
-				fmt.Fprintf(cmd.ErrOrStderr(), "note: the design reads under %s, and a check of it applies %s through its project with no --rule-set\n", o.library, o.ruleSet)
-			}
-			return nil
+			o.errw = cmd.ErrOrStderr()
+			return c.push(cmd.Context(), cmd.OutOrStdout(), args[0], o)
 		},
 	}
 	push.Flags().BoolVar(&noProject, "no-project", false, "do not keep the project.yaml the design.yaml extends as a library and a rule set")
@@ -761,27 +765,34 @@ func (c *designsClient) artifactName(ctx context.Context, arg, artifact string) 
 	return service.ArtifactName(designID(name), artifact), nil
 }
 
-// pushExtends keeps the project.yaml that dir's design.yaml extends as a library and a rule set,
-// under the project's name, and returns their names and the project's title (agni issues 1746, 2451).
-// A design.yaml extending nothing returns "". One the server holds with the same hash is not written
-// again. An extends naming a mount:// URI names a project this machine cannot read, so it is noted
-// and skipped.
-func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (library, ruleSet, title string, err error) {
+// extended is what dir's design.yaml extends: the library and rule set push keeps from its
+// project.yaml, under the project's name, and the project's id and title. keep keeps the two.
+type extended struct {
+	library, ruleSet, id, title string
+	keep                        func() error
+}
+
+// pushExtends reads the project.yaml that dir's design.yaml extends, and returns what keep would keep
+// from it as a library and a rule set (agni issues 1746, 2451). It writes nothing, so push can refuse
+// before keep runs (agni issue 2599). A design.yaml extending nothing returns a zero extended. One the
+// server holds with the same hash is not written again. An extends naming a mount:// URI names a
+// project this machine cannot read, so it is noted and skipped.
+func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (extended, error) {
 	extends := readLocalDescriptor(filepath.Join(dir, service.DesignDescriptorName)).Extends
 	if extends == "" {
-		return "", "", "", nil
+		return extended{}, nil
 	}
 	if strings.Contains(extends, "://") {
 		fmt.Fprintf(w, "note: the design extends %s, which push cannot read; keep it with agni libraries push and agni rulesets push\n", extends)
-		return "", "", "", nil
+		return extended{}, nil
 	}
 	p, err := readLocalProject(filepath.Join(dir, filepath.FromSlash(extends)))
 	if err != nil {
-		return "", "", "", fmt.Errorf("the design's extends: %w (pass --no-project to push the design alone)", err)
+		return extended{}, fmt.Errorf("the design's extends: %w (pass --no-project to push the design alone)", err)
 	}
 	lib, set, err := service.ProjectParts(p.id, p.record)
 	if err != nil {
-		return "", "", "", fmt.Errorf("%s: %w", p.descriptor, err)
+		return extended{}, fmt.Errorf("%s: %w", p.descriptor, err)
 	}
 	// keep sends the folder for one part unless the server holds it with the same hash.
 	keep := func(want *storepb.KeptRecord, have func() (keptView, error), put func() (keptView, error)) error {
@@ -800,51 +811,67 @@ func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string
 		printKept(w, v)
 		return nil
 	}
-	err = keep(lib, func() (keptView, error) {
-		l, err := c.libs.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: lib.GetName()})
-		return libraryView(l), err
-	}, func() (keptView, error) {
-		l, err := c.libs.ImportLibraryFiles(ctx, &webapi.ImportLibraryFilesRequest{LibraryId: p.id, Title: p.title, Files: p.files.files})
-		return libraryView(l), err
-	})
-	if err != nil {
-		return "", "", "", err
+	both := func() error {
+		err := keep(lib, func() (keptView, error) {
+			l, err := c.libs.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: lib.GetName()})
+			return libraryView(l), err
+		}, func() (keptView, error) {
+			l, err := c.libs.ImportLibraryFiles(ctx, &webapi.ImportLibraryFilesRequest{LibraryId: p.id, Title: p.title, Files: p.files.files})
+			return libraryView(l), err
+		})
+		if err != nil {
+			return err
+		}
+		return keep(set, func() (keptView, error) {
+			s, err := c.sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: set.GetName()})
+			return ruleSetView(s), err
+		}, func() (keptView, error) {
+			s, err := c.sets.ImportRuleSetFiles(ctx, &webapi.ImportRuleSetFilesRequest{RuleSetId: p.id, Title: p.title, Files: p.files.files})
+			return ruleSetView(s), err
+		})
 	}
-	err = keep(set, func() (keptView, error) {
-		s, err := c.sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: set.GetName()})
-		return ruleSetView(s), err
-	}, func() (keptView, error) {
-		s, err := c.sets.ImportRuleSetFiles(ctx, &webapi.ImportRuleSetFilesRequest{RuleSetId: p.id, Title: p.title, Files: p.files.files})
-		return ruleSetView(s), err
-	})
-	if err != nil {
-		return "", "", "", err
-	}
-	return lib.GetName(), set.GetName(), orDefault(p.title, p.id), nil
+	return extended{library: lib.GetName(), ruleSet: set.GetName(), id: p.id, title: orDefault(p.title, p.id), keep: both}, nil
 }
 
-// projectApplying returns the stored project that checks under ruleSet by default, making one titled
-// title when the server has none, as AddDesigns does (agni issue 2451).
-func (c *designsClient) projectApplying(ctx context.Context, ruleSet, title string) (string, error) {
-	for token, pages := "", 0; ; pages++ {
-		resp, err := c.projects.ListProjects(ctx, &webapi.ListProjectsRequest{PageToken: token})
-		if err != nil {
-			return "", err
-		}
-		for _, p := range resp.GetProjects() {
-			if slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
-				return p.GetName(), nil
-			}
-		}
-		if token = resp.GetNextPageToken(); token == "" || pages > 10000 {
-			break
-		}
+// projectApplying returns the project a new series of a design checked under ruleSet goes in:
+// applyingProject's answer, else a new one titled title (agni issues 2451, 2599).
+func (c *designsClient) projectApplying(ctx context.Context, ruleSet, id, title string) (string, error) {
+	if name, err := c.applyingProject(ctx, ruleSet, id); name != "" || err != nil {
+		return name, err
 	}
 	p, err := c.projects.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: title, DefaultRuleSets: []string{ruleSet}}})
 	if err != nil {
 		return "", err
 	}
 	return p.GetName(), nil
+}
+
+// applyingProject returns the project id, the one a project.yaml declares, when that project applies
+// ruleSet, else the first listed that applies it, else "". After agni issue 2599 a mounted folder's
+// project applies the rule sets linked from its folder, so a push from that folder finds it and makes
+// no second project of the same title.
+func (c *designsClient) applyingProject(ctx context.Context, ruleSet, id string) (string, error) {
+	first := ""
+	for token, pages := "", 0; ; pages++ {
+		resp, err := c.projects.ListProjects(ctx, &webapi.ListProjectsRequest{PageToken: token})
+		if err != nil {
+			return "", err
+		}
+		for _, p := range resp.GetProjects() {
+			if !slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
+				continue
+			}
+			if p.GetName() == service.ProjectName(id) {
+				return p.GetName(), nil
+			}
+			if first == "" {
+				first = p.GetName()
+			}
+		}
+		if token = resp.GetNextPageToken(); token == "" || pages > 10000 {
+			return first, nil
+		}
+	}
 }
 
 // designName is the design arg names: designs/{id}, a bare id, or a series' revision,
