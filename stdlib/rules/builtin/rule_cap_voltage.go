@@ -40,9 +40,6 @@ var capVoltage = func() *check.Rule {
 	}).Rule(check.Rule{
 		Name:     "cap-voltage",
 		Severity: "error",
-		// The datasheet tier is asked for a capacitor's rated voltage, so a run can derive one no
-		// published spec states, and a review tells "every cap is rated" from "nothing states a rating".
-		ParamSymbols: check.CapRatedVoltageSymbols(),
 		Summary:  "A capacitor's datasheet rated voltage does not clear the worst rail it touches times the derate factor.",
 		Impact:   "A cap run at or above its rated voltage ages fast and fails early (ceramics also lose most of their capacitance near rating). Unlike a heuristic, the limit here is the vendor's own rated voltage, cited to its page.",
 		Remedy:   "Fit a capacitor rated above the worst rail it touches, with the derating the design's own rules call for. On ceramics, allow for the capacitance lost under applied DC bias as well.",
@@ -52,7 +49,10 @@ var capVoltage = func() *check.Rule {
 			check.KeyDistribution: check.DistOpen,
 			"evidence":            "datasheet",
 		},
-		Detail: ruleDoc("cap-voltage"),
+		// The datasheet tier is asked for a capacitor's rated voltage, so a run can derive one no
+		// published spec states, and a review tells "every cap is rated" from "nothing states a rating".
+		ParamSymbols: check.CapRatedVoltageSymbols(),
+		Detail:       ruleDoc("cap-voltage"),
 	})
 }()
 
