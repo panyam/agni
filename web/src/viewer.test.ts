@@ -528,6 +528,17 @@ describe("ViewerPresenter", () => {
     expect(h.onCompare).toHaveBeenCalledExactlyOnceWith({ mount: "m", path: "d/board-rev-c.edn" }, { nearRenames: false });
   });
 
+  // A diff link from a design's page names the other design, and the host finds its entry (agni issue
+  // 2566). A link naming the open design itself starts nothing.
+  it("starts a comparison against a stored design the link names", async () => {
+    const h = harness();
+    await h.presenter.restore({ ...emptyLocation(), mount: "m", path: "d/board.edn", design: "designs/a", against: "designs/b" });
+    expect(h.onCompare).toHaveBeenCalledExactlyOnceWith({ mount: "", path: "", design: "designs/b" }, { nearRenames: false });
+    const self = harness();
+    await self.presenter.restore({ ...emptyLocation(), mount: "m", path: "d/board.edn", design: "designs/a", against: "designs/a" });
+    expect(self.onCompare).not.toHaveBeenCalled();
+  });
+
   // A link from a diff that paired near-renames asks the comparison to pair them too.
   it("asks the comparison to pair near-renames when the link says the diff did", async () => {
     const h = harness();

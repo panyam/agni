@@ -216,7 +216,12 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/designs/bb-1.1.3`);
       await page.getByTestId("diff-with").locator("select").selectOption("designs/bb-1.1.2");
       const diff = await page.getByTestId("diff-with").locator("a.lb-open").getAttribute("href");
-      expect(diff).toMatch(/\/mounts\/uploads\/bb-1\.1\.3\/.*\/view\?against=uploads%2Fbb-1\.1\.2%2F/);
+      // The link names both designs, so the viewer reads each by name (agni issue 2566), and the
+      // comparison opens with a legend and no error.
+      expect(diff).toBe("/designs/bb-1.1.3/view?against=designs%2Fbb-1.1.2");
+      await page.goto(`${server.base}${diff}`);
+      await page.locator(".diff-legend .diff-chip").first().waitFor({ timeout: 60_000 });
+      expect(await page.locator(".diff-error").count(), await page.locator(".diff-error").allInnerTexts().then((t) => t.join(" "))).toBe(0);
 
       // Replace 1.1.3's schematic with the files it holds, one sheet edited. A folder's stray sheets
       // stay out, as the server left them out of the artifact.

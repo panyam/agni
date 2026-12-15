@@ -620,18 +620,19 @@ describe("acknowledging a finding (agni issue 2397)", () => {
     expect(onAcknowledge).toHaveBeenCalledWith(rail, "load cap fitted at assembly");
   });
 
-  it("keeps nothing without a reason, and says the reason is required", () => {
+  // The reason is optional (agni issue 2567). It replaces #2565's required reason.
+  it("keeps an acknowledgement with no reason, and lists it as having none", () => {
     const { el, onAcknowledge } = mountAck({ findings: [rail], canAcknowledge: true });
     el.querySelector<HTMLButtonElement>('[data-action="acknowledge"]')!.click();
     const input = el.querySelector<HTMLInputElement>("[data-ack-reason]")!;
-    expect(input.required).toBe(true);
+    expect(input.required).toBe(false);
     input.value = "   ";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    const reported = vi.spyOn(input, "reportValidity");
-    el.querySelector<HTMLFormElement>(".check-ack-form")!.dispatchEvent(new Event("submit", { cancelable: true }));
-    expect(onAcknowledge).not.toHaveBeenCalled();
-    expect(reported).toHaveBeenCalled();
-    expect(input.validity.valid).toBe(false);
+    el.querySelector<HTMLFormElement>(".check-ack-form")!.requestSubmit();
+    expect(onAcknowledge).toHaveBeenCalledWith(rail, "");
+    document.body.replaceChildren();
+    const listed = mountAck({ findings: [], acknowledged: [{ ...rail, ack: { ...ack, reason: "", state: "acknowledged" } }], canAcknowledge: true }).el;
+    expect(listed.querySelector('[data-checks-group="acknowledged"] .check-ack-reason')!.textContent).toBe("no reason given");
   });
 
   it("offers ack and cancel, and cancel closes the form without keeping anything", () => {

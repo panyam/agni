@@ -227,7 +227,8 @@ export interface ViewSink {
   // picker does, when a link arrives naming one (agni issue 1126). Optional like location, since a
   // host without the Compare chrome has no comparison to start.
   // nearRenames holds a link's rename_approx, so the comparison's tables pair them as the diff did.
-  compare?: (against: { mount: string; path: string }, opts?: { nearRenames?: boolean }) => void;
+  // against names a stored design, "designs/<id>", in design alone, with mount and path empty.
+  compare?: (against: { mount: string; path: string; design?: string }, opts?: { nearRenames?: boolean }) => void;
   // showPanel brings a panel's tab forward, for a link whose answer appears there rather than on the
   // drawing (agni issue 1236). A saved layout can leave a query link's answer behind the Trace tab.
   // Optional like compare, since a host without a dock shows every panel it has.
@@ -1467,9 +1468,14 @@ export class ViewerPresenter {
     // A diff link names the design to compare against (agni issue 1126), and the host starts the
     // same comparison as its Compare picker. The open design itself is ignored, as the picker refuses
     // it.
-    const against = againstTarget(loc.against);
-    if (against && !(against.mount === this.doc.mount && against.path === this.doc.path)) {
-      this.views.compare?.(against, { nearRenames: loc.renameApprox });
+    // A link from a design's page names the other design, "designs/<id>", and the host finds its entry.
+    if (loc.against.startsWith("designs/")) {
+      if (loc.against !== loc.design) this.views.compare?.({ mount: "", path: "", design: loc.against }, { nearRenames: loc.renameApprox });
+    } else {
+      const against = againstTarget(loc.against);
+      if (against && !(against.mount === this.doc.mount && against.path === this.doc.path)) {
+        this.views.compare?.(against, { nearRenames: loc.renameApprox });
+      }
     }
     return resolved;
   }

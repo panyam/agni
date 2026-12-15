@@ -90,6 +90,7 @@ import { propertiesPanelIsland } from "./propertiespanel.js";
 import { PropertiesPresenter, areaSubjects, followSubjects, subjectOf } from "./propertiespresenter.js";
 import { embedOrigins, listenForHosts } from "./embed.js";
 import { pageApi, type ViewerPageAPI } from "./pageapi.js";
+import { resolveTarget } from "./comparedesigns.js";
 import { pageDispatcher } from "./pageservice.js";
 import { CANVAS_VIEW, ViewerRoomTab } from "./viewerroom.js";
 import { ViewerRoomService } from "@panyam/agni-client/gen/agni/v1/webapi/viewerroom_pb";
@@ -458,7 +459,10 @@ class AppRoot extends BaseComponent {
       if (!openFile) return;
       if (opts?.nearRenames) tablesPresenter.setNearRenames(true);
       if (viewerDock) openDiffPanel(viewerDock.dock);
-      void diffPresenter.open(openFile, target);
+      const a = openFile;
+      void resolveTarget(target)
+        .then((b) => (b ? diffPresenter.open(a, b) : undefined))
+        .catch((e: unknown) => console.warn("agni: no design to compare against", e));
     };
     // A stored design in a series names its project, series and revision in the crumb, with a button
     // that compares it against its predecessor, and the picker offers its related designs first (agni

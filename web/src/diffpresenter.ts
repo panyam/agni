@@ -39,10 +39,12 @@ type DiffClient = Client<typeof DiffService>;
 type DesignClient = Client<typeof DesignViewService>;
 
 // DiffFileRef names one side's file by mount and path, and artifactUri turns it into the URI
-// that each RPC takes.
+// that each RPC takes. design names the stored design the file is the entry of, "designs/<id>", when
+// the side is one, and the side is then read by that name (agni issue 2566).
 export interface DiffFileRef {
   mount: string;
   path: string;
+  design?: string;
 }
 
 // DiffSideView is the command-down interface for one side's canvas. In WebGL (agni issue 1335) a
@@ -204,6 +206,7 @@ export class DiffPresenter {
     this.gl = this.renderer() === "webgl";
     this.aRef = a;
     this.bRef = b;
+    for (const r of [a, b]) if (r.design) this.snaps.nameDesign?.(artifactUri(r.mount, r.path), r.design);
     this.view.setBusy(true);
     try {
       const cfg = this.overlay();

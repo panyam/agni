@@ -193,7 +193,8 @@ describe("comparePickerIsland", () => {
 
     picker.open(null);
     buttonFor(designsEl, "Baseboard")?.click();
-    expect(onPick).toHaveBeenLastCalledWith({ mount: "uploads", path: "bb/r3/schematic/bb.kicad_sch" });
+    // The design itself is read by name. A past revision above is read by its files.
+    expect(onPick).toHaveBeenLastCalledWith({ mount: "uploads", path: "bb/r3/schematic/bb.kicad_sch", design: "designs/bb" });
   });
 
   it("ignores a stored design that is the one already open", async () => {
@@ -232,7 +233,7 @@ describe("comparePickerIsland", () => {
     expect(related()).toEqual(["DV0 @2 · predecessor", "PWR @5 · incorporated", "DV1 @2", "DV0 @3 · archived", "DV0 @1"]);
 
     buttonFor(designsEl.querySelector('[data-testid="compare-related"]') as HTMLElement, "predecessor")?.click();
-    expect(onPick).toHaveBeenCalledWith({ mount: "uploads", path: "a2/mb.tel" });
+    expect(onPick).toHaveBeenCalledWith({ mount: "uploads", path: "a2/mb.tel", design: "designs/a2" });
   });
 
   it("offers nothing related for a page that reads no stored design", async () => {
