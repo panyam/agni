@@ -60,7 +60,8 @@ make team-ds-reset   # down, delete the corpus, up
 `agni-team-ds`, as a company would run one datasheet service for several teams' installs. It goes in
 before agni, since agni serve refuses to start over a corpus it can't reach. Two read pods of
 `agnids params serve` and the workbench share a corpus in the install's `datasheets/` folder.
-Then agni's pods read the read pods' corpus with `datasheets.url`.
+Then agni's pods read the read pods' corpus with `datasheets.url`, and agni's `workbench_url` links
+the landing page's Datasheets card to the workbench.
 
 The workbench answers under `/datasheets/` on agni's host, with agni's certificate, through the
 chart's `datasheets.sameHost`. agni's session cookie reaches it there. With no session, it sends the
@@ -88,7 +89,8 @@ make team-watch     # reload each time a Go, template or web source file changes
 
 `team-reload` cross-compiles `cmd/agni` for the node, builds the viewer, copies both into that
 folder and restarts every agni pod. It builds no image, so it takes as long as `go build` and
-`pnpm build`. `agni version` in a pod names the build.
+`pnpm build`. `agni version` in a pod names the build. `team-up` at dev builds the same way, and on an install already up it
+restarts the pods too, since each pod mounts the binary as a file and a build replaces it.
 
 ## Keep it, reset it, or try a release
 
