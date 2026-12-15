@@ -76,12 +76,13 @@ Last pruned 2026-12-15, at `45318ba58`.
   the stores group, so a docs PR skips it.
 - **Docs readability pass** (no mission). Merged: PR 2618 (code blocks scroll past ~25 lines), 2619
   (querying), 2620 (naming conventions), 2623 (ten guide pages), 2632 (running-the-server split into four
-  pages, 19k to 13k words), each shorter with figures. Next: generate `guide/cli-reference.md`
-  from the CLI's help, then the architecture, build, learn and tutorial sections in waves.
+  pages, 19k to 13k words), 2635 (`reference/cli/` generated from the help; `cli-reference.md`
+  17k to 2k words), each shorter with figures. Next: the architecture, build, learn and tutorial
+  sections in waves.
 - **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
   cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
-  `kicad-models` tarball, and the 2026-12-15 `make docs-deploy` run passed. PR 2632 is not live
-  until the next release or `make docs-deploy`. Cloudflare Pages and R2 are #2624, and CDN
+  `kicad-models` tarball, and the 2026-12-15 `make docs-deploy` run passed. PRs 2632 and 2635 are
+  not live until the next release or `make docs-deploy`. Cloudflare Pages and R2 are #2624, and CDN
   blobs are panyam/goapplib#361.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
