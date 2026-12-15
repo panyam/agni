@@ -59,8 +59,12 @@ Last pruned 2026-12-14, at `b3d49225f`.
   default with no sign-in, MCP links use the public URL, and MCP names a stored design
   `designs/{design}`. OAuth on the chart is deferred, no ticket. PR 2572 (b3d49225f) closed #2566
   and #2567: a comparison reads each stored design by name, so Diff with works on a replicated
-  server, and an acknowledgement's reason is optional. Open: #2570 (Add menu in the viewer), #2571
-  (designs pages, #2568), #2574 (no project bar, #2573).
+  server, and an acknowledgement's reason is optional. PR 2571 (#2568): New forms ask for no id, a
+  design list row has View and Details, and a design's page leads with Open in viewer, a revision
+  picker and one Add files control. PR 2570 (#2569): the viewer's Open menu lists stored designs, and
+  its Files menu sets a schematic, board or netlist and adds a symbol library. PR 2574 (#2573): the
+  top bar drops the project bar and the vocabulary's second label. The GitHub import derives a
+  design id from the repo and folder, so two same-named repos land in one design.
 - Release run: PR 2558 (67f64574b) closed #2557: `designs push` from a folder whose `design.yaml`
   can't be written stores the design and prints a note. PR 2563 (f265d8db9) closed #2562: the
   Datasheets link no longer doubles `/datasheets`, and the chart and enterprise bundle set the
