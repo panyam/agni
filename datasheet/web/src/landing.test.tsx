@@ -335,6 +335,7 @@ describe("adding a datasheet", () => {
           maker: "Synthetic Parts",
           variants: ["SYNTH0104PWR", "SYNTH0104RUTR"],
           sourceUrl: "https://example.com/synth0104.pdf",
+          fileName: "SYNTH0104 rev A.pdf",
         },
       },
     ]);

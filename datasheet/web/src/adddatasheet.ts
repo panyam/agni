@@ -51,7 +51,7 @@ export async function readPicked(file: File, count: CountPages): Promise<PickedP
 
 // CreateCall is DatasheetStoreService's CreateDatasheet, as the form calls it.
 export type CreateCall = (req: {
-  datasheet: { contentHash: string; pageCount: number; title: string; maker: string; variants: string[]; sourceUrl: string };
+  datasheet: { contentHash: string; pageCount: number; title: string; maker: string; variants: string[]; sourceUrl: string; fileName: string };
 }) => Promise<StoredDs>;
 
 // AddForm is what the person typed beside the picked file.
@@ -81,6 +81,7 @@ export function createFrom(create: CreateCall, pdf: PickedPdf, form: AddForm): P
       maker: form.maker.trim(),
       variants: partNumbers(form.parts),
       sourceUrl: form.sourceUrl.trim(),
+      fileName: pdf.fileName,
     },
   });
 }
@@ -99,6 +100,20 @@ export function datasheetUrl(origin: string, ds: { name: string }): string {
 // sends them. --remote names this server.
 export function pushCommand(origin: string, ds: { name: string }, fileName: string, first: number, last: number): string {
   return `agnids push ${datasheetUrl(origin, ds)} ${shellQuote(fileName)} --remote ${origin} --pages ${first}-${last}`;
+}
+
+// PLACEHOLDER_PDF stands for the PDF's file name in a push command when the datasheet records none,
+// as one created before the record kept it.
+export const PLACEHOLDER_PDF = "<file.pdf>";
+
+// pushCommands are the commands that send a datasheet's missing pages, one per run of pages not yet
+// read, each prefilled with the datasheet's URL and the PDF's file name. A datasheet with every page
+// read needs none.
+export function pushCommands(origin: string, ds: { name: string; fileName?: string }, missing: { from: number; to: number }[]): string[] {
+  const file = ds.fileName ? ds.fileName : PLACEHOLDER_PDF;
+  return missing.map((r) =>
+    ds.fileName ? pushCommand(origin, ds, file, r.from, r.to) : `agnids push ${datasheetUrl(origin, ds)} ${file} --remote ${origin} --pages ${r.from}-${r.to}`,
+  );
 }
 
 // refusal says why the server refused the create. Creating needs the permission publishing does.

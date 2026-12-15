@@ -112,6 +112,8 @@ class DatasheetsRoot extends BaseComponent {
         fetchPart: partFetcher(),
         pdf: realPdfSource,
         facts: { batchGetPartSpecs: (r) => partSpecClient().batchGetPartSpecs(r), listDrafts: (r) => datasheetClient().listDrafts(r) },
+        origin: window.location.origin,
+        copy: (text) => navigator.clipboard.writeText(text),
       });
       this.pushed = pv.view;
       children.push(pv.island);
