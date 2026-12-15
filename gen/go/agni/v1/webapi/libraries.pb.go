@@ -841,7 +841,8 @@ func (x *SyncLibraryResponse) GetChanged() bool {
 	return false
 }
 
-// LibraryAssignment is one assignment of a library's lexicon.
+// LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
+// (library_sections.proto) reads and edits them.
 type LibraryAssignment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
@@ -894,7 +895,7 @@ func (x *LibraryAssignment) GetAssignment() *config.Assignment {
 	return nil
 }
 
-// LibraryKey is one key a library's lexicon declares.
+// LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
 type LibraryKey struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
@@ -948,10 +949,12 @@ func (x *LibraryKey) GetSpec() *config.KeySpec {
 }
 
 type ListLibraryAssignmentsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1003,6 +1006,13 @@ func (x *ListLibraryAssignmentsRequest) GetPageSize() int32 {
 func (x *ListLibraryAssignmentsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLibraryAssignmentsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1060,8 +1070,10 @@ func (x *ListLibraryAssignmentsResponse) GetNextPageToken() string {
 }
 
 type GetLibraryAssignmentRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
+	// draft reads it as this draft of the library leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1103,11 +1115,20 @@ func (x *GetLibraryAssignmentRequest) GetName() string {
 	return ""
 }
 
+func (x *GetLibraryAssignmentRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
 type ListLibraryKeysRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1159,6 +1180,13 @@ func (x *ListLibraryKeysRequest) GetPageSize() int32 {
 func (x *ListLibraryKeysRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLibraryKeysRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1216,8 +1244,10 @@ func (x *ListLibraryKeysResponse) GetNextPageToken() string {
 }
 
 type GetLibraryKeyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
+	// draft reads it as this draft of the library leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1255,6 +1285,13 @@ func (*GetLibraryKeyRequest) Descriptor() ([]byte, []int) {
 func (x *GetLibraryKeyRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *GetLibraryKeyRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1396,27 +1433,31 @@ const file_agni_v1_webapi_libraries_proto_rawDesc = "" +
 	"\n" +
 	"LibraryKey\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
-	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x04spec\"s\n" +
+	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x04spec\"\x89\x01\n" +
 	"\x1dListLibraryAssignmentsRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"\x8d\x01\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\x8d\x01\n" +
 	"\x1eListLibraryAssignmentsResponse\x12C\n" +
 	"\vassignments\x18\x01 \x03(\v2!.agni.v1.webapi.LibraryAssignmentR\vassignments\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"1\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"G\n" +
 	"\x1bGetLibraryAssignmentRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"l\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x82\x01\n" +
 	"\x16ListLibraryKeysRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"q\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"q\n" +
 	"\x17ListLibraryKeysResponse\x12.\n" +
 	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LibraryKeyR\x04keys\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"*\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"@\n" +
 	"\x14GetLibraryKeyRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"w\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"w\n" +
 	"\x14RenderLibraryRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
 	"\x06config\x18\x02 \x01(\v2\x1d.agni.v1.webapi.LibraryConfigR\x06config\x12\x14\n" +

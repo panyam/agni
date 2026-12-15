@@ -7,7 +7,7 @@ package io.github.panyam.agni.v1.webapi;
 
 /**
  * <pre>
- * LibraryKey is one key a library's lexicon declares.
+ * LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
  * </pre>
  *
  * Protobuf type {@code agni.v1.webapi.LibraryKey}
@@ -305,7 +305,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * LibraryKey is one key a library's lexicon declares.
+   * LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
    * </pre>
    *
    * Protobuf type {@code agni.v1.webapi.LibraryKey}
