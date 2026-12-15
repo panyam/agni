@@ -21,7 +21,7 @@ require (
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/jaqx0r/filterexpression v0.0.3 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
-	github.com/panyam/goapplib v0.8.35 // indirect
+	github.com/panyam/goapplib v0.8.36 // indirect
 	github.com/panyam/goapplib/storage v0.8.35 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect

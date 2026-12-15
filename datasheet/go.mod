@@ -6,7 +6,7 @@ require (
 	connectrpc.com/connect v1.21.1
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/panyam/agni v0.0.0
-	github.com/panyam/goapplib v0.8.35
+	github.com/panyam/goapplib v0.8.36
 	github.com/panyam/goapplib/storage v0.8.35
 	github.com/panyam/oneauth v0.4.1
 	github.com/panyam/servicekit v0.2.10
