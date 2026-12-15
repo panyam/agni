@@ -3,8 +3,10 @@ package builtin
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/panyam/agni/core/check"
+	"github.com/panyam/agni/core/param"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -81,7 +83,7 @@ func regulatorOutputVerdicts(ctx context.Context, m check.Model) []check.Verdict
 			}
 		}
 
-		for _, n := range suppliedNets(m, src) {
+		for _, n := range suppliedNets(m, src, srcSpec, srcParam) {
 			for _, conn := range n.GetConnections() {
 				ref := conn.GetComponentRef()
 				if ref == src.RefDes || check.IsVirtualRef(ref) {
@@ -92,10 +94,23 @@ func regulatorOutputVerdicts(ctx context.Context, m check.Model) []check.Verdict
 				}}
 				loadSpec := m.PartSpec(ref)
 				var load *parampb.Parameter
+				pinBound := ""
 				if loadSpec != nil {
+					rows := check.SupplyAbsMaxLimits(loadSpec)
+					// A load whose datasheet binds rows to pins is judged by the pin on this rail,
+					// so a 6 V VDD rating never judges the VIN pin beside it (agni issue 2559).
+					if id := boundPinID(m, loadSpec, ref, conn.GetPinRef()); id != "" {
+						pinBound = m.PinName(ref, conn.GetPinRef())
+						if pinBound == "" {
+							pinBound = conn.GetPinRef()
+						}
+						rows = slices.DeleteFunc(rows, func(p *parampb.Parameter) bool {
+							return !slices.Contains(p.GetPinRefs(), id)
+						})
+					}
 					// The most restrictive abs-max row is the binding one, matching
 					// supply-exceeds-abs-max, since a part is endangered at its lowest rating.
-					for _, p := range check.SupplyAbsMaxLimits(loadSpec) {
+					for _, p := range rows {
 						if load == nil || p.Value.GetMax() < load.Value.GetMax() {
 							load = p
 						}
@@ -105,6 +120,9 @@ func regulatorOutputVerdicts(ctx context.Context, m check.Model) []check.Verdict
 				case loadSpec == nil:
 					v.Outcome = check.NotConsidered
 					v.Reason = ref + " carries no seeded datasheet, so it states no supply rating to compare this rail against"
+				case load == nil && pinBound != "":
+					v.Outcome = check.NotConsidered
+					v.Reason = "the datasheet for " + ref + " binds no absolute-maximum supply row to its pin " + pinBound + " on this rail"
 				case load == nil:
 					v.Outcome = check.NotConsidered
 					v.Reason = "the datasheet for " + ref + " states no comparable absolute-maximum supply row"
@@ -155,23 +173,43 @@ func regulatorOutputVerdicts(ctx context.Context, m check.Model) []check.Verdict
 	return out
 }
 
-// suppliedNets returns the nets a part's output can reach, meaning the nets it sits on plus their
-// neighbourhood within check.SupplyPathReachHops, so a bead or series resistor between a regulator
-// and its load does not hide the connection. Deduplicated by name, since two of the part's pins
-// commonly sit on the same net.
+// suppliedNets returns the nets a part's output can reach, meaning the nets its output sits on plus
+// their neighbourhood within check.SupplyPathReachHops, so a bead or series resistor between a
+// regulator and its load does not hide the connection. Deduplicated by name, since two of the part's
+// pins commonly sit on the same net.
+//
+// When the output row binds pins and the design's pins resolve to them, only those pins' nets are
+// the output. Otherwise every net the part sits on is, as before. A ground net is never supplied,
+// whichever way it is reached (agni issue 2559).
 //
 // It does NOT walk far. Voltage does not fall off along a supply path the way a surge does, so a wide
 // radius would make every part on the board look connected to every regulator and the rule would
 // report pairs that share no supply at all. See
 // docsite/content/architecture/net-solving.md#how-far-a-walk-crosses-series-parts.
-func suppliedNets(m check.Model, c *ir.Component) []*ir.Net {
+func suppliedNets(m check.Model, c *ir.Component, spec *parampb.PartSpec, out0 *parampb.Parameter) []*ir.Net {
+	outNets := map[string]bool{}
+	if refs := out0.GetPinRefs(); len(refs) > 0 {
+		for _, pin := range m.Pins() {
+			if pin.Component.RefDes != c.RefDes {
+				continue
+			}
+			if id := boundPinID(m, spec, c.RefDes, pin.Designator); id != "" && slices.Contains(refs, id) {
+				if net := m.PinNetName(c.RefDes, pin.Designator); net != "" {
+					outNets[net] = true
+				}
+			}
+		}
+	}
 	seen := map[string]bool{}
 	var out []*ir.Net
 	for _, n := range m.Nets() {
-		if !onNet(n, c.RefDes) {
+		if !onNet(n, c.RefDes) || m.IsGroundNet(n) || (len(outNets) > 0 && !outNets[n.GetName()]) {
 			continue
 		}
 		for _, rn := range m.Reach(n, check.SupplyPathReachHops).Nets {
+			if m.IsGroundNet(rn) {
+				continue
+			}
 			if !seen[rn.GetName()] {
 				seen[rn.GetName()] = true
 				out = append(out, rn)
@@ -179,6 +217,23 @@ func suppliedNets(m check.Model, c *ir.Component) []*ir.Net {
 		}
 	}
 	return out
+}
+
+// boundPinID returns the datasheet pin id a design pin resolves to, or "" when the spec binds no
+// rows to pins or the pin does not resolve.
+func boundPinID(m check.Model, spec *parampb.PartSpec, refDes, designator string) string {
+	if pinBoundSpec(m, refDes) == nil {
+		return ""
+	}
+	pkg := ""
+	if p := param.PackageForMPN(spec, m.ComponentMPN(refDes)); p != nil {
+		pkg = p.GetId()
+	}
+	sp, err := param.ResolvePin(spec, m.PinName(refDes, designator), designator, pkg)
+	if err != nil {
+		return ""
+	}
+	return sp.GetId()
 }
 
 // onNet reports whether refDes has a connection on n.

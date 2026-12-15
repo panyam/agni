@@ -3,6 +3,7 @@ package builtin
 import (
 	"context"
 	"github.com/panyam/agni/core/classify"
+	"slices"
 	"strings"
 	"testing"
 
@@ -203,5 +204,81 @@ func TestRegulatorOutputCarriesBothEntitiesAsContext(t *testing.T) {
 		if !strings.Contains(fs[0].Message, c.Ref) {
 			t.Errorf("context %q is not named in the message %q", c.Ref, fs[0].Message)
 		}
+	}
+}
+
+// pinBoundReg builds the three shapes agni issue 2559 found on a real board. U1 is a regulator that
+// states a 12 V output on its VOUT pin and sits on GND too. U2 is a load whose datasheet rates its
+// VIN pin to 25 V and its VDD pin to 6 V, with VIN on U1's rail. U3 sits on GND alone and is rated
+// to 3.6 V.
+func pinBoundReg(t *testing.T, outKind parampb.LimitKind) check.Model {
+	t.Helper()
+	f := func(v float64) *float64 { return &v }
+	prov := &parampb.ParamProvenance{DocRef: "ds", Page: 3, TableOrFigure: "T", Method: "hand", Confidence: 1}
+	row := func(sym string, kind parampb.LimitKind, max float64, pin string) *parampb.Parameter {
+		return &parampb.Parameter{Name: sym, Symbol: sym, LimitKind: kind, Value: &parampb.RangeValue{Max: f(max)}, Unit: "V",
+			ConditionCoverage: parampb.ConditionCoverage_CONDITION_COVERAGE_UNCONDITIONAL, PinRefs: []string{pin}, Prov: prov}
+	}
+	docs := []*parampb.SourceDoc{{Id: "ds", Title: "doc", Vendor: "Acme"}}
+	reg := &parampb.PartSpec{Mpn: "ACME-REG", Docs: docs,
+		Pins:       []*parampb.Pin{{Id: "vout", Name: "VOUT"}, {Id: "gnd", Name: "GND"}},
+		Parameters: []*parampb.Parameter{row("VOUT", outKind, 12, "vout")}}
+	load := &parampb.PartSpec{Mpn: "ACME-LOAD", Docs: docs,
+		Pins: []*parampb.Pin{{Id: "vin", Name: "VIN"}, {Id: "vdd", Name: "VDD"}},
+		Parameters: []*parampb.Parameter{
+			row("VIN", parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX, 25, "vin"),
+			row("VDD", parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX, 6, "vdd"),
+		}}
+	pin := func(name, des string, dir ir.PinDirection) *ir.Pin {
+		return &ir.Pin{Name: name, Designator: des, Direction: dir}
+	}
+	pwr := ir.PinDirection_PIN_DIRECTION_POWER_IN
+	d := &ir.Design{
+		Libraries: []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{
+			{Name: "REG", Pins: []*ir.Pin{pin("VOUT", "1", ir.PinDirection_PIN_DIRECTION_POWER_OUT), pin("GND", "2", pwr)}},
+			{Name: "LOAD", Pins: []*ir.Pin{pin("VIN", "1", pwr), pin("VDD", "2", pwr)}},
+			{Name: "SMALL", Pins: []*ir.Pin{pin("VDD", "1", pwr)}},
+		}}},
+	}
+	for _, c := range [][3]string{{"U1", "REG", "ACME-REG"}, {"U2", "LOAD", "ACME-LOAD"}, {"U3", "SMALL", "ACME-33"}} {
+		d.Components = append(d.Components, &ir.Component{RefDes: c[0], Mpn: c[2], Prov: &ir.Provenance{SourceFile: "t"},
+			Sections: []*ir.ComponentSection{{PartRef: c[1], LibraryRef: "lib"}}})
+	}
+	conn := func(ref, pin string) *ir.Connection {
+		return &ir.Connection{ComponentRef: ref, PinRef: pin, Prov: &ir.Provenance{SourceFile: "t"}}
+	}
+	d.Nets = []*ir.Net{
+		{Name: "VRAIL", Connections: []*ir.Connection{conn("U1", "1"), conn("U2", "1")}},
+		{Name: "VDD_LOCAL", Connections: []*ir.Connection{conn("U2", "2")}},
+		{Name: "GND", Connections: []*ir.Connection{conn("U1", "2"), conn("U3", "1")}},
+	}
+	return check.NewModel(d, check.WithParamProvider(param.ParamSet{
+		"ACME-REG": reg, "ACME-LOAD": load, "ACME-33": ldoSpec("ACME-33", 3.6),
+	}))
+}
+
+// TestRegulatorOutputJudgesTheLoadPinOnTheRail is agni issue 2559's load side. 12 V reaches U2's
+// VIN pin, rated to 25 V, so U2's 6 V VDD rating must not judge it. U3 sits on GND, and a regulator
+// never supplies ground.
+func TestRegulatorOutputJudgesTheLoadPinOnTheRail(t *testing.T) {
+	m := pinBoundReg(t, parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING)
+	if fs := regulatorOutputExceedsAbsMax.Findings(context.Background(), m); len(fs) != 0 {
+		t.Errorf("12 V into a 25 V VIN pin, and nothing on GND, must be silent, got %+v", fs)
+	}
+	var subjects []string
+	for _, v := range regulatorOutputExceedsAbsMax.Eval(context.Background(), m) {
+		subjects = append(subjects, check.EntityRef(v.Subjects[1])+"/"+check.EntityRef(v.Subjects[2])+"="+string(v.Outcome))
+	}
+	if !slices.Equal(subjects, []string{"VRAIL/U2=pass"}) {
+		t.Errorf("verdicts = %v, want only U2 judged on VRAIL, and passing", subjects)
+	}
+}
+
+// TestRegulatorOutputIgnoresAnAbsoluteMaximumVOUT is agni issue 2559's source side. A VOUT row of
+// kind absolute maximum is what the pin withstands, so a part stating only that is no source.
+func TestRegulatorOutputIgnoresAnAbsoluteMaximumVOUT(t *testing.T) {
+	m := pinBoundReg(t, parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX)
+	if vs := regulatorOutputExceedsAbsMax.Eval(context.Background(), m); len(vs) != 0 {
+		t.Errorf("a part stating only an absolute-maximum VOUT supplies nothing, got %+v", vs)
 	}
 }
