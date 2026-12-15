@@ -3502,9 +3502,14 @@ type ImportDesignFilesResponse struct {
 	// manifest is the design's parts manifest when the request set wait_prepared.
 	Manifest *PartsManifest `protobuf:"bytes,3,opt,name=manifest,proto3" json:"manifest,omitempty"`
 	// operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
-	Operation     string `protobuf:"bytes,4,opt,name=operation,proto3" json:"operation,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Operation string `protobuf:"bytes,4,opt,name=operation,proto3" json:"operation,omitempty"`
+	// extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
+	// not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
+	// project's config. Its project's default libraries, or a library named on the design, supply it
+	// instead. Empty when the design.yaml names no extends, or the upload holds it.
+	ExtendsLeftOut string `protobuf:"bytes,5,opt,name=extends_left_out,json=extendsLeftOut,proto3" json:"extends_left_out,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ImportDesignFilesResponse) Reset() {
@@ -3561,6 +3566,13 @@ func (x *ImportDesignFilesResponse) GetManifest() *PartsManifest {
 func (x *ImportDesignFilesResponse) GetOperation() string {
 	if x != nil {
 		return x.Operation
+	}
+	return ""
+}
+
+func (x *ImportDesignFilesResponse) GetExtendsLeftOut() string {
+	if x != nil {
+		return x.ExtendsLeftOut
 	}
 	return ""
 }
@@ -4863,12 +4875,13 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x18ImportDesignFilesRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x122\n" +
 	"\x05files\x18\x02 \x03(\v2\x1c.agni.v1.webapi.SnapshotFileR\x05files\x12#\n" +
-	"\rwait_prepared\x18\x03 \x01(\bR\fwaitPrepared\"\xc4\x01\n" +
+	"\rwait_prepared\x18\x03 \x01(\bR\fwaitPrepared\"\xee\x01\n" +
 	"\x19ImportDesignFilesResponse\x126\n" +
 	"\tartifacts\x18\x01 \x03(\v2\x18.agni.v1.webapi.ArtifactR\tartifacts\x12\x16\n" +
 	"\x06unread\x18\x02 \x03(\tR\x06unread\x129\n" +
 	"\bmanifest\x18\x03 \x01(\v2\x1d.agni.v1.webapi.PartsManifestR\bmanifest\x12\x1c\n" +
-	"\toperation\x18\x04 \x01(\tR\toperation\"-\n" +
+	"\toperation\x18\x04 \x01(\tR\toperation\x12(\n" +
+	"\x10extends_left_out\x18\x05 \x01(\tR\x0eextendsLeftOut\"-\n" +
 	"\x17GetPartsManifestRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x84\x02\n" +
 	"\rPartsManifest\x12\x12\n" +

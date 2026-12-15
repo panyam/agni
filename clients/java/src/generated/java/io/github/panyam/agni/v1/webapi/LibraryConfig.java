@@ -130,7 +130,8 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -142,7 +143,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -153,7 +155,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -165,7 +168,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_uris are part libraries, `library:` in project.yaml.
+   * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+   * members register under its module path, such as house.&lt;member&gt;.
    * </pre>
    *
    * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -182,7 +186,7 @@ private static final long serialVersionUID = 0L;
   private java.util.List<io.github.panyam.agni.v1.webapi.LibraryModule> libraryModules_;
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -193,7 +197,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -205,7 +209,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -216,7 +220,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -227,7 +231,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * library_modules and library_docs are part library modules sent as values.
+   * library_modules and library_docs are modules of derived relations sent as values.
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1134,7 +1138,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1147,7 +1152,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1158,7 +1164,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1170,7 +1177,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1183,7 +1191,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1202,7 +1211,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1220,7 +1230,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1238,7 +1249,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1253,7 +1265,8 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_uris are part libraries, `library:` in project.yaml.
+     * library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+     * members register under its module path, such as house.&lt;member&gt;.
      * </pre>
      *
      * <code>repeated string library_uris = 2 [json_name = "libraryUris"];</code>
@@ -1285,7 +1298,7 @@ java.lang.String defaultValue) {
 
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1299,7 +1312,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1313,7 +1326,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1327,7 +1340,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1346,7 +1359,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1364,7 +1377,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1382,7 +1395,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1401,7 +1414,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1419,7 +1432,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1437,7 +1450,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1456,7 +1469,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1473,7 +1486,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1490,7 +1503,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1501,7 +1514,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1515,7 +1528,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1530,7 +1543,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1541,7 +1554,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>
@@ -1553,7 +1566,7 @@ java.lang.String defaultValue) {
     }
     /**
      * <pre>
-     * library_modules and library_docs are part library modules sent as values.
+     * library_modules and library_docs are modules of derived relations sent as values.
      * </pre>
      *
      * <code>repeated .agni.v1.webapi.LibraryModule library_modules = 3 [json_name = "libraryModules"];</code>

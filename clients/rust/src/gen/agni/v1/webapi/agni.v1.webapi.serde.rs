@@ -21961,6 +21961,9 @@ impl serde::Serialize for ImportDesignFilesResponse {
         if !self.operation.is_empty() {
             len += 1;
         }
+        if !self.extends_left_out.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ImportDesignFilesResponse", len)?;
         if !self.artifacts.is_empty() {
             struct_ser.serialize_field("artifacts", &self.artifacts)?;
@@ -21973,6 +21976,9 @@ impl serde::Serialize for ImportDesignFilesResponse {
         }
         if !self.operation.is_empty() {
             struct_ser.serialize_field("operation", &self.operation)?;
+        }
+        if !self.extends_left_out.is_empty() {
+            struct_ser.serialize_field("extendsLeftOut", &self.extends_left_out)?;
         }
         struct_ser.end()
     }
@@ -21988,6 +21994,8 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
             "unread",
             "manifest",
             "operation",
+            "extends_left_out",
+            "extendsLeftOut",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -21996,6 +22004,7 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
             Unread,
             Manifest,
             Operation,
+            ExtendsLeftOut,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -22021,6 +22030,7 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
                             "unread" => Ok(GeneratedField::Unread),
                             "manifest" => Ok(GeneratedField::Manifest),
                             "operation" => Ok(GeneratedField::Operation),
+                            "extendsLeftOut" | "extends_left_out" => Ok(GeneratedField::ExtendsLeftOut),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -22044,6 +22054,7 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
                 let mut unread__ = None;
                 let mut manifest__ = None;
                 let mut operation__ = None;
+                let mut extends_left_out__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Artifacts => {
@@ -22070,6 +22081,12 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
                             }
                             operation__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ExtendsLeftOut => {
+                            if extends_left_out__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("extendsLeftOut"));
+                            }
+                            extends_left_out__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ImportDesignFilesResponse {
@@ -22077,6 +22094,7 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
                     unread: unread__.unwrap_or_default(),
                     manifest: manifest__,
                     operation: operation__.unwrap_or_default(),
+                    extends_left_out: extends_left_out__.unwrap_or_default(),
                 })
             }
         }
@@ -39152,6 +39170,9 @@ impl serde::Serialize for Project {
         if !self.default_rule_sets.is_empty() {
             len += 1;
         }
+        if !self.default_libraries.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Project", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -39167,6 +39188,9 @@ impl serde::Serialize for Project {
         }
         if !self.default_rule_sets.is_empty() {
             struct_ser.serialize_field("defaultRuleSets", &self.default_rule_sets)?;
+        }
+        if !self.default_libraries.is_empty() {
+            struct_ser.serialize_field("defaultLibraries", &self.default_libraries)?;
         }
         struct_ser.end()
     }
@@ -39184,6 +39208,8 @@ impl<'de> serde::Deserialize<'de> for Project {
             "config",
             "default_rule_sets",
             "defaultRuleSets",
+            "default_libraries",
+            "defaultLibraries",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -39193,6 +39219,7 @@ impl<'de> serde::Deserialize<'de> for Project {
             Uri,
             Config,
             DefaultRuleSets,
+            DefaultLibraries,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -39219,6 +39246,7 @@ impl<'de> serde::Deserialize<'de> for Project {
                             "uri" => Ok(GeneratedField::Uri),
                             "config" => Ok(GeneratedField::Config),
                             "defaultRuleSets" | "default_rule_sets" => Ok(GeneratedField::DefaultRuleSets),
+                            "defaultLibraries" | "default_libraries" => Ok(GeneratedField::DefaultLibraries),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -39243,6 +39271,7 @@ impl<'de> serde::Deserialize<'de> for Project {
                 let mut uri__ = None;
                 let mut config__ = None;
                 let mut default_rule_sets__ = None;
+                let mut default_libraries__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -39275,6 +39304,12 @@ impl<'de> serde::Deserialize<'de> for Project {
                             }
                             default_rule_sets__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DefaultLibraries => {
+                            if default_libraries__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("defaultLibraries"));
+                            }
+                            default_libraries__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Project {
@@ -39283,6 +39318,7 @@ impl<'de> serde::Deserialize<'de> for Project {
                     uri: uri__.unwrap_or_default(),
                     config: config__,
                     default_rule_sets: default_rule_sets__.unwrap_or_default(),
+                    default_libraries: default_libraries__.unwrap_or_default(),
                 })
             }
         }

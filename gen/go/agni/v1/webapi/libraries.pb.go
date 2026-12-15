@@ -31,9 +31,10 @@ type LibraryConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// symbol_path_uris are folders of schematic symbols, `symbols:` in project.yaml.
 	SymbolPathUris []string `protobuf:"bytes,1,rep,name=symbol_path_uris,json=symbolPathUris,proto3" json:"symbol_path_uris,omitempty"`
-	// library_uris are part libraries, `library:` in project.yaml.
+	// library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+	// members register under its module path, such as house.<member>.
 	LibraryUris []string `protobuf:"bytes,2,rep,name=library_uris,json=libraryUris,proto3" json:"library_uris,omitempty"`
-	// library_modules and library_docs are part library modules sent as values.
+	// library_modules and library_docs are modules of derived relations sent as values.
 	LibraryModules []*LibraryModule  `protobuf:"bytes,3,rep,name=library_modules,json=libraryModules,proto3" json:"library_modules,omitempty"`
 	LibraryDocs    map[string]string `protobuf:"bytes,4,rep,name=library_docs,json=libraryDocs,proto3" json:"library_docs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// bom maps a BOM's columns to part attributes, `bom_mapping:` in project.yaml.

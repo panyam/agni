@@ -622,16 +622,18 @@ class ImportDesignFilesRequest(_message.Message):
     def __init__(self, parent: _Optional[str] = ..., files: _Optional[_Iterable[_Union[_snapshot_pb2.SnapshotFile, _Mapping]]] = ..., wait_prepared: _Optional[bool] = ...) -> None: ...
 
 class ImportDesignFilesResponse(_message.Message):
-    __slots__ = ("artifacts", "unread", "manifest", "operation")
+    __slots__ = ("artifacts", "unread", "manifest", "operation", "extends_left_out")
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
     UNREAD_FIELD_NUMBER: _ClassVar[int]
     MANIFEST_FIELD_NUMBER: _ClassVar[int]
     OPERATION_FIELD_NUMBER: _ClassVar[int]
+    EXTENDS_LEFT_OUT_FIELD_NUMBER: _ClassVar[int]
     artifacts: _containers.RepeatedCompositeFieldContainer[Artifact]
     unread: _containers.RepeatedScalarFieldContainer[str]
     manifest: PartsManifest
     operation: str
-    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., unread: _Optional[_Iterable[str]] = ..., manifest: _Optional[_Union[PartsManifest, _Mapping]] = ..., operation: _Optional[str] = ...) -> None: ...
+    extends_left_out: str
+    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., unread: _Optional[_Iterable[str]] = ..., manifest: _Optional[_Union[PartsManifest, _Mapping]] = ..., operation: _Optional[str] = ..., extends_left_out: _Optional[str] = ...) -> None: ...
 
 class GetPartsManifestRequest(_message.Message):
     __slots__ = ("name",)
