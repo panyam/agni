@@ -8,6 +8,14 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.4] - 2026-12-15
+
+A panel's ⋯ menu fits a narrow drawer. Full write-up in [`RELEASES/v0.19.4.md`](RELEASES/v0.19.4.md).
+
+### Changed
+
+- A panel's ⋯ menu is three rows: actions as icons, an edge, then the drawers on that edge. The viewer builds against tsappkit 0.8.36 (PR 2576).
+
 ## [v0.19.3] - 2026-12-15
 
 A comparison from a design's page works on a replicated server, the designs pages lead with View and Open in viewer, and the viewer opens another stored design or sets a design's files from its top bar. Full write-up in [`RELEASES/v0.19.3.md`](RELEASES/v0.19.3.md).
