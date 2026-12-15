@@ -49,8 +49,9 @@ export interface ViewerPageAPI {
   selectFinding(subject: string, opts?: { sheet?: string; netId?: string }): Promise<boolean>;
 
   // locateEntity highlights a net, part or pin over the current findings, as clicking a query cell
-  // does, opening `sheet` first when given. kind is "net", "component" or "pin", with `pin` the pin
-  // designator for a pin. An entity the design does not draw highlights nothing.
+  // does, and frames it. It opens `sheet` first when given, and with none, the first sheet that draws
+  // the entity when the one on show doesn't (agni issue 2587). kind is "net", "component" or "pin",
+  // with `pin` the pin designator for a pin. It rejects for an entity no sheet draws.
   locateEntity(kind: string, subject: string, opts?: { pin?: string; sheet?: string }): Promise<void>;
 
   // showSheet opens one sheet of the open design by its id, on the canvas, or in the open sheet view
@@ -92,7 +93,11 @@ export interface SheetViewsHost {
 // pageApi narrows a presenter and the page's sheet views to the page contract. It holds no state of
 // its own, so any number of transports can share one. Without `views` the page has no sheet views,
 // and opening one is refused.
-export function pageApi(p: ViewerPresenter, views?: SheetViewsHost): ViewerPageAPI {
+export function pageApi(
+  p: ViewerPresenter,
+  views?: SheetViewsHost,
+  locateOnCanvas?: (kind: string, subject: string, pin: string, sheet?: string) => Promise<void>,
+): ViewerPageAPI {
   const hasSheet = (id: string) => {
     if (!p.hasSheet(id)) throw new Error(`the open design has no sheet "${id}"`);
   };
@@ -115,7 +120,10 @@ export function pageApi(p: ViewerPresenter, views?: SheetViewsHost): ViewerPageA
     },
     async locateEntity(kind, subject, opts) {
       if (opts?.sheet && !p.hasSheet(opts.sheet)) throw new Error(`the open design has no sheet "${opts.sheet}"`);
-      await p.locateEntity(kind, subject, opts?.sheet, undefined, opts?.pin ?? "");
+      // The canvas moves to a sheet that draws the entity and frames it (agni issue 2587). A page with
+      // no canvas, such as a test's, lights it where it is.
+      if (locateOnCanvas) await locateOnCanvas(kind, subject, opts?.pin ?? "", opts?.sheet);
+      else await p.locateEntity(kind, subject, opts?.sheet, undefined, opts?.pin ?? "");
     },
     async showSheet(id, view) {
       hasSheet(id);
