@@ -1186,9 +1186,24 @@ pre code {
 }
 
 /* Responsive */
-/* Keep wide content inside its column on every screen size */
+/* Keep wide content inside its column on every screen size. A tall block, such as a run's full
+   verdict list, shows about 25 lines and scrolls the rest. */
 .content-body pre {
     overflow-x: auto;
+}
+.content-body pre:not(.mermaid) {
+    max-height: 32rem;
+    overflow: auto;
+}
+/* A numbered block scrolls its gutter and its code together, so the cap goes on the frame that
+   holds both, and the code inside it grows freely. */
+.content-body .code-inner {
+    max-height: 32rem;
+    overflow-y: auto;
+    align-items: flex-start;
+}
+.content-body .code-content pre {
+    max-height: none;
 }
 
 .content-body table {
