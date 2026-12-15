@@ -199,10 +199,12 @@ describe("the designs page", () => {
 
       // A project holds both designs once their series moves into it, with the rule set as its default.
       await page.goto(`${server.base}/projects/`);
-      await page.getByTestId("new-project").locator('input[name="id"]').fill("bench");
+      // The form asks for a title alone, and the server picks the id (agni issue 2568).
+      await page.getByTestId("new-project").locator('input[name="title"]').fill("Bench");
       await page.getByTestId("new-project").locator("button.lb-submit").click();
-      await page.waitForURL(`${server.base}/projects/bench`);
-      await moveSeries("series/jetson", "projects/bench");
+      await page.waitForURL(/\/projects\/p[a-z2-7]{7}$/);
+      const bench = new URL(page.url()).pathname;
+      await moveSeries("series/jetson", bench.slice(1));
       await page.reload();
       for (const d of ["designs/bb-1.1.2", "designs/bb-1.1.3"]) {
         await page.locator(`.lb-row[data-design="${d}"]`).waitFor();
@@ -239,7 +241,7 @@ describe("the designs page", () => {
       await page.locator('[data-design="designs/bb-1.1.3"]').waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
-      await page.goto(`${server.base}/projects/bench`);
+      await page.goto(`${server.base}${bench}`);
       await page.locator('.lb-row[data-design="designs/bb-1.1.2"]').waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator("[data-testid=project-rulesets] li").count()).toBe(1);

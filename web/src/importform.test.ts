@@ -11,7 +11,7 @@ import {
   ImportDesignResponseSchema,
   type ImportDesignResponse,
 } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { connectUrl, importWithConnect, outcomeWords, type ImportRequest } from "./importform.js";
+import { connectUrl, importDesignId, importWithConnect, outcomeWords, type ImportRequest } from "./importform.js";
 import { sourceWords } from "./librarypanels.js";
 
 const req: ImportRequest = { designId: "bb", source: "acme/board", ref: "rev-b", folder: "hw" };
@@ -111,5 +111,17 @@ describe("sourceWords", () => {
       }),
     });
     expect(sourceWords(a)).toBe("imported from github://acme/board@main at dfb41150cd63; 494df4f24669 is newer, import again to read it");
+  });
+});
+
+// agni issue 2568: the import form asks for no id. The repo and folder name the design, so an import
+// of the same repo again adds a revision to the same design.
+describe("importDesignId", () => {
+  it("names the design by the repo, then the folder's last segment, in the server's id pattern", () => {
+    expect(importDesignId("acme/board", "")).toBe("board");
+    expect(importDesignId("acme/board", "hw")).toBe("board-hw");
+    expect(importDesignId("Acme/Jetson_Board.git", "hw/Main Board/")).toBe("jetson_board-main-board");
+    expect(importDesignId("acme/-x-", "")).toBe("x");
+    expect(importDesignId("", "")).toBe("design");
   });
 });

@@ -91,7 +91,6 @@ describe("importing a design from GitHub", () => {
       await page.getByTestId("new-btn").click();
       await page.locator('[data-source="github"]').click();
       const form = page.getByTestId("import-design");
-      await form.locator('input[name="id"]').fill("bb");
       await form.locator('input[name="repo"]').fill(`https://github.com/${repo}`);
       await form.locator('input[name="ref"]').fill(tag);
       await form.locator('input[name="folder"]').fill("hw");
@@ -103,7 +102,8 @@ describe("importing a design from GitHub", () => {
       // The window ends on the callback page, says who connected, and closes itself.
       await connect.waitForEvent("close", { timeout: 60_000 });
 
-      await page.waitForURL(`${base}/designs/bb`, { timeout: 120_000 });
+      // The form asks for no id. The repo and folder name the design (agni issue 2568).
+      await page.waitForURL(`${base}/designs/board-hw`, { timeout: 120_000 });
       const source = page.locator('tr[data-artifact="schematic"] .lb-source');
       await expect.poll(() => source.textContent(), { timeout: 60_000 }).toBe(`imported from github://${repo}@${tag} at ${commit.slice(0, 12)}`);
       await shot(page, "design-imported.png");

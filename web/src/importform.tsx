@@ -1,5 +1,5 @@
-// The library page's import form (agni issue 2036). A person names a GitHub repo, a ref and a design
-// id, and the server copies that commit into a design everyone on the server can open. When the
+// The library page's import form (agni issue 2036). A person names a GitHub repo and a ref, and the
+// server copies that commit into a design everyone on the server can open. When the
 // server holds no GitHub connection of theirs that reads the repo, it answers with where to connect
 // one. The form opens that page in a window of its own, waits for it to say GitHub is connected, and
 // asks again once.
@@ -86,7 +86,19 @@ export function outcomeWords(r: ImportDesignResponse): string {
   }
 }
 
-const DESIGN_ID = /^[a-z0-9][a-z0-9._-]*$/;
+// importDesignId names an imported design from its repo and folder, in the server's id pattern: the
+// repo's name, then the folder's last segment. The form asks for no id (agni issue 2568), and an
+// import of the same repo and folder again adds a revision to the same design.
+export function importDesignId(repo: string, folder: string): string {
+  const slug = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/^[._-]+|[._-]+$/g, "");
+  const name = slug((repo.split("/").pop() ?? "").replace(/\.git$/i, ""));
+  const leaf = slug(folder.split("/").filter(Boolean).pop() ?? "");
+  return [name, leaf].filter(Boolean).join("-") || "design";
+}
 
 // ImportFromGitHub is the form. onDone gets the design's id once an import is kept.
 export function ImportFromGitHub(props: { onDone: (id: string) => void }) {
@@ -96,11 +108,8 @@ export function ImportFromGitHub(props: { onDone: (id: string) => void }) {
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
     const field = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? "").trim();
-    const req = { designId: field("id"), source: repoName(field("repo")), ref: field("ref"), folder: field("folder") };
-    if (!DESIGN_ID.test(req.designId)) {
-      setStatus("A design id is lowercase letters, digits, '.', '_' or '-'.");
-      return;
-    }
+    const source = repoName(field("repo"));
+    const req = { designId: importDesignId(source, field("folder")), source, ref: field("ref"), folder: field("folder") };
     setBusy(true);
     setStatus(`Reading ${req.source}…`);
     try {
@@ -120,9 +129,6 @@ export function ImportFromGitHub(props: { onDone: (id: string) => void }) {
     <form class="lb-new" data-testid="import-design" onSubmit={(e) => void submit(e)}>
       <h2>Import from GitHub</h2>
       <p class="lb-note">The server copies one commit of the repo. Everyone who can open this server can open the design, with no GitHub account. Import again at a newer commit to add a revision.</p>
-      <label>
-        Id <input name="id" required pattern="[a-z0-9][a-z0-9._\-]*" placeholder="baseboard" />
-      </label>
       <label>
         Repo <input name="repo" required placeholder="owner/repo" />
       </label>

@@ -202,15 +202,14 @@ describe("a linked rule set", () => {
     select.value = "rules";
     select.dispatchEvent(new Event("change"));
     expect((form.querySelector("input[name=ref]") as HTMLInputElement).value).toBe("main");
-    const id = form.querySelector("input[name=id]") as HTMLInputElement;
-    id.value = "house";
-    id.dispatchEvent(new Event("input", { bubbles: true }));
+    // agni issue 2568: the form asks for no id, and the server takes project.yaml's name.
+    expect(form.querySelector("input[name=id]")).toBeNull();
     const path = form.querySelector("input[name=path]") as HTMLInputElement;
     path.value = "/rules/";
     path.dispatchEvent(new Event("input", { bubbles: true }));
     form.requestSubmit();
     await vi.waitFor(() => expect(fake.links.length).toBe(1));
-    expect(fake.links[0]).toEqual({ ruleSetId: "house", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
+    expect(fake.links[0]).toEqual({ ruleSetId: "", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/rulesets/house"));
     vi.unstubAllGlobals();
   });
@@ -220,6 +219,8 @@ describe("the projects page", () => {
   it("makes a project from a title alone, and the server picks its id", async () => {
     const el = mount((e) => projectsIsland(e, null));
     const form = el.querySelector("[data-testid=new-project]") as HTMLElement;
+    // agni issue 2568: the form asks for no id.
+    expect(form.querySelector('input[name="id"]')).toBeNull();
     const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     const title = form.querySelector('input[name="title"]') as HTMLInputElement;
@@ -228,5 +229,17 @@ describe("the projects page", () => {
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
     submit.click();
     await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard" } }]));
+  });
+});
+
+// agni issue 2568: a new rule set or library asks for its folder alone, and takes project.yaml's name.
+describe("keeping a rule set from a project folder", () => {
+  it("asks for the folder alone, with no id", async () => {
+    fake.packs = [];
+    fake.mounts = [];
+    const el = mount((e) => keptListIsland(e, null, RULE_SETS));
+    const form = el.querySelector("[data-testid=kept-upload]") as HTMLElement;
+    expect(form.querySelector("input[name=id]")).toBeNull();
+    expect(form.querySelector("[data-testid=kept-files]")).not.toBeNull();
   });
 });

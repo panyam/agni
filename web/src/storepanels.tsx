@@ -16,11 +16,11 @@ import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./kept
 import { importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
 
 
-// Projects lists the projects a server holds, with the form to make one.
+// Projects lists the projects a server holds, with the form to make one. The form asks for a title
+// alone, and the server picks the id (agni issue 2568).
 function Projects() {
   const [projects, setProjects] = createSignal<Project[]>([]);
   const [status, setStatus] = createSignal("Loading…");
-  const [id, setId] = createSignal("");
   const [title, setTitle] = createSignal("");
   void listProjects()
     .then((ps) => {
@@ -30,7 +30,7 @@ function Projects() {
     .catch((err) => setStatus(explain(err)));
   const make = async () => {
     try {
-      const p = await projectClient().createProject({ projectId: id(), project: { title: title() } });
+      const p = await projectClient().createProject({ projectId: "", project: { title: title() } });
       window.location.assign(projectUrl(lastSegment(p.name)));
     } catch (err) {
       setStatus(explain(err));
@@ -68,12 +68,9 @@ function Projects() {
       >
         <h2>New project</h2>
         <label>
-          Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-        </label>
-        <label>
           Title <input name="title" placeholder="Bring-up bench" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
         </label>
-        <button type="submit" class="lb-submit" disabled={!id() && !title().trim()}>
+        <button type="submit" class="lb-submit" disabled={!title().trim()}>
           Create
         </button>
       </form>
@@ -276,10 +273,9 @@ function KeptList(props: { kind: KeptKind }) {
   );
 }
 
-// KeptUpload keeps a library or a rule set from a dropped project folder. With no id, the project's
-// name is the id.
+// KeptUpload keeps a library or a rule set from a dropped project folder. A new one asks for no id,
+// and the server takes project.yaml's name (agni issue 2568). A replace names the one it replaces.
 function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone: (k: Kept) => void }) {
-  const [id, setId] = createSignal(props.id ?? "");
   const [picked, setPicked] = createSignal<Picked | null>(null);
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);
@@ -289,7 +285,7 @@ function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone:
     setBusy(true);
     setStatus(`Sending the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await importKept(props.kind.calls(), uploadsClient(), { id: id(), title: "" }, files));
+      props.onDone(await importKept(props.kind.calls(), uploadsClient(), { id: props.id ?? "", title: "" }, files));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -306,11 +302,6 @@ function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone:
       }}
     >
       <h2>{props.label}</h2>
-      <Show when={props.id === undefined}>
-        <label>
-          Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="the project's name" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-        </label>
-      </Show>
       <FilePicker label="Drop a project folder, with its project.yaml at the top, or" testid="kept-files" onPick={setPicked} />
       <Show when={picked()}>{(p) => <p class="lb-note">{Object.keys(p()).length} files picked; only the ones its {props.kind.noun} sections name are sent</p>}</Show>
       <button type="submit" class="lb-submit" disabled={busy() || !picked()}>
@@ -325,10 +316,10 @@ function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone:
 
 // KeptLink reads a library or a rule set from a project folder in a mount, at a ref, and follows the
 // ref when it names a branch or nothing (agni issue 1801). It names the mount, the folder holding
-// project.yaml, and the ref, as `agni rulesets link` takes them.
+// project.yaml, and the ref, as `agni rulesets link` takes them. It asks for no id, and the server
+// takes project.yaml's name (agni issue 2568).
 function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
   const [mounts, setMounts] = createSignal<Mount[]>([]);
-  const [id, setId] = createSignal("");
   const [mount, setMount] = createSignal("");
   const [path, setPath] = createSignal("");
   const [ref, setRef] = createSignal("");
@@ -347,7 +338,7 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
     setBusy(true);
     setStatus(`Reading the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await linkKept(props.kind.calls(), { id: id(), mount: mount(), path: path(), ref: ref() }));
+      props.onDone(await linkKept(props.kind.calls(), { id: "", mount: mount(), path: path(), ref: ref() }));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -365,9 +356,6 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
     >
       <h2>Link a {props.kind.noun} from a mount</h2>
       <p class="lb-note">The server reads the folder's project.yaml. A branch, or no ref, is followed, so a push moves the {props.kind.noun}. A tag or commit pins it.</p>
-      <label>
-        Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="the project's name" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-      </label>
       <label>
         Mount{" "}
         <select name="mount" value={mount()} onChange={(e) => choose(e.currentTarget.value)}>
