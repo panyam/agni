@@ -169,9 +169,11 @@ group_windows() {
   deps
   unzip_on_path
   # One step per set, so the job's output times each, and a run cut off by the timeout still says
-  # which set it was in (agni issue 2585).
+  # which set it was in. remote-boards is left out: its 235 downloads from the publishers' repos ran
+  # past the job's timeout, so the tests that read it skip here and say so (internal/sampletest,
+  # agni issue 2585).
   local set
-  for set in tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards; do
+  for set in tutorial-board oracle-corpus odb-altium allegro cadence-exports altium; do
     step "fetch-$set" ./hack/fetch_samples.sh "$set"
   done
   step viewer-bundle bash -c 'cd web && pnpm build'
