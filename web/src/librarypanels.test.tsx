@@ -171,7 +171,7 @@ describe("the library list", () => {
     expect(el.querySelector('[data-design="designs/d2"] .lb-archived')?.textContent).toBe("archived");
   });
 
-  it("groups designs by series, shows each one's revision, and opens a row in the viewer", async () => {
+  it("groups designs by series, shows each one's revision under its title, and offers View and Details", async () => {
     fake.designs = [
       create(DesignSchema, { name: "designs/bb-1.1.2", title: "Rev 1.1.2", series: "series/sbb", revision: 1, entryUri: "mount://store/bb-1.1.2/schematic/bb.kicad_sch" }),
       create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3", series: "series/sbb", revision: 2, entryUri: "mount://store/bb-1.1.3/schematic/bb.kicad_sch" }),
@@ -181,15 +181,26 @@ describe("the library list", () => {
     await vi.waitFor(() => expect(el.querySelectorAll(".lb-row").length).toBe(3));
     const series = [...el.querySelectorAll(".lb-series")].map((s) => (s as HTMLElement).dataset.series);
     expect(series).toEqual(["series/sbb", ""]);
-    const revisions = [...el.querySelectorAll(".lb-row")].map((r) => r.querySelector(".lb-revision")?.textContent ?? "");
+    // agni issue 2568: the revision sits in the small line under the title, after the design's id.
+    const revisions = [...el.querySelectorAll(".lb-row")].map((r) => r.querySelector(".lb-rev")?.textContent ?? "");
     expect(revisions).toEqual(["@1", "@2", ""]);
-    // agni issue 2568: one click on a row opens the design in the viewer, and a small link reaches its page.
-    expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-link')?.getAttribute("href")).toBe("/designs/bb-1.1.3/view");
-    expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-details')?.getAttribute("href")).toBe("/designs/bb-1.1.3");
+    expect(el.querySelector('[data-design="designs/bb-1.1.3"] .lb-id')?.textContent).toBe("bb-1.1.3 · @2");
+    expect(el.querySelector('[data-design="designs/bb-1.1.3"] .lb-revision')).toBeNull();
+    // agni issue 2568: each row has a View and a Details button, and the title is plain text.
+    const view = el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-view') as HTMLAnchorElement;
+    expect(view.textContent).toBe("View");
+    expect(view.getAttribute("href")).toBe("/designs/bb-1.1.3/view");
+    const details = el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-details') as HTMLAnchorElement;
+    expect(details.textContent).toBe("Details");
+    expect(details.getAttribute("href")).toBe("/designs/bb-1.1.3");
+    expect(el.querySelector('[data-design="designs/bb-1.1.3"] .lb-label')?.closest("a")).toBeNull();
     expect(el.querySelector('[data-design="designs/draft"] a.lb-open')).toBeNull();
-    // A design with nothing to open goes to its page, which adds the files.
-    expect(el.querySelector('[data-design="designs/draft"] a.lb-link')?.getAttribute("href")).toBe("/designs/draft");
-    expect(el.querySelector('[data-design="designs/draft"] .lb-note')?.textContent).toBe("nothing to open yet");
+    // A design with nothing to open offers Details, and a View turned off that says why.
+    const off = el.querySelector('[data-design="designs/draft"] button.lb-view') as HTMLButtonElement;
+    expect(off.disabled).toBe(true);
+    expect(off.title).toBe("Nothing to open yet. Add the design's files on its page.");
+    expect(el.querySelector('[data-design="designs/draft"] a.lb-view')).toBeNull();
+    expect(el.querySelector('[data-design="designs/draft"] a.lb-details')?.getAttribute("href")).toBe("/designs/draft");
   });
 
   // agni issue 2186: the list leads, and a New button opens the forms in a dialog.

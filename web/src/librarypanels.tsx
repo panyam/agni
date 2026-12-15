@@ -163,11 +163,14 @@ export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "
   );
 }
 
-// DesignList shows designs grouped by series, each with its revision number. titles names each
-// series by its title, and links its heading to the series' page (agni issue 2442). A row opens its
-// design in the viewer in one click, and its details link opens the design's page (agni issue 2568).
-// A design with nothing to open yet links to its page, which adds the files. action, when given,
-// adds a control to each row.
+// noViewer says why a design's View button is off.
+export const noViewer = "Nothing to open yet. Add the design's files on its page.";
+
+// DesignList shows designs grouped by series. titles names each series by its title, and links its
+// heading to the series' page (agni issue 2442). Each row's title is plain text. Under it a small line
+// names the design's id, its revision and when it changed. A View button opens the design in the
+// viewer, and a Details button opens its page (agni issue 2568). A design with nothing to open has
+// View turned off, with the reason as its tooltip. action, when given, adds a control to each row.
 export function DesignList(props: { designs: Design[]; titles?: Map<string, string>; action?: (d: Design) => JSX.Element }) {
   return (
     <For each={groupBySeries(props.designs)}>
@@ -182,25 +185,37 @@ export function DesignList(props: { designs: Design[]; titles?: Map<string, stri
             <For each={g.designs}>
               {(d) => (
                 <li class="lb-row" data-design={d.name}>
-                  <a class="lb-link" href={d.entryUri ? designViewUrl(d.name, []) : libraryUrl(designId(d.name))} title={d.entryUri ? "Open in the viewer" : "Open the design's page"}>
+                  <div class="lb-main">
                     <span class="lb-label">{d.title || designId(d.name)}</span>
-                    <span class="lb-id">{designId(d.name)}</span>
-                  </a>
-                  <Show when={d.revision > 0}>
-                    <span class="lb-revision">@{d.revision}</span>
-                  </Show>
+                    <span class="lb-id">
+                      {designId(d.name)}
+                      <Show when={d.revision > 0}>
+                        {" · "}
+                        <span class="lb-rev">@{d.revision}</span>
+                      </Show>
+                      <Show when={when(d)}>{(w) => ` · ${w()}`}</Show>
+                    </span>
+                  </div>
                   <Show when={d.archived}>
                     <span class="lb-archived">archived</span>
                   </Show>
                   <Show when={d.readOnly}>
                     <span class="lb-where">{uriMount(d.uri || d.entryUri)}</span>
                   </Show>
-                  <span class="lb-when">{when(d)}</span>
-                  <Show when={!d.entryUri}>
-                    <span class="lb-note">nothing to open yet</span>
+                  <Show
+                    when={d.entryUri}
+                    fallback={
+                      <button type="button" class="lb-btn lb-view" disabled title={noViewer}>
+                        View
+                      </button>
+                    }
+                  >
+                    <a class="lb-btn lb-view" href={designViewUrl(d.name, [])}>
+                      View
+                    </a>
                   </Show>
-                  <a class="lb-details" href={libraryUrl(designId(d.name))}>
-                    details
+                  <a class="lb-btn lb-details" href={libraryUrl(designId(d.name))}>
+                    Details
                   </a>
                   {props.action?.(d)}
                 </li>

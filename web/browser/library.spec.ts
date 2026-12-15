@@ -173,8 +173,8 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/designs/`);
       await page.locator(`[data-design="designs/${neu}"]`).waitFor();
       expect(await page.locator(".lb-series").getAttribute("data-series")).toBe("series/jetson");
-      expect(await page.locator(`[data-design="designs/${old}"] .lb-revision`).textContent()).toBe("@1");
-      expect(await page.locator(`[data-design="designs/${neu}"] .lb-revision`).textContent()).toBe("@2");
+      expect(await page.locator(`[data-design="designs/${old}"] .lb-rev`).textContent()).toBe("@1");
+      expect(await page.locator(`[data-design="designs/${neu}"] .lb-rev`).textContent()).toBe("@2");
       await shot(page, "library.png");
 
       // The Jetson project's rules go up as a rule set from a copy of its folder holding a design too.
@@ -277,7 +277,7 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/designs/`);
       await page.locator(`[data-design="designs/${neu}"]`).waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
-      expect(await page.locator(`[data-design="designs/${neu}"] .lb-revision`).textContent()).toBe("@2");
+      expect(await page.locator(`[data-design="designs/${neu}"] .lb-rev`).textContent()).toBe("@2");
       await page.goto(`${server.base}${bench}`);
       await page.locator(`.lb-row[data-design="designs/${old}"]`).waitFor({ state: "attached", timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
@@ -286,10 +286,10 @@ describe("the designs page", () => {
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
       expect(Number(await page.getByTestId("report").getAttribute("data-total"))).toBe(findings);
 
-      // One click on the newer design's row opens it in the viewer, through its view in the uploads
-      // mount (agni issue 2568).
+      // The newer design's View button opens it in the viewer, through its view in the uploads mount
+      // (agni issue 2568).
       await page.goto(`${server.base}/designs/`);
-      await page.locator(`[data-design="designs/${neu}"] a.lb-link`).click();
+      await page.locator(`[data-design="designs/${neu}"] a.lb-view`).click();
       await page.waitForURL(new RegExp(`/mounts/uploads/${neu}/[0-9a-f]{12}/schematic/.*/view`));
       await page.locator(".sheet-tile-name").first().waitFor({ state: "attached", timeout: 120_000 });
       await shot(page, "viewer.png");

@@ -23,7 +23,15 @@
   .lb-life { margin: 8px 0; }
   .lb-refused { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--fg-888); background: var(--bg-f1f5f9); }
   .lb-open { font-size: 12px; color: var(--fg-2563eb); }
-  .lb-details { font-size: 12px; color: var(--fg-2563eb); }
+  /* A design row's title, with its id, revision and date in the small line under it, then its View
+     and Details buttons (agni issue 2568). */
+  .lb-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .lb-series .lb-row { align-items: center; }
+  .lb-btn { flex: none; font: inherit; font-size: 13px; padding: 3px 12px; border: 1px solid var(--line-bbb); border-radius: 5px; background: var(--bg-fff); color: var(--fg-222); text-decoration: none; cursor: pointer; }
+  .lb-btn:hover { border-color: var(--line-2563eb); background: var(--bg-f8faff); }
+  .lb-btn:disabled { cursor: not-allowed; color: var(--fg-999); background: var(--bg-fafafa); border-color: var(--line-eee); }
+  .lb-btn.lb-view:not(:disabled) { background: var(--bg-2563eb); border-color: var(--line-2563eb); color: var(--fg-fff); }
+  .lb-btn.lb-view:not(:disabled):hover { filter: brightness(1.1); }
   /* A design's page leads with the viewer (agni issue 2568). */
   .lb-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 8px; }
   .lb-pick-revision select { padding: 5px 6px; font: inherit; }
