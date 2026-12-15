@@ -826,7 +826,19 @@ A team's install keeps its tokens, accounts and marks in `--store`, and the corp
 too (agni issue 2537, `datasheet/corpusdb`). `agnids serve --store <url>` with no `--corpus` keeps
 the published specs, the drafts, the listing and the derived files as records of the store's
 `corpus` kind. `agnids params serve --store <url>` is the read side over the same records. With both
-flags, `--corpus` names the corpus and agnids prints a note saying to move it.
+flags, `--corpus` names the corpus, for a workbench that can only read the store, such as compose's,
+which mounts agni's volume read-only. `--import-corpus <folder>` loads a folder into the store's
+corpus at start when the store holds none yet, and a later start leaves the store's corpus alone.
+
+A doc-IR runs to megabytes, so it never goes in the records store. It is a part in
+`--answers-store`, beside pushed datasheets' pages, under its hash. Its record holds only that hash,
+and a `blobrefs` record keeps agni serve's sweep off the part. A corpus with no `--answers-store`
+refuses to keep a doc-IR. An author's annotations are a few kilobytes of JSON, so they stay records.
+
+The chart keeps the corpus in the store when its `store` is Postgres or Datastore. The workbench
+then loads `datasheets.corpus`, or a corpus claim an earlier release made, with `--import-corpus`,
+and any number of read pods read the store. A file or sqlite store sits on agni's claim, so its
+corpus stays a folder or a bucket.
 
 | Record | Holds |
 |---|---|
@@ -834,7 +846,7 @@ flags, `--corpus` names the corpus and agnids prints a note saying to move it.
 | `corpus/generation` | the corpus generation |
 | `corpus/drafts/{mpn}/{maker}` | one draft, `_` for a draft that names no maker |
 | `corpus/listing/{pdf}` | one listing row and its place in the listing |
-| `corpus/derived/{sha256}/...` | a PDF's doc-IR and annotations |
+| `corpus/derived/{sha256}/...` | a PDF's annotations, and its doc-IR's part hash |
 
 The records store writes one key at a time, so a publish cannot write a spec and move the generation
 together. It claims the next generation with a versioned write, writes the spec stamped with that

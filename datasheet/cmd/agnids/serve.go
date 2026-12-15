@@ -47,7 +47,7 @@ import (
 func serveCmd() *cobra.Command {
 	var addr, webDir, pdf2doc, viewerURL, mountRoot, corpusDir, storeURL, uploadsURL, uploadsCache, answersStore string
 	var s3Endpoint, gcsEndpoint, azblobEndpoint string
-	var auth, tlsCert, tlsKey, recipesDir, patchesDir, documentsMount string
+	var auth, tlsCert, tlsKey, recipesDir, patchesDir, documentsMount, importCorpus string
 	var trustedProxy, grantFlags []string
 	var grantsFile string
 	var access tableAccess
@@ -109,17 +109,34 @@ func serveCmd() *cobra.Command {
 					return err
 				}
 			}
+			datasheets, closeParts, err := openDatasheetStore(cmd.Context(), st, answersStore, auth != "", storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
+			if err != nil {
+				return err
+			}
+			defer closeParts()
 			var store param.Fetcher
 			var corpusAt *storeurl.Corpus
 			var kept *corpusdb.Corpus
 			var listing param.Listing
-			switch {
-			case corpusDir != "" && storeURL != "":
-				fmt.Fprintf(cmd.ErrOrStderr(), "note: --corpus %s is the corpus, though --store can hold it; load it there with `agnids corpus import %s --store ...`, then drop --corpus\n", corpusDir, corpusDir)
-			case storeURL != "":
+			if importCorpus != "" && (storeURL == "" || corpusDir != "") {
+				return fmt.Errorf("--import-corpus loads a folder into --store's corpus, so it needs --store and no --corpus")
+			}
+			// --corpus names the corpus when it is given. A workbench whose --store it can only read,
+			// such as agni's volume mounted read-only, keeps its corpus in a folder that way.
+			if storeURL != "" && corpusDir == "" {
 				// --store holds the corpus beside agni serve's tokens and accounts (agni issue 2537).
 				if kept, err = corpusdb.Open(cmd.Context(), st.Sub(corpusdb.Kind)); err != nil {
 					return fmt.Errorf("--store's corpus: %w", err)
+				}
+				// A doc-IR goes in --answers-store as a part, beside pushed datasheets' pages, and never in
+				// the records store.
+				if datasheets != nil {
+					kept.WithParts(datasheets.Parts(), service.BlobRefsIn(storeurl.ServiceRecords{Store: st.Sub(service.BlobRefsKind)}))
+				}
+				if importCorpus != "" {
+					if err := importOnce(cmd.Context(), kept, importCorpus, cmd.ErrOrStderr(), storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)); err != nil {
+						return fmt.Errorf("--import-corpus %q: %w", importCorpus, err)
+					}
 				}
 				store, listing = kept, documentsListing{kept, documentsMount}
 			}
@@ -147,11 +164,6 @@ func serveCmd() *cobra.Command {
 					return err
 				}
 			}
-			datasheets, closeParts, err := openDatasheetStore(cmd.Context(), st, answersStore, auth != "", storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
-			if err != nil {
-				return err
-			}
-			defer closeParts()
 			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusAt, kept, store, listing, datasheets)
 			scheme := "http"
 			if tlsCert != "" {
@@ -173,7 +185,8 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&recipesDir, "recipes", "", "a folder of derive recipes (*.textproto). With --corpus, a run that asks for a value no published spec states gets it derived from the part's doc-IR through these, when the corpus's index.yaml lists the part's datasheet in a mount. A derived value a rule cannot compare unattended waits for a person. Empty derives nothing, and such a value always waits for a person")
 	c.Flags().StringVar(&documentsMount, "documents-mount", "", "the mount that holds the PDFs the corpus's index.yaml lists, at their pdf paths, so a part's datasheet is read and derived from there. Empty names each row's source_url, and nothing is derived")
 	c.Flags().StringVar(&patchesDir, "patches", "", "a folder of derive patches (*.textproto) applied with --recipes")
-	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --datasheets`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. With --store, the store holds the corpus instead, and this note says to load the folder there with `agnids corpus import`. Empty with no --store serves neither, and the workbench cannot save")
+	c.Flags().StringVar(&corpusDir, "corpus", "", "the corpus store: published PartSpecs with their corpus.index.json, served over PartSpecService for `agni serve --datasheets`, and the workbench's drafts under drafts/. A folder, or a bucket prefix such as s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which read servers (agnids params serve) share (agni issue 2481). It is indexed at start when the index is missing or stale. It names the corpus even with --store, for a workbench that can only read the store. Empty with --store keeps the corpus in the store, and empty with no --store serves none, so the workbench cannot save")
+	c.Flags().StringVar(&importCorpus, "import-corpus", "", "a corpus folder or bucket prefix to load into --store's corpus at start, when the store holds none yet, as `agnids corpus import` does. A later start finds the store's corpus and leaves it. Needs --store and no --corpus, and suits one workbench, since two starting at once would both import (agni issue 2537)")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// --corpus or --uploads reads, for an S3-compatible store such as MinIO. Empty is AWS")
 	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// --corpus or --uploads reads. Empty is Google's")
 	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// --corpus or --uploads reads, with {account} for the storage account. Empty is https://{account}.blob.core.windows.net")

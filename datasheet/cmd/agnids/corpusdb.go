@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -13,6 +15,7 @@ import (
 
 	"github.com/panyam/agni/datasheet/corpusdb"
 	"github.com/panyam/agni/internal/storeurl"
+	"github.com/panyam/agni/service"
 )
 
 // corpusCmd moves a corpus between a folder, the interchange format, and --store (agni issue 2537).
@@ -21,18 +24,19 @@ func corpusCmd() *cobra.Command {
 		Use:   "corpus",
 		Short: "Load a corpus folder into --store, or write the store's corpus out as a folder",
 	}
-	c.AddCommand(corpusImportCmd(), corpusExportCmd())
+	c.AddCommand(corpusImportCmd(), corpusExportCmd(), corpusDeleteCmd())
 	return c
 }
 
 // corpusFlags are the flags import and export share.
 type corpusFlags struct {
-	store                                   string
+	store, answers                          string
 	s3Endpoint, gcsEndpoint, azblobEndpoint string
 }
 
 func (f *corpusFlags) add(c *cobra.Command) {
 	c.Flags().StringVar(&f.store, "store", "", "agni serve's --store, such as sqlite:///srv/agni.db or postgres://agni@db/agni, which holds the corpus (required)")
+	c.Flags().StringVar(&f.answers, "answers-store", "", "agni serve's --answers-store, where each doc-IR is a part. Needed when the corpus holds a doc-IR, since one never goes in --store")
 	c.Flags().StringVar(&f.s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// folder reads, for an S3-compatible store such as MinIO. Empty is AWS")
 	c.Flags().StringVar(&f.gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// folder reads. Empty is Google's")
 	c.Flags().StringVar(&f.azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// folder reads, with {account} for the storage account")
@@ -42,12 +46,13 @@ func (f *corpusFlags) opts() []storeurl.Option {
 	return []storeurl.Option{storeurl.WithEndpoints(f.s3Endpoint, f.gcsEndpoint), storeurl.WithAzBlobEndpoint(f.azblobEndpoint)}
 }
 
-// openStoreCorpus opens the corpus --store holds. close releases the store.
-func openStoreCorpus(ctx context.Context, store string) (*corpusdb.Corpus, func() error, error) {
-	if store == "" {
+// openStoreCorpus opens the corpus --store holds, with its doc-IR in --answers-store when f names
+// one. close releases both.
+func openStoreCorpus(ctx context.Context, f corpusFlags) (*corpusdb.Corpus, func() error, error) {
+	if f.store == "" {
 		return nil, nil, fmt.Errorf("--store is required")
 	}
-	st, _, err := storeurl.Open(store, "")
+	st, _, err := storeurl.Open(f.store, "")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -56,7 +61,16 @@ func openStoreCorpus(ctx context.Context, store string) (*corpusdb.Corpus, func(
 		_ = st.Close()
 		return nil, nil, err
 	}
-	return c, st.Close, nil
+	if f.answers == "" {
+		return c, st.Close, nil
+	}
+	parts, closeParts, err := storeurl.OpenParts(ctx, f.answers, f.opts()...)
+	if err != nil {
+		_ = st.Close()
+		return nil, nil, err
+	}
+	c.WithParts(parts, service.BlobRefsIn(storeurl.ServiceRecords{Store: st.Sub(service.BlobRefsKind)}))
+	return c, func() error { return errors.Join(closeParts(), st.Close()) }, nil
 }
 
 func corpusImportCmd() *cobra.Command {
@@ -82,7 +96,7 @@ The store must hold no corpus yet. The folder may be a bucket prefix.
 			if err != nil {
 				return err
 			}
-			c, closeStore, err := openStoreCorpus(ctx, f.store)
+			c, closeStore, err := openStoreCorpus(ctx, f)
 			if err != nil {
 				return err
 			}
@@ -133,7 +147,7 @@ It may be a bucket prefix.
 					return fmt.Errorf("%s is not empty; export writes a whole corpus, so name an empty folder", args[0])
 				}
 			}
-			c, closeStore, err := openStoreCorpus(ctx, f.store)
+			c, closeStore, err := openStoreCorpus(ctx, f)
 			if err != nil {
 				return err
 			}
@@ -151,5 +165,74 @@ It may be a bucket prefix.
 		},
 	}
 	f.add(c)
+	return c
+}
+
+// importOnce loads the corpus at folder into kept when kept holds none yet (agni issue 2537). A folder
+// holding nothing, such as a bucket prefix nobody wrote, loads nothing, so a later start can still
+// import it.
+func importOnce(ctx context.Context, kept *corpusdb.Corpus, folder string, notes io.Writer, opts ...storeurl.Option) error {
+	empty, err := kept.Empty(ctx)
+	if err != nil || !empty {
+		return err
+	}
+	src, err := openCorpusURL(ctx, folder, false, opts...)
+	if err != nil {
+		return err
+	}
+	fsys, err := src.FS(ctx)
+	if err != nil {
+		return err
+	}
+	es, err := fs.ReadDir(fsys, ".")
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if !slices.ContainsFunc(es, func(e fs.DirEntry) bool { return !strings.HasPrefix(e.Name(), ".") }) {
+		return nil
+	}
+	if err := kept.Import(ctx, fsys); err != nil {
+		return err
+	}
+	specs, gen, err := kept.List(ctx)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(notes, "note: imported the corpus at %s into --store: %d specs, generation %d\n", folder, len(specs), gen)
+	return nil
+}
+
+func corpusDeleteCmd() *cobra.Command {
+	var store string
+	c := &cobra.Command{
+		Use:   "delete",
+		Short: "Delete the corpus --store holds",
+		Long: `Delete every record of the corpus in --store: its specs, drafts, listing and derived files, and
+the references that keep its doc-IR parts, so agni serve's sweep collects them. Pushed datasheets and
+their pages stay. Export it first to keep a copy.
+
+  agnids corpus delete --store postgres://agni@db/agni`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if store == "" {
+				return fmt.Errorf("--store is required")
+			}
+			st, _, err := storeurl.Open(store, "")
+			if err != nil {
+				return err
+			}
+			defer st.Close()
+			if err := st.Records.DeleteDir(cmd.Context(), corpusdb.Kind); err != nil {
+				return err
+			}
+			// The doc-IR parts' references go too, so agni serve's sweep collects the parts.
+			if err := st.Records.DeleteDir(cmd.Context(), service.BlobRefsKind+"/"+corpusdb.Kind); err != nil {
+				return err
+			}
+			fmt.Fprintln(cmd.OutOrStdout(), "deleted the corpus in --store")
+			return nil
+		},
+	}
+	c.Flags().StringVar(&store, "store", "", "agni serve's --store, which holds the corpus (required)")
 	return c
 }

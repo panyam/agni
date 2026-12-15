@@ -36,6 +36,7 @@ var docFlagExceptions = map[string]string{
 	"--recipes":       "agnids, the datasheet service: the derive recipes `agnids serve` resolves an unpublished value through (agni issue 1207)",
 	"--no-pdf":        "agnids push, the datasheet service's push of a PDF's pages without the PDF (agni issue 2577)",
 	"--pages-per-run": "agnids push: how many pages pdf2doc reads at a time (agni issue 2577)",
+	"--import-corpus": "agnids serve: a corpus folder it loads into --store's corpus once, at its first start (agni issue 2537)",
 	"--replace":       "agnids merge-mux, the datasheet service's merge of a pin-mux table, replacing a pin's alternates rather than adding to them (agni issue 1200)",
 	"--no":            "a line-wrapped flag of another tool, not a flag in itself",
 	"--profile":       "docker compose and podman compose, which start a service a profile names (guide/trying-agni.md)",

@@ -59,7 +59,10 @@ make team-ds-reset   # down, delete the corpus, up
 `team-up` installs the chart's datasheet piece as a release of its own, `agni-ds` in
 `agni-team-ds`, as a company would run one datasheet service for several teams' installs. It goes in
 before agni, since agni serve refuses to start over a corpus it can't reach. Two read pods of
-`agnids params serve` and the workbench share a corpus in the install's `datasheets/` folder.
+`agnids params serve` and the workbench share a corpus in agni's Postgres, as records beside the
+install's accounts and tokens (agni issue 2537). An install that kept its corpus in the
+`datasheets/` folder, before that, has the workbench load the folder into Postgres once, at its
+first start.
 Then agni's pods read the read pods' corpus with `datasheets.url`, and agni's `workbench_url` links
 the landing page's Datasheets card to the workbench.
 
@@ -102,12 +105,12 @@ restarts the pods too, since each pod mounts the binary as a file and a build re
 | `make team-down` | deletes both namespaces | the cluster, the store and the files |
 | `make team-delete` | deletes the cluster | the store and the files |
 | `make team-reset` | deletes the store, then runs `team-up` | the cluster, and every file, the corpus included |
-| `make team-ds-reset` | deletes the corpus, then brings the datasheet side back | the cluster, the store, and the designs' files |
+| `make team-ds-reset` | deletes the corpus from Postgres and the folder it came from, then brings the datasheet side back | the cluster, the rest of the store, and the designs' files |
 | `make team-status` | lists the pods and how to reach them | everything |
 
 Postgres keeps its files in `TEAM_DATA/node`, which defaults to `~/.cache/agni/team`. kind mounts
-that folder at `/team` on its node. The designs' files, the answers ingest prepares and the
-datasheet corpus go in `TEAM_DATA/node/blobs`, which every agni and datasheet pod mounts at
+that folder at `/team` on its node. The designs' files and the answers ingest prepares go in
+`TEAM_DATA/node/blobs`, which every agni and datasheet pod mounts at
 `/team/blobs`. The chart's `sharedFiles` lets the pods share that folder, as they would share a
 bucket. `TEAM_BLOBS=s3` keeps those files in a SeaweedFS bucket in place of the folder, as the team
 and corpus exercises do. A release whose chart predates `sharedFiles` uses the bucket too (agni

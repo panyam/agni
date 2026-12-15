@@ -181,7 +181,10 @@ spec=$(cat <<'JSON'
 JSON
 )
 check "2481 2502" "the workbench saves a draft and publishes it" published TPS564247DRLR "$spec"
-# A read pod reloads when the index's generation moves, ingest asks the generation every few seconds,
+# The team install keeps its corpus in agni's Postgres, so the publish wrote a spec record there.
+spec_records() { kube exec deploy/postgres -- psql -tA -U agni -d agni -c "SELECT count(*) FROM agni_records WHERE record_key LIKE 'corpus/specs/TPS564247%'" 2>/dev/null; }
+check 2537 "the published spec is a record in agni's Postgres" eval '[ "$(spec_records)" -ge 1 ]'
+# A read pod reloads when the store's generation moves, ingest asks the generation every few seconds,
 # and a serve pod asks it at most as often.
 seen=0
 for _ in $(seq 1 45); do

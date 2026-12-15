@@ -258,12 +258,12 @@ func (c *Corpus) exportDerived(ctx context.Context, dir string, write func(strin
 			}
 			continue
 		}
-		data, err := c.st.Get(ctx, p)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
+		data, err := c.ReadDerived(ctx, p)
 		if err != nil {
 			return err
+		}
+		if data == nil {
+			continue
 		}
 		if err := write(p, data); err != nil {
 			return err

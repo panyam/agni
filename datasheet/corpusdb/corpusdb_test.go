@@ -5,7 +5,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
+
+	"github.com/panyam/goapplib/storage/blobs"
 
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/dsservice"
@@ -13,6 +16,7 @@ import (
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/records/recordstest"
+	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/service"
 )
 
@@ -35,13 +39,18 @@ func backends(t *testing.T, f func(t *testing.T, open func() records.Store)) {
 	})
 }
 
+// partsOf holds each test's parts store, so every handle a test opens on one store shares its parts,
+// as processes sharing --answers-store do.
+var partsOf sync.Map // test name -> blobs.Store
+
 func openCorpus(t *testing.T, st records.Store) *Corpus {
 	t.Helper()
 	c, err := Open(t.Context(), st)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return c
+	parts, _ := partsOf.LoadOrStore(t.Name(), blobs.NewMemory())
+	return c.WithParts(parts.(blobs.Store), nil)
 }
 
 func fixture(t *testing.T, name string) *parampb.PartSpec {
@@ -285,5 +294,60 @@ func TestSegKeepsAPartNumberOneSegment(t *testing.T) {
 		if err := records.CheckKey("drafts/" + seg(in)); err != nil {
 			t.Errorf("seg(%q) is not a key segment: %v", in, err)
 		}
+	}
+}
+
+// A doc-IR goes in the parts store, and its record holds only the part's hash, with a blob reference
+// so agni serve's sweep keeps the part. An annotation stays in its record. With no parts store a
+// doc-IR is refused rather than written into the records store.
+func TestADocIRIsAPartAndItsRecordHoldsOnlyTheHash(t *testing.T) {
+	ctx := t.Context()
+	root, err := records.NewDir(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := blobs.NewMemory()
+	refs := service.BlobRefsIn(storeurl.ServiceRecords{Store: records.Sub(root, service.BlobRefsKind)})
+	c, err := Open(ctx, records.Sub(root, Kind))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.WithParts(parts, refs)
+	docIR := []byte(strings.Repeat("pages { blocks { text: \"VIN 25 V\" } }\n", 2000))
+	const doc = "derived/0123abcd/doc.txtpb"
+	if err := c.WriteDerived(ctx, doc, docIR); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := root.Get(ctx, Kind+"/"+doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := blobs.HashOf(docIR)
+	if len(rec) > 200 || !strings.Contains(string(rec), string(h)) {
+		t.Errorf("the doc-IR's record is %d bytes, %.80q; want only its part's hash", len(rec), rec)
+	}
+	if ok, _ := parts.Has(ctx, h); !ok {
+		t.Error("the doc-IR is not in the parts store")
+	}
+	if r, err := refs.Get(ctx, Kind+"/"+doc); err != nil || len(r.GetParts()) != 1 || r.GetParts()[0] != string(h) {
+		t.Errorf("the doc-IR's blob reference = %v, %v; want its part, so the sweep keeps it", r, err)
+	}
+	if got, err := c.ReadDerived(ctx, doc); err != nil || string(got) != string(docIR) {
+		t.Errorf("ReadDerived gave %d bytes, %v; want the doc-IR back", len(got), err)
+	}
+	const note = "derived/0123abcd/annotations/alice.json"
+	if err := c.WriteDerived(ctx, note, []byte(`{"regions":[]}`)); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := c.ReadDerived(ctx, note); string(got) != `{"regions":[]}` {
+		t.Errorf("the annotation read back as %q", got)
+	}
+
+	bare, err := Open(ctx, records.Sub(root, Kind))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := bare.WriteDerived(ctx, "derived/0123abcd/other.txtpb", docIR); !errors.Is(err, ErrNoParts) {
+		t.Errorf("a doc-IR with no parts store = %v, want ErrNoParts", err)
 	}
 }
