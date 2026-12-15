@@ -4,8 +4,8 @@ import { workbenchIsland } from "./regionview.jsx";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import { fitInto } from "@agni/web-shared/panzoom.js";
 import { emptySpec } from "./bank.js";
-import { create } from "@bufbuild/protobuf";
-import { DocumentSchema } from "./gen/agni/v1/doc/doc_pb.js";
+import { create, toBinary } from "@bufbuild/protobuf";
+import { DocumentSchema, PageSchema } from "./gen/agni/v1/doc/doc_pb.js";
 import { ProposeCandidatesResponseSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { LimitKind } from "./gen/agni/v1/param/param_pb.js";
 
@@ -27,7 +27,27 @@ const client = vi.hoisted(() => ({
   extractDocIR: vi.fn(async () => ({})),
   proposeCandidates: vi.fn(async () => ({ extracted: true, refused: 0, candidates: [] as unknown[] })),
 }));
-vi.mock("./api.js", () => ({ datasheetClient: () => client }));
+// A pushed datasheet's record and parts (agni issue 2577): the catalog and each page, by hash.
+const pushed = vi.hoisted(() => ({
+  parts: new Map<string, ArrayBuffer>(),
+  fetched: [] as string[],
+  // listed are the pages the datasheet has read so far, by number.
+  listed: [] as number[],
+  store: {
+    getDatasheet: async () => ({ pageCount: 5, contentHash: "sha256:txb" }),
+    listDatasheetPages: async () => ({ pages: [] as { number: number; part: { hash: string } }[] }),
+  },
+}));
+vi.mock("./api.js", () => ({
+  datasheetClient: () => client,
+  datasheetStoreClient: () => pushed.store,
+  partFetcher: () => async (ref: { hash: string }) => {
+    pushed.fetched.push(ref.hash);
+    const b = pushed.parts.get(ref.hash);
+    if (!b) throw new Error(`no part ${ref.hash}`);
+    return b;
+  },
+}));
 
 // PAGE_PTS is the stub page's size in PDF points, roughly US Letter, so the fit assertion below is
 // a real ratio rather than a number that happens to come out even.
@@ -38,10 +58,10 @@ const VIEWPORT_H = 600;
 
 const renders: { page: number; scale: number }[] = [];
 
-function stubPdf(): PdfSource {
+function stubPdf(numPages = 3): PdfSource {
   return {
     rawDatasheetUrl: (mount, path) => `/datasheets/raw/${mount}/${path}`,
-    loadPdf: async () => ({ numPages: 3 }) as unknown as PDFDocumentProxy,
+    loadPdf: async () => ({ numPages }) as unknown as PDFDocumentProxy,
     renderPage: async (_doc, pageNumber, scale) => {
       renders.push({ page: pageNumber, scale });
       // A canvas element jsdom is happy to create and this component only ever inserts.
@@ -62,10 +82,10 @@ function stubLayout(): void {
     ({ left: 0, top: 0, right: VIEWPORT_W, bottom: VIEWPORT_H, width: VIEWPORT_W, height: VIEWPORT_H, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
 }
 
-function openWorkbench() {
+function openWorkbench(numPages = 3) {
   const el = document.createElement("div");
   document.body.appendChild(el);
-  const { island, view } = workbenchIsland(el, null, () => {}, stubPdf());
+  const { island, view } = workbenchIsland(el, null, () => {}, stubPdf(numPages));
   island.activate();
   view.load("ds", "vendor/txb0104.pdf");
   return { el, view };
@@ -293,5 +313,87 @@ describe("locating a region", () => {
     expect(at().ty + (table.y + table.height / 2) * scale).toBeCloseTo(VIEWPORT_H / 2, 1);
     expect(cssScaleOf(el)).toBeCloseTo(1, 3);
     expect(el.querySelector(".ds-region.selected")).toBeTruthy();
+  });
+});
+
+// A pushed datasheet opens from its header, and each page's regions come from its part when the
+// person reaches the page, with the pages beside it fetched ahead. A page not read yet shows the PDF
+// with no regions, and the toolbar says how many pages are read (agni issue 2577).
+describe("a pushed datasheet", () => {
+  it("reads each page's regions from its part as the person reaches it", async () => {
+    const buf = (b: Uint8Array): ArrayBuffer => b.slice().buffer as ArrayBuffer;
+    pushed.parts.clear();
+    pushed.fetched.length = 0;
+    // Pages 1 and 3 of 5 are read. Page 2 is not.
+    const read = [1, 3];
+    for (const i of read) {
+      const page = create(PageSchema, { number: i, width: PAGE_W, height: PAGE_H, tables: [{ id: `p${i}.t1`, bbox: { x: 72, y: 100, width: 300, height: 80 } }] });
+      pushed.parts.set(`page-${i}`, buf(toBinary(PageSchema, page)));
+    }
+    pushed.store.listDatasheetPages = async () => ({ pages: read.map((n) => ({ number: n, part: { hash: `page-${n}` } })) });
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      datasheet: "datasheets/txb",
+      pagesPresent: 2,
+      document: create(DocumentSchema, { contentHash: "sha256:txb", title: "TXB0104", pageCount: 5 }),
+    } as never);
+    const { el, view } = openWorkbench();
+
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
+    expect(client.getDocument).toHaveBeenLastCalledWith(expect.objectContaining({ pagesFromParts: true }));
+    expect(el.querySelector(".ds-pushed")?.textContent).toContain("Pages 2 of 5 extracted");
+    // Page 1's neighbour, page 2, has no part, so only page 1's was fetched.
+    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["page-1"]));
+
+    view.locate(2, "");
+    await vi.waitFor(() => expect(renders.some((r) => r.page === 2)).toBe(true));
+    expect(el.querySelector("[data-region]")).toBeNull();
+    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["page-1", "page-3"]));
+
+    view.locate(3, "p3.t1");
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p3.t1"]')).toBeTruthy());
+    expect(el.querySelector('[data-region="p1.t1"]')).toBeNull();
+  });
+});
+
+// Two pushes leave a gap: one read pages 1-20 and another 30-50 of a 50-page PDF. The workbench lists
+// the runs in page order with 21-29 marked not extracted yet, still walks every page of the PDF, and
+// draws a gap page with no regions.
+describe("a pushed datasheet with a gap", () => {
+  it("lists 1-20, the gap, then 30-50, and walks into the gap", async () => {
+    const buf = (b: Uint8Array): ArrayBuffer => b.slice().buffer as ArrayBuffer;
+    pushed.parts.clear();
+    pushed.fetched.length = 0;
+    const read = [...Array.from({ length: 20 }, (_, i) => i + 1), ...Array.from({ length: 21 }, (_, i) => i + 30)];
+    for (const n of read) {
+      const page = create(PageSchema, { number: n, width: PAGE_W, height: PAGE_H, tables: [{ id: `p${n}.t1`, bbox: { x: 72, y: 100, width: 300, height: 80 } }] });
+      pushed.parts.set(`page-${n}`, buf(toBinary(PageSchema, page)));
+    }
+    pushed.store.getDatasheet = async () => ({ pageCount: 50, contentHash: "sha256:gap" });
+    // The server lists them in page order; the workbench must not depend on it, so they come shuffled.
+    pushed.store.listDatasheetPages = async () => ({ pages: [...read].reverse().map((n) => ({ number: n, part: { hash: `page-${n}` } })) });
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      datasheet: "datasheets/gap",
+      pagesPresent: 41,
+      document: create(DocumentSchema, { contentHash: "sha256:gap", pageCount: 50 }),
+    } as never);
+    const { el, view } = openWorkbench(50);
+
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
+    const status = el.querySelector(".ds-pushed");
+    expect(status?.textContent).toContain("Pages 41 of 50 extracted");
+    const spans = [...(status?.querySelectorAll(".ds-span-read, .ds-span-gap") ?? [])].map((s) => `${s.className}:${s.textContent?.trim()}`);
+    expect(spans).toEqual(["ds-span-read:1–20", "ds-span-gap:21–29 (not yet)", "ds-span-read:30–50"]);
+
+    view.locate(25, "");
+    await vi.waitFor(() => expect(renders.some((r) => r.page === 25)).toBe(true));
+    expect(el.querySelector("[data-region]")).toBeNull();
+    expect(pushed.fetched).not.toContain("page-25");
+
+    view.locate(30, "p30.t1");
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p30.t1"]')).toBeTruthy());
   });
 });

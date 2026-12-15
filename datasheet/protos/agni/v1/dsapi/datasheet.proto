@@ -104,6 +104,11 @@ service DatasheetService {
 message GetDocumentRequest {
   // uri names the datasheet document.
   string uri = 1;
+  // pages_from_parts says the caller reads a pushed datasheet's pages from their parts (agni issue
+  // 2577). When the doc-IR is a pushed datasheet's, the answer then carries its header with no pages
+  // and names the datasheet, and the caller fetches its catalog and pages. Without it, the answer
+  // carries every page as before.
+  bool pages_from_parts = 2;
 }
 
 message GetDocumentResponse {
@@ -117,6 +122,12 @@ message GetDocumentResponse {
   // (--pdf2doc), so the workbench can offer an "Extract (first pass)" action on an un-extracted
   // datasheet. False means the operator did not enable extraction on this deployment.
   bool extract_available = 3;
+  // datasheet names the pushed datasheet, "datasheets/{datasheet}", whose page parts hold this doc-IR,
+  // when the request asked for pages_from_parts and the doc-IR is one. document then has no pages.
+  string datasheet = 4;
+  // pages_present counts the pages read so far of the document's page_count. Some pages of a pushed
+  // datasheet may not be read yet, and a reader shows those with no regions.
+  int32 pages_present = 5;
 }
 
 message ExtractDocIRRequest {

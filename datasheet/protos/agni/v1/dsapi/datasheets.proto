@@ -1,0 +1,240 @@
+syntax = "proto3";
+
+package agni.v1.dsapi;
+
+option go_package = "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi";
+
+import "agni/v1/webapi/design_view.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// This file defines DatasheetStoreService, which keeps datasheets as designs are kept (agni issue
+// 2577). A person creates a datasheet from its PDF's hash and page count, and gets back its name. The
+// PDF may follow, to the --uploads blob store, stored once by its SHA-256. Pages follow as they are
+// read, one part per page in the parts store agni serve keeps a design's parts in, each named by a
+// record of its own. So several pushes of disjoint page ranges run at once, and a datasheet with some
+// pages read is a normal state. Removing the PDF leaves the pages, so a team that may not keep a
+// vendor's PDF still keeps what was read from it.
+
+// DatasheetStoreService keeps pushed datasheets: their records, their page parts and their PDFs.
+service DatasheetStoreService {
+  // CreateDatasheet creates a datasheet from its PDF's content_hash and page_count, and the metadata a
+  // person gives it. It needs no PDF bytes. The name is the content hash's, so the same PDF created
+  // twice answers the datasheet already there, unchanged, and no error. UpdateDatasheet changes its
+  // metadata.
+  rpc CreateDatasheet(CreateDatasheetRequest) returns (Datasheet);
+
+  // GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
+  rpc GetDatasheet(GetDatasheetRequest) returns (Datasheet);
+
+  // ListDatasheets lists the datasheets, ordered by name. filter takes `part = "X"`, which keeps the
+  // datasheets naming X among their variants or covers, compared ignoring case.
+  rpc ListDatasheets(ListDatasheetsRequest) returns (ListDatasheetsResponse);
+
+  // UpdateDatasheet changes a datasheet's metadata: title, maker, covers, variants and source_url, as
+  // update_mask names them. An empty mask changes them all. Any other field is refused.
+  rpc UpdateDatasheet(UpdateDatasheetRequest) returns (Datasheet);
+
+  // DeleteDatasheet removes a datasheet and its page records. Its parts and its PDF go at the next
+  // sweep that finds nothing else naming them.
+  rpc DeleteDatasheet(DeleteDatasheetRequest) returns (DeleteDatasheetResponse);
+
+  // FindMissingDatasheetBlobs answers which of the request's page parts, and whether the PDF, the
+  // server lacks. An uploader asks it for each run of pages it reads, so it sends only what is
+  // missing and never holds a long PDF's pages at once.
+  rpc FindMissingDatasheetBlobs(FindMissingDatasheetBlobsRequest) returns (FindMissingDatasheetBlobsResponse);
+
+  // UploadDatasheetBlobs stores page parts and a PDF by the hash of their bytes. Each part must
+  // parse as an agni.v1.doc.Page. A PDF must hash to content_hash, the datasheet of that hash must
+  // exist, and the PDF's page count must be its page_count. The datasheet then says its PDF is
+  // stored. A part no page record names goes at a sweep after a day.
+  rpc UploadDatasheetBlobs(UploadDatasheetBlobsRequest) returns (UploadDatasheetBlobsResponse);
+
+  // BatchCreateDatasheetPages names a datasheet's pages by their parts, one page record each. Parts
+  // the server lacks fail the call as FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail
+  // naming them, and the caller sends them with UploadDatasheetBlobs and asks again.
+  //
+  // The server checks what it can: the doc-IR is of this datasheet's PDF, each part's bytes hash to
+  // its name and parse as the agni.v1.doc.Page of its number, and each number is within page_count.
+  // It cannot judge how well a page was read, so each page record names its producer and pusher.
+  //
+  // Each page is its own record, so two calls over disjoint pages never write the same one. A page
+  // that already names the same part is left as it is. A page that names another part, as a second
+  // producer's read would, keeps the first, and the answer lists it in kept.
+  rpc BatchCreateDatasheetPages(BatchCreateDatasheetPagesRequest) returns (BatchCreateDatasheetPagesResponse);
+
+  // ListDatasheetPages lists the pages a datasheet has, "datasheets/{datasheet}/pages/{page}", in
+  // order. A page not yet read has no record.
+  rpc ListDatasheetPages(ListDatasheetPagesRequest) returns (ListDatasheetPagesResponse);
+
+  // GetDatasheetPage answers one page by its name.
+  rpc GetDatasheetPage(GetDatasheetPageRequest) returns (DatasheetPage);
+}
+
+// Datasheet is one document the server keeps, a record in --store.
+message Datasheet {
+  // name is "datasheets/{datasheet}". {datasheet} is the 64 lowercase hex digits of the SHA-256 of
+  // the PDF's bytes, so one PDF has one name on every server. Output only: the server makes it from
+  // content_hash.
+  string name = 1;
+  // content_hash is "sha256:" and the same hex digits, as the doc-IR's Document.content_hash.
+  string content_hash = 2;
+  string title = 3;
+  // maker is the part's manufacturer.
+  string maker = 4;
+  // page_count is how many pages the PDF has.
+  int32 page_count = 5;
+  // covers are the part designations the sheet prints, and variants the ordering codes it names, as
+  // agni.v1.param.Datasheet has them. A family datasheet names every part it covers.
+  repeated string covers = 6;
+  repeated string variants = 7;
+  // source_url is where the PDF was downloaded from.
+  string source_url = 8;
+  // created_by names who created it. Output only.
+  string created_by = 9;
+  // pdf_stored is true once the PDF is in the server's uploads. A datasheet whose vendor forbids
+  // keeping the PDF never has it, and keeps source_url. Output only.
+  bool pdf_stored = 10;
+  // pages_present counts the pages read so far, of page_count. Output only.
+  int32 pages_present = 11;
+  google.protobuf.Timestamp create_time = 12;
+  google.protobuf.Timestamp update_time = 13;
+  // pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
+  // otherwise. Output only.
+  string pdf_uri = 14;
+}
+
+// DocumentCatalog is a doc-IR Document with its pages as parts: the Document's header and one
+// DocumentPage per page, in page order. Joining it with its parts gives back the Document. It is how
+// a reader holds the pages present, and no store keeps it.
+message DocumentCatalog {
+  string content_hash = 1;
+  string source_format = 2;
+  string title = 3;
+  string producer = 4;
+  int32 page_count = 5;
+  map<string, string> attributes = 6;
+  repeated DocumentPage pages = 7;
+}
+
+// DocumentPage names one page's part, which decodes as agni.v1.doc.Page.
+message DocumentPage {
+  // number is the page's 1-based number, as the part's Page.number.
+  int32 number = 1;
+  agni.v1.webapi.PartRef part = 2;
+}
+
+// DatasheetPage is one page of a datasheet, a record of its own.
+message DatasheetPage {
+  // name is "datasheets/{datasheet}/pages/{page}", {page} the page's number.
+  string name = 1;
+  int32 number = 2;
+  agni.v1.webapi.PartRef part = 3;
+  // raw_uri fetches the part's bytes, "/datasheets/parts/{hash}". The page's own
+  // "/datasheets/pushed/{datasheet}/pages/{page}/raw" redirects there, as a design's part's raw
+  // path does. Output only.
+  string raw_uri = 4;
+  // producer is what read the page, such as "docling/2.5.1", and pushed_by who sent it.
+  string producer = 5;
+  string pushed_by = 6;
+  google.protobuf.Timestamp create_time = 7;
+}
+
+message CreateDatasheetRequest {
+  // datasheet carries content_hash, page_count and the metadata. Output only fields are ignored.
+  Datasheet datasheet = 1;
+}
+
+message GetDatasheetRequest {
+  string name = 1;
+}
+
+message ListDatasheetsRequest {
+  // filter takes `part = "X"` alone, or is empty for every datasheet.
+  string filter = 1;
+  // page_size is the most datasheets to return. 0 uses the server's default.
+  int32 page_size = 2;
+  // page_token continues a previous call.
+  string page_token = 3;
+}
+
+message ListDatasheetsResponse {
+  repeated Datasheet datasheets = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+message UpdateDatasheetRequest {
+  // datasheet names the datasheet and carries the new metadata.
+  Datasheet datasheet = 1;
+  // update_mask names the fields to change: title, maker, covers, variants, source_url. Empty
+  // changes all five.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteDatasheetRequest {
+  string name = 1;
+}
+
+message DeleteDatasheetResponse {}
+
+message FindMissingDatasheetBlobsRequest {
+  // parts are page parts' hashes, "sha256:<hex>".
+  repeated string parts = 1;
+  // content_hash is the PDF's hash, or empty to ask about parts alone.
+  string content_hash = 2;
+}
+
+message FindMissingDatasheetBlobsResponse {
+  // parts are the request's parts the server lacks, in the request's order.
+  repeated string parts = 1;
+  // pdf is true when the request named a PDF the server lacks.
+  bool pdf = 2;
+}
+
+message UploadDatasheetBlobsRequest {
+  // parts are page parts' bytes, each an agni.v1.doc.Page.
+  repeated bytes parts = 1;
+  // pdf is the PDF's bytes, or empty.
+  bytes pdf = 2;
+  // content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
+  string content_hash = 3;
+}
+
+message UploadDatasheetBlobsResponse {
+  // parts is each part's hash, "sha256:<hex>", in the request's order.
+  repeated string parts = 1;
+}
+
+message BatchCreateDatasheetPagesRequest {
+  string parent = 1; // "datasheets/{datasheet}"
+  // content_hash is the hash of the PDF the pages were read from, the doc-IR's content_hash. A PDF
+  // other than the datasheet's is refused.
+  string content_hash = 2;
+  // producer is what read the pages, the doc-IR's producer.
+  string producer = 3;
+  // pages name each page's part.
+  repeated DocumentPage pages = 4;
+}
+
+message BatchCreateDatasheetPagesResponse {
+  // created are the pages this call recorded, unchanged those that already named the same part, and
+  // kept those that already named another part, which stays.
+  repeated int32 created = 1;
+  repeated int32 unchanged = 2;
+  repeated int32 kept = 3;
+  // datasheet is the datasheet after the call, with its pages_present.
+  Datasheet datasheet = 4;
+}
+
+message ListDatasheetPagesRequest {
+  string parent = 1; // "datasheets/{datasheet}"
+}
+
+message ListDatasheetPagesResponse {
+  repeated DatasheetPage pages = 1;
+}
+
+message GetDatasheetPageRequest {
+  string name = 1;
+}

@@ -7,7 +7,8 @@ import type { Document } from "./gen/agni/v1/doc/doc_pb.js";
 import { SourceDocSchema, type PartSpec, type Parameter, type Pin, type PinRelation, type SourceDoc } from "./gen/agni/v1/param/param_pb.js";
 import { create } from "@bufbuild/protobuf";
 import type { Draft, ProposedCandidate, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
-import { datasheetClient } from "./api.js";
+import { datasheetClient, datasheetStoreClient, partFetcher } from "./api.js";
+import { openPushedPages, type PartPages } from "./partpages.js";
 import type { DsResolve } from "@agni/web-shared/dsrouter.js";
 import { sameMpn } from "./resolve.js";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
@@ -210,6 +211,10 @@ function Workbench(props: {
   // extracting drives the "Extract (first pass)" button's spinner.
   const [reload, setReload] = createSignal(0);
   const [extracting, setExtracting] = createSignal(false);
+  // partPages reads a pushed datasheet's pages from their parts as the person reaches them (agni
+  // issue 2577). It is null for a doc-IR the server sends whole, such as one in a corpus's derived
+  // folder.
+  let partPages: PartPages | null = null;
 
   // The outer load fetches the PDF document, its doc-IR, the saved PartSpec (shared, server) and the
   // per-user UI state (localStorage). Pages render on demand in pageImg below. `reload` is part of
@@ -224,12 +229,14 @@ function Workbench(props: {
       const uri = artifactUri(s.mount, s.path);
       const [doc, docResp, drafts, ann] = await Promise.all([
         props.pdf.loadPdf(props.pdf.rawDatasheetUrl(s.mount, s.path)),
-        client.getDocument({ uri }),
+        client.getDocument({ uri, pagesFromParts: true }),
         listDrafts(uri),
         client.getAnnotations({ uri }),
       ]);
       const docIR = docResp.document as Document | undefined;
       const docHash = docIR?.contentHash ?? "";
+      // A pushed datasheet comes as its header, and its pages come from parts below.
+      partPages = docResp.datasheet ? await openPushedPages(docResp.datasheet, datasheetStoreClient(), partFetcher()) : null;
       // A resolve request names its part, so its draft opens rather than whichever comes first.
       const wanted = s.want?.mpn ?? "";
       const d = (wanted ? drafts.drafts.find((x) => sameMpn(x.mpn, wanted)) : undefined) ?? (wanted ? undefined : drafts.drafts[0]);
@@ -265,7 +272,9 @@ function Workbench(props: {
       needsFit = true;
       setSelected("");
       setNote(loadNote);
-      return { extracted: docResp.extracted, doc: docIR, extractAvailable: docResp.extractAvailable };
+      // A pushed datasheet may have some pages read, and says how many of how many.
+      const pushed = partPages ? { present: docResp.pagesPresent, total: partPages.pageCount, spans: partPages.spans() } : null;
+      return { extracted: docResp.extracted, doc: docIR, extractAvailable: docResp.extractAvailable, pushed };
     },
   );
 
@@ -343,6 +352,25 @@ function Workbench(props: {
       needsFit = false;
       fitPage();
     }
+  });
+
+  // A pushed datasheet's page is read when the person reaches it, with its neighbours fetched ahead.
+  // Each page that lands redraws the overlay.
+  createEffect(() => {
+    const pn = pageNum();
+    const doc = data()?.doc;
+    const pages = partPages;
+    if (!pages || !doc) return;
+    const redraw = (): void => {
+      setRev((r) => r + 1);
+    };
+    pages
+      .around(pn, doc, redraw)
+      .then((changed) => changed && redraw())
+      .catch((e) => {
+        console.error("reading a page's part failed", e);
+        setNote(`Page ${pn}'s regions could not be read (see console).`);
+      });
   });
 
   createEffect(() => {
@@ -994,6 +1022,25 @@ function Workbench(props: {
                     ▭ Draw
                   </button>
                   <Show
+                    when={!d().pushed}
+                    fallback={
+                      <span class="ds-extracted ds-pushed">
+                        Pages {d().pushed?.present} of {d().pushed?.total} extracted:{" "}
+                        <For each={d().pushed?.spans ?? []}>
+                          {(sp) => (
+                            <span
+                              class={sp.read ? "ds-span-read" : "ds-span-gap"}
+                              title={sp.read ? "extracted" : "not extracted yet"}
+                            >
+                              {sp.from === sp.to ? `${sp.from}` : `${sp.from}–${sp.to}`}
+                              {sp.read ? "" : " (not yet)"}{" "}
+                            </span>
+                          )}
+                        </For>
+                      </span>
+                    }
+                  >
+                  <Show
                     when={d().extracted}
                     fallback={
                       <span class="ds-notextracted">
@@ -1007,6 +1054,7 @@ function Workbench(props: {
                     }
                   >
                     <span class="ds-extracted">Extracted</span>
+                  </Show>
                   </Show>
                   <span class="ds-cov">{paramCount()} params · {coverage().done}/{coverage().total} regions</span>
                   <Show when={note()}><span class="ds-note">{note()}</span></Show>

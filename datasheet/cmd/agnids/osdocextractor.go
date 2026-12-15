@@ -4,14 +4,11 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"os"
-	"os/exec"
 	"path"
-	"path/filepath"
-	"strings"
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/datasheet/doc"
+	"github.com/panyam/agni/datasheet/upload"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 )
 
@@ -45,17 +42,7 @@ func (e *osDocExtractor) Extract(ctx context.Context, uri mounts.URI) (*docpb.Do
 	}
 	// pdf2doc writes a file, and the corpus may be a bucket, so it writes into a folder of its own
 	// and the doc-IR is copied into the corpus once it validates.
-	scratch, err := os.MkdirTemp("", "agnids-pdf2doc-")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(scratch)
-	outAbs := filepath.Join(scratch, docFile)
-	args := append(append([]string{}, e.cmd[1:]...), pdfAbs, "-o", outAbs)
-	if out, err := exec.CommandContext(ctx, e.cmd[0], args...).CombinedOutput(); err != nil { // #nosec G204 -- runs the configured pdf2doc over paths mountset.Table.Resolve admitted
-		return nil, fmt.Errorf("pdf2doc %q: %v: %s", e.cmd[0], err, strings.TrimSpace(string(out)))
-	}
-	data, err := os.ReadFile(outAbs) // #nosec G304 -- outAbs is in this call's own temp folder
+	data, err := upload.Pdf2Doc{Cmd: e.cmd}.Run(ctx, pdfAbs)
 	if err != nil {
 		return nil, err
 	}

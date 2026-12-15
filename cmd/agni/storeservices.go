@@ -2,9 +2,7 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"io/fs"
 	"maps"
 	"path"
 	"path/filepath"
@@ -146,10 +144,15 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		}
 		if blobs := dirStore.Blobs(); blobs != nil && resolver != nil {
 			resolver.Blobs = blobs
+			// A pushed datasheet's PDF is named by its blob references (agni issue 2577).
+			refs, err := blobRefsIn(st)
+			if err != nil {
+				return nil, nil, nil, err
+			}
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
 			// server up for weeks doesn't keep every replaced artifact's files (agni issue 1742).
 			sweep := func() error {
-				if err := sweepUploads(ms, dirStore, []*projects.DirKept{libs, sets}, snapshots, log); err != nil {
+				if err := sweepUploads(ms, dirStore, []*projects.DirKept{libs, sets}, snapshots, refs, log); err != nil {
 					return err
 				}
 				return trimUploads(ctx, dirStore, st.UploadsCacheMax, log)
@@ -252,12 +255,12 @@ const partsGrace = 24 * time.Hour
 
 // sweepParts sweeps the parts store now and every sweepInterval until ctx ends, keeping what
 // referrer names (agni issue 2240).
-func sweepParts(ctx context.Context, parts blobs.Store, referrer blobs.Referrer, log *serveLog) {
+func sweepParts(ctx context.Context, parts blobs.Store, referrers []blobs.Referrer, log *serveLog) {
 	sweep := func() {
-		if n, err := parts.Sweep(ctx, partsGrace, referrer); err != nil {
+		if n, err := parts.Sweep(ctx, partsGrace, referrers...); err != nil {
 			log.Printf("note: sweeping the parts store: %v", err)
 		} else if n > 0 {
-			log.Printf("note: swept %d parts no design's manifest names", n)
+			log.Printf("note: swept %d parts no design's manifest or blob reference names", n)
 		}
 	}
 	sweep()
@@ -313,7 +316,7 @@ func storeRecords(store *storeurl.Store, name string) (records.Store, error) {
 // sweepUploads removes the design views, pack views and blobs in --uploads that nothing names and
 // that are older than sweepGrace. A blob is named by a design's record, a stored snapshot, a pack,
 // or a runtime mount's snapshot manifest through the mounts registry. It logs what it removed.
-func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*projects.DirKept, snapshots *osSnapshotStore, log *serveLog) error {
+func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*projects.DirKept, snapshots *osSnapshotStore, refs *service.BlobRefStore, log *serveLog) error {
 	ctx := context.Background()
 	keep, err := snapshots.Hashes(ctx)
 	if err != nil {
@@ -326,11 +329,7 @@ func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*proje
 		}
 		maps.Copy(keep, hashes)
 	}
-	var more []blobs.Referrer
-	if ms != nil && ms.Blobs() != nil {
-		// A runtime mount's snapshot is files in the blobs too (agni issues 1735, 1759).
-		more = append(more, ms.Registry().BlobRefs(ms.Blobs()))
-	}
+	more := uploadsReferrers(ms, refs)
 	packViews := 0
 	for _, k := range kept {
 		n, err := k.Sweep(ctx, sweepGrace)
@@ -347,6 +346,44 @@ func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*proje
 		log.Printf("note: swept %d old design views, %d old library and rule set views and %d files nothing names from --uploads", views, packViews, removed)
 	}
 	return nil
+}
+
+// uploadsReferrers name the blobs in --uploads that the design views do not: a runtime mount's
+// snapshot, and what any owner's blob references name, such as a pushed datasheet's PDF (agni issue
+// 2577).
+func uploadsReferrers(ms *mountset.Table, refs *service.BlobRefStore) []blobs.Referrer {
+	var more []blobs.Referrer
+	if ms != nil && ms.Blobs() != nil {
+		// A runtime mount's snapshot is files in the blobs too (agni issues 1735, 1759).
+		more = append(more, ms.Registry().BlobRefs(ms.Blobs()))
+	}
+	if refs != nil {
+		more = append(more, refs.UploadsReferrer())
+	}
+	return more
+}
+
+// partsReferrers name the parts a sweep of the parts store keeps: those each design's manifest
+// names, and those any owner's blob references name, such as a pushed datasheet's pages (agni issue
+// 2577). refs is nil for a server with no --store.
+func partsReferrers(manifests service.ManifestStore, designs func(context.Context) ([]string, error), parts blobs.Store, refs *service.BlobRefStore) []blobs.Referrer {
+	out := []blobs.Referrer{service.PartsReferrer(manifests, designs, parts)}
+	if refs != nil {
+		out = append(out, refs.PartsReferrer())
+	}
+	return out
+}
+
+// blobRefsIn is the blob references kept in st, under service.BlobRefsKind.
+func blobRefsIn(st *storeurl.Store) (*service.BlobRefStore, error) {
+	if st == nil {
+		return nil, nil
+	}
+	recs, err := storeRecords(st, service.BlobRefsKind)
+	if err != nil {
+		return nil, err
+	}
+	return service.BlobRefsIn(storeurl.ServiceRecords{Store: recs}), nil
 }
 
 // trimmer is a blob store whose local copies can be trimmed, as goapplib's blobs.Cached in front of a
@@ -480,38 +517,6 @@ func sourceProject(ctx context.Context, project mounts.URI, files service.Projec
 	}
 	rec.Files = set.files[1:]
 	return localProject{id: declared, title: rec.GetTitle(), record: rec, files: set, descriptor: project.String()}, nil
-}
-
-// operationRecords adapts --store's records to service.OperationRecords (agni issue 2318), with a
-// missing record as service.ErrNotFound.
-type operationRecords struct{ records.Store }
-
-func (r operationRecords) Get(ctx context.Context, key string) ([]byte, error) {
-	b, err := r.Store.Get(ctx, key)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, fmt.Errorf("%w: %v", service.ErrNotFound, err)
-	}
-	return b, err
-}
-
-func (r operationRecords) Delete(ctx context.Context, key string) error {
-	err := r.Store.Delete(ctx, key)
-	if errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("%w: %v", service.ErrNotFound, err)
-	}
-	return err
-}
-
-func (r operationRecords) List(ctx context.Context, dir string) ([]service.RecordEntry, error) {
-	es, err := r.Store.List(ctx, dir)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]service.RecordEntry, 0, len(es))
-	for _, e := range es {
-		out = append(out, service.RecordEntry{Name: e.Name, IsDir: e.Dir})
-	}
-	return out, nil
 }
 
 // expireOperations removes the operations past service.OperationRetention as the server starts and

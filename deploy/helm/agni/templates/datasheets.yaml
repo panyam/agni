@@ -63,6 +63,9 @@ spec:
             {{- include "agni.dsEndpoints" . | nindent 12 }}
             - --store={{ include "agni.store" . }}
             - --uploads={{ include "agni.uploads" . }}
+            {{- with include "agni.dsAnswers" . }}
+            - --answers-store={{ . }}
+            {{- end }}
             - --auth=tokens
             - --trusted-proxy={{ include "agni.proxies" . }}
             - --connections-key={{ .Values.datasheets.connectionsKey | default "file:/run/secrets/agni/connections-key" }}

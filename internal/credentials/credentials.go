@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -80,4 +81,32 @@ func Save(server, token string) (string, error) {
 		fmt.Fprintf(&b, "%s %s\n", server, creds[server])
 	}
 	return p, os.WriteFile(p, []byte(b.String()), 0o600)
+}
+
+// EnvToken names the variable a command reads a server's token from before the kept one.
+const EnvToken = "AGNI_TOKEN"
+
+// ForServer is the token a command sends server: EnvToken's, or the one `agni login` kept, or "".
+// agni's --remote and agnids push both read it this way.
+func ForServer(server string) string {
+	if token := os.Getenv(EnvToken); token != "" {
+		return token
+	}
+	return Token(server)
+}
+
+// Bearer sends token on every request next carries.
+func Bearer(token string, next http.RoundTripper) http.RoundTripper {
+	return bearer{token: token, next: next}
+}
+
+type bearer struct {
+	token string
+	next  http.RoundTripper
+}
+
+func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
+	r.Header.Set("Authorization", "Bearer "+b.token)
+	return b.next.RoundTrip(r)
 }

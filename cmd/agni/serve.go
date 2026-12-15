@@ -1244,7 +1244,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if err != nil {
 			return err
 		}
-		ops = service.OperationsIn(operationRecords{recs})
+		ops = service.OperationsIn(storeurl.ServiceRecords{Store: recs})
 	}
 	operationSvc := service.NewOperationService(ops)
 	spawn(func() { expireOperations(life, ops, lines) })
@@ -1283,8 +1283,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		prep.WithManifests(manifests, designSvc.Stored)
 		// Parts no manifest names go once they are older than partsGrace, such as an earlier
 		// version's (agni issue 2240).
-		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
-		spawn(func() { sweepParts(life, parts, referrer, lines) })
+		// Parts a pushed datasheet keeps are named by its blob references in --store (agni issue 2577).
+		refs, err := blobRefsIn(o.store)
+		if err != nil {
+			return err
+		}
+		referrers := partsReferrers(manifests, designSvc.DesignNames, parts, refs)
+		spawn(func() { sweepParts(life, parts, referrers, lines) })
 		// A design stored before parts existed, or packed by an earlier version, is prepared now,
 		// rather than packed on each open and swept each day (agni issue 2274). With manifests kept
 		// in memory alone every design would qualify on every start, so that server opens on demand.
@@ -1409,7 +1414,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if err != nil {
 			return err
 		}
-		drafts = service.DraftsIn(operationRecords{recs})
+		drafts = service.DraftsIn(storeurl.ServiceRecords{Store: recs})
 	}
 	librarySvc, ruleSetSvc := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets)
 	draftSvc := service.NewPackDraftService(drafts, librarySvc, ruleSetSvc).

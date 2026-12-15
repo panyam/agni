@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"net/url"
-	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -14,12 +13,7 @@ import (
 
 // remoteToken is the token a --remote call sends to server: AGNI_TOKEN when it is set, and
 // otherwise the one `agni login` kept for server (agni issue 1772).
-func remoteToken(server string) string {
-	if token := os.Getenv(envToken); token != "" {
-		return token
-	}
-	return credentials.Token(server)
-}
+func remoteToken(server string) string { return credentials.ForServer(server) }
 
 // loginCmd signs in to a server with GitHub's device flow, through the server (agni issue 1772),
 // or with a local account's username and password (agni issue 1879).

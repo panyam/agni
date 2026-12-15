@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package agni.v1.store;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/store;storepb";
+
+import "google/protobuf/timestamp.proto";
+
+// BlobRefs names the blobs one owner keeps in a server's stores (agni issue 2577). A server sweeps
+// its parts store and its uploads of what nothing names. A design's manifest names its own parts.
+// Any other owner, such as a pushed datasheet, writes one BlobRefs record under --store's
+// "blobrefs" kind, keyed by its name. The sweeps read every record and keep what each names, so the
+// server needs no knowledge of the owner's kind.
+message BlobRefs {
+  // owner names what keeps the blobs, such as "datasheets/{datasheet}". It is the record's key.
+  string owner = 1;
+  // parts are hashes in the parts store, "sha256:<hex>".
+  repeated string parts = 2;
+  // uploads are hashes in the --uploads blob store.
+  repeated string uploads = 3;
+  google.protobuf.Timestamp update_time = 4;
+}

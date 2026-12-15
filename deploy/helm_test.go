@@ -1549,6 +1549,27 @@ func TestTheChartRendersTheDatasheetPodsForAPlatform(t *testing.T) {
 	}
 }
 
+// The workbench keeps pushed datasheets' pages in the parts store beside the designs' parts, so it
+// takes agni's answers store when every pod can reach it: a bucket, or a folder sharedFiles mounts
+// everywhere. A folder on agni's claim, which the workbench mounts read-only, is left out (agni issue
+// 2577).
+func TestTheWorkbenchTakesTheAnswersStoreItCanWrite(t *testing.T) {
+	answersOf := func(sets ...string) (string, bool) {
+		t.Helper()
+		ms := mustRender(t, append(slices.Clone(dsSets), sets...)...)
+		return argValue(find(t, ms, "Deployment", "agni-datasheets").Spec.Template.Spec.Containers[0].Args, "--answers-store")
+	}
+	if v, ok := answersOf("serve.answers_store=s3://bucket/answers"); !ok || v != "s3://bucket/answers" {
+		t.Errorf("with a bucket answers store the workbench runs --answers-store=%q (%v); want the bucket", v, ok)
+	}
+	if v, ok := answersOf(); ok {
+		t.Errorf("with no answers store the workbench runs --answers-store=%q; want none", v)
+	}
+	if v, ok := answersOf("serve.answers_store=file:///var/lib/agni/answers"); ok {
+		t.Errorf("with the answers store on agni's claim the workbench runs --answers-store=%q; want none, since it mounts the claim read-only", v)
+	}
+}
+
 // With workload identity and no ServiceAccount of the platform's, render.only={datasheets} makes the
 // chart's own ServiceAccount, and the datasheet pods run as it, so a bucket corpus signs in.
 func TestTheDatasheetPodsRunAsTheWorkloadIdentity(t *testing.T) {
