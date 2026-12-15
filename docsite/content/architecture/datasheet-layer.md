@@ -821,6 +821,42 @@ a workbench that crashes or runs out of memory on a PDF never takes reads down. 
 its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
 read pods with `--datasheets` (`datasheets.url`).
 
+### A pushed datasheet, kept as parts
+
+A team's workbench in a cluster reads PDFs from its mounts, and before agni issue 2577 nothing put
+one there. `agnids push <pdf> --remote <url>` now keeps a datasheet as a design is kept
+([parts](../parts/#datasheets-as-parts)). It runs pdf2doc on the pusher's machine, so the workbench
+reads no PDF. The doc-IR becomes one part per page, each a `doc.Page` message's bytes named by their
+SHA-256, and a `DocumentCatalog` holds the `Document`'s header and its pages' refs in order. The
+pages go in the parts store agni serve keeps design parts in, the PDF goes in `--uploads` by its
+hash, and a record in `--store` names the datasheet, `datasheets/{sha256 of the PDF}`.
+
+`upload.Uploader` does the push. It reads 20 pages at a time with `pdf2doc --pages`, splits each run
+as it goes, and sends a `PartsSink` the parts it lacks. It then sends the PDF and writes the record
+through a `RecordSink`. A 600-page PDF is never one doc-IR in memory. `upload.Remote` implements both
+sinks over `DatasheetStoreService`. A server could run the same Uploader with sinks over its own
+stores.
+
+`DatasheetStoreService` writes and reads the records. `FindMissingDatasheetBlobs` names the parts
+the server lacks, so a PDF pushed twice sends nothing. `UpdateDatasheet` names any still missing in
+a `BlobsMissing` detail, as a design's write does. The server checks what it can. Each part hashes
+to its name and parses as a page. The pages run 1 to `page_count` with none missing or repeated, the
+catalog is of this PDF, and an uploaded PDF hashes to its name. It cannot judge how well pdf2doc
+read a page, so the record names the producer and the pusher. Under `--auth` a push needs a
+signed-in caller, as a publish does. `ListDatasheets` finds a family datasheet by any ordering code
+or designation it names.
+
+With `--no-pdf` the PDF stays on the pusher's machine, for a vendor whose licence forbids a copy.
+The record says so and keeps `source_url`, and the pages are still served.
+
+agnids serves a page's part at `/datasheets/parts/{hash}`, and
+`/datasheets/pushed/{datasheet}/pages/{page}/raw` redirects there with `Cache-Control: no-cache`.
+The workbench opens a mounted PDF as before. When the PDF's bytes are a pushed datasheet's and the
+corpus holds no derived doc-IR for it, `GetDocument` with `pages_from_parts` answers the header
+alone. The workbench then fetches the page the person reaches and the pages either side. Without
+the flag, and for derive and candidates, the doc-IR is joined from its parts. A doc-IR in a corpus's
+`derived/<sha>/` folder still comes first and whole.
+
 ### Which document covers a part
 
 A corpus lists its documents, one `Datasheet` row per document (agni issue 2516). The contract is

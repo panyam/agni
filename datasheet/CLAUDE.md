@@ -40,3 +40,9 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 - **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>` is the read side the chart runs as pods, from the datasheet image, and `agnids serve --corpus` still answers reads for one machine. The datasheet service is agnids, read and write, and agni is only its client: it starts `agnids params serve` over a project's `file://` folder and reads that too (agni 2523). `agni --datasheets` reads either through `param.Remote`.
 - `Lookup` returns no error, so a remote provider is a `param.Prefetcher`. `service.BuildModel` fetches the design's MPNs through `Prefetch`, and an unreachable corpus then returns `ErrUnavailable` rather than reading every part as unseeded.
 - A new model-building path that skips `Prefetch` gets no datasheet tier.
+
+## Pushed datasheets
+
+- **A pushed datasheet is a record in `--store`, one part per page, and its PDF in `--uploads`** (agni 2577). `agnids push` runs `upload.Uploader`, which reads 20 pages at a time and sends through a `PartsSink` and a `RecordSink`. `architecture/datasheet-layer.md` has the design.
+- The pages go in agni serve's parts store, which agnids opens from `--answers-store`. A `blobrefs` record keeps them and the PDF from agni serve's sweeps, so the root never reads a datasheet record (C34).
+- A corpus's `derived/<sha>/doc.txtpb` still comes before a pushed datasheet's pages, so the workbench's Extract reads as before.

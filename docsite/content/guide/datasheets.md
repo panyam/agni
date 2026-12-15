@@ -239,6 +239,28 @@ datasheet citation says which corpus it came from: a verdict's citation carries 
 the params panel shows each spec's corpus. A project that wants a part judged only by its own
 numbers seeds that part.
 
+### Pushing a datasheet
+
+Say a team runs agni on a cluster, and someone downloads the TXB0104's datasheet. `agnids push`
+reads it with pdf2doc on their machine and sends it to the workbench (agni issue 2577):
+
+```
+agnids push txb0104.pdf --remote https://ds.example --mpn TXB0104PWR --mpn TXB0104RGYR \
+  --cover TXB0104 --maker "Texas Instruments" --source-url https://www.ti.com/lit/ds/symlink/txb0104.pdf
+```
+
+pdf2doc reads 20 pages at a time, which `--pages-per-run` changes. Each page becomes one part, and
+push sends only the parts the server lacks, then the PDF, then the datasheet's record. It prints a
+line per run. Pushing the same PDF again sends nothing. `--no-pdf` keeps the PDF on your machine, for
+a vendor whose licence forbids a copy on the server. The record then says the PDF isn't kept, and it
+keeps the source URL. The pages are still served, and the workbench reads them when the PDF it opens
+from a mount has the same bytes. A server started with `--auth tokens` asks for `AGNI_TOKEN` or the
+token `agni login` kept, as publishing a spec does.
+
+The workbench needs `--store`, `--uploads` and `--answers-store`, the values agni serve takes. The
+pages go in agni serve's parts store, and agni serve's sweep keeps them. The Helm chart passes
+`serve.answers_store` to the workbench when it is a bucket.
+
 ## Where to go next
 
 - [Checks and reports](../checks-and-reports/) walks through reading a report, and these findings

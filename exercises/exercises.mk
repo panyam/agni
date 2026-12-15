@@ -439,3 +439,12 @@ exercise-properties: agni
 # EXERCISE_DS_PORT.
 exercise-datasheets: agni agnids
 	AGNI=$(CURDIR)/bin/agni AGNIDS=$(CURDIR)/bin/agnids PDF2DOC_PY=$(PDF2DOC_PY) EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/datasheets.sh
+
+# Pushing a datasheet as per-page parts (mission #1711, agni issue 2577). agnids push reads a synthetic
+# 45-page PDF here in runs of 20 and sends its pages to an agnids serve over a store, uploads and an
+# answers store under $(EXERCISE_OUT)/datasheets-push. Steps: a push without the PDF, a push with it
+# that sends no part, a push that sends nothing, a page read back by name and by hash, and every page
+# still served once the PDF's blob is removed. It needs no network and no docling. It takes
+# EXERCISE_OUT, EXERCISE_DS_PORT, and PDF2DOC to run the real pdf2doc.
+exercise-datasheets-push: agnids
+	AGNIDS=$(CURDIR)/bin/agnids EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/datasheets_push.sh

@@ -99,6 +99,17 @@ workbench's claim (agni issue 2481). */}}
 
 {{/* agni.dsEndpoints are the bucket API flags the read pods and the workbench take, from the same
 serve settings the agni pods read a bucket through. */}}
+{{/* agni.dsAnswers is the answers store the workbench keeps pushed datasheets' pages in, beside the
+designs' parts (agni issue 2577): serve.answers_store when it is a bucket, or a folder sharedFiles
+puts on every pod. A folder on agni's claim is left out, since the workbench mounts the claim
+read-only, and a push then says the workbench keeps no pushed datasheets. */}}
+{{- define "agni.dsAnswers" -}}
+{{- $answers := toString ((.Values.serve | default dict).answers_store | default "") -}}
+{{- if or (regexMatch "^(s3|gs|azblob)://" $answers) (and .Values.sharedFiles (hasPrefix "file://" $answers)) -}}
+{{- $answers -}}
+{{- end -}}
+{{- end -}}
+
 {{- define "agni.dsEndpoints" -}}
 {{- $serve := .Values.serve | default dict -}}
 {{- with $serve.s3_endpoint }}
