@@ -234,6 +234,19 @@ const REVEAL_FLOOR = 40 / 1600;
 // revealView is the view that centres a world box in a viewport of vpW by vpH device pixels, with the
 // box filling 1/REVEAL_WINDOW of it, as SvgView's computeReveal frames a highlight. quarter says the
 // view is turned a quarter, so the box's width lies along the viewport's height.
+// keepsView reports whether revealing box should leave the view at cur rather than move to to, the
+// view revealView gives (agni issue 2587). It keeps the view when the box is wholly in view and the
+// reader is zoomed in at least as far as the reveal would go, so a reader's own zoom on something
+// already in view stays. A view zoomed out to fit has a larger worldPerPixel and moves. vpW and vpH
+// are the viewport in the pixels revealView took, and quarter turns them as it does.
+export function keepsView(cur: CameraView, to: CameraView, box: Bounds, vpW: number, vpH: number, quarter: boolean): boolean {
+  if (cur.worldPerPixel > to.worldPerPixel) return false;
+  const [w, h] = quarter ? [vpH, vpW] : [vpW, vpH];
+  const hw = (w * cur.worldPerPixel) / 2;
+  const hh = (h * cur.worldPerPixel) / 2;
+  return box.minX >= cur.centerX - hw && box.maxX <= cur.centerX + hw && box.minY >= cur.centerY - hh && box.maxY <= cur.centerY + hh;
+}
+
 export function revealView(box: Bounds, sheet: Bounds, vpW: number, vpH: number, quarter: boolean): CameraView {
   const floor = REVEAL_FLOOR * Math.max(sheet.maxX - sheet.minX, sheet.maxY - sheet.minY, 1);
   const w = Math.max(box.maxX - box.minX, floor);
