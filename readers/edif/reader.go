@@ -482,7 +482,9 @@ func instanceOf(n *node, src string) (refDes string, sec *ir.ComponentSection, i
 			// cellRef must strip the escape too. Otherwise the component never links to its part type
 			// and has NO pins, and every pin-level rule misses it. portName does the same for pin
 			// references.
-			sec.PartRef = strings.TrimPrefix(atom(cr.Arg(1)), "&")
+			// An export that draws the cell's name writes (cellRef (name &c (display ...)) ...), and
+			// cellRefName reads that form as well as the bare one (agni issue 2584).
+			sec.PartRef = strings.TrimPrefix(cellRefName(cr), "&")
 			if lr := cr.Child("libraryRef"); lr != nil {
 				sec.LibraryRef = strings.TrimPrefix(atom(lr.Arg(1)), "&")
 			}
