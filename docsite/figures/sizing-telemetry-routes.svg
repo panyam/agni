@@ -1,0 +1,53 @@
+<svg viewBox="0 0 640 260" role="img" aria-labelledby="sizing-telemetry-routes-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="sizing-telemetry-routes-title">Four ways to read a running server's numbers. With diagnostics, agni serve appends JSON lines to a file or to standard output, which kubectl logs collects. With otel, it pushes metrics and traces to your OpenTelemetry collector. With telemetry, it serves a tap, and agni telemetry tap on your machine connects to it and relays the numbers into a local Grafana. On Helm, every pod pushes to a telemetry hub, which serves one tap for all pods and can forward to your collector.</title>
+  <defs>
+    <marker id="sizing-telemetry-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">THE SERVER</text>
+    <text x="200" y="20">THE FLAG</text>
+    <text x="440" y="20">WHERE THE NUMBERS GO</text>
+  </g>
+  <rect x="12" y="30" width="150" height="156" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="24" y="54" font-size="11.5" font-weight="600" fill="var(--accent-color)">agni serve</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="24" y="74">a number or a fixed</text>
+    <text x="24" y="88">word in every field,</text>
+    <text x="24" y="102">no design names</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="438" y="30" width="190" height="34" rx="4"/>
+    <rect x="438" y="78" width="190" height="34" rx="4"/>
+    <rect x="438" y="126" width="190" height="34" rx="4"/>
+    <rect x="12" y="206" width="150" height="40" rx="4"/>
+    <rect x="438" y="206" width="190" height="40" rx="4"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="200" y="45">--diagnostics</text>
+    <text x="200" y="93">--otel</text>
+    <text x="200" y="141">--telemetry</text>
+    <text x="200" y="229">telemetryHub</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="200" y="59">push, every interval</text>
+    <text x="200" y="107">push, OTLP/HTTP</text>
+    <text x="200" y="155">your machine connects</text>
+    <text x="200" y="243">pods push, one tap</text>
+  </g>
+  <g fill="currentColor" font-size="11">
+    <text x="450" y="51">a JSONL file, or kubectl logs</text>
+    <text x="450" y="99">your OTel collector</text>
+    <text x="450" y="147">agni telemetry tap, local Grafana</text>
+    <text x="24" y="231">Helm pods</text>
+    <text x="450" y="224">the hub: a tap, and</text>
+    <text x="450" y="238">upstream to your collector</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#sizing-telemetry-arrow)" fill="none">
+    <line x1="162" y1="49" x2="434" y2="49"/>
+    <line x1="162" y1="97" x2="434" y2="97"/>
+    <line x1="162" y1="147" x2="434" y2="147"/>
+    <line x1="162" y1="232" x2="434" y2="232"/>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 230" role="img" aria-labelledby="comparing-revisions-series-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="comparing-revisions-series-title">Two revisions as two designs. The folder boards/gateway declares entry gateway.edn with its board gateway.kicad_pcb, and boards/gateway-rev-b declares entry gateway-rev-b.edn with its own board gateway-rev-b.kicad_pcb. Both name series gateway, so a listing shows them as versions of one board, and each reads with its own copper. A third netlist, gateway-rev-c.edn, sits in the first folder undeclared. It reads with no board, so a check of it runs no board-tier rule.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">DECLARED DESIGNS</text>
+    <text x="456" y="20">UNDECLARED NETLIST</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="186" height="120" rx="4"/>
+    <rect x="210" y="30" width="232" height="120" rx="4"/>
+    <rect x="454" y="30" width="174" height="120" rx="4" stroke-dasharray="4 4"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="52" opacity="0.6">boards/gateway/</text>
+    <text x="24" y="80">entry  gateway.edn</text>
+    <text x="24" y="102">board  gateway.kicad_pcb</text>
+    <text x="222" y="52" opacity="0.6">boards/gateway-rev-b/</text>
+    <text x="222" y="80">entry  gateway-rev-b.edn</text>
+    <text x="222" y="102">board  gateway-rev-b.kicad_pcb</text>
+    <text x="466" y="80">gateway-rev-c.edn</text>
+    <text x="466" y="102" opacity="0.6">board  none</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="24" y="134">series: gateway</text>
+    <text x="222" y="134">series: gateway</text>
+  </g>
+  <g stroke="var(--accent-color)" stroke-width="1.2" fill="none">
+    <path d="M 105 150 L 105 172 L 326 172 L 326 150"/>
+  </g>
+  <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.75">
+    <text x="215" y="192">one series, two designs, each checked against its own copper</text>
+    <text x="541" y="172">reads as named</text>
+    <text x="541" y="190">no board-tier rule runs</text>
+  </g>
+  <text x="320" y="220" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.6">any two of the three diff, whatever their series</text>
+</svg>

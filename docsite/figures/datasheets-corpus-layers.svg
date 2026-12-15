@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 210" role="img" aria-labelledby="datasheets-corpus-layers-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="datasheets-corpus-layers-title">Where agni looks up a part's datasheet facts. agni asks the project's own datasheets service first, a file://./params folder served by agnids params serve on the same machine. A part the project does not seed is answered by the shared corpus, served by agnids serve or agnids params serve from a folder, a bucket, or records in agni's --store.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">ASKS</text>
+    <text x="200" y="20">ANSWERS FIRST</text>
+    <text x="200" y="120">ANSWERS THE REST</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="80" width="140" height="44" rx="4"/>
+    <rect x="198" y="30" width="430" height="66" rx="4"/>
+    <rect x="198" y="130" width="430" height="66" rx="4"/>
+  </g>
+  <text x="24" y="106" font-size="11.5" fill="currentColor">agni check / serve</text>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="210" y="54">datasheets: [file://./params]</text>
+    <text x="210" y="154">--datasheets http://...</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="210" y="76">the project's folder, served by agnids params serve on agni's machine</text>
+    <text x="210" y="176">agnids serve or agnids params serve, over a folder, a bucket or --store</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 152 94 L 196 62"/>
+    <path d="M 152 110 L 196 160"/>
+  </g>
+  <text x="628" y="120" text-anchor="end" font-size="10" fill="currentColor" opacity="0.5">a part the project does not seed</text>
+</svg>

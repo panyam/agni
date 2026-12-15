@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 120" role="img" aria-labelledby="design-intent-which-wins-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="design-intent-which-wins-title">Which intent declaration a run uses. A file named by --intent-path replaces the design's own intent section, and the design's intent section replaces the project's. The first one present is the whole declaration, and nothing merges.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">WINS</text>
+    <text x="580" y="20">FALLBACK</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="180" height="50" rx="4"/>
+    <rect x="230" y="30" width="180" height="50" rx="4"/>
+    <rect x="448" y="30" width="180" height="50" rx="4"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="24" y="52">--intent-path file</text>
+    <text x="242" y="52">design.yaml intent:</text>
+    <text x="460" y="52">project.yaml intent:</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="24" y="70">this run only</text>
+    <text x="242" y="70">this board</text>
+    <text x="460" y="70">a family of boards</text>
+  </g>
+  <g fill="currentColor" font-size="16" text-anchor="middle" opacity="0.5">
+    <text x="211" y="60">&gt;</text>
+    <text x="429" y="60">&gt;</text>
+  </g>
+  <text x="320" y="106" text-anchor="middle" font-size="11.5" fill="currentColor" opacity="0.7">the first one present is the whole declaration; nothing merges</text>
+</svg>

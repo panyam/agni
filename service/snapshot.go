@@ -472,7 +472,7 @@ func (s *SnapshotService) keep(ctx context.Context, name string, e *snapshotEntr
 // ingest again without first asking, to a host that may or may not hold it. The same id with a
 // different definition is ErrAlreadyExists.
 func (s *SnapshotService) Ingest(ctx context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
-	def := definitionOf(req.GetSnapshot())
+	def := s.projects.nameStoredEntry(ctx, definitionOf(req.GetSnapshot()))
 	if err := s.projects.allowed(ctx, def); err != nil {
 		return nil, err
 	}
@@ -880,6 +880,36 @@ func (s *SnapshotService) designMoved(ctx context.Context, e *snapshotEntry, def
 // ErrNotFound.
 type DesignLookup interface {
 	Design(ctx context.Context, name string) (*webapi.Design, error)
+}
+
+// nameStoredEntry reads a definition that names a stored design's current entry by its uri, and
+// nothing else, as a definition naming the design (agni issue 2627). The ingest side prepares a
+// stored design by name, so a serve replica holds the design's parts under that read and none under
+// a read of its entry's path. The comparison picker's tree, a link and an agent can each name the
+// path. A definition that names any other tier, its files or as_named reads as it was written, and
+// so does a uri whose first folder names no stored design or whose design has moved on to another
+// entry. Without a design lookup, or when the lookup fails, it changes nothing.
+func (r *ProjectResolver) nameStoredEntry(ctx context.Context, def *webapi.Snapshot) *webapi.Snapshot {
+	if r == nil || r.Designs == nil || def.GetDesign() != "" || def.GetUri() == "" || def.GetBoardUri() != "" || def.GetGeometryUri() != "" || def.GetAsNamed() || len(def.GetFiles()) > 0 {
+		return def
+	}
+	u, err := mounts.ParseURI(def.GetUri())
+	if err != nil {
+		return def
+	}
+	id, _, ok := strings.Cut(u.Path, "/")
+	if !ok || id == "" {
+		return def
+	}
+	name := StandaloneDesignName(id)
+	// A folder that is no design's id, or a lookup that fails, leaves the read by path, which is what
+	// the definition asked for.
+	if d, err := r.Designs.Design(ctx, name); err != nil || d.GetEntryUri() != def.GetUri() {
+		return def
+	}
+	out := proto.Clone(def).(*webapi.Snapshot)
+	out.Uri, out.Design = "", name
+	return out
 }
 
 // DesignSnapshotID is the snapshot id every client uses for a snapshot that names a design, and

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 200" role="img" aria-labelledby="datasheets-dual-citation-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="datasheets-dual-citation-title">How a datasheet limit becomes a finding. The design puts U1 power-input pin 1 on the +24V rail. The parameter set says the part's VIN absolute maximum is 20 V, from the datasheet's page 4, table 7.1 Absolute Maximum Ratings. The finding compares 24 V with 20 V and cites both sides, the rail and pin in the design, and the page and table in the datasheet.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">YOUR DESIGN</text>
+    <text x="14" y="120">PARAMETER SET</text>
+    <text x="370" y="20">THE FINDING</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="300" height="64" rx="4"/>
+    <rect x="12" y="130" width="300" height="56" rx="4"/>
+    <rect x="368" y="30" width="260" height="156" rx="4"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="54">U1 pin 1 (power input)</text>
+    <text x="24" y="76">on rail +24V, 24 V</text>
+    <text x="24" y="152">U1's part: VIN abs-max 20 V</text>
+    <text x="24" y="172">hand, confidence 1</text>
+  </g>
+  <text x="380" y="58" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">24 V exceeds 20 V</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="380" y="92">design side</text>
+    <text x="380" y="108">the rail and the pin</text>
+    <text x="380" y="142">datasheet side</text>
+    <text x="380" y="158">page 4, 7.1 Absolute</text>
+    <text x="380" y="174">Maximum Ratings</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 312 62 L 366 62"/>
+    <path d="M 312 158 L 340 158 L 340 70 L 366 70"/>
+  </g>
+</svg>
