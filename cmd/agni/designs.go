@@ -421,7 +421,11 @@ when its files changed. Either one makes the command safe to run on every start.
 A design keeps the symbol folders its design.yaml names as an artifact of its own, so it reads
 alone, and --no-symbol-copy leaves them out. When the design.yaml extends a project, the server
 keeps that project as a pack and the design reads under it, so the project's own symbol folders are
-shared by every design added from it rather than copied.`,
+shared by every design added from it rather than copied.
+
+A new series goes in the project agni designs push picks for it. That is the project whose id the
+project.yaml declares when it applies the project's rule set, else the first project that applies
+it, mounted projects included. add makes a project only when none applies it (agni issue 2603).`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if addSkipExisting && addUpdate {

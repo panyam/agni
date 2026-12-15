@@ -337,10 +337,11 @@ agni designs push boards/gateway-rev-b --new-series --yes --remote http://localh
 
 Without `--project`, a new series goes in the project whose id the `project.yaml` declares when it
 applies the rule set, else in the first project that applies it. push makes a project only when
-none applies it. A new series with a `--project` that doesn't apply the rule set is refused before
-push writes anything, and the refusal names `agni projects rulesets`. A push that appends to a
-series whose project doesn't apply it goes through with a warning, and `agni projects add <project>
-<design>` moves the series. push ends with a note naming the project the series sits in.
+none applies it. `agni designs add` picks a new series' project the same way (agni issue 2603), so
+adding boards from the folder makes no second project of its title. A new series with a
+`--project` that doesn't apply the rule set is refused before push writes anything, and the refusal
+names `agni projects rulesets`. A push that appends to a series whose project doesn't apply it goes
+through with a warning, and `agni projects add <project> <design>` moves the series. push ends with a note naming the project the series sits in.
 
 A report keeps such a check under the design, and says later whether the design's files, a library
 or a rule set changed since it ran:
@@ -495,8 +496,8 @@ files from the folders a `design.yaml` names under `symbols:` (agni issue 1756).
 keeps each of those folders as an artifact of its own, a symbol library, even when the folder sits
 beside the board's rather than inside it. So the design reads alone. When the `design.yaml` extends
 a project, the server keeps that project as a library and a rule set, as `agni designs push` does.
-The design reads under the library, and a new series goes in the project that checks under the
-rule set. So the project's own symbol folders, profiles and conventions are shared by every design
+The design reads under the library. A new series goes in the project `agni designs push` would
+pick, the one the `project.yaml` declares when it applies the rule set. So the project's own symbol folders, profiles and conventions are shared by every design
 added from it, held once. `agni check designs/<id>` with no `--rule-set` reads under the design's
 libraries and its project's rule sets, and says so. The files themselves are stored once by hash, however many designs copy them.
 `--no-symbol-copy` leaves the design's own symbol folders out, for symbols a library already holds,
