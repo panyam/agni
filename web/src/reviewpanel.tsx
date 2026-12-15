@@ -76,13 +76,19 @@ export function unmetUrl(datasheetsUrl: string, u: UnmetView): string {
   return datasheetsUrl + resolveToUrl({ mpn: u.mpn, symbol: u.symbol.split("/")[0] ?? "", maker: u.manufacturer });
 }
 
+// UNMET_SHOWN is how many unmet parts an item lists before "+N more", since a board can lack values
+// for twenty parts and the list would bury the item.
+export const UNMET_SHOWN = 5;
+
 // UnmetList names the datasheet values an item lacked, each part linked to the workbench when the
 // server names one (agni issue 2507).
 function UnmetList(props: { unmet: UnmetView[]; datasheetsUrl: string }) {
+  const [all, setAll] = createSignal(false);
+  const shown = () => (all() ? props.unmet : props.unmet.slice(0, UNMET_SHOWN));
   return (
     <div class="rv-unmet">
       <span class="rv-unmet-label">Needs datasheet values:</span>
-      <For each={props.unmet}>
+      <For each={shown()}>
         {(u) => (
           <span class="rv-unmet-part">
             <Show when={props.datasheetsUrl} fallback={<span class="rv-unmet-mpn">{u.mpn}</span>}>
@@ -95,6 +101,11 @@ function UnmetList(props: { unmet: UnmetView[]; datasheetsUrl: string }) {
           </span>
         )}
       </For>
+      <Show when={props.unmet.length > UNMET_SHOWN}>
+        <button type="button" class="rv-unmet-more" onClick={() => setAll(!all())}>
+          {all() ? "show fewer" : `+${props.unmet.length - UNMET_SHOWN} more`}
+        </button>
+      </Show>
     </div>
   );
 }

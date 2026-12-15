@@ -351,4 +351,19 @@ describe("reviewPanel explaining a finding", () => {
     expect(plain.el.querySelectorAll(".rv-unmet-link")).toHaveLength(0);
     expect([...plain.el.querySelectorAll(".rv-unmet-mpn")].map((x) => x.textContent)).toEqual(["GRM155R61H104KE14D", "CL05B104KB5NNNC"]);
   });
+
+  // A board can lack values for twenty parts, so an item lists five and offers the rest.
+  it("lists five unmet parts and offers the rest", () => {
+    const r = run();
+    const unmet = Array.from({ length: 8 }, (_, i) => ({ mpn: `PART-${i}`, manufacturer: "", symbol: "VIN", specAbsent: true }));
+    r.areas[0].items = [{ id: "P4", title: "abs max", outcome: "needs-data", note: "", findings: [], unmet }];
+    const { el } = mount({ ...withRun, runs: [r] });
+    const parts = () => [...el.querySelectorAll(".rv-unmet-mpn")].map((x) => x.textContent);
+    expect(parts()).toEqual(["PART-0", "PART-1", "PART-2", "PART-3", "PART-4"]);
+    const more = el.querySelector(".rv-unmet-more") as HTMLButtonElement;
+    expect(more.textContent).toBe("+3 more");
+    more.click();
+    expect(parts()).toHaveLength(8);
+    expect(more.textContent).toBe("show fewer");
+  });
 });
