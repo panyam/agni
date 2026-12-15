@@ -149,7 +149,9 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   `serve.answers_store` in a bucket. `make exercise-multi-replica` installs the chart this way on
   kind, two serve pods and one ingest pod, and checks it. A serve pod opens the designs the store keeps,
   from Designs. It doesn't offer Files, since a file opened by its path in a mount is nothing ingest
-  prepared (agni issue 2621). `agni designs add` adds a mounted folder's boards as designs.
+  prepared (agni issue 2621). `agni designs add` adds a mounted folder's boards as designs. A view
+  ingest never prepared, such as an older saved revision, asks "Prepare it?" in the viewer, and the
+  serve pod passes the request on to ingest (agni issue 2628).
 
 ### Running inside your platform's own chart
 
