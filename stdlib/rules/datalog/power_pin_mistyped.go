@@ -64,7 +64,7 @@ var powerPinMistypedQ = query.FindingQuery{
 var powerPinMistyped = query.MustRuleFromQuery(powerPinMistypedQ)
 
 // dlRules is the rule set registered under the "dl" source.
-var dlRules = []*check.Rule{powerPinMistyped, busLinesSwapped, uartTxToTx}
+var dlRules = []*check.Rule{powerPinMistyped, busLinesSwapped, uartTxToTx, symbolPartMismatch}
 
 // DocRules returns the datalog source's documented rules for the docsite catalog generator
 // (tools/catalogdocs). It is the same slice the source registers; callers must not mutate the
