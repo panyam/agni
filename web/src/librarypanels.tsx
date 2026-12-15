@@ -176,8 +176,10 @@ export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "
 }
 
 // DesignList shows designs grouped by series, each with its revision number. titles names each
-// series by its title, and links its heading to the series' page (agni issue 2442). action, when
-// given, adds a control to each row.
+// series by its title, and links its heading to the series' page (agni issue 2442). A row opens its
+// design in the viewer in one click, and its details link opens the design's page (agni issue 2568).
+// A design with nothing to open yet links to its page, which adds the files. action, when given,
+// adds a control to each row.
 export function DesignList(props: { designs: Design[]; titles?: Map<string, string>; action?: (d: Design) => JSX.Element }) {
   return (
     <For each={groupBySeries(props.designs)}>
@@ -192,7 +194,7 @@ export function DesignList(props: { designs: Design[]; titles?: Map<string, stri
             <For each={g.designs}>
               {(d) => (
                 <li class="lb-row" data-design={d.name}>
-                  <a class="lb-link" href={libraryUrl(designId(d.name))}>
+                  <a class="lb-link" href={d.entryUri ? designViewUrl(d.name, []) : libraryUrl(designId(d.name))} title={d.entryUri ? "Open in the viewer" : "Open the design's page"}>
                     <span class="lb-label">{d.title || designId(d.name)}</span>
                     <span class="lb-id">{designId(d.name)}</span>
                   </a>
@@ -206,7 +208,12 @@ export function DesignList(props: { designs: Design[]; titles?: Map<string, stri
                     <span class="lb-where">{uriMount(d.uri || d.entryUri)}</span>
                   </Show>
                   <span class="lb-when">{when(d)}</span>
-                  {viewerLink(d)}
+                  <Show when={!d.entryUri}>
+                    <span class="lb-note">nothing to open yet</span>
+                  </Show>
+                  <a class="lb-details" href={libraryUrl(designId(d.name))}>
+                    details
+                  </a>
                   {props.action?.(d)}
                 </li>
               )}

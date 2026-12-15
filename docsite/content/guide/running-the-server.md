@@ -377,7 +377,8 @@ are the designs in its series, since each series names its project (agni issue 2
 revision in that series.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
-every design the server holds, by series with each design's revision number. Its **New** button opens a
+every design the server holds, by series with each design's revision number. A click on a design
+opens it in the viewer, and its **details** link opens the design's page (agni issue 2568). Its **New** button opens a
 dialog on the new-design form (agni issues 2186, 2203, 2568). The form asks for a design's folder and
 a title, and both may be left empty. The server picks the design's id. An empty title takes the
 folder's name. With no folder, the design has no artifacts, and its page adds them. A series and a

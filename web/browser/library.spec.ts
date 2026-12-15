@@ -271,9 +271,10 @@ describe("the designs page", () => {
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
       expect(Number(await page.getByTestId("report").getAttribute("data-total"))).toBe(findings);
 
-      // The newer design opens in the viewer through its view in the uploads mount.
+      // One click on the newer design's row opens it in the viewer, through its view in the uploads
+      // mount (agni issue 2568).
       await page.goto(`${server.base}/designs/`);
-      await page.locator(`[data-design="designs/${neu}"] a.lb-open`).click();
+      await page.locator(`[data-design="designs/${neu}"] a.lb-link`).click();
       await page.waitForURL(new RegExp(`/mounts/uploads/${neu}/[0-9a-f]{12}/schematic/.*/view`));
       await page.locator(".sheet-tile-name").first().waitFor({ state: "attached", timeout: 120_000 });
       await shot(page, "viewer.png");

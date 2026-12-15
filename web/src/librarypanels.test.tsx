@@ -167,7 +167,7 @@ describe("the library list", () => {
     expect(el.querySelector('[data-design="designs/d2"] .lb-archived')?.textContent).toBe("archived");
   });
 
-  it("groups designs by series and shows each one's revision", async () => {
+  it("groups designs by series, shows each one's revision, and opens a row in the viewer", async () => {
     fake.designs = [
       create(DesignSchema, { name: "designs/bb-1.1.2", title: "Rev 1.1.2", series: "series/sbb", revision: 1, entryUri: "mount://store/bb-1.1.2/schematic/bb.kicad_sch" }),
       create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3", series: "series/sbb", revision: 2, entryUri: "mount://store/bb-1.1.3/schematic/bb.kicad_sch" }),
@@ -179,9 +179,13 @@ describe("the library list", () => {
     expect(series).toEqual(["series/sbb", ""]);
     const revisions = [...el.querySelectorAll(".lb-row")].map((r) => r.querySelector(".lb-revision")?.textContent ?? "");
     expect(revisions).toEqual(["@1", "@2", ""]);
-    expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-link')?.getAttribute("href")).toBe("/designs/bb-1.1.3");
-    expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-open')?.getAttribute("href")).toBe("/designs/bb-1.1.3/view");
+    // agni issue 2568: one click on a row opens the design in the viewer, and a small link reaches its page.
+    expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-link')?.getAttribute("href")).toBe("/designs/bb-1.1.3/view");
+    expect(el.querySelector('[data-design="designs/bb-1.1.3"] a.lb-details')?.getAttribute("href")).toBe("/designs/bb-1.1.3");
     expect(el.querySelector('[data-design="designs/draft"] a.lb-open')).toBeNull();
+    // A design with nothing to open goes to its page, which adds the files.
+    expect(el.querySelector('[data-design="designs/draft"] a.lb-link')?.getAttribute("href")).toBe("/designs/draft");
+    expect(el.querySelector('[data-design="designs/draft"] .lb-note')?.textContent).toBe("nothing to open yet");
   });
 
   // agni issue 2186: the list leads, and a New button opens the forms in a dialog.
