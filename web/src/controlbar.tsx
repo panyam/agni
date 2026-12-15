@@ -40,15 +40,17 @@ function Controls(props: { state: () => ControlsState; onMode: (m: RenderMode) =
         </Show>
       </div>
       {/* Always rendered, and disabled when there is nothing to clear, because a control that
-          appears on a state change has to be discovered twice (agni issue 348). */}
+          appears on a state change has to be discovered twice (agni issue 348). Its label is one
+          word, so the canvas bar stays one row beside a board view (agni issue 2608). */}
       <button
         type="button"
         class="mode-btn clear-highlights"
         disabled={!props.state().hasHighlights}
         title="clear the highlight (Escape)"
+        aria-label="clear the highlight"
         onClick={() => props.onClearHighlights()}
       >
-        Clear highlight
+        Clear
       </button>
     </div>
   );
