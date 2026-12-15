@@ -31,7 +31,10 @@ review run.
   agni token revoke oa_3f2c... --store file:///srv/agni/meta
 
 create prints the token once. The store keeps only its hash. A revoked token stops working within
-a minute, since the server trusts a token it checked for that long.`,
+a minute, since the server trusts a token it checked for that long.
+
+A command with --remote sends the token in AGNI_TOKEN. Without it, the command sends the token agni
+login kept for that server.`,
 	}
 	cmd.PersistentFlags().StringVar(&storeURL, "store", "", "the --store of the agni serve these tokens are for, such as file:///srv/agni/meta, sqlite:///srv/agni.db, postgres://agni@db/agni or datastore://project?namespace=agni (required)")
 	// store opens --store's tokens, and closes the store when cmd ends, so a database connection or a

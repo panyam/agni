@@ -84,7 +84,8 @@ func renderCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "render <file>",
 		Short: "Render a design: faithful schematic geometry, or an auto-laid-out netlist graph",
-		Long: "render draws a design's schematic view.\n\n" +
+		Long: "render draws a design's schematic view. Given a board file, the faithful svg render draws\n" +
+			"the board instead, and --highlight is refused there, since it covers schematic sheets.\n\n" +
 			"--layout selects where node positions come from: 'faithful' (default) renders the\n" +
 			"design's own ingested geometry, and an auto-layout (" + strings.Join(layoutNames(), ", ") + ")\n" +
 			"computes positions from the netlist IR, which works for every format agni reads.\n" +

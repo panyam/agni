@@ -44,6 +44,8 @@ named designs/<id> and holds artifacts. An artifact is one source of the design:
 sheets, a netlist, a board, or files no reader opens, such as a BOM. The server reads each artifact
 to find its type, and reads the design from its netlist, else its schematic, else its board.
 
+A command names a design by its id, as designs/<id>, or as series/<id>@<n>, the series' revision n.
+
   agni designs create bb-1.1.3 --series series/jetson --remote http://localhost:8080
   agni designs replace bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
   agni designs push ./jetson-1.1.3 --id bb-1.1.3 --series series/jetson --remote http://localhost:8080`,
@@ -98,7 +100,11 @@ to find its type, and reads the design from its netlist, else its schematic, els
 	list := &cobra.Command{
 		Use:   "list",
 		Short: "List the designs the server holds, stored and mounted",
-		Args:  cobra.NoArgs,
+		Long: `list prints one line per design the server holds, stored and mounted. A line gives the design's
+name, its title, its series as series/<id>@<n>, "after" its predecessor, whether it is archived or
+frozen, when it was updated, and the file it reads. A name two mounted folders declare is listed as
+unreachable. --series and --project cannot be given together.`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, err := client(cmd)
 			if err != nil {
@@ -215,7 +221,11 @@ whether the server has read them or not. A tag it hasn't read says "not read yet
 	artifacts := &cobra.Command{
 		Use:   "artifacts <id>",
 		Short: "List a design's artifacts, each with its type, entry and files",
-		Args:  cobra.ExactArgs(1),
+		Long: `artifacts prints one line per artifact. A line gives the artifact's name, its type, its entry,
+its file count, and a short digest of its paths and contents, so two listings show whether its files
+changed. A linked artifact's line adds its source, the version read, and whether it is followed or
+pinned. An imported one names the repo and commit it was copied from.`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
@@ -362,7 +372,11 @@ project applies the rule set, else in the first project that applies it. push ma
 when none applies it. A new series with a --project that doesn't apply the rule set is refused
 before push writes anything. A push appending to a series whose project doesn't apply it goes
 through and warns, naming agni projects rulesets and agni projects add as the fixes. push ends with
-a note naming the project the series sits in. --no-project skips all of it.`,
+a note naming the project the series sits in. --no-project skips all of it.
+
+The server's write waits up to its --prepare-wait for the design's parts. When preparing takes
+longer, push waits on the write's operation until it is done or failed. It then prints each kind of
+part the design has, ready or failed (agni issue 2318).`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if po.append && po.newSeries {

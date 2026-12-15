@@ -36,8 +36,9 @@ func siteCmd() *cobra.Command {
 		Short: "Write the browser-only demo as static files for a static host",
 		Long: "Write the public demo as plain files: a landing page listing the seeded boards, the viewer " +
 			"at each seeded design and at the drop page, the built viewer and wasm engine (run `make ui " +
-			"wasm` first), and each seed's files. Every page runs the engine in the visitor's browser, " +
-			"so the output can be served by any static host under --base.",
+			"wasm` first), and each seed's files with a listing of them. Every page runs the engine in the " +
+			"visitor's browser, so no agni server is involved and any static host can serve the output " +
+			"under --base. `make demo-site` builds the assets and runs it over the shipped seeds.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(seeds) == 0 {
@@ -49,7 +50,7 @@ func siteCmd() *cobra.Command {
 	c.Flags().StringVar(&base, "base", "/", "the path the site is served under, such as /agni/demo/; every asset and link goes through it")
 	c.Flags().StringVar(&webDir, "web-dir", defaultWebDir, "the viewer's own assets (templates/ and the built static/)")
 	c.Flags().StringVar(&socialImage, "social-image", "", "an absolute image URL for the landing page's link card (og:image), since a card needs the host the site is served from")
-	c.Flags().StringArrayVar(&seeds, "seed", nil, "an example board, as name=folder (repeatable); the folder becomes mount <name>")
+	c.Flags().StringArrayVar(&seeds, "seed", nil, "an example board, as name=folder (repeatable); the folder becomes mount <name>, and the landing page shows the first line of its LICENSE file beside it")
 	return c
 }
 

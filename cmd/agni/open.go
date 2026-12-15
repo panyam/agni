@@ -35,7 +35,10 @@ func openCmd() *cobra.Command {
 		Long: "open starts the viewer for a single design and prints its URL, so a board can be\n" +
 			"looked at from the directory it lives in. It binds loopback on a free port unless\n" +
 			"--addr says otherwise, and it serves ONLY the design named (and its project, where it\n" +
-			"has one). Ctrl-C stops it.",
+			"has one). Ctrl-C stops it.\n\n" +
+			"It also prints ready-made agni check and agni trace lines against this server. Each\n" +
+			"carries --mount, because each process mints its own mounts and a second agni would not\n" +
+			"know this one's. agni check <design> --server self reads and serves a design in one process.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Resolve the design the way every other command does, so a declared COMPANION opens as its
@@ -89,7 +92,7 @@ func openCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&addr, "addr", "", "address to listen on; empty picks a free port on loopback, which is what keeps two open runs from colliding and keeps a design directory off the network")
 	c.Flags().StringVar(&marksDir, "marks-dir", "", "folder to keep this design's marks and acknowledgements in. Defaults to one folder per project under your user state folder ($XDG_STATE_HOME/agni/marks, ~/.local/state/agni/marks on Linux, the user config folder's agni/marks elsewhere), so marks survive a restart with no setup")
-	c.Flags().StringVar(&webDir, "web-dir", "", "directory holding the viewer's own assets; see `agni serve --help`. Defaults to "+defaultWebDir+", then web_dir in the nearest agni.yaml, then "+envWebDir)
+	c.Flags().StringVar(&webDir, "web-dir", "", "directory holding the viewer's own assets; see agni serve --help. Defaults to "+defaultWebDir+", then web_dir in the nearest agni.yaml, then "+envWebDir)
 	return c
 }
 

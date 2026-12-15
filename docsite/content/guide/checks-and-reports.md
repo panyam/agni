@@ -190,7 +190,7 @@ agni review boards/gateway --checklist review --min-answered 13
 | covered (printed) | every item but `not-automated` | `not-automated` only |
 
 Both gates are off by default. A tripped gate exits `2`, and a failed run exits `1`. The
-[CLI reference](../cli-reference/#gating-a-pipeline-on-a-review) has the full vocabulary.
+[`review` reference](../../reference/cli/review/) has the full vocabulary.
 
 ## The HTML report
 

@@ -41,7 +41,12 @@ func trialCmd() *cobra.Command {
 			"sets, traces a signal and saves the check report, timing each step. It writes the result as a\n" +
 			"report of counts, timings and agni's own rule names, with no net name, reference designator,\n" +
 			"part number, design name or path in it, and prints a link that opens it as a GitHub issue for\n" +
-			"you to read and submit.",
+			"you to read and submit. The report type has no field for any of those, and it counts a project's own\n" +
+			"rules without their names.\n\n" +
+			"On a hierarchical netlist pass --flatten-hierarchy, or the report counts the top cell alone\n" +
+			"and says how many blocks it did not read. A flattened report says so on its design line.\n" +
+			"When the design declares an IO map, the report also counts its pin map, per check and per\n" +
+			"reason a declared function went unchecked, and keeps no row's pin, net or function.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if format != "md" && format != "json" {

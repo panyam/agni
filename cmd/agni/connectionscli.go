@@ -59,7 +59,10 @@ keep reading through the connection.
 	ls := &cobra.Command{
 		Use:   "ls",
 		Short: "List the server's connections, each with its kind and where its secret is",
-		Args:  cobra.NoArgs,
+		Long: `ls prints one tab-separated line per connection. A line gives the connection's id, its kind,
+where its secret is, its status, and its last error when it has one. A sealed secret shows as
+sealed, and a person's own connection names whose it is.`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, err := client(cmd)
 			if err != nil {

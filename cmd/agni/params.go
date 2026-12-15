@@ -45,6 +45,13 @@ the project that design belongs to supplies its own datasheets. With both, the p
 answers for a part it seeds and --datasheets for any other, and a note on stderr says which
 answered.
 
+A verified parameter's row says whether the verification still holds. The row reads stale when the
+corpus holds a later revision of the document than the one checked, and it names both revisions.
+The row reads unknown when the corpus records no revision to compare.
+
+agnids serves a corpus and prepares its listing (agnids params serve, agnids params listing). agni
+reads datasheet facts only as its client, through --datasheets.
+
   agni params LM1117 --datasheets seed/
   agni params LM1117 --datasheets http://127.0.0.1:8090
   agni params LM1117 --design boards/gateway/gateway.kicad_sch

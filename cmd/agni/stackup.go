@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strings"
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/spf13/cobra"
@@ -30,7 +30,15 @@ func stackupCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "stackup <design>",
 		Short: "Print a board's layer stack: each layer's kind, thickness and material",
-		Args:  cobra.ExactArgs(1),
+		Long: "stackup prints a board's layer stack, top to bottom, as the board file states it. Each row\n" +
+			"gives the layer's kind, thickness, material, dielectric type, εr and loss tangent. A thickness\n" +
+			"the file does not give reads unknown, and the other values are left blank. The last line gives\n" +
+			"the board thickness stated in the file and what the layers sum to, and says so when the two differ\n" +
+			"by more than 10%. KiCad, ODB++, IPC-2581, Altium and Allegro boards carry a stack.\n\n" +
+			"A stackup table saved beside the board as <board file>.stackup.csv fills the values missing\n" +
+			"from the file. Each supplied value prints with a *, and a line under the table names the file.\n" +
+			"--format csv writes the stack as that table, with its gaps empty.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if format != "text" && format != "json" && format != "csv" {
 				return fmt.Errorf("--format %s: want text, json or csv", format)

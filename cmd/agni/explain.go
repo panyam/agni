@@ -33,7 +33,16 @@ func explainCmd() *cobra.Command {
 			"declared or datasheet), its producer, the layer that made it, and whether it counts. Claims of " +
 			"different kinds about one key are compared, and a disagreement is printed with both sources. " +
 			"--claims lists every claim in the design instead, filtered by an AIP-160 expression such as " +
-			"'key = \"volts\" AND disagrees' (agni issue 2420).",
+			"'key = \"volts\" AND disagrees' (agni issue 2420).\n\n" +
+			"Each claim also gives its key and value, with a datasheet's range. A claim beaten by an override says so, " +
+			"and so does a claim in an unresolved overlap. Below the claims, agreement compares the claims of " +
+			"different kinds about each key, as the volts-agreement rule does.\n\n" +
+			"The --claims filter takes the fields subject_kind, subject, pin, key, value, num, source, producer, " +
+			"layer, counts, overridden, conflicting and disagrees. A bare name tests one of the last four. Text " +
+			"fields compare without case and take =, != and : (a substring), and num takes the ordering operators " +
+			"too. Quote a value holding : or *, as in 'producer = \"intent:*\"'. A quoted value may start or end " +
+			"with * for a suffix or prefix match. agni lexicon --net shows a net's roles and the patterns its " +
+			"name matches.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			listing := cmd.Flags().Changed("claims")

@@ -177,7 +177,8 @@ var librariesKindCLI = keptKind{
 	long: `libraries manages the libraries an agni serve started with --store keeps (agni issue 2451). A
 library is named libraries/<id> and says how to read a design: its symbol folders, part libraries, BOM
 mapping and naming lexicon. A design names the libraries it reads under, and its next revision copies
-them. push reads a project.yaml's reading sections into one.
+them. A project names default libraries too, and every design in it reads under those before its
+own (agni projects libraries). push reads a project.yaml's reading sections into one.
 
   agni libraries push ./jetson-project --remote http://localhost:8080
   agni libraries link house packs@main --remote http://localhost:8080`,

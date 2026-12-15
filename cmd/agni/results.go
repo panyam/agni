@@ -6,13 +6,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/results"
 	"github.com/panyam/agni/core/review"
 	"github.com/panyam/agni/fshost"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -35,15 +35,18 @@ func resultsCmd() *cobra.Command {
 		Long: "Render a check-result document written by `check --results-out` or `review --results-out`. " +
 			"The document is self-contained: rendering reads only the file, so a report can be archived, " +
 			"shared, or read on a machine that has neither the design nor this engine's rule catalog.\n\n" +
-			"A document from a check run renders as text | json | markdown | report; one from a review " +
-			"run renders as markdown | json, matching what each command emits live.\n\n" +
+			"A document from a check run renders as text | json | csv | markdown | report; one from a review " +
+			"run renders as markdown | json, matching what each command emits live. A review document's " +
+			"json is the Review the live run emits, unnamed.\n\n" +
 			"--compare turns it into a differential harness: given another document (typically a vendor " +
 			"report brought in with `agni import-results`), it reports which entities each run flagged, " +
 			"ours only, theirs only or both, so a foreign checker becomes a gate rather than something a " +
 			"person reads side by side. When both documents are check runs that carry verdicts, it also " +
 			"joins them by verdict id and lists each subject whose outcome changed and each subject only " +
 			"one run judged, so a subject a rule stopped judging between releases shows up. --renames takes " +
-			"`agni diff <theirs> <ours> --format json` and joins a renamed net's verdicts across the rename.",
+			"`agni diff <theirs> <ours> --format json` and joins a renamed net's verdicts across the rename. " +
+			"A near-match rename (renamed-approx) is left out, because the diff assigned it rather than " +
+			"recovered it.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// As in review, the render switch tests coverage before format, so an explicit --format
@@ -90,7 +93,7 @@ func resultsCmd() *cobra.Command {
 	cmd.Flags().StringVar(&format, "format", "", "output format; defaults to text for a check document and markdown for a review one")
 	cmd.Flags().BoolVar(&coverage, "coverage", false, "for a review document, emit the per-area coverage rollup instead of the per-item report")
 	cmd.Flags().StringVar(&compare, "compare", "", "compare against another results document (e.g. an imported vendor report) and print the three-way entity split, plus a verdict join when both carry verdicts, instead of a report")
-	cmd.Flags().StringVar(&renamesPath, "renames", "", "with --compare, the output of `agni diff <theirs> <ours> --format json`; each net it reports renamed is joined across the rename")
+	cmd.Flags().StringVar(&renamesPath, "renames", "", "with --compare, a `file` holding the output of `agni diff <theirs> <ours> --format json`; each net it reports renamed is joined across the rename, and a renamed-approx pairing is left out")
 	return cmd
 }
 

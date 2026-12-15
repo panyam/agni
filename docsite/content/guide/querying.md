@@ -641,7 +641,7 @@ a net reaching itself.
 
 - It answers one route, the shortest. A second resistor between the same nets is not mentioned.
 - It never ends on a rail or a plane, since the walk won't enter one.
-  [`agni trace`](../cli-reference/#trace-file) goes pin to pin, can end on a rail, and lists test
+  [`agni trace`](../../reference/cli/trace/) goes pin to pin, can end on a rail, and lists test
   points on the way.
 - `graph.closure(rel, from, to, min, max, hops)` and `graph.paths` walk a relation of your own, as
   far as the hops you give. This walk does enter rails:

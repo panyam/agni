@@ -39,8 +39,10 @@ func remoteFlag(cmd *cobra.Command, remote *string) {
 		"send this command's request to the agni serve at this URL instead of reading the design here. "+
 			"The design's files go with it, those the server does not already hold, so the server needs "+
 			"no copy of them, and one that kept what it read answers from that. The output is the same; "+
-			"only where the engine ran changes. An argument designs/<id> that names no path here names a design "+
-			"the server keeps, and nothing is sent")
+			"only where the engine ran changes. A design whose files cannot be listed here fails before anything "+
+			"is sent. --timing, --timing-memory and --explain are refused, since they would measure this process. "+
+			"--server still builds links from this machine's mount table. An argument designs/<id> that names "+
+			"no path here names a design the server keeps, and nothing is sent")
 }
 
 // remoteServer is a running `agni serve` this command sends its request to.

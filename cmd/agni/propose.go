@@ -25,7 +25,13 @@ func proposeCmd() *cobra.Command {
 		Long: "Group the files under a folder (or inside a .zip, .tar, .7z or compressed tar) into the designs they make and print the " +
 			"design.yaml that would declare each, plus every file no design reads and why. A folder " +
 			"already holding a design.yaml is reported as declared. --format json is the " +
-			"ProposeDesignsResponse the ProposeDesigns rpc returns.",
+			"ProposeDesignsResponse the ProposeDesigns rpc returns. The viewer shows the same proposal for " +
+			"dropped files, from the same code.\n\n" +
+			"- A netlist claims the .eds of its stem, or else the .kicad_sch, and the .kicad_pcb of its stem as its companions.\n" +
+			"- Netlists in one folder sharing a first word (board.edn, board-rev-b.edn) are one design's revisions, never merged.\n" +
+			"- A .kicad_pro makes a KiCad design with its child sheets and the board of its stem. So does a .kicad_sch that no other sheet names as a child.\n" +
+			"- An unclaimed .kicad_pcb is a design of its own when no other design sits in its folder, and is unread beside one.\n\n" +
+			"Save a printed proposal in the folder as its design.yaml to declare the design.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if format != "text" && format != "json" {

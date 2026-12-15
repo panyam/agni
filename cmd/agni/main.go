@@ -121,7 +121,39 @@ func rootCmd() *cobra.Command {
 			"folder it stands for. A KiCad board takes a part's height from the model it finds there "+
 			"(repeatable). Defaults to "+envModelVars+" when unset.")
 	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), explainCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), librariesCmd(), ruleSetsCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
+	groupCommands(root)
 	return root
+}
+
+// commandGroups sorts the commands by task, for `agni --help` and the generated command reference.
+// TestEveryCommandHasAGroup fails when a new command is missing here.
+var commandGroups = []struct {
+	id, title string
+	commands  []string
+}{
+	{"read", "Read one design:", []string{"stats", "check", "review", "checklists", "query", "trace", "walk", "lengths", "pinmap", "lexicon", "explain", "params", "stackup", "board"}},
+	{"draw", "Draw, convert and summarize a design:", []string{"render", "emit", "intake", "trial", "tabulate"}},
+	{"compare", "Compare two revisions:", []string{"diff"}},
+	{"project", "Start a project:", []string{"start", "propose"}},
+	{"view", "Look at a design:", []string{"open", "serve", "site", "native", "mcp"}},
+	{"keep", "Keep a run:", []string{"results", "import-results"}},
+	{"server", "Work with an agni server:", []string{"designs", "series", "projects", "libraries", "rulesets", "reports", "operations", "mounts", "connections", "login", "token", "users", "healthcheck"}},
+	{"dev", "Develop and operate agni:", []string{"validate", "census", "telemetry", "version"}},
+}
+
+func groupCommands(root *cobra.Command) {
+	group := map[string]string{}
+	for _, g := range commandGroups {
+		root.AddGroup(&cobra.Group{ID: g.id, Title: g.title})
+		for _, c := range g.commands {
+			group[c] = g.id
+		}
+	}
+	for _, c := range root.Commands() {
+		c.GroupID = group[c.Name()]
+	}
+	root.SetHelpCommandGroupID("dev")
+	root.SetCompletionCommandGroupID("dev")
 }
 
 // symbolPaths holds the --symbol-path search directories for resolving xschem/gEDA symbols.
@@ -469,7 +501,14 @@ func statsCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "stats <file>",
 		Short: "Print component/section/net counts for one design",
-		Args:  cobra.ExactArgs(1),
+		Long: "Print component, section and net counts for one design.\n\n" +
+			"The counts cover what the read extracted. A hierarchical EDIF netlist reads as its top cell " +
+			"alone unless --flatten-hierarchy is given, and the text summary then adds a not extracted " +
+			"line that counts the sub-cells and instances it left out.\n\n" +
+			"--format json with a mask selecting design carries the IR every analysis reads. The project's " +
+			"configuration has applied to it, and the ingestion passes have promoted part numbers and " +
+			"stamped classes. A mask entirely under design reads the netlist and skips the drawing.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			reset, err := withConventions(conventions)
 			if err != nil {
@@ -547,7 +586,7 @@ func statsCmd() *cobra.Command {
 	}
 	c.Flags().StringVar(&format, "format", "text", "text (the summary above) or json (the GetSummaryResponse the GetSummary rpc returns)")
 	conventionsFlag(c, &conventions)
-	c.Flags().StringSliceVar(&maskPaths, "mask", nil, "with --format json, the read_mask: which fields to carry, over GetSummaryResponse. `design` is the whole IR, `design.nets` or `design.components.mpn` parts of it, `*` everything. Repeatable or comma-separated; unset is the summary alone")
+	c.Flags().StringSliceVar(&maskPaths, "mask", nil, "with --format json, the read_mask `paths`, which name the fields to carry over GetSummaryResponse. `design` is the whole IR, `design.nets` or `design.components.mpn` parts of it, `*` everything. A path through a list applies to every element. Repeatable or comma-separated; unset is the summary alone, and an unknown path is an error")
 	c.Flags().StringArrayVar(&nets, "net", nil, "with --format json and a mask selecting design, keep only this net in design.nets (repeatable)")
 	c.Flags().StringArrayVar(&refs, "ref", nil, "with --format json and a mask selecting design, keep only this component in design.components (repeatable)")
 	return c
@@ -609,7 +648,11 @@ func checkCmd() *cobra.Command {
 			"verdict report as a self-contained page and turns --verdicts on, since that is the only " +
 			"table it has; the default text form is a per-rule summary, and it closes with what the " +
 			"run considered. --fail-on error|warning|info exits non-zero when any finding sits at or " +
-			"above the threshold, so check gates CI.",
+			"above the threshold, so check gates CI. A tripped --fail-on exits 2, and a run that fails, such " +
+			"as an unreadable design or a bad flag, exits 1. review's --fail-on-outcome and --min-answered " +
+			"use the same codes. --fail-on gates on finding severity, and those two gate on whether a " +
+			"checklist item was answered. With --remote, --datasheets and --profile-path are refused, since " +
+			"the server answers with the engine it was started with.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Before redirectOut, so a --server this process cannot honour refuses the run before the
@@ -971,24 +1014,24 @@ func checkCmd() *cobra.Command {
 	}
 	cmd.Flags().StringArrayVar(&ruleNames, "rule", nil, "run only these rules by name (repeatable)")
 	cmd.Flags().StringArrayVar(&tagPairs, "tag", nil, "run only rules matching key=value tags (repeatable; e.g. --tag category=connectivity)")
-	cmd.Flags().StringVar(&format, "format", "text", "output format: text | json | csv | markdown | report | html (html is the verdict report and implies --verdicts)")
+	cmd.Flags().StringVar(&format, "format", "text", "output format: text | json | csv | markdown | report | html. csv is one row per finding under a stable header. html is the verdict report and implies --verdicts")
 	serverFlag(cmd, &serverVal)
 	withSelfServer(cmd, &srvSpec)
 	remoteFlag(cmd, &remoteURL)
 	outFileFlag(cmd, &outPath)
 	cmd.Flags().StringSliceVar(&orderBy, "order-by", nil, "order the csv rows by these columns, comma-separated, a leading - for descending: --order-by=rule,-subject. A column sorts by its type, so subject puts R2 before R10. csv only, since it orders the projected table the TableService serves (agni issue 862)")
-	cmd.Flags().BoolVar(&verdicts, "verdicts", false, "report the CONSIDERED SET instead of the violations: what each rule concluded about every subject it looked at, with the evidence for a pass. Only rules that state one contribute; a rule absent from the output is declining to say, not reporting that it considered nothing. Honours --format text|csv|json|html, and --format html turns it on by itself. The default output states how much was considered without it")
+	cmd.Flags().BoolVar(&verdicts, "verdicts", false, "report the CONSIDERED SET instead of the violations: what each rule concluded about every subject it looked at, with the evidence for a pass. Only rules that state one contribute; a rule absent from the output is declining to say, not reporting that it considered nothing. Honours --format text|csv|json|html, and --format html turns it on by itself. With --format json it prints the whole CheckDesign response, findings and verdicts both. The default output states how much was considered without it")
 	cmd.Flags().BoolVar(&querySets, "query-sets", false, "with --format html, answer every query set the design's project keeps and add each as a Queries section after the rules, so one file carries the checks and the queries (agni issue 1190)")
-	cmd.Flags().StringVar(&tableName, "table", "", "with --verdicts --format csv, write this one of the run's tables instead of the verdicts: pin_map (a design's IO map one row per declared pin, beside the netlist and the datasheet), verdicts_by_rule, skipped. They are the tables Tabulate serves for the run")
-	cmd.Flags().StringArrayVar(&subjectArgs, "subject", nil, "answer for this net, component, pin or part number alone, spelled net:NAME, component:REF, pin:REF.PIN or part:MPN (repeatable). A rule about the whole design answers under any subject, and design:NAME asks it alone. Each rule reports what a full run reports with it as a subject, and a component covers its own pins. A rule that concludes about the design as a whole is not run and is listed as skipped. text, json and csv only")
+	cmd.Flags().StringVar(&tableName, "table", "", "with --verdicts --format csv, write this one of the run's tables instead of the verdicts: pin_map (a design's IO map one row per declared pin, beside the netlist and the datasheet), verdicts_by_rule, skipped. They are the tables Tabulate serves for the run. A name the run has no table for is refused, and the error lists the run's tables")
+	cmd.Flags().StringArrayVar(&subjectArgs, "subject", nil, "answer for this net, component, pin or part number alone, spelled net:NAME, component:REF, pin:REF.PIN or part:MPN (repeatable). A rule about the whole design answers under any subject, and design:NAME asks it alone. Each rule reports what a full run reports with it as a subject, and a component covers its own pins. A rule whose subject is something else, such as a symbol file, a drawn bus or a wire end, is not run and is listed as skipped. text, json and csv only, and refused with --results-out, which writes the whole run's document")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "exit non-zero when findings at or above this severity exist: error | warning | info")
 	cmd.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". It enables datasheet-backed rules")
 	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations; their rules join the catalog alongside the built-in profiles")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "compose an operator naming-convention config (YAML) into the catalog; its rules appear namespaced as <config name>/<rule name>")
-	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog")
+	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog. It replaces the design's own intent: for this run rather than adding to it")
 	cmd.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "check a design an agni server keeps, designs/<id>, against this rule set the server keeps, as <k> or rulesets/<k> (agni issue 2451). Repeatable: each layers over the one before, after the design's libraries and its project's rule sets. Needs --remote")
 	cmd.Flags().StringVar(&boardPath, "board-path", "", "a board-geometry file (.kicad_pcb / IPC-2581 .xml|.cvg) attached to the netlist design so board-tier rules resolve instead of reading not-applicable. Only needed for a board that is NOT a declared companion of the design: a fab's returned file, or a layout not yet landed")
-	cmd.Flags().StringVar(&resultsOut, "results-out", "", "also write the run as a self-contained check-result document (JSON) at this path; render it later with `agni results`")
+	cmd.Flags().StringVar(&resultsOut, "results-out", "", "also write the run as a self-contained check-result document (JSON) at this `path`; render it later with `agni results`")
 	return cmd
 }
 
@@ -1097,11 +1140,17 @@ func reviewCmd() *cobra.Command {
 			"--checklist points at a review manifest (YAML: review areas, each with items bound to a rule, " +
 			"tag, profile, or inline datalog query). Each item resolves to pass, fail, not-applicable (the " +
 			"rule's fact tier is absent), or not-automated (no shipped rule covers it). --profile-path adds " +
-			"overlay interface profiles; --params enables datasheet-backed rules; --board-path attaches a " +
+			"overlay interface profiles; --datasheets enables datasheet-backed rules; --board-path attaches a " +
 			"board-geometry export so board-tier DRC items resolve.\n\n" +
 			"With ONE design, the report is per-item, organized by the manifest's review areas. With SEVERAL " +
 			"(shell-globbed), it is a project rollup: a per-design outcome summary plus a per-item x design " +
-			"traceability matrix. Automation is manifest-level (stated once); pass/fail/n-a is per design.",
+			"traceability matrix. Automation is manifest-level (stated once); pass/fail/n-a is per design.\n\n" +
+			"--fail-on-outcome and --min-answered gate on whether each item was answered, where `check " +
+			"--fail-on` gates on finding severity. The run exits 0 when no gate trips, 2 when a gate trips, " +
+			"and 1 when the run itself fails, such as on an unreadable design, an invalid manifest or an " +
+			"unknown outcome name. With several designs the gate reads every one and reports the first " +
+			"violation. With --remote, --datasheets, --profile-path and --render are refused, since the " +
+			"server answers with the engine it was started with.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// This and the --server check run before redirectOut, so a run that cannot produce what
@@ -1388,16 +1437,16 @@ func reviewCmd() *cobra.Command {
 			return gateReview(cmd, gate, reports)
 		},
 	}
-	cmd.Flags().StringVar(&checklist, "checklist", "", "which checklist to run: a name the project declares, a review manifest file (.yaml, or - for stdin), or a folder of item files written as a path, such as checklist/ (agni issue 1836)")
+	cmd.Flags().StringVar(&checklist, "checklist", "", "which checklist to run: a name the project declares, a review manifest file (.yaml, or - for stdin), or a folder of item files written as a path, such as checklist/ (agni issue 1836). A manifest file may name items_dir:, a folder of item files under the file's own folder. A folder read as a checklist takes the folder's name as its title. Optional when the design's project declares a checklist, since the project's first one is the default")
 	cmd.Flags().StringArrayVar(&reviewLibs, "lib", nil, "a directory of derived-relation modules (<module.path>.dl, optional docs/<member.path>.md) sent with the run, beside any the design's project carries, so a checklist's inline query can call them. Repeatable")
 	cmd.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". It enables datasheet-backed rules")
-	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations added to the catalog; each design is checked for profile matchers too broad for it, with a warning on stderr")
-	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog so intent-bound items resolve")
+	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations added to the catalog; each design is checked for profile matchers too broad for it, with a warning on stderr that names the design when there are several. A checklist requirement: that names neither a requirement the profile declares nor a registered requirement type fails the run")
+	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog so intent-bound items resolve instead of reading needs-design-intent. It replaces the design's own intent: for this run rather than adding to it")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML); its rules join the catalog namespaced as <config name>/<rule name>, and its lexicon teaches the run which net names are this project's power rails, grounds, and feedback nodes")
 	cmd.Flags().StringVar(&boardPath, "board-path", "", "a board-geometry file (.kicad_pcb / IPC-2581 .xml|.cvg) attached to the netlist design so board-tier DRC items resolve pass/fail instead of not-applicable")
 	cmd.Flags().BoolVar(&coverage, "coverage", false, "emit a per-area coverage rollup (covered/pass/fail/provisional/needs-intent/needs-data/needs-config/computed-n-a/n-a/not-automated) instead of the per-item report. Markdown only, so it refuses an explicit --format; the --format html page already carries the same rollup in its header")
 	cmd.Flags().Float64Var(&ratifiedFloor, "ratified-floor", 0, "datasheet-confidence floor for a trustworthy finding; a fail whose findings are all mock or below this is 'provisional'. 0 uses the default (0.9)")
-	cmd.Flags().StringVar(&format, "format", "markdown", "per-item report format: markdown (Detail cell capped), json (full findings, for tooling), html (the checklist as a self-contained page, every finding per item), or csv (one row per item, the table the TableService projects)")
+	cmd.Flags().StringVar(&format, "format", "markdown", "per-item report format: markdown (Detail cell capped at three findings), json, html, or csv. json is protojson of the CreateReview rpc's Review, with every finding per item and a summary; its name is empty, since a CLI run is stored nowhere. Several designs give a ListReviewsResponse with one Review each. html is the checklist as a self-contained page, items in the manifest's order with every finding per item, and one link per finding when --server is given. csv is one row per item (area, id, title, outcome, note, findings, unmet), the table the TableService projects. html and csv take one design")
 	cmd.Flags().StringSliceVar(&orderBy, "order-by", nil, "order the csv rows by these columns, comma-separated, a leading - for descending: --order-by=outcome,id. csv only (agni issue 862)")
 	serverFlag(cmd, &serverVal)
 	withSelfServer(cmd, &srvSpec)
@@ -1406,9 +1455,9 @@ func reviewCmd() *cobra.Command {
 	outFileFlag(cmd, &reviewOutPath)
 	cmd.Flags().StringVar(&renderDir, "render", "", "also write an annotated schematic SVG per design (each finding highlighted in place) to <dir>/<design-stem>/<sheet>.svg")
 	cmd.Flags().StringVar(&companion, "companion", "", "geometry file (.eds) to draw the --render images on, joined to the netlist findings by net name; with one design only (else a sibling <stem>.eds is auto-detected per design)")
-	cmd.Flags().StringArrayVar(&externalPaths, "external", nil, "another tool's report, as the check-result document `agni import-results -o` wrote. A checklist item with an external: binding reads its answer from it: fail on a matching violation, covered-externally on none. One design only. Repeatable")
-	cmd.Flags().StringVar(&resultsOut, "results-out", "", "also write the run as a self-contained check-result document (JSON) at this path; one design only. Render it later with `agni results`")
-	cmd.Flags().StringVar(&failOnOutcome, "fail-on-outcome", "", "exit non-zero when any checklist ITEM sits at one of these outcomes (comma-separated, e.g. fail or fail,provisional). This is the coverage axis, not `check --fail-on`'s severity axis: it asks whether a question was answered, not how bad the answer was. Off by default")
+	cmd.Flags().StringArrayVar(&externalPaths, "external", nil, "another tool's report, the check-result `file` that `agni import-results -o` wrote. A checklist item with an external: binding reads its answer from it: fail on a matching violation, covered-externally on none, and not-automated when the report lists the check as skipped. One design only. Repeatable")
+	cmd.Flags().StringVar(&resultsOut, "results-out", "", "also write the run as a self-contained check-result document (JSON) at this `path`; one design only. Render it later with `agni results`")
+	cmd.Flags().StringVar(&failOnOutcome, "fail-on-outcome", "", "exit non-zero when any checklist ITEM sits at one of these `outcomes` (comma-separated, e.g. fail or fail,provisional). A provisional item does not trip fail, since it rests on mock or below-floor datasheet data; name provisional to gate on it. This is the coverage axis, not `check --fail-on`'s severity axis: it asks whether a question was answered, not how bad the answer was. Off by default")
 	cmd.Flags().IntVar(&minAnswered, "min-answered", 0, "exit non-zero when fewer than N checklist items produced an ANSWER (pass, fail, provisional, or computed-n/a). Distinct from the covered count, which still counts an item whose rule is present but whose inputs are absent; that is the regression a severity gate cannot see. Off by default")
 	return cmd
 }
@@ -1503,7 +1552,16 @@ func diffCmd() *cobra.Command {
 With one, it compares the design's schematic with its board (agni issue 1590). Parts match by
 ref-des. Nets match by name, then by identical pins when the names differ. Pins match by ref-des
 and pin number. It prints how many of each the two views share, then the lists of what did not
-match. A design with no board, or one that is its board alone, reads "Not compared".`,
+match. A design with no board, or one that is its board alone, reads "Not compared". Its
+--format json is the DiffDesignsResponse with the counts in views. --format csv, --rename-approx,
+--include-equal and --order-by apply to two revisions only.
+
+With --remote, the server computes the diff, and only --format json or csv is written. Each side
+is a path here, whose files go with the request, or designs/<id>, a design the server keeps.
+
+With --server, a diff of two revisions prints a "look at it:" link to stderr in every format, so
+stdout holds only the diff. The link opens <old> in the viewer with Compare started against <new>.
+It is printed only when both revisions can be linked on that server.`,
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 1 {
@@ -1555,7 +1613,7 @@ match. A design with no board, or one that is its board alone, reads "Not compar
 		},
 	}
 	c.Flags().StringVar(&format, "format", "text",
-		"output format: text (human summary), json (the DiffDesignsResponse wire shape the web API serves), or csv (one row per change)")
+		"output format: text (human summary), json (the DiffDesignsResponse wire shape the web API serves), or csv (one row per change, with a change_class column naming its kind)")
 	c.Flags().StringSliceVar(&orderBy, "order-by", nil, "order the csv rows by these columns, comma-separated, a leading - for descending: --order-by=change_class,subject. A column sorts by its type, so subject puts R2 before R10. csv only (agni issue 862)")
 	c.Flags().BoolVar(&includeEqual, "include-equal", false,
 		"also report the nets that did not change: as kind equal in --format json, as net-equal rows in csv, and as a count in text. Off by default")
@@ -1659,7 +1717,26 @@ func emitCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "emit <in> [out]",
 		Short: "Convert a design to IPC-2581 or an EDIF netlist (any input format; stdout if out omitted)",
-		Args:  cobra.RangeArgs(1, 2),
+		Long: `Convert a design to IPC-2581 or an EDIF netlist, writing to stdout when out is omitted. A
+conversion reads the input into the IR and writes the IR out, so any format agni reads can be
+converted. Both writers carry what the IR holds, not what the source file held. An IPC-2581 file
+takes its layer stack from the board when the input has one.
+
+The EDIF writer has these limits and choices.
+
+- It writes the netlist tier only.
+- A hierarchical design is written flat. Without --flatten-hierarchy that is its top cell alone. With it, the file holds the whole schematic in one cell, each block's parts and nets under their path names.
+- Array bus declarations are not written.
+- An instance is named by the source's id, else by its ref-des with the section index appended for a multi-gate part. A collision gets a suffix, so names are unique in the file and stable between two exports of one design.
+- A KiCad power symbol or PWR_FLAG has no component to anchor, so its connection is written as a bare portRef.
+- Libraries come first and the design last, so the file holds no forward reference.
+- A portRef names the cell's port, and each instance's portInstance table maps ports to physical designators.
+- An identifier holds only characters EDIF readers accept. A richer name goes in the display half of a (rename ...).
+- Every cell and pin the file references is declared. A part type with fewer pins than the netlist connects has its interface completed from the connections. A missing part type, and the top cell, are declared outright. A cell completed this way carries the pins the design uses, not every pin the part has.
+- A part named LIB:CELL inside library LIB is written as cell CELL, since EDIF's library already scopes it. It reads back as CELL in library LIB. A prefix naming another library is kept.
+
+Writing to a .eds file is refused unless --format is given. A .eds file holds a netlist and its schematic geometry, and agni has no schematic writer.`,
+		Args: cobra.RangeArgs(1, 2),
 		RunE: func(_ *cobra.Command, args []string) error {
 			out := ""
 			if len(args) == 2 {

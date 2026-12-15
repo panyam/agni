@@ -23,9 +23,14 @@ summary, the AVL/BOM parts table, rail NOMINALS (net names withheld), and anomal
 holds no net name or topology by construction (the intake.Skeleton type has no field for one), so it is
 safe to commit and cross the confidentiality boundary (CONSTRAINTS C16). This is the deterministic first
 half of design onboarding; the /design-intake skill runs it and then layers judgment (interface
-role-naming, anomaly narration) on top. The MPN and datasheet-gap columns need a parameter set, which a
-design inside a project gets from the project's own params/ with no flag; --params names one for a
-design that belongs to no project, or overrides nothing when the project already declares one.`,
+role-naming, anomaly narration) on top. The MPN and datasheet-gap columns need part facts. A design
+inside a project reads them from the datasheets its project names, with no flag. --datasheets names a
+service or a folder for a design that belongs to no project. A project's own datasheets answer first.
+
+Each anomaly is a kind and a count, with the parts it touches where there are any.
+ref_des_collision, pin_net_conflict and unmodeled_bus come from the read. duplicate_net_name counts
+the nets sharing a name with another net, as check's duplicate-net-name reports them. A viewer
+keys a net by its name, so on such a design a find or a click lights both nets as one.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			d, ov, err := readDesignWithConfig(args[0])

@@ -41,7 +41,14 @@ func lexiconCmd() *cobra.Command {
 			"exclusions included. --try reads the design again with a candidate conventions file in place of the " +
 			"one it uses, runs the checks under both, and lists the nets whose roles change and the findings " +
 			"that appear or disappear (agni issue 1266). --makers lists the makers the design names for a part number " +
-			"that the datasheets have only from other makers, and the manufacturer entries that would join them (agni issue 2551).",
+			"that the datasheets have only from other makers, and the manufacturer entries that would join them (agni issue 2551).\n\n" +
+			"The listing covers every pattern, exclusion, ref-des prefix and part-number family, under its vocabulary " +
+			"(net.rail, pin.supply, class.tvs). When a convention switches a built-in off with replace: true, the " +
+			"built-in is still listed, marked replaced. --net looks a name up by its hierarchy leaf when no net " +
+			"carries it exactly, so SCL finds /SCL when only one net ends that way.\n\n" +
+			"A --try file stating no lexicon: reads names with the built-ins alone. --try writes each role with its " +
+			"evidence, as rail (convention), so a rail with datasheet backing too does not change when its name " +
+			"pattern goes.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if asked := countTrue(netName != "", tryPath != "", makers); asked > 1 {
@@ -161,7 +168,7 @@ func lexiconCmd() *cobra.Command {
 	cmd.Flags().StringVar(&tryPath, "try", "", "a conventions YAML to compare against the one the design is read with")
 	cmd.Flags().BoolVar(&makers, "makers", false, "list the makers the design names for a part number the datasheets have only from other makers, with the lexicon entry that joins each pair")
 	cmd.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+". --makers compares the design's makers with theirs")
-	cmd.Flags().StringVar(&format, "format", "text", "text | json (the wire message) | yaml (the effective lexicon as a conventions file a project can carry)")
+	cmd.Flags().StringVar(&format, "format", "text", "text | json (the wire message) | yaml (the effective lexicon as a conventions file, every list stated whole with replace: true, so a project carrying it reads the design as this run did)")
 	remoteFlag(cmd, &remoteURL)
 	outFileFlag(cmd, &outPath)
 	return cmd

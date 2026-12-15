@@ -84,9 +84,11 @@ func parseServerSpec(v string) (serverSpec, error) {
 // let stale docs keep teaching it with nothing failing (agni issue 636). Do not reintroduce one.
 func serverFlag(cmd *cobra.Command, server *string) {
 	cmd.Flags().StringVar(server, "server", "",
-		"where the links this run mints should point. Empty (the default) mints none, which is what a "+
+		"where the links this run mints should point, as a `URL`, self or self:PORT. Empty (the default) "+
+			"mints none, which is what a "+
 			"pipeline wants. `self` starts a viewer on a free port, serves this run's own mount table, "+
-			"and blocks until Ctrl-C, so the links cannot disagree with what was read. `self:PORT` does "+
+			"and blocks until Ctrl-C, so the links cannot disagree with what was read, and a mount minted "+
+			"for the run links like any other. `self:PORT` does "+
 			"the same on that port and fails if it is taken. A URL names a server someone else is "+
 			"running, which is asked whether it serves the same mounts from the same roots")
 }

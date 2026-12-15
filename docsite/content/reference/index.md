@@ -6,6 +6,8 @@ description: "The generated catalogs, the glossary, the software analogy, and th
 Material to look things up in rather than to read straight through. Each page stands alone, so
 nothing here assumes you read the one before it.
 
+- The **[Command reference](cli/)** lists every `agni` command with its subcommands and flags.
+  It is generated from the CLI's own help.
 - The **[Rules catalog](rules/)** lists every check rule the catalog ships (built-in,
   design-intent, datalog, and interface-profile), grouped by category and flagged by source, each
   with its full reference. It is generated from the shipped catalog.

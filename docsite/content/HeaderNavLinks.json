@@ -119,6 +119,7 @@
       { "name": "Start the course", "url": "learn/" },
       { "name": "The seven levels", "url": "learn/levels/" },
       { "name": "Reference", "url": "reference/", "group": true },
+      { "name": "Command reference", "url": "reference/cli/" },
       { "name": "Rules catalog", "url": "reference/rules/" },
       { "name": "Relations catalog", "url": "reference/relations/" },
       { "name": "Glossary", "url": "reference/terms/" },
