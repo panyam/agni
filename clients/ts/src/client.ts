@@ -14,6 +14,7 @@ import { PackDraftService } from "./gen/agni/v1/webapi/drafts_pb.js";
 import { LexiconService } from "./gen/agni/v1/webapi/lexicon_pb.js";
 import { PropertyService } from "./gen/agni/v1/webapi/properties_pb.js";
 import { LibraryService } from "./gen/agni/v1/webapi/libraries_pb.js";
+import { BomMappingService, LibraryAssignmentService, LibraryKeyService } from "./gen/agni/v1/webapi/library_sections_pb.js";
 import { RuleSetService } from "./gen/agni/v1/webapi/rulesets_pb.js";
 import { ProjectService } from "./gen/agni/v1/webapi/project_pb.js";
 import { QueryService } from "./gen/agni/v1/webapi/query_pb.js";
@@ -71,6 +72,9 @@ export class AgniClient {
   readonly property: Client<typeof PropertyService>;
   readonly connection: Client<typeof ConnectionService>;
   readonly library: Client<typeof LibraryService>;
+  readonly bomMapping: Client<typeof BomMappingService>;
+  readonly libraryAssignment: Client<typeof LibraryAssignmentService>;
+  readonly libraryKey: Client<typeof LibraryKeyService>;
   readonly ruleSet: Client<typeof RuleSetService>;
   readonly packDraft: Client<typeof PackDraftService>;
   readonly project: Client<typeof ProjectService>;
@@ -95,6 +99,9 @@ export class AgniClient {
     this.property = createClient(PropertyService, transport);
     this.connection = createClient(ConnectionService, transport);
     this.library = createClient(LibraryService, transport);
+    this.bomMapping = createClient(BomMappingService, transport);
+    this.libraryAssignment = createClient(LibraryAssignmentService, transport);
+    this.libraryKey = createClient(LibraryKeyService, transport);
     this.ruleSet = createClient(RuleSetService, transport);
     this.packDraft = createClient(PackDraftService, transport);
     this.project = createClient(ProjectService, transport);
