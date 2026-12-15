@@ -545,7 +545,11 @@ func apply(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
 		cfg.Lexicon = conv.GetLexicon()
 		for _, op := range ops {
 			if m := op.GetPutBomMapping(); m != nil {
-				cfg.Bom = proto.Clone(m).(*configpb.BomMapping)
+				// An empty mapping maps no BOM.
+				cfg.Bom = nil
+				if proto.Size(m) > 0 {
+					cfg.Bom = proto.Clone(m).(*configpb.BomMapping)
+				}
 			}
 		}
 		if _, err := classify.BuildRoleVocab(cfg.GetLexicon()); err != nil {

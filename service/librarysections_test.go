@@ -211,3 +211,18 @@ func TestABomMappingConflictNamesIt(t *testing.T) {
 		t.Errorf("the second BOM mapping draft = %v, want a failed precondition", err)
 	}
 }
+
+// An empty mapping written whole leaves the library mapping no BOM, rather than an empty one.
+func TestAnEmptyBomMappingClearsIt(t *testing.T) {
+	ctx := context.Background()
+	bom, _, _, drafts, libs := sectionsOver(t)
+	if _, err := bom.UpdateBomMapping(ctx, &webapi.UpdateBomMappingRequest{BomMapping: &webapi.LibraryBomMapping{Name: "libraries/house/bomMapping"}, Draft: houseDraft}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := drafts.CommitPackDraft(ctx, &webapi.CommitPackDraftRequest{Name: houseDraft}); err != nil {
+		t.Fatal(err)
+	}
+	if m := mustLibrary(t, libs).GetConfig().GetBom(); m != nil {
+		t.Errorf("after an empty mapping the library maps %v, want no BOM", m)
+	}
+}
