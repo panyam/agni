@@ -20,7 +20,7 @@ import (
 // startCmd scaffolds a project around an existing design file.
 //
 // It is a CLI-side scaffolder and NOT a service rpc, because ProjectService is read-only (C23's
-// declared-identity case, docsite/content/architecture/projects-and-designs.md#read-only-on-purpose).
+// declared-identity case, docsite/content/architecture/projects-and-designs.md#mounted-is-read-only-stored-is-writable).
 // The operator names the folder on the command line, so writing descriptors into it raises no
 // ownership, concurrency or provenance questions. A server mutating a mount would raise all three.
 func startCmd() *cobra.Command {
