@@ -74,6 +74,7 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.SnapshotService/UploadBlobs
 - /agni.v1.webapi.SnapshotService/UpdateSnapshot
 - /agni.v1.webapi.SnapshotService/DeleteSnapshot
+- /agni.v1.webapi.SnapshotService/PrepareSnapshot
 - /hooks/github
 - /hooks/msgraph
 - /hooks/azure

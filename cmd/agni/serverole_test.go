@@ -580,3 +580,91 @@ func hasPartsUnprepared(ce *connect.Error, snapshot, producer string) bool {
 	}
 	return false
 }
+
+// A serve replica refuses a board nobody prepared with a PartsUnprepared detail. With --ingest-url it
+// lists prepare_on_demand and passes PrepareSnapshot on to ingest, whose operation ends DONE, and the
+// serve replica then opens the board from the parts ingest made. Without --ingest-url it lists no
+// such feature and refuses the call (agni issue 2628).
+func TestAServeReplicaPreparesASnapshotThroughIngest(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	start := func(role, ingestURL string) *answersServer {
+		return serveAnswers(t, viewerOpts{
+			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+			answers: openAnswers(t, answersDir), answersVersion: "test-1",
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role, ingestURL: ingestURL,
+		})
+	}
+	ingest := start(roleIngest, "")
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, &webapi.UploadBlobsRequest{Contents: [][]byte{b}}); err != nil {
+		t.Fatal(err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
+	if _, err := designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	resp, err := designs.BatchUpdateArtifacts(ctx, &webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, ingest.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: resp.GetOperation(), TimeoutMs: 30_000}); err != nil {
+		t.Fatal(err)
+	}
+	// With the answers store emptied while ingest runs on, nothing holds the board's parts, as for an
+	// older revision ingest never prepared. A restarted ingest would prepare the design again.
+	if err := os.RemoveAll(answersDir); err != nil {
+		t.Fatal(err)
+	}
+	gateway := &webapi.Snapshot{Design: "designs/gateway"}
+	features := func(s *answersServer) []string {
+		info, err := webapiconnect.NewServerServiceClient(http.DefaultClient, s.url).GetServerInfo(ctx, &webapi.GetServerInfoRequest{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return info.GetFeatures()
+	}
+
+	alone := start(roleServe, "")
+	if slices.Contains(features(alone), "prepare_on_demand") {
+		t.Errorf("a serve replica with no --ingest-url lists prepare_on_demand")
+	}
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, alone.url).PrepareSnapshot(ctx, &webapi.PrepareSnapshotRequest{Snapshot: gateway}); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("PrepareSnapshot on a serve replica with no --ingest-url = %v; want FAILED_PRECONDITION", err)
+	}
+
+	serve := start(roleServe, ingest.url)
+	if !slices.Contains(features(serve), "prepare_on_demand") {
+		t.Errorf("a serve replica with --ingest-url lists %v; want prepare_on_demand", features(serve))
+	}
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url)
+	snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: gateway, ReadBoard: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, serve.url).GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()})
+	var ce *connect.Error
+	if !errors.As(err, &ce) || !hasPartsUnprepared(ce, snap.GetName(), "board") {
+		t.Fatalf("the serve replica's board before preparing = %v; want a PartsUnprepared refusal", err)
+	}
+
+	op, err := snaps.PrepareSnapshot(ctx, &webapi.PrepareSnapshotRequest{Snapshot: gateway})
+	if err != nil || op.GetKind() != "prepare-snapshot" {
+		t.Fatalf("PrepareSnapshot through the serve replica = %v, %v; want ingest's prepare-snapshot operation", op, err)
+	}
+	done, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, &webapi.WaitOperationRequest{Name: op.GetName(), TimeoutMs: 30_000})
+	if err != nil || done.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+		t.Fatalf("the serve replica's WaitOperation(%s) = %v, %v; want DONE", op.GetName(), done, err)
+	}
+	serve.openBoard(t, gateway)
+	if built, _ := serve.tallies(); built["parse"] != 0 {
+		t.Errorf("the serve replica parsed the board %d times; want it read from the parts ingest made", built["parse"])
+	}
+}
