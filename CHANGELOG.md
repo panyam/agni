@@ -8,6 +8,29 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.5] - 2026-12-15
+
+Datasheets push from a laptop as per-page parts, the workbench opens on a landing page with the parts boards need data for, queries ask where something is drawn and which layers a part touches, and a board pushed into a mounted folder's project gets its checklist. Full write-up in [`RELEASES/v0.19.5.md`](RELEASES/v0.19.5.md).
+
+### Added
+
+- `agnids datasheets create` and `agnids push --pages A-B`, one part per page, ranges in parallel (PR 2579).
+- The workbench landing page, a datasheet's page with its gaps, Upload pages, and `DesignService.ListDatasheetWork` (PRs 2589, 2592, 2596).
+- `component.sheet`, `net.sheet`, `pin.sheet`, `board.mount_layer`, `board.part_layer` and `board.pin_layer` (PRs 2594, 2602).
+- `deploy/team/publish_specs.sh` (PR 2580).
+- A rule and a drawing mark for a part whose part number differs from its library cell's (PRs 2583, 2597, 2601).
+
+### Changed
+
+- A mounted folder's project applies the rule sets linked from that folder, and push and designs add file a new series in it rather than make a second project (PRs 2600, 2606).
+- Locating an entity opens a sheet that draws it and frames it (PR 2593).
+
+### Fixed
+
+- A board pushed into a mounted folder's project gets its checklist (PR 2600).
+- A stored design's name reaches its viewer tab (PR 2590).
+- Windows CI (PR 2583).
+
 ## [v0.19.4] - 2026-12-15
 
 A panel's ⋯ menu fits a narrow drawer. Full write-up in [`RELEASES/v0.19.4.md`](RELEASES/v0.19.4.md).
