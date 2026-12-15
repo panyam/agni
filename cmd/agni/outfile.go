@@ -15,7 +15,8 @@ import (
 func outFileFlag(cmd *cobra.Command, out *string) {
 	cmd.Flags().StringVarP(out, "out", "o", "-", "write this command's output to this `file` (- for stdout). "+
 		"Distinct from --results-out, which writes the self-contained check-result DOCUMENT that "+
-		"`agni results` re-renders later; this writes what you would otherwise have redirected")
+		"`agni results` re-renders later; this writes what you would otherwise have redirected. The note "+
+		"naming the written file goes to stderr")
 }
 
 // redirectOut points the command's own output at a file for the rest of the run, and returns the

@@ -15,11 +15,11 @@ import (
 // pipes its answer.
 func withTiming(c *cobra.Command, explain bool) *cobra.Command {
 	var timed, explained, whyNot, memory bool
-	c.Flags().BoolVar(&timed, "timing", false, "print where the run's time went to stderr: each stage, which cache tier answered each read, and the slowest rules")
-	c.Flags().BoolVar(&memory, "timing-memory", false, "--timing, with the process's memory as each stage ended (Sys and the heap), to find which stage raised the peak")
+	c.Flags().BoolVar(&timed, "timing", false, "print where the run's time went to stderr, leaving stdout unchanged: each stage (resolving the project, reading each tier, building the model, the rules, locating), which cache tier answered each read, and the slowest rules")
+	c.Flags().BoolVar(&memory, "timing-memory", false, "--timing, with the process's memory as each stage ended (Sys and the heap) and what each rule allocated, to find which stage raised the peak")
 	if explain {
-		c.Flags().BoolVar(&explained, "explain", false, "print each query's evaluation plan to stderr: the order each rule body ran in, where its work went, and how each relation was read")
-		c.Flags().BoolVar(&whyNot, "why-not", false, "when a query answers no rows, print why to stderr: the first literal no binding got past, the bindings before it, and the same for each rule behind it")
+		c.Flags().BoolVar(&explained, "explain", false, "print each query's evaluation plan to stderr: the order each rule body ran in, where its work went, and how each relation was read and which index answered it")
+		c.Flags().BoolVar(&whyNot, "why-not", false, "when a query answers no rows, print why to stderr: the first literal no binding got past, the bindings before it, and the same for each rule behind it, three rules deep. A query that answers rows prints nothing more")
 	}
 	inner := c.RunE
 	c.RunE = func(cmd *cobra.Command, args []string) error {

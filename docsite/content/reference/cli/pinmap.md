@@ -15,7 +15,7 @@ A pin reaching exactly one device pin gets it as `to`. A pin reaching several li
 |---|---|---|
 | `--device` string |  | the part whose pins to map, by ref-des (required) |
 | `--hops` int | `6` | how many series parts a far-end walk may cross |
-| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected. The note naming the written file goes to stderr |
 | `--pin` stringSlice |  | map only these pins, by designator or functional name (repeatable) |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).

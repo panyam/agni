@@ -27,12 +27,12 @@ A start that names nothing in the design fails and exits non-zero, and so does a
 | `--hops` int | `2` | how many hops to walk, hop 1 being the start's own nets |
 | `--kind` string | `series` | which parts a hop crosses (see above) |
 | `--order-by` stringSlice |  | with `--format` csv, sort by these columns (prefix - to reverse) |
-| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
-| `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected. The note naming the written file goes to stderr |
+| `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. A design whose files cannot be listed here fails before anything is sent. `--timing`, `--timing-memory` and `--explain` are refused, since they would measure this process. `--server` still builds links from this machine's mount table. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
 | `--table` string | `walk` | with `--format` csv, which table: walk, walk\_boundary, or walk\_goal (one row per net of each goal route, and one row with the outcome and reason when there is no route) |
 | `--through` stringSlice |  | parts to cross whatever `--kind` says, e.g. `--through` U7 |
-| `--timing` |  | print where the run's time went to stderr: each stage, which cache tier answered each read, and the slowest rules |
-| `--timing-memory` |  | `--timing`, with the process's memory as each stage ended (Sys and the heap), to find which stage raised the peak |
+| `--timing` |  | print where the run's time went to stderr, leaving stdout unchanged: each stage (resolving the project, reading each tier, building the model, the rules, locating), which cache tier answered each read, and the slowest rules |
+| `--timing-memory` |  | `--timing`, with the process's memory as each stage ended (Sys and the heap) and what each rule allocated, to find which stage raised the peak |
 | `--to` string |  | with `--goal` pin, the pin to route to, e.g. `--to` J4.2 |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).
