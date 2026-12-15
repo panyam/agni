@@ -1,5 +1,5 @@
 import { DEFAULT_FONT_STACK, type Label, type Image } from "./packed.js";
-import { captionNotes, type CaptionMode } from "./cellcaption.js";
+import { captionNotes, markCaption, unmarkCaption, type CaptionMode } from "./cellcaption.js";
 import type { CameraView } from "./camera.js";
 import type { Turn } from "./orient.js";
 import type { Vec3 } from "./stackcamera.js";
@@ -159,10 +159,6 @@ export function turnedOverlayCss(view: CameraView, cssW: number, cssH: number, d
 // lockstep with the canvas, so a frame costs one style write and no per-node relayout.
 // pointer-events are off, so the layer never intercepts canvas input. hide() removes it in
 // non-WebGL modes.
-// CAPTION_MARK_FILL colours the ≠ after a caption that isn't its part's MPN. Amber reads on the light
-// and the dark page.
-const CAPTION_MARK_FILL = "#d97706";
-
 export class TextOverlay {
   private svg: SVGSVGElement;
   // Per-sheet divisor from bakeDivisor (see SAFE_FONT_UNITS). update() multiplies the CSS scale by it.
@@ -403,32 +399,17 @@ export class TextOverlay {
       const el = this.labelEls[i]?.els[0];
       const l = this.labels[i];
       if (!el || !l) continue;
-      el.textContent = "";
-      if (l.runs.length > 0) appendRuns(el, l.runs);
-      else el.textContent = l.text;
-      el.removeAttribute("data-caption-differs");
-      el.style.pointerEvents = "";
-      el.style.cursor = "";
+      unmarkCaption(el, (t) => {
+        if (l.runs.length > 0) appendRuns(t, l.runs);
+        else t.textContent = l.text;
+      });
     }
     this.marked = [];
     for (const n of notes) {
       const el = this.labelEls[n.label]?.els;
       // A caption drawn on several lines keeps the export's text, since the note is one line.
       if (!el || el.length !== 1) continue;
-      const t = el[0];
-      t.textContent = n.text;
-      const mark = document.createElementNS(SVGNS, "tspan");
-      mark.setAttribute("class", "caption-mark");
-      mark.setAttribute("baseline-shift", "super");
-      mark.setAttribute("font-size", "70%");
-      mark.setAttribute("fill", CAPTION_MARK_FILL);
-      mark.textContent = "\u2009\u2260";
-      const title = document.createElementNS(SVGNS, "title");
-      title.textContent = n.title;
-      t.append(mark, title);
-      t.setAttribute("data-caption-differs", n.refDes);
-      t.style.pointerEvents = "auto";
-      t.style.cursor = "help";
+      markCaption(el[0], n);
       this.marked.push(n.label);
     }
   }

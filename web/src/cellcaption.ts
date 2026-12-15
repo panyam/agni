@@ -27,27 +27,69 @@ export function sameMpn(a: string, b: string): boolean {
   return norm(a) === norm(b);
 }
 
+// captionNote is the note for one Cell caption of part refDes, or null when the part has no MPN or
+// the caption already names it.
+export function captionNote(caption: string, refDes: string, mpnOf: (refDes: string) => string | undefined, mode: CaptionMode): Omit<CaptionNote, "label"> | null {
+  const mpn = mpnOf(refDes)?.trim();
+  if (!mpn || sameMpn(mpn, caption)) return null;
+  return {
+    refDes,
+    caption,
+    mpn,
+    text: mode === "mpn" ? mpn : caption,
+    title:
+      mode === "mpn"
+        ? `${refDes}: captioned by MPN. The export captions it ${caption}, its library cell.`
+        : `${refDes}: MPN ${mpn}. The export captions it ${caption}, its library cell.`,
+  };
+}
+
 // captionNotes lists the Cell captions on a sheet whose text differs from their part's MPN. A part
 // with no MPN, or whose caption already names it, gets none.
 export function captionNotes(labels: readonly Label[], mpnOf: (refDes: string) => string | undefined, mode: CaptionMode): CaptionNote[] {
   const out: CaptionNote[] = [];
   labels.forEach((l, i) => {
     if (l.textKind !== "cell" || !l.refDes) return;
-    const mpn = mpnOf(l.refDes)?.trim();
-    if (!mpn || sameMpn(mpn, l.text)) return;
-    out.push({
-      label: i,
-      refDes: l.refDes,
-      caption: l.text,
-      mpn,
-      text: mode === "mpn" ? mpn : l.text,
-      title:
-        mode === "mpn"
-          ? `${l.refDes}: captioned by MPN. The export captions it ${l.text}, its library cell.`
-          : `${l.refDes}: MPN ${mpn}. The export captions it ${l.text}, its library cell.`,
-    });
+    const note = captionNote(l.text, l.refDes, mpnOf, mode);
+    if (note) out.push({ label: i, ...note });
   });
   return out;
+}
+
+// CAPTION_MARK_FILL colours the ≠ after a caption that isn't its part's MPN. Amber reads on the light
+// and the dark page.
+export const CAPTION_MARK_FILL = "#d97706";
+
+const SVGNS = "http://www.w3.org/2000/svg";
+
+// markCaption draws note on a caption's <text>: its text for the mode, a small ≠ after it, and the
+// note's hover text. The caption takes the pointer, so hovering it shows the part's MPN. Both the
+// WebGL text overlay and the SVG drawing mark captions with it.
+export function markCaption(t: SVGElement, note: Omit<CaptionNote, "label">): void {
+  const doc = t.ownerDocument;
+  t.textContent = note.text;
+  const mark = doc.createElementNS(SVGNS, "tspan");
+  mark.setAttribute("class", "caption-mark");
+  mark.setAttribute("baseline-shift", "super");
+  mark.setAttribute("font-size", "70%");
+  mark.setAttribute("fill", CAPTION_MARK_FILL);
+  mark.textContent = "\u2009\u2260";
+  const title = doc.createElementNS(SVGNS, "title");
+  title.textContent = note.title;
+  t.append(mark, title);
+  t.setAttribute("data-caption-differs", note.refDes);
+  t.style.pointerEvents = "auto";
+  t.style.cursor = "help";
+}
+
+// unmarkCaption undoes markCaption. restore writes the caption's own text back.
+export function unmarkCaption(t: SVGElement, restore: (t: SVGElement) => void): void {
+  t.textContent = "";
+  restore(t);
+  t.removeAttribute("data-caption-differs");
+  t.style.removeProperty("pointer-events");
+  t.style.removeProperty("cursor");
+  if (!t.getAttribute("style")) t.removeAttribute("style");
 }
 
 // parseCaptionMode reads a stored choice. Anything but "mpn" keeps the export's captions.
