@@ -504,7 +504,7 @@ ds_install() {
 }
 
 # ds_down has agni stop reading the corpus, then uninstalls the datasheet release. The corpus stays
-# in the bucket.
+# in agni's Postgres (agni issue 2537).
 ds_down() {
   cluster_up || { echo "no cluster $cluster"; return 0; }
   if [ -f "$ds_on" ]; then
@@ -513,12 +513,16 @@ ds_down() {
   fi
   helm uninstall "$ds_release" -n "$ds_namespace" --wait >/dev/null 2>&1 || true
   kubectl delete namespace "$ds_namespace" --wait --timeout 3m >/dev/null 2>&1 || true
-  pass "the datasheet side is gone; the corpus stays in the bucket"
+  pass "the datasheet side is gone; the corpus stays in agni's Postgres"
 }
 
-# ds_reset takes the datasheet side down, deletes the corpus from the bucket, and brings it up.
+# ds_reset takes the datasheet side down, deletes the corpus, and brings it up. The corpus is records
+# in agni's Postgres. The folder or bucket prefix an earlier install kept it in goes too, or the
+# workbench would load it back at its next start (agni issue 2537).
 ds_reset() {
   ds_down
+  kube exec deploy/postgres -- psql -q -U agni -d agni -c "DELETE FROM agni_records WHERE record_key LIKE 'corpus/%'" >/dev/null ||
+    die "couldn't delete the corpus from Postgres"
   if [ "$blobs" = folder ]; then
     docker exec "$cluster-control-plane" rm -rf /team/blobs/datasheets || die "couldn't delete the corpus folder"
     blobs_ready
