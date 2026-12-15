@@ -32,6 +32,9 @@ import (
 	"github.com/panyam/agni/service"
 )
 
+// DefaultGrace is a Preparer's Grace unless it says otherwise.
+const DefaultGrace = 10 * time.Minute
+
 // Kind is the kind of a datasheet's preparing operation.
 const Kind = "prepare-datasheet"
 
@@ -55,6 +58,11 @@ type Preparer struct {
 	RunPages int
 	// Now is the clock operations are stamped with, time.Now when nil.
 	Now func() time.Time
+	// Grace is how long a Sweep leaves a datasheet with no queued or running operation alone after
+	// its record last changed, DefaultGrace when 0. `agnids datasheets create` stores a PDF, and
+	// `agnids push` reads its pages on the laptop next, so a datasheet that changed within Grace is
+	// likely being pushed, and a sweep reading it too would only race the push.
+	Grace time.Duration
 	// Renew, when set, is called after each datasheet a Sweep prepares, so a lease the sweep runs
 	// under covers one datasheet's reading rather than the whole pass. An error stops the sweep.
 	Renew func(context.Context) error
@@ -127,7 +135,8 @@ func (p *Preparer) Pending(ctx context.Context) ([]*dsapi.Datasheet, error) {
 // Sweep prepares every pending datasheet once and answers the names of those it read. One that fails
 // is left FAILED with its reason, and the sweep goes on to the next. A datasheet whose last operation
 // failed is not taken again until something queues it, such as its PDF uploaded again, so a PDF
-// pdf2doc can't read is not read on every sweep.
+// pdf2doc can't read is not read on every sweep. A datasheet with no queued or running operation
+// waits out Grace after its record last changed.
 func (p *Preparer) Sweep(ctx context.Context) ([]string, error) {
 	pending, err := p.Pending(ctx)
 	if err != nil {
@@ -138,12 +147,18 @@ func (p *Preparer) Sweep(ctx context.Context) ([]string, error) {
 		if ctx.Err() != nil {
 			return done, ctx.Err()
 		}
-		failed, err := p.lastFailed(ctx, d.GetName())
+		newest, err := p.newest(ctx, d.GetName())
 		if err != nil {
 			return done, err
 		}
-		if failed {
+		switch newest.GetState() {
+		case webapi.OperationState_OPERATION_STATE_FAILED:
 			continue
+		case webapi.OperationState_OPERATION_STATE_QUEUED, webapi.OperationState_OPERATION_STATE_RUNNING:
+		default:
+			if p.now().Sub(d.GetUpdateTime().AsTime()) < p.grace() {
+				continue
+			}
 		}
 		if op, _ := p.Prepare(ctx, d.GetName()); op.GetState() == webapi.OperationState_OPERATION_STATE_DONE {
 			done = append(done, d.GetName())
@@ -157,11 +172,18 @@ func (p *Preparer) Sweep(ctx context.Context) ([]string, error) {
 	return done, nil
 }
 
-// lastFailed reports whether the datasheet's newest operation failed and nothing queued it since.
-func (p *Preparer) lastFailed(ctx context.Context, name string) (bool, error) {
+func (p *Preparer) grace() time.Duration {
+	if p.Grace > 0 {
+		return p.Grace
+	}
+	return DefaultGrace
+}
+
+// newest answers the datasheet's newest prepare-datasheet operation, or nil.
+func (p *Preparer) newest(ctx context.Context, name string) (*webapi.Operation, error) {
 	ops, err := p.Ops.List(ctx)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 	var newest *webapi.Operation
 	for _, op := range ops {
@@ -169,7 +191,7 @@ func (p *Preparer) lastFailed(ctx context.Context, name string) (bool, error) {
 			newest = op
 		}
 	}
-	return newest.GetState() == webapi.OperationState_OPERATION_STATE_FAILED, nil
+	return newest, nil
 }
 
 // Prepare reads the pages the datasheet name lacks from its stored PDF, as its queued or orphaned

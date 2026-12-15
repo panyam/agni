@@ -220,3 +220,21 @@ func TestPendingIsAStoredPDFMissingPages(t *testing.T) {
 		t.Errorf("Pending after preparing = %v, %v; want none", got, err)
 	}
 }
+
+// A datasheet nobody queued, whose PDF was stored with `agnids datasheets create`, is likely being
+// pushed from a laptop, so a sweep leaves it for Grace. Past Grace with pages still missing, the
+// push was abandoned, and the sweep reads them.
+func TestASweepWaitsOutGraceForADatasheetNobodyQueued(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	changed := f.datasheet(t).GetUpdateTime().AsTime()
+	now := changed.Add(time.Minute)
+	f.p.Now = func() time.Time { return now }
+	if done, err := f.p.Sweep(ctx); err != nil || len(done) != 0 || len(f.ext.runs) != 0 {
+		t.Fatalf("a sweep a minute after the PDF was stored = %v, %v, runs %v; want it left alone", done, err, f.ext.runs)
+	}
+	now = changed.Add(DefaultGrace + time.Second)
+	if done, err := f.p.Sweep(ctx); err != nil || len(done) != 1 {
+		t.Errorf("a sweep past Grace = %v, %v; want %s read", done, err, f.name)
+	}
+}
