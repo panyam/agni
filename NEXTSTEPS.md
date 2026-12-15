@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-14, at `5600339d6`.
+Last pruned 2026-12-14, at `cc396ca48`.
 
 ## At a glance
 
@@ -55,8 +55,10 @@ Last pruned 2026-12-14, at `5600339d6`.
   judges only the output row's bound pins and the load pin on the rail, and skips ground. PR 2564
   (1921592ed): `team-up` sets `workbench_url` once the datasheet side is up, and restarts dev pods
   after a rebuild. PR 2565 (5600339d6): a click under Acknowledged selects the finding, and the
-  ack form requires a reason, with ack and cancel. PR 2561 (MCP on by default in the chart, open to
-  any network; `designs/{design}` names) is open. OAuth on the chart is deferred, no ticket.
+  ack form requires a reason, with ack and cancel. PR 2561 (cc396ca48): the chart serves `/mcp` by
+  default with no sign-in, MCP links use the public URL, and MCP names a stored design
+  `designs/{design}`. OAuth on the chart is deferred, no ticket. The server still takes an
+  acknowledgement with an empty reason through `CreateMark`; only the viewer refuses one.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.

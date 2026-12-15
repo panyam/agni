@@ -222,6 +222,9 @@ alone.
 - The tools answer as you. A design your grants don't open is left out of `designs` and refused by
   name, as it is in the viewer. A grant on a group, such as `--grant
   github://acme/board=oidc:group:hw`, counts the groups you were in when you last signed in.
+- `designs` names a design the server stores as `designs/<id>`, and the other tools take that name.
+  They then read the design with its project and the parts the server prepared, as the viewer does.
+  A link in an answer opens the viewer at the server's public URL.
 - An access token lasts 15 minutes and the client refreshes it. A sign-in lasts 30 days, and each
   refresh replaces the refresh token without moving that deadline. A refresh token used twice ends
   the sign-in, since only a stolen copy is used twice.
