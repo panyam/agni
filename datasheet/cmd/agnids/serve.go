@@ -109,6 +109,11 @@ func serveCmd() *cobra.Command {
 					return err
 				}
 			}
+			datasheets, closeParts, err := openDatasheetStore(cmd.Context(), st, answersStore, auth != "", storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
+			if err != nil {
+				return err
+			}
+			defer closeParts()
 			var store param.Fetcher
 			var corpusAt *storeurl.Corpus
 			var kept *corpusdb.Corpus
@@ -122,6 +127,11 @@ func serveCmd() *cobra.Command {
 				// --store holds the corpus beside agni serve's tokens and accounts (agni issue 2537).
 				if kept, err = corpusdb.Open(cmd.Context(), st.Sub(corpusdb.Kind)); err != nil {
 					return fmt.Errorf("--store's corpus: %w", err)
+				}
+				// A doc-IR goes in --answers-store as a part, beside pushed datasheets' pages, and never in
+				// the records store.
+				if datasheets != nil {
+					kept.WithParts(datasheets.Parts(), service.BlobRefsIn(storeurl.ServiceRecords{Store: st.Sub(service.BlobRefsKind)}))
 				}
 				if importCorpus != "" {
 					if err := importOnce(cmd.Context(), kept, importCorpus, cmd.ErrOrStderr(), storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)); err != nil {
@@ -154,11 +164,6 @@ func serveCmd() *cobra.Command {
 					return err
 				}
 			}
-			datasheets, closeParts, err := openDatasheetStore(cmd.Context(), st, answersStore, auth != "", storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
-			if err != nil {
-				return err
-			}
-			defer closeParts()
 			mux := newWorkbenchMuxFor(table, wa, webDir, strings.Fields(pdf2doc), strings.TrimSuffix(viewerURL, "/"), corpusAt, kept, store, listing, datasheets)
 			scheme := "http"
 			if tlsCert != "" {

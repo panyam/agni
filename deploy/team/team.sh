@@ -521,7 +521,7 @@ ds_down() {
 # workbench would load it back at its next start (agni issue 2537).
 ds_reset() {
   ds_down
-  kube exec deploy/postgres -- psql -q -U agni -d agni -c "DELETE FROM agni_records WHERE record_key LIKE 'corpus/%'" >/dev/null ||
+  kube exec deploy/postgres -- psql -q -U agni -d agni -c "DELETE FROM agni_records WHERE record_key LIKE 'corpus/%' OR record_key LIKE 'blobrefs/corpus/%'" >/dev/null ||
     die "couldn't delete the corpus from Postgres"
   if [ "$blobs" = folder ]; then
     docker exec "$cluster-control-plane" rm -rf /team/blobs/datasheets || die "couldn't delete the corpus folder"
