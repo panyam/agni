@@ -147,7 +147,9 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   `ingest.resources` sizes the ingest pods apart. The ingress routes each write's path to
   `agni-ingest`. The two share the store, the uploads and the answers store, so the chart also needs
   `serve.answers_store` in a bucket. `make exercise-multi-replica` installs the chart this way on
-  kind, two serve pods and one ingest pod, and checks it.
+  kind, two serve pods and one ingest pod, and checks it. A serve pod opens the designs the store keeps,
+  from Designs. It doesn't offer Files, since a file opened by its path in a mount is nothing ingest
+  prepared (agni issue 2621). `agni designs add` adds a mounted folder's boards as designs.
 
 ### Running inside your platform's own chart
 
