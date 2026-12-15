@@ -85,9 +85,10 @@ service LibraryService {
 message LibraryConfig {
   // symbol_path_uris are folders of schematic symbols, `symbols:` in project.yaml.
   repeated string symbol_path_uris = 1;
-  // library_uris are part libraries, `library:` in project.yaml.
+  // library_uris are files of derived relations in Datalog, `lib:` in project.yaml. Each file's
+  // members register under its module path, such as house.<member>.
   repeated string library_uris = 2;
-  // library_modules and library_docs are part library modules sent as values.
+  // library_modules and library_docs are modules of derived relations sent as values.
   repeated LibraryModule library_modules = 3;
   map<string, string> library_docs = 4;
   // bom maps a BOM's columns to part attributes, `bom_mapping:` in project.yaml.

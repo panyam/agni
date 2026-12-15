@@ -129,6 +129,14 @@ message Project {
   // project has none.
   repeated string default_rule_sets = 12;
 
+  // default_libraries names the libraries every design in this project reads under, each
+  // "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
+  // libraries, so a design's library wins where the two set the same thing. A design that names a
+  // library itself, at any version, reads it at its own place. An empty list takes the server's
+  // default libraries, `agni serve --default-library`. A frozen design reads the versions it was
+  // frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
+  repeated string default_libraries = 13;
+
   // conventions, profile_uris, param_uris, checklist_uri and conventions_uri, which moved into config.
   // 10 was designs. Each series names its project now, so ListDesigns with a filter on the series'
   // project lists a project's designs (agni issue 2441). 11 was default_packs (agni issue 2451).
@@ -411,8 +419,8 @@ message CreateProjectRequest {
 message UpdateProjectRequest {
   // project names the project and carries the new values.
   Project project = 1;
-  // update_mask names the fields to change, `title`, `designs` or `default_rule_sets`. An empty mask
-  // changes all three.
+  // update_mask names the fields to change, `title`, `default_rule_sets` or `default_libraries`. An
+  // empty mask changes all three.
   google.protobuf.FieldMask update_mask = 2;
 }
 
