@@ -1,11 +1,23 @@
 // The workbench's opening page at /datasheets/, shown while no document is open (agni issue 2578).
 // It asks which part a person wants, rather than which file. The mounted folders' tree is still
 // there, behind Browse files.
-import { createMemo, createResource, createSignal, For, Show } from "solid-js";
+import { createMemo, createResource, createSignal, For, Show, type Resource } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import { resolveToUrl } from "@agni/web-shared/dsrouter.js";
-import { badges, label, loadCatalog, openTarget, partsOf, searchParts, type CatalogClients } from "./landingdata.js";
+import { pushedToUrl } from "@agni/web-shared/dsrouter.js";
+import {
+  badges,
+  draftTarget,
+  draftText,
+  label,
+  loadCatalog,
+  openTarget,
+  partsOf,
+  searchParts,
+  type Catalog,
+  type CatalogClients,
+} from "./landingdata.js";
 import { needTarget, readNeeds, type NeedsCall } from "./needs.js";
 
 // LandingDeps is what the landing page reads and calls. The page's boot passes the real clients, and
@@ -18,8 +30,8 @@ export interface LandingDeps {
   needs: NeedsCall | null;
 }
 
-function Search(props: { deps: LandingDeps }) {
-  const [catalog] = createResource(() => loadCatalog(props.deps.catalog));
+function Search(props: { catalog: Resource<Catalog> }) {
+  const catalog = props.catalog;
   const [query, setQuery] = createSignal("");
   const parts = createMemo(() => (catalog() ? partsOf(catalog()!) : []));
   const found = createMemo(() => searchParts(parts(), query()));
@@ -134,7 +146,65 @@ function Needs(props: { deps: LandingDeps }) {
   );
 }
 
+// Drafts lists every draft, with who saved it last and when, each opening the datasheet it cites.
+function Drafts(props: { catalog: Resource<Catalog> }) {
+  return (
+    <section class="ld-sec ld-drafts">
+      <h3>Drafts</h3>
+      <Show when={props.catalog()?.drafts.length} fallback={<div class="ld-note">{props.catalog.loading ? "Reading the drafts…" : "No drafts yet."}</div>}>
+        <ul class="ld-list">
+          <For each={props.catalog()?.drafts ?? []}>
+            {(d) => (
+              <li class="ld-row ld-draft">
+                <a class="ld-part" href={draftTarget(d)}>
+                  {d.mpn}
+                </a>
+                <Show when={d.spec?.manufacturer}>
+                  <span class="ld-maker">{d.spec?.manufacturer}</span>
+                </Show>
+                <span class="ld-meta ld-draft-by">{draftText(d)}</span>
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
+    </section>
+  );
+}
+
+// Datasheets lists the pushed datasheets, each with its parts, how many of its pages are extracted,
+// and whether this server keeps its PDF.
+function Datasheets(props: { catalog: Resource<Catalog> }) {
+  return (
+    <section class="ld-sec ld-datasheets">
+      <h3>Datasheets</h3>
+      <Show
+        when={props.catalog()?.datasheets.length}
+        fallback={<div class="ld-note">{props.catalog.loading ? "Reading the datasheets…" : "No datasheets pushed yet."}</div>}
+      >
+        <ul class="ld-list">
+          <For each={props.catalog()?.datasheets ?? []}>
+            {(ds) => (
+              <li class="ld-row ld-ds">
+                <a class="ld-part" href={pushedToUrl(ds.name)}>
+                  {ds.title || ds.name}
+                </a>
+                <span class="ld-maker ld-ds-parts">{[...ds.variants, ...ds.covers.filter((c) => !ds.variants.includes(c))].join(", ")}</span>
+                <span class="ld-meta ld-ds-pages">
+                  Pages {ds.pagesPresent} of {ds.pageCount} extracted
+                </span>
+                <span class={`ld-badge ${ds.pdfStored ? "ld-badge-datasheet" : ""} ld-ds-pdf`}>{ds.pdfStored ? "PDF stored" : "PDF not stored"}</span>
+              </li>
+            )}
+          </For>
+        </ul>
+      </Show>
+    </section>
+  );
+}
+
 export function Landing(props: { deps: LandingDeps }) {
+  const [catalog] = createResource(() => loadCatalog(props.deps.catalog));
   return (
     <div class="ld-page">
       <h2 class="ld-title">Which part?</h2>
@@ -144,8 +214,12 @@ export function Landing(props: { deps: LandingDeps }) {
           Browse files
         </button>
       </p>
-      <Search deps={props.deps} />
+      <Search catalog={catalog} />
       <Needs deps={props.deps} />
+      <div class="ld-cols">
+        <Drafts catalog={catalog} />
+        <Datasheets catalog={catalog} />
+      </div>
     </div>
   );
 }

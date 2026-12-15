@@ -216,3 +216,55 @@ describe("a failing needs rpc", () => {
     await vi.waitFor(() => expect(el.querySelector(".ld-needs-none")?.textContent).toBe("Asking which parts the boards need failed (see console)."));
   });
 });
+
+describe("the drafts and datasheets lists", () => {
+  it("lists every draft with who saved it and when, opening the datasheet it cites", async () => {
+    const c = sources();
+    c.drafts.listDrafts = async () => ({
+      drafts: [
+        { mpn: "NTS0102GT", documentUris: ["mount://ds/nxp/NTS0102.pdf"], updatedBy: "", updateTime: undefined, spec: { manufacturer: "NXP" } },
+        { mpn: "TXB0104PWR", documentUris: [], updatedBy: "ana@example.com", updateTime: timestampFromDate(new Date("2026-12-10T09:00:00Z")), spec: { manufacturer: "" } },
+      ],
+    });
+    const el = mount({ catalog: c });
+    const drafts = () =>
+      [...el.querySelectorAll(".ld-draft")].map((li) => `${li.querySelector(".ld-part")?.textContent} | ${li.querySelector(".ld-draft-by")?.textContent} -> ${li.querySelector(".ld-part")?.getAttribute("href")}`);
+    await vi.waitFor(() => expect(drafts().length).toBe(2));
+    expect(drafts()).toEqual([
+      // A draft saved before drafts recorded who and when says only that it is a draft.
+      "NTS0102GT | Draft -> /datasheets/mounts/ds/nxp/NTS0102.pdf",
+      "TXB0104PWR | Draft by ana@example.com, 2026-12-10 -> /datasheets/resolve/TXB0104PWR",
+    ]);
+  });
+
+  it("lists the pushed datasheets with their parts, pages extracted and PDF", async () => {
+    const c = sources();
+    const first = await c.store.listDatasheets({ pageSize: 0, pageToken: "" });
+    first.datasheets[1].pdfStored = false;
+    c.store.listDatasheets = async () => ({ datasheets: first.datasheets, nextPageToken: "" });
+    const el = mount({ catalog: c });
+    const ds = () =>
+      [...el.querySelectorAll(".ld-ds")].map((li) =>
+        [".ld-part", ".ld-ds-parts", ".ld-ds-pages", ".ld-ds-pdf"].map((k) => li.querySelector(k)?.textContent).join(" | ") + " -> " + li.querySelector(".ld-part")?.getAttribute("href"),
+      );
+    await vi.waitFor(() => expect(ds().length).toBe(2));
+    expect(ds()).toEqual([
+      `TXB0104 voltage translator | TXB0104PWR, TXB0104RUTR, TXB0104 | Pages 41 of 50 extracted | PDF stored -> /datasheets/${TXB_ID}`,
+      `SYNTH0104 | SYNTH0104PWR | Pages 0 of 45 extracted | PDF not stored -> /datasheets/${SYN_ID}`,
+    ]);
+  });
+
+  // A paged list is read to its end, so a team with many datasheets sees them all.
+  it("reads every page of the pushed datasheets", async () => {
+    const c = sources();
+    const tokens: string[] = [];
+    c.store.listDatasheets = async ({ pageToken }) => {
+      tokens.push(pageToken);
+      const n = tokens.length;
+      return { datasheets: [stored({ name: `datasheets/${String(n).repeat(64)}`, title: `DS${n}` })], nextPageToken: n < 3 ? `t${n}` : "" };
+    };
+    const el = mount({ catalog: c });
+    await vi.waitFor(() => expect(el.querySelectorAll(".ld-ds").length).toBe(3));
+    expect(tokens).toEqual(["", "t1", "t2"]);
+  });
+});
