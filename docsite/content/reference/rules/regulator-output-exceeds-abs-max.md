@@ -57,6 +57,12 @@ Where several rows are comparable the rule picks the extreme in the endangering 
 An adjustable regulator endangers its load at the top of its range, and a part is endangered at its
 weakest rating, so any other pairing would under-report.
 
+Three narrowings keep the join to the supply path (agni issue 2559). An output row of kind absolute
+maximum is not an output, since a buck's VOUT sense pin rated to 22 V puts nothing on the rail. When
+the output row binds pins, only those pins' nets are supplied, and a ground net is never supplied. A
+load whose datasheet binds rows to pins is judged by the rows bound to its pin on the rail, so a 6 V
+VDD rating never judges the VIN pin beside it.
+
 The finding carries **both** citations, so `Finding.DatasheetProv` is a slice. The review's
 data-trust gate rates a finding by its weakest citation. With a single slot, a conclusion drawn half
 from a low-confidence extraction would still have counted as a hard Fail.
@@ -66,7 +72,8 @@ from a low-confidence extraction would still have counted as a hard Fail.
 - **The rule needs a seeded datasheet set.** It reads the params tier, so `check.Available` gates
   it to not-applicable without `--datasheets`. An unseeded design reads unevaluable, never clean.
 - **Both parts need a seeded spec.** A load with no spec, or with no absolute-maximum supply row, is
-  reported not-considered with the reason. A regulator with no spec is not treated as a source.
+  reported not-considered with the reason, as is a pin-bound load whose pin on the rail has no such
+  row. A regulator with no spec, or one stating no output voltage, is not treated as a source.
 - **Under-specified rows are not compared.** A parameter with text-only conditions or no max bound is
   skipped rather than coerced (see `architecture/datasheet-layer.md`). Since agni issue 148, a row
   printed in a prefixed unit (mV, kV) is not in that category. The parameter layer reduces it to
