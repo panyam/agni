@@ -103,17 +103,30 @@ func splitRefDes(r string) (string, int) {
 }
 
 // PartNumbers maps each ref_des to the part number the datasheet tier joins on: the BOM line's MPN
-// where a BOM covers the ref_des, else the component's own mpn. A ref_des with neither is absent. A
+// where a BOM covers the ref_des, or its approved part's first source when the line names only the
+// team's own number, else the component's own mpn. A ref_des with neither is absent. A
 // model's ComponentMPN answers from it, and a server prefetches its corpus from it, so a part whose
 // number comes only from a BOM is fetched as well as joined (agni issue 2524).
 func PartNumbers(d *ir.Design) map[string]string {
 	out := map[string]string{}
+	approved := map[string]string{}
+	for _, ap := range d.GetApprovedParts() {
+		if len(ap.GetSources()) > 0 {
+			approved[param.MPNKey(ap.GetPartNumber())] = ap.GetSources()[0].GetMpn()
+		}
+	}
 	for _, line := range d.GetBom() {
-		if line.GetMpn() == "" {
+		mpn := line.GetMpn()
+		// A line naming only the team's own number takes its approved part's first source, so the part
+		// is numbered and judged against each source (agni issue 2503).
+		if mpn == "" && line.GetPartNumber() != "" {
+			mpn = approved[param.MPNKey(line.GetPartNumber())]
+		}
+		if mpn == "" {
 			continue
 		}
 		for _, ref := range line.GetRefDes() {
-			out[ref] = line.GetMpn()
+			out[ref] = mpn
 		}
 	}
 	for _, c := range d.GetComponents() {
@@ -478,7 +491,11 @@ func (m *irModel) stampClassesFromParams() {
 	if !classify.HasClassTags(m.d) {
 		m.lexicon().Stamp(m.d)
 	}
-	classify.StampClassesFromSpecs(m.d, func(mpn, maker string) string {
+	// The class comes from the part number the checks join on, the BOM's before the schematic's, so a
+	// part reads as one class in the read and in a check (agni issue 2503).
+	classify.StampClassesFromSpecsOf(m.d, func(c *ir.Component) (string, string) {
+		return m.mpn[c.GetRefDes()], m.maker[c.GetRefDes()]
+	}, func(mpn, maker string) string {
 		return param.ClassFor(m.specs, mpn, maker, m.lexicon().Maker)
 	})
 	// classSet was built in newModel, before this tier existed, so rebuild it from the IR rather than
@@ -491,8 +508,14 @@ func (m *irModel) stampClassesFromParams() {
 
 // ComponentMPN returns the design-side part identity for a component, which is the BomLine MPN when a
 // BOM covers the ref_des, else the component's mpn field, else "". It never guesses (no Value-field
-// parsing).
-func (m *irModel) ComponentMPN(refDes string) string { return m.mpn[refDes] }
+// parsing). A part an approved parts list covers answers the approved source this model's candidate
+// index judges it as (agni issue 2503), so a rule naming the part names that source.
+func (m *irModel) ComponentMPN(refDes string) string {
+	if c := m.partCandidates()[refDes]; len(c) > 0 {
+		return c[min(m.candidate, len(c)-1)].mpn
+	}
+	return m.mpn[refDes]
+}
 
 // CellMPN is the part number refDes's library cell states, or "" (agni issue 2584).
 func (m *irModel) CellMPN(refDes string) string { return m.cellMPN[refDes] }
@@ -513,7 +536,7 @@ func (m *irModel) PartSpec(refDes string) *parampb.PartSpec {
 	if len(c) == 0 {
 		return nil
 	}
-	return c[min(m.candidate, len(c)-1)]
+	return c[min(m.candidate, len(c)-1)].spec
 }
 
 // ParamResolution asks the provider how it answered the part's symbol, when the provider resolves.
@@ -524,7 +547,7 @@ func (m *irModel) ParamResolution(refDes, symbol string) *parampb.Resolution {
 	}
 	// The maker of the entry this model judges the part against, so a part number with an entry per
 	// maker answers how that maker's entry was resolved (agni issue 2503).
-	return r.Resolution(m.mpn[refDes], symbol, m.PartSpec(refDes).GetManufacturer())
+	return r.Resolution(m.ComponentMPN(refDes), symbol, m.PartSpec(refDes).GetManufacturer())
 }
 
 // SpecCorpus names the corpus that a spec came from, for a spec this model was given. It needs the
