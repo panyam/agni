@@ -14,6 +14,7 @@ import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import type { StoredDs } from "./landingdata.js";
 import { loadFacts, type Fact, type FactSources } from "./facts.js";
 import { PLACEHOLDER_PDF, pushCommands, sha256Hex } from "./adddatasheet.js";
+import { OperationState } from "./gen/agni/v1/webapi/operations_pb.js";
 
 // PushedRecord is a pushed datasheet's record, as GetDatasheet answers it.
 export interface PushedRecord extends StoredDs {
@@ -28,9 +29,12 @@ export interface PushedRecord extends StoredDs {
 export interface PushedDeps {
   store: Omit<StoreClient, "getDatasheet"> & {
     getDatasheet(req: { name: string }): Promise<PushedRecord>;
-    // uploadDatasheetBlobs stores the PDF for a datasheet of its hash, as Attach PDF sends it.
-    uploadDatasheetBlobs(req: { parts: Uint8Array[]; pdf: Uint8Array; contentHash: string }): Promise<unknown>;
+    // uploadDatasheetBlobs stores the PDF for a datasheet of its hash, as Attach PDF sends it, and
+    // with prepare asks the server to read its pages (agni issue 2577).
+    uploadDatasheetBlobs(req: { parts: Uint8Array[]; pdf: Uint8Array; contentHash: string; prepare: boolean }): Promise<{ operation?: string }>;
   };
+  // operations lists the datasheet's prepare-datasheet operations, newest first.
+  operations: { listOperations(req: { filter: string }): Promise<{ operations: PrepareOp[] }> };
   fetchPart: FetchPart;
   pdf: PdfSource;
   // facts finds the specs and drafts that cite the datasheet.
@@ -40,6 +44,35 @@ export interface PushedDeps {
   // copy puts a push command on the clipboard.
   copy(text: string): Promise<void>;
 }
+
+// PrepareOp is what the page reads of a datasheet's prepare-datasheet operation.
+export interface PrepareOp {
+  name: string;
+  state: OperationState;
+  pagesDone: number;
+  pages: number;
+  error: string;
+}
+
+// PREPARE_POLL_MS is how often the page reads a queued or running operation again.
+export const PREPARE_POLL_MS = 2000;
+
+// prepareText says how the server's reading of the datasheet's pages stands, or "" when there is
+// nothing to say.
+export function prepareText(op: PrepareOp | null): string {
+  switch (op?.state) {
+    case OperationState.QUEUED:
+      return "Queued to be read on the server. A server running agnids serve --role prepare reads it.";
+    case OperationState.RUNNING:
+      return `Reading pages on the server: ${op.pagesDone} of ${op.pages}.`;
+    case OperationState.FAILED:
+      return `The server could not read the pages: ${op.error}`;
+    default:
+      return "";
+  }
+}
+
+const open = (op: PrepareOp | null): boolean => op?.state === OperationState.QUEUED || op?.state === OperationState.RUNNING;
 
 // PushedState names the datasheet the page shows, by its id, the PDF's SHA-256 in hex.
 export interface PushedState {
@@ -109,6 +142,24 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
   // uploading shows how to send the missing pages, since this version can't upload from the browser.
   const [uploading, setUploading] = createSignal(false);
   const [copiedAt, setCopiedAt] = createSignal(-1);
+  // prep is the datasheet's newest prepare-datasheet operation, read again while it is open, and the
+  // page reloads once it finishes so its new pages show.
+  const [prep, setPrep] = createSignal<PrepareOp | null>(null);
+  let prepTimer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(prepTimer));
+  const followPrep = async (name: string): Promise<void> => {
+    clearTimeout(prepTimer);
+    try {
+      const { operations } = await props.deps.operations.listOperations({ filter: `datasheet = "${name}"` });
+      const op = operations[0] ?? null;
+      const was = prep();
+      setPrep(op);
+      if (open(op)) prepTimer = setTimeout(() => void followPrep(name), PREPARE_POLL_MS);
+      else if (open(was) && op?.state === OperationState.DONE) setReload((k) => k + 1);
+    } catch (e) {
+      console.error("reading the datasheet's preparing failed", e);
+    }
+  };
 
   const [data] = createResource(
     () => {
@@ -189,9 +240,10 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
         setAttachMsg({ ok: false, text: `${file.name} is not this datasheet's PDF. Its SHA-256 is ${sha}, and the datasheet's is ${want}.` });
         return;
       }
-      await props.deps.store.uploadDatasheetBlobs({ parts: [], pdf: bytes, contentHash: d.rec.contentHash });
+      const up = await props.deps.store.uploadDatasheetBlobs({ parts: [], pdf: bytes, contentHash: d.rec.contentHash, prepare: true });
       setAttachMsg({ ok: true, text: `Attached ${file.name}.` });
       setReload((k) => k + 1);
+      if (up.operation) void followPrep(d.rec.name);
     } catch (e) {
       console.error("attaching the PDF failed", e);
       setAttachMsg({ ok: false, text: attachRefusal(e) });
@@ -205,6 +257,12 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
     setPageNum(clampPage(n, total()));
     setSelected("");
   };
+
+  // A datasheet missing pages may have a preparing operation to follow, from an earlier attach.
+  createEffect(() => {
+    const d = data();
+    if (d && d.rec.pdfStored && d.pages.present < d.pages.pageCount && !open(prep())) void followPrep(d.rec.name);
+  });
 
   // A page is read when the person reaches it, with its neighbours fetched ahead, and each page that
   // arrives redraws the page.
@@ -307,6 +365,9 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
                 </Show>
                 <Show when={attachMsg()}>
                   {(m) => <div class={m().ok ? "pv-attach-ok" : "ld-error pv-attach-error"}>{m().text}</div>}
+                </Show>
+                <Show when={prepareText(prep())}>
+                  {(t) => <div class={`pv-prepare ${prep()?.state === OperationState.FAILED ? "ld-error" : ""}`}>{t()}</div>}
                 </Show>
                 <div class="pv-extracted">
                   Pages {d().pages.present} of {d().pages.pageCount} extracted:{" "}

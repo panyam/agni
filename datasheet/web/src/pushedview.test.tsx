@@ -4,7 +4,8 @@ import { vi } from "vitest";
 import { create, toBinary } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { PageSchema } from "./gen/agni/v1/doc/doc_pb.js";
-import { pushedViewIsland, type PushedDeps, type PushedRecord } from "./pushedview.jsx";
+import { pushedViewIsland, prepareText, type PrepareOp, type PushedDeps, type PushedRecord } from "./pushedview.jsx";
+import { OperationState } from "./gen/agni/v1/webapi/operations_pb.js";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import { create as createMsg } from "@bufbuild/protobuf";
 import { PartSpecSchema, type PartSpec } from "./gen/agni/v1/param/param_pb.js";
@@ -42,14 +43,17 @@ interface Fake {
   fetched: string[];
   renders: number[];
   loaded: string[];
-  uploads: { pdf: Uint8Array; contentHash: string }[];
+  uploads: { pdf: Uint8Array; contentHash: string; prepare?: boolean }[];
+  // ops is what listOperations answers, newest first, and opCalls counts its calls.
+  ops: PrepareOp[];
+  opCalls: number;
   specs: PartSpec[];
   drafts: { mpn: string; spec?: PartSpec }[];
   copied: string[];
 }
 
 function fake(rec: PushedRecord = record()): Fake {
-  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], specs: [], drafts: [], copied: [], deps: undefined as never };
+  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], ops: [], opCalls: 0, specs: [], drafts: [], copied: [], deps: undefined as never };
   const parts = new Map<string, ArrayBuffer>();
   for (const n of READ) {
     const page = create(PageSchema, {
@@ -81,6 +85,12 @@ function fake(rec: PushedRecord = record()): Fake {
       uploadDatasheetBlobs: async (req) => {
         f.uploads.push({ pdf: req.pdf, contentHash: req.contentHash });
         return {};
+      },
+    },
+    operations: {
+      listOperations: async () => {
+        f.opCalls++;
+        return { operations: f.ops };
       },
     },
     facts: {
@@ -115,6 +125,17 @@ const sheet = (el: HTMLElement) => el.querySelector(".pv-sheet") as HTMLElement 
 const regions = (el: HTMLElement) => [...el.querySelectorAll(".pv-region")].map((r) => (r as HTMLElement).dataset.region);
 
 beforeEach(() => document.body.replaceChildren());
+
+function op(state: OperationState, pagesDone: number, pages: number): PrepareOp {
+  return { name: "operations/1", state, pagesDone, pages, error: "" };
+}
+
+describe("prepareText", () => {
+  it("says nothing for no operation or a done one", () => {
+    expect(prepareText(null)).toBe("");
+    expect(prepareText(op(OperationState.DONE, 9, 9))).toBe("");
+  });
+});
 
 describe("a pushed datasheet's page", () => {
   it("names the datasheet and its parts, and lists its pages with the gap", async () => {
@@ -302,7 +323,7 @@ describe("a pushed datasheet whose PDF is not stored", () => {
     const f = fake(rec);
     f.deps.store.getDatasheet = async () => rec;
     f.deps.store.uploadDatasheetBlobs = async (req) => {
-      f.uploads.push({ pdf: req.pdf, contentHash: req.contentHash });
+      f.uploads.push({ pdf: req.pdf, contentHash: req.contentHash, prepare: req.prepare });
       rec = { ...rec, pdfStored: true, pdfUri: `/datasheets/pushed/${id}/pdf` };
       return {};
     };
@@ -318,6 +339,63 @@ describe("a pushed datasheet whose PDF is not stored", () => {
     await vi.waitFor(() => expect(f.renders).toContain(1));
     expect(el.querySelector(".pv-nopdf")).toBeNull();
     expect(el.querySelector(".pv-attach-ok")?.textContent).toBe("Attached txb0104.pdf.");
+  });
+
+  // An attached PDF asks the server to read its pages, and the page follows the operation until it
+  // is done, then reads the datasheet again so the new pages show (agni issue 2577).
+  it("asks the server to read an attached PDF's pages and follows its progress", async () => {
+    const pdf = makePdf(50);
+    const id = createHash("sha256").update(pdf).digest("hex");
+    let rec = record({ name: `datasheets/${id}`, contentHash: `sha256:${id}`, pdfStored: false, pdfUri: "" });
+    const f = fake(rec);
+    let reads = 0;
+    f.deps.store.getDatasheet = async () => {
+      reads++;
+      return rec;
+    };
+    f.deps.store.uploadDatasheetBlobs = async (req) => {
+      f.uploads.push({ pdf: req.pdf, contentHash: req.contentHash, prepare: req.prepare });
+      rec = { ...rec, pdfStored: true, pdfUri: `/datasheets/pushed/${id}/pdf` };
+      f.ops = [op(OperationState.RUNNING, 3, 9)];
+      return { operation: "operations/1" };
+    };
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const el = open(f);
+      await vi.waitFor(() => expect(el.querySelector(".pv-attach input")).toBeTruthy());
+      const input = el.querySelector(".pv-attach input") as HTMLInputElement;
+      Object.defineProperty(input, "files", { configurable: true, value: [new File([pdf as BlobPart], "txb0104.pdf")] });
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      await vi.waitFor(() => expect(f.uploads.length).toBe(1));
+      expect(f.uploads[0].prepare).toBe(true);
+      await vi.waitFor(() => expect(el.querySelector(".pv-prepare")?.textContent).toBe("Reading pages on the server: 3 of 9."));
+      const before = reads;
+      f.ops = [op(OperationState.DONE, 9, 9)];
+      await vi.advanceTimersByTimeAsync(2500);
+      await vi.waitFor(() => expect(reads).toBeGreaterThan(before));
+      await vi.waitFor(() => expect(el.querySelector(".pv-prepare")).toBeNull());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // A datasheet whose PDF is stored and pages are missing shows the operation an earlier attach left.
+  it("shows a queued or failed preparing on open", async () => {
+    const f = fake();
+    f.ops = [op(OperationState.QUEUED, 0, 0)];
+    let el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-prepare")?.textContent).toContain("Queued to be read on the server"));
+    document.body.replaceChildren();
+    const g = fake();
+    g.ops = [{ ...op(OperationState.FAILED, 0, 9), error: "pdf2doc: page 21 is a scanned image" }];
+    el = open(g);
+    await vi.waitFor(() => expect(el.querySelector(".pv-prepare")?.textContent).toBe("The server could not read the pages: pdf2doc: page 21 is a scanned image"));
+    // A whole datasheet asks nothing about preparing.
+    document.body.replaceChildren();
+    const h = fake(record({ pageCount: READ.length }));
+    open(h);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(h.opCalls).toBe(0);
   });
 
   it("shows the server's refusal of the PDF", async () => {
