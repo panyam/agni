@@ -1,10 +1,12 @@
 package builtin
 
 import (
+	"context"
 	"testing"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/core/review"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
@@ -99,4 +101,41 @@ func hasSymbol(syms []string, want string) bool {
 		}
 	}
 	return false
+}
+
+// The ticket's acceptance: a review over a design with an unseeded capacitor lists it under
+// cap-voltage's item, with the datasheet the tier knows for it, while the seeded cap passes.
+func TestACapVoltageItemListsTheUnseededCap(t *testing.T) {
+	d := capDesign("+10V", "DEMO-CAP-25V")
+	c2 := capDesign("+10V", "GRM155R61H104KE14D")
+	c2.Components[0].RefDes = "C2"
+	for _, n := range c2.Nets {
+		n.Connections[0].ComponentRef = "C2"
+		for _, dn := range d.Nets {
+			if dn.Name == n.Name {
+				dn.Connections = append(dn.Connections, n.Connections...)
+			}
+		}
+	}
+	d.Components = append(d.Components, c2.Components[0])
+	provider := resolvingSet{
+		ParamSet: param.ParamSet{"DEMO-CAP-25V": capSpec("DEMO-CAP-25V", 25)},
+		res: map[string]*parampb.Resolution{"GRM155R61H104KE14D": {
+			Mpn: "GRM155R61H104KE14D", Source: parampb.ResolutionSource_RESOLUTION_SOURCE_NEEDS_PERSON, Document: "datasheets/" + "ab12",
+		}},
+	}
+	man := review.Manifest{Name: "t", Areas: []review.Area{{Name: "A", Items: []review.Item{
+		{ID: "cap", Title: "capacitor voltage ratings", Binding: review.Binding{Rule: "cap-voltage"}},
+	}}}}
+	rep, err := review.Run(context.Background(), review.RunParams{Model: check.NewModel(d, check.WithParamProvider(provider)), Catalog: check.DefaultCatalog(), Manifest: man, Design: "d"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := rep.Areas[0].Items[0]
+	if got.Outcome != review.Pass {
+		t.Fatalf("outcome = %s (%s); want pass from C1", got.Outcome, got.Note)
+	}
+	if len(got.Unmet) != 1 || got.Unmet[0].MPN != "GRM155R61H104KE14D" || got.Unmet[0].Document != "datasheets/ab12" || !got.Unmet[0].SpecAbsent {
+		t.Errorf("unmet = %+v; want the unseeded cap with its datasheet", got.Unmet)
+	}
 }
