@@ -168,7 +168,12 @@ unzip_on_path() {
 group_windows() {
   deps
   unzip_on_path
-  step fetch-samples ./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards
+  # One step per set, so the job's output times each, and a run cut off by the timeout still says
+  # which set it was in (agni issue 2585).
+  local set
+  for set in tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards; do
+    step "fetch-$set" ./hack/fetch_samples.sh "$set"
+  done
   step viewer-bundle bash -c 'cd web && pnpm build'
   step windows-go-test windows_go_test
   cat "$log_dir/windows/skipped.log" 2>/dev/null

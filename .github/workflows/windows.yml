@@ -31,7 +31,8 @@ jobs:
   # checkout, so it stays a step here. A test that cannot pass on Windows skips there and says why.
   windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    # A ci/windows-* branch gets an hour while a cold run's times are measured (agni issue 2585).
+    timeout-minutes: ${{ startsWith(github.ref_name, 'ci/windows-') && 60 || 30 }}
     defaults:
       run:
         shell: bash
@@ -49,3 +50,25 @@ jobs:
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
 
       - run: make ci-windows
+
+      # The caches save even when the job fails or times out (agni issue 2585). actions/cache saves
+      # only after a job that passed, so a job that has never passed starts every run cold and slower,
+      # downloading the corpus and building every module again. A save of a key that exists is a
+      # warning and changes nothing.
+      - if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('go.sum', 'datasheet/go.sum', 'examples/**/go.sum') }}
+
+      - if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/samples
+          key: samples-${{ hashFiles('hack/samples.pin') }}
+
+      - if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/agni/samples
+          key: remote-boards-${{ hashFiles('hack/samples.pin') }}
