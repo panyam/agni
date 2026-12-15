@@ -4,7 +4,7 @@
 // design's own page lists its artifacts, and replaces or deletes one. Files go up as the CLI's
 // `agni designs push` sends them (libraryupload.ts), and the server groups a folder into artifacts.
 
-import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show, type JSX } from "solid-js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
@@ -17,9 +17,9 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
-import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
+import { designFeatures, FilePicker, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { operationWords } from "./preparing.js";
 import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
@@ -84,18 +84,6 @@ export function typeWord(t: ArtifactType): string {
 export function when(d: { updateTime?: { seconds: bigint } }): string {
   const s = d.updateTime?.seconds;
   return s === undefined ? "" : new Date(Number(s) * 1000).toLocaleString();
-}
-
-// viewerLink opens a design's entry in the viewer, by its mount path, or nothing for a design no
-// reader can open yet.
-function viewerLink(d: Design): JSX.Element {
-  return (
-    <Show when={d.entryUri} fallback={<span class="lb-note">nothing to open yet</span>}>
-      <a class="lb-open" href={designViewUrl(d.name, [])}>
-        Open in viewer
-      </a>
-    </Show>
-  );
 }
 
 // listAll pages through every design the server holds, or those filter keeps. Archived designs come
@@ -175,9 +163,14 @@ export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "
   );
 }
 
-// DesignList shows designs grouped by series, each with its revision number. titles names each
-// series by its title, and links its heading to the series' page (agni issue 2442). action, when
-// given, adds a control to each row.
+// noViewer says why a design's View button is off.
+export const noViewer = "Nothing to open yet. Add the design's files on its page.";
+
+// DesignList shows designs grouped by series. titles names each series by its title, and links its
+// heading to the series' page (agni issue 2442). Each row's title is plain text. Under it a small line
+// names the design's id, its revision and when it changed. A View button opens the design in the
+// viewer, and a Details button opens its page (agni issue 2568). A design with nothing to open has
+// View turned off, with the reason as its tooltip. action, when given, adds a control to each row.
 export function DesignList(props: { designs: Design[]; titles?: Map<string, string>; action?: (d: Design) => JSX.Element }) {
   return (
     <For each={groupBySeries(props.designs)}>
@@ -192,21 +185,38 @@ export function DesignList(props: { designs: Design[]; titles?: Map<string, stri
             <For each={g.designs}>
               {(d) => (
                 <li class="lb-row" data-design={d.name}>
-                  <a class="lb-link" href={libraryUrl(designId(d.name))}>
+                  <div class="lb-main">
                     <span class="lb-label">{d.title || designId(d.name)}</span>
-                    <span class="lb-id">{designId(d.name)}</span>
-                  </a>
-                  <Show when={d.revision > 0}>
-                    <span class="lb-revision">@{d.revision}</span>
-                  </Show>
+                    <span class="lb-id">
+                      {designId(d.name)}
+                      <Show when={d.revision > 0}>
+                        {" · "}
+                        <span class="lb-rev">@{d.revision}</span>
+                      </Show>
+                      <Show when={when(d)}>{(w) => ` · ${w()}`}</Show>
+                    </span>
+                  </div>
                   <Show when={d.archived}>
                     <span class="lb-archived">archived</span>
                   </Show>
                   <Show when={d.readOnly}>
                     <span class="lb-where">{uriMount(d.uri || d.entryUri)}</span>
                   </Show>
-                  <span class="lb-when">{when(d)}</span>
-                  {viewerLink(d)}
+                  <Show
+                    when={d.entryUri}
+                    fallback={
+                      <button type="button" class="lb-btn lb-view" disabled title={noViewer}>
+                        View
+                      </button>
+                    }
+                  >
+                    <a class="lb-btn lb-view" href={designViewUrl(d.name, [])}>
+                      View
+                    </a>
+                  </Show>
+                  <a class="lb-btn lb-details" href={libraryUrl(designId(d.name))}>
+                    Details
+                  </a>
                   {props.action?.(d)}
                 </li>
               )}
@@ -218,25 +228,40 @@ export function DesignList(props: { designs: Design[]; titles?: Map<string, stri
   );
 }
 
+// ADD_KINDS are Add files' choices, the whole design folder first, as the common case.
+const ADD_KINDS: ArtifactKind[] = ["folder", ...ARTIFACT_KINDS.map((c) => c.kind).filter((k) => k !== "folder")];
+
+// shortName is an artifact's id, the last segment of its name.
+const shortName = (name: string) => name.slice(name.lastIndexOf("/") + 1);
+
 // AddUpload adds one artifact from picked files. The person says what the artifact holds, so the
 // server checks the files rather than grouping them (agni issue 2205), and a folder can be picked only
-// for a kind that is one. "A whole design folder" still sends a folder for the server to sort.
-function AddUpload(props: { taken: () => string[]; onPick: (kind: ArtifactKind, id: string, files: Picked) => void }) {
-  const [kind, setKind] = createSignal<ArtifactKind>(SUPPORT_KINDS[0]);
+// for a kind that is one. "Whole design folder" still sends a folder for the server to sort. A design
+// reads one netlist, schematic and board (agni issue 2218), so an upload of one it holds replaces
+// that artifact, and one held as a link offers no picker until it is unlinked.
+function AddUpload(props: { artifacts: () => Artifact[]; onPick: (kind: ArtifactKind, id: string, files: Picked) => void }) {
+  const [kind, setKind] = createSignal<ArtifactKind>(ADD_KINDS[0]);
   const choice = () => kindChoice(kind());
+  const held = () => (SLOT_KINDS.includes(kind()) ? slotArtifact(kind(), props.artifacts()) : undefined);
+  const id = () => (SLOT_KINDS.includes(kind()) ? slotId(kind(), props.artifacts()) : nextArtifactId(kind(), props.artifacts().map((a) => shortName(a.name))));
+  const placed = () => (kind() === "folder" ? "" : held() ? `. It replaces ${id()}.` : `. It is added as ${id()}.`);
   return (
     <div class="lb-add-upload" data-testid="import-files">
       <label>
         Upload as{" "}
         <select data-testid="artifact-kind" value={kind()} onChange={(ev) => setKind(ev.currentTarget.value as ArtifactKind)}>
-          <For each={SUPPORT_KINDS}>{(k) => <option value={k}>{kindChoice(k).label}</option>}</For>
+          <For each={ADD_KINDS}>{(k) => <option value={k}>{kindChoice(k).label}</option>}</For>
         </select>
       </label>
-      <p class="lb-note" data-testid="artifact-kind-hint">
-        {`Pick ${choice().hint}`}
-        <Show when={kind() !== "folder"}>{`. It is added as ${nextArtifactId(kind(), props.taken())}.`}</Show>
-      </p>
-      <FilePicker label="" testid="add-files" folder={choice().folder} onPick={(files) => props.onPick(kind(), nextArtifactId(kind(), props.taken()), files)} />
+      <Show
+        when={!held()?.source?.readHash}
+        fallback={<p class="lb-note">{`${id()} is linked from a mount. Unlink it to replace it with an upload.`}</p>}
+      >
+        <p class="lb-note" data-testid="artifact-kind-hint">
+          {`Pick ${choice().hint}${placed()}`}
+        </p>
+        <FilePicker label="" testid="add-files" folder={choice().folder} onPick={(files) => props.onPick(kind(), id(), files)} />
+      </Show>
     </div>
   );
 }
@@ -272,16 +297,12 @@ export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, 
   }
 }
 
-// DESIGN_ID is the server's pattern for a design id.
-const DESIGN_ID = /^[a-z0-9][a-z0-9._-]*$/;
-
-// NewDesign makes a design, empty or from uploaded files (agni issue 2203). An empty design gets
-// its artifacts on its own page, each from its own source. Uploading a folder at once stays as a
-// shortcut, since a whole KiCad folder is the common case. A design it made and could not fill is
-// deleted, so a failure leaves nothing behind.
-function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => void }) {
-  const mode = () => props.mode;
-  const [id, setId] = createSignal("");
+// NewDesign makes a design, empty or from uploaded files (agni issue 2203). It asks for the files and
+// a title alone (agni issue 2568). The server picks the id, and an empty title takes the picked
+// folder's name. Series and predecessor wait under More. With no files the design is empty, and its
+// page adds the artifacts. files false says the server keeps no files, so the form offers no picker.
+// A design it made and could not fill is deleted, so a failure leaves nothing behind.
+function NewDesign(props: { files: boolean; onDone: (id: string) => void }) {
   const [title, setTitle] = createSignal("");
   const [series, setSeries] = createSignal("");
   const [picked, setPicked] = createSignal<Picked | null>(null);
@@ -294,18 +315,20 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   // design (agni issue 2318).
   const [preparing, setPreparing] = createSignal<Preparing | null>(null);
   const [predecessor, setPredecessor] = createSignal("");
-  // made is the new design's id, which the server assigns when the form names none.
+  // made is the new design's id, which the server assigns.
   const [made, setMade] = createSignal("");
-  const ready = () => (id() === "" || DESIGN_ID.test(id())) && (mode() === "empty" || picked() !== null);
+  const folder = () => {
+    const p = picked();
+    return p ? pickedFolder(p) : "";
+  };
   const submit = async () => {
-    if (!ready()) return;
     setBusy(true);
     try {
-      const d = { id: id(), title: title(), series: series(), predecessor: await designNameOf(predecessor()) };
+      const d = { id: "", title: title().trim() || folder(), series: series(), predecessor: await designNameOf(predecessor()) };
       const files = picked();
       let unread: string[] = [];
       let failed = "";
-      if (mode() === "upload" && files) {
+      if (files) {
         const r = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
         unread = r.unread;
         setMade(designId(r.name));
@@ -336,22 +359,17 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
         void submit();
       }}
     >
-      <h2>{mode() === "empty" ? "Empty design" : "New from folder"}</h2>
-      <label>
-        Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-      </label>
-      <label>
-        Title <input name="title" placeholder="Baseboard rev 1.1.3" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-      </label>
-      <label>
-        Series <SeriesPicker value={series()} onChange={setSeries} />
-      </label>
-      <label>
-        After <input name="predecessor" placeholder="the series' latest, or series/…@n in any series" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
-      </label>
-      <Show when={mode() === "upload"}>
+      <h2>New design</h2>
+      <Show
+        when={props.files}
+        fallback={
+          <p class="lb-note" data-testid="new-no-files">
+            {noFiles}
+          </p>
+        }
+      >
         <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
-        <Show when={picked()}>
+        <Show when={picked()} fallback={<p class="lb-note">Or pick nothing, and add the files on the design's page.</p>}>
           {(p) => (
             <p class="lb-note" data-testid="new-picked">
               {pickWords(summarize(p()))}
@@ -359,11 +377,23 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
           )}
         </Show>
       </Show>
+      <label>
+        Title <input name="title" placeholder={folder() || (props.files ? "the folder's name" : "Baseboard rev 1.1.3")} value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+      </label>
+      <details class="lb-more" data-testid="new-more">
+        <summary>More</summary>
+        <label>
+          Series <SeriesPicker value={series()} onChange={setSeries} />
+        </label>
+        <label>
+          After <input name="predecessor" placeholder="the series' latest, or series/…@n in any series" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
+        </label>
+      </details>
       <Show
         when={leftOut()}
         fallback={
-          <button type="submit" class="lb-submit" disabled={busy() || !ready()}>
-            {mode() === "empty" ? "Create" : "Create and upload"}
+          <button type="submit" class="lb-submit" disabled={busy()}>
+            {picked() ? "Create and upload" : "Create"}
           </button>
         }
       >
@@ -382,23 +412,13 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   );
 }
 
-// SOURCES are the New dialog's first step. An empty design gets its artifacts on its own page, and
-// the other two make a design and its artifacts in one step (agni issues 2186, 2203). off says why
-// a choice is off on this server, from its features, or "" when it is on.
-const SOURCES = [
-  { id: "empty", label: "Empty design", note: "Name it here, then add each artifact on its page: upload one, or link one from a mount.", off: (f: DesignFeatures) => (f.store ? "" : noStore) },
-  { id: "upload", label: "New from folder", note: "Drop a design's folder, and the server groups its files into artifacts.", off: (f: DesignFeatures) => (f.files ? "" : noFiles) },
-  { id: "github", label: "Import from GitHub", note: "Copy one commit of a repo into the server.", off: (f: DesignFeatures) => (f.import ? "" : noImport) },
-] as const;
-
-type Source = (typeof SOURCES)[number]["id"];
-
-// NewDesignDialog is the New button's dialog (agni issue 2186). Its first step picks how to start the
-// design, and its second shows that choice's fields. A choice this server can't make is off, with
-// the reason as its tooltip (agni issue 2202). Escape, Cancel or a click on the backdrop closes it. A
-// failure keeps it open with the form's status line.
+// NewDesignDialog is the New button's dialog (agni issues 2186, 2568). It opens on the new-design
+// form, and a button below it swaps in the GitHub import. A choice this server can't make is off,
+// with the reason as its tooltip (agni issue 2202). Escape, Cancel or a click on the backdrop closes
+// it. A failure keeps it open with the form's status line.
 export function NewDesignDialog(props: { features: DesignFeatures; onClose: () => void; onDone: (id: string) => void }) {
-  const [source, setSource] = createSignal<Source | null>(null);
+  const [github, setGithub] = createSignal(false);
+  const importOff = () => (props.features.import ? "" : noImport);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") props.onClose();
   };
@@ -413,32 +433,19 @@ export function NewDesignDialog(props: { features: DesignFeatures; onClose: () =
       }}
     >
       <div class="lb-dialog" role="dialog" aria-modal="true" aria-label="New design" data-testid="new-dialog">
-        <Switch>
-          <Match when={source() === null}>
-            <h2>New design</h2>
-            <ul class="lb-sources">
-              <For each={SOURCES}>
-                {(s) => (
-                  <li>
-                    <button type="button" class="lb-source" data-source={s.id} disabled={s.off(props.features) !== ""} title={s.off(props.features)} onClick={() => setSource(s.id)}>
-                      <span class="lb-label">{s.label}</span>
-                      <span class="lb-note">{s.off(props.features) || s.note}</span>
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </Match>
-          <Match when={source() === "github"}>
-            <ImportFromGitHub onDone={props.onDone} />
-          </Match>
-          <Match when={source() === "empty" || source() === "upload"}>
-            <NewDesign mode={source() as "empty" | "upload"} onDone={props.onDone} />
-          </Match>
-        </Switch>
+        <Show when={github()} fallback={<NewDesign files={props.features.files} onDone={props.onDone} />}>
+          <ImportFromGitHub onDone={props.onDone} />
+        </Show>
         <p class="lb-dialog-actions">
-          <Show when={source() !== null}>
-            <button type="button" data-action="back" onClick={() => setSource(null)}>
+          <Show
+            when={github()}
+            fallback={
+              <button type="button" class="lb-dialog-other" data-source="github" disabled={importOff() !== ""} title={importOff()} onClick={() => setGithub(true)}>
+                Import from GitHub instead
+              </button>
+            }
+          >
+            <button type="button" data-action="back" onClick={() => setGithub(false)}>
               Back
             </button>
           </Show>
@@ -448,6 +455,66 @@ export function NewDesignDialog(props: { features: DesignFeatures; onClose: () =
         </p>
       </div>
     </div>
+  );
+}
+
+// NextRevision uploads a folder as the series' next revision, after its latest unless the person
+// names another predecessor, in any series. onDone gets the new revision's name. The series page and
+// a design's page both show it (agni issue 2568).
+export function NextRevision(props: { series: string; onDone: (name: string) => void }) {
+  const [title, setTitle] = createSignal("");
+  const [predecessor, setPredecessor] = createSignal("");
+  const [picked, setPicked] = createSignal<Picked | null>(null);
+  const [status, setStatus] = createSignal("");
+  const [busy, setBusy] = createSignal(false);
+  const submit = async () => {
+    const files = picked();
+    if (!files) return;
+    setBusy(true);
+    try {
+      const pred = await designNameOf(predecessor());
+      const r = await createAndUpload(designClient(), uploadsClient(), { id: "", title: title(), series: props.series, predecessor: pred }, files, setStatus);
+      setStatus(r.unread.length ? `Left out, as no reader opens them: ${r.unread.join(", ")}` : "");
+      setPicked(null);
+      props.onDone(r.name);
+    } catch (err) {
+      setStatus(explain(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form
+      class="lb-new"
+      data-testid="next-revision"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <h2>Upload the next revision</h2>
+      <label>
+        Title <input name="title" placeholder="r18" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+      </label>
+      <label>
+        After{" "}
+        <input name="predecessor" placeholder="the latest revision, or series/…@n" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
+      </label>
+      <FilePicker label="Drop the revision's folder here, or" testid="next-files" onPick={setPicked} />
+      <Show when={picked()}>
+        {(p) => (
+          <p class="lb-note" data-testid="next-picked">
+            {pickWords(summarize(p()))}
+          </p>
+        )}
+      </Show>
+      <button type="submit" class="lb-submit" disabled={busy() || !picked()}>
+        Upload
+      </button>
+      <p class="lb-status" data-testid="next-status">
+        {status()}
+      </p>
+    </form>
   );
 }
 
@@ -1029,7 +1096,36 @@ function LinkControls(props: { design: string; name: string; short: string; sour
   );
 }
 
-function DesignPage(props: { id: string }) {
+// RevisionPicker picks among the revisions of a design's series, newest first, archived ones marked
+// (agni issue 2568). onPick gets the chosen revision's id, and the page swaps to it in place.
+function RevisionPicker(props: { design: Design; onPick: (id: string) => void }) {
+  const [revs, setRevs] = createSignal<Design[]>([props.design]);
+  void listAll(`series = "${props.design.series}"`, true)
+    .then((r) => {
+      const all = r.designs.some((d) => d.name === props.design.name) ? r.designs : [...r.designs, props.design];
+      setRevs([...all].sort((a, b) => b.revision - a.revision));
+    })
+    .catch(() => undefined);
+  return (
+    <label class="lb-pick-revision">
+      Revision{" "}
+      <select data-testid="revision-picker" onChange={(e) => props.onPick(e.currentTarget.value)}>
+        <For each={revs()}>
+          {(d) => (
+            <option value={designId(d.name)} selected={d.name === props.design.name}>
+              {`@${d.revision} ${d.title || designId(d.name)}${d.archived ? " (archived)" : ""}`}
+            </option>
+          )}
+        </For>
+      </select>
+    </label>
+  );
+}
+
+// DesignPage shows one design: its revision picker and viewer button, its artifacts and the control
+// that adds files, a diff with another design, and its reports. A design declared in a mounted folder
+// has no artifacts and is read-only. onPick swaps the page to another revision of the series.
+function DesignPage(props: { id: string; onPick: (id: string) => void }) {
   const name = `designs/${props.id}`;
   const [design, setDesign] = createSignal<Design | null>(null);
   const [artifacts, setArtifacts] = createSignal<Artifact[]>([]);
@@ -1079,6 +1175,25 @@ function DesignPage(props: { id: string }) {
         {(d) => (
           <>
             <h2 class="lb-title">{d().title || props.id}</h2>
+            {/* The page leads with the viewer, the one thing most visits come for. A design in a
+                series picks its revision here, so no revision needs a page of its own (agni issue
+                2568). */}
+            <div class="lb-head">
+              <Show when={d().series}>
+                <RevisionPicker design={d()} onPick={props.onPick} />
+              </Show>
+              <Show when={d().entryUri} fallback={<span class="lb-note">Nothing to open yet. Add the design's files below.</span>}>
+                <a class="lb-open-main" data-testid="open-viewer" href={designViewUrl(d().name, [])}>
+                  Open in viewer
+                </a>
+              </Show>
+            </div>
+            <Show when={d().series && !d().readOnly && keepsFiles()}>
+              <details class="lb-add" data-testid="new-revision">
+                <summary>New revision…</summary>
+                <NextRevision series={d().series} onDone={(n) => props.onPick(designId(n))} />
+              </details>
+            </Show>
             <p class="lb-meta">
               {designId(d().name)}
               <Show when={d().series}>
@@ -1102,7 +1217,6 @@ function DesignPage(props: { id: string }) {
               {" · updated "}
               {when(d())}
             </p>
-            <p>{viewerLink(d())}</p>
             <Show when={!d().readOnly}>
               <DesignInfo design={d()} onSaved={setDesign} />
               <DesignLife design={d()} onChanged={setDesign} onDeleted={() => window.location.assign(DESIGNS_PREFIX)} />
@@ -1157,21 +1271,26 @@ function DesignPage(props: { id: string }) {
                       </Show>
                     </td>
                     <td>{when(a)}</td>
-                    <td>
-                      <Show when={keepsFiles()}>
-                        <FilePicker
-                          label="Replace with"
-                          testid={`replace-${short}`}
-                          onPick={(files) =>
-                            act(`Replacing ${short}…`, async () => {
-                              setLeftOut("");
-                              const rounds = leftOutOf(setStatus);
-                              await replaceArtifact(designClient(), uploadsClient(), a.name, files, rounds.onRound);
-                              setLeftOut(unreadWords(rounds.unread()));
-                              await prepared();
-                            })
-                          }
-                        />
+                    <td class="lb-row-actions">
+                      {/* A linked artifact is replaced at its source, so it offers no upload. */}
+                      <Show when={keepsFiles() && !a.source?.readHash}>
+                        <details class="lb-replace">
+                          <summary>Replace…</summary>
+                          <FilePicker
+                            label=""
+                            testid={`replace-${short}`}
+                            folder={ARTIFACT_KINDS.find((c) => c.type === a.type)?.folder ?? true}
+                            onPick={(files) =>
+                              act(`Replacing ${short}…`, async () => {
+                                setLeftOut("");
+                                const rounds = leftOutOf(setStatus);
+                                await replaceArtifact(designClient(), uploadsClient(), a.name, files, rounds.onRound);
+                                setLeftOut(unreadWords(rounds.unread()));
+                                await prepared();
+                              })
+                            }
+                          />
+                        </details>
                       </Show>
                       <button type="button" class="lb-delete" onClick={() => act(`Deleting ${short}…`, () => designClient().deleteArtifact({ name: a.name }))}>
                         Delete
@@ -1189,34 +1308,13 @@ function DesignPage(props: { id: string }) {
           </p>
         </Show>
         {/* Each artifact is added from its own source, an upload or a link, and records where it came
-            from (agni issue 2203). */}
-        <section class="lb-add" data-testid="add-artifact">
-          <h3>Add artifact</h3>
+            from (agni issue 2203). One closed control holds both, so the page leads with the viewer
+            (agni issue 2568). An empty design has nothing else to do, so it starts open. */}
+        <details class="lb-add" data-testid="add-artifact" open={design() !== null && artifacts().length === 0}>
+          <summary>Add files…</summary>
           <Show when={keepsFiles()} fallback={<p class="lb-note">{noFiles}</p>}>
-            <h4>Netlist, schematic and board</h4>
-            <p class="lb-note">A design reads one of each. An upload into a slot that holds one replaces it.</p>
-            <div class="lb-slots" data-testid="slots">
-              <For each={SLOT_KINDS}>
-                {(kind) => (
-                  <Slot
-                    kind={kind}
-                    held={slotArtifact(kind, artifacts())}
-                    onPick={(files) =>
-                      act(`Sending the ${kind}…`, async () => {
-                        setLeftOut("");
-                        const rounds = leftOutOf(setStatus);
-                        await addArtifact(designClient(), uploadsClient(), name, slotId(kind, artifacts()), kind, files, rounds.onRound);
-                        setLeftOut(unreadWords(rounds.unread()));
-                        await prepared();
-                      })
-                    }
-                  />
-                )}
-              </For>
-            </div>
-            <h4>Supporting files</h4>
             <AddUpload
-              taken={() => artifacts().map((a) => a.name.slice(a.name.lastIndexOf("/") + 1))}
+              artifacts={artifacts}
               onPick={(kind, id, files) =>
                 act("Sending files…", async () => {
                   setLeftOut("");
@@ -1224,7 +1322,9 @@ function DesignPage(props: { id: string }) {
                     const r = await importFolder(designClient(), uploadsClient(), name, files, setStatus);
                     setLeftOut(unreadWords(r.unread));
                   } else {
-                    await addArtifact(designClient(), uploadsClient(), name, id, kind, files);
+                    const rounds = leftOutOf(setStatus);
+                    await addArtifact(designClient(), uploadsClient(), name, id, kind, files, rounds.onRound);
+                    setLeftOut(unreadWords(rounds.unread()));
                   }
                   await prepared();
                 })
@@ -1232,7 +1332,7 @@ function DesignPage(props: { id: string }) {
             />
             <LinkArtifact design={name} onLinked={reload} />
           </Show>
-        </section>
+        </details>
       </Show>
       <p class="lb-status" data-testid="design-status">
         {status()}
@@ -1258,7 +1358,30 @@ export function libraryIsland(el: HTMLElement, eventBus: EventBus | null): Solid
   return new SolidIsland("library", el, () => <Library />, eventBus);
 }
 
+// DesignPages shows one design's page, and swaps it in place for another revision the picker
+// chooses. The address follows, so a revision's own address opens the page on it, and Back returns
+// to the revision before (agni issue 2568).
+function DesignPages(props: { id: string }) {
+  const [id, setId] = createSignal(props.id);
+  const pick = (next: string) => {
+    if (!next || next === id()) return;
+    window.history.pushState(null, "", libraryUrl(next));
+    setId(next);
+  };
+  const onPop = () => {
+    const r = libraryRoute(window.location.pathname);
+    if (r.kind === "design") setId(r.id);
+  };
+  window.addEventListener("popstate", onPop);
+  onCleanup(() => window.removeEventListener("popstate", onPop));
+  return (
+    <Show when={id()} keyed>
+      {(i) => <DesignPage id={i} onPick={pick} />}
+    </Show>
+  );
+}
+
 // designIsland mounts one design's page.
 export function designIsland(el: HTMLElement, eventBus: EventBus | null, id: string): SolidIsland {
-  return new SolidIsland("library-design", el, () => <DesignPage id={id} />, eventBus);
+  return new SolidIsland("library-design", el, () => <DesignPages id={id} />, eventBus);
 }

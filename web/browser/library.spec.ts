@@ -56,14 +56,44 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(shots, name), fullPage: true });
 }
 
-// upload makes a design through the list page's form from a folder.
-async function upload(page: Page, id: string, folder: string): Promise<void> {
+// designPage matches a design's own page, /designs/<id>, whose id the server picks (agni issue 2568).
+const designPage = (u: URL) => /^\/designs\/[a-z0-9]+$/.test(u.pathname);
+
+// openedId is the id of the design whose page the browser shows.
+const openedId = (page: Page) => new URL(page.url()).pathname.slice("/designs/".length);
+
+// newDesign opens New on the list page, which shows the new-design form.
+async function newDesign(page: Page) {
   await page.goto(`${server.base}/designs/`);
   await page.getByTestId("new-btn").click();
-  await page.locator('[data-source="upload"]').click();
-  expect(await page.getByTestId("new-design").locator("h2").textContent()).toBe("New from folder");
   const form = page.getByTestId("new-design");
-  await form.locator('input[name="id"]').fill(id);
+  expect(await form.locator("h2").textContent()).toBe("New design");
+  return form;
+}
+
+// makeEmpty makes an empty design through New, and returns the id the server picked.
+async function makeEmpty(page: Page, title: string): Promise<string> {
+  const form = await newDesign(page);
+  await form.locator('input[name="title"]').fill(title);
+  await form.locator("button.lb-submit").click();
+  await page.waitForURL(designPage, { timeout: 60_000 });
+  return openedId(page);
+}
+
+// addFiles sends files to the design page's Add files control as kind, opening it first when the
+// design holds artifacts and so shows it closed (agni issue 2568).
+async function addFiles(page: Page, kind: string, files: string[]): Promise<void> {
+  const add = page.getByTestId("add-artifact");
+  if ((await add.getAttribute("open")) === null) await add.locator("summary").first().click();
+  await page.getByTestId("artifact-kind").selectOption(kind);
+  await page.getByTestId("add-files-files").setInputFiles(files);
+}
+
+// upload makes a design through the list page's form from a folder, and returns the id the server
+// picked. The design takes the folder's name as its title.
+async function upload(page: Page, folder: string): Promise<string> {
+  const form = await newDesign(page);
+  await form.getByTestId("new-more").locator("summary").click();
   await form.locator('select[name="series"] option[value="series/jetson"]').waitFor({ state: "attached" });
   await form.locator('select[name="series"]').selectOption("series/jetson");
   await page.getByTestId("new-files-folder").setInputFiles(folder);
@@ -72,10 +102,11 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   await form.locator("button.lb-submit").click();
   // A folder with files no reader opens says so before the page moves on (agni issue 2212).
   const leftOut = form.getByTestId("new-left-out");
-  await Promise.race([page.waitForURL(`${server.base}/designs/${id}`, { timeout: 120_000 }), leftOut.waitFor({ timeout: 120_000 })]);
+  await Promise.race([page.waitForURL(designPage, { timeout: 120_000 }), leftOut.waitFor({ timeout: 120_000 })]);
   if (await leftOut.isVisible()) await form.getByTestId("new-open").click();
-  await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 60_000 });
+  await page.waitForURL(designPage, { timeout: 60_000 });
   await page.locator("tr[data-artifact]").nth(1).waitFor({ timeout: 60_000 });
+  return openedId(page);
 }
 
 // makeSeries makes the series jetson over Connect's JSON codec, with the id the uploads pick it by.
@@ -133,17 +164,17 @@ describe("the designs page", () => {
       await expect.poll(() => page.getByTestId("library-status").textContent()).toBe("No designs yet. Press New to add one.");
 
       await makeSeries();
-      await upload(page, "bb-1.1.2", older);
-      await upload(page, "bb-1.1.3", newer);
+      const old = await upload(page, older);
+      const neu = await upload(page, newer);
       const types = await page.locator("tr[data-artifact] td:nth-child(2)").allTextContents();
       expect(types.sort()).toEqual(["board", "schematic"]);
       await shot(page, "design.png");
 
       await page.goto(`${server.base}/designs/`);
-      await page.locator('[data-design="designs/bb-1.1.3"]').waitFor();
+      await page.locator(`[data-design="designs/${neu}"]`).waitFor();
       expect(await page.locator(".lb-series").getAttribute("data-series")).toBe("series/jetson");
-      expect(await page.locator('[data-design="designs/bb-1.1.2"] .lb-revision').textContent()).toBe("@1");
-      expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
+      expect(await page.locator(`[data-design="designs/${old}"] .lb-rev`).textContent()).toBe("@1");
+      expect(await page.locator(`[data-design="designs/${neu}"] .lb-rev`).textContent()).toBe("@2");
       await shot(page, "library.png");
 
       // The Jetson project's rules go up as a rule set from a copy of its folder holding a design too.
@@ -165,7 +196,7 @@ describe("the designs page", () => {
       await shot(page, "ruleset.png");
 
       // Validate 1.1.3 against the rule set, which keeps a report as a tab.
-      await page.goto(`${server.base}/designs/bb-1.1.3`);
+      await page.goto(`${server.base}/designs/${neu}`);
       await page.getByTestId("validate").locator("summary").click();
       await page.locator('input[name="ruleset"][value="rulesets/jetson"]').check();
       await page.getByTestId("validate").locator("button.lb-submit").click();
@@ -178,9 +209,9 @@ describe("the designs page", () => {
 
       // A finding in the report opens the viewer on its own verdict, which the canvas lights.
       const finding = await page.locator(".lb-rule li a.lb-subject").first().getAttribute("href");
-      expect(finding).toMatch(/^\/designs\/bb-1\.1\.3\/view\?ruleset=jetson&verdict=.+&rule=/);
+      expect(finding).toMatch(new RegExp(`^/designs/${neu}/view\\?ruleset=jetson&verdict=.+&rule=`));
       await page.goto(`${server.base}${finding}`);
-      await page.waitForURL(/\/mounts\/uploads\/bb-1\.1\.3\/.*\/view\?.*verdict=/, { timeout: 120_000 });
+      await page.waitForURL(new RegExp(`/mounts/uploads/${neu}/.*/view\\?.*verdict=`), { timeout: 120_000 });
       await page.waitForFunction(() => [...document.querySelectorAll("[data-highlight]")].some((e) => e.getAttribute("data-highlight") !== ""), null, { timeout: 120_000 });
       await shot(page, "finding.png");
       await page.goBack();
@@ -189,7 +220,7 @@ describe("the designs page", () => {
       // The report opens the viewer on 1.1.3 read by name under the rule set, and the viewer's own run
       // checks it under the rule set's naming rules, which a read by file address lacks.
       await page.getByTestId("report-view").click();
-      await page.waitForURL(/\/mounts\/uploads\/bb-1\.1\.3\/[0-9a-f]{12}\/schematic\/.*\/view\?.*design=designs%2Fbb-1\.1\.3.*ruleset=jetson/, { timeout: 120_000 });
+      await page.waitForURL(new RegExp(`/mounts/uploads/${neu}/[0-9a-f]{12}/schematic/.*/view\\?.*design=designs%2F${neu}.*ruleset=jetson`), { timeout: 120_000 });
       await page.locator(".sheet-tile-name").first().waitFor({ state: "attached", timeout: 120_000 });
       await showPanel(page, "checks");
       await page.click(".checks-run", { timeout: 120_000 });
@@ -199,13 +230,16 @@ describe("the designs page", () => {
 
       // A project holds both designs once their series moves into it, with the rule set as its default.
       await page.goto(`${server.base}/projects/`);
-      await page.getByTestId("new-project").locator('input[name="id"]').fill("bench");
+      // The form asks for a title alone, and the server picks the id (agni issue 2568).
+      await page.getByTestId("new-project").locator('input[name="title"]').fill("Bench");
       await page.getByTestId("new-project").locator("button.lb-submit").click();
-      await page.waitForURL(`${server.base}/projects/bench`);
-      await moveSeries("series/jetson", "projects/bench");
+      await page.waitForURL(/\/projects\/p[a-z2-7]{7}$/);
+      const bench = new URL(page.url()).pathname;
+      await moveSeries("series/jetson", bench.slice(1));
       await page.reload();
-      for (const d of ["designs/bb-1.1.2", "designs/bb-1.1.3"]) {
-        await page.locator(`.lb-row[data-design="${d}"]`).waitFor();
+      for (const d of [`designs/${old}`, `designs/${neu}`]) {
+        // The older revision waits folded under its series (agni issue 2568).
+        await page.locator(`.lb-row[data-design="${d}"]`).waitFor({ state: "attached" });
       }
       await page.getByTestId("add-ruleset").locator("select").selectOption("rulesets/jetson");
       await page.getByTestId("add-ruleset").locator("button").click();
@@ -213,26 +247,26 @@ describe("the designs page", () => {
       await shot(page, "project.png");
 
       // The newer design diffs against the older from its page.
-      await page.goto(`${server.base}/designs/bb-1.1.3`);
-      await page.getByTestId("diff-with").locator("select").selectOption("designs/bb-1.1.2");
+      await page.goto(`${server.base}/designs/${neu}`);
+      await page.getByTestId("diff-with").locator("select").selectOption(`designs/${old}`);
       const diff = await page.getByTestId("diff-with").locator("a.lb-open").getAttribute("href");
       // The link names both designs, so the viewer reads each by name (agni issue 2566), and the
       // comparison opens with a legend and no error.
-      expect(diff).toBe("/designs/bb-1.1.3/view?against=designs%2Fbb-1.1.2");
+      expect(diff).toBe(`/designs/${neu}/view?against=designs%2F${old}`);
       await page.goto(`${server.base}${diff}`);
       await page.locator(".diff-legend .diff-chip").first().waitFor({ timeout: 60_000 });
       expect(await page.locator(".diff-error").count(), await page.locator(".diff-error").allInnerTexts().then((t) => t.join(" "))).toBe(0);
 
       // Replace 1.1.3's schematic with the files it holds, one sheet edited. A folder's stray sheets
       // stay out, as the server left them out of the artifact.
-      const before = await artifactFiles("designs/bb-1.1.3/artifacts/schematic");
+      const before = await artifactFiles(`designs/${neu}/artifacts/schematic`);
       const edited = mkdtempSync(join(tmpdir(), "agni-library-sch-"));
       for (const f of Object.keys(before)) cpSync(join(newer, f), join(edited, f));
       appendFileSync(join(edited, "power.kicad_sch"), "\n");
-      await page.goto(`${server.base}/designs/bb-1.1.3`);
+      await page.goto(`${server.base}/designs/${neu}`);
       await page.getByTestId("replace-schematic-folder").setInputFiles(edited);
-      await expect.poll(async () => (await artifactFiles("designs/bb-1.1.3/artifacts/schematic"))["power.kicad_sch"], { timeout: 60_000 }).not.toBe(before["power.kicad_sch"]);
-      const after = await artifactFiles("designs/bb-1.1.3/artifacts/schematic");
+      await expect.poll(async () => (await artifactFiles(`designs/${neu}/artifacts/schematic`))["power.kicad_sch"], { timeout: 60_000 }).not.toBe(before["power.kicad_sch"]);
+      const after = await artifactFiles(`designs/${neu}/artifacts/schematic`);
       expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
       await page.reload();
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
@@ -241,21 +275,22 @@ describe("the designs page", () => {
       await server.stop();
       server = await serve();
       await page.goto(`${server.base}/designs/`);
-      await page.locator('[data-design="designs/bb-1.1.3"]').waitFor({ timeout: 30_000 });
+      await page.locator(`[data-design="designs/${neu}"]`).waitFor({ timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
-      expect(await page.locator('[data-design="designs/bb-1.1.3"] .lb-revision').textContent()).toBe("@2");
-      await page.goto(`${server.base}/projects/bench`);
-      await page.locator('.lb-row[data-design="designs/bb-1.1.2"]').waitFor({ timeout: 30_000 });
+      expect(await page.locator(`[data-design="designs/${neu}"] .lb-rev`).textContent()).toBe("@2");
+      await page.goto(`${server.base}${bench}`);
+      await page.locator(`.lb-row[data-design="designs/${old}"]`).waitFor({ state: "attached", timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator("[data-testid=project-rulesets] li").count()).toBe(1);
-      await page.goto(`${server.base}/designs/bb-1.1.3`);
+      await page.goto(`${server.base}/designs/${neu}`);
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
       expect(Number(await page.getByTestId("report").getAttribute("data-total"))).toBe(findings);
 
-      // The newer design opens in the viewer through its view in the uploads mount.
+      // The newer design's View button opens it in the viewer, through its view in the uploads mount
+      // (agni issue 2568).
       await page.goto(`${server.base}/designs/`);
-      await page.locator('[data-design="designs/bb-1.1.3"] a.lb-open').click();
-      await page.waitForURL(/\/mounts\/uploads\/bb-1\.1\.3\/[0-9a-f]{12}\/schematic\/.*\/view/);
+      await page.locator(`[data-design="designs/${neu}"] a.lb-view`).click();
+      await page.waitForURL(new RegExp(`/mounts/uploads/${neu}/[0-9a-f]{12}/schematic/.*/view`));
       await page.locator(".sheet-tile-name").first().waitFor({ state: "attached", timeout: 120_000 });
       await shot(page, "viewer.png");
     });
@@ -268,11 +303,7 @@ describe("the designs page", () => {
     cpSync(older, folder, { recursive: true });
     writeFileSync(join(folder, "README.md"), `notes for ${folder}\n`);
     await withPage(browser, async (page) => {
-      await page.goto(`${server.base}/designs/`);
-      await page.getByTestId("new-btn").click();
-      await page.locator('[data-source="upload"]').click();
-      const form = page.getByTestId("new-design");
-      await form.locator('input[name="id"]').fill("bb-left-out");
+      const form = await newDesign(page);
       await page.getByTestId("new-files-folder").setInputFiles(folder);
       await expect.poll(() => form.getByTestId("new-picked").textContent()).toMatch(/^\d+ files/);
       await form.locator("button.lb-submit").click();
@@ -280,7 +311,7 @@ describe("the designs page", () => {
       expect(page.url()).toBe(`${server.base}/designs/`);
       await shot(page, "new-left-out.png");
       await form.getByTestId("new-open").click();
-      await page.waitForURL(`${server.base}/designs/bb-left-out`, { timeout: 60_000 });
+      await page.waitForURL(designPage, { timeout: 60_000 });
     });
   }, 300_000);
 
@@ -301,13 +332,7 @@ describe("the designs page", () => {
     const board = readFileSync(join(older, "jetson-agx-thor-baseboard.kicad_pcb"));
 
     await withPage(browser, async (page) => {
-      await page.goto(`${server.base}/designs/`);
-      await page.getByTestId("new-btn").click();
-      await page.locator('[data-source="empty"]').click();
-      const form = page.getByTestId("new-design");
-      await form.locator('input[name="id"]').fill("bb-empty");
-      await form.locator("button.lb-submit").click();
-      await page.waitForURL(`${server.base}/designs/bb-empty`, { timeout: 60_000 });
+      await makeEmpty(page, "Jetson, empty");
       await page.getByTestId("no-artifacts").waitFor();
       await shot(page, "empty-design.png");
 
@@ -324,23 +349,17 @@ describe("the designs page", () => {
     expect(existsSync(blob(leftPad)), "node_modules stayed behind").toBe(false);
   }, 300_000);
 
-  // agni issues 2205, 2206 and 2218: a board added in the board slot, alone or with its .kicad_pro, is
-  // one board artifact, and a schematic picked into that slot is refused with what it reads as.
+  // agni issues 2205, 2206 and 2218: a board added as a board, alone or with its .kicad_pro, is
+  // one board artifact, and a schematic added as a board is refused with what it reads as.
   it("adds a board on its own as a board, and refuses a schematic picked as one", async () => {
     const pcb = join(older, "jetson-agx-thor-baseboard.kicad_pcb");
     const pro = join(older, "jetson-agx-thor-baseboard.kicad_pro");
     const sch = join(older, "jetson-agx-thor-baseboard.kicad_sch");
     await withPage(browser, async (page) => {
-      const addBoard = async (id: string, files: string[]) => {
-        await page.goto(`${server.base}/designs/`);
-        await page.getByTestId("new-btn").click();
-        await page.locator('[data-source="empty"]').click();
-        const form = page.getByTestId("new-design");
-        await form.locator('input[name="id"]').fill(id);
-        await form.locator("button.lb-submit").click();
-        await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 60_000 });
+      const addBoard = async (title: string, files: string[]) => {
+        await makeEmpty(page, title);
         await page.getByTestId("no-artifacts").waitFor();
-        await page.getByTestId("slot-board-pick-files").setInputFiles(files);
+        await addFiles(page, "board", files);
         await page.locator('tr[data-artifact="board"]').waitFor({ timeout: 120_000 });
         expect(await page.locator("tr[data-artifact] td:nth-child(2)").allTextContents()).toEqual(["board"]);
       };
@@ -348,7 +367,7 @@ describe("the designs page", () => {
       await shot(page, "board-alone.png");
       await addBoard("bb-board-pro", [pcb, pro]);
 
-      await page.getByTestId("slot-board-pick-files").setInputFiles([sch]);
+      await addFiles(page, "board", [sch]);
       await expect.poll(() => page.getByTestId("design-status").textContent(), { timeout: 120_000 }).toMatch(/read as a schematic, from jetson-agx-thor-baseboard\.kicad_sch, not a board/);
       expect(await page.locator("tr[data-artifact]").count()).toBe(1);
       await shot(page, "board-refused.png");
@@ -360,18 +379,13 @@ describe("the designs page", () => {
   it("adds a board from the viewer's Sheets drawer, and opens the new version", async () => {
     const gateway = join(repoRoot, "examples", "tutorial-project", "boards", "gateway");
     await withPage(browser, async (page) => {
-      await page.goto(`${server.base}/designs/`);
-      await page.getByTestId("new-btn").click();
-      await page.locator('[data-source="empty"]').click();
-      const form = page.getByTestId("new-design");
-      await form.locator('input[name="id"]').fill("bb-viewer");
-      await form.locator("button.lb-submit").click();
-      await page.waitForURL(`${server.base}/designs/bb-viewer`, { timeout: 60_000 });
-      await page.getByTestId("slot-schematic-pick-files").setInputFiles([join(gateway, "gateway.kicad_sch")]);
+      const id = await makeEmpty(page, "Jetson, viewer slots");
+      await addFiles(page, "schematic", [join(gateway, "gateway.kicad_sch")]);
       await page.locator('tr[data-artifact="schematic"]').waitFor({ timeout: 120_000 });
 
-      await page.locator("a.lb-open").first().click();
-      await page.waitForURL(/\/mounts\/uploads\/bb-viewer\/[0-9a-f]{12}\/schematic\/gateway\.kicad_sch\/view\?.*design=designs%2Fbb-viewer/, { timeout: 60_000 });
+      // The page leads with Open in viewer (agni issue 2568).
+      await page.getByTestId("open-viewer").click();
+      await page.waitForURL(new RegExp(`/mounts/uploads/${id}/[0-9a-f]{12}/schematic/gateway\\.kicad_sch/view\\?.*design=designs%2F${id}`), { timeout: 60_000 });
       const before = new URL(page.url()).pathname;
       await showPanel(page, "overview");
       const slot = (k: string) => page.locator(`[data-testid="sheet-slots"] [data-testid="slot-${k}"]`);
@@ -381,7 +395,7 @@ describe("the designs page", () => {
       await shot(page, "viewer-slots.png");
 
       await page.getByTestId("slot-board-pick-files").setInputFiles([join(gateway, "gateway.kicad_pcb")]);
-      await page.waitForURL((u) => u.pathname.startsWith("/mounts/uploads/bb-viewer/") && u.pathname !== before, { timeout: 120_000 });
+      await page.waitForURL((u) => u.pathname.startsWith(`/mounts/uploads/${id}/`) && u.pathname !== before, { timeout: 120_000 });
       await showPanel(page, "overview");
       await expect.poll(() => slot("board").getAttribute("data-held"), { timeout: 60_000 }).toBe("board");
       await shot(page, "viewer-slots-board.png");

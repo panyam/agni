@@ -6,74 +6,15 @@ import { createSignal, For, Show } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { designClient, projectClient, uploadsClient } from "./api.js";
-import { createAndUpload, designNameOf, explain, FilePicker, listAll, StoreNav, when } from "./librarypanels.jsx";
-import { designId, libraryUrl, pickWords, summarize, type Picked } from "./libraryupload.js";
+import { projectClient } from "./api.js";
+import { explain, listAll, NextRevision, StoreNav, when } from "./librarypanels.jsx";
+import { designId, libraryUrl } from "./libraryupload.js";
 import { lastSegment, projectUrl } from "./storepages.js";
 import { ShippedTag, ShipPanel } from "./shippanel.jsx";
 
 // byRevision orders a series' designs by their number, oldest first.
 export function byRevision(designs: Design[]): Design[] {
   return [...designs].sort((a, b) => a.revision - b.revision);
-}
-
-// NextRevision uploads a folder as the series' next revision, after its latest unless the person
-// names another predecessor, in any series.
-function NextRevision(props: { series: string; onDone: () => void }) {
-  const [title, setTitle] = createSignal("");
-  const [predecessor, setPredecessor] = createSignal("");
-  const [picked, setPicked] = createSignal<Picked | null>(null);
-  const [status, setStatus] = createSignal("");
-  const [busy, setBusy] = createSignal(false);
-  const submit = async () => {
-    const files = picked();
-    if (!files) return;
-    setBusy(true);
-    try {
-      const pred = await designNameOf(predecessor());
-      const r = await createAndUpload(designClient(), uploadsClient(), { id: "", title: title(), series: props.series, predecessor: pred }, files, setStatus);
-      setStatus(r.unread.length ? `Left out, as no reader opens them: ${r.unread.join(", ")}` : "");
-      setPicked(null);
-      props.onDone();
-    } catch (err) {
-      setStatus(explain(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <form
-      class="lb-new"
-      data-testid="next-revision"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
-    >
-      <h2>Upload the next revision</h2>
-      <label>
-        Title <input name="title" placeholder="r18" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-      </label>
-      <label>
-        After{" "}
-        <input name="predecessor" placeholder="the latest revision, or series/…@n" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
-      </label>
-      <FilePicker label="Drop the revision's folder here, or" testid="next-files" onPick={setPicked} />
-      <Show when={picked()}>
-        {(p) => (
-          <p class="lb-note" data-testid="next-picked">
-            {pickWords(summarize(p()))}
-          </p>
-        )}
-      </Show>
-      <button type="submit" class="lb-submit" disabled={busy() || !picked()}>
-        Upload
-      </button>
-      <p class="lb-status" data-testid="next-status">
-        {status()}
-      </p>
-    </form>
-  );
 }
 
 // SeriesPage shows one series: its revisions, newest last, and the controls to add, rename and
@@ -175,7 +116,7 @@ function SeriesPage(props: { id: string }) {
               </ol>
             </Show>
             <Show when={!s().archived}>
-              <NextRevision series={name} onDone={reload} />
+              <NextRevision series={name} onDone={() => reload()} />
             </Show>
           </>
         )}

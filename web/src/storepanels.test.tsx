@@ -22,12 +22,14 @@ const fake = vi.hoisted(() => ({
   seriesFilters: [] as string[],
   madeSeries: [] as unknown[],
   madeProjects: [] as unknown[],
+  // inProject, when set, is what a filtered listDesigns answers.
+  inProject: null as unknown[] | null,
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
     listDesigns: async (req: { filter?: string }) => {
       fake.filters.push(req.filter ?? "");
-      return { designs: req.filter ? fake.designs.slice(0, 1) : fake.designs, unreachable: [], nextPageToken: "" };
+      return { designs: req.filter ? (fake.inProject ?? fake.designs.slice(0, 1)) : fake.designs, unreachable: [], nextPageToken: "" };
     },
   }),
   projectClient: () => ({
@@ -91,6 +93,7 @@ beforeEach(() => {
   fake.series = [];
   fake.seriesFilters = [];
   fake.madeSeries = [];
+  fake.inProject = null;
 });
 
 describe("a project's page", () => {
@@ -104,6 +107,8 @@ describe("a project's page", () => {
     const row = el.querySelector("[data-testid=project-series] li") as HTMLElement;
     expect(row.querySelector("a")?.getAttribute("href")).toBe("/series/sdv0");
     expect(row.querySelector(".lb-revision")?.textContent).toBe("@3");
+    // A series with no revision listed has nothing to open.
+    expect(row.querySelector("a.lb-open")).toBeNull();
     const input = el.querySelector("[data-testid=new-series] input[name=title]") as HTMLInputElement;
     input.value = "DV1";
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -117,8 +122,7 @@ describe("a project's page", () => {
     fake.designs = [create(DesignSchema, { name: "designs/bb-1.1.3", title: "Rev 1.1.3" }), create(DesignSchema, { name: "designs/other" })];
     fake.packs = [create(RuleSetSchema, { name: "rulesets/a" }), create(RuleSetSchema, { name: "rulesets/b" }), create(RuleSetSchema, { name: "rulesets/c" })];
     const el = mount((e) => projectIsland(e, null, "bench"));
-    await vi.waitFor(() => expect(el.querySelectorAll(".lb-row").length).toBe(1));
-    expect(fake.filters).toContain('project = "projects/bench"');
+    await vi.waitFor(() => expect(fake.filters).toContain('project = "projects/bench"'));
     expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/a", "rulesets/b"]);
     const up = [...el.querySelectorAll("[data-testid=project-rulesets] li[data-ruleset='rulesets/b'] button")].find((b) => b.textContent === "Up") as HTMLButtonElement;
     up.click();
@@ -126,6 +130,42 @@ describe("a project's page", () => {
     expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultRuleSets: ["rulesets/b", "rulesets/a"] }, updateMask: { paths: ["default_rule_sets"] } });
     await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/b", "rulesets/a"]));
     expect([...el.querySelectorAll("[data-testid=add-ruleset] option")].map((o) => o.textContent)).toContain("c");
+  });
+});
+
+// agni issue 2568: the project's page lists each series once, with its latest revision one click from
+// the viewer and the earlier ones folded under it.
+describe("a project's series list", () => {
+  const rev = (id: string, n: number, extra: object = {}) => create(DesignSchema, { name: `designs/${id}`, title: `DV0 r${n}`, series: "series/sdv0", revision: n, entryUri: `mount://uploads/${id}/x/schematic/a.kicad_sch`, ...extra });
+
+  it("opens each series' latest revision in the viewer, and folds the earlier ones with their own", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/pmb", title: "MotherBoard" });
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb", latestRevision: 3 }), create(SeriesSchema, { name: "series/sdv1", title: "DV1", project: "projects/pmb" })];
+    fake.inProject = [rev("d1", 1), rev("d3", 3), rev("d2", 2)];
+    const el = mount((e) => projectIsland(e, null, "pmb"));
+    const row = () => el.querySelector('[data-testid=project-series] li[data-series="series/sdv0"]') as HTMLElement;
+    await vi.waitFor(() => expect(row()?.querySelector(":scope > a.lb-open")?.getAttribute("href")).toBe("/designs/d3/view"));
+    expect(row().dataset.design).toBe("designs/d3");
+    const older = row().querySelector("details.lb-older") as HTMLDetailsElement;
+    expect(older.open).toBe(false);
+    expect(older.querySelector("summary")?.textContent).toBe("2 earlier revisions");
+    expect([...older.querySelectorAll("li[data-design]")].map((li) => [(li as HTMLElement).dataset.design, li.querySelector(".lb-revision")?.textContent, li.querySelector("a.lb-open")?.getAttribute("href")])).toEqual([
+      ["designs/d2", "@2", "/designs/d2/view"],
+      ["designs/d1", "@1", "/designs/d1/view"],
+    ]);
+    // The designs are not listed a second time.
+    expect(el.querySelectorAll(".lb-series").length).toBe(0);
+    const empty = el.querySelector('[data-testid=project-series] li[data-series="series/sdv1"]') as HTMLElement;
+    expect(empty.querySelector("details.lb-older")).toBeNull();
+    expect(empty.querySelector("a.lb-open")).toBeNull();
+  });
+
+  it("says when the project has no designs yet", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/pmb", title: "MotherBoard" });
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb" })];
+    fake.inProject = [];
+    const el = mount((e) => projectIsland(e, null, "pmb"));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="project-no-designs"]')?.textContent).toBe("No designs in this project yet."));
   });
 });
 
@@ -202,15 +242,14 @@ describe("a linked rule set", () => {
     select.value = "rules";
     select.dispatchEvent(new Event("change"));
     expect((form.querySelector("input[name=ref]") as HTMLInputElement).value).toBe("main");
-    const id = form.querySelector("input[name=id]") as HTMLInputElement;
-    id.value = "house";
-    id.dispatchEvent(new Event("input", { bubbles: true }));
+    // agni issue 2568: the form asks for no id, and the server takes project.yaml's name.
+    expect(form.querySelector("input[name=id]")).toBeNull();
     const path = form.querySelector("input[name=path]") as HTMLInputElement;
     path.value = "/rules/";
     path.dispatchEvent(new Event("input", { bubbles: true }));
     form.requestSubmit();
     await vi.waitFor(() => expect(fake.links.length).toBe(1));
-    expect(fake.links[0]).toEqual({ ruleSetId: "house", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
+    expect(fake.links[0]).toEqual({ ruleSetId: "", title: "", source: { mount: "rules", path: "rules", ref: "main" } });
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/rulesets/house"));
     vi.unstubAllGlobals();
   });
@@ -220,6 +259,8 @@ describe("the projects page", () => {
   it("makes a project from a title alone, and the server picks its id", async () => {
     const el = mount((e) => projectsIsland(e, null));
     const form = el.querySelector("[data-testid=new-project]") as HTMLElement;
+    // agni issue 2568: the form asks for no id.
+    expect(form.querySelector('input[name="id"]')).toBeNull();
     const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
     const title = form.querySelector('input[name="title"]') as HTMLInputElement;
@@ -228,5 +269,17 @@ describe("the projects page", () => {
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
     submit.click();
     await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard" } }]));
+  });
+});
+
+// agni issue 2568: a new rule set or library asks for its folder alone, and takes project.yaml's name.
+describe("keeping a rule set from a project folder", () => {
+  it("asks for the folder alone, with no id", async () => {
+    fake.packs = [];
+    fake.mounts = [];
+    const el = mount((e) => keptListIsland(e, null, RULE_SETS));
+    const form = el.querySelector("[data-testid=kept-upload]") as HTMLElement;
+    expect(form.querySelector("input[name=id]")).toBeNull();
+    expect(form.querySelector("[data-testid=kept-files]")).not.toBeNull();
   });
 });

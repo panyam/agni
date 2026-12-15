@@ -10,17 +10,18 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { projectClient, uploadsClient, workspaceClient } from "./api.js";
-import { DesignList, explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
-import { type Picked } from "./libraryupload.js";
+import { explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
+import { designId, libraryUrl, type Picked } from "./libraryupload.js";
+import { byRevision } from "./seriespanels.jsx";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
-import { importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
+import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
 
 
-// Projects lists the projects a server holds, with the form to make one.
+// Projects lists the projects a server holds, with the form to make one. The form asks for a title
+// alone, and the server picks the id (agni issue 2568).
 function Projects() {
   const [projects, setProjects] = createSignal<Project[]>([]);
   const [status, setStatus] = createSignal("Loading…");
-  const [id, setId] = createSignal("");
   const [title, setTitle] = createSignal("");
   void listProjects()
     .then((ps) => {
@@ -30,7 +31,7 @@ function Projects() {
     .catch((err) => setStatus(explain(err)));
   const make = async () => {
     try {
-      const p = await projectClient().createProject({ projectId: id(), project: { title: title() } });
+      const p = await projectClient().createProject({ projectId: "", project: { title: title() } });
       window.location.assign(projectUrl(lastSegment(p.name)));
     } catch (err) {
       setStatus(explain(err));
@@ -68,12 +69,9 @@ function Projects() {
       >
         <h2>New project</h2>
         <label>
-          Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="empty for one the server picks" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-        </label>
-        <label>
           Title <input name="title" placeholder="Bring-up bench" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
         </label>
-        <button type="submit" class="lb-submit" disabled={!id() && !title().trim()}>
+        <button type="submit" class="lb-submit" disabled={!title().trim()}>
           Create
         </button>
       </form>
@@ -82,8 +80,9 @@ function Projects() {
 }
 
 // ProjectSeries lists the series a project holds, each with its title and latest revision, and makes
-// one (agni issue 2442).
-function ProjectSeries(props: { project: string }) {
+// one (agni issue 2442). designs are the project's designs. Each series opens its latest one in the
+// viewer, and folds the earlier ones under it, each with its own button (agni issue 2568).
+function ProjectSeries(props: { project: string; designs: Design[] }) {
   const [series, setSeries] = createSignal<Series[]>([]);
   const [title, setTitle] = createSignal("");
   const [status, setStatus] = createSignal("");
@@ -103,19 +102,17 @@ function ProjectSeries(props: { project: string }) {
   return (
     <>
       <h2>Series</h2>
+      <p class="lb-note">A project's designs are the revisions in its series. A design moves with its series.</p>
+      <Show when={props.designs.length === 0}>
+        <p class="lb-note" data-testid="project-no-designs">
+          No designs in this project yet.
+        </p>
+      </Show>
       <Show when={series().length > 0} fallback={<p class="lb-note">No series in this project yet.</p>}>
         <ul class="lb-list" data-testid="project-series">
           <For each={series()}>
             {(s) => (
-              <li class="lb-row" data-series={s.name}>
-                <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
-                  <span class="lb-label">{s.title || lastSegment(s.name)}</span>
-                  <span class="lb-id">{lastSegment(s.name)}</span>
-                </a>
-                <Show when={s.latestRevision > 0}>
-                  <span class="lb-revision">@{s.latestRevision}</span>
-                </Show>
-              </li>
+              <SeriesRow series={s} designs={byRevision(props.designs.filter((d) => d.series === s.name)).reverse()} />
             )}
           </For>
         </ul>
@@ -138,8 +135,54 @@ function ProjectSeries(props: { project: string }) {
   );
 }
 
-// ProjectPage shows one project: its series, its designs, in the design list's form, and its
-// default rule sets.
+// SeriesRow is one series on its project's page, with designs newest first. Its latest design opens
+// in the viewer from the row, and the earlier ones wait under a closed disclosure.
+function SeriesRow(props: { series: Series; designs: Design[] }) {
+  const s = props.series;
+  const latest = () => props.designs[0];
+  const open = (d: Design | undefined) => (
+    <Show when={d?.entryUri ? d : undefined}>
+      {(x) => (
+        <a class="lb-open" href={designViewUrl(x().name, [])}>
+          Open in viewer
+        </a>
+      )}
+    </Show>
+  );
+  return (
+    <li class="lb-row lb-series-row" data-series={s.name} data-design={latest()?.name}>
+      <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
+        <span class="lb-label">{s.title || lastSegment(s.name)}</span>
+        <span class="lb-id">{lastSegment(s.name)}</span>
+      </a>
+      <Show when={s.latestRevision > 0}>
+        <span class="lb-revision">@{s.latestRevision}</span>
+      </Show>
+      {open(latest())}
+      <Show when={props.designs.length > 1}>
+        <details class="lb-older">
+          <summary>{`${props.designs.length - 1} earlier revision${props.designs.length > 2 ? "s" : ""}`}</summary>
+          <ul class="lb-list">
+            <For each={props.designs.slice(1)}>
+              {(d) => (
+                <li class="lb-row" data-design={d.name}>
+                  <span class="lb-revision">@{d.revision}</span>
+                  <a class="lb-link" href={libraryUrl(designId(d.name))}>
+                    <span class="lb-label">{d.title || designId(d.name)}</span>
+                  </a>
+                  <span class="lb-when">{when(d)}</span>
+                  {open(d)}
+                </li>
+              )}
+            </For>
+          </ul>
+        </details>
+      </Show>
+    </li>
+  );
+}
+
+// ProjectPage shows one project: its series, each with its designs, and its default rule sets.
 function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
@@ -173,7 +216,7 @@ function ProjectPage(props: { id: string }) {
           <>
             <h2 class="lb-title">{p().title || props.id}</h2>
             <p class="lb-meta">{name}</p>
-            <ProjectSeries project={name} />
+            <ProjectSeries project={name} designs={designs()} />
             <h2>Default rule sets</h2>
             <p class="lb-note">A check of this project's designs applies these first, in this order, after each design's libraries.</p>
             <ol class="lb-packs" data-testid="project-rulesets">
@@ -195,11 +238,6 @@ function ProjectPage(props: { id: string }) {
             </ol>
             <Show when={unused().length > 0}>
               <AddOne label="Add a rule set" testid="add-ruleset" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultRuleSets, k])} />
-            </Show>
-            <h2>Designs</h2>
-            <p class="lb-note">The designs in this project's series. A design moves with its series.</p>
-            <Show when={designs().length > 0} fallback={<p class="lb-note">No designs in this project yet.</p>}>
-              <DesignList designs={designs()} />
             </Show>
           </>
         )}
@@ -276,10 +314,9 @@ function KeptList(props: { kind: KeptKind }) {
   );
 }
 
-// KeptUpload keeps a library or a rule set from a dropped project folder. With no id, the project's
-// name is the id.
+// KeptUpload keeps a library or a rule set from a dropped project folder. A new one asks for no id,
+// and the server takes project.yaml's name (agni issue 2568). A replace names the one it replaces.
 function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone: (k: Kept) => void }) {
-  const [id, setId] = createSignal(props.id ?? "");
   const [picked, setPicked] = createSignal<Picked | null>(null);
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);
@@ -289,7 +326,7 @@ function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone:
     setBusy(true);
     setStatus(`Sending the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await importKept(props.kind.calls(), uploadsClient(), { id: id(), title: "" }, files));
+      props.onDone(await importKept(props.kind.calls(), uploadsClient(), { id: props.id ?? "", title: "" }, files));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -306,11 +343,6 @@ function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone:
       }}
     >
       <h2>{props.label}</h2>
-      <Show when={props.id === undefined}>
-        <label>
-          Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="the project's name" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-        </label>
-      </Show>
       <FilePicker label="Drop a project folder, with its project.yaml at the top, or" testid="kept-files" onPick={setPicked} />
       <Show when={picked()}>{(p) => <p class="lb-note">{Object.keys(p()).length} files picked; only the ones its {props.kind.noun} sections name are sent</p>}</Show>
       <button type="submit" class="lb-submit" disabled={busy() || !picked()}>
@@ -325,10 +357,10 @@ function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone:
 
 // KeptLink reads a library or a rule set from a project folder in a mount, at a ref, and follows the
 // ref when it names a branch or nothing (agni issue 1801). It names the mount, the folder holding
-// project.yaml, and the ref, as `agni rulesets link` takes them.
+// project.yaml, and the ref, as `agni rulesets link` takes them. It asks for no id, and the server
+// takes project.yaml's name (agni issue 2568).
 function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
   const [mounts, setMounts] = createSignal<Mount[]>([]);
-  const [id, setId] = createSignal("");
   const [mount, setMount] = createSignal("");
   const [path, setPath] = createSignal("");
   const [ref, setRef] = createSignal("");
@@ -347,7 +379,7 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
     setBusy(true);
     setStatus(`Reading the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await linkKept(props.kind.calls(), { id: id(), mount: mount(), path: path(), ref: ref() }));
+      props.onDone(await linkKept(props.kind.calls(), { id: "", mount: mount(), path: path(), ref: ref() }));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -365,9 +397,6 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
     >
       <h2>Link a {props.kind.noun} from a mount</h2>
       <p class="lb-note">The server reads the folder's project.yaml. A branch, or no ref, is followed, so a push moves the {props.kind.noun}. A tag or commit pins it.</p>
-      <label>
-        Id <input name="id" pattern="[a-z0-9][a-z0-9._\-]*" placeholder="the project's name" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
-      </label>
       <label>
         Mount{" "}
         <select name="mount" value={mount()} onChange={(e) => choose(e.currentTarget.value)}>

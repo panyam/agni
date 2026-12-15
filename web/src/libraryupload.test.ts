@@ -4,7 +4,7 @@ import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ArtifactSchema, ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { addArtifact, slotId, groupBySeries, importFolder, leftOutOf, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
+import { addArtifact, slotId, groupBySeries, importFolder, leftOutOf, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickedFolder, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -16,6 +16,16 @@ describe("stripCommonFolder", () => {
   it("drops the folder a dropped folder's files share, and leaves loose files alone", () => {
     expect(Object.keys(stripCommonFolder({ "bb/a.kicad_sch": bytes("a"), "bb/sub/b.kicad_sch": bytes("b") })).sort()).toEqual(["a.kicad_sch", "sub/b.kicad_sch"]);
     expect(Object.keys(stripCommonFolder({ "a.edn": bytes("a"), "bb/b.edn": bytes("b") })).sort()).toEqual(["a.edn", "bb/b.edn"]);
+  });
+});
+
+// agni issue 2568: a new design with no title takes its folder's name.
+describe("pickedFolder", () => {
+  it("names the folder every picked path shares, and nothing for loose files", () => {
+    expect(pickedFolder({ "jetson-cut/a.kicad_sch": bytes("a"), "jetson-cut/sub/b.kicad_sch": bytes("b") })).toBe("jetson-cut");
+    expect(pickedFolder({ "a.edn": bytes("a"), "bb/b.edn": bytes("b") })).toBe("");
+    expect(pickedFolder({ "a.edn": bytes("a") })).toBe("");
+    expect(pickedFolder({})).toBe("");
   });
 });
 

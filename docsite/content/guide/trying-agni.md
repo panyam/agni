@@ -32,8 +32,8 @@ also starts the datasheet workbench on port 8090, over a `./datasheets` folder.
 
 ## Keeping your own designs
 
-Say you have a board that isn't in the designs folder. Open <http://localhost:8080/designs/>, give
-the design an id, and drop its folder on the form. The server keeps a copy in its store, and the
+Say you have a board that isn't in the designs folder. Open <http://localhost:8080/designs/>, press
+**New**, and drop its folder on the form. The server keeps a copy in its store, and the
 designs page lists it beside the mounted ones. From a terminal, `agni designs push <folder> --remote
 http://localhost:8080` does the same.
 
