@@ -120,6 +120,10 @@ message Design {
   map<string, string> attributes = 14;     // un-promoted named properties (escape hatch)
   repeated FidelityFragment fidelity = 15;  // format-fidelity layer
   Provenance prov = 16;
+  // approved_parts are the parts the design's libraries approve, each with every maker part it may
+  // be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+  // a placement against each approved source.
+  repeated ApprovedPart approved_parts = 19;
 }
 
 // InputDiagnostics groups the problems that the reader (front-end) detects while building the IR.
@@ -986,11 +990,30 @@ message Constraint {
 }
 
 // BomLine is one bill-of-materials line covering one or more ref_des.
+// ApprovedPart is one part a team approves, with every maker part it may be built with (agni issue
+// 2503). A placement takes it when its BOM line's part_number, or its own part number, equals
+// part_number. A check judges the placement against each source's datasheet entry, and passes it
+// only when every source passes. So list the part the design names among sources too.
+message ApprovedPart {
+  string part_number = 1;
+  repeated PartSource sources = 2;
+}
+
+// PartSource is one maker's part: its part number and the maker as the team writes it.
+message PartSource {
+  string mpn = 1;
+  string manufacturer = 2;
+}
+
 message BomLine {
   repeated string ref_des = 1;
   string mpn = 2;
   string manufacturer = 3;
   int32 quantity = 4;
+  // part_number is the team's own number for the line's part, read from the mapping's
+  // part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+  // names none.
+  string part_number = 5;
   map<string, string> attributes = 14;
   Provenance prov = 16;
 }
