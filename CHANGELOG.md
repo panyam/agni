@@ -8,6 +8,27 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.7] - 2026-12-15
+
+A split team install opens what its serve pods never had prepared: compare reads a stored design picked from the tree by name, and a view nobody prepared offers to prepare it through ingest. Serve pods offer no Files. Ten guide pages are shorter, with figures. Full write-up in [`RELEASES/v0.19.7.md`](RELEASES/v0.19.7.md).
+
+### Added
+
+- `SnapshotService.PrepareSnapshot`, passed on to ingest by a serve pod, and `prepare_on_demand` (PR 2630).
+- The `PartsUnprepared` detail and the TypeScript client's `partsUnprepared` (PR 2630).
+- The viewer's "Prepare it?" prompt for a view a serve pod refused (PR 2630).
+
+### Changed
+
+- `Ingest` reads a stored design's entry path as the design by name (PR 2629).
+- A `--role serve` pod offers no Files (PR 2622).
+- The guide is shorter with more figures, and a code block caps at about 25 lines (PRs 2618, 2619, 2620, 2623).
+
+### Fixed
+
+- The docsite deploys again, with KiCad's models in one samples tarball (PR 2626).
+- The sizing guide's telemetry figure no longer draws an arrow through a caption.
+
 ## [v0.19.6] - 2026-12-15
 
 A project names the libraries its designs read under, and a server names default ones. The datasheet corpus lives in the store, and the team install moves its corpus there. The canvas bar is one row with a status bar, and Windows CI passes. Full write-up in [`RELEASES/v0.19.6.md`](RELEASES/v0.19.6.md).
