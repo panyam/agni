@@ -2,5 +2,3 @@
 # of Antmicro's Jetson AGX Thor baseboard small enough to commit, so the gate can walk it.
 name: cross-probe
 title: Cross-probe walk project
-# queries/ holds the sets `agni query --set` names, such as where-drawn (agni issue 2591).
-queries: [queries]
