@@ -7,8 +7,10 @@ import { ConnectError } from "@connectrpc/connect";
 import { TextPositionSchema, type TextPosition } from "./gen/agni/v1/webapi/query_pb.js";
 import {
   BlobsMissingSchema,
+  PartsUnpreparedSchema,
   SnapshotUnavailableSchema,
   type BlobsMissing,
+  type PartsUnprepared,
   type SnapshotUnavailable,
 } from "./gen/agni/v1/webapi/snapshot_pb.js";
 
@@ -34,4 +36,13 @@ export function snapshotUnavailable(err: unknown): SnapshotUnavailable | undefin
  */
 export function blobsMissing(err: unknown): BlobsMissing | undefined {
   return ConnectError.from(err).findDetails(BlobsMissingSchema)[0];
+}
+
+/**
+ * partsUnprepared says which snapshot a --role serve host refused because nobody prepared its parts,
+ * and which parts it lacked (agni issue 2628). It comes with failed_precondition. A host that lists
+ * the prepare_on_demand feature takes SnapshotService.PrepareSnapshot for it.
+ */
+export function partsUnprepared(err: unknown): PartsUnprepared | undefined {
+  return ConnectError.from(err).findDetails(PartsUnpreparedSchema)[0];
 }
