@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 230" role="img" aria-labelledby="sizing-peak-and-kept-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="sizing-peak-and-kept-title">Memory over one cold open of the Jetson AGX Thor baseboard. The server starts at its idle heap, rises to a peak of 333 MiB while it reads the board, then settles to 127 MiB above idle, which it keeps for the viewer. A pod's memory limit has to sit above the peak, not only above what the server keeps.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">MEMORY</text>
+    <text x="560" y="206">TIME</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 40 26 L 40 190 L 620 190"/>
+  </g>
+  <path d="M 40 40 L 620 40" stroke="var(--accent-color)" stroke-width="1.2" stroke-dasharray="5 4" fill="none"/>
+  <text x="616" y="34" text-anchor="end" font-size="10.5" fill="var(--accent-color)">the pod's memory limit</text>
+  <path d="M 40 172 L 150 172 C 175 172 180 80 205 76 C 235 72 250 70 270 74 C 300 82 310 138 340 140 L 620 140" stroke="currentColor" stroke-width="1.6" fill="none"/>
+  <g stroke="currentColor" stroke-width="1" opacity="0.3" fill="none" stroke-dasharray="2 3">
+    <path d="M 40 172 L 620 172"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="48" y="166">idle server</text>
+    <text x="150" y="186" text-anchor="middle">open starts</text>
+    <text x="356" y="132">kept for the viewer, 127 MiB above idle</text>
+  </g>
+  <g fill="currentColor" font-size="11.5">
+    <text x="286" y="66">peak 333 MiB</text>
+    <text x="286" y="80" font-size="10.5" opacity="0.6">while it reads the board</text>
+  </g>
+</svg>
