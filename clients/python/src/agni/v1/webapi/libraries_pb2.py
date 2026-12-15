@@ -24,6 +24,7 @@ _sym_db = _symbol_database.Default()
 
 from agni.v1.config import bom_pb2 as agni_dot_v1_dot_config_dot_bom__pb2
 from agni.v1.config import naming_pb2 as agni_dot_v1_dot_config_dot_naming__pb2
+from agni.v1.ir import ir_pb2 as agni_dot_v1_dot_ir_dot_ir__pb2
 from agni.v1.webapi import config_pb2 as agni_dot_v1_dot_webapi_dot_config__pb2
 from agni.v1.webapi import designs_pb2 as agni_dot_v1_dot_webapi_dot_designs__pb2
 from agni.v1.webapi import snapshot_pb2 as agni_dot_v1_dot_webapi_dot_snapshot__pb2
@@ -32,7 +33,7 @@ from google.protobuf import field_mask_pb2 as google_dot_protobuf_dot_field__mas
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1e\x61gni/v1/webapi/libraries.proto\x12\x0e\x61gni.v1.webapi\x1a\x18\x61gni/v1/config/bom.proto\x1a\x1b\x61gni/v1/config/naming.proto\x1a\x1b\x61gni/v1/webapi/config.proto\x1a\x1c\x61gni/v1/webapi/designs.proto\x1a\x1d\x61gni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x03\n\rLibraryConfig\x12(\n\x10symbol_path_uris\x18\x01 \x03(\tR\x0esymbolPathUris\x12!\n\x0clibrary_uris\x18\x02 \x03(\tR\x0blibraryUris\x12\x46\n\x0flibrary_modules\x18\x03 \x03(\x0b\x32\x1d.agni.v1.webapi.LibraryModuleR\x0elibraryModules\x12Q\n\x0clibrary_docs\x18\x04 \x03(\x0b\x32..agni.v1.webapi.LibraryConfig.LibraryDocsEntryR\x0blibraryDocs\x12,\n\x03\x62om\x18\x05 \x01(\x0b\x32\x1a.agni.v1.config.BomMappingR\x03\x62om\x12\x37\n\x07lexicon\x18\x06 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\x07lexicon\x1a>\n\x10LibraryDocsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xb9\x02\n\x07Library\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x35\n\x06\x63onfig\x18\x03 \x01(\x0b\x32\x1d.agni.v1.webapi.LibraryConfigR\x06\x63onfig\x12\x32\n\x05\x66iles\x18\x04 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x10\n\x03uri\x18\x05 \x01(\tR\x03uri\x12\x12\n\x04hash\x18\x06 \x01(\tR\x04hash\x12;\n\x0bupdate_time\x18\x07 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x36\n\x06source\x18\x08 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\"h\n\x14\x43reateLibraryRequest\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12\x31\n\x07library\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.LibraryR\x07library\"\'\n\x11GetLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"j\n\x14ListLibrariesRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"v\n\x15ListLibrariesResponse\x12\x35\n\tlibraries\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.LibraryR\tlibraries\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x86\x01\n\x14UpdateLibraryRequest\x12\x31\n\x07library\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.LibraryR\x07library\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"*\n\x14\x44\x65leteLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\x84\x01\n\x19ImportLibraryFilesRequest\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12\x32\n\x05\x66iles\x18\x02 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"\x81\x01\n\x12LinkLibraryRequest\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12\x36\n\x06source\x18\x02 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"*\n\x14UnlinkLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"(\n\x12SyncLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\xa4\x01\n\x13SyncLibraryResponse\x12\x31\n\x07library\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.LibraryR\x07library\x12!\n\x0c\x66rom_version\x18\x02 \x01(\tR\x0b\x66romVersion\x12\x1d\n\nto_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n\x07\x63hanged\x18\x04 \x01(\x08R\x07\x63hanged\"c\n\x11LibraryAssignment\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12:\n\nassignment\x18\x02 \x01(\x0b\x32\x1a.agni.v1.config.AssignmentR\nassignment\"M\n\nLibraryKey\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12+\n\x04spec\x18\x02 \x01(\x0b\x32\x17.agni.v1.config.KeySpecR\x04spec\"s\n\x1dListLibraryAssignmentsRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n\tpage_size\x18\x02 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x03 \x01(\tR\tpageToken\"\x8d\x01\n\x1eListLibraryAssignmentsResponse\x12\x43\n\x0b\x61ssignments\x18\x01 \x03(\x0b\x32!.agni.v1.webapi.LibraryAssignmentR\x0b\x61ssignments\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"1\n\x1bGetLibraryAssignmentRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"l\n\x16ListLibraryKeysRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n\tpage_size\x18\x02 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x03 \x01(\tR\tpageToken\"q\n\x17ListLibraryKeysResponse\x12.\n\x04keys\x18\x01 \x03(\x0b\x32\x1a.agni.v1.webapi.LibraryKeyR\x04keys\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"*\n\x14GetLibraryKeyRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"w\n\x14RenderLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x35\n\x06\x63onfig\x18\x02 \x01(\x0b\x32\x1d.agni.v1.webapi.LibraryConfigR\x06\x63onfig\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title2\xe2\t\n\x0eLibraryService\x12N\n\rCreateLibrary\x12$.agni.v1.webapi.CreateLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12H\n\nGetLibrary\x12!.agni.v1.webapi.GetLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12\\\n\rListLibraries\x12$.agni.v1.webapi.ListLibrariesRequest\x1a%.agni.v1.webapi.ListLibrariesResponse\x12N\n\rUpdateLibrary\x12$.agni.v1.webapi.UpdateLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12M\n\rDeleteLibrary\x12$.agni.v1.webapi.DeleteLibraryRequest\x1a\x16.google.protobuf.Empty\x12X\n\x12ImportLibraryFiles\x12).agni.v1.webapi.ImportLibraryFilesRequest\x1a\x17.agni.v1.webapi.Library\x12J\n\x0bLinkLibrary\x12\".agni.v1.webapi.LinkLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12N\n\rUnlinkLibrary\x12$.agni.v1.webapi.UnlinkLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12V\n\x0bSyncLibrary\x12\".agni.v1.webapi.SyncLibraryRequest\x1a#.agni.v1.webapi.SyncLibraryResponse\x12w\n\x16ListLibraryAssignments\x12-.agni.v1.webapi.ListLibraryAssignmentsRequest\x1a..agni.v1.webapi.ListLibraryAssignmentsResponse\x12\x66\n\x14GetLibraryAssignment\x12+.agni.v1.webapi.GetLibraryAssignmentRequest\x1a!.agni.v1.webapi.LibraryAssignment\x12\x62\n\x0fListLibraryKeys\x12&.agni.v1.webapi.ListLibraryKeysRequest\x1a\'.agni.v1.webapi.ListLibraryKeysResponse\x12Q\n\rGetLibraryKey\x12$.agni.v1.webapi.GetLibraryKeyRequest\x1a\x1a.agni.v1.webapi.LibraryKey\x12S\n\rRenderLibrary\x12$.agni.v1.webapi.RenderLibraryRequest\x1a\x1c.agni.v1.webapi.RenderedPackB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1e\x61gni/v1/webapi/libraries.proto\x12\x0e\x61gni.v1.webapi\x1a\x18\x61gni/v1/config/bom.proto\x1a\x1b\x61gni/v1/config/naming.proto\x1a\x13\x61gni/v1/ir/ir.proto\x1a\x1b\x61gni/v1/webapi/config.proto\x1a\x1c\x61gni/v1/webapi/designs.proto\x1a\x1d\x61gni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdf\x03\n\rLibraryConfig\x12(\n\x10symbol_path_uris\x18\x01 \x03(\tR\x0esymbolPathUris\x12!\n\x0clibrary_uris\x18\x02 \x03(\tR\x0blibraryUris\x12\x46\n\x0flibrary_modules\x18\x03 \x03(\x0b\x32\x1d.agni.v1.webapi.LibraryModuleR\x0elibraryModules\x12Q\n\x0clibrary_docs\x18\x04 \x03(\x0b\x32..agni.v1.webapi.LibraryConfig.LibraryDocsEntryR\x0blibraryDocs\x12,\n\x03\x62om\x18\x05 \x01(\x0b\x32\x1a.agni.v1.config.BomMappingR\x03\x62om\x12\x37\n\x07lexicon\x18\x06 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\x07lexicon\x12?\n\x0e\x61pproved_parts\x18\x07 \x03(\x0b\x32\x18.agni.v1.ir.ApprovedPartR\rapprovedParts\x1a>\n\x10LibraryDocsEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xb9\x02\n\x07Library\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x35\n\x06\x63onfig\x18\x03 \x01(\x0b\x32\x1d.agni.v1.webapi.LibraryConfigR\x06\x63onfig\x12\x32\n\x05\x66iles\x18\x04 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x10\n\x03uri\x18\x05 \x01(\tR\x03uri\x12\x12\n\x04hash\x18\x06 \x01(\tR\x04hash\x12;\n\x0bupdate_time\x18\x07 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x36\n\x06source\x18\x08 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\"h\n\x14\x43reateLibraryRequest\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12\x31\n\x07library\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.LibraryR\x07library\"\'\n\x11GetLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"j\n\x14ListLibrariesRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"v\n\x15ListLibrariesResponse\x12\x35\n\tlibraries\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.LibraryR\tlibraries\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x86\x01\n\x14UpdateLibraryRequest\x12\x31\n\x07library\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.LibraryR\x07library\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"*\n\x14\x44\x65leteLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\x84\x01\n\x19ImportLibraryFilesRequest\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12\x32\n\x05\x66iles\x18\x02 \x03(\x0b\x32\x1c.agni.v1.webapi.SnapshotFileR\x05\x66iles\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"\x81\x01\n\x12LinkLibraryRequest\x12\x1d\n\nlibrary_id\x18\x01 \x01(\tR\tlibraryId\x12\x36\n\x06source\x18\x02 \x01(\x0b\x32\x1e.agni.v1.webapi.ArtifactSourceR\x06source\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\"*\n\x14UnlinkLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"(\n\x12SyncLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"\xa4\x01\n\x13SyncLibraryResponse\x12\x31\n\x07library\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.LibraryR\x07library\x12!\n\x0c\x66rom_version\x18\x02 \x01(\tR\x0b\x66romVersion\x12\x1d\n\nto_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n\x07\x63hanged\x18\x04 \x01(\x08R\x07\x63hanged\"c\n\x11LibraryAssignment\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12:\n\nassignment\x18\x02 \x01(\x0b\x32\x1a.agni.v1.config.AssignmentR\nassignment\"M\n\nLibraryKey\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12+\n\x04spec\x18\x02 \x01(\x0b\x32\x17.agni.v1.config.KeySpecR\x04spec\"s\n\x1dListLibraryAssignmentsRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n\tpage_size\x18\x02 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x03 \x01(\tR\tpageToken\"\x8d\x01\n\x1eListLibraryAssignmentsResponse\x12\x43\n\x0b\x61ssignments\x18\x01 \x03(\x0b\x32!.agni.v1.webapi.LibraryAssignmentR\x0b\x61ssignments\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"1\n\x1bGetLibraryAssignmentRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"l\n\x16ListLibraryKeysRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n\tpage_size\x18\x02 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x03 \x01(\tR\tpageToken\"q\n\x17ListLibraryKeysResponse\x12.\n\x04keys\x18\x01 \x03(\x0b\x32\x1a.agni.v1.webapi.LibraryKeyR\x04keys\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"*\n\x14GetLibraryKeyRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"w\n\x14RenderLibraryRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x35\n\x06\x63onfig\x18\x02 \x01(\x0b\x32\x1d.agni.v1.webapi.LibraryConfigR\x06\x63onfig\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title2\xe2\t\n\x0eLibraryService\x12N\n\rCreateLibrary\x12$.agni.v1.webapi.CreateLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12H\n\nGetLibrary\x12!.agni.v1.webapi.GetLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12\\\n\rListLibraries\x12$.agni.v1.webapi.ListLibrariesRequest\x1a%.agni.v1.webapi.ListLibrariesResponse\x12N\n\rUpdateLibrary\x12$.agni.v1.webapi.UpdateLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12M\n\rDeleteLibrary\x12$.agni.v1.webapi.DeleteLibraryRequest\x1a\x16.google.protobuf.Empty\x12X\n\x12ImportLibraryFiles\x12).agni.v1.webapi.ImportLibraryFilesRequest\x1a\x17.agni.v1.webapi.Library\x12J\n\x0bLinkLibrary\x12\".agni.v1.webapi.LinkLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12N\n\rUnlinkLibrary\x12$.agni.v1.webapi.UnlinkLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12V\n\x0bSyncLibrary\x12\".agni.v1.webapi.SyncLibraryRequest\x1a#.agni.v1.webapi.SyncLibraryResponse\x12w\n\x16ListLibraryAssignments\x12-.agni.v1.webapi.ListLibraryAssignmentsRequest\x1a..agni.v1.webapi.ListLibraryAssignmentsResponse\x12\x66\n\x14GetLibraryAssignment\x12+.agni.v1.webapi.GetLibraryAssignmentRequest\x1a!.agni.v1.webapi.LibraryAssignment\x12\x62\n\x0fListLibraryKeys\x12&.agni.v1.webapi.ListLibraryKeysRequest\x1a\'.agni.v1.webapi.ListLibraryKeysResponse\x12Q\n\rGetLibraryKey\x12$.agni.v1.webapi.GetLibraryKeyRequest\x1a\x1a.agni.v1.webapi.LibraryKey\x12S\n\rRenderLibrary\x12$.agni.v1.webapi.RenderLibraryRequest\x1a\x1c.agni.v1.webapi.RenderedPackB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -42,52 +43,52 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/webapi'
   _globals['_LIBRARYCONFIG_LIBRARYDOCSENTRY']._loaded_options = None
   _globals['_LIBRARYCONFIG_LIBRARYDOCSENTRY']._serialized_options = b'8\001'
-  _globals['_LIBRARYCONFIG']._serialized_start=292
-  _globals['_LIBRARYCONFIG']._serialized_end=706
-  _globals['_LIBRARYCONFIG_LIBRARYDOCSENTRY']._serialized_start=644
-  _globals['_LIBRARYCONFIG_LIBRARYDOCSENTRY']._serialized_end=706
-  _globals['_LIBRARY']._serialized_start=709
-  _globals['_LIBRARY']._serialized_end=1022
-  _globals['_CREATELIBRARYREQUEST']._serialized_start=1024
-  _globals['_CREATELIBRARYREQUEST']._serialized_end=1128
-  _globals['_GETLIBRARYREQUEST']._serialized_start=1130
-  _globals['_GETLIBRARYREQUEST']._serialized_end=1169
-  _globals['_LISTLIBRARIESREQUEST']._serialized_start=1171
-  _globals['_LISTLIBRARIESREQUEST']._serialized_end=1277
-  _globals['_LISTLIBRARIESRESPONSE']._serialized_start=1279
-  _globals['_LISTLIBRARIESRESPONSE']._serialized_end=1397
-  _globals['_UPDATELIBRARYREQUEST']._serialized_start=1400
-  _globals['_UPDATELIBRARYREQUEST']._serialized_end=1534
-  _globals['_DELETELIBRARYREQUEST']._serialized_start=1536
-  _globals['_DELETELIBRARYREQUEST']._serialized_end=1578
-  _globals['_IMPORTLIBRARYFILESREQUEST']._serialized_start=1581
-  _globals['_IMPORTLIBRARYFILESREQUEST']._serialized_end=1713
-  _globals['_LINKLIBRARYREQUEST']._serialized_start=1716
-  _globals['_LINKLIBRARYREQUEST']._serialized_end=1845
-  _globals['_UNLINKLIBRARYREQUEST']._serialized_start=1847
-  _globals['_UNLINKLIBRARYREQUEST']._serialized_end=1889
-  _globals['_SYNCLIBRARYREQUEST']._serialized_start=1891
-  _globals['_SYNCLIBRARYREQUEST']._serialized_end=1931
-  _globals['_SYNCLIBRARYRESPONSE']._serialized_start=1934
-  _globals['_SYNCLIBRARYRESPONSE']._serialized_end=2098
-  _globals['_LIBRARYASSIGNMENT']._serialized_start=2100
-  _globals['_LIBRARYASSIGNMENT']._serialized_end=2199
-  _globals['_LIBRARYKEY']._serialized_start=2201
-  _globals['_LIBRARYKEY']._serialized_end=2278
-  _globals['_LISTLIBRARYASSIGNMENTSREQUEST']._serialized_start=2280
-  _globals['_LISTLIBRARYASSIGNMENTSREQUEST']._serialized_end=2395
-  _globals['_LISTLIBRARYASSIGNMENTSRESPONSE']._serialized_start=2398
-  _globals['_LISTLIBRARYASSIGNMENTSRESPONSE']._serialized_end=2539
-  _globals['_GETLIBRARYASSIGNMENTREQUEST']._serialized_start=2541
-  _globals['_GETLIBRARYASSIGNMENTREQUEST']._serialized_end=2590
-  _globals['_LISTLIBRARYKEYSREQUEST']._serialized_start=2592
-  _globals['_LISTLIBRARYKEYSREQUEST']._serialized_end=2700
-  _globals['_LISTLIBRARYKEYSRESPONSE']._serialized_start=2702
-  _globals['_LISTLIBRARYKEYSRESPONSE']._serialized_end=2815
-  _globals['_GETLIBRARYKEYREQUEST']._serialized_start=2817
-  _globals['_GETLIBRARYKEYREQUEST']._serialized_end=2859
-  _globals['_RENDERLIBRARYREQUEST']._serialized_start=2861
-  _globals['_RENDERLIBRARYREQUEST']._serialized_end=2980
-  _globals['_LIBRARYSERVICE']._serialized_start=2983
-  _globals['_LIBRARYSERVICE']._serialized_end=4233
+  _globals['_LIBRARYCONFIG']._serialized_start=313
+  _globals['_LIBRARYCONFIG']._serialized_end=792
+  _globals['_LIBRARYCONFIG_LIBRARYDOCSENTRY']._serialized_start=730
+  _globals['_LIBRARYCONFIG_LIBRARYDOCSENTRY']._serialized_end=792
+  _globals['_LIBRARY']._serialized_start=795
+  _globals['_LIBRARY']._serialized_end=1108
+  _globals['_CREATELIBRARYREQUEST']._serialized_start=1110
+  _globals['_CREATELIBRARYREQUEST']._serialized_end=1214
+  _globals['_GETLIBRARYREQUEST']._serialized_start=1216
+  _globals['_GETLIBRARYREQUEST']._serialized_end=1255
+  _globals['_LISTLIBRARIESREQUEST']._serialized_start=1257
+  _globals['_LISTLIBRARIESREQUEST']._serialized_end=1363
+  _globals['_LISTLIBRARIESRESPONSE']._serialized_start=1365
+  _globals['_LISTLIBRARIESRESPONSE']._serialized_end=1483
+  _globals['_UPDATELIBRARYREQUEST']._serialized_start=1486
+  _globals['_UPDATELIBRARYREQUEST']._serialized_end=1620
+  _globals['_DELETELIBRARYREQUEST']._serialized_start=1622
+  _globals['_DELETELIBRARYREQUEST']._serialized_end=1664
+  _globals['_IMPORTLIBRARYFILESREQUEST']._serialized_start=1667
+  _globals['_IMPORTLIBRARYFILESREQUEST']._serialized_end=1799
+  _globals['_LINKLIBRARYREQUEST']._serialized_start=1802
+  _globals['_LINKLIBRARYREQUEST']._serialized_end=1931
+  _globals['_UNLINKLIBRARYREQUEST']._serialized_start=1933
+  _globals['_UNLINKLIBRARYREQUEST']._serialized_end=1975
+  _globals['_SYNCLIBRARYREQUEST']._serialized_start=1977
+  _globals['_SYNCLIBRARYREQUEST']._serialized_end=2017
+  _globals['_SYNCLIBRARYRESPONSE']._serialized_start=2020
+  _globals['_SYNCLIBRARYRESPONSE']._serialized_end=2184
+  _globals['_LIBRARYASSIGNMENT']._serialized_start=2186
+  _globals['_LIBRARYASSIGNMENT']._serialized_end=2285
+  _globals['_LIBRARYKEY']._serialized_start=2287
+  _globals['_LIBRARYKEY']._serialized_end=2364
+  _globals['_LISTLIBRARYASSIGNMENTSREQUEST']._serialized_start=2366
+  _globals['_LISTLIBRARYASSIGNMENTSREQUEST']._serialized_end=2481
+  _globals['_LISTLIBRARYASSIGNMENTSRESPONSE']._serialized_start=2484
+  _globals['_LISTLIBRARYASSIGNMENTSRESPONSE']._serialized_end=2625
+  _globals['_GETLIBRARYASSIGNMENTREQUEST']._serialized_start=2627
+  _globals['_GETLIBRARYASSIGNMENTREQUEST']._serialized_end=2676
+  _globals['_LISTLIBRARYKEYSREQUEST']._serialized_start=2678
+  _globals['_LISTLIBRARYKEYSREQUEST']._serialized_end=2786
+  _globals['_LISTLIBRARYKEYSRESPONSE']._serialized_start=2788
+  _globals['_LISTLIBRARYKEYSRESPONSE']._serialized_end=2901
+  _globals['_GETLIBRARYKEYREQUEST']._serialized_start=2903
+  _globals['_GETLIBRARYKEYREQUEST']._serialized_end=2945
+  _globals['_RENDERLIBRARYREQUEST']._serialized_start=2947
+  _globals['_RENDERLIBRARYREQUEST']._serialized_end=3066
+  _globals['_LIBRARYSERVICE']._serialized_start=3069
+  _globals['_LIBRARYSERVICE']._serialized_end=4319
 # @@protoc_insertion_point(module_scope)

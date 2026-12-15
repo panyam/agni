@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -50,6 +51,81 @@ type DocLoader interface {
 // doc-IR, with the doc-IR's header and no pages, or nil when none does (agni issue 2577).
 type StoredLoader interface {
 	Stored(ctx context.Context, uri mounts.URI) (*dsapi.Datasheet, *docpb.Document, error)
+}
+
+// DatasheetLoader is a DocLoader that also reads a pushed datasheet's doc-IR by its id, the PDF's
+// hex SHA-256, for a datasheet no folder mounts (agni issue 2595). DatasheetDocument answers nil for
+// a datasheet with no doc-IR yet. DatasheetStored answers the datasheet and its doc-IR's header when
+// its pages are read from parts, or nil when its doc-IR comes whole, as one the corpus derived does.
+type DatasheetLoader interface {
+	DatasheetDocument(ctx context.Context, id string) (*docpb.Document, error)
+	DatasheetStored(ctx context.Context, id string) (*dsapi.Datasheet, *docpb.Document, error)
+}
+
+// DatasheetAnnotations is an AnnotationStore that also keeps a pushed datasheet's overlays by its
+// id. They are the overlays a mounted copy of the same PDF reads, since both are keyed by the PDF's
+// hash (agni issue 2595).
+type DatasheetAnnotations interface {
+	GetDatasheet(ctx context.Context, id string) ([]*dsapi.AnnotationSet, error)
+	SaveDatasheet(ctx context.Context, id, author string, set *dsapi.AnnotationSet) error
+}
+
+// errNoPushedReads is a request naming a pushed datasheet on a server whose ports can't read one.
+var errNoPushedReads = fmt.Errorf("%w: this server reads no pushed datasheets", ErrNoDatasheetStore)
+
+// classifyLoad classifies a load's error as service.ClassifyLoadErr does, and keeps this package's own
+// conditions, a server with no corpus or no datasheet store, for the transport to map.
+func classifyLoad(err error) error {
+	if errors.Is(err, ErrNoDatasheetStore) || errors.Is(err, ErrNoCorpus) {
+		return err
+	}
+	return service.ClassifyLoadErr(err)
+}
+
+// target is the document a request names: a mounted PDF's uri, or a pushed datasheet's id.
+type target struct {
+	uri mounts.URI
+	id  string
+}
+
+// targetOf reads a request's uri and datasheet, exactly one of which names the document.
+func targetOf(uri, datasheet string) (target, error) {
+	switch {
+	case datasheet != "" && uri != "":
+		return target{}, fmt.Errorf("%w: name the document by uri or by datasheet, not both", service.ErrInvalidArgument)
+	case datasheet != "":
+		id, err := datasheetID(datasheet)
+		return target{id: id}, err
+	}
+	u, err := service.ParseArtifactURI(uri)
+	return target{uri: u}, err
+}
+
+// document loads t's doc-IR.
+func (s *DatasheetService) document(ctx context.Context, t target) (*docpb.Document, error) {
+	if t.id == "" {
+		return s.loader.Document(ctx, t.uri)
+	}
+	dl, ok := s.loader.(DatasheetLoader)
+	if !ok {
+		return nil, errNoPushedReads
+	}
+	return dl.DatasheetDocument(ctx, t.id)
+}
+
+// stored answers the pushed datasheet whose page parts hold t's doc-IR, with its header, or nil.
+func (s *DatasheetService) stored(ctx context.Context, t target) (*dsapi.Datasheet, *docpb.Document, error) {
+	if t.id != "" {
+		dl, ok := s.loader.(DatasheetLoader)
+		if !ok {
+			return nil, nil, errNoPushedReads
+		}
+		return dl.DatasheetStored(ctx, t.id)
+	}
+	if sl, ok := s.loader.(StoredLoader); ok {
+		return sl.Stored(ctx, t.uri)
+	}
+	return nil, nil, nil
 }
 
 // DraftStore keeps drafts and publishes them (agni issue 749). A draft is the editing copy of a
@@ -154,16 +230,16 @@ func (s *DatasheetService) WithCandidates(sources ...candidate.Source) *Datashee
 // fails is counted in refused. A request with no part number or symbol is an invalid argument, and
 // a datasheet with no doc-IR answers extracted=false.
 func (s *DatasheetService) ProposeCandidates(ctx context.Context, req *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error) {
-	u, err := service.ParseArtifactURI(req.GetUri())
+	t, err := targetOf(req.GetUri(), req.GetDatasheet())
 	if err != nil {
 		return nil, err
 	}
 	if req.GetMpn() == "" || req.GetSymbol() == "" {
 		return nil, fmt.Errorf("%w: a proposal needs a part number and a symbol", service.ErrInvalidArgument)
 	}
-	d, err := s.loader.Document(ctx, u)
+	d, err := s.document(ctx, t)
 	if err != nil {
-		return nil, service.ClassifyLoadErr(err)
+		return nil, classifyLoad(err)
 	}
 	if d == nil {
 		return &dsapi.ProposeCandidatesResponse{}, nil
@@ -196,28 +272,30 @@ func (s *DatasheetService) ProposeCandidates(ctx context.Context, req *dsapi.Pro
 // with an empty region overlay. A load or parse failure is classified as an invalid argument, while
 // an unknown mount or containment violation keeps its loader classification.
 func (s *DatasheetService) GetDocument(ctx context.Context, req *dsapi.GetDocumentRequest) (*dsapi.GetDocumentResponse, error) {
-	u, err := service.ParseArtifactURI(req.GetUri())
+	t, err := targetOf(req.GetUri(), req.GetDatasheet())
 	if err != nil {
 		return nil, err
 	}
-	if sl, ok := s.loader.(StoredLoader); ok && req.GetPagesFromParts() {
-		ds, header, err := sl.Stored(ctx, u)
+	// Extract reads a mounted PDF, so a pushed datasheet's pages come from a push or a preparer.
+	extract := t.id == "" && s.extractor.Available()
+	if req.GetPagesFromParts() {
+		ds, header, err := s.stored(ctx, t)
 		if err != nil {
-			return nil, service.ClassifyLoadErr(err)
+			return nil, classifyLoad(err)
 		}
 		if ds != nil {
 			return &dsapi.GetDocumentResponse{Extracted: ds.GetPagesPresent() > 0, Document: header, Datasheet: ds.GetName(),
-				PagesPresent: ds.GetPagesPresent(), ExtractAvailable: s.extractor.Available()}, nil
+				PagesPresent: ds.GetPagesPresent(), ExtractAvailable: extract}, nil
 		}
 	}
-	d, err := s.loader.Document(ctx, u)
+	d, err := s.document(ctx, t)
 	if err != nil {
-		return nil, service.ClassifyLoadErr(err)
+		return nil, classifyLoad(err)
 	}
 	if d == nil {
-		return &dsapi.GetDocumentResponse{Extracted: false, ExtractAvailable: s.extractor.Available()}, nil
+		return &dsapi.GetDocumentResponse{Extracted: false, ExtractAvailable: extract}, nil
 	}
-	return &dsapi.GetDocumentResponse{Extracted: true, Document: d, PagesPresent: int32(len(d.GetPages())), ExtractAvailable: s.extractor.Available()}, nil // #nosec G115 -- a document's pages fit its int32 page_count
+	return &dsapi.GetDocumentResponse{Extracted: true, Document: d, PagesPresent: int32(len(d.GetPages())), ExtractAvailable: extract}, nil // #nosec G115 -- a document's pages fit its int32 page_count
 }
 
 // ExtractDocIR runs the configured doc-IR producer over the datasheet and returns the produced
@@ -269,11 +347,30 @@ func (s *DatasheetService) ListDrafts(ctx context.Context, req *dsapi.ListDrafts
 			return nil, err
 		}
 	}
+	hash := req.GetContentHash()
+	if hash != "" && req.GetDocumentUri() != "" {
+		return nil, fmt.Errorf("%w: list drafts by document_uri or by content_hash, not both", service.ErrInvalidArgument)
+	}
 	ds, err := s.drafts.ListByDocument(ctx, req.GetDocumentUri())
 	if err != nil {
 		return nil, err
 	}
+	if hash != "" {
+		ds = slices.DeleteFunc(ds, func(d *dsapi.Draft) bool { return !citesHash(d, hash) })
+	}
 	return &dsapi.ListDraftsResponse{Drafts: ds}, nil
+}
+
+// citesHash reports whether one of d's SourceDocs is the PDF whose content hash is hash. The
+// workbench writes a datasheet's hash into the SourceDoc it cites, from a mount or a pushed page
+// alike (agni issue 2595).
+func citesHash(d *dsapi.Draft, hash string) bool {
+	for _, doc := range d.GetSpec().GetDocs() {
+		if doc.GetContentHash() == hash {
+			return true
+		}
+	}
+	return false
 }
 
 // SaveDraft persists a draft with optimistic concurrency. A version mismatch surfaces as ErrConflict
@@ -384,13 +481,20 @@ func toProblems(found []param.Problem) []*dsapi.ValidationProblem {
 // GetAnnotations returns the region-annotation overlay for a datasheet as the union of every
 // author's overlay. An empty union (nobody has annotated) is a normal state, not an error.
 func (s *DatasheetService) GetAnnotations(ctx context.Context, req *dsapi.GetAnnotationsRequest) (*dsapi.GetAnnotationsResponse, error) {
-	u, err := service.ParseArtifactURI(req.GetUri())
+	t, err := targetOf(req.GetUri(), req.GetDatasheet())
 	if err != nil {
 		return nil, err
 	}
-	sets, err := s.annotations.Get(ctx, u)
+	var sets []*dsapi.AnnotationSet
+	if t.id == "" {
+		sets, err = s.annotations.Get(ctx, t.uri)
+	} else if da, ok := s.annotations.(DatasheetAnnotations); ok {
+		sets, err = da.GetDatasheet(ctx, t.id)
+	} else {
+		err = errNoPushedReads
+	}
 	if err != nil {
-		return nil, service.ClassifyLoadErr(err)
+		return nil, classifyLoad(err)
 	}
 	return &dsapi.GetAnnotationsResponse{Sets: sets}, nil
 }
@@ -400,7 +504,7 @@ func (s *DatasheetService) GetAnnotations(ctx context.Context, req *dsapi.GetAnn
 // an empty author is an invalid argument (the author names the file and cannot be inferred). A server
 // with no corpus to keep annotations in reports ErrNoCorpus.
 func (s *DatasheetService) SaveAnnotations(ctx context.Context, req *dsapi.SaveAnnotationsRequest) (*dsapi.SaveAnnotationsResponse, error) {
-	u, err := service.ParseArtifactURI(req.GetUri())
+	t, err := targetOf(req.GetUri(), req.GetDatasheet())
 	if err != nil {
 		return nil, err
 	}
@@ -411,11 +515,19 @@ func (s *DatasheetService) SaveAnnotations(ctx context.Context, req *dsapi.SaveA
 	if set.GetAuthor() == "" {
 		return nil, fmt.Errorf("%w: SaveAnnotations requires a non-empty author", service.ErrInvalidArgument)
 	}
-	if err := s.annotations.Save(ctx, u, set.GetAuthor(), set); err != nil {
+	save := func() error { return s.annotations.Save(ctx, t.uri, set.GetAuthor(), set) }
+	if t.id != "" {
+		da, ok := s.annotations.(DatasheetAnnotations)
+		if !ok {
+			return nil, errNoPushedReads
+		}
+		save = func() error { return da.SaveDatasheet(ctx, t.id, set.GetAuthor(), set) }
+	}
+	if err := save(); err != nil {
 		if errors.Is(err, ErrNoCorpus) {
 			return nil, err
 		}
-		return nil, service.ClassifyLoadErr(err)
+		return nil, classifyLoad(err)
 	}
 	return &dsapi.SaveAnnotationsResponse{}, nil
 }

@@ -128,8 +128,9 @@ public interface ReviewItemOrBuilder extends
 
   /**
    * <pre>
-   * The datasheet facts this item needed and did not find, when outcome is needs-data.
-   * Empty for every other outcome.
+   * The datasheet facts this item needed and did not find. On needs-data they are why the item
+   * could not be answered. On any other outcome they name the parts a rule skipped for want of a
+   * value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
    * </pre>
    *
    * <code>repeated .agni.v1.checks.UnmetDependency unmet = 6 [json_name = "unmet"];</code>
@@ -138,8 +139,9 @@ public interface ReviewItemOrBuilder extends
       getUnmetList();
   /**
    * <pre>
-   * The datasheet facts this item needed and did not find, when outcome is needs-data.
-   * Empty for every other outcome.
+   * The datasheet facts this item needed and did not find. On needs-data they are why the item
+   * could not be answered. On any other outcome they name the parts a rule skipped for want of a
+   * value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
    * </pre>
    *
    * <code>repeated .agni.v1.checks.UnmetDependency unmet = 6 [json_name = "unmet"];</code>
@@ -147,8 +149,9 @@ public interface ReviewItemOrBuilder extends
   io.github.panyam.agni.v1.checks.UnmetDependency getUnmet(int index);
   /**
    * <pre>
-   * The datasheet facts this item needed and did not find, when outcome is needs-data.
-   * Empty for every other outcome.
+   * The datasheet facts this item needed and did not find. On needs-data they are why the item
+   * could not be answered. On any other outcome they name the parts a rule skipped for want of a
+   * value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
    * </pre>
    *
    * <code>repeated .agni.v1.checks.UnmetDependency unmet = 6 [json_name = "unmet"];</code>
@@ -156,8 +159,9 @@ public interface ReviewItemOrBuilder extends
   int getUnmetCount();
   /**
    * <pre>
-   * The datasheet facts this item needed and did not find, when outcome is needs-data.
-   * Empty for every other outcome.
+   * The datasheet facts this item needed and did not find. On needs-data they are why the item
+   * could not be answered. On any other outcome they name the parts a rule skipped for want of a
+   * value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
    * </pre>
    *
    * <code>repeated .agni.v1.checks.UnmetDependency unmet = 6 [json_name = "unmet"];</code>
@@ -166,8 +170,9 @@ public interface ReviewItemOrBuilder extends
       getUnmetOrBuilderList();
   /**
    * <pre>
-   * The datasheet facts this item needed and did not find, when outcome is needs-data.
-   * Empty for every other outcome.
+   * The datasheet facts this item needed and did not find. On needs-data they are why the item
+   * could not be answered. On any other outcome they name the parts a rule skipped for want of a
+   * value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
    * </pre>
    *
    * <code>repeated .agni.v1.checks.UnmetDependency unmet = 6 [json_name = "unmet"];</code>

@@ -84,6 +84,9 @@ type GetDocumentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// uri names the datasheet document.
 	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+	// mounts (agni issue 2595). Give one of the two.
+	Datasheet string `protobuf:"bytes,3,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
 	// pages_from_parts says the caller reads a pushed datasheet's pages from their parts (agni issue
 	// 2577). When the doc-IR is a pushed datasheet's, the answer then carries its header with no pages
 	// and names the datasheet, and the caller fetches its catalog and pages. Without it, the answer
@@ -126,6 +129,13 @@ func (*GetDocumentRequest) Descriptor() ([]byte, []int) {
 func (x *GetDocumentRequest) GetUri() string {
 	if x != nil {
 		return x.Uri
+	}
+	return ""
+}
+
+func (x *GetDocumentRequest) GetDatasheet() string {
+	if x != nil {
+		return x.Datasheet
 	}
 	return ""
 }
@@ -517,7 +527,11 @@ type ListDraftsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// document_uri names a datasheet; every draft citing it is returned. Empty returns every draft, as
 	// the workbench's landing page lists them (agni issue 2578).
-	DocumentUri   string `protobuf:"bytes,1,opt,name=document_uri,json=documentUri,proto3" json:"document_uri,omitempty"`
+	DocumentUri string `protobuf:"bytes,1,opt,name=document_uri,json=documentUri,proto3" json:"document_uri,omitempty"`
+	// content_hash, "sha256:{hex}", returns every draft one of whose SourceDocs has that content hash,
+	// so a pushed datasheet finds the drafts transcribed from it, through a mount or not (agni issue
+	// 2595). Not with document_uri.
+	ContentHash   string `protobuf:"bytes,2,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -555,6 +569,13 @@ func (*ListDraftsRequest) Descriptor() ([]byte, []int) {
 func (x *ListDraftsRequest) GetDocumentUri() string {
 	if x != nil {
 		return x.DocumentUri
+	}
+	return ""
+}
+
+func (x *ListDraftsRequest) GetContentHash() string {
+	if x != nil {
+		return x.ContentHash
 	}
 	return ""
 }
@@ -1196,7 +1217,10 @@ func (x *AnnotationSet) GetAnnotations() []*RegionAnnotation {
 type GetAnnotationsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// uri names the document the annotations belong to.
-	Uri           string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+	// mounts (agni issue 2595). Give one of the two.
+	Datasheet     string `protobuf:"bytes,2,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1234,6 +1258,13 @@ func (*GetAnnotationsRequest) Descriptor() ([]byte, []int) {
 func (x *GetAnnotationsRequest) GetUri() string {
 	if x != nil {
 		return x.Uri
+	}
+	return ""
+}
+
+func (x *GetAnnotationsRequest) GetDatasheet() string {
+	if x != nil {
+		return x.Datasheet
 	}
 	return ""
 }
@@ -1290,7 +1321,10 @@ type SaveAnnotationsRequest struct {
 	// datasheet. set.author names the file written; set.doc_id is carried through unchanged.
 	Set *AnnotationSet `protobuf:"bytes,1,opt,name=set,proto3" json:"set,omitempty"`
 	// uri names the document the annotations belong to.
-	Uri           string `protobuf:"bytes,2,opt,name=uri,proto3" json:"uri,omitempty"`
+	Uri string `protobuf:"bytes,2,opt,name=uri,proto3" json:"uri,omitempty"`
+	// datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+	// mounts (agni issue 2595). Give one of the two.
+	Datasheet     string `protobuf:"bytes,3,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1335,6 +1369,13 @@ func (x *SaveAnnotationsRequest) GetSet() *AnnotationSet {
 func (x *SaveAnnotationsRequest) GetUri() string {
 	if x != nil {
 		return x.Uri
+	}
+	return ""
+}
+
+func (x *SaveAnnotationsRequest) GetDatasheet() string {
+	if x != nil {
+		return x.Datasheet
 	}
 	return ""
 }
@@ -1384,7 +1425,10 @@ type ProposeCandidatesRequest struct {
 	Symbol string `protobuf:"bytes,3,opt,name=symbol,proto3" json:"symbol,omitempty"`
 	// doc_ref is the id of this datasheet among the draft's SourceDocs, which each candidate's
 	// parameter cites. Empty is "src".
-	DocRef        string `protobuf:"bytes,4,opt,name=doc_ref,json=docRef,proto3" json:"doc_ref,omitempty"`
+	DocRef string `protobuf:"bytes,4,opt,name=doc_ref,json=docRef,proto3" json:"doc_ref,omitempty"`
+	// datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+	// mounts (agni issue 2595). Give one of the two.
+	Datasheet     string `protobuf:"bytes,5,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1443,6 +1487,13 @@ func (x *ProposeCandidatesRequest) GetSymbol() string {
 func (x *ProposeCandidatesRequest) GetDocRef() string {
 	if x != nil {
 		return x.DocRef
+	}
+	return ""
+}
+
+func (x *ProposeCandidatesRequest) GetDatasheet() string {
+	if x != nil {
+		return x.Datasheet
 	}
 	return ""
 }
@@ -1567,9 +1618,10 @@ var File_agni_v1_dsapi_datasheet_proto protoreflect.FileDescriptor
 
 const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"P\n" +
+	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"n\n" +
 	"\x12GetDocumentRequest\x12\x10\n" +
-	"\x03uri\x18\x01 \x01(\tR\x03uri\x12(\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x1c\n" +
+	"\tdatasheet\x18\x03 \x01(\tR\tdatasheet\x12(\n" +
 	"\x10pages_from_parts\x18\x02 \x01(\bR\x0epagesFromParts\"\xd6\x01\n" +
 	"\x13GetDocumentResponse\x12\x1c\n" +
 	"\textracted\x18\x01 \x01(\bR\textracted\x121\n" +
@@ -1595,9 +1647,10 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\fmanufacturer\x18\x02 \x01(\tR\fmanufacturer\"T\n" +
 	"\x10GetDraftResponse\x12\x14\n" +
 	"\x05found\x18\x01 \x01(\bR\x05found\x12*\n" +
-	"\x05draft\x18\x02 \x01(\v2\x14.agni.v1.dsapi.DraftR\x05draft\"6\n" +
+	"\x05draft\x18\x02 \x01(\v2\x14.agni.v1.dsapi.DraftR\x05draft\"Y\n" +
 	"\x11ListDraftsRequest\x12!\n" +
-	"\fdocument_uri\x18\x01 \x01(\tR\vdocumentUri\"B\n" +
+	"\fdocument_uri\x18\x01 \x01(\tR\vdocumentUri\x12!\n" +
+	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\"B\n" +
 	"\x12ListDraftsResponse\x12,\n" +
 	"\x06drafts\x18\x01 \x03(\v2\x14.agni.v1.dsapi.DraftR\x06drafts\"a\n" +
 	"\x10SaveDraftRequest\x12*\n" +
@@ -1648,20 +1701,23 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\rAnnotationSet\x12\x15\n" +
 	"\x06doc_id\x18\x01 \x01(\tR\x05docId\x12\x16\n" +
 	"\x06author\x18\x02 \x01(\tR\x06author\x12A\n" +
-	"\vannotations\x18\x03 \x03(\v2\x1f.agni.v1.dsapi.RegionAnnotationR\vannotations\")\n" +
+	"\vannotations\x18\x03 \x03(\v2\x1f.agni.v1.dsapi.RegionAnnotationR\vannotations\"G\n" +
 	"\x15GetAnnotationsRequest\x12\x10\n" +
-	"\x03uri\x18\x01 \x01(\tR\x03uri\"J\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x1c\n" +
+	"\tdatasheet\x18\x02 \x01(\tR\tdatasheet\"J\n" +
 	"\x16GetAnnotationsResponse\x120\n" +
-	"\x04sets\x18\x01 \x03(\v2\x1c.agni.v1.dsapi.AnnotationSetR\x04sets\"Z\n" +
+	"\x04sets\x18\x01 \x03(\v2\x1c.agni.v1.dsapi.AnnotationSetR\x04sets\"x\n" +
 	"\x16SaveAnnotationsRequest\x12.\n" +
 	"\x03set\x18\x01 \x01(\v2\x1c.agni.v1.dsapi.AnnotationSetR\x03set\x12\x10\n" +
-	"\x03uri\x18\x02 \x01(\tR\x03uri\"\x19\n" +
-	"\x17SaveAnnotationsResponse\"o\n" +
+	"\x03uri\x18\x02 \x01(\tR\x03uri\x12\x1c\n" +
+	"\tdatasheet\x18\x03 \x01(\tR\tdatasheet\"\x19\n" +
+	"\x17SaveAnnotationsResponse\"\x8d\x01\n" +
 	"\x18ProposeCandidatesRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x10\n" +
 	"\x03mpn\x18\x02 \x01(\tR\x03mpn\x12\x16\n" +
 	"\x06symbol\x18\x03 \x01(\tR\x06symbol\x12\x17\n" +
-	"\adoc_ref\x18\x04 \x01(\tR\x06docRef\"\x95\x01\n" +
+	"\adoc_ref\x18\x04 \x01(\tR\x06docRef\x12\x1c\n" +
+	"\tdatasheet\x18\x05 \x01(\tR\tdatasheet\"\x95\x01\n" +
 	"\x19ProposeCandidatesResponse\x12\x1c\n" +
 	"\textracted\x18\x01 \x01(\bR\textracted\x12@\n" +
 	"\n" +

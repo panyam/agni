@@ -10,6 +10,14 @@ export interface ResolveState {
   want: DsResolve;
   found?: Found;
   error?: string;
+  // mounted is false when the server mounts no folder of PDFs, so there is no tree to pick from
+  // (agni issue 2595). Unset reads as mounted.
+  mounted?: boolean;
+}
+
+// addUrl opens the landing page's Add a datasheet form with the part number filled in.
+export function addUrl(mpn: string): string {
+  return `/datasheets/?add=${encodeURIComponent(mpn)}#add`;
 }
 
 // ResolveView is the handle the page sets the bar's state through. null hides the bar.
@@ -21,6 +29,7 @@ export interface ResolveView {
 const opened = (f?: Found) => (f?.kind === "open" ? f : undefined);
 const choices = (f?: Found) => (f?.kind === "choose" ? f.rows : undefined);
 const missing = (f?: Found) => (f?.kind === "none" ? f.why : undefined);
+const pushedOne = (f?: Found) => (f?.kind === "pushed" ? f.ds : undefined);
 
 function ResolveBar(props: { state: () => ResolveState | null; onOpen: (mount: string, path: string) => void }) {
   return (
@@ -64,10 +73,23 @@ function ResolveBar(props: { state: () => ResolveState | null; onOpen: (mount: s
                 </div>
               )}
             </Match>
+            <Match when={pushedOne(s().found)}>
+              {(ds) => <div class="rs-note">Opened {ds().title || ds().label}, a datasheet pushed to this server.</div>}
+            </Match>
             <Match when={missing(s().found)}>
               {(why) => (
-                <div class="rs-note">
-                  {why()} Pick its PDF in the tree below. The draft for {s().want.mpn} will cite it.
+                <div>
+                  <div class="rs-note">
+                    {why()}
+                    <Show when={s().mounted !== false}> Pick its PDF in the tree below. The draft for {s().want.mpn} will cite it.</Show>
+                  </div>
+                  <div class="rs-note rs-add">
+                    With its PDF on your machine,{" "}
+                    <a class="rs-add-link" href={addUrl(s().want.mpn)}>
+                      add a datasheet for {s().want.mpn}
+                    </a>
+                    , then run the agnids push command it prints.
+                  </div>
                 </div>
               )}
             </Match>

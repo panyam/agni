@@ -482,4 +482,58 @@ java.lang.String defaultValue);
    * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
    */
   io.github.panyam.agni.v1.ir.ProvenanceOrBuilder getProvOrBuilder();
+
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> 
+      getApprovedPartsList();
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPart getApprovedParts(int index);
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  int getApprovedPartsCount();
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+      getApprovedPartsOrBuilderList();
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getApprovedPartsOrBuilder(
+      int index);
 }

@@ -52,8 +52,8 @@ public interface OperationOrBuilder extends
 
   /**
    * <pre>
-   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-   * SnapshotService.PrepareSnapshot.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -62,8 +62,8 @@ public interface OperationOrBuilder extends
   java.lang.String getKind();
   /**
    * <pre>
-   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-   * SnapshotService.PrepareSnapshot.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -232,4 +232,43 @@ public interface OperationOrBuilder extends
    */
   com.google.protobuf.ByteString
       getSnapshotBytes();
+
+  /**
+   * <pre>
+   * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+   * issue 2577).
+   * </pre>
+   *
+   * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+   * @return The datasheet.
+   */
+  java.lang.String getDatasheet();
+  /**
+   * <pre>
+   * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+   * issue 2577).
+   * </pre>
+   *
+   * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+   * @return The bytes for datasheet.
+   */
+  com.google.protobuf.ByteString
+      getDatasheetBytes();
+
+  /**
+   * <pre>
+   * pages_done and pages count the datasheet's pages read so far, out of how many this operation
+   * reads: the ones the datasheet lacked when it started.
+   * </pre>
+   *
+   * <code>int32 pages_done = 15 [json_name = "pagesDone"];</code>
+   * @return The pagesDone.
+   */
+  int getPagesDone();
+
+  /**
+   * <code>int32 pages = 16 [json_name = "pages"];</code>
+   * @return The pages.
+   */
+  int getPages();
 }

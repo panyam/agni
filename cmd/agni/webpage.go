@@ -97,6 +97,9 @@ type ViewerPage struct {
 	// EmbedOrigins is a space-separated list of other origins whose pages may drive this viewer
 	// over postMessage (agni issue 1152). Empty allows only the page's own origin.
 	EmbedOrigins string
+	// DatasheetsURL is the workbench's base URL. The review panel links each part an item lacked a
+	// datasheet value for to it, and names the part as plain text when it is empty (agni issue 2507).
+	DatasheetsURL string
 	// ViewerRooms is "on" when the server lets agents drive its viewer tabs (--viewer-rooms, agni
 	// issue 1154), so the page asks ViewerRoomService for its room and offers its tools there. Empty
 	// on every other server and on a static page.
@@ -138,6 +141,7 @@ func (p *ViewerPage) fill(a *serveApp) {
 	}
 	p.Build = version.Version()
 	p.EmbedOrigins = strings.Join(a.embedOrigins, " ")
+	p.DatasheetsURL = a.datasheetsURL
 	if a.viewerRooms {
 		p.ViewerRooms = "on"
 	}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseDsUrl, dsToUrl, emptyDs, hasDatasheet, parsePushedUrl, parseResolveUrl, pushedToUrl, resolveToUrl } from "./dsrouter.js";
+import { parseDsUrl, dsToUrl, emptyDs, hasDatasheet, parsePushedUrl, parseResolveUrl, parseTranscribeUrl, pushedToUrl, resolveToUrl, transcribeToUrl } from "./dsrouter.js";
 
 describe("dsrouter", () => {
   it("round-trips a datasheet location", () => {
@@ -70,6 +70,14 @@ describe("dsrouter", () => {
     expect(pushedToUrl(`datasheets/${id}`)).toBe(`/datasheets/${id}`);
     expect(parsePushedUrl(pushedToUrl(id))).toBe(id);
     expect(parsePushedUrl(`/datasheets/${id}/`)).toBe(id);
+  });
+
+  it("round-trips the workbench over a pushed datasheet, apart from its page", () => {
+    const id = "19068bb66f42e6c257ecd88324a405378b050e8b5e210c72dc8a81771d51d97c";
+    expect(transcribeToUrl(`datasheets/${id}`)).toBe(`/datasheets/${id}/transcribe`);
+    expect(parseTranscribeUrl(transcribeToUrl(id))).toBe(id);
+    expect(parsePushedUrl(transcribeToUrl(id))).toBeNull();
+    expect(parseTranscribeUrl(pushedToUrl(id))).toBeNull();
   });
 
   it("reads no pushed datasheet from other workbench paths", () => {

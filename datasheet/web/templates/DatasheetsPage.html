@@ -33,7 +33,10 @@
   /* A pushed datasheet's page (agni 2578): a header, a page bar, and the page at the viewport's width. */
   #ds-pushed, .pv-page { height: 100%; }
   .pv-page { display: flex; flex-direction: column; background: var(--ds-panel); color: var(--ds-fg); }
-  .pv-head { flex: 0 0 auto; padding: 10px 14px 8px; border-bottom: 1px solid var(--ds-border); }
+  .pv-head { flex: 0 0 auto; padding: 10px 14px 8px; border-bottom: 1px solid var(--ds-border); position: relative; }
+  .pv-actions { position: absolute; top: 10px; right: 14px; }
+  .pv-transcribe { border: 1px solid var(--ds-accent); background: var(--ds-accent); color: var(--ds-accent-fg); border-radius: 4px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+  .pv-prepare { margin: 4px 0; font-size: 12px; color: var(--ds-accent); }
   .pv-title { font-size: 16px; margin: 0 0 2px; }
   .pv-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--ds-muted); font-size: 12px; margin-bottom: 4px; }
   .pv-parts { font-weight: 600; color: var(--ds-fg); }

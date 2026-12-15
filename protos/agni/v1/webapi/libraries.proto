@@ -6,6 +6,7 @@ option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/config/bom.proto";
 import "agni/v1/config/naming.proto";
+import "agni/v1/ir/ir.proto";
 import "agni/v1/webapi/config.proto";
 import "agni/v1/webapi/designs.proto";
 import "agni/v1/webapi/snapshot.proto";
@@ -98,6 +99,10 @@ message LibraryConfig {
   // what the design is, so it reads with the design. The naming rules that check names are a rule
   // set's.
   agni.v1.config.NamingLexicon lexicon = 6;
+  // approved_parts are the parts the team approves, each with every maker part it may be built with,
+  // `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+  // them, and a check judges a placement against each source.
+  repeated agni.v1.ir.ApprovedPart approved_parts = 7;
 }
 
 // Library is how to read a design, kept on a server, named "libraries/{library}".

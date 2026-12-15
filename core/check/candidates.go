@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -49,21 +50,104 @@ func PartMakers(d *ir.Design) map[string]string {
 
 type candidatesKey struct{}
 
-// partCandidates is each part's datasheet entries, narrowed to its maker's when it names one.
-func (m *irModel) partCandidates() map[string][]*parampb.PartSpec {
+// partCandidate is one datasheet entry a part is judged against, with the maker part number it is
+// the entry for. spec is nil for an approved source the corpus has no entry for, so the run that
+// takes it judges the part with nothing to compare, and names that source as the value it lacked.
+type partCandidate struct {
+	mpn  string
+	spec *parampb.PartSpec
+}
+
+// partCandidates is each part's datasheet entries. A part an approved parts list covers takes each
+// approved source's entries, narrowed to that source's maker (agni issue 2503). Any other part takes
+// its own part number's entries, narrowed to its maker's when it names one.
+func (m *irModel) partCandidates() map[string][]partCandidate {
 	return m.Memo(candidatesKey{}, func() any {
-		out := map[string][]*parampb.PartSpec{}
+		out := map[string][]partCandidate{}
 		if m.specs == nil {
 			return out
 		}
 		lex := m.lexicon()
+		approved := approvedFor(m.d.GetApprovedParts(), m.d.GetBom(), m.mpn)
 		for ref, mpn := range m.mpn {
-			if c := param.ForMaker(param.CandidatesOf(m.specs, mpn), m.maker[ref], lex.Maker); len(c) > 0 {
-				out[ref] = c
+			if ap := approved[ref]; ap != nil {
+				for _, src := range ap.GetSources() {
+					c := param.ForMaker(param.CandidatesOf(m.specs, src.GetMpn()), src.GetManufacturer(), lex.Maker)
+					if len(c) == 0 {
+						out[ref] = append(out[ref], partCandidate{mpn: src.GetMpn()})
+					}
+					for _, spec := range c {
+						out[ref] = append(out[ref], partCandidate{mpn: src.GetMpn(), spec: spec})
+					}
+				}
+				continue
+			}
+			for _, spec := range param.ForMaker(param.CandidatesOf(m.specs, mpn), m.maker[ref], lex.Maker) {
+				out[ref] = append(out[ref], partCandidate{mpn: mpn, spec: spec})
 			}
 		}
 		return out
-	}).(map[string][]*parampb.PartSpec)
+	}).(map[string][]partCandidate)
+}
+
+// approvedFor maps each part an approved parts list covers to its entry (agni issue 2503). A part
+// takes the entry whose part number is its BOM line's part_number, the team's own number, else the
+// entry whose part number is its own part number.
+func approvedFor(parts []*ir.ApprovedPart, bom []*ir.BomLine, mpn map[string]string) map[string]*ir.ApprovedPart {
+	if len(parts) == 0 {
+		return nil
+	}
+	byKey := map[string]*ir.ApprovedPart{}
+	for _, ap := range parts {
+		if len(ap.GetSources()) > 0 {
+			byKey[param.MPNKey(ap.GetPartNumber())] = ap
+		}
+	}
+	out := map[string]*ir.ApprovedPart{}
+	for _, line := range bom {
+		if ap := byKey[param.MPNKey(line.GetPartNumber())]; ap != nil && line.GetPartNumber() != "" {
+			for _, ref := range line.GetRefDes() {
+				out[ref] = ap
+			}
+		}
+	}
+	for ref, n := range mpn {
+		if _, ok := out[ref]; ok {
+			continue
+		}
+		if ap := byKey[param.MPNKey(n)]; ap != nil {
+			out[ref] = ap
+		}
+	}
+	return out
+}
+
+// LookupNumbers is every part number a model built over d may ask its datasheet provider for: each
+// placement's own, and every source of the approved parts its placements take (agni issue 2503). A
+// server prefetches them, so an alternate is fetched as well as the part the design names. It reads
+// the raw design because the prefetch runs before the Model is built, as PartNumbers does for the
+// same prefetch (C19's loading category).
+func LookupNumbers(d *ir.Design) []string {
+	parts := PartNumbers(d)
+	seen := map[string]bool{}
+	var out []string
+	add := func(n string) {
+		if n != "" && !seen[param.MPNKey(n)] {
+			seen[param.MPNKey(n)] = true
+			out = append(out, n)
+		}
+	}
+	for _, c := range d.GetComponents() {
+		add(parts[c.GetRefDes()])
+	}
+	approved := approvedFor(d.GetApprovedParts(), d.GetBom(), parts)
+	refs := slices.Sorted(maps.Keys(approved))
+	for _, ref := range refs {
+		for _, src := range approved[ref].GetSources() {
+			add(src.GetMpn())
+		}
+	}
+	return out
 }
 
 // PartSpecs answers every datasheet entry a part is judged against: its maker's, or every maker's
@@ -86,7 +170,13 @@ func (m *irModel) PartSpecs(refDes string) []*parampb.PartSpec {
 	if m.specs == nil {
 		return nil
 	}
-	return slices.Clone(m.partCandidates()[refDes])
+	var out []*parampb.PartSpec
+	for _, c := range m.partCandidates()[refDes] {
+		if c.spec != nil {
+			out = append(out, c.spec)
+		}
+	}
+	return out
 }
 
 // candidateRuns is how many times a rule runs: the most entries any one part has, at least 1.

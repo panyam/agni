@@ -3,7 +3,8 @@ import { artifactUri } from "@agni/web-shared/uri.js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import { Code, ConnectError } from "@connectrpc/connect";
-import type { Document } from "./gen/agni/v1/doc/doc_pb.js";
+import type { Document, Page } from "./gen/agni/v1/doc/doc_pb.js";
+import { blankPage } from "./blankpage.js";
 import { SourceDocSchema, type PartSpec, type Parameter, type Pin, type PinRelation, type SourceDoc } from "./gen/agni/v1/param/param_pb.js";
 import { create } from "@bufbuild/protobuf";
 import type { Draft, ProposedCandidate, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
@@ -80,9 +81,9 @@ import { CandidatesPanel } from "./candidates.jsx";
 
 // listDrafts finds the drafts citing a datasheet. A server with no corpus keeps no drafts, which is
 // reported as noCorpus so the workbench can say why nothing will save, rather than failing the load.
-async function listDrafts(documentUri: string): Promise<{ drafts: Draft[]; noCorpus: boolean }> {
+async function listDrafts(by: { documentUri?: string; contentHash?: string }): Promise<{ drafts: Draft[]; noCorpus: boolean }> {
   try {
-    const resp = await datasheetClient().listDrafts({ documentUri });
+    const resp = await datasheetClient().listDrafts(by);
     return { drafts: resp.drafts, noCorpus: false };
   } catch (e) {
     if (e instanceof ConnectError && e.code === Code.FailedPrecondition) return { drafts: [], noCorpus: true };
@@ -97,12 +98,35 @@ export interface RegionViewState {
   // want is set when the datasheet was opened to resolve a part's value (agni issue 261). Its MPN
   // picks that part's draft among the drafts citing this datasheet, and names a new one.
   want?: DsResolve;
+  // pushed is set for a pushed datasheet no folder mounts (agni issue 2595). mount is then "", and
+  // path is the name the page shows and cites the PDF by. pdfUri is where the server keeps its PDF,
+  // or "" when it keeps none, and the page then shows each page's text on a blank sheet.
+  pushed?: { id: string; pdfUri: string };
+}
+
+// docTarget is how the datasheet service names the open document: its mounted URI, or its pushed
+// datasheet's name.
+function docTarget(s: RegionViewState): { uri: string } | { datasheet: string } {
+  return s.pushed ? { datasheet: `datasheets/${s.pushed.id}` } : { uri: artifactUri(s.mount, s.path) };
+}
+
+// draftsCiting asks for the drafts citing the open document: by its mounted URI, or by its PDF's
+// hash, which finds a draft transcribed through any folder too.
+function draftsCiting(s: RegionViewState): { documentUri?: string; contentHash?: string } {
+  return s.pushed ? { contentHash: `sha256:${s.pushed.id}` } : { documentUri: artifactUri(s.mount, s.path) };
+}
+
+// uiKey keys the person's local overlay buffer for the open document.
+function uiKey(s: RegionViewState): [string, string] {
+  return s.pushed ? ["pushed", s.pushed.id] : [s.mount, s.path];
 }
 
 // RegionView is the presenter-facing handle the boot code wires the tree and the params panel to.
 // It opens a datasheet, or jumps to a parameter's page and selects its region (click-to-locate).
 export interface RegionView {
   load(mount: string, path: string, want?: DsResolve): void;
+  // loadPushed opens a pushed datasheet by its id, named label on the page (agni issue 2595).
+  loadPushed(id: string, label: string, pdfUri: string, want?: DsResolve): void;
   locate(page: number, regionId: string): void;
 }
 
@@ -222,17 +246,21 @@ function Workbench(props: {
   const [data] = createResource(
     () => {
       const s = props.state();
-      return s ? { mount: s.mount, path: s.path, want: s.want, k: reload() } : null;
+      return s ? { ...s, k: reload() } : null;
     },
-    async (s: { mount: string; path: string; want?: DsResolve; k: number }) => {
+    async (s: RegionViewState & { k: number }) => {
       const client = datasheetClient();
-      const uri = artifactUri(s.mount, s.path);
-      const [doc, docResp, drafts, ann] = await Promise.all([
-        props.pdf.loadPdf(props.pdf.rawDatasheetUrl(s.mount, s.path)),
-        client.getDocument({ uri, pagesFromParts: true }),
-        listDrafts(uri),
-        client.getAnnotations({ uri }),
-      ]);
+      const target = docTarget(s);
+      // A pushed datasheet may keep no PDF, and then its pages show as text on blank sheets.
+      const pdf = s.pushed
+        ? s.pushed.pdfUri
+          ? props.pdf.loadPdf(s.pushed.pdfUri).catch((e) => {
+              console.error("loading the datasheet's PDF failed", e);
+              return null;
+            })
+          : Promise.resolve(null)
+        : props.pdf.loadPdf(props.pdf.rawDatasheetUrl(s.mount, s.path));
+      const [doc, docResp, drafts, ann] = await Promise.all([pdf, client.getDocument({ ...target, pagesFromParts: true }), listDrafts(draftsCiting(s)), client.getAnnotations(target)]);
       const docIR = docResp.document as Document | undefined;
       const docHash = docIR?.contentHash ?? "";
       // A pushed datasheet comes as its header, and its pages come from parts below.
@@ -260,13 +288,13 @@ function Workbench(props: {
       // fallback (offline / never-saved). Others' drawn boxes render read-only. Reseed the buffer
       // from the loaded state so an immediate local write starts consistent with the server.
       const mine = ann.sets.find((x) => x.author === author);
-      const ui = mine ? setToUi(mine) : loadUiState(s.mount, s.path);
+      const ui = mine ? setToUi(mine) : loadUiState(...uiKey(s));
       userRegions = ui.userRegions;
       types = ui.types;
       otherRegions = otherUserRegions(ann.sets, author);
-      saveUiState(s.mount, s.path, ui);
+      saveUiState(...uiKey(s), ui);
       setPdfDoc(doc);
-      setNumPages(doc.numPages);
+      setNumPages(doc?.numPages ?? partPages?.pageCount ?? docIR?.pageCount ?? 1);
       setPageNum(1);
       setShown(null);
       setRenderScale(BASE_SCALE);
@@ -299,12 +327,18 @@ function Workbench(props: {
 
   // On-demand single-page render, re-run on page change or once a zoom settles. Each render makes
   // its own canvas, so overlapping renders never contend for one canvas.
+  // With no PDF, a pushed datasheet's page is drawn blank from its part once the part arrives.
   const [pageImg] = createResource(
     () => {
       const d = pdfDoc();
-      return d ? { d, pn: pageNum(), s: renderScale() } : null;
+      if (d) return { d, pn: pageNum(), s: renderScale() };
+      if (!props.state()?.pushed) return null;
+      rev();
+      const page = data()?.doc?.pages.find((p) => p.number === pageNum());
+      return page ? { page, s: renderScale() } : null;
     },
-    async (src: { d: PDFDocumentProxy; pn: number; s: number }) => props.pdf.renderPage(src.d, src.pn, src.s),
+    async (src: { d: PDFDocumentProxy; pn: number; s: number } | { page: Page; s: number }) =>
+      "d" in src ? props.pdf.renderPage(src.d, src.pn, src.s) : (blankPage(src.page, src.s) as RenderedPage),
   );
   // The resource goes undefined while it refetches, which would blank the page mid-zoom. `shown`
   // holds the last completed render so the previous bitmap stays up, stretched to the live scale,
@@ -402,8 +436,11 @@ function Workbench(props: {
     // confirmed one. Edits stay in memory until startDraft.
     if (!s || !spec || !draftMpn) return;
     const client = datasheetClient();
-    const uri = artifactUri(s.mount, s.path);
-    if (!docUris.includes(uri)) docUris.push(uri);
+    // A pushed datasheet has no URI to record, and its SourceDoc's hash names it.
+    if (!s.pushed) {
+      const uri = artifactUri(s.mount, s.path);
+      if (!docUris.includes(uri)) docUris.push(uri);
+    }
     try {
       const resp = await client.saveDraft({ draft: { mpn: draftMpn, spec, documentUris: docUris }, baseVersion: version });
       version = resp.version;
@@ -460,7 +497,7 @@ function Workbench(props: {
       return;
     }
     await serverSave();
-    citing = (await listDrafts(artifactUri(s.mount, s.path))).drafts.map((x) => x.mpn);
+    citing = (await listDrafts(draftsCiting(s))).drafts.map((x) => x.mpn);
     setRev((v) => v + 1);
     props.onParamsChange([...spec.parameters]);
   };
@@ -535,7 +572,7 @@ function Workbench(props: {
   // than the draft's first document (agni issue 2531).
   const docNow = (): SourceDoc | undefined => {
     const s = props.state();
-    return s && spec ? openDoc(spec, s.path) : undefined;
+    return s && spec ? openDoc(spec, s.path, data()?.doc?.contentHash ?? "") : undefined;
   };
   const docForWrite = (): SourceDoc | undefined => {
     const s = props.state();
@@ -550,7 +587,7 @@ function Workbench(props: {
     const s = props.state();
     if (!s) throw new Error("no datasheet open");
     return datasheetClient().proposeCandidates({
-      uri: artifactUri(s.mount, s.path),
+      ...docTarget(s),
       mpn: draftMpn || s.want?.mpn || suggestion,
       symbol,
       docRef: docNow()?.id ?? "",
@@ -589,7 +626,7 @@ function Workbench(props: {
     if (!s) return;
     try {
       await datasheetClient().saveAnnotations({
-        uri: artifactUri(s.mount, s.path),
+        ...docTarget(s),
         set: uiToSet(docId(s.path), author, { userRegions, types }),
       });
     } catch (e) {
@@ -605,7 +642,7 @@ function Workbench(props: {
   };
   const commit = (): void => {
     const s = props.state();
-    if (s) saveUiState(s.mount, s.path, { userRegions, types });
+    if (s) saveUiState(...uiKey(s), { userRegions, types });
     scheduleSave();
     if (spec) props.onParamsChange([...spec.parameters]);
     setRev((r) => r + 1);
@@ -1189,6 +1226,10 @@ export function workbenchIsland(
   const island = new SolidIsland("ds-view", el, () => <Workbench state={state} onParamsChange={onParamsChange} bridge={bridge} pdf={pdf} />, eventBus);
   return {
     island,
-    view: { load: (mount, path, want) => setState({ mount, path, want }), locate: (p, r) => bridge.locate(p, r) },
+    view: {
+      load: (mount, path, want) => setState({ mount, path, want }),
+      loadPushed: (id, label, pdfUri, want) => setState({ mount: "", path: label, want, pushed: { id, pdfUri } }),
+      locate: (p, r) => bridge.locate(p, r),
+    },
   };
 }

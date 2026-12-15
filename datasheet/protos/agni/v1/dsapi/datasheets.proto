@@ -202,11 +202,19 @@ message UploadDatasheetBlobsRequest {
   bytes pdf = 2;
   // content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
   string content_hash = 3;
+  // prepare asks the server to read pdf's missing pages into parts itself, as an operation of kind
+  // "prepare-datasheet", which `agnids serve --role prepare` runs (agni issue 2577). The browser's
+  // Attach PDF sets it. `agnids datasheets create` leaves it unset, since `agnids push` reads the
+  // pages on the laptop next.
+  bool prepare = 4;
 }
 
 message UploadDatasheetBlobsResponse {
   // parts is each part's hash, "sha256:<hex>", in the request's order.
   repeated string parts = 1;
+  // operation names the prepare-datasheet operation a request with prepare queued, or the one
+  // already queued or running, "operations/{operation}". Empty when nothing was queued.
+  string operation = 2;
 }
 
 message BatchCreateDatasheetPagesRequest {

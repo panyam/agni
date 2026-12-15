@@ -6,10 +6,6 @@
 package io.github.panyam.agni.v1.ir;
 
 /**
- * <pre>
- * BomLine is one bill-of-materials line covering one or more ref_des.
- * </pre>
- *
  * Protobuf type {@code agni.v1.ir.BomLine}
  */
 @com.google.protobuf.Generated
@@ -36,6 +32,7 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     mpn_ = "";
     manufacturer_ = "";
+    partNumber_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -195,6 +192,57 @@ private static final long serialVersionUID = 0L;
     return quantity_;
   }
 
+  public static final int PART_NUMBER_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object partNumber_ = "";
+  /**
+   * <pre>
+   * part_number is the team's own number for the line's part, read from the mapping's
+   * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+   * names none.
+   * </pre>
+   *
+   * <code>string part_number = 5 [json_name = "partNumber"];</code>
+   * @return The partNumber.
+   */
+  @java.lang.Override
+  public java.lang.String getPartNumber() {
+    java.lang.Object ref = partNumber_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      partNumber_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * part_number is the team's own number for the line's part, read from the mapping's
+   * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+   * names none.
+   * </pre>
+   *
+   * <code>string part_number = 5 [json_name = "partNumber"];</code>
+   * @return The bytes for partNumber.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getPartNumberBytes() {
+    java.lang.Object ref = partNumber_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      partNumber_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   public static final int ATTRIBUTES_FIELD_NUMBER = 14;
   private static final class AttributesDefaultEntryHolder {
     static final com.google.protobuf.MapEntry<
@@ -326,6 +374,9 @@ java.lang.String defaultValue) {
     if (quantity_ != 0) {
       output.writeInt32(4, quantity_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(partNumber_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, partNumber_);
+    }
     com.google.protobuf.GeneratedMessage
       .serializeStringMapTo(
         output,
@@ -356,6 +407,9 @@ java.lang.String defaultValue) {
     if (quantity_ != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(4, quantity_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(partNumber_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(5, partNumber_);
     }
     for (java.util.Map.Entry<java.lang.String, java.lang.String> entry
          : internalGetAttributes().getMap().entrySet()) {
@@ -403,6 +457,8 @@ java.lang.String defaultValue) {
         .equals(other.getManufacturer())) return false;
     if (getQuantity()
         != other.getQuantity()) return false;
+    if (!getPartNumber()
+        .equals(other.getPartNumber())) return false;
     if (!internalGetAttributes().equals(
         other.internalGetAttributes())) return false;
     if (hasProv() != other.hasProv()) return false;
@@ -431,6 +487,8 @@ java.lang.String defaultValue) {
     hash = (53 * hash) + getManufacturer().hashCode();
     hash = (37 * hash) + QUANTITY_FIELD_NUMBER;
     hash = (53 * hash) + getQuantity();
+    hash = (37 * hash) + PART_NUMBER_FIELD_NUMBER;
+    hash = (53 * hash) + getPartNumber().hashCode();
     if (!internalGetAttributes().getMap().isEmpty()) {
       hash = (37 * hash) + ATTRIBUTES_FIELD_NUMBER;
       hash = (53 * hash) + internalGetAttributes().hashCode();
@@ -537,10 +595,6 @@ java.lang.String defaultValue) {
     return builder;
   }
   /**
-   * <pre>
-   * BomLine is one bill-of-materials line covering one or more ref_des.
-   * </pre>
-   *
    * Protobuf type {@code agni.v1.ir.BomLine}
    */
   public static final class Builder extends
@@ -607,6 +661,7 @@ java.lang.String defaultValue) {
       mpn_ = "";
       manufacturer_ = "";
       quantity_ = 0;
+      partNumber_ = "";
       internalGetMutableAttributes().clear();
       prov_ = null;
       if (provBuilder_ != null) {
@@ -660,11 +715,14 @@ java.lang.String defaultValue) {
         result.quantity_ = quantity_;
       }
       if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.partNumber_ = partNumber_;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
         result.attributes_ = internalGetAttributes();
         result.attributes_.makeImmutable();
       }
       int to_bitField0_ = 0;
-      if (((from_bitField0_ & 0x00000020) != 0)) {
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -708,9 +766,14 @@ java.lang.String defaultValue) {
       if (other.getQuantity() != 0) {
         setQuantity(other.getQuantity());
       }
+      if (!other.getPartNumber().isEmpty()) {
+        partNumber_ = other.partNumber_;
+        bitField0_ |= 0x00000010;
+        onChanged();
+      }
       internalGetMutableAttributes().mergeFrom(
           other.internalGetAttributes());
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -758,20 +821,25 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000008;
               break;
             } // case 32
+            case 42: {
+              partNumber_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             case 114: {
               com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
               attributes__ = input.readMessage(
                   AttributesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableAttributes().getMutableMap().put(
                   attributes__.getKey(), attributes__.getValue());
-              bitField0_ |= 0x00000010;
+              bitField0_ |= 0x00000020;
               break;
             } // case 114
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000020;
+              bitField0_ |= 0x00000040;
               break;
             } // case 130
             default: {
@@ -1078,6 +1146,108 @@ java.lang.String defaultValue) {
       return this;
     }
 
+    private java.lang.Object partNumber_ = "";
+    /**
+     * <pre>
+     * part_number is the team's own number for the line's part, read from the mapping's
+     * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+     * names none.
+     * </pre>
+     *
+     * <code>string part_number = 5 [json_name = "partNumber"];</code>
+     * @return The partNumber.
+     */
+    public java.lang.String getPartNumber() {
+      java.lang.Object ref = partNumber_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        partNumber_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * part_number is the team's own number for the line's part, read from the mapping's
+     * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+     * names none.
+     * </pre>
+     *
+     * <code>string part_number = 5 [json_name = "partNumber"];</code>
+     * @return The bytes for partNumber.
+     */
+    public com.google.protobuf.ByteString
+        getPartNumberBytes() {
+      java.lang.Object ref = partNumber_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        partNumber_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * part_number is the team's own number for the line's part, read from the mapping's
+     * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+     * names none.
+     * </pre>
+     *
+     * <code>string part_number = 5 [json_name = "partNumber"];</code>
+     * @param value The partNumber to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPartNumber(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      partNumber_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * part_number is the team's own number for the line's part, read from the mapping's
+     * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+     * names none.
+     * </pre>
+     *
+     * <code>string part_number = 5 [json_name = "partNumber"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPartNumber() {
+      partNumber_ = getDefaultInstance().getPartNumber();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * part_number is the team's own number for the line's part, read from the mapping's
+     * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+     * names none.
+     * </pre>
+     *
+     * <code>string part_number = 5 [json_name = "partNumber"];</code>
+     * @param value The bytes for partNumber to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPartNumberBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      partNumber_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+
     private com.google.protobuf.MapField<
         java.lang.String, java.lang.String> attributes_;
     private com.google.protobuf.MapField<java.lang.String, java.lang.String>
@@ -1097,7 +1267,7 @@ java.lang.String defaultValue) {
       if (!attributes_.isMutable()) {
         attributes_ = attributes_.copy();
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       onChanged();
       return attributes_;
     }
@@ -1157,7 +1327,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearAttributes() {
-      bitField0_ = (bitField0_ & ~0x00000010);
+      bitField0_ = (bitField0_ & ~0x00000020);
       internalGetMutableAttributes().getMutableMap()
           .clear();
       return this;
@@ -1178,7 +1348,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableAttributes() {
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       return internalGetMutableAttributes().getMutableMap();
     }
     /**
@@ -1191,7 +1361,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableAttributes().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       return this;
     }
     /**
@@ -1201,7 +1371,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableAttributes().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000020;
       return this;
     }
 
@@ -1213,7 +1383,7 @@ java.lang.String defaultValue) {
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000020) != 0);
+      return ((bitField0_ & 0x00000040) != 0);
     }
     /**
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
@@ -1236,7 +1406,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -1250,7 +1420,7 @@ java.lang.String defaultValue) {
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -1259,7 +1429,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeProv(io.github.panyam.agni.v1.ir.Provenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000020) != 0) &&
+        if (((bitField0_ & 0x00000040) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.ir.Provenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -1270,7 +1440,7 @@ java.lang.String defaultValue) {
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000020;
+        bitField0_ |= 0x00000040;
         onChanged();
       }
       return this;
@@ -1279,7 +1449,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000020);
+      bitField0_ = (bitField0_ & ~0x00000040);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -1292,7 +1462,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.ir.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.ir.Provenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }

@@ -7,7 +7,10 @@
 #
 # It runs on a cluster of its own, agni-corpus-exercise on port 9445, with TEAM_DATA under
 # EXERCISE_OUT, so it never touches the install `make team-up` keeps. At the end it deletes that
-# cluster, unless EXERCISE_KEEP=1 leaves it up to look at.
+# cluster, unless EXERCISE_KEEP=1 leaves it up to look at. A second session runs it beside the first
+# with EXERCISE_CLUSTER, EXERCISE_PORT, EXERCISE_HTTP_PORT and EXERCISE_OUT of its own. A run whose
+# cluster already exists stops before it touches anything, since the cluster is another run's
+# (agni issue 2515).
 #
 # A check a mission ticket still has to make pass prints WAIT #N and doesn't fail the run. Once
 # GitHub reports #N closed, the same check has to pass, and a failure prints FAIL. Without gh every
@@ -22,6 +25,15 @@ agni=${AGNI:-bin/agni}
 case $agni in /*) ;; *) agni=$PWD/$agni ;; esac
 out=${EXERCISE_OUT:-/tmp/agni-exercise}/corpus
 samples=${SAMPLES_DIR:-$root/../agni-samples}
+export TEAM_CLUSTER=${EXERCISE_CLUSTER:-agni-corpus-exercise}
+export TEAM_PORT=${EXERCISE_PORT:-9445} TEAM_HTTP_PORT=${EXERCISE_HTTP_PORT:-9082}
+
+if grep -qx "$TEAM_CLUSTER" <<<"$(kind get clusters 2>/dev/null || true)"; then
+  echo "error: kind cluster $TEAM_CLUSTER is up, probably another run's, so this run stops before touching it or $out." >&2
+  echo "Run beside it with EXERCISE_CLUSTER, EXERCISE_PORT, EXERCISE_HTTP_PORT and EXERCISE_OUT of your own," >&2
+  echo "or remove it with: make team-delete TEAM_CLUSTER=$TEAM_CLUSTER" >&2
+  exit 2
+fi
 
 rm -rf "$out"
 mkdir -p "$out"
@@ -29,7 +41,7 @@ out=$(cd "$out" && pwd)
 
 # The exercise keeps the install's files in a SeaweedFS bucket, as a team's cluster keeps them in one,
 # so the bucket path stays covered while a local install defaults to a folder (agni issue 2546).
-export TEAM_CLUSTER=agni-corpus-exercise TEAM_PORT=9445 TEAM_HTTP_PORT=9082 TEAM_DATA=$out/data
+export TEAM_DATA=$out/data
 export TEAM_BLOBS=s3
 export SAMPLES_DIR=$samples AGNI=$agni
 url=https://localhost:$TEAM_PORT
@@ -224,7 +236,8 @@ unnumbered=$(summary_d3 | jq -r '.unnumberedParts // [] | join(" ")' || true)
 check 2503 "DV0 @3's summary lists its placements with no part number, the test points among them" \
   eval 'grep -qw TP1 <<<"$unnumbered" && [ "$(wc -w <<<"$unnumbered")" -ge 100 ]'
 check - "U11, which names its SiC437, is not among them (the control)" eval '! grep -qw U11 <<<"$unnumbered"'
-check 2503 "the 100 nF capacitor is judged against both approved alternates" false
+# agni judges approved alternates (agni issue 2503). The samples approve none for DV0 yet (agni issue 2639).
+check 2639 "the 100 nF capacitor is judged against both approved alternates" false
 
 step "5. one sign-in covers agni and the workbench"
 # alice signs in at agni with her password, as a browser does, and the session cookie it sets opens

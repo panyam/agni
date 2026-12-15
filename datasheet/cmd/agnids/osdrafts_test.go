@@ -113,8 +113,8 @@ func TestOSDraftStorePublishes(t *testing.T) {
 	st := newOSDraftStore(dir)
 	ctx := context.Background()
 	p, err := st.Publish(ctx, "ACME-LDO-1V8", "")
-	if err != nil || p.Generation != 2 || p.Replaced {
-		t.Fatalf("Publish = %+v, %v; want generation 2, not a replacement", p, err)
+	if err != nil || p.Generation != 3 || p.Replaced {
+		t.Fatalf("Publish = %+v, %v; want generation 3, not a replacement", p, err)
 	}
 	set, err := folder.LoadSet(os.DirFS(dir))
 	if err != nil || set.Lookup("ACME-LDO-1V8") == nil {

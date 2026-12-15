@@ -156,7 +156,7 @@ class FidelityFragment(_message.Message):
     def __init__(self, prov: _Optional[_Union[Provenance, _Mapping]] = ..., format: _Optional[str] = ..., raw: _Optional[bytes] = ..., note: _Optional[str] = ...) -> None: ...
 
 class Design(_message.Message):
-    __slots__ = ("name", "ir_version", "source_format", "libraries", "components", "nets", "sheets", "input_diagnostics", "footprints", "layers", "constraints", "bom", "net_groups", "attributes", "fidelity", "prov")
+    __slots__ = ("name", "ir_version", "source_format", "libraries", "components", "nets", "sheets", "input_diagnostics", "footprints", "layers", "constraints", "bom", "net_groups", "attributes", "fidelity", "prov", "approved_parts")
     class AttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -180,6 +180,7 @@ class Design(_message.Message):
     ATTRIBUTES_FIELD_NUMBER: _ClassVar[int]
     FIDELITY_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
+    APPROVED_PARTS_FIELD_NUMBER: _ClassVar[int]
     name: str
     ir_version: str
     source_format: str
@@ -196,7 +197,8 @@ class Design(_message.Message):
     attributes: _containers.ScalarMap[str, str]
     fidelity: _containers.RepeatedCompositeFieldContainer[FidelityFragment]
     prov: Provenance
-    def __init__(self, name: _Optional[str] = ..., ir_version: _Optional[str] = ..., source_format: _Optional[str] = ..., libraries: _Optional[_Iterable[_Union[PartLibrary, _Mapping]]] = ..., components: _Optional[_Iterable[_Union[Component, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[Net, _Mapping]]] = ..., sheets: _Optional[_Iterable[_Union[Sheet, _Mapping]]] = ..., input_diagnostics: _Optional[_Union[InputDiagnostics, _Mapping]] = ..., footprints: _Optional[_Iterable[_Union[Footprint, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[Layer, _Mapping]]] = ..., constraints: _Optional[_Iterable[_Union[Constraint, _Mapping]]] = ..., bom: _Optional[_Iterable[_Union[BomLine, _Mapping]]] = ..., net_groups: _Optional[_Iterable[_Union[NetGroup, _Mapping]]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., fidelity: _Optional[_Iterable[_Union[FidelityFragment, _Mapping]]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    approved_parts: _containers.RepeatedCompositeFieldContainer[ApprovedPart]
+    def __init__(self, name: _Optional[str] = ..., ir_version: _Optional[str] = ..., source_format: _Optional[str] = ..., libraries: _Optional[_Iterable[_Union[PartLibrary, _Mapping]]] = ..., components: _Optional[_Iterable[_Union[Component, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[Net, _Mapping]]] = ..., sheets: _Optional[_Iterable[_Union[Sheet, _Mapping]]] = ..., input_diagnostics: _Optional[_Union[InputDiagnostics, _Mapping]] = ..., footprints: _Optional[_Iterable[_Union[Footprint, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[Layer, _Mapping]]] = ..., constraints: _Optional[_Iterable[_Union[Constraint, _Mapping]]] = ..., bom: _Optional[_Iterable[_Union[BomLine, _Mapping]]] = ..., net_groups: _Optional[_Iterable[_Union[NetGroup, _Mapping]]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., fidelity: _Optional[_Iterable[_Union[FidelityFragment, _Mapping]]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ..., approved_parts: _Optional[_Iterable[_Union[ApprovedPart, _Mapping]]] = ...) -> None: ...
 
 class InputDiagnostics(_message.Message):
     __slots__ = ("dangling_endpoints", "wire_endpoints", "ref_des_collisions", "no_junction_endpoints", "unmodeled_buses", "unresolved_symbols", "nets_missing_pins", "resolved_symbols", "joined_taps", "unannotated_components", "unexpanded_hierarchy", "range_labels", "group_buses", "supplied")
@@ -699,8 +701,24 @@ class Constraint(_message.Message):
     prov: Provenance
     def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., params: _Optional[_Mapping[str, str]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
+class ApprovedPart(_message.Message):
+    __slots__ = ("part_number", "sources")
+    PART_NUMBER_FIELD_NUMBER: _ClassVar[int]
+    SOURCES_FIELD_NUMBER: _ClassVar[int]
+    part_number: str
+    sources: _containers.RepeatedCompositeFieldContainer[PartSource]
+    def __init__(self, part_number: _Optional[str] = ..., sources: _Optional[_Iterable[_Union[PartSource, _Mapping]]] = ...) -> None: ...
+
+class PartSource(_message.Message):
+    __slots__ = ("mpn", "manufacturer")
+    MPN_FIELD_NUMBER: _ClassVar[int]
+    MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
+    mpn: str
+    manufacturer: str
+    def __init__(self, mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ...) -> None: ...
+
 class BomLine(_message.Message):
-    __slots__ = ("ref_des", "mpn", "manufacturer", "quantity", "attributes", "prov")
+    __slots__ = ("ref_des", "mpn", "manufacturer", "quantity", "part_number", "attributes", "prov")
     class AttributesEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -712,12 +730,14 @@ class BomLine(_message.Message):
     MPN_FIELD_NUMBER: _ClassVar[int]
     MANUFACTURER_FIELD_NUMBER: _ClassVar[int]
     QUANTITY_FIELD_NUMBER: _ClassVar[int]
+    PART_NUMBER_FIELD_NUMBER: _ClassVar[int]
     ATTRIBUTES_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
     ref_des: _containers.RepeatedScalarFieldContainer[str]
     mpn: str
     manufacturer: str
     quantity: int
+    part_number: str
     attributes: _containers.ScalarMap[str, str]
     prov: Provenance
-    def __init__(self, ref_des: _Optional[_Iterable[str]] = ..., mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., quantity: _Optional[int] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, ref_des: _Optional[_Iterable[str]] = ..., mpn: _Optional[str] = ..., manufacturer: _Optional[str] = ..., quantity: _Optional[int] = ..., part_number: _Optional[str] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...

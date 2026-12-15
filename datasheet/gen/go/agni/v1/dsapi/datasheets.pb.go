@@ -900,7 +900,12 @@ type UploadDatasheetBlobsRequest struct {
 	// pdf is the PDF's bytes, or empty.
 	Pdf []byte `protobuf:"bytes,2,opt,name=pdf,proto3" json:"pdf,omitempty"`
 	// content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
-	ContentHash   string `protobuf:"bytes,3,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
+	ContentHash string `protobuf:"bytes,3,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
+	// prepare asks the server to read pdf's missing pages into parts itself, as an operation of kind
+	// "prepare-datasheet", which `agnids serve --role prepare` runs (agni issue 2577). The browser's
+	// Attach PDF sets it. `agnids datasheets create` leaves it unset, since `agnids push` reads the
+	// pages on the laptop next.
+	Prepare       bool `protobuf:"varint,4,opt,name=prepare,proto3" json:"prepare,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -956,10 +961,20 @@ func (x *UploadDatasheetBlobsRequest) GetContentHash() string {
 	return ""
 }
 
+func (x *UploadDatasheetBlobsRequest) GetPrepare() bool {
+	if x != nil {
+		return x.Prepare
+	}
+	return false
+}
+
 type UploadDatasheetBlobsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// parts is each part's hash, "sha256:<hex>", in the request's order.
-	Parts         []string `protobuf:"bytes,1,rep,name=parts,proto3" json:"parts,omitempty"`
+	Parts []string `protobuf:"bytes,1,rep,name=parts,proto3" json:"parts,omitempty"`
+	// operation names the prepare-datasheet operation a request with prepare queued, or the one
+	// already queued or running, "operations/{operation}". Empty when nothing was queued.
+	Operation     string `protobuf:"bytes,2,opt,name=operation,proto3" json:"operation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -999,6 +1014,13 @@ func (x *UploadDatasheetBlobsResponse) GetParts() []string {
 		return x.Parts
 	}
 	return nil
+}
+
+func (x *UploadDatasheetBlobsResponse) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
 }
 
 type BatchCreateDatasheetPagesRequest struct {
@@ -1356,13 +1378,15 @@ const file_agni_v1_dsapi_datasheets_proto_rawDesc = "" +
 	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\"K\n" +
 	"!FindMissingDatasheetBlobsResponse\x12\x14\n" +
 	"\x05parts\x18\x01 \x03(\tR\x05parts\x12\x10\n" +
-	"\x03pdf\x18\x02 \x01(\bR\x03pdf\"h\n" +
+	"\x03pdf\x18\x02 \x01(\bR\x03pdf\"\x82\x01\n" +
 	"\x1bUploadDatasheetBlobsRequest\x12\x14\n" +
 	"\x05parts\x18\x01 \x03(\fR\x05parts\x12\x10\n" +
 	"\x03pdf\x18\x02 \x01(\fR\x03pdf\x12!\n" +
-	"\fcontent_hash\x18\x03 \x01(\tR\vcontentHash\"4\n" +
+	"\fcontent_hash\x18\x03 \x01(\tR\vcontentHash\x12\x18\n" +
+	"\aprepare\x18\x04 \x01(\bR\aprepare\"R\n" +
 	"\x1cUploadDatasheetBlobsResponse\x12\x14\n" +
-	"\x05parts\x18\x01 \x03(\tR\x05parts\"\xac\x01\n" +
+	"\x05parts\x18\x01 \x03(\tR\x05parts\x12\x1c\n" +
+	"\toperation\x18\x02 \x01(\tR\toperation\"\xac\x01\n" +
 	" BatchCreateDatasheetPagesRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12!\n" +
 	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\x12\x1a\n" +

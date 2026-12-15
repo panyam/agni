@@ -153,6 +153,11 @@ pub struct AnalysisConfig {
     pub group_kinds: ::std::collections::HashMap<::prost::alloc::string::String, super::config::GroupKind>,
     #[prost(message, repeated, tag="19")]
     pub asserts: ::prost::alloc::vec::Vec<super::config::Assert>,
+    /// approved_parts are the parts the team approves, each with every maker part it may be built with,
+    /// `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+    /// one of the same part_number. A design read under this config carries them.
+    #[prost(message, repeated, tag="21")]
+    pub approved_parts: ::prost::alloc::vec::Vec<super::ir::ApprovedPart>,
 }
 /// NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
 /// that name.
@@ -3318,8 +3323,9 @@ impl SourceChange {
         }
     }
 }
-/// Operation is one piece of the server's long-running work on a design, today the preparation a
-/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+/// Operation is one piece of the server's long-running work on a design, such as the preparation a
+/// write starts, making the design's parts (agni issue 2318), or on a datasheet, reading a PDF
+/// uploaded alone into page parts (agni issue 2577). Writes that arrive while their design
 /// is still queued share its next preparation, so each finishes with it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Operation {
@@ -3329,8 +3335,8 @@ pub struct Operation {
     /// design is the design the work is on, "designs/{design}".
     #[prost(string, tag="2")]
     pub design: ::prost::alloc::string::String,
-    /// kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-    /// SnapshotService.PrepareSnapshot.
+    /// kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+    /// SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
     #[prost(string, tag="3")]
     pub kind: ::prost::alloc::string::String,
     #[prost(enumeration="OperationState", tag="4")]
@@ -3363,6 +3369,16 @@ pub struct Operation {
     /// the definition names one.
     #[prost(string, tag="13")]
     pub snapshot: ::prost::alloc::string::String,
+    /// datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+    /// issue 2577).
+    #[prost(string, tag="14")]
+    pub datasheet: ::prost::alloc::string::String,
+    /// pages_done and pages count the datasheet's pages read so far, out of how many this operation
+    /// reads: the ones the datasheet lacked when it started.
+    #[prost(int32, tag="15")]
+    pub pages_done: i32,
+    #[prost(int32, tag="16")]
+    pub pages: i32,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetOperationRequest {
@@ -3401,7 +3417,7 @@ pub struct WaitOperationRequest {
 #[repr(i32)]
 pub enum OperationState {
     Unspecified = 0,
-    /// QUEUED: waiting for its design's turn.
+    /// QUEUED: waiting for its design's turn, or for a preparer to take its datasheet.
     Queued = 1,
     Running = 2,
     Done = 3,
@@ -6029,6 +6045,11 @@ pub struct LibraryConfig {
     /// set's.
     #[prost(message, optional, tag="6")]
     pub lexicon: ::core::option::Option<super::config::NamingLexicon>,
+    /// approved_parts are the parts the team approves, each with every maker part it may be built with,
+    /// `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+    /// them, and a check judges a placement against each source.
+    #[prost(message, repeated, tag="7")]
+    pub approved_parts: ::prost::alloc::vec::Vec<super::ir::ApprovedPart>,
 }
 /// Library is how to read a design, kept on a server, named "libraries/{library}".
 #[derive(Clone, PartialEq, ::prost::Message)]

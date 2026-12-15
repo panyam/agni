@@ -10,9 +10,11 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"sync"
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/datasheet/corpusdb"
+	"github.com/panyam/agni/datasheet/doccache"
 	"github.com/panyam/agni/datasheet/dsservice"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/mountset"
@@ -41,6 +43,53 @@ type derived struct {
 	// datasheets keeps pushed datasheets, whose pages are parts (agni issue 2577). Nil, or one with
 	// no stores, holds none.
 	datasheets *dsservice.DatasheetStore
+	// docs keeps parsed doc-IRs, keyed by their bytes, so a datasheet's requests share one parse
+	// (agni issue 2617). Nil parses on every read.
+	docs *doccache.Cache
+	// pdfs remembers each PDF's hash by its path, size and modification time, so a request needn't
+	// read the whole PDF again to find its derived folder. Nil hashes on every call.
+	pdfs *pdfHashes
+}
+
+// maxPDFHashes bounds what pdfHashes remembers. Past it the map starts over, which costs one more
+// hash for each PDF and nothing else.
+const maxPDFHashes = 4096
+
+// pdfHashes maps a PDF file's stamp to its hex SHA-256.
+type pdfHashes struct {
+	mu sync.Mutex
+	m  map[pdfStamp]string
+}
+
+// pdfStamp names a file's content as far as the file system tells: a write changes its size or its
+// modification time.
+type pdfStamp struct {
+	path      string
+	size, mod int64
+}
+
+func newPDFHashes() *pdfHashes { return &pdfHashes{m: map[pdfStamp]string{}} }
+
+func (h *pdfHashes) get(k pdfStamp) (string, bool) {
+	if h == nil {
+		return "", false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	v, ok := h.m[k]
+	return v, ok
+}
+
+func (h *pdfHashes) put(k pdfStamp, v string) {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if len(h.m) >= maxPDFHashes {
+		h.m = map[pdfStamp]string{}
+	}
+	h.m[k] = v
 }
 
 // dir returns the corpus path of the derived folder for the datasheet at uri. It hashes the PDF, so a PDF the mount
@@ -71,11 +120,22 @@ func (d derived) hash(ctx context.Context, uri mounts.URI) (string, error) {
 		return "", err
 	}
 	defer f.Close()
+	var stamp pdfStamp
+	if st, err := f.Stat(); err == nil {
+		stamp = pdfStamp{path: pdf, size: st.Size(), mod: st.ModTime().UnixNano()}
+		if id, ok := d.pdfs.get(stamp); ok {
+			return id, nil
+		}
+	}
 	h := sha256.New()
 	if _, err := io.Copy(h, f); err != nil {
 		return "", err
 	}
-	return hex.EncodeToString(h.Sum(nil)), nil
+	id := hex.EncodeToString(h.Sum(nil))
+	if stamp.path != "" {
+		d.pdfs.put(stamp, id)
+	}
+	return id, nil
 }
 
 // stored reports whether the server has a corpus to keep derived files in.

@@ -63,8 +63,11 @@ type pinEvent struct {
 	pinName    string
 
 	// drop is why this terminal cannot be judged, in the author's words, and empty when it can.
-	// When set, every field below is unset and the rule emits NotConsidered.
+	// When set, the rule emits NotConsidered.
 	drop string
+	// missing names the datasheet row the terminal lacked, when that is why it was dropped, and nil
+	// when the design stopped it, such as a pin on no net (agni issue 2507).
+	missing *check.UnmetDependency
 
 	net   string
 	volts float64
@@ -125,6 +128,10 @@ func eachSupplyPin(m check.Model, kind parampb.LimitKind, kindName string, volts
 			}
 			if len(ev.rows) == 0 {
 				ev.drop = "the datasheet binds no comparable " + kindName + " row to this terminal"
+				// The terminal's limit is a row to find in the datasheet, named by the terminal (agni
+				// issue 2507).
+				missing := check.MissingParams(m, c.RefDes, []string{specPin.GetName()})
+				ev.missing = &missing
 			}
 			yield(ev)
 		}
@@ -201,7 +208,7 @@ func pinLimitVerdicts(
 	eachSupplyPin(m, kind, kindName, voltsOf, func(ev pinEvent) {
 		if ev.drop != "" {
 			v := pinVerdict(rule, ev, check.NotConsidered, nil, nil)
-			v.Reason = ev.drop
+			v.Reason, v.Missing = ev.drop, ev.missing
 			out = append(out, v)
 			return
 		}

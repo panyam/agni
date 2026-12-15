@@ -25,6 +25,7 @@ import (
 	"github.com/panyam/agni/core/pack"
 	"github.com/panyam/agni/core/review"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/yamlpb"
 	"github.com/panyam/agni/service"
@@ -89,6 +90,9 @@ type descriptorYAML struct {
 	// declares it and a design may override it (config.BomMapping).
 	Bom        string    `yaml:"bom,omitempty"`
 	BomMapping yaml.Node `yaml:"bom_mapping,omitempty"`
+	// ApprovedParts lists the parts the team approves, each with the maker parts it may be built with
+	// (ir.ApprovedPart, agni issue 2503). project.yaml imports them, and the server keeps them.
+	ApprovedParts yaml.Node `yaml:"approved_parts,omitempty"`
 	// EdgeClasses, GroupKinds and Asserts say what to check, bound to their protos in
 	// config/packs.proto (agni 2491). They load and are checked, and nothing evaluates them yet.
 	EdgeClasses yaml.Node `yaml:"edge_classes,omitempty"`
@@ -247,6 +251,21 @@ func parseDescriptor(r io.Reader, file string) (descriptorYAML, *webapi.Analysis
 		cfg.Bom = &configpb.BomMapping{}
 		if err := yamlpb.Decode(&y.BomMapping, cfg.Bom); err != nil {
 			return fail(fmt.Errorf("bom_mapping: %w", err))
+		}
+	}
+	if !y.ApprovedParts.IsZero() && y.ApprovedParts.Tag != "!!null" {
+		if y.ApprovedParts.Kind != yaml.SequenceNode {
+			return fail(fmt.Errorf("approved_parts: want a list of {part_number, sources}"))
+		}
+		for i, n := range y.ApprovedParts.Content {
+			ap := &ir.ApprovedPart{}
+			if err := yamlpb.Decode(n, ap); err != nil {
+				return fail(fmt.Errorf("approved_parts[%d]: %w", i, err))
+			}
+			if ap.GetPartNumber() == "" || len(ap.GetSources()) == 0 {
+				return fail(fmt.Errorf("approved_parts[%d]: an entry names its part_number and at least one source", i))
+			}
+			cfg.ApprovedParts = append(cfg.ApprovedParts, ap)
 		}
 	}
 	if err := parsePackChecks(&y, cfg); err != nil {

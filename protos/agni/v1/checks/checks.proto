@@ -457,8 +457,9 @@ message ReviewItem {
   string outcome = 3;
   string note = 4; // why, for an outcome that is neither pass nor fail
   repeated Finding findings = 5; // the rule firings that made the item fail
-  // The datasheet facts this item needed and did not find, when outcome is needs-data.
-  // Empty for every other outcome.
+  // The datasheet facts this item needed and did not find. On needs-data they are why the item
+  // could not be answered. On any other outcome they name the parts a rule skipped for want of a
+  // value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
   repeated UnmetDependency unmet = 6;
   // verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
   // id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a

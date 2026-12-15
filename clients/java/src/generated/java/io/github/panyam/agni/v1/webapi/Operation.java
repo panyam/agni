@@ -7,8 +7,9 @@ package io.github.panyam.agni.v1.webapi;
 
 /**
  * <pre>
- * Operation is one piece of the server's long-running work on a design, today the preparation a
- * write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+ * Operation is one piece of the server's long-running work on a design, such as the preparation a
+ * write starts, making the design's parts (agni issue 2318), or on a datasheet, reading a PDF
+ * uploaded alone into page parts (agni issue 2577). Writes that arrive while their design
  * is still queued share its next preparation, so each finishes with it.
  * </pre>
  *
@@ -41,6 +42,7 @@ private static final long serialVersionUID = 0L;
     error_ = "";
     draft_ = "";
     snapshot_ = "";
+    datasheet_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -161,8 +163,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object kind_ = "";
   /**
    * <pre>
-   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-   * SnapshotService.PrepareSnapshot.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -183,8 +185,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-   * SnapshotService.PrepareSnapshot.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -502,6 +504,82 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int DATASHEET_FIELD_NUMBER = 14;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object datasheet_ = "";
+  /**
+   * <pre>
+   * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+   * issue 2577).
+   * </pre>
+   *
+   * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+   * @return The datasheet.
+   */
+  @java.lang.Override
+  public java.lang.String getDatasheet() {
+    java.lang.Object ref = datasheet_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      datasheet_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+   * issue 2577).
+   * </pre>
+   *
+   * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+   * @return The bytes for datasheet.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getDatasheetBytes() {
+    java.lang.Object ref = datasheet_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      datasheet_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int PAGES_DONE_FIELD_NUMBER = 15;
+  private int pagesDone_ = 0;
+  /**
+   * <pre>
+   * pages_done and pages count the datasheet's pages read so far, out of how many this operation
+   * reads: the ones the datasheet lacked when it started.
+   * </pre>
+   *
+   * <code>int32 pages_done = 15 [json_name = "pagesDone"];</code>
+   * @return The pagesDone.
+   */
+  @java.lang.Override
+  public int getPagesDone() {
+    return pagesDone_;
+  }
+
+  public static final int PAGES_FIELD_NUMBER = 16;
+  private int pages_ = 0;
+  /**
+   * <code>int32 pages = 16 [json_name = "pages"];</code>
+   * @return The pages.
+   */
+  @java.lang.Override
+  public int getPages() {
+    return pages_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -555,6 +633,15 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 13, snapshot_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(datasheet_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 14, datasheet_);
+    }
+    if (pagesDone_ != 0) {
+      output.writeInt32(15, pagesDone_);
+    }
+    if (pages_ != 0) {
+      output.writeInt32(16, pages_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -604,6 +691,17 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(13, snapshot_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(datasheet_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(14, datasheet_);
+    }
+    if (pagesDone_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(15, pagesDone_);
+    }
+    if (pages_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(16, pages_);
     }
     return size;
   }
@@ -663,6 +761,12 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDraft())) return false;
     if (!getSnapshot()
         .equals(other.getSnapshot())) return false;
+    if (!getDatasheet()
+        .equals(other.getDatasheet())) return false;
+    if (getPagesDone()
+        != other.getPagesDone()) return false;
+    if (getPages()
+        != other.getPages()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -707,6 +811,12 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getDraft().hashCode();
     hash = (37 * hash) + SNAPSHOT_FIELD_NUMBER;
     hash = (53 * hash) + getSnapshot().hashCode();
+    hash = (37 * hash) + DATASHEET_FIELD_NUMBER;
+    hash = (53 * hash) + getDatasheet().hashCode();
+    hash = (37 * hash) + PAGES_DONE_FIELD_NUMBER;
+    hash = (53 * hash) + getPagesDone();
+    hash = (37 * hash) + PAGES_FIELD_NUMBER;
+    hash = (53 * hash) + getPages();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -806,8 +916,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * Operation is one piece of the server's long-running work on a design, today the preparation a
-   * write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+   * Operation is one piece of the server's long-running work on a design, such as the preparation a
+   * write starts, making the design's parts (agni issue 2318), or on a datasheet, reading a PDF
+   * uploaded alone into page parts (agni issue 2577). Writes that arrive while their design
    * is still queued share its next preparation, so each finishes with it.
    * </pre>
    *
@@ -877,6 +988,9 @@ private static final long serialVersionUID = 0L;
       }
       draft_ = "";
       snapshot_ = "";
+      datasheet_ = "";
+      pagesDone_ = 0;
+      pages_ = 0;
       return this;
     }
 
@@ -959,6 +1073,15 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00001000) != 0)) {
         result.snapshot_ = snapshot_;
       }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.datasheet_ = datasheet_;
+      }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.pagesDone_ = pagesDone_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.pages_ = pages_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1024,6 +1147,17 @@ private static final long serialVersionUID = 0L;
         snapshot_ = other.snapshot_;
         bitField0_ |= 0x00001000;
         onChanged();
+      }
+      if (!other.getDatasheet().isEmpty()) {
+        datasheet_ = other.datasheet_;
+        bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      if (other.getPagesDone() != 0) {
+        setPagesDone(other.getPagesDone());
+      }
+      if (other.getPages() != 0) {
+        setPages(other.getPages());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1120,6 +1254,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00001000;
               break;
             } // case 106
+            case 114: {
+              datasheet_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 114
+            case 120: {
+              pagesDone_ = input.readInt32();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 120
+            case 128: {
+              pages_ = input.readInt32();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 128
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1324,8 +1473,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object kind_ = "";
     /**
      * <pre>
-     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-     * SnapshotService.PrepareSnapshot.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1345,8 +1494,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-     * SnapshotService.PrepareSnapshot.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1367,8 +1516,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-     * SnapshotService.PrepareSnapshot.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1385,8 +1534,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-     * SnapshotService.PrepareSnapshot.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1400,8 +1549,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-     * SnapshotService.PrepareSnapshot.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -2273,6 +2422,182 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       snapshot_ = value;
       bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object datasheet_ = "";
+    /**
+     * <pre>
+     * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+     * issue 2577).
+     * </pre>
+     *
+     * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+     * @return The datasheet.
+     */
+    public java.lang.String getDatasheet() {
+      java.lang.Object ref = datasheet_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        datasheet_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+     * issue 2577).
+     * </pre>
+     *
+     * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+     * @return The bytes for datasheet.
+     */
+    public com.google.protobuf.ByteString
+        getDatasheetBytes() {
+      java.lang.Object ref = datasheet_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        datasheet_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+     * issue 2577).
+     * </pre>
+     *
+     * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+     * @param value The datasheet to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDatasheet(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      datasheet_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+     * issue 2577).
+     * </pre>
+     *
+     * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDatasheet() {
+      datasheet_ = getDefaultInstance().getDatasheet();
+      bitField0_ = (bitField0_ & ~0x00002000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+     * issue 2577).
+     * </pre>
+     *
+     * <code>string datasheet = 14 [json_name = "datasheet"];</code>
+     * @param value The bytes for datasheet to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDatasheetBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      datasheet_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+
+    private int pagesDone_ ;
+    /**
+     * <pre>
+     * pages_done and pages count the datasheet's pages read so far, out of how many this operation
+     * reads: the ones the datasheet lacked when it started.
+     * </pre>
+     *
+     * <code>int32 pages_done = 15 [json_name = "pagesDone"];</code>
+     * @return The pagesDone.
+     */
+    @java.lang.Override
+    public int getPagesDone() {
+      return pagesDone_;
+    }
+    /**
+     * <pre>
+     * pages_done and pages count the datasheet's pages read so far, out of how many this operation
+     * reads: the ones the datasheet lacked when it started.
+     * </pre>
+     *
+     * <code>int32 pages_done = 15 [json_name = "pagesDone"];</code>
+     * @param value The pagesDone to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPagesDone(int value) {
+
+      pagesDone_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * pages_done and pages count the datasheet's pages read so far, out of how many this operation
+     * reads: the ones the datasheet lacked when it started.
+     * </pre>
+     *
+     * <code>int32 pages_done = 15 [json_name = "pagesDone"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPagesDone() {
+      bitField0_ = (bitField0_ & ~0x00004000);
+      pagesDone_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private int pages_ ;
+    /**
+     * <code>int32 pages = 16 [json_name = "pages"];</code>
+     * @return The pages.
+     */
+    @java.lang.Override
+    public int getPages() {
+      return pages_;
+    }
+    /**
+     * <code>int32 pages = 16 [json_name = "pages"];</code>
+     * @param value The pages to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPages(int value) {
+
+      pages_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>int32 pages = 16 [json_name = "pages"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPages() {
+      bitField0_ = (bitField0_ & ~0x00008000);
+      pages_ = 0;
       onChanged();
       return this;
     }

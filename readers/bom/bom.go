@@ -92,6 +92,10 @@ func Read(r io.Reader, name string, m *configpb.BomMapping) ([]*ir.BomLine, erro
 	if err != nil {
 		return nil, err
 	}
+	pnCol, err := find("part_number", m.GetPartNumberColumn())
+	if err != nil {
+		return nil, err
+	}
 	seps := m.GetRefDesSeparators()
 	if seps == "" {
 		seps = DefaultSeparators
@@ -107,6 +111,7 @@ func Read(r io.Reader, name string, m *configpb.BomMapping) ([]*ir.BomLine, erro
 			RefDes:       refs,
 			Mpn:          cell(row, mpnCol),
 			Manufacturer: cell(row, mfrCol),
+			PartNumber:   cell(row, pnCol),
 			Prov:         &ir.Provenance{SourceFile: name, Span: &ir.Span{Line: int32(line)}}, // #nosec G115 -- a line or row number
 		}
 		if q := cell(row, qtyCol); q != "" {
@@ -115,7 +120,7 @@ func Read(r io.Reader, name string, m *configpb.BomMapping) ([]*ir.BomLine, erro
 			}
 		}
 		for i, v := range row {
-			if i == refCol || i == mpnCol || i == mfrCol || i == qtyCol || i >= len(header) {
+			if i == refCol || i == mpnCol || i == mfrCol || i == qtyCol || i == pnCol || i >= len(header) {
 				continue
 			}
 			if v = strings.TrimSpace(v); v != "" && strings.TrimSpace(header[i]) != "" {

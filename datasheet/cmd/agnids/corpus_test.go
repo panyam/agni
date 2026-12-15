@@ -63,7 +63,7 @@ func TestPublishedDraftIsSeededAndIndexed(t *testing.T) {
 		t.Fatalf("before publishing: err %v, or the draft was seeded", err)
 	}
 	out, err := runAgnids(t, "publish", "acme-ldo-1v8", "--corpus", dir)
-	if err != nil || !strings.Contains(out, "published acme-ldo-1v8") || !strings.Contains(out, "index generation 1") {
+	if err != nil || !strings.Contains(out, "published acme-ldo-1v8") || !strings.Contains(out, "index generation 2") {
 		t.Fatalf("publish: %q, %v", out, err)
 	}
 	set, err := folder.LoadSet(os.DirFS(dir))
@@ -132,8 +132,8 @@ func TestIndexRefusesAListingItCannotKey(t *testing.T) {
 	if err := os.WriteFile(listing, []byte(good), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 1") {
-		t.Errorf("with a good listing, index = %q, %v; want generation 1 (the control)", out, err)
+	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 2") {
+		t.Errorf("with a good listing, index = %q, %v; want generation 2 (the control)", out, err)
 	}
 }
 
@@ -142,7 +142,7 @@ func TestIndexCheckCatchesAHandEdit(t *testing.T) {
 	if _, err := runAgnids(t, "index", dir, "--check"); err == nil || !strings.Contains(err.Error(), "has no "+corpus.IndexFile) {
 		t.Fatalf("an unindexed corpus passed --check: %v", err)
 	}
-	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 1") {
+	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 2") {
 		t.Fatalf("index: %q, %v", out, err)
 	}
 	spec := filepath.Join(dir, "acme-buck-3v3.textproto")
@@ -157,7 +157,7 @@ func TestIndexCheckCatchesAHandEdit(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "changed ACME-BUCK-3V3") {
 		t.Fatalf("--check missed a hand edit: %v", err)
 	}
-	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 2") {
+	if out, err := runAgnids(t, "index", dir); err != nil || !strings.Contains(out, "generation 3") {
 		t.Fatalf("rebuild after the edit: %q, %v", out, err)
 	}
 	if _, err := runAgnids(t, "index", dir, "--check"); err != nil {
@@ -196,7 +196,7 @@ func TestMergeMuxRewritesThePublishedSpec(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "merged into kw47.textproto for KW47; index generation 2") {
+	if !strings.Contains(out, "merged into kw47.textproto for KW47; index generation 3") {
 		t.Errorf("output: %q", out)
 	}
 	files, _ := filepath.Glob(filepath.Join(dir, "*.textproto"))

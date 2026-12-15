@@ -43,6 +43,7 @@ private static final long serialVersionUID = 0L;
     manufacturerColumn_ = "";
     quantityColumn_ = "";
     refDesSeparators_ = "";
+    partNumberColumn_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -320,6 +321,55 @@ private static final long serialVersionUID = 0L;
     return expandRanges_;
   }
 
+  public static final int PART_NUMBER_COLUMN_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object partNumberColumn_ = "";
+  /**
+   * <pre>
+   * part_number_column is optional. It holds the team's own number for each line's part, which an
+   * approved parts list keys on (agni issue 2503).
+   * </pre>
+   *
+   * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+   * @return The partNumberColumn.
+   */
+  @java.lang.Override
+  public java.lang.String getPartNumberColumn() {
+    java.lang.Object ref = partNumberColumn_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      partNumberColumn_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * part_number_column is optional. It holds the team's own number for each line's part, which an
+   * approved parts list keys on (agni issue 2503).
+   * </pre>
+   *
+   * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+   * @return The bytes for partNumberColumn.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getPartNumberColumnBytes() {
+    java.lang.Object ref = partNumberColumn_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      partNumberColumn_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -352,6 +402,9 @@ private static final long serialVersionUID = 0L;
     if (expandRanges_ != false) {
       output.writeBool(6, expandRanges_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(partNumberColumn_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, partNumberColumn_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -374,6 +427,9 @@ private static final long serialVersionUID = 0L;
     if (expandRanges_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(6, expandRanges_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(partNumberColumn_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, partNumberColumn_);
     }
     return size;
   }
@@ -411,6 +467,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getRefDesSeparators())) return false;
     if (getExpandRanges()
         != other.getExpandRanges()) return false;
+    if (!getPartNumberColumn()
+        .equals(other.getPartNumberColumn())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -435,6 +493,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + EXPAND_RANGES_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getExpandRanges());
+    hash = (37 * hash) + PART_NUMBER_COLUMN_FIELD_NUMBER;
+    hash = (53 * hash) + getPartNumberColumn().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -582,6 +642,7 @@ private static final long serialVersionUID = 0L;
       quantityColumn_ = "";
       refDesSeparators_ = "";
       expandRanges_ = false;
+      partNumberColumn_ = "";
       return this;
     }
 
@@ -633,6 +694,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000020) != 0)) {
         result.expandRanges_ = expandRanges_;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.partNumberColumn_ = partNumberColumn_;
+      }
     }
 
     @java.lang.Override
@@ -674,6 +738,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getExpandRanges() != false) {
         setExpandRanges(other.getExpandRanges());
+      }
+      if (!other.getPartNumberColumn().isEmpty()) {
+        partNumberColumn_ = other.partNumberColumn_;
+        bitField0_ |= 0x00000040;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -729,6 +798,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 48
+            case 58: {
+              partNumberColumn_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1264,6 +1338,103 @@ private static final long serialVersionUID = 0L;
     public Builder clearExpandRanges() {
       bitField0_ = (bitField0_ & ~0x00000020);
       expandRanges_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object partNumberColumn_ = "";
+    /**
+     * <pre>
+     * part_number_column is optional. It holds the team's own number for each line's part, which an
+     * approved parts list keys on (agni issue 2503).
+     * </pre>
+     *
+     * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+     * @return The partNumberColumn.
+     */
+    public java.lang.String getPartNumberColumn() {
+      java.lang.Object ref = partNumberColumn_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        partNumberColumn_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * part_number_column is optional. It holds the team's own number for each line's part, which an
+     * approved parts list keys on (agni issue 2503).
+     * </pre>
+     *
+     * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+     * @return The bytes for partNumberColumn.
+     */
+    public com.google.protobuf.ByteString
+        getPartNumberColumnBytes() {
+      java.lang.Object ref = partNumberColumn_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        partNumberColumn_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * part_number_column is optional. It holds the team's own number for each line's part, which an
+     * approved parts list keys on (agni issue 2503).
+     * </pre>
+     *
+     * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+     * @param value The partNumberColumn to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPartNumberColumn(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      partNumberColumn_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * part_number_column is optional. It holds the team's own number for each line's part, which an
+     * approved parts list keys on (agni issue 2503).
+     * </pre>
+     *
+     * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearPartNumberColumn() {
+      partNumberColumn_ = getDefaultInstance().getPartNumberColumn();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * part_number_column is optional. It holds the team's own number for each line's part, which an
+     * approved parts list keys on (agni issue 2503).
+     * </pre>
+     *
+     * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+     * @param value The bytes for partNumberColumn to set.
+     * @return This builder for chaining.
+     */
+    public Builder setPartNumberColumnBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      partNumberColumn_ = value;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }

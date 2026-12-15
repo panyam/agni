@@ -167,10 +167,11 @@ func Diff(prev, next *Index) []string {
 	return append(out, gone...)
 }
 
-// next is the generation after ix, treating a nil index as generation zero.
+// next is the generation after ix. A nil index is a corpus a reader answered at
+// folder.UnindexedGeneration, so the first index moves past that.
 func (ix *Index) next() uint64 {
 	if ix == nil {
-		return 1
+		return folder.UnindexedGeneration + 1
 	}
 	return ix.Generation + 1
 }

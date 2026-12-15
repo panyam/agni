@@ -38,4 +38,21 @@ describe("resolve bar", () => {
     expect(el.querySelector(".rs-note")?.textContent).toContain("The draft for XYZ will cite it.");
     expect(el.querySelector(".rs-symbol")).toBeNull();
   });
+
+  // On a team install with no mounted folder, there is no tree to pick a PDF from, so the bar says to
+  // add the datasheet and push it (agni issue 2595).
+  it("offers Add a datasheet, and drops the tree when nothing is mounted", async () => {
+    const { el, view } = mountBar();
+    view.setState({ want: { mpn: "FUSB302BMPX", symbol: "VBUS" }, mounted: false, found: { kind: "none", why: "The corpus listing names no document for FUSB302BMPX." } });
+    await vi.waitFor(() => expect(el.querySelector(".rs-add-link")).toBeTruthy());
+    expect(el.querySelector(".rs-note")?.textContent).not.toContain("tree");
+    expect(el.querySelector(".rs-add-link")?.getAttribute("href")).toBe("/datasheets/?add=FUSB302BMPX#add");
+    expect(el.querySelector(".rs-add")?.textContent).toContain("agnids push");
+  });
+
+  it("names the pushed datasheet it opened", async () => {
+    const { el, view } = mountBar();
+    view.setState({ want: { mpn: "FUSB302BMPX", symbol: "" }, found: { kind: "pushed", ds: { id: "e".repeat(64), label: "x.pdf", title: "FUSB302B", pdfUri: "" } } });
+    await vi.waitFor(() => expect(el.querySelector(".rs-note")?.textContent).toBe("Opened FUSB302B, a datasheet pushed to this server."));
+  });
 });

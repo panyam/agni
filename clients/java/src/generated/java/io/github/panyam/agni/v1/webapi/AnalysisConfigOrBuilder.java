@@ -106,7 +106,7 @@ public interface AnalysisConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/config.proto;l=49
+   *     See agni/v1/webapi/config.proto;l=50
    * @return A list containing the paramUris.
    */
   @java.lang.Deprecated java.util.List<java.lang.String>
@@ -121,7 +121,7 @@ public interface AnalysisConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/config.proto;l=49
+   *     See agni/v1/webapi/config.proto;l=50
    * @return The count of paramUris.
    */
   @java.lang.Deprecated int getParamUrisCount();
@@ -135,7 +135,7 @@ public interface AnalysisConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/config.proto;l=49
+   *     See agni/v1/webapi/config.proto;l=50
    * @param index The index of the element to return.
    * @return The paramUris at the given index.
    */
@@ -150,7 +150,7 @@ public interface AnalysisConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.AnalysisConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/config.proto;l=49
+   *     See agni/v1/webapi/config.proto;l=50
    * @param index The index of the value to return.
    * @return The bytes of the paramUris at the given index.
    */
@@ -934,5 +934,59 @@ io.github.panyam.agni.v1.config.GroupKind defaultValue);
    * <code>repeated .agni.v1.config.Assert asserts = 19 [json_name = "asserts"];</code>
    */
   io.github.panyam.agni.v1.config.AssertOrBuilder getAssertsOrBuilder(
+      int index);
+
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+   * one of the same part_number. A design read under this config carries them.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 21 [json_name = "approvedParts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> 
+      getApprovedPartsList();
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+   * one of the same part_number. A design read under this config carries them.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 21 [json_name = "approvedParts"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPart getApprovedParts(int index);
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+   * one of the same part_number. A design read under this config carries them.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 21 [json_name = "approvedParts"];</code>
+   */
+  int getApprovedPartsCount();
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+   * one of the same part_number. A design read under this config carries them.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 21 [json_name = "approvedParts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+      getApprovedPartsOrBuilderList();
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A nearer layer's entry replaces a further
+   * one of the same part_number. A design read under this config carries them.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 21 [json_name = "approvedParts"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getApprovedPartsOrBuilder(
       int index);
 }

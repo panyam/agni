@@ -49,13 +49,26 @@ var capVoltage = func() *check.Rule {
 			check.KeyDistribution: check.DistOpen,
 			"evidence":            "datasheet",
 		},
-		Detail: ruleDoc("cap-voltage"),
+		// The datasheet tier is asked for a capacitor's rated voltage, so a run can derive one no
+		// published spec states, and a review tells "every cap is rated" from "nothing states a rating".
+		ParamSymbols: check.CapRatedVoltageSymbols(),
+		Detail:       ruleDoc("cap-voltage"),
 	})
 }()
 
 // capVoltageClearsPattern matches the statement capVoltageDetail returns for a capacitor that clears
 // its rating, and no violation message.
 const capVoltageClearsPattern = `^rated \S+ clears `
+
+// missingRating names the capacitor's rated voltage as the value the rule lacked, so a review lists the
+// part to seed (agni issue 2507). A part with no part number names nothing to seed, and gives nil.
+func missingRating(m check.Model, ref string) *check.UnmetDependency {
+	if m.ComponentMPN(ref) == "" {
+		return nil
+	}
+	d := check.MissingParams(m, ref, check.CapRatedVoltageSymbols())
+	return &d
+}
 
 // capVoltageDetail is the cap_voltage_detail SpecFunc body. It does the join, the worst-rail scan
 // and the derated compare, and returns one of three things.
@@ -71,11 +84,11 @@ const capVoltageClearsPattern = `^rated \S+ clears `
 func capVoltageDetail(m check.Model, c *ir.Component) any {
 	spec := m.PartSpec(c.RefDes)
 	if spec == nil {
-		return check.NoData{Outcome: check.NotConsidered, Reason: "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against"}
+		return check.NoData{Outcome: check.NotConsidered, Reason: "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against", Missing: missingRating(m, c.RefDes)}
 	}
 	limits := check.CapRatedVoltageLimits(spec)
 	if len(limits) == 0 {
-		return check.NoData{Outcome: check.NotConsidered, Reason: "the datasheet states no comparable rated-voltage row for this part"}
+		return check.NoData{Outcome: check.NotConsidered, Reason: "the datasheet states no comparable rated-voltage row for this part", Missing: missingRating(m, c.RefDes)}
 	}
 	binding := limits[0]
 	for _, p := range limits[1:] {

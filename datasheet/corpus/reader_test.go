@@ -36,8 +36,8 @@ func TestReaderAnswersThroughTheIndex(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gen != 1 || len(specs) != 2 {
-		t.Fatalf("got %d specs at generation %d; want the 2 seeded parts at generation 1", len(specs), gen)
+	if gen != 2 || len(specs) != 2 {
+		t.Fatalf("got %d specs at generation %d; want the 2 seeded parts at generation 2", len(specs), gen)
 	}
 }
 
@@ -97,8 +97,8 @@ func TestReaderRereadsAChangedIndex(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gen != 2 || len(specs) != 1 {
-		t.Errorf("after promotion: %d specs at generation %d; want the promoted part at generation 2", len(specs), gen)
+	if gen != 3 || len(specs) != 1 {
+		t.Errorf("after promotion: %d specs at generation %d; want the promoted part at generation 3", len(specs), gen)
 	}
 }
 

@@ -303,9 +303,9 @@ func (s *draftStore) PutListing(ctx context.Context, rows []*parampb.Datasheet) 
 	if _, err := s.c.Put(ctx, folder.IndexFile, text, mounts.AnyVersion); err != nil {
 		return 0, err
 	}
-	// A read server answers an unindexed corpus at generation 1 (folder.DirFetcher), so the first index
+	// A read server answers an unindexed corpus at folder.UnindexedGeneration, so the first index
 	// starts past it.
-	ix := &corpus.Index{Generation: 2}
+	ix := &corpus.Index{Generation: folder.UnindexedGeneration + 1}
 	if prev != nil {
 		ix = &corpus.Index{Generation: prev.Generation + 1, Entries: prev.Entries}
 	}

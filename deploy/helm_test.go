@@ -1139,6 +1139,22 @@ func TestTheChartExportsOTelWhenAsked(t *testing.T) {
 	}
 }
 
+// The datasheet pods export spans when agni's pods do, to the endpoint the chart hands them both
+// (agni issue 2515).
+func TestTheChartsDatasheetPodsExportOTelWithAgnis(t *testing.T) {
+	ds := []string{"datasheets.enabled=true", "datasheets.host=ds.example.com"}
+	for _, name := range []string{"agni-datasheets", "agni-params"} {
+		if _, ok := argValue(flagsOf(t, mustRender(t, ds...), name), "--otel"); ok {
+			t.Errorf("%s runs with --otel by default", name)
+		}
+		for _, on := range []string{"otel.enabled=true", "telemetryHub.enabled=true"} {
+			if v, _ := argValue(flagsOf(t, mustRender(t, append(slices.Clone(ds), on)...), name), "--otel"); v != "true" {
+				t.Errorf("with %s, %s's --otel = %q; want true", on, name, v)
+			}
+		}
+	}
+}
+
 // With otel.enabled each pod names itself in its telemetry, through the downward API, so several
 // pods' split by pod. The chart serves no tap on a pod: one tap for a deployment is the hub's (agni
 // issues 2352, 2354).

@@ -152,121 +152,124 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
     java.lang.String[] descriptorData = {
       "\n\036agni/v1/webapi/libraries.proto\022\016agni.v" +
       "1.webapi\032\030agni/v1/config/bom.proto\032\033agni" +
-      "/v1/config/naming.proto\032\033agni/v1/webapi/" +
-      "config.proto\032\034agni/v1/webapi/designs.pro" +
-      "to\032\035agni/v1/webapi/snapshot.proto\032\033googl" +
-      "e/protobuf/empty.proto\032 google/protobuf/" +
-      "field_mask.proto\032\037google/protobuf/timest" +
-      "amp.proto\"\236\003\n\rLibraryConfig\022(\n\020symbol_pa" +
-      "th_uris\030\001 \003(\tR\016symbolPathUris\022!\n\014library" +
-      "_uris\030\002 \003(\tR\013libraryUris\022F\n\017library_modu" +
-      "les\030\003 \003(\0132\035.agni.v1.webapi.LibraryModule" +
-      "R\016libraryModules\022Q\n\014library_docs\030\004 \003(\0132." +
-      ".agni.v1.webapi.LibraryConfig.LibraryDoc" +
-      "sEntryR\013libraryDocs\022,\n\003bom\030\005 \001(\0132\032.agni." +
-      "v1.config.BomMappingR\003bom\0227\n\007lexicon\030\006 \001" +
-      "(\0132\035.agni.v1.config.NamingLexiconR\007lexic" +
-      "on\032>\n\020LibraryDocsEntry\022\020\n\003key\030\001 \001(\tR\003key" +
-      "\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\271\002\n\007Library\022\022" +
-      "\n\004name\030\001 \001(\tR\004name\022\024\n\005title\030\002 \001(\tR\005title" +
-      "\0225\n\006config\030\003 \001(\0132\035.agni.v1.webapi.Librar" +
-      "yConfigR\006config\0222\n\005files\030\004 \003(\0132\034.agni.v1" +
-      ".webapi.SnapshotFileR\005files\022\020\n\003uri\030\005 \001(\t" +
-      "R\003uri\022\022\n\004hash\030\006 \001(\tR\004hash\022;\n\013update_time" +
-      "\030\007 \001(\0132\032.google.protobuf.TimestampR\nupda" +
-      "teTime\0226\n\006source\030\010 \001(\0132\036.agni.v1.webapi." +
-      "ArtifactSourceR\006source\"h\n\024CreateLibraryR" +
-      "equest\022\035\n\nlibrary_id\030\001 \001(\tR\tlibraryId\0221\n" +
-      "\007library\030\002 \001(\0132\027.agni.v1.webapi.LibraryR" +
-      "\007library\"\'\n\021GetLibraryRequest\022\022\n\004name\030\001 " +
-      "\001(\tR\004name\"j\n\024ListLibrariesRequest\022\033\n\tpag" +
-      "e_size\030\001 \001(\005R\010pageSize\022\035\n\npage_token\030\002 \001" +
-      "(\tR\tpageToken\022\026\n\006filter\030\003 \001(\tR\006filter\"v\n" +
-      "\025ListLibrariesResponse\0225\n\tlibraries\030\001 \003(" +
-      "\0132\027.agni.v1.webapi.LibraryR\tlibraries\022&\n" +
-      "\017next_page_token\030\002 \001(\tR\rnextPageToken\"\206\001" +
-      "\n\024UpdateLibraryRequest\0221\n\007library\030\001 \001(\0132" +
-      "\027.agni.v1.webapi.LibraryR\007library\022;\n\013upd" +
-      "ate_mask\030\002 \001(\0132\032.google.protobuf.FieldMa" +
-      "skR\nupdateMask\"*\n\024DeleteLibraryRequest\022\022" +
-      "\n\004name\030\001 \001(\tR\004name\"\204\001\n\031ImportLibraryFile" +
-      "sRequest\022\035\n\nlibrary_id\030\001 \001(\tR\tlibraryId\022" +
-      "2\n\005files\030\002 \003(\0132\034.agni.v1.webapi.Snapshot" +
-      "FileR\005files\022\024\n\005title\030\003 \001(\tR\005title\"\201\001\n\022Li" +
-      "nkLibraryRequest\022\035\n\nlibrary_id\030\001 \001(\tR\tli" +
-      "braryId\0226\n\006source\030\002 \001(\0132\036.agni.v1.webapi" +
-      ".ArtifactSourceR\006source\022\024\n\005title\030\003 \001(\tR\005" +
-      "title\"*\n\024UnlinkLibraryRequest\022\022\n\004name\030\001 " +
-      "\001(\tR\004name\"(\n\022SyncLibraryRequest\022\022\n\004name\030" +
-      "\001 \001(\tR\004name\"\244\001\n\023SyncLibraryResponse\0221\n\007l" +
-      "ibrary\030\001 \001(\0132\027.agni.v1.webapi.LibraryR\007l" +
-      "ibrary\022!\n\014from_version\030\002 \001(\tR\013fromVersio" +
-      "n\022\035\n\nto_version\030\003 \001(\tR\ttoVersion\022\030\n\007chan" +
-      "ged\030\004 \001(\010R\007changed\"c\n\021LibraryAssignment\022" +
-      "\022\n\004name\030\001 \001(\tR\004name\022:\n\nassignment\030\002 \001(\0132" +
-      "\032.agni.v1.config.AssignmentR\nassignment\"" +
-      "M\n\nLibraryKey\022\022\n\004name\030\001 \001(\tR\004name\022+\n\004spe" +
-      "c\030\002 \001(\0132\027.agni.v1.config.KeySpecR\004spec\"s" +
-      "\n\035ListLibraryAssignmentsRequest\022\026\n\006paren" +
-      "t\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010page" +
-      "Size\022\035\n\npage_token\030\003 \001(\tR\tpageToken\"\215\001\n\036" +
-      "ListLibraryAssignmentsResponse\022C\n\013assign" +
-      "ments\030\001 \003(\0132!.agni.v1.webapi.LibraryAssi" +
-      "gnmentR\013assignments\022&\n\017next_page_token\030\002" +
-      " \001(\tR\rnextPageToken\"1\n\033GetLibraryAssignm" +
-      "entRequest\022\022\n\004name\030\001 \001(\tR\004name\"l\n\026ListLi" +
-      "braryKeysRequest\022\026\n\006parent\030\001 \001(\tR\006parent" +
-      "\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\npage_to" +
-      "ken\030\003 \001(\tR\tpageToken\"q\n\027ListLibraryKeysR" +
-      "esponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.webapi.L" +
-      "ibraryKeyR\004keys\022&\n\017next_page_token\030\002 \001(\t" +
-      "R\rnextPageToken\"*\n\024GetLibraryKeyRequest\022" +
-      "\022\n\004name\030\001 \001(\tR\004name\"w\n\024RenderLibraryRequ" +
-      "est\022\022\n\004name\030\001 \001(\tR\004name\0225\n\006config\030\002 \001(\0132" +
-      "\035.agni.v1.webapi.LibraryConfigR\006config\022\024" +
-      "\n\005title\030\003 \001(\tR\005title2\342\t\n\016LibraryService\022" +
-      "N\n\rCreateLibrary\022$.agni.v1.webapi.Create" +
+      "/v1/config/naming.proto\032\023agni/v1/ir/ir.p" +
+      "roto\032\033agni/v1/webapi/config.proto\032\034agni/" +
+      "v1/webapi/designs.proto\032\035agni/v1/webapi/" +
+      "snapshot.proto\032\033google/protobuf/empty.pr" +
+      "oto\032 google/protobuf/field_mask.proto\032\037g" +
+      "oogle/protobuf/timestamp.proto\"\337\003\n\rLibra" +
+      "ryConfig\022(\n\020symbol_path_uris\030\001 \003(\tR\016symb" +
+      "olPathUris\022!\n\014library_uris\030\002 \003(\tR\013librar" +
+      "yUris\022F\n\017library_modules\030\003 \003(\0132\035.agni.v1" +
+      ".webapi.LibraryModuleR\016libraryModules\022Q\n" +
+      "\014library_docs\030\004 \003(\0132..agni.v1.webapi.Lib" +
+      "raryConfig.LibraryDocsEntryR\013libraryDocs" +
+      "\022,\n\003bom\030\005 \001(\0132\032.agni.v1.config.BomMappin" +
+      "gR\003bom\0227\n\007lexicon\030\006 \001(\0132\035.agni.v1.config" +
+      ".NamingLexiconR\007lexicon\022?\n\016approved_part" +
+      "s\030\007 \003(\0132\030.agni.v1.ir.ApprovedPartR\rappro" +
+      "vedParts\032>\n\020LibraryDocsEntry\022\020\n\003key\030\001 \001(" +
+      "\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\271\002\n\007Lib" +
+      "rary\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005title\030\002 \001(\tR" +
+      "\005title\0225\n\006config\030\003 \001(\0132\035.agni.v1.webapi." +
+      "LibraryConfigR\006config\0222\n\005files\030\004 \003(\0132\034.a" +
+      "gni.v1.webapi.SnapshotFileR\005files\022\020\n\003uri" +
+      "\030\005 \001(\tR\003uri\022\022\n\004hash\030\006 \001(\tR\004hash\022;\n\013updat" +
+      "e_time\030\007 \001(\0132\032.google.protobuf.Timestamp" +
+      "R\nupdateTime\0226\n\006source\030\010 \001(\0132\036.agni.v1.w" +
+      "ebapi.ArtifactSourceR\006source\"h\n\024CreateLi" +
+      "braryRequest\022\035\n\nlibrary_id\030\001 \001(\tR\tlibrar" +
+      "yId\0221\n\007library\030\002 \001(\0132\027.agni.v1.webapi.Li" +
+      "braryR\007library\"\'\n\021GetLibraryRequest\022\022\n\004n" +
+      "ame\030\001 \001(\tR\004name\"j\n\024ListLibrariesRequest\022" +
+      "\033\n\tpage_size\030\001 \001(\005R\010pageSize\022\035\n\npage_tok" +
+      "en\030\002 \001(\tR\tpageToken\022\026\n\006filter\030\003 \001(\tR\006fil" +
+      "ter\"v\n\025ListLibrariesResponse\0225\n\tlibrarie" +
+      "s\030\001 \003(\0132\027.agni.v1.webapi.LibraryR\tlibrar" +
+      "ies\022&\n\017next_page_token\030\002 \001(\tR\rnextPageTo" +
+      "ken\"\206\001\n\024UpdateLibraryRequest\0221\n\007library\030" +
+      "\001 \001(\0132\027.agni.v1.webapi.LibraryR\007library\022" +
+      ";\n\013update_mask\030\002 \001(\0132\032.google.protobuf.F" +
+      "ieldMaskR\nupdateMask\"*\n\024DeleteLibraryReq" +
+      "uest\022\022\n\004name\030\001 \001(\tR\004name\"\204\001\n\031ImportLibra" +
+      "ryFilesRequest\022\035\n\nlibrary_id\030\001 \001(\tR\tlibr" +
+      "aryId\0222\n\005files\030\002 \003(\0132\034.agni.v1.webapi.Sn" +
+      "apshotFileR\005files\022\024\n\005title\030\003 \001(\tR\005title\"" +
+      "\201\001\n\022LinkLibraryRequest\022\035\n\nlibrary_id\030\001 \001" +
+      "(\tR\tlibraryId\0226\n\006source\030\002 \001(\0132\036.agni.v1." +
+      "webapi.ArtifactSourceR\006source\022\024\n\005title\030\003" +
+      " \001(\tR\005title\"*\n\024UnlinkLibraryRequest\022\022\n\004n" +
+      "ame\030\001 \001(\tR\004name\"(\n\022SyncLibraryRequest\022\022\n" +
+      "\004name\030\001 \001(\tR\004name\"\244\001\n\023SyncLibraryRespons" +
+      "e\0221\n\007library\030\001 \001(\0132\027.agni.v1.webapi.Libr" +
+      "aryR\007library\022!\n\014from_version\030\002 \001(\tR\013from" +
+      "Version\022\035\n\nto_version\030\003 \001(\tR\ttoVersion\022\030" +
+      "\n\007changed\030\004 \001(\010R\007changed\"c\n\021LibraryAssig" +
+      "nment\022\022\n\004name\030\001 \001(\tR\004name\022:\n\nassignment\030" +
+      "\002 \001(\0132\032.agni.v1.config.AssignmentR\nassig" +
+      "nment\"M\n\nLibraryKey\022\022\n\004name\030\001 \001(\tR\004name\022" +
+      "+\n\004spec\030\002 \001(\0132\027.agni.v1.config.KeySpecR\004" +
+      "spec\"s\n\035ListLibraryAssignmentsRequest\022\026\n" +
+      "\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005" +
+      "R\010pageSize\022\035\n\npage_token\030\003 \001(\tR\tpageToke" +
+      "n\"\215\001\n\036ListLibraryAssignmentsResponse\022C\n\013" +
+      "assignments\030\001 \003(\0132!.agni.v1.webapi.Libra" +
+      "ryAssignmentR\013assignments\022&\n\017next_page_t" +
+      "oken\030\002 \001(\tR\rnextPageToken\"1\n\033GetLibraryA" +
+      "ssignmentRequest\022\022\n\004name\030\001 \001(\tR\004name\"l\n\026" +
+      "ListLibraryKeysRequest\022\026\n\006parent\030\001 \001(\tR\006" +
+      "parent\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\np" +
+      "age_token\030\003 \001(\tR\tpageToken\"q\n\027ListLibrar" +
+      "yKeysResponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.we" +
+      "bapi.LibraryKeyR\004keys\022&\n\017next_page_token" +
+      "\030\002 \001(\tR\rnextPageToken\"*\n\024GetLibraryKeyRe" +
+      "quest\022\022\n\004name\030\001 \001(\tR\004name\"w\n\024RenderLibra" +
+      "ryRequest\022\022\n\004name\030\001 \001(\tR\004name\0225\n\006config\030" +
+      "\002 \001(\0132\035.agni.v1.webapi.LibraryConfigR\006co" +
+      "nfig\022\024\n\005title\030\003 \001(\tR\005title2\342\t\n\016LibrarySe" +
+      "rvice\022N\n\rCreateLibrary\022$.agni.v1.webapi." +
+      "CreateLibraryRequest\032\027.agni.v1.webapi.Li" +
+      "brary\022H\n\nGetLibrary\022!.agni.v1.webapi.Get" +
       "LibraryRequest\032\027.agni.v1.webapi.Library\022" +
-      "H\n\nGetLibrary\022!.agni.v1.webapi.GetLibrar" +
-      "yRequest\032\027.agni.v1.webapi.Library\022\\\n\rLis" +
-      "tLibraries\022$.agni.v1.webapi.ListLibrarie" +
-      "sRequest\032%.agni.v1.webapi.ListLibrariesR" +
-      "esponse\022N\n\rUpdateLibrary\022$.agni.v1.webap" +
-      "i.UpdateLibraryRequest\032\027.agni.v1.webapi." +
-      "Library\022M\n\rDeleteLibrary\022$.agni.v1.webap" +
-      "i.DeleteLibraryRequest\032\026.google.protobuf" +
-      ".Empty\022X\n\022ImportLibraryFiles\022).agni.v1.w" +
-      "ebapi.ImportLibraryFilesRequest\032\027.agni.v" +
-      "1.webapi.Library\022J\n\013LinkLibrary\022\".agni.v" +
-      "1.webapi.LinkLibraryRequest\032\027.agni.v1.we" +
-      "bapi.Library\022N\n\rUnlinkLibrary\022$.agni.v1." +
-      "webapi.UnlinkLibraryRequest\032\027.agni.v1.we" +
-      "bapi.Library\022V\n\013SyncLibrary\022\".agni.v1.we" +
-      "bapi.SyncLibraryRequest\032#.agni.v1.webapi" +
-      ".SyncLibraryResponse\022w\n\026ListLibraryAssig" +
-      "nments\022-.agni.v1.webapi.ListLibraryAssig" +
-      "nmentsRequest\032..agni.v1.webapi.ListLibra" +
-      "ryAssignmentsResponse\022f\n\024GetLibraryAssig" +
-      "nment\022+.agni.v1.webapi.GetLibraryAssignm" +
-      "entRequest\032!.agni.v1.webapi.LibraryAssig" +
-      "nment\022b\n\017ListLibraryKeys\022&.agni.v1.webap" +
-      "i.ListLibraryKeysRequest\032\'.agni.v1.webap" +
-      "i.ListLibraryKeysResponse\022Q\n\rGetLibraryK" +
-      "ey\022$.agni.v1.webapi.GetLibraryKeyRequest" +
-      "\032\032.agni.v1.webapi.LibraryKey\022S\n\rRenderLi" +
-      "brary\022$.agni.v1.webapi.RenderLibraryRequ" +
-      "est\032\034.agni.v1.webapi.RenderedPackB\271\001\n\037io" +
-      ".github.panyam.agni.v1.webapiB\016Libraries" +
-      "ProtoP\001Z,github.com/panyam/agni/gen/go/a" +
-      "gni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016A" +
-      "gni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetada" +
-      "ta\352\002\020Agni::V1::Webapib\006proto3"
+      "\\\n\rListLibraries\022$.agni.v1.webapi.ListLi" +
+      "brariesRequest\032%.agni.v1.webapi.ListLibr" +
+      "ariesResponse\022N\n\rUpdateLibrary\022$.agni.v1" +
+      ".webapi.UpdateLibraryRequest\032\027.agni.v1.w" +
+      "ebapi.Library\022M\n\rDeleteLibrary\022$.agni.v1" +
+      ".webapi.DeleteLibraryRequest\032\026.google.pr" +
+      "otobuf.Empty\022X\n\022ImportLibraryFiles\022).agn" +
+      "i.v1.webapi.ImportLibraryFilesRequest\032\027." +
+      "agni.v1.webapi.Library\022J\n\013LinkLibrary\022\"." +
+      "agni.v1.webapi.LinkLibraryRequest\032\027.agni" +
+      ".v1.webapi.Library\022N\n\rUnlinkLibrary\022$.ag" +
+      "ni.v1.webapi.UnlinkLibraryRequest\032\027.agni" +
+      ".v1.webapi.Library\022V\n\013SyncLibrary\022\".agni" +
+      ".v1.webapi.SyncLibraryRequest\032#.agni.v1." +
+      "webapi.SyncLibraryResponse\022w\n\026ListLibrar" +
+      "yAssignments\022-.agni.v1.webapi.ListLibrar" +
+      "yAssignmentsRequest\032..agni.v1.webapi.Lis" +
+      "tLibraryAssignmentsResponse\022f\n\024GetLibrar" +
+      "yAssignment\022+.agni.v1.webapi.GetLibraryA" +
+      "ssignmentRequest\032!.agni.v1.webapi.Librar" +
+      "yAssignment\022b\n\017ListLibraryKeys\022&.agni.v1" +
+      ".webapi.ListLibraryKeysRequest\032\'.agni.v1" +
+      ".webapi.ListLibraryKeysResponse\022Q\n\rGetLi" +
+      "braryKey\022$.agni.v1.webapi.GetLibraryKeyR" +
+      "equest\032\032.agni.v1.webapi.LibraryKey\022S\n\rRe" +
+      "nderLibrary\022$.agni.v1.webapi.RenderLibra" +
+      "ryRequest\032\034.agni.v1.webapi.RenderedPackB" +
+      "\271\001\n\037io.github.panyam.agni.v1.webapiB\016Lib" +
+      "rariesProtoP\001Z,github.com/panyam/agni/ge" +
+      "n/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Weba" +
+      "pi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPB" +
+      "Metadata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           io.github.panyam.agni.v1.config.BomProto.getDescriptor(),
           io.github.panyam.agni.v1.config.NamingProto.getDescriptor(),
+          io.github.panyam.agni.v1.ir.IrProto.getDescriptor(),
           io.github.panyam.agni.v1.webapi.ConfigProto.getDescriptor(),
           io.github.panyam.agni.v1.webapi.DesignsProto.getDescriptor(),
           io.github.panyam.agni.v1.webapi.SnapshotProto.getDescriptor(),
@@ -279,7 +282,7 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_LibraryConfig_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_LibraryConfig_descriptor,
-        new java.lang.String[] { "SymbolPathUris", "LibraryUris", "LibraryModules", "LibraryDocs", "Bom", "Lexicon", });
+        new java.lang.String[] { "SymbolPathUris", "LibraryUris", "LibraryModules", "LibraryDocs", "Bom", "Lexicon", "ApprovedParts", });
     internal_static_agni_v1_webapi_LibraryConfig_LibraryDocsEntry_descriptor =
       internal_static_agni_v1_webapi_LibraryConfig_descriptor.getNestedType(0);
     internal_static_agni_v1_webapi_LibraryConfig_LibraryDocsEntry_fieldAccessorTable = new
@@ -415,6 +418,7 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.config.BomProto.getDescriptor();
     io.github.panyam.agni.v1.config.NamingProto.getDescriptor();
+    io.github.panyam.agni.v1.ir.IrProto.getDescriptor();
     io.github.panyam.agni.v1.webapi.ConfigProto.getDescriptor();
     io.github.panyam.agni.v1.webapi.DesignsProto.getDescriptor();
     io.github.panyam.agni.v1.webapi.SnapshotProto.getDescriptor();

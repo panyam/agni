@@ -495,6 +495,16 @@ describe("sourceDocFor", () => {
     expect(openDoc(spec, "rp/errata.pdf")).toBe(d);
   });
 
+  // The same PDF opened from another folder, or as a pushed datasheet no folder mounts, has another
+  // locator and the same hash, so its rows cite the one document (agni issue 2595).
+  it("finds the document by its hash when the locator differs", () => {
+    const spec = family();
+    expect(openDoc(spec, "TXB-family.pdf")).toBeUndefined();
+    expect(openDoc(spec, "TXB-family.pdf", "sha256:family")).toBe(spec.docs[0]);
+    expect(sourceDocFor(spec, "TXB-family.pdf", "ignored", "sha256:family")).toBe(spec.docs[0]);
+    expect(spec.docs.length).toBe(1);
+  });
+
   it("numbers an id another document in the draft already has", () => {
     const spec = family();
     expect(sourceDocFor(spec, "other/family.pdf", "", "").id).toBe("family-2");

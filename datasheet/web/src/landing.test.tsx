@@ -366,6 +366,14 @@ describe("adding a datasheet", () => {
     expect(el.querySelector(".ld-created")).toBeNull();
   });
 
+  // The resolve page links here with the part it found no datasheet for (agni issue 2595).
+  it("fills in the part numbers /datasheets/?add= names", () => {
+    const el = mount({ addParts: "FUSB302BMPX" });
+    expect((el.querySelector(".ld-parts") as HTMLInputElement).value).toBe("FUSB302BMPX");
+    const plain = mount();
+    expect((plain.querySelector(".ld-parts") as HTMLInputElement).value).toBe("");
+  });
+
   it("creates nothing until a PDF is read", () => {
     const el = mount();
     expect((el.querySelector(".ld-create") as HTMLButtonElement).disabled).toBe(true);

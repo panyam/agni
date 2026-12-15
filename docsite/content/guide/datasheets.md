@@ -226,6 +226,32 @@ workbench and publish it, and the next check judges the part. A server with no P
 `agnids params serve`, derives nothing and names each part's `source_url`.
 `examples/datasheet-resolve` walks this case end to end.
 
+### Approved alternates
+
+Say Jetson's 100 nF cap is Murata's GRM155R61H104KE14D, and the team also approves Samsung's
+CL05B104KB5NNNC for it. A check then judges the cap against both makers' entries, and passes it
+only when both pass (agni issue 2503):
+
+```yaml
+approved_parts:
+  - part_number: GRM155R61H104KE14D
+    sources:
+      - {mpn: GRM155R61H104KE14D, manufacturer: Murata}
+      - {mpn: CL05B104KB5NNNC, manufacturer: Samsung}
+```
+
+- A placement takes the entry whose `part_number` is its BOM line's team number, read from the
+  mapping's `part_number_column`, or its own part number.
+- List the part the design names among `sources` too, since the placement is judged against the
+  sources alone.
+- A failure names the alternate whose figures fail. An alternate the corpus has no entry for is
+  listed as a part to seed.
+- A BOM line that names only the team number is judged against its approved part.
+- The class a part reads as comes from the number checks join on, the BOM's before the schematic's.
+
+A project's entry replaces its library's for one part number. project.yaml imports the list, and
+the server keeps it with the library (`LibraryConfig.approved_parts`).
+
 ### The parts your boards need
 
 Say a team keeps twenty boards on a server and seeds the corpus by hand. `ListDatasheetWork` on
@@ -283,6 +309,37 @@ A datasheet's page lists its extracted pages, such as "Pages 41 of 50 extracted:
 yet), 30–50". An extracted page shows its regions, and Upload pages prints one `agnids push` per
 missing run. The side panel lists the facts citing the datasheet. A request whose `Accept` does not
 name `text/html` gets the record as JSON, as does `?format=json`.
+
+### Reading a PDF on the server
+
+Say someone attaches the TXB0104's PDF on its datasheet's page and has no pdf2doc on their machine.
+The page asks the server to read the pages, and shows "Queued to be read on the server", then
+"Reading pages on the server: 40 of 212" (agni issue 2577). A process run with
+`--role prepare` reads them:
+
+```
+agnids serve --role prepare --pdf2doc "python3 datasheet/tools/pdf2doc/pdf2doc.py" \
+  --store postgres://agni@db/agni --uploads s3://agni/files --answers-store s3://agni/answers
+```
+
+- It answers only `/healthz`, and looks for work every `--prepare-every`, 10 seconds by default.
+- `--role both` serves the workbench and reads pages in one process, for one machine.
+- The default role, `serve`, never reads a PDF, and the chart runs that role alone.
+- `agni operations list` shows each reading as a `prepare-datasheet` operation.
+
+### Transcribing a pushed datasheet
+
+A pushed datasheet's page offers **Transcribe values** once it has a PDF or a page read (agni issue
+2595). It opens the workbench at `/datasheets/<sha256>/transcribe`, with propose, accept and drafts
+as on a mounted PDF. A draft started on a mounted copy of the same PDF shows here too, since both
+cite the PDF's hash. With no PDF kept, each page shows its text on a blank sheet.
+
+A resolve link such as `/datasheets/resolve/FUSB302BMPX/VBUS` opens the pushed datasheet that names
+the part when the listing opens nothing. With none, it links **Add a datasheet** with the part
+filled in, and drops "Pick its PDF in the tree" when no folder is mounted.
+
+A checklist item in the viewer's Review panel lists the parts its rules lacked a datasheet value
+for, whatever its outcome, each linked to its resolve page (agni issue 2507).
 
 ## Where to go next
 

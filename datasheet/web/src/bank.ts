@@ -67,19 +67,20 @@ export function emptySpec(path: string, docTitle: string, contentHash: string): 
   });
 }
 
-// openDoc finds the SourceDoc a draft cites the datasheet at path as, by its locator, or returns
-// undefined when the draft does not cite it yet. A draft started from a family datasheet and then
-// opened from its errata cites the family sheet first, so docs[0] is not the open one (agni issue
-// 2531).
-export function openDoc(spec: PartSpec, path: string): SourceDoc | undefined {
-  return spec.docs.find((d) => d.locator === path);
+// openDoc finds the SourceDoc a draft cites the datasheet at path as, by its locator, then by
+// contentHash when given, or returns undefined when the draft does not cite it yet. A draft started
+// from a family datasheet and then opened from its errata cites the family sheet first, so docs[0] is
+// not the open one (agni issue 2531). The same PDF opened from another folder, or as a pushed
+// datasheet with no folder, has another locator and the same hash (agni issue 2595).
+export function openDoc(spec: PartSpec, path: string, contentHash = ""): SourceDoc | undefined {
+  return spec.docs.find((d) => d.locator === path) ?? (contentHash ? spec.docs.find((d) => d.contentHash === contentHash) : undefined);
 }
 
 // sourceDocFor returns the SourceDoc for the datasheet at path, adding one when the draft does not
 // cite it yet, so a row written while reading it cites it. The new one's id is docId(path), with a
 // number after it when another document in the draft already has that id.
 export function sourceDocFor(spec: PartSpec, path: string, title: string, contentHash: string): SourceDoc {
-  const have = openDoc(spec, path);
+  const have = openDoc(spec, path, contentHash);
   if (have) return have;
   const base = docId(path);
   let id = base;

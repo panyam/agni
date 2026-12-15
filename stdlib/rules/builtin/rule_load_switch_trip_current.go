@@ -24,6 +24,9 @@ var loadSwitchTripAboveFetRating = &check.Rule{
 		"param.ocp_threshold", "param.drain_current", "param.on_resistance",
 		"component.value", "component.class", "pin.role", "on_net",
 	},
+	// The datasheet tier is asked for the FET's continuous drain rating, so a run can derive it, and
+	// an unrated FET names it as the item's unmet dependency (agni issue 2507).
+	ParamSymbols: check.DrainCurrentSymbols(),
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryDatasheet,
 		check.KeyTier:         "R",
@@ -64,6 +67,10 @@ func loadSwitchTripVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 			v.Outcome = check.NotConsidered
 			v.Reason = fmt.Sprintf("the pass FET %s states no continuous drain rating, so the %gA trip current has nothing to be compared against",
 				sw.Fet, sw.TripAmps)
+			if m.ComponentMPN(sw.Fet) != "" {
+				missing := check.MissingParams(m, sw.Fet, check.DrainCurrentSymbols())
+				v.Missing = &missing
+			}
 			out = append(out, v)
 			continue
 		}

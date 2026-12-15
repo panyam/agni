@@ -26,4 +26,7 @@ message BomMapping {
   // expand_ranges reads `R1-R4` as R1, R2, R3 and R4. It is off by default, since a range reads the
   // same as a designator with a hyphen in it, and a wrong expansion invents parts.
   bool expand_ranges = 6;
+  // part_number_column is optional. It holds the team's own number for each line's part, which an
+  // approved parts list keys on (agni issue 2503).
+  string part_number_column = 7;
 }

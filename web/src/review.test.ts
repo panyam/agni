@@ -153,6 +153,7 @@ describe("reviewFromWire", () => {
               findings: [
                 { rule: "profile/can-termination-missing", severity: "error", message: "no 120R", subject: { kind: "net", ref: "CANH", pin: "", netId: "n1", busId: "" }, sheets: ["s2"] },
               ],
+              unmet: [{ mpn: "TCAN1042", manufacturer: "Texas Instruments", symbol: "VCC", specAbsent: false, source: 2, document: "" }],
             },
             { id: "196", title: "manual", outcome: "not-automated", note: "the EE signs this off", findings: [] },
           ],
@@ -182,6 +183,13 @@ describe("reviewFromWire", () => {
     expect(item.findings[0].netId).toBe("n1");
     // The sheets the server says it is drawn on, so a click opens one (agni issue 1132).
     expect(item.findings[0].sheets.map((b) => b.id)).toEqual(["s2"]);
+  });
+
+  // A failing item still names what its rules lacked (agni issue 2507).
+  it("carries an item's unmet datasheet values, whatever its outcome", () => {
+    const [failing, manual] = reviewFromWire(wire).areas[0].items;
+    expect(failing.unmet).toEqual([{ mpn: "TCAN1042", manufacturer: "Texas Instruments", symbol: "VCC", specAbsent: false }]);
+    expect(manual.unmet).toEqual([]);
   });
 
   it("survives a document with no areas rather than throwing", () => {

@@ -314,4 +314,56 @@ describe("reviewPanel explaining a finding", () => {
     });
     expect(el.querySelector(".rv-finding-note")?.textContent).toBe("This finding no longer holds.");
   });
+
+  // An item lists the parts its rules lacked a datasheet value for, whatever its outcome, each linked
+  // to the workbench's resolve page for that part and symbol (agni issue 2507).
+  it("links each part an item lacked a datasheet value for to the workbench", () => {
+    const r = run();
+    r.areas[0].items = [
+      {
+        id: "C1",
+        title: "capacitor voltage ratings",
+        outcome: "fail",
+        note: "",
+        findings: [],
+        unmet: [
+          { mpn: "GRM155R61H104KE14D", manufacturer: "", symbol: "VDC/VR/VRATED/WV", specAbsent: true },
+          { mpn: "CL05B104KB5NNNC", manufacturer: "Samsung", symbol: "VDC/VR/VRATED/WV", specAbsent: false },
+        ],
+      },
+    ];
+    const handlers = { onSelectRun: vi.fn(), onSelectChecklist: vi.fn(), onCreate: vi.fn(), onLocate: vi.fn() };
+    const el = document.createElement("div");
+    el.dataset.datasheetsUrl = "https://agni.example.com";
+    document.body.appendChild(el);
+    const panel = reviewPanelIsland(el, null, handlers);
+    panel.island.activate();
+    panel.view.setState({ ...emptyReview(), ...withRun, runs: [r] });
+    const links = [...el.querySelectorAll(".rv-unmet-link")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["GRM155R61H104KE14D", "https://agni.example.com/datasheets/resolve/GRM155R61H104KE14D/VDC"],
+      ["CL05B104KB5NNNC", "https://agni.example.com/datasheets/resolve/CL05B104KB5NNNC/VDC?maker=Samsung"],
+    ]);
+    expect(el.querySelector(".rv-unmet")?.textContent).toContain("(no datasheet yet)");
+
+    // With no workbench named, the parts are plain text.
+    const plain = mount({ ...withRun, runs: [r] });
+    expect(plain.el.querySelectorAll(".rv-unmet-link")).toHaveLength(0);
+    expect([...plain.el.querySelectorAll(".rv-unmet-mpn")].map((x) => x.textContent)).toEqual(["GRM155R61H104KE14D", "CL05B104KB5NNNC"]);
+  });
+
+  // A board can lack values for twenty parts, so an item lists five and offers the rest.
+  it("lists five unmet parts and offers the rest", () => {
+    const r = run();
+    const unmet = Array.from({ length: 8 }, (_, i) => ({ mpn: `PART-${i}`, manufacturer: "", symbol: "VIN", specAbsent: true }));
+    r.areas[0].items = [{ id: "P4", title: "abs max", outcome: "needs-data", note: "", findings: [], unmet }];
+    const { el } = mount({ ...withRun, runs: [r] });
+    const parts = () => [...el.querySelectorAll(".rv-unmet-mpn")].map((x) => x.textContent);
+    expect(parts()).toEqual(["PART-0", "PART-1", "PART-2", "PART-3", "PART-4"]);
+    const more = el.querySelector(".rv-unmet-more") as HTMLButtonElement;
+    expect(more.textContent).toBe("+3 more");
+    more.click();
+    expect(parts()).toHaveLength(8);
+    expect(more.textContent).toBe("show fewer");
+  });
 });

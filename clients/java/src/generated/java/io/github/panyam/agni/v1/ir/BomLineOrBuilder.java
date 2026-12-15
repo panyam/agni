@@ -66,6 +66,30 @@ public interface BomLineOrBuilder extends
   int getQuantity();
 
   /**
+   * <pre>
+   * part_number is the team's own number for the line's part, read from the mapping's
+   * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+   * names none.
+   * </pre>
+   *
+   * <code>string part_number = 5 [json_name = "partNumber"];</code>
+   * @return The partNumber.
+   */
+  java.lang.String getPartNumber();
+  /**
+   * <pre>
+   * part_number is the team's own number for the line's part, read from the mapping's
+   * part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+   * names none.
+   * </pre>
+   *
+   * <code>string part_number = 5 [json_name = "partNumber"];</code>
+   * @return The bytes for partNumber.
+   */
+  com.google.protobuf.ByteString
+      getPartNumberBytes();
+
+  /**
    * <code>map&lt;string, string&gt; attributes = 14 [json_name = "attributes"];</code>
    */
   int getAttributesCount();

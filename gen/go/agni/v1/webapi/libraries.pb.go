@@ -8,6 +8,7 @@ package webapi
 
 import (
 	config "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -43,7 +44,11 @@ type LibraryConfig struct {
 	// a part number, and the assignments that stamp properties on nets (agni issue 2412). It changes
 	// what the design is, so it reads with the design. The naming rules that check names are a rule
 	// set's.
-	Lexicon       *config.NamingLexicon `protobuf:"bytes,6,opt,name=lexicon,proto3" json:"lexicon,omitempty"`
+	Lexicon *config.NamingLexicon `protobuf:"bytes,6,opt,name=lexicon,proto3" json:"lexicon,omitempty"`
+	// approved_parts are the parts the team approves, each with every maker part it may be built with,
+	// `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+	// them, and a check judges a placement against each source.
+	ApprovedParts []*ir.ApprovedPart `protobuf:"bytes,7,rep,name=approved_parts,json=approvedParts,proto3" json:"approved_parts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -116,6 +121,13 @@ func (x *LibraryConfig) GetBom() *config.BomMapping {
 func (x *LibraryConfig) GetLexicon() *config.NamingLexicon {
 	if x != nil {
 		return x.Lexicon
+	}
+	return nil
+}
+
+func (x *LibraryConfig) GetApprovedParts() []*ir.ApprovedPart {
+	if x != nil {
+		return x.ApprovedParts
 	}
 	return nil
 }
@@ -1314,14 +1326,15 @@ var File_agni_v1_webapi_libraries_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_libraries_proto_rawDesc = "" +
 	"\n" +
-	"\x1eagni/v1/webapi/libraries.proto\x12\x0eagni.v1.webapi\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x03\n" +
+	"\x1eagni/v1/webapi/libraries.proto\x12\x0eagni.v1.webapi\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/designs.proto\x1a\x1dagni/v1/webapi/snapshot.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdf\x03\n" +
 	"\rLibraryConfig\x12(\n" +
 	"\x10symbol_path_uris\x18\x01 \x03(\tR\x0esymbolPathUris\x12!\n" +
 	"\flibrary_uris\x18\x02 \x03(\tR\vlibraryUris\x12F\n" +
 	"\x0flibrary_modules\x18\x03 \x03(\v2\x1d.agni.v1.webapi.LibraryModuleR\x0elibraryModules\x12Q\n" +
 	"\flibrary_docs\x18\x04 \x03(\v2..agni.v1.webapi.LibraryConfig.LibraryDocsEntryR\vlibraryDocs\x12,\n" +
 	"\x03bom\x18\x05 \x01(\v2\x1a.agni.v1.config.BomMappingR\x03bom\x127\n" +
-	"\alexicon\x18\x06 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\alexicon\x1a>\n" +
+	"\alexicon\x18\x06 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\alexicon\x12?\n" +
+	"\x0eapproved_parts\x18\a \x03(\v2\x18.agni.v1.ir.ApprovedPartR\rapprovedParts\x1a>\n" +
 	"\x10LibraryDocsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb9\x02\n" +
@@ -1465,69 +1478,71 @@ var file_agni_v1_webapi_libraries_proto_goTypes = []any{
 	(*LibraryModule)(nil),                  // 23: agni.v1.webapi.LibraryModule
 	(*config.BomMapping)(nil),              // 24: agni.v1.config.BomMapping
 	(*config.NamingLexicon)(nil),           // 25: agni.v1.config.NamingLexicon
-	(*SnapshotFile)(nil),                   // 26: agni.v1.webapi.SnapshotFile
-	(*timestamppb.Timestamp)(nil),          // 27: google.protobuf.Timestamp
-	(*ArtifactSource)(nil),                 // 28: agni.v1.webapi.ArtifactSource
-	(*fieldmaskpb.FieldMask)(nil),          // 29: google.protobuf.FieldMask
-	(*config.Assignment)(nil),              // 30: agni.v1.config.Assignment
-	(*config.KeySpec)(nil),                 // 31: agni.v1.config.KeySpec
-	(*emptypb.Empty)(nil),                  // 32: google.protobuf.Empty
-	(*RenderedPack)(nil),                   // 33: agni.v1.webapi.RenderedPack
+	(*ir.ApprovedPart)(nil),                // 26: agni.v1.ir.ApprovedPart
+	(*SnapshotFile)(nil),                   // 27: agni.v1.webapi.SnapshotFile
+	(*timestamppb.Timestamp)(nil),          // 28: google.protobuf.Timestamp
+	(*ArtifactSource)(nil),                 // 29: agni.v1.webapi.ArtifactSource
+	(*fieldmaskpb.FieldMask)(nil),          // 30: google.protobuf.FieldMask
+	(*config.Assignment)(nil),              // 31: agni.v1.config.Assignment
+	(*config.KeySpec)(nil),                 // 32: agni.v1.config.KeySpec
+	(*emptypb.Empty)(nil),                  // 33: google.protobuf.Empty
+	(*RenderedPack)(nil),                   // 34: agni.v1.webapi.RenderedPack
 }
 var file_agni_v1_webapi_libraries_proto_depIdxs = []int32{
 	23, // 0: agni.v1.webapi.LibraryConfig.library_modules:type_name -> agni.v1.webapi.LibraryModule
 	22, // 1: agni.v1.webapi.LibraryConfig.library_docs:type_name -> agni.v1.webapi.LibraryConfig.LibraryDocsEntry
 	24, // 2: agni.v1.webapi.LibraryConfig.bom:type_name -> agni.v1.config.BomMapping
 	25, // 3: agni.v1.webapi.LibraryConfig.lexicon:type_name -> agni.v1.config.NamingLexicon
-	0,  // 4: agni.v1.webapi.Library.config:type_name -> agni.v1.webapi.LibraryConfig
-	26, // 5: agni.v1.webapi.Library.files:type_name -> agni.v1.webapi.SnapshotFile
-	27, // 6: agni.v1.webapi.Library.update_time:type_name -> google.protobuf.Timestamp
-	28, // 7: agni.v1.webapi.Library.source:type_name -> agni.v1.webapi.ArtifactSource
-	1,  // 8: agni.v1.webapi.CreateLibraryRequest.library:type_name -> agni.v1.webapi.Library
-	1,  // 9: agni.v1.webapi.ListLibrariesResponse.libraries:type_name -> agni.v1.webapi.Library
-	1,  // 10: agni.v1.webapi.UpdateLibraryRequest.library:type_name -> agni.v1.webapi.Library
-	29, // 11: agni.v1.webapi.UpdateLibraryRequest.update_mask:type_name -> google.protobuf.FieldMask
-	26, // 12: agni.v1.webapi.ImportLibraryFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
-	28, // 13: agni.v1.webapi.LinkLibraryRequest.source:type_name -> agni.v1.webapi.ArtifactSource
-	1,  // 14: agni.v1.webapi.SyncLibraryResponse.library:type_name -> agni.v1.webapi.Library
-	30, // 15: agni.v1.webapi.LibraryAssignment.assignment:type_name -> agni.v1.config.Assignment
-	31, // 16: agni.v1.webapi.LibraryKey.spec:type_name -> agni.v1.config.KeySpec
-	13, // 17: agni.v1.webapi.ListLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
-	14, // 18: agni.v1.webapi.ListLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
-	0,  // 19: agni.v1.webapi.RenderLibraryRequest.config:type_name -> agni.v1.webapi.LibraryConfig
-	2,  // 20: agni.v1.webapi.LibraryService.CreateLibrary:input_type -> agni.v1.webapi.CreateLibraryRequest
-	3,  // 21: agni.v1.webapi.LibraryService.GetLibrary:input_type -> agni.v1.webapi.GetLibraryRequest
-	4,  // 22: agni.v1.webapi.LibraryService.ListLibraries:input_type -> agni.v1.webapi.ListLibrariesRequest
-	6,  // 23: agni.v1.webapi.LibraryService.UpdateLibrary:input_type -> agni.v1.webapi.UpdateLibraryRequest
-	7,  // 24: agni.v1.webapi.LibraryService.DeleteLibrary:input_type -> agni.v1.webapi.DeleteLibraryRequest
-	8,  // 25: agni.v1.webapi.LibraryService.ImportLibraryFiles:input_type -> agni.v1.webapi.ImportLibraryFilesRequest
-	9,  // 26: agni.v1.webapi.LibraryService.LinkLibrary:input_type -> agni.v1.webapi.LinkLibraryRequest
-	10, // 27: agni.v1.webapi.LibraryService.UnlinkLibrary:input_type -> agni.v1.webapi.UnlinkLibraryRequest
-	11, // 28: agni.v1.webapi.LibraryService.SyncLibrary:input_type -> agni.v1.webapi.SyncLibraryRequest
-	15, // 29: agni.v1.webapi.LibraryService.ListLibraryAssignments:input_type -> agni.v1.webapi.ListLibraryAssignmentsRequest
-	17, // 30: agni.v1.webapi.LibraryService.GetLibraryAssignment:input_type -> agni.v1.webapi.GetLibraryAssignmentRequest
-	18, // 31: agni.v1.webapi.LibraryService.ListLibraryKeys:input_type -> agni.v1.webapi.ListLibraryKeysRequest
-	20, // 32: agni.v1.webapi.LibraryService.GetLibraryKey:input_type -> agni.v1.webapi.GetLibraryKeyRequest
-	21, // 33: agni.v1.webapi.LibraryService.RenderLibrary:input_type -> agni.v1.webapi.RenderLibraryRequest
-	1,  // 34: agni.v1.webapi.LibraryService.CreateLibrary:output_type -> agni.v1.webapi.Library
-	1,  // 35: agni.v1.webapi.LibraryService.GetLibrary:output_type -> agni.v1.webapi.Library
-	5,  // 36: agni.v1.webapi.LibraryService.ListLibraries:output_type -> agni.v1.webapi.ListLibrariesResponse
-	1,  // 37: agni.v1.webapi.LibraryService.UpdateLibrary:output_type -> agni.v1.webapi.Library
-	32, // 38: agni.v1.webapi.LibraryService.DeleteLibrary:output_type -> google.protobuf.Empty
-	1,  // 39: agni.v1.webapi.LibraryService.ImportLibraryFiles:output_type -> agni.v1.webapi.Library
-	1,  // 40: agni.v1.webapi.LibraryService.LinkLibrary:output_type -> agni.v1.webapi.Library
-	1,  // 41: agni.v1.webapi.LibraryService.UnlinkLibrary:output_type -> agni.v1.webapi.Library
-	12, // 42: agni.v1.webapi.LibraryService.SyncLibrary:output_type -> agni.v1.webapi.SyncLibraryResponse
-	16, // 43: agni.v1.webapi.LibraryService.ListLibraryAssignments:output_type -> agni.v1.webapi.ListLibraryAssignmentsResponse
-	13, // 44: agni.v1.webapi.LibraryService.GetLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
-	19, // 45: agni.v1.webapi.LibraryService.ListLibraryKeys:output_type -> agni.v1.webapi.ListLibraryKeysResponse
-	14, // 46: agni.v1.webapi.LibraryService.GetLibraryKey:output_type -> agni.v1.webapi.LibraryKey
-	33, // 47: agni.v1.webapi.LibraryService.RenderLibrary:output_type -> agni.v1.webapi.RenderedPack
-	34, // [34:48] is the sub-list for method output_type
-	20, // [20:34] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	26, // 4: agni.v1.webapi.LibraryConfig.approved_parts:type_name -> agni.v1.ir.ApprovedPart
+	0,  // 5: agni.v1.webapi.Library.config:type_name -> agni.v1.webapi.LibraryConfig
+	27, // 6: agni.v1.webapi.Library.files:type_name -> agni.v1.webapi.SnapshotFile
+	28, // 7: agni.v1.webapi.Library.update_time:type_name -> google.protobuf.Timestamp
+	29, // 8: agni.v1.webapi.Library.source:type_name -> agni.v1.webapi.ArtifactSource
+	1,  // 9: agni.v1.webapi.CreateLibraryRequest.library:type_name -> agni.v1.webapi.Library
+	1,  // 10: agni.v1.webapi.ListLibrariesResponse.libraries:type_name -> agni.v1.webapi.Library
+	1,  // 11: agni.v1.webapi.UpdateLibraryRequest.library:type_name -> agni.v1.webapi.Library
+	30, // 12: agni.v1.webapi.UpdateLibraryRequest.update_mask:type_name -> google.protobuf.FieldMask
+	27, // 13: agni.v1.webapi.ImportLibraryFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
+	29, // 14: agni.v1.webapi.LinkLibraryRequest.source:type_name -> agni.v1.webapi.ArtifactSource
+	1,  // 15: agni.v1.webapi.SyncLibraryResponse.library:type_name -> agni.v1.webapi.Library
+	31, // 16: agni.v1.webapi.LibraryAssignment.assignment:type_name -> agni.v1.config.Assignment
+	32, // 17: agni.v1.webapi.LibraryKey.spec:type_name -> agni.v1.config.KeySpec
+	13, // 18: agni.v1.webapi.ListLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
+	14, // 19: agni.v1.webapi.ListLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
+	0,  // 20: agni.v1.webapi.RenderLibraryRequest.config:type_name -> agni.v1.webapi.LibraryConfig
+	2,  // 21: agni.v1.webapi.LibraryService.CreateLibrary:input_type -> agni.v1.webapi.CreateLibraryRequest
+	3,  // 22: agni.v1.webapi.LibraryService.GetLibrary:input_type -> agni.v1.webapi.GetLibraryRequest
+	4,  // 23: agni.v1.webapi.LibraryService.ListLibraries:input_type -> agni.v1.webapi.ListLibrariesRequest
+	6,  // 24: agni.v1.webapi.LibraryService.UpdateLibrary:input_type -> agni.v1.webapi.UpdateLibraryRequest
+	7,  // 25: agni.v1.webapi.LibraryService.DeleteLibrary:input_type -> agni.v1.webapi.DeleteLibraryRequest
+	8,  // 26: agni.v1.webapi.LibraryService.ImportLibraryFiles:input_type -> agni.v1.webapi.ImportLibraryFilesRequest
+	9,  // 27: agni.v1.webapi.LibraryService.LinkLibrary:input_type -> agni.v1.webapi.LinkLibraryRequest
+	10, // 28: agni.v1.webapi.LibraryService.UnlinkLibrary:input_type -> agni.v1.webapi.UnlinkLibraryRequest
+	11, // 29: agni.v1.webapi.LibraryService.SyncLibrary:input_type -> agni.v1.webapi.SyncLibraryRequest
+	15, // 30: agni.v1.webapi.LibraryService.ListLibraryAssignments:input_type -> agni.v1.webapi.ListLibraryAssignmentsRequest
+	17, // 31: agni.v1.webapi.LibraryService.GetLibraryAssignment:input_type -> agni.v1.webapi.GetLibraryAssignmentRequest
+	18, // 32: agni.v1.webapi.LibraryService.ListLibraryKeys:input_type -> agni.v1.webapi.ListLibraryKeysRequest
+	20, // 33: agni.v1.webapi.LibraryService.GetLibraryKey:input_type -> agni.v1.webapi.GetLibraryKeyRequest
+	21, // 34: agni.v1.webapi.LibraryService.RenderLibrary:input_type -> agni.v1.webapi.RenderLibraryRequest
+	1,  // 35: agni.v1.webapi.LibraryService.CreateLibrary:output_type -> agni.v1.webapi.Library
+	1,  // 36: agni.v1.webapi.LibraryService.GetLibrary:output_type -> agni.v1.webapi.Library
+	5,  // 37: agni.v1.webapi.LibraryService.ListLibraries:output_type -> agni.v1.webapi.ListLibrariesResponse
+	1,  // 38: agni.v1.webapi.LibraryService.UpdateLibrary:output_type -> agni.v1.webapi.Library
+	33, // 39: agni.v1.webapi.LibraryService.DeleteLibrary:output_type -> google.protobuf.Empty
+	1,  // 40: agni.v1.webapi.LibraryService.ImportLibraryFiles:output_type -> agni.v1.webapi.Library
+	1,  // 41: agni.v1.webapi.LibraryService.LinkLibrary:output_type -> agni.v1.webapi.Library
+	1,  // 42: agni.v1.webapi.LibraryService.UnlinkLibrary:output_type -> agni.v1.webapi.Library
+	12, // 43: agni.v1.webapi.LibraryService.SyncLibrary:output_type -> agni.v1.webapi.SyncLibraryResponse
+	16, // 44: agni.v1.webapi.LibraryService.ListLibraryAssignments:output_type -> agni.v1.webapi.ListLibraryAssignmentsResponse
+	13, // 45: agni.v1.webapi.LibraryService.GetLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
+	19, // 46: agni.v1.webapi.LibraryService.ListLibraryKeys:output_type -> agni.v1.webapi.ListLibraryKeysResponse
+	14, // 47: agni.v1.webapi.LibraryService.GetLibraryKey:output_type -> agni.v1.webapi.LibraryKey
+	34, // 48: agni.v1.webapi.LibraryService.RenderLibrary:output_type -> agni.v1.webapi.RenderedPack
+	35, // [35:49] is the sub-list for method output_type
+	21, // [21:35] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_libraries_proto_init() }

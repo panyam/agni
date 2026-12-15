@@ -12,12 +12,24 @@ import { paramsPanelIsland } from "./paramspanel.js";
 import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
 import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
 import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
-import { findDocument } from "./resolve.js";
-import { catalogClients, datasheetClient, datasheetStoreClient, listingClient, needsCall, partFetcher, partSpecClient } from "./api.js";
+import { findDocument, pushedHit, type PushedHit } from "./resolve.js";
+import { catalogClients, datasheetClient, datasheetStoreClient, listingClient, needsCall, operationClient, partFetcher, partSpecClient, workspaceClient } from "./api.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { landingIsland } from "./landing.js";
 import { pushedViewIsland, type PushedViewHandle } from "./pushedview.js";
-import { parsePushedUrl } from "@agni/web-shared/dsrouter.js";
+import { parsePushedUrl, parseTranscribeUrl, transcribeToUrl } from "@agni/web-shared/dsrouter.js";
+import { FileKind } from "./gen/agni/v1/webapi/workspace_pb.js";
+
+// anyMounted reports whether the server mounts any folder of datasheet PDFs, so the resolve bar points
+// at the tree only when there is one to pick from (agni issue 2595). Not knowing reads as mounted.
+async function anyMounted(): Promise<boolean> {
+  try {
+    return (await workspaceClient().listMounts({ opens: [FileKind.DATASHEET] })).mounts.length > 0;
+  } catch (e) {
+    console.error("listing the mounts failed", e);
+    return true;
+  }
+}
 
 // DsView is what the page's main area shows. The body carries it as data-ds-view, and the page's
 // CSS shows the matching hole. landing is the opening page, document the workbench over one
@@ -61,6 +73,8 @@ class DatasheetsRoot extends BaseComponent {
   open: ((mount: string, path: string) => void) | null = null;
   resolveBar: ResolveView | null = null;
   pushed: PushedViewHandle | null = null;
+  // openPushed opens the workbench over a pushed datasheet no folder mounts (agni issue 2595).
+  openPushed: ((ds: PushedHit) => void) | null = null;
 
   override performLocalInit(): LCMComponent[] {
     const children: LCMComponent[] = [];
@@ -90,6 +104,16 @@ class DatasheetsRoot extends BaseComponent {
       // arriving by URL counts as an opening, as it does in the viewer.
       noteOpen({ kind: "datasheet", mount, path, label: baseName(path) });
     };
+    // openPushed is open for a pushed datasheet: the workbench over its pages, at its transcribe URL.
+    const openPushed = (ds: PushedHit): void => {
+      showView("document");
+      region.view.loadPushed(ds.id, ds.label, ds.pdfUri, resolving ?? undefined);
+      treeView?.setState({ mount: "", path: "" });
+      document.title = `${ds.title || ds.label} — Agni datasheets`;
+      const url = transcribeToUrl(ds.id);
+      if (!restoring && !resolving && url !== window.location.pathname) window.history.pushState(null, "", url);
+    };
+    this.openPushed = openPushed;
     const tree = dsTreeIsland(treeEl, this._eventBus, open);
     treeView = tree.view;
     this.view = region.view;
@@ -112,6 +136,8 @@ class DatasheetsRoot extends BaseComponent {
         fetchPart: partFetcher(),
         pdf: realPdfSource,
         facts: { batchGetPartSpecs: (r) => partSpecClient().batchGetPartSpecs(r), listDrafts: (r) => datasheetClient().listDrafts(r) },
+        operations: operationClient(),
+        transcribe: (rec) => openPushed(pushedHit([rec])!),
         origin: window.location.origin,
         copy: (text) => navigator.clipboard.writeText(text),
       });
@@ -128,6 +154,7 @@ class DatasheetsRoot extends BaseComponent {
         needs: needsCall(),
         countPages: (bytes) => realPdfSource.countPages(bytes),
         create: (req) => store.createDatasheet(req),
+        addParts: new URLSearchParams(window.location.search).get("add") ?? "",
         origin: window.location.origin,
         copy: (text) => navigator.clipboard.writeText(text),
       });
@@ -149,11 +176,12 @@ void controller.initializeFromRoot(root).then(() => {
     document.title = `${want.mpn}${want.symbol ? " " + want.symbol : ""} — Agni datasheets`;
     root.resolveBar?.setState({ want });
     try {
-      const found = await findDocument(listingClient(), want.mpn);
-      root.resolveBar?.setState({ want, found });
+      const [found, mounted] = await Promise.all([findDocument(listingClient(), want.mpn, datasheetStoreClient()), anyMounted()]);
+      root.resolveBar?.setState({ want, found, mounted });
       if (found.kind === "open") root.open?.(found.mount, found.path);
-      // With no single document, the person picks one in the tree.
-      else openBrowse();
+      else if (found.kind === "pushed") root.openPushed?.(found.ds);
+      // With no single document, the person picks one in the tree, when there is one.
+      else if (mounted) openBrowse();
     } catch (e) {
       console.error("listing failed", e);
       root.resolveBar?.setState({ want, error: "Asking the corpus listing failed (see console)." });
@@ -169,6 +197,18 @@ void controller.initializeFromRoot(root).then(() => {
     }
     resolving = null;
     root.resolveBar?.setState(null);
+    const transcribing = parseTranscribeUrl(window.location.pathname);
+    if (transcribing) {
+      restoring = true;
+      void datasheetStoreClient()
+        .getDatasheet({ name: `datasheets/${transcribing}` })
+        .then((rec) => root.openPushed?.(pushedHit([rec])!))
+        .catch((e) => console.error("opening the pushed datasheet failed", e))
+        .finally(() => {
+          restoring = false;
+        });
+      return;
+    }
     const id = parsePushedUrl(window.location.pathname);
     if (id && root.pushed) {
       showView("pushed");

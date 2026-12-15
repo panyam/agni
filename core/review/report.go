@@ -216,7 +216,8 @@ const maxDetailFindings = 3
 
 // detail renders the last column. A failed item shows its findings. A not-applicable item, like the
 // other unanswered outcomes, shows its reason and any manifest note. A passing item shows the manifest
-// Note, such as a caveat.
+// Note, such as a caveat. Every outcome then names the parts its rules lacked a value for, since a
+// pass or a fail can rest on parts a rule skipped (agni issue 2507).
 func detail(it ItemResult) string {
 	switch it.Outcome {
 	case Fail, Provisional:
@@ -235,7 +236,7 @@ func detail(it ItemResult) string {
 		if n > shown {
 			s += fmt.Sprintf("; (+%d more)", n-shown)
 		}
-		return s
+		return JoinNonEmpty(s, unmetSummary(it.Unmet))
 	case NotApplicable, ComputedNA, NeedsDesignIntent, NeedsData, NeedsConfig, Inconclusive, NotAutomated, CoveredExternally:
 		// NotAutomated may carry a runtime reason (WS3-090: a host-bound interface declared on no
 		// component), and NeedsData the unseeded-symbol reason (WS3-097), so join the runtime note with
@@ -243,7 +244,7 @@ func detail(it ItemResult) string {
 		// unmet list names WHICH PARTS need it.
 		return JoinNonEmpty(it.Note, unmetSummary(it.Unmet), it.Item.Note)
 	default: // Pass
-		return it.Item.Note
+		return JoinNonEmpty(it.Item.Note, unmetSummary(it.Unmet))
 	}
 }
 

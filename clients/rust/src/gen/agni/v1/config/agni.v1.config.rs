@@ -31,6 +31,10 @@ pub struct BomMapping {
     /// same as a designator with a hyphen in it, and a wrong expansion invents parts.
     #[prost(bool, tag="6")]
     pub expand_ranges: bool,
+    /// part_number_column is optional. It holds the team's own number for each line's part, which an
+    /// approved parts list keys on (agni issue 2503).
+    #[prost(string, tag="7")]
+    pub part_number_column: ::prost::alloc::string::String,
 }
 /// This file defines a design's declared intent. The authoring YAML and any wire form share this ONE
 /// schema (CONSTRAINTS C26, agni issue 824).

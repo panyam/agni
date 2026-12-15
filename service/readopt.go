@@ -44,6 +44,9 @@ type ReadOptions struct {
 	// Bom is the design's bill of materials and how its columns read (agni issue 373). A read under it
 	// fills the design's BOM tier, ir.Design.bom, after the configuration passes. nil reads no BOM.
 	Bom *BomSource
+	// ApprovedParts are the parts the design's libraries approve (agni issue 2503). A read under
+	// them stamps ir.Design.approved_parts, after the configuration passes.
+	ApprovedParts []*ir.ApprovedPart
 	// BoardProject is the design's declared KiCad board companion, zero when it declares none (agni
 	// issue 1107). A read under it applies the board's `.kicad_pro` rules and net classes to a design
 	// whose entry is another format, after the configuration passes.
@@ -134,6 +137,12 @@ type BomSource struct {
 // 1107).
 func WithBoardProject(uri mounts.URI) ReadOption {
 	return func(o *ReadOptions) { o.BoardProject = uri; o.fields++ }
+}
+
+// WithApprovedParts stamps each design read with the parts its libraries approve, so a check judges a
+// placement against each approved source (agni issue 2503).
+func WithApprovedParts(parts []*ir.ApprovedPart) ReadOption {
+	return func(o *ReadOptions) { o.ApprovedParts = parts; o.fields++ }
 }
 
 // WithBom fills each design read's BOM tier from the file at uri under mapping (agni issue 373). A

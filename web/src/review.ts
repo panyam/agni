@@ -99,6 +99,17 @@ export interface ReviewItemView {
   // so a finding can be asked again with witnesses (agni issue 1166). Absent for an item bound to a
   // rule, a tag, a profile or a presence check.
   query?: ItemQuery;
+  // unmet are the datasheet facts the item's rules lacked, whatever its outcome (agni issue 2507).
+  unmet?: UnmetView[];
+}
+
+// UnmetView is one datasheet fact an item lacked: the part, the symbols the rule looked for, joined
+// with "/", and whether the part has no datasheet at all.
+export interface UnmetView {
+  mpn: string;
+  manufacturer: string;
+  symbol: string;
+  specAbsent: boolean;
 }
 
 // ItemQuery is a manifest item's inline query: its text and the variable naming each finding's
@@ -234,6 +245,7 @@ export function reviewFromWire(rv: Review): ReviewRunView {
         outcome: i.outcome,
         note: i.note,
         query: queries.get(i.id),
+        unmet: (i.unmet ?? []).map((u) => ({ mpn: u.mpn, manufacturer: u.manufacturer, symbol: u.symbol, specAbsent: u.specAbsent })),
         findings: (i.findings ?? []).map((f) => ({
           rule: f.rule,
           category: "",

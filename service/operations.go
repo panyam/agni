@@ -161,6 +161,10 @@ func (s recordOperations) Delete(ctx context.Context, name string) error {
 // operationID is the id of an operation's name, "operations/{id}".
 func operationID(name string) string { return strings.TrimPrefix(name, "operations/") }
 
+// NewOperationName mints an operation's name as the server does, for a host that keeps operations
+// of its own work in the same store, such as agnids preparing a datasheet (agni issue 2577).
+func NewOperationName(now time.Time) string { return newOperationName(now) }
+
 // newOperationName mints an operation's name: its creation time in nanoseconds, so names sort by
 // age, and random letters, so two servers minting at once differ.
 func newOperationName(now time.Time) string {
@@ -214,22 +218,26 @@ func (s *OperationService) GetOperation(ctx context.Context, req *webapi.GetOper
 // operationsPageSize is ListOperations' page when the request names none, and its most.
 const operationsPageSize = 200
 
-// operationFilter is the one filter grammar ListOperations reads: design and state clauses joined by
-// AND.
-var operationClause = regexp.MustCompile(`^\s*(design|state)\s*=\s*"?([A-Za-z0-9_./-]+)"?\s*$`)
+// operationFilter is the one filter grammar ListOperations reads: design, datasheet and state
+// clauses joined by AND.
+var operationClause = regexp.MustCompile(`^\s*(design|datasheet|state)\s*=\s*"?([A-Za-z0-9_./-]+)"?\s*$`)
 
 // ListOperations implements OperationService.ListOperations, newest first.
 func (s *OperationService) ListOperations(ctx context.Context, req *webapi.ListOperationsRequest) (*webapi.ListOperationsResponse, error) {
-	var design string
+	var design, datasheet string
 	var state webapi.OperationState
 	if f := strings.TrimSpace(req.GetFilter()); f != "" {
 		for _, clause := range strings.Split(f, " AND ") {
 			m := operationClause.FindStringSubmatch(clause)
 			if m == nil {
-				return nil, fmt.Errorf("%w: filter %q: want design = \"designs/{design}\", state = QUEUED, RUNNING, DONE or FAILED, joined by AND", ErrInvalidArgument, f)
+				return nil, fmt.Errorf("%w: filter %q: want design = \"designs/{design}\", datasheet = \"datasheets/{sha256}\", state = QUEUED, RUNNING, DONE or FAILED, joined by AND", ErrInvalidArgument, f)
 			}
-			if m[1] == "design" {
+			switch m[1] {
+			case "design":
 				design = m[2]
+				continue
+			case "datasheet":
+				datasheet = m[2]
 				continue
 			}
 			v, ok := webapi.OperationState_value["OPERATION_STATE_"+strings.ToUpper(m[2])]
@@ -244,7 +252,7 @@ func (s *OperationService) ListOperations(ctx context.Context, req *webapi.ListO
 		return nil, err
 	}
 	all = slices.DeleteFunc(all, func(op *webapi.Operation) bool {
-		return (design != "" && op.GetDesign() != design) || (state != 0 && op.GetState() != state)
+		return (design != "" && op.GetDesign() != design) || (datasheet != "" && op.GetDatasheet() != datasheet) || (state != 0 && op.GetState() != state)
 	})
 	slices.SortFunc(all, func(a, b *webapi.Operation) int { return strings.Compare(b.GetName(), a.GetName()) })
 	start := 0

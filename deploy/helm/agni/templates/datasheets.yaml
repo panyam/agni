@@ -65,6 +65,9 @@ spec:
           args:
             - serve
             - --addr=:8090
+            {{- if include "agni.otelOn" . }}
+            - --otel=true
+            {{- end }}
             {{- if not $inStore }}
             - --corpus={{ $corpus }}
             {{- else if .Values.datasheets.corpus }}
@@ -235,6 +238,9 @@ spec:
             - {{ $corpus }}
             {{- end }}
             - --addr=:8090
+            {{- if include "agni.otelOn" . }}
+            - --otel=true
+            {{- end }}
             {{- include "agni.dsEndpoints" . | nindent 12 }}
           ports:
             - name: http

@@ -88,7 +88,8 @@
     "netGroups": [],
     "attributes": {},
     "fidelity": [],
-    "prov": null
+    "prov": null,
+    "approvedParts": []
   },
   "hierarchyNote": "",
   "drawingNote": "",

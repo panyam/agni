@@ -718,6 +718,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.asserts.is_empty() {
             len += 1;
         }
+        if !self.approved_parts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.AnalysisConfig", len)?;
         if let Some(v) = self.conventions.as_ref() {
             struct_ser.serialize_field("conventions", v)?;
@@ -770,6 +773,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.asserts.is_empty() {
             struct_ser.serialize_field("asserts", &self.asserts)?;
         }
+        if !self.approved_parts.is_empty() {
+            struct_ser.serialize_field("approvedParts", &self.approved_parts)?;
+        }
         struct_ser.end()
     }
 }
@@ -808,6 +814,8 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             "group_kinds",
             "groupKinds",
             "asserts",
+            "approved_parts",
+            "approvedParts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -829,6 +837,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             EdgeClasses,
             GroupKinds,
             Asserts,
+            ApprovedParts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -867,6 +876,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             "edgeClasses" | "edge_classes" => Ok(GeneratedField::EdgeClasses),
                             "groupKinds" | "group_kinds" => Ok(GeneratedField::GroupKinds),
                             "asserts" => Ok(GeneratedField::Asserts),
+                            "approvedParts" | "approved_parts" => Ok(GeneratedField::ApprovedParts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -903,6 +913,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                 let mut edge_classes__ = None;
                 let mut group_kinds__ = None;
                 let mut asserts__ = None;
+                let mut approved_parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Conventions => {
@@ -1013,6 +1024,12 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             }
                             asserts__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ApprovedParts => {
+                            if approved_parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvedParts"));
+                            }
+                            approved_parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(AnalysisConfig {
@@ -1033,6 +1050,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                     edge_classes: edge_classes__.unwrap_or_default(),
                     group_kinds: group_kinds__.unwrap_or_default(),
                     asserts: asserts__.unwrap_or_default(),
+                    approved_parts: approved_parts__.unwrap_or_default(),
                 })
             }
         }
@@ -24120,6 +24138,9 @@ impl serde::Serialize for LibraryConfig {
         if self.lexicon.is_some() {
             len += 1;
         }
+        if !self.approved_parts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.LibraryConfig", len)?;
         if !self.symbol_path_uris.is_empty() {
             struct_ser.serialize_field("symbolPathUris", &self.symbol_path_uris)?;
@@ -24138,6 +24159,9 @@ impl serde::Serialize for LibraryConfig {
         }
         if let Some(v) = self.lexicon.as_ref() {
             struct_ser.serialize_field("lexicon", v)?;
+        }
+        if !self.approved_parts.is_empty() {
+            struct_ser.serialize_field("approvedParts", &self.approved_parts)?;
         }
         struct_ser.end()
     }
@@ -24159,6 +24183,8 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
             "libraryDocs",
             "bom",
             "lexicon",
+            "approved_parts",
+            "approvedParts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24169,6 +24195,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
             LibraryDocs,
             Bom,
             Lexicon,
+            ApprovedParts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -24196,6 +24223,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                             "libraryDocs" | "library_docs" => Ok(GeneratedField::LibraryDocs),
                             "bom" => Ok(GeneratedField::Bom),
                             "lexicon" => Ok(GeneratedField::Lexicon),
+                            "approvedParts" | "approved_parts" => Ok(GeneratedField::ApprovedParts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -24221,6 +24249,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                 let mut library_docs__ = None;
                 let mut bom__ = None;
                 let mut lexicon__ = None;
+                let mut approved_parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::SymbolPathUris => {
@@ -24261,6 +24290,12 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                             }
                             lexicon__ = map_.next_value()?;
                         }
+                        GeneratedField::ApprovedParts => {
+                            if approved_parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvedParts"));
+                            }
+                            approved_parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(LibraryConfig {
@@ -24270,6 +24305,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                     library_docs: library_docs__.unwrap_or_default(),
                     bom: bom__,
                     lexicon: lexicon__,
+                    approved_parts: approved_parts__.unwrap_or_default(),
                 })
             }
         }
@@ -36855,6 +36891,15 @@ impl serde::Serialize for Operation {
         if !self.snapshot.is_empty() {
             len += 1;
         }
+        if !self.datasheet.is_empty() {
+            len += 1;
+        }
+        if self.pages_done != 0 {
+            len += 1;
+        }
+        if self.pages != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Operation", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -36899,6 +36944,15 @@ impl serde::Serialize for Operation {
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
         }
+        if !self.datasheet.is_empty() {
+            struct_ser.serialize_field("datasheet", &self.datasheet)?;
+        }
+        if self.pages_done != 0 {
+            struct_ser.serialize_field("pagesDone", &self.pages_done)?;
+        }
+        if self.pages != 0 {
+            struct_ser.serialize_field("pages", &self.pages)?;
+        }
         struct_ser.end()
     }
 }
@@ -36926,6 +36980,10 @@ impl<'de> serde::Deserialize<'de> for Operation {
             "doneTime",
             "draft",
             "snapshot",
+            "datasheet",
+            "pages_done",
+            "pagesDone",
+            "pages",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -36943,6 +37001,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
             DoneTime,
             Draft,
             Snapshot,
+            Datasheet,
+            PagesDone,
+            Pages,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -36977,6 +37038,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
                             "doneTime" | "done_time" => Ok(GeneratedField::DoneTime),
                             "draft" => Ok(GeneratedField::Draft),
                             "snapshot" => Ok(GeneratedField::Snapshot),
+                            "datasheet" => Ok(GeneratedField::Datasheet),
+                            "pagesDone" | "pages_done" => Ok(GeneratedField::PagesDone),
+                            "pages" => Ok(GeneratedField::Pages),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -37009,6 +37073,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
                 let mut done_time__ = None;
                 let mut draft__ = None;
                 let mut snapshot__ = None;
+                let mut datasheet__ = None;
+                let mut pages_done__ = None;
+                let mut pages__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -37095,6 +37162,28 @@ impl<'de> serde::Deserialize<'de> for Operation {
                             }
                             snapshot__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Datasheet => {
+                            if datasheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheet"));
+                            }
+                            datasheet__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PagesDone => {
+                            if pages_done__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pagesDone"));
+                            }
+                            pages_done__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Pages => {
+                            if pages__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pages"));
+                            }
+                            pages__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                     }
                 }
                 Ok(Operation {
@@ -37111,6 +37200,9 @@ impl<'de> serde::Deserialize<'de> for Operation {
                     done_time: done_time__,
                     draft: draft__.unwrap_or_default(),
                     snapshot: snapshot__.unwrap_or_default(),
+                    datasheet: datasheet__.unwrap_or_default(),
+                    pages_done: pages_done__.unwrap_or_default(),
+                    pages: pages__.unwrap_or_default(),
                 })
             }
         }

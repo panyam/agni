@@ -256,3 +256,31 @@ func TestADesignYAMLMayNameAPredecessor(t *testing.T) {
 		t.Errorf("ParseDesign = %q, %v, %v; want dv1 reading mb.tel in series/s4qd2m7x", id, d, err)
 	}
 }
+
+// A project imports its approved parts from `approved_parts:`, each a part number and the maker
+// parts it may be built with (agni issue 2503).
+func TestAProjectImportsItsApprovedParts(t *testing.T) {
+	src := "name: team\napproved_parts:\n" +
+		"  - part_number: GRM155R61H104KE14D\n" +
+		"    sources:\n" +
+		"      - {mpn: GRM155R61H104KE14D, manufacturer: Murata}\n" +
+		"      - {mpn: CL05B104KB5NNNC, manufacturer: Samsung}\n"
+	_, p, _, err := ParseProject(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := p.GetConfig().GetApprovedParts()
+	if len(got) != 1 || got[0].GetPartNumber() != "GRM155R61H104KE14D" || len(got[0].GetSources()) != 2 || got[0].GetSources()[1].GetManufacturer() != "Samsung" {
+		t.Errorf("approved_parts = %v", got)
+	}
+	for src, want := range map[string]string{
+		"name: t\napproved_parts: {a: b}\n":                         "a list",
+		"name: t\napproved_parts:\n  - part_number: X\n":            "at least one source",
+		"name: t\napproved_parts:\n  - sources: [{mpn: A}]\n":       "part_number",
+		"name: t\napproved_parts:\n  - {part_number: X, nope: 1}\n": "approved_parts[0]",
+	} {
+		if _, _, _, err := ParseProject(strings.NewReader(src)); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q read with %v; want an error naming %q", src, err, want)
+		}
+	}
+}

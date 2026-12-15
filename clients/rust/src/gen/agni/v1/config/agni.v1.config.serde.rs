@@ -879,6 +879,9 @@ impl serde::Serialize for BomMapping {
         if self.expand_ranges {
             len += 1;
         }
+        if !self.part_number_column.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.BomMapping", len)?;
         if !self.ref_des_column.is_empty() {
             struct_ser.serialize_field("refDesColumn", &self.ref_des_column)?;
@@ -897,6 +900,9 @@ impl serde::Serialize for BomMapping {
         }
         if self.expand_ranges {
             struct_ser.serialize_field("expandRanges", &self.expand_ranges)?;
+        }
+        if !self.part_number_column.is_empty() {
+            struct_ser.serialize_field("partNumberColumn", &self.part_number_column)?;
         }
         struct_ser.end()
     }
@@ -920,6 +926,8 @@ impl<'de> serde::Deserialize<'de> for BomMapping {
             "refDesSeparators",
             "expand_ranges",
             "expandRanges",
+            "part_number_column",
+            "partNumberColumn",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -930,6 +938,7 @@ impl<'de> serde::Deserialize<'de> for BomMapping {
             QuantityColumn,
             RefDesSeparators,
             ExpandRanges,
+            PartNumberColumn,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -957,6 +966,7 @@ impl<'de> serde::Deserialize<'de> for BomMapping {
                             "quantityColumn" | "quantity_column" => Ok(GeneratedField::QuantityColumn),
                             "refDesSeparators" | "ref_des_separators" => Ok(GeneratedField::RefDesSeparators),
                             "expandRanges" | "expand_ranges" => Ok(GeneratedField::ExpandRanges),
+                            "partNumberColumn" | "part_number_column" => Ok(GeneratedField::PartNumberColumn),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -982,6 +992,7 @@ impl<'de> serde::Deserialize<'de> for BomMapping {
                 let mut quantity_column__ = None;
                 let mut ref_des_separators__ = None;
                 let mut expand_ranges__ = None;
+                let mut part_number_column__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RefDesColumn => {
@@ -1020,6 +1031,12 @@ impl<'de> serde::Deserialize<'de> for BomMapping {
                             }
                             expand_ranges__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::PartNumberColumn => {
+                            if part_number_column__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partNumberColumn"));
+                            }
+                            part_number_column__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BomMapping {
@@ -1029,6 +1046,7 @@ impl<'de> serde::Deserialize<'de> for BomMapping {
                     quantity_column: quantity_column__.unwrap_or_default(),
                     ref_des_separators: ref_des_separators__.unwrap_or_default(),
                     expand_ranges: expand_ranges__.unwrap_or_default(),
+                    part_number_column: part_number_column__.unwrap_or_default(),
                 })
             }
         }

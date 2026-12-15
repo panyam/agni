@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"github.com/panyam/agni/datasheet/doc"
+	"github.com/panyam/agni/datasheet/doccache"
 	"github.com/panyam/agni/datasheet/docparts"
 	"github.com/panyam/agni/datasheet/docparts/docpartstest"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
@@ -507,5 +508,79 @@ func TestPushesWithAGapListInPageOrder(t *testing.T) {
 	}
 	if err := doc.Validate(joined); err != nil {
 		t.Errorf("the doc-IR with a gap fails validation: %v", err)
+	}
+}
+
+// Editors of one pushed datasheet read one join of its pages, and a page pushed after it is in the
+// next Document, never hidden by the kept join (agni issue 2617).
+func TestDocumentSharesOneJoinUntilAPageArrives(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	docs := doccache.New(doccache.DefaultBytes)
+	f.store.WithDocCache(docs)
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.push(ctx, 1, 2); err != nil {
+		t.Fatal(err)
+	}
+	id := strings.TrimPrefix(f.hash, "sha256:")
+	a, err := f.store.Document(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := f.store.Document(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a != b || len(a.GetPages()) != 2 {
+		t.Fatalf("two reads: same copy %v, %d pages; want one join of 2 pages", a == b, len(a.GetPages()))
+	}
+	if _, err := f.push(ctx, 3, 5); err != nil {
+		t.Fatal(err)
+	}
+	c, err := f.store.Document(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.GetPages()) != fixturePages {
+		t.Errorf("after pushing pages 3-5 Document has %d pages; want %d", len(c.GetPages()), fixturePages)
+	}
+	if h, m, _ := docs.Stats(); h != 1 || m != 2 {
+		t.Errorf("cache: %d hits, %d joins; want 1 hit and 2 joins", h, m)
+	}
+}
+
+// An upload that asks for its pages to be read queues one operation through the host's queue and
+// names it. One that doesn't, as agnids datasheets create sends, queues nothing (agni issue 2577).
+func TestAPDFUploadAskingToPrepareQueuesItsPages(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	var queued []string
+	f.store.WithPrepareQueue(func(_ context.Context, name string) (string, error) {
+		queued = append(queued, name)
+		return "operations/1", nil
+	})
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	resp, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash})
+	if err != nil || resp.GetOperation() != "" || len(queued) != 0 {
+		t.Fatalf("a plain PDF upload = %v, %v, queued %v; want nothing queued", resp, err, queued)
+	}
+	resp, err = f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash, Prepare: true})
+	if err != nil || resp.GetOperation() != "operations/1" || len(queued) != 1 || queued[0] != f.name {
+		t.Errorf("an upload asking to prepare = %v, %v, queued %v; want operations/1 for %s", resp, err, queued, f.name)
+	}
+	// Once every page is there, nothing is left to read.
+	if _, err := f.push(ctx, 1, fixturePages); err != nil {
+		t.Fatal(err)
+	}
+	resp, err = f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash, Prepare: true})
+	if err != nil || resp.GetOperation() != "" || len(queued) != 1 {
+		t.Errorf("asking to prepare a whole datasheet = %v, %v, queued %v; want nothing queued", resp, err, queued)
+	}
+	if _, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Prepare: true}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("asking to prepare with no PDF = %v; want an invalid argument", err)
 	}
 }

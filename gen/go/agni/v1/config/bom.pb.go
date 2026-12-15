@@ -45,9 +45,12 @@ type BomMapping struct {
 	RefDesSeparators string `protobuf:"bytes,5,opt,name=ref_des_separators,json=refDesSeparators,proto3" json:"ref_des_separators,omitempty"`
 	// expand_ranges reads `R1-R4` as R1, R2, R3 and R4. It is off by default, since a range reads the
 	// same as a designator with a hyphen in it, and a wrong expansion invents parts.
-	ExpandRanges  bool `protobuf:"varint,6,opt,name=expand_ranges,json=expandRanges,proto3" json:"expand_ranges,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ExpandRanges bool `protobuf:"varint,6,opt,name=expand_ranges,json=expandRanges,proto3" json:"expand_ranges,omitempty"`
+	// part_number_column is optional. It holds the team's own number for each line's part, which an
+	// approved parts list keys on (agni issue 2503).
+	PartNumberColumn string `protobuf:"bytes,7,opt,name=part_number_column,json=partNumberColumn,proto3" json:"part_number_column,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *BomMapping) Reset() {
@@ -122,11 +125,18 @@ func (x *BomMapping) GetExpandRanges() bool {
 	return false
 }
 
+func (x *BomMapping) GetPartNumberColumn() string {
+	if x != nil {
+		return x.PartNumberColumn
+	}
+	return ""
+}
+
 var File_agni_v1_config_bom_proto protoreflect.FileDescriptor
 
 const file_agni_v1_config_bom_proto_rawDesc = "" +
 	"\n" +
-	"\x18agni/v1/config/bom.proto\x12\x0eagni.v1.config\"\xfe\x01\n" +
+	"\x18agni/v1/config/bom.proto\x12\x0eagni.v1.config\"\xac\x02\n" +
 	"\n" +
 	"BomMapping\x12$\n" +
 	"\x0eref_des_column\x18\x01 \x01(\tR\frefDesColumn\x12\x1d\n" +
@@ -135,7 +145,8 @@ const file_agni_v1_config_bom_proto_rawDesc = "" +
 	"\x13manufacturer_column\x18\x03 \x01(\tR\x12manufacturerColumn\x12'\n" +
 	"\x0fquantity_column\x18\x04 \x01(\tR\x0equantityColumn\x12,\n" +
 	"\x12ref_des_separators\x18\x05 \x01(\tR\x10refDesSeparators\x12#\n" +
-	"\rexpand_ranges\x18\x06 \x01(\bR\fexpandRangesB.Z,github.com/panyam/agni/gen/go/agni/v1/configb\x06proto3"
+	"\rexpand_ranges\x18\x06 \x01(\bR\fexpandRanges\x12,\n" +
+	"\x12part_number_column\x18\a \x01(\tR\x10partNumberColumnB.Z,github.com/panyam/agni/gen/go/agni/v1/configb\x06proto3"
 
 var (
 	file_agni_v1_config_bom_proto_rawDescOnce sync.Once

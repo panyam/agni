@@ -21,19 +21,25 @@ import ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 // deviceClassFor answers the vendor's device_class string for an MPN from the maker the part names,
 // or "" for a part with no spec or no class on it (agni issue 2503). It is a function rather than the
 // param provider so classify does not import the datasheet layer.
-func StampClassesFromSpecs(d *ir.Design, deviceClassFor func(mpn, maker string) string) {
+//
+// partOf reads each part's number and maker, so a model stamps from the number its checks join on,
+// the BOM's before the schematic's (agni issue 2503). nil reads the component's own.
+func StampClassesFromSpecs(d *ir.Design, partOf func(*ir.Component) (mpn, maker string), deviceClassFor func(mpn, maker string) string) {
 	if deviceClassFor == nil {
 		return
 	}
+	if partOf == nil {
+		partOf = func(c *ir.Component) (string, string) { return c.GetMpn(), c.GetManufacturer() }
+	}
 	for _, c := range d.GetComponents() {
-		mpn := c.GetMpn()
+		mpn, maker := partOf(c)
 		if mpn == "" {
 			continue
 		}
 		// The vendor string is free-form ("SPXO", "ceramic resonator"), so it is normalized before it
 		// is expanded. A spelling variant then gets the same family tag as the keyword path. An
 		// unrecognised value passes through as itself and sorts behind the keyword-derived class.
-		cl := NormalizeDeviceClass(deviceClassFor(mpn, c.GetManufacturer()))
+		cl := NormalizeDeviceClass(deviceClassFor(mpn, maker))
 		for _, name := range ClassesOf(cl) {
 			AddClassTag(c, name, ir.ClassSource_CLASS_SOURCE_DATASHEET)
 		}

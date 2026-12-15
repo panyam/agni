@@ -14,6 +14,7 @@ import { fetchDatasheetPart, type FetchPart } from "./partpages.js";
 import type { CatalogClients } from "./landingdata.js";
 import { needRowsFrom, type NeedsCall, type WorkItem } from "./needs.js";
 import { DesignService } from "./gen/agni/v1/webapi/designs_pb.js";
+import { OperationService } from "./gen/agni/v1/webapi/operations_pb.js";
 
 // datasheetClient returns a typed client for DatasheetService. The service serves a datasheet's
 // doc-IR, its shared PartSpec draft, and the per-author annotations.
@@ -34,6 +35,12 @@ export function listingClient(baseUrl = API_BASE): Client<typeof DatasheetListin
 }
 
 // datasheetStoreClient returns a typed client for the pushed datasheets agnids keeps (agni issue 2577).
+// operationClient answers OperationService, which agnids serves under the API for a datasheet's
+// preparing (agni issue 2577).
+export function operationClient(baseUrl = API_BASE): Client<typeof OperationService> {
+  return createClient(OperationService, createConnectTransport({ baseUrl }));
+}
+
 export function datasheetStoreClient(baseUrl = API_BASE): Client<typeof DatasheetStoreService> {
   return createClient(DatasheetStoreService, createConnectTransport({ baseUrl }));
 }

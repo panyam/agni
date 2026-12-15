@@ -191,6 +191,9 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 agni serve --otel
   `agni-serve` with its version.
 - It works with or without `--diagnostics`. The metrics change once every `--diagnostics-interval`.
 - The Helm chart does this with `otel.enabled: true`, and `otel.endpoint` names the collector.
+- `agnids serve` and `agnids params serve` take `--otel` too, and send a span per request named
+  by its route or RPC, never by a datasheet or part. The chart passes it to the datasheet pods
+  whenever it passes it to agni's (agni issue 2515).
 
 The metrics read the diagnostics lines, so the collector and a file agree:
 

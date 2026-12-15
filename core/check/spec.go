@@ -164,10 +164,13 @@ type SpecFunc struct {
 // the subject reads as a Pass, a rating check that never happened. NoData lets it say so instead.
 //
 // Outcome must be NotConsidered or NoLimit. Any other value is read as NotConsidered, so a mistyped
-// carrier can never turn into a Pass. Reason is required, in the rule author's words.
+// carrier can never turn into a Pass. Reason is required, in the rule author's words. Missing, when
+// set, names the datasheet fact the subject lacked, usually from MissingParams, and the verdict
+// carries it, so a review lists the part as the item's unmet dependency (agni issue 2507).
 type NoData struct {
 	Outcome Outcome
 	Reason  string
+	Missing *UnmetDependency
 }
 
 // specFuncs is the Call registry. Built-ins live in spec_funcs.go; RegisterSpecFunc adds
@@ -610,7 +613,7 @@ func (s *Spec) Verdicts(ctx context.Context, m Model) []Verdict {
 		v := Verdict{Subjects: []Entity{subj}}
 		violated := s.Where == nil || ev.expr(s.Where)
 		if nd, ok := ev.noData(); ok {
-			v.Outcome, v.Reason = nd.Outcome, nd.Reason
+			v.Outcome, v.Reason, v.Missing = nd.Outcome, nd.Reason, nd.Missing
 			if v.Outcome != NoLimit {
 				v.Outcome = NotConsidered
 			}
