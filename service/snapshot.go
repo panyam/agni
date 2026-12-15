@@ -1022,3 +1022,10 @@ func (s *ReviewService) Snapshots() *SnapshotService {
 func (s *DiffService) Snapshots() *SnapshotService {
 	return NewSnapshotService(s.loader, s.projects, nil, "")
 }
+
+// PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+// answers the operation doing it (agni issue 2628). This host prepares nothing yet, so it answers
+// Unimplemented.
+func (s *SnapshotService) PrepareSnapshot(ctx context.Context, req *webapi.PrepareSnapshotRequest) (*webapi.Operation, error) {
+	return nil, fmt.Errorf("%w: this server prepares no snapshot on request", ErrUnimplemented)
+}
