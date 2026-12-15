@@ -8,6 +8,25 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.3] - 2026-12-15
+
+A comparison from a design's page works on a replicated server, the designs pages lead with View and Open in viewer, and the viewer opens another stored design or sets a design's files from its top bar. Full write-up in [`RELEASES/v0.19.3.md`](RELEASES/v0.19.3.md).
+
+### Added
+
+- The viewer's Open menu opens another stored design, and its Files menu sets a design's schematic, board or netlist and adds a symbol library (PR 2570).
+- A design's page has a revision picker, Open in viewer and New revision (PR 2571).
+
+### Changed
+
+- New forms ask for no id, New design asks for a folder and an optional title, and a design list row has View and Details buttons (PR 2571).
+- An acknowledgement's reason is optional (PR 2572).
+- The viewer's top bar drops the project bar and the vocabulary picker's second label (PR 2574).
+
+### Fixed
+
+- Open the diff on a design's page reads both designs by name, so a serving replica no longer refuses it (PR 2572).
+
 ## [v0.19.2] - 2026-12-14
 
 The release workflow publishes the Helm chart again, the Datasheets link opens the workbench, a chart install serves MCP at `/mcp`, and `regulator-output-exceeds-abs-max` no longer reads an absolute-maximum row as an output. Full write-up in [`RELEASES/v0.19.2.md`](RELEASES/v0.19.2.md).
