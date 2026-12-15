@@ -109,6 +109,16 @@ func TestOperationsListAndFilter(t *testing.T) {
 			if got := list(`design = "designs/a" AND state = RUNNING`, 0); len(got) != 1 || got[0] != names[2] {
 				t.Errorf("designs/a's running = %v; want the last", got)
 			}
+			sheet := &webapi.Operation{Name: newOperationName(now.Add(time.Hour)), Kind: "prepare-datasheet", Datasheet: "datasheets/ab12", State: webapi.OperationState_OPERATION_STATE_RUNNING}
+			if err := store.Put(ctx, sheet); err != nil {
+				t.Fatal(err)
+			}
+			if got := list(`datasheet = "datasheets/ab12" AND state = RUNNING`, 0); len(got) != 1 || got[0] != sheet.GetName() {
+				t.Errorf("datasheets/ab12's running = %v; want the datasheet's operation alone", got)
+			}
+			if got := list(`datasheet = "datasheets/cd34"`, 0); len(got) != 0 {
+				t.Errorf("another datasheet's = %v; want none", got)
+			}
 			if _, err := svc.ListOperations(ctx, &webapi.ListOperationsRequest{Filter: "owner = me"}); !errors.Is(err, ErrInvalidArgument) {
 				t.Errorf("a filter it can't read = %v; want ErrInvalidArgument", err)
 			}
