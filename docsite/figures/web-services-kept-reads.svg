@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 272" role="img" aria-labelledby="web-services-kept-reads-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-services-kept-reads-title">The layers service.DesignCache keeps for a read, from the files up. The files are read through service.LoaderIn, where formats.Touched stamps every name the read opens, walks or fails to find. The parse comes from formats.Loader.ParseDesign, keyed on the URI and the symbol search path, and each caller gets a copy; it is also stored. The derived design comes from formats.DeriveDesign, keyed on the parse and the overlay's identity, copied and stored. The model and its fact base come from BuildModelCached, keyed on the derived design, shared rather than copied, and rebuilt after a restore because they have no serialized form. Rule results from CheckDesign sit on the model's entry and need no key of their own.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">LAYER</text>
+    <text x="164" y="20">MADE BY</text>
+    <text x="484" y="20">KEPT AS</text>
+  </g>
+  <text x="344" y="20" font-size="9.5" letter-spacing="0.08em" fill="var(--accent-color)">KEYED ON</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="616" height="32" rx="3"/>
+    <rect x="12" y="68" width="616" height="32" rx="3"/>
+    <rect x="12" y="106" width="616" height="32" rx="3"/>
+    <rect x="12" y="144" width="616" height="32" rx="3"/>
+    <rect x="12" y="182" width="616" height="32" rx="3"/>
+    <path d="M 156 30 L 156 214 M 336 68 L 336 214 M 476 68 L 476 214"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="22" y="50">the files</text>
+    <text x="22" y="88">parse</text>
+    <text x="22" y="126">derived design</text>
+    <text x="22" y="164">model, fact base</text>
+    <text x="22" y="202">rule results</text>
+    <text x="484" y="88">copy per caller, stored</text>
+    <text x="484" y="126">copy per caller, stored</text>
+    <text x="484" y="164">shared, rebuilt (C8)</text>
+    <text x="484" y="202">on the model's entry</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="164" y="50">service.LoaderIn</text>
+    <text x="164" y="88">Loader.ParseDesign</text>
+    <text x="164" y="126">DeriveDesign</text>
+    <text x="164" y="164">BuildModelCached</text>
+    <text x="164" y="202">CheckDesign</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5">
+    <text x="344" y="50">Touched stamps each name opened, walked, missed</text>
+    <text x="344" y="88">URI, symbol path</text>
+    <text x="344" y="126">parse, overlay identity</text>
+    <text x="344" y="164">the derived design</text>
+    <text x="344" y="202">no key of its own</text>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.65">
+    <text x="14" y="236">Every entry is checked against the names its read touched, so an edit to a sub-sheet or</text>
+    <text x="14" y="250">a symbol library invalidates it. Stored layers go to the browser's private file system,</text>
+    <text x="14" y="264">or to --answers-store on a server.</text>
+  </g>
+</svg>

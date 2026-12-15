@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 268" role="img" aria-labelledby="projects-and-designs-artifacts-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="projects-and-designs-artifacts-title">A stored design holding four artifacts. A schematic uploaded to the uploads mount is a companion. An ODB++ board linked from a GitHub repo at a ref is the entry, because the design's record names it as entry_artifact. A BOM in the uploads mount joins onto components by reference designator. A PDF that no reader opens is kept and never read. Without entry_artifact, analysis reads the netlist, else the schematic, else the board. A second netlist, schematic or board in one design is refused.</title>
+  <text x="16" y="24" fill="var(--accent-color)" font-size="12.5" font-weight="600">designs/gateway</text>
+  <rect x="16" y="36" width="608" height="180" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3"/>
+  <g fill="currentColor" font-size="10.5" font-weight="600" opacity="0.55">
+    <text x="32" y="60">artifact</text>
+    <text x="140" y="60">type</text>
+    <text x="270" y="60">source</text>
+    <text x="440" y="60">read as</text>
+  </g>
+  <line x1="32" y1="68" x2="608" y2="68" stroke="currentColor" stroke-width="1" opacity="0.2"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.85">
+    <text x="32" y="92">schematic</text>
+    <text x="32" y="148">bom</text>
+    <text x="32" y="176">notes</text>
+  </g>
+  <g font-size="10.5" fill="currentColor" opacity="0.85">
+    <text x="140" y="92">EDIF schematic</text>
+    <text x="270" y="92">the uploads mount</text>
+    <text x="440" y="92">companion</text>
+    <text x="140" y="148">BOM</text>
+    <text x="270" y="148">the uploads mount</text>
+    <text x="440" y="148">joined on ref-des</text>
+    <text x="140" y="176">a PDF</text>
+    <text x="270" y="176">the uploads mount</text>
+    <text x="440" y="176">kept, never read</text>
+  </g>
+  <g font-size="10.5" font-weight="600" fill="var(--accent-color)">
+    <text x="32" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">board</text>
+    <text x="140" y="120">ODB++ board</text>
+    <text x="270" y="120">a GitHub repo, at a ref</text>
+    <text x="440" y="120">entry, by entry_artifact</text>
+  </g>
+  <text x="32" y="204" font-size="10" fill="currentColor" opacity="0.6">with no entry_artifact, analysis reads the netlist, else the schematic, else the board</text>
+  <text x="320" y="242" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">an upload and a link differ only in the source's mount, and both are kept by hash</text>
+  <text x="320" y="258" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a second netlist, schematic or board in one design is refused</text>
+</svg>

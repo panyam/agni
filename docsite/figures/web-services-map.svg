@@ -1,0 +1,56 @@
+<svg viewBox="0 0 640 306" role="img" aria-labelledby="web-services-map-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-services-map-title">How the services behind agni serve divide. On the left, stored resources with names and standard methods, kept under --store: projects, series, designs and their reports, libraries, rule sets, pack drafts, review runs, connections and mounts. In the middle, SnapshotService's Ingest turns a design named by URI or by designs/{d} into snapshots/{id}, resolving its tiers and composing its config once. On the right, the services that ask questions of a snapshot: DesignView, Check, Query, Diff with two snapshots, Lexicon, Property and CreateReview. Each of their requests carries only the snapshot. Below, WorkspaceService lists mounts, folders and a design's files, and agnids serves DatasheetService as a separate process.</title>
+  <defs>
+    <marker id="web-services-map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">STORED RESOURCES</text>
+    <text x="236" y="20">SNAPSHOT</text>
+    <text x="434" y="20">QUESTIONS ON A SNAPSHOT</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="196" height="160" rx="4"/>
+    <rect x="432" y="30" width="196" height="160" rx="4"/>
+    <rect x="12" y="222" width="394" height="42" rx="4"/>
+  </g>
+  <rect x="432" y="222" width="196" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.4"/>
+  <rect x="234" y="70" width="172" height="80" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="52">projects/{p}, series/{s}</text>
+    <text x="24" y="72">designs/{d}, reports</text>
+    <text x="24" y="92">libraries/{l}, rulesets/{r}</text>
+    <text x="24" y="112">drafts, reviews/{r}</text>
+    <text x="24" y="132">connections/{c}, mounts</text>
+    <text x="246" y="112">snapshots/{id}</text>
+    <text x="444" y="52">DesignView</text>
+    <text x="444" y="72">Check</text>
+    <text x="444" y="92">Query</text>
+    <text x="444" y="112">Diff (a and b snapshots)</text>
+    <text x="444" y="132">Lexicon</text>
+    <text x="444" y="152">Property</text>
+    <text x="444" y="172">CreateReview</text>
+    <text x="24" y="239">WorkspaceService</text>
+    <text x="444" y="239">agnids</text>
+  </g>
+  <text x="246" y="92" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">Ingest</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="160">names and standard methods,</text>
+    <text x="24" y="176">kept under --store</text>
+    <text x="246" y="130">tiers resolved, config</text>
+    <text x="246" y="144">composed once</text>
+    <text x="234" y="170">a design by uri or designs/{d}</text>
+    <text x="434" y="206">each request carries only snapshot</text>
+    <text x="24" y="255">mounts, folders, a design's files, /raw/&lt;mount&gt;/&lt;path&gt;</text>
+    <text x="444" y="255">DatasheetService, own process</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#web-services-map-arrow)">
+    <path d="M 208 110 L 232 110"/>
+    <path d="M 406 110 L 430 110"/>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.65">
+    <text x="14" y="286">An analysis rpc names a snapshot, never files, so no question resolves a project again (C22).</text>
+    <text x="14" y="300">agnids serves datasheets apart from agni serve (C34).</text>
+  </g>
+</svg>
