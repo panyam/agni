@@ -362,8 +362,14 @@ export function TranscribePanel(props: TranscribeHandlers) {
                 MPN
                 <input placeholder="LM1117" value={props.suggestedMpn()} ref={startEl} />
               </label>
+              {/* A part takes facts only from a spec naming its maker, so the start asks for it
+                  (agni issue 2633). A needs row fills it in. */}
+              <label class="tx-field" title="a part reads only a spec naming its maker">
+                Manufacturer
+                <input placeholder="Texas Instruments" data-testid="start-maker" value={props.spec().manufacturer} onInput={(e) => props.setMeta({ manufacturer: e.currentTarget.value })} />
+              </label>
               <button onClick={() => props.startDraft(startEl?.value ?? "")}>Start draft</button>
-              <div class="tx-docrev">Nothing is saved until you start a draft for a part number.</div>
+              <div class="tx-docrev">Nothing is saved until you start a draft for a part number and its maker.</div>
             </div>
           }
         >
@@ -375,7 +381,9 @@ export function TranscribePanel(props: TranscribeHandlers) {
             Publish {props.draftMpn()}
           </button>
         </Show>
-        <label class="tx-field">Manufacturer<input value={props.spec().manufacturer} onInput={(e) => props.setMeta({ manufacturer: e.currentTarget.value })} /></label>
+        <Show when={props.draftMpn()}>
+          <label class="tx-field">Manufacturer<input value={props.spec().manufacturer} onInput={(e) => props.setMeta({ manufacturer: e.currentTarget.value })} /></label>
+        </Show>
         <label class="tx-field">Device class<input placeholder="ldo" value={props.spec().deviceClass} onInput={(e) => props.setMeta({ deviceClass: e.currentTarget.value })} /></label>
         <PackageList spec={props.spec} onAdd={props.addPackage} onDelete={props.deletePackage} />
       </div>

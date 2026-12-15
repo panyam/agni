@@ -189,9 +189,9 @@ describe("the parts the boards need data for", () => {
       );
     await vi.waitFor(() => expect(needs().length).toBe(3));
     expect(needs()).toEqual([
-      "TXB0104PWR | Texas Instruments | VCCA, VIH | 4 checks blocked | jetson-carrier, sensor-board -> /datasheets/resolve/TXB0104PWR/VCCA",
+      "TXB0104PWR | Texas Instruments | VCCA, VIH | 4 checks blocked | jetson-carrier, sensor-board -> /datasheets/resolve/TXB0104PWR/VCCA?maker=Texas+Instruments",
       "NTS0104BQ |  | VIL | 4 checks blocked | jetson-carrier -> /datasheets/resolve/NTS0104BQ/VIL",
-      "NTS0102GT | NXP | VIH | 1 check blocked | jetson-carrier -> /datasheets/resolve/NTS0102GT/VIH",
+      "NTS0102GT | NXP | VIH | 1 check blocked | jetson-carrier -> /datasheets/resolve/NTS0102GT/VIH?maker=NXP",
     ]);
     // The latest revision of each series by default, and every revision when asked.
     expect(asked).toEqual([false]);

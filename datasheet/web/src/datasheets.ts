@@ -162,7 +162,7 @@ void controller.initializeFromRoot(root).then(() => {
 
   // applyUrl opens whatever the current URL addresses, at boot and on every popstate.
   const applyUrl = (): void => {
-    const want = parseResolveUrl(window.location.pathname);
+    const want = parseResolveUrl(window.location.pathname, window.location.search);
     if (want) {
       void applyResolve(want);
       return;

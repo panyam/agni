@@ -47,6 +47,17 @@ describe("dsrouter", () => {
     expect(parseResolveUrl(url)).toEqual(r);
   });
 
+  // agni issue 2633: a needs row names the part's maker, so a draft started from it names it too.
+  it("round-trips the maker a link knows, and names none it doesn't", () => {
+    const r = { mpn: "TXB0104PWR", symbol: "VCCA", maker: "Texas Instruments" };
+    const url = resolveToUrl(r);
+    expect(url).toBe("/datasheets/resolve/TXB0104PWR/VCCA?maker=Texas+Instruments");
+    const at = new URL(url, "https://example.test");
+    expect(parseResolveUrl(at.pathname, at.search)).toEqual(r);
+    expect(resolveToUrl({ mpn: "LM1117", symbol: "", maker: "  " })).toBe("/datasheets/resolve/LM1117");
+    expect(parseResolveUrl("/datasheets/resolve/LM1117", "?maker=")).toEqual({ mpn: "LM1117", symbol: "" });
+  });
+
   it("reads no part from a URL that is not a resolve URL", () => {
     expect(parseResolveUrl("/datasheets/resolve/")).toBeNull();
     expect(parseResolveUrl("/datasheets/mounts/ds/ti/LM1117.pdf")).toBeNull();
