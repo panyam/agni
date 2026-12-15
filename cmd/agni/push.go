@@ -171,6 +171,13 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	if s == nil {
 		seriesName = service.SeriesName(newID)
 	}
+	// A design.yaml push can't write, such as one in a folder mounted read-only, can't record the
+	// series. The series is still made and the design stored, and a note names the --series that
+	// appends to it next time (agni issue 2557).
+	unrecorded := record && !canWrite(yamlPath)
+	if unrecorded {
+		record = false
+	}
 	if record && !o.yes {
 		line := "series: " + seriesName
 		if !o.tty {
@@ -263,6 +270,9 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 			return err
 		}
 		fmt.Fprintf(w, "wrote \"series: %s\" into %s\n", s.GetName(), yamlPath)
+	}
+	if unrecorded {
+		fmt.Fprintf(w, "note: %s can't be written, so it doesn't record %s; pass --series %s to append to it next time\n", yamlPath, s.GetName(), s.GetName())
 	}
 	d, err := c.designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
 	if err != nil {
@@ -482,4 +492,15 @@ func writeSeriesLine(p, series string) error {
 		out += line + "\n"
 	}
 	return os.WriteFile(p, []byte(out), fi.Mode().Perm()) // #nosec G703 -- the design.yaml in the folder the user pushed
+}
+
+// canWrite says whether push can write the file at p. It opens the file for writing and changes
+// nothing, so a read-only mount or a file without write permission answers false.
+func canWrite(p string) bool {
+	f, err := os.OpenFile(p, os.O_WRONLY, 0)
+	if err != nil {
+		return false
+	}
+	_ = f.Close()
+	return true
 }
