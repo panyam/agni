@@ -828,6 +828,37 @@ public final class DesignServiceGrpc {
     return getGetShipDeltaMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest,
+      io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse> getListDatasheetWorkMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListDatasheetWork",
+      requestType = io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest,
+      io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse> getListDatasheetWorkMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest, io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse> getListDatasheetWorkMethod;
+    if ((getListDatasheetWorkMethod = DesignServiceGrpc.getListDatasheetWorkMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getListDatasheetWorkMethod = DesignServiceGrpc.getListDatasheetWorkMethod) == null) {
+          DesignServiceGrpc.getListDatasheetWorkMethod = getListDatasheetWorkMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest, io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListDatasheetWork"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("ListDatasheetWork"))
+              .build();
+        }
+      }
+    }
+    return getListDatasheetWorkMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -1258,6 +1289,24 @@ public final class DesignServiceGrpc {
     default void getShipDelta(io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request,
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ShipDelta> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetShipDeltaMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+     * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+     * records across the designs the caller may read. Only the latest revision of each series counts,
+     * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+     * have a spec for is left out, so a published spec leaves the list on the next read. Items are
+     * ordered by how many checks each blocks, then by how many designs place it, then by part number.
+     * A server with no --store, or one that prepares no designs, lists none.
+     * </pre>
+     */
+    default void listDatasheetWork(io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListDatasheetWorkMethod(), responseObserver);
     }
   }
 
@@ -1692,6 +1741,25 @@ public final class DesignServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getGetShipDeltaMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+     * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+     * records across the designs the caller may read. Only the latest revision of each series counts,
+     * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+     * have a spec for is left out, so a published spec leaves the list on the next read. Items are
+     * ordered by how many checks each blocks, then by how many designs place it, then by part number.
+     * A server with no --store, or one that prepares no designs, lists none.
+     * </pre>
+     */
+    public void listDatasheetWork(io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListDatasheetWorkMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -2078,6 +2146,24 @@ public final class DesignServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getGetShipDeltaMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+     * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+     * records across the designs the caller may read. Only the latest revision of each series counts,
+     * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+     * have a spec for is left out, so a published spec leaves the list on the next read. Items are
+     * ordered by how many checks each blocks, then by how many designs place it, then by part number.
+     * A server with no --store, or one that prepares no designs, lists none.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse listDatasheetWork(io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListDatasheetWorkMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -2463,6 +2549,24 @@ public final class DesignServiceGrpc {
     public io.github.panyam.agni.v1.webapi.ShipDelta getShipDelta(io.github.panyam.agni.v1.webapi.GetShipDeltaRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getGetShipDeltaMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+     * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+     * records across the designs the caller may read. Only the latest revision of each series counts,
+     * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+     * have a spec for is left out, so a published spec leaves the list on the next read. Items are
+     * ordered by how many checks each blocks, then by how many designs place it, then by part number.
+     * A server with no --store, or one that prepares no designs, lists none.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse listDatasheetWork(io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListDatasheetWorkMethod(), getCallOptions(), request);
     }
   }
 
@@ -2876,6 +2980,25 @@ public final class DesignServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getGetShipDeltaMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+     * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+     * records across the designs the caller may read. Only the latest revision of each series counts,
+     * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+     * have a spec for is left out, so a published spec leaves the list on the next read. Items are
+     * ordered by how many checks each blocks, then by how many designs place it, then by part number.
+     * A server with no --store, or one that prepares no designs, lists none.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse> listDatasheetWork(
+        io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListDatasheetWorkMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_CREATE_DESIGN = 0;
@@ -2904,6 +3027,7 @@ public final class DesignServiceGrpc {
   private static final int METHODID_DELETE_REPORT = 23;
   private static final int METHODID_FREEZE_DESIGN = 24;
   private static final int METHODID_GET_SHIP_DELTA = 25;
+  private static final int METHODID_LIST_DATASHEET_WORK = 26;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -3025,6 +3149,10 @@ public final class DesignServiceGrpc {
         case METHODID_GET_SHIP_DELTA:
           serviceImpl.getShipDelta((io.github.panyam.agni.v1.webapi.GetShipDeltaRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ShipDelta>) responseObserver);
+          break;
+        case METHODID_LIST_DATASHEET_WORK:
+          serviceImpl.listDatasheetWork((io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -3226,6 +3354,13 @@ public final class DesignServiceGrpc {
               io.github.panyam.agni.v1.webapi.GetShipDeltaRequest,
               io.github.panyam.agni.v1.webapi.ShipDelta>(
                 service, METHODID_GET_SHIP_DELTA)))
+        .addMethod(
+          getListDatasheetWorkMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListDatasheetWorkRequest,
+              io.github.panyam.agni.v1.webapi.ListDatasheetWorkResponse>(
+                service, METHODID_LIST_DATASHEET_WORK)))
         .build();
   }
 
@@ -3300,6 +3435,7 @@ public final class DesignServiceGrpc {
               .addMethod(getDeleteReportMethod())
               .addMethod(getFreezeDesignMethod())
               .addMethod(getGetShipDeltaMethod())
+              .addMethod(getListDatasheetWorkMethod())
               .build();
         }
       }

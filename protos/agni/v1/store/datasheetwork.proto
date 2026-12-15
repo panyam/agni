@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package agni.v1.store;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/store;storepb";
+
+import "agni/v1/checks/checks.proto";
+import "google/protobuf/timestamp.proto";
+
+// DatasheetWork is one stored design's datasheet work list as its last preparation found it (agni
+// issue 2578). The Preparer runs the rules that read datasheet facts over the design, under its
+// libraries and its project's rule sets, and keeps the facts they asked for and the corpus lacked.
+// It writes one record per design under --store's "worklist" kind, keyed by the design's id, and
+// replaces it on each preparation. DesignService.ListDatasheetWork merges the records.
+message DatasheetWork {
+  // design is "designs/{design}".
+  string design = 1;
+  // title, series and revision are the design's as the preparation read them. A read takes the
+  // design's current record over these, since a design can be archived with no preparation.
+  string title = 2;
+  string series = 3;
+  int32 revision = 4;
+  // items are the design's unmet datasheet facts, one per part and symbol. Each item's blocked
+  // names the rules that asked for the fact.
+  repeated agni.v1.checks.WorkItem items = 5;
+  google.protobuf.Timestamp update_time = 6;
+}

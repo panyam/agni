@@ -856,6 +856,307 @@ func (x *ListDesignRevisionsResponse) GetNextPageToken() string {
 	return ""
 }
 
+type ListDatasheetWorkRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// all_revisions counts every revision of each series. By default only each series' latest
+	// revision counts. An archived design counts in neither, as ListDesigns leaves it out.
+	AllRevisions bool `protobuf:"varint,1,opt,name=all_revisions,json=allRevisions,proto3" json:"all_revisions,omitempty"`
+	// page_size is the most items to return. 0 uses the server's default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// page_token continues a previous call. An empty token starts at the first item.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDatasheetWorkRequest) Reset() {
+	*x = ListDatasheetWorkRequest{}
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDatasheetWorkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDatasheetWorkRequest) ProtoMessage() {}
+
+func (x *ListDatasheetWorkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDatasheetWorkRequest.ProtoReflect.Descriptor instead.
+func (*ListDatasheetWorkRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ListDatasheetWorkRequest) GetAllRevisions() bool {
+	if x != nil {
+		return x.AllRevisions
+	}
+	return false
+}
+
+func (x *ListDatasheetWorkRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListDatasheetWorkRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListDatasheetWorkResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*DatasheetWorkItem   `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// next_page_token is empty when the last page has been reached.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDatasheetWorkResponse) Reset() {
+	*x = ListDatasheetWorkResponse{}
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDatasheetWorkResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDatasheetWorkResponse) ProtoMessage() {}
+
+func (x *ListDatasheetWorkResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDatasheetWorkResponse.ProtoReflect.Descriptor instead.
+func (*ListDatasheetWorkResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ListDatasheetWorkResponse) GetItems() []*DatasheetWorkItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListDatasheetWorkResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// DatasheetWorkItem is one part that stored designs need datasheet facts for (agni issue 2578).
+type DatasheetWorkItem struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// mpn is the part number as the designs state it.
+	Mpn string `protobuf:"bytes,1,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	// manufacturer is the maker a seeded spec names, empty when the corpus has no spec for the part.
+	// It is a hint, never a search key.
+	Manufacturer string `protobuf:"bytes,2,opt,name=manufacturer,proto3" json:"manufacturer,omitempty"`
+	// spec_absent is true when the corpus has no spec for the part, so a datasheet has to be found
+	// first. False means a spec exists and lacks the symbols.
+	SpecAbsent bool `protobuf:"varint,3,opt,name=spec_absent,json=specAbsent,proto3" json:"spec_absent,omitempty"`
+	// part_maker and datasheet_makers are set when the corpus has the part number from other makers
+	// than the part's, as agni.v1.checks.UnmetDependency sets them. The fix is then a lexicon entry.
+	PartMaker       string   `protobuf:"bytes,4,opt,name=part_maker,json=partMaker,proto3" json:"part_maker,omitempty"`
+	DatasheetMakers []string `protobuf:"bytes,5,rep,name=datasheet_makers,json=datasheetMakers,proto3" json:"datasheet_makers,omitempty"`
+	// symbols are the parameter symbols the checks asked for, each as a rule asks for it, such as
+	// "VCC/VDD/VIN" for a set of aliases.
+	Symbols []string `protobuf:"bytes,6,rep,name=symbols,proto3" json:"symbols,omitempty"`
+	// blocked names the checks waiting on the part, ordered and deduplicated across the designs. Its
+	// length is how many checks the part blocks.
+	Blocked []string `protobuf:"bytes,7,rep,name=blocked,proto3" json:"blocked,omitempty"`
+	// designs are the designs that place the part, ordered by name.
+	Designs       []*DatasheetWorkDesign `protobuf:"bytes,8,rep,name=designs,proto3" json:"designs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DatasheetWorkItem) Reset() {
+	*x = DatasheetWorkItem{}
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DatasheetWorkItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DatasheetWorkItem) ProtoMessage() {}
+
+func (x *DatasheetWorkItem) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DatasheetWorkItem.ProtoReflect.Descriptor instead.
+func (*DatasheetWorkItem) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DatasheetWorkItem) GetMpn() string {
+	if x != nil {
+		return x.Mpn
+	}
+	return ""
+}
+
+func (x *DatasheetWorkItem) GetManufacturer() string {
+	if x != nil {
+		return x.Manufacturer
+	}
+	return ""
+}
+
+func (x *DatasheetWorkItem) GetSpecAbsent() bool {
+	if x != nil {
+		return x.SpecAbsent
+	}
+	return false
+}
+
+func (x *DatasheetWorkItem) GetPartMaker() string {
+	if x != nil {
+		return x.PartMaker
+	}
+	return ""
+}
+
+func (x *DatasheetWorkItem) GetDatasheetMakers() []string {
+	if x != nil {
+		return x.DatasheetMakers
+	}
+	return nil
+}
+
+func (x *DatasheetWorkItem) GetSymbols() []string {
+	if x != nil {
+		return x.Symbols
+	}
+	return nil
+}
+
+func (x *DatasheetWorkItem) GetBlocked() []string {
+	if x != nil {
+		return x.Blocked
+	}
+	return nil
+}
+
+func (x *DatasheetWorkItem) GetDesigns() []*DatasheetWorkDesign {
+	if x != nil {
+		return x.Designs
+	}
+	return nil
+}
+
+// DatasheetWorkDesign is one design that places a part on the datasheet work list.
+type DatasheetWorkDesign struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// name is "designs/{design}".
+	Name  string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	// series is "series/{series}", and revision the design's number in it.
+	Series        string `protobuf:"bytes,3,opt,name=series,proto3" json:"series,omitempty"`
+	Revision      int32  `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DatasheetWorkDesign) Reset() {
+	*x = DatasheetWorkDesign{}
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DatasheetWorkDesign) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DatasheetWorkDesign) ProtoMessage() {}
+
+func (x *DatasheetWorkDesign) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DatasheetWorkDesign.ProtoReflect.Descriptor instead.
+func (*DatasheetWorkDesign) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DatasheetWorkDesign) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DatasheetWorkDesign) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *DatasheetWorkDesign) GetSeries() string {
+	if x != nil {
+		return x.Series
+	}
+	return ""
+}
+
+func (x *DatasheetWorkDesign) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
 type CreateReportRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// parent is "designs/{design}", or "designs/{design}@{rev}" for a revision of it, by a tag, a commit
@@ -878,7 +1179,7 @@ type CreateReportRequest struct {
 
 func (x *CreateReportRequest) Reset() {
 	*x = CreateReportRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -890,7 +1191,7 @@ func (x *CreateReportRequest) String() string {
 func (*CreateReportRequest) ProtoMessage() {}
 
 func (x *CreateReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -903,7 +1204,7 @@ func (x *CreateReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateReportRequest.ProtoReflect.Descriptor instead.
 func (*CreateReportRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateReportRequest) GetParent() string {
@@ -952,7 +1253,7 @@ type GetReportRequest struct {
 
 func (x *GetReportRequest) Reset() {
 	*x = GetReportRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -964,7 +1265,7 @@ func (x *GetReportRequest) String() string {
 func (*GetReportRequest) ProtoMessage() {}
 
 func (x *GetReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -977,7 +1278,7 @@ func (x *GetReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReportRequest.ProtoReflect.Descriptor instead.
 func (*GetReportRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetReportRequest) GetName() string {
@@ -1013,7 +1314,7 @@ type ListReportsRequest struct {
 
 func (x *ListReportsRequest) Reset() {
 	*x = ListReportsRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1025,7 +1326,7 @@ func (x *ListReportsRequest) String() string {
 func (*ListReportsRequest) ProtoMessage() {}
 
 func (x *ListReportsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1038,7 +1339,7 @@ func (x *ListReportsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReportsRequest.ProtoReflect.Descriptor instead.
 func (*ListReportsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListReportsRequest) GetParent() string {
@@ -1087,7 +1388,7 @@ type ListReportsResponse struct {
 
 func (x *ListReportsResponse) Reset() {
 	*x = ListReportsResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1099,7 +1400,7 @@ func (x *ListReportsResponse) String() string {
 func (*ListReportsResponse) ProtoMessage() {}
 
 func (x *ListReportsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1112,7 +1413,7 @@ func (x *ListReportsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReportsResponse.ProtoReflect.Descriptor instead.
 func (*ListReportsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListReportsResponse) GetReports() []*Report {
@@ -1138,7 +1439,7 @@ type DeleteReportRequest struct {
 
 func (x *DeleteReportRequest) Reset() {
 	*x = DeleteReportRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1150,7 +1451,7 @@ func (x *DeleteReportRequest) String() string {
 func (*DeleteReportRequest) ProtoMessage() {}
 
 func (x *DeleteReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1163,7 +1464,7 @@ func (x *DeleteReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteReportRequest.ProtoReflect.Descriptor instead.
 func (*DeleteReportRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DeleteReportRequest) GetName() string {
@@ -1188,7 +1489,7 @@ type CreateDesignRequest struct {
 
 func (x *CreateDesignRequest) Reset() {
 	*x = CreateDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1200,7 +1501,7 @@ func (x *CreateDesignRequest) String() string {
 func (*CreateDesignRequest) ProtoMessage() {}
 
 func (x *CreateDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1213,7 +1514,7 @@ func (x *CreateDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDesignRequest.ProtoReflect.Descriptor instead.
 func (*CreateDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateDesignRequest) GetDesignId() string {
@@ -1241,7 +1542,7 @@ type GetDesignRequest struct {
 
 func (x *GetDesignRequest) Reset() {
 	*x = GetDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1253,7 +1554,7 @@ func (x *GetDesignRequest) String() string {
 func (*GetDesignRequest) ProtoMessage() {}
 
 func (x *GetDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1266,7 +1567,7 @@ func (x *GetDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDesignRequest.ProtoReflect.Descriptor instead.
 func (*GetDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{10}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetDesignRequest) GetName() string {
@@ -1295,7 +1596,7 @@ type ListDesignsRequest struct {
 
 func (x *ListDesignsRequest) Reset() {
 	*x = ListDesignsRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1307,7 +1608,7 @@ func (x *ListDesignsRequest) String() string {
 func (*ListDesignsRequest) ProtoMessage() {}
 
 func (x *ListDesignsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1320,7 +1621,7 @@ func (x *ListDesignsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDesignsRequest.ProtoReflect.Descriptor instead.
 func (*ListDesignsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListDesignsRequest) GetPageSize() int32 {
@@ -1366,7 +1667,7 @@ type ListDesignsResponse struct {
 
 func (x *ListDesignsResponse) Reset() {
 	*x = ListDesignsResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1378,7 +1679,7 @@ func (x *ListDesignsResponse) String() string {
 func (*ListDesignsResponse) ProtoMessage() {}
 
 func (x *ListDesignsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1692,7 @@ func (x *ListDesignsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDesignsResponse.ProtoReflect.Descriptor instead.
 func (*ListDesignsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListDesignsResponse) GetDesigns() []*Design {
@@ -1431,7 +1732,7 @@ type UpdateDesignRequest struct {
 
 func (x *UpdateDesignRequest) Reset() {
 	*x = UpdateDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1443,7 +1744,7 @@ func (x *UpdateDesignRequest) String() string {
 func (*UpdateDesignRequest) ProtoMessage() {}
 
 func (x *UpdateDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1456,7 +1757,7 @@ func (x *UpdateDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDesignRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateDesignRequest) GetDesign() *Design {
@@ -1484,7 +1785,7 @@ type DeleteDesignRequest struct {
 
 func (x *DeleteDesignRequest) Reset() {
 	*x = DeleteDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1496,7 +1797,7 @@ func (x *DeleteDesignRequest) String() string {
 func (*DeleteDesignRequest) ProtoMessage() {}
 
 func (x *DeleteDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1509,7 +1810,7 @@ func (x *DeleteDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDesignRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeleteDesignRequest) GetName() string {
@@ -1557,7 +1858,7 @@ type Artifact struct {
 
 func (x *Artifact) Reset() {
 	*x = Artifact{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1569,7 +1870,7 @@ func (x *Artifact) String() string {
 func (*Artifact) ProtoMessage() {}
 
 func (x *Artifact) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1582,7 +1883,7 @@ func (x *Artifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifact.ProtoReflect.Descriptor instead.
 func (*Artifact) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Artifact) GetName() string {
@@ -1677,7 +1978,7 @@ type ArtifactSource struct {
 
 func (x *ArtifactSource) Reset() {
 	*x = ArtifactSource{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1689,7 +1990,7 @@ func (x *ArtifactSource) String() string {
 func (*ArtifactSource) ProtoMessage() {}
 
 func (x *ArtifactSource) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1702,7 +2003,7 @@ func (x *ArtifactSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactSource.ProtoReflect.Descriptor instead.
 func (*ArtifactSource) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ArtifactSource) GetMount() string {
@@ -1812,7 +2113,7 @@ type AddDesignsRequest struct {
 
 func (x *AddDesignsRequest) Reset() {
 	*x = AddDesignsRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1824,7 +2125,7 @@ func (x *AddDesignsRequest) String() string {
 func (*AddDesignsRequest) ProtoMessage() {}
 
 func (x *AddDesignsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1837,7 +2138,7 @@ func (x *AddDesignsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDesignsRequest.ProtoReflect.Descriptor instead.
 func (*AddDesignsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AddDesignsRequest) GetUri() string {
@@ -1900,7 +2201,7 @@ type AddResult struct {
 
 func (x *AddResult) Reset() {
 	*x = AddResult{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1912,7 +2213,7 @@ func (x *AddResult) String() string {
 func (*AddResult) ProtoMessage() {}
 
 func (x *AddResult) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1925,7 +2226,7 @@ func (x *AddResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddResult.ProtoReflect.Descriptor instead.
 func (*AddResult) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AddResult) GetFolder() string {
@@ -1982,7 +2283,7 @@ type DesignToAdd struct {
 
 func (x *DesignToAdd) Reset() {
 	*x = DesignToAdd{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1994,7 +2295,7 @@ func (x *DesignToAdd) String() string {
 func (*DesignToAdd) ProtoMessage() {}
 
 func (x *DesignToAdd) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2007,7 +2308,7 @@ func (x *DesignToAdd) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DesignToAdd.ProtoReflect.Descriptor instead.
 func (*DesignToAdd) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DesignToAdd) GetFolder() string {
@@ -2064,7 +2365,7 @@ type AddDesignsResponse struct {
 
 func (x *AddDesignsResponse) Reset() {
 	*x = AddDesignsResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2076,7 +2377,7 @@ func (x *AddDesignsResponse) String() string {
 func (*AddDesignsResponse) ProtoMessage() {}
 
 func (x *AddDesignsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2089,7 +2390,7 @@ func (x *AddDesignsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddDesignsResponse.ProtoReflect.Descriptor instead.
 func (*AddDesignsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AddDesignsResponse) GetDesigns() []*Design {
@@ -2139,7 +2440,7 @@ type ImportDesignRequest struct {
 
 func (x *ImportDesignRequest) Reset() {
 	*x = ImportDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2151,7 +2452,7 @@ func (x *ImportDesignRequest) String() string {
 func (*ImportDesignRequest) ProtoMessage() {}
 
 func (x *ImportDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2164,7 +2465,7 @@ func (x *ImportDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportDesignRequest.ProtoReflect.Descriptor instead.
 func (*ImportDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ImportDesignRequest) GetDesignId() string {
@@ -2219,7 +2520,7 @@ type ImportDesignResponse struct {
 
 func (x *ImportDesignResponse) Reset() {
 	*x = ImportDesignResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2231,7 +2532,7 @@ func (x *ImportDesignResponse) String() string {
 func (*ImportDesignResponse) ProtoMessage() {}
 
 func (x *ImportDesignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2244,7 +2545,7 @@ func (x *ImportDesignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportDesignResponse.ProtoReflect.Descriptor instead.
 func (*ImportDesignResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ImportDesignResponse) GetDesign() *Design {
@@ -2294,7 +2595,7 @@ type ArtifactImport struct {
 
 func (x *ArtifactImport) Reset() {
 	*x = ArtifactImport{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2306,7 +2607,7 @@ func (x *ArtifactImport) String() string {
 func (*ArtifactImport) ProtoMessage() {}
 
 func (x *ArtifactImport) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2319,7 +2620,7 @@ func (x *ArtifactImport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactImport.ProtoReflect.Descriptor instead.
 func (*ArtifactImport) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ArtifactImport) GetSource() string {
@@ -2373,7 +2674,7 @@ type ConnectGitHub struct {
 
 func (x *ConnectGitHub) Reset() {
 	*x = ConnectGitHub{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2385,7 +2686,7 @@ func (x *ConnectGitHub) String() string {
 func (*ConnectGitHub) ProtoMessage() {}
 
 func (x *ConnectGitHub) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2398,7 +2699,7 @@ func (x *ConnectGitHub) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectGitHub.ProtoReflect.Descriptor instead.
 func (*ConnectGitHub) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ConnectGitHub) GetSource() string {
@@ -2424,7 +2725,7 @@ type GetArtifactRequest struct {
 
 func (x *GetArtifactRequest) Reset() {
 	*x = GetArtifactRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2436,7 +2737,7 @@ func (x *GetArtifactRequest) String() string {
 func (*GetArtifactRequest) ProtoMessage() {}
 
 func (x *GetArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2449,7 +2750,7 @@ func (x *GetArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetArtifactRequest.ProtoReflect.Descriptor instead.
 func (*GetArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetArtifactRequest) GetName() string {
@@ -2472,7 +2773,7 @@ type ListArtifactsRequest struct {
 
 func (x *ListArtifactsRequest) Reset() {
 	*x = ListArtifactsRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2484,7 +2785,7 @@ func (x *ListArtifactsRequest) String() string {
 func (*ListArtifactsRequest) ProtoMessage() {}
 
 func (x *ListArtifactsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2497,7 +2798,7 @@ func (x *ListArtifactsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListArtifactsRequest.ProtoReflect.Descriptor instead.
 func (*ListArtifactsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListArtifactsRequest) GetParent() string {
@@ -2532,7 +2833,7 @@ type ListArtifactsResponse struct {
 
 func (x *ListArtifactsResponse) Reset() {
 	*x = ListArtifactsResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[27]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2544,7 +2845,7 @@ func (x *ListArtifactsResponse) String() string {
 func (*ListArtifactsResponse) ProtoMessage() {}
 
 func (x *ListArtifactsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[27]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2557,7 +2858,7 @@ func (x *ListArtifactsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListArtifactsResponse.ProtoReflect.Descriptor instead.
 func (*ListArtifactsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{27}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ListArtifactsResponse) GetArtifacts() []*Artifact {
@@ -2597,7 +2898,7 @@ type UpdateArtifactRequest struct {
 
 func (x *UpdateArtifactRequest) Reset() {
 	*x = UpdateArtifactRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[28]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2609,7 +2910,7 @@ func (x *UpdateArtifactRequest) String() string {
 func (*UpdateArtifactRequest) ProtoMessage() {}
 
 func (x *UpdateArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[28]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2622,7 +2923,7 @@ func (x *UpdateArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateArtifactRequest.ProtoReflect.Descriptor instead.
 func (*UpdateArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{28}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UpdateArtifactRequest) GetArtifact() *Artifact {
@@ -2667,7 +2968,7 @@ type BatchUpdateArtifactsRequest struct {
 
 func (x *BatchUpdateArtifactsRequest) Reset() {
 	*x = BatchUpdateArtifactsRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[29]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2679,7 +2980,7 @@ func (x *BatchUpdateArtifactsRequest) String() string {
 func (*BatchUpdateArtifactsRequest) ProtoMessage() {}
 
 func (x *BatchUpdateArtifactsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[29]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2692,7 +2993,7 @@ func (x *BatchUpdateArtifactsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateArtifactsRequest.ProtoReflect.Descriptor instead.
 func (*BatchUpdateArtifactsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{29}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *BatchUpdateArtifactsRequest) GetParent() string {
@@ -2728,7 +3029,7 @@ type BatchUpdateArtifactsResponse struct {
 
 func (x *BatchUpdateArtifactsResponse) Reset() {
 	*x = BatchUpdateArtifactsResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[30]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2740,7 +3041,7 @@ func (x *BatchUpdateArtifactsResponse) String() string {
 func (*BatchUpdateArtifactsResponse) ProtoMessage() {}
 
 func (x *BatchUpdateArtifactsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[30]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2753,7 +3054,7 @@ func (x *BatchUpdateArtifactsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateArtifactsResponse.ProtoReflect.Descriptor instead.
 func (*BatchUpdateArtifactsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{30}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *BatchUpdateArtifactsResponse) GetArtifacts() []*Artifact {
@@ -2779,7 +3080,7 @@ type DeleteArtifactRequest struct {
 
 func (x *DeleteArtifactRequest) Reset() {
 	*x = DeleteArtifactRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[31]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2791,7 +3092,7 @@ func (x *DeleteArtifactRequest) String() string {
 func (*DeleteArtifactRequest) ProtoMessage() {}
 
 func (x *DeleteArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[31]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2804,7 +3105,7 @@ func (x *DeleteArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteArtifactRequest.ProtoReflect.Descriptor instead.
 func (*DeleteArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{31}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *DeleteArtifactRequest) GetName() string {
@@ -2828,7 +3129,7 @@ type LinkArtifactRequest struct {
 
 func (x *LinkArtifactRequest) Reset() {
 	*x = LinkArtifactRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[32]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2840,7 +3141,7 @@ func (x *LinkArtifactRequest) String() string {
 func (*LinkArtifactRequest) ProtoMessage() {}
 
 func (x *LinkArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[32]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2853,7 +3154,7 @@ func (x *LinkArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkArtifactRequest.ProtoReflect.Descriptor instead.
 func (*LinkArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{32}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *LinkArtifactRequest) GetName() string {
@@ -2886,7 +3187,7 @@ type UnlinkArtifactRequest struct {
 
 func (x *UnlinkArtifactRequest) Reset() {
 	*x = UnlinkArtifactRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[33]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2898,7 +3199,7 @@ func (x *UnlinkArtifactRequest) String() string {
 func (*UnlinkArtifactRequest) ProtoMessage() {}
 
 func (x *UnlinkArtifactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[33]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2911,7 +3212,7 @@ func (x *UnlinkArtifactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlinkArtifactRequest.ProtoReflect.Descriptor instead.
 func (*UnlinkArtifactRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{33}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *UnlinkArtifactRequest) GetName() string {
@@ -2935,7 +3236,7 @@ type SyncDesignRequest struct {
 
 func (x *SyncDesignRequest) Reset() {
 	*x = SyncDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[34]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2947,7 +3248,7 @@ func (x *SyncDesignRequest) String() string {
 func (*SyncDesignRequest) ProtoMessage() {}
 
 func (x *SyncDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[34]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2960,7 +3261,7 @@ func (x *SyncDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncDesignRequest.ProtoReflect.Descriptor instead.
 func (*SyncDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{34}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SyncDesignRequest) GetName() string {
@@ -2997,7 +3298,7 @@ type SyncDesignResponse struct {
 
 func (x *SyncDesignResponse) Reset() {
 	*x = SyncDesignResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[35]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3009,7 +3310,7 @@ func (x *SyncDesignResponse) String() string {
 func (*SyncDesignResponse) ProtoMessage() {}
 
 func (x *SyncDesignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[35]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3022,7 +3323,7 @@ func (x *SyncDesignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncDesignResponse.ProtoReflect.Descriptor instead.
 func (*SyncDesignResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{35}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *SyncDesignResponse) GetArtifacts() []*ArtifactSync {
@@ -3060,7 +3361,7 @@ type ArtifactSync struct {
 
 func (x *ArtifactSync) Reset() {
 	*x = ArtifactSync{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[36]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3072,7 +3373,7 @@ func (x *ArtifactSync) String() string {
 func (*ArtifactSync) ProtoMessage() {}
 
 func (x *ArtifactSync) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[36]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3085,7 +3386,7 @@ func (x *ArtifactSync) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactSync.ProtoReflect.Descriptor instead.
 func (*ArtifactSync) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{36}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ArtifactSync) GetArtifact() string {
@@ -3143,7 +3444,7 @@ type ImportDesignFilesRequest struct {
 
 func (x *ImportDesignFilesRequest) Reset() {
 	*x = ImportDesignFilesRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[37]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3155,7 +3456,7 @@ func (x *ImportDesignFilesRequest) String() string {
 func (*ImportDesignFilesRequest) ProtoMessage() {}
 
 func (x *ImportDesignFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[37]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3168,7 +3469,7 @@ func (x *ImportDesignFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportDesignFilesRequest.ProtoReflect.Descriptor instead.
 func (*ImportDesignFilesRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{37}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ImportDesignFilesRequest) GetParent() string {
@@ -3208,7 +3509,7 @@ type ImportDesignFilesResponse struct {
 
 func (x *ImportDesignFilesResponse) Reset() {
 	*x = ImportDesignFilesResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[38]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3220,7 +3521,7 @@ func (x *ImportDesignFilesResponse) String() string {
 func (*ImportDesignFilesResponse) ProtoMessage() {}
 
 func (x *ImportDesignFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[38]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3233,7 +3534,7 @@ func (x *ImportDesignFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportDesignFilesResponse.ProtoReflect.Descriptor instead.
 func (*ImportDesignFilesResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{38}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ImportDesignFilesResponse) GetArtifacts() []*Artifact {
@@ -3273,7 +3574,7 @@ type GetPartsManifestRequest struct {
 
 func (x *GetPartsManifestRequest) Reset() {
 	*x = GetPartsManifestRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[39]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3285,7 +3586,7 @@ func (x *GetPartsManifestRequest) String() string {
 func (*GetPartsManifestRequest) ProtoMessage() {}
 
 func (x *GetPartsManifestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[39]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3298,7 +3599,7 @@ func (x *GetPartsManifestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPartsManifestRequest.ProtoReflect.Descriptor instead.
 func (*GetPartsManifestRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{39}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GetPartsManifestRequest) GetName() string {
@@ -3336,7 +3637,7 @@ type PartsManifest struct {
 
 func (x *PartsManifest) Reset() {
 	*x = PartsManifest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[40]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3348,7 +3649,7 @@ func (x *PartsManifest) String() string {
 func (*PartsManifest) ProtoMessage() {}
 
 func (x *PartsManifest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[40]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3361,7 +3662,7 @@ func (x *PartsManifest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartsManifest.ProtoReflect.Descriptor instead.
 func (*PartsManifest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{40}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *PartsManifest) GetName() string {
@@ -3428,7 +3729,7 @@ type PartName struct {
 
 func (x *PartName) Reset() {
 	*x = PartName{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[41]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3440,7 +3741,7 @@ func (x *PartName) String() string {
 func (*PartName) ProtoMessage() {}
 
 func (x *PartName) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[41]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3453,7 +3754,7 @@ func (x *PartName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartName.ProtoReflect.Descriptor instead.
 func (*PartName) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{41}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *PartName) GetPart() string {
@@ -3518,7 +3819,7 @@ type ListPartsRequest struct {
 
 func (x *ListPartsRequest) Reset() {
 	*x = ListPartsRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[42]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3530,7 +3831,7 @@ func (x *ListPartsRequest) String() string {
 func (*ListPartsRequest) ProtoMessage() {}
 
 func (x *ListPartsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[42]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3543,7 +3844,7 @@ func (x *ListPartsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartsRequest.ProtoReflect.Descriptor instead.
 func (*ListPartsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{42}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ListPartsRequest) GetParent() string {
@@ -3578,7 +3879,7 @@ type ListPartsResponse struct {
 
 func (x *ListPartsResponse) Reset() {
 	*x = ListPartsResponse{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[43]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3590,7 +3891,7 @@ func (x *ListPartsResponse) String() string {
 func (*ListPartsResponse) ProtoMessage() {}
 
 func (x *ListPartsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[43]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3603,7 +3904,7 @@ func (x *ListPartsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPartsResponse.ProtoReflect.Descriptor instead.
 func (*ListPartsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{43}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ListPartsResponse) GetParts() []*Part {
@@ -3629,7 +3930,7 @@ type GetPartRequest struct {
 
 func (x *GetPartRequest) Reset() {
 	*x = GetPartRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[44]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3641,7 +3942,7 @@ func (x *GetPartRequest) String() string {
 func (*GetPartRequest) ProtoMessage() {}
 
 func (x *GetPartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[44]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3654,7 +3955,7 @@ func (x *GetPartRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPartRequest.ProtoReflect.Descriptor instead.
 func (*GetPartRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{44}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GetPartRequest) GetName() string {
@@ -3694,7 +3995,7 @@ type Part struct {
 
 func (x *Part) Reset() {
 	*x = Part{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[45]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3706,7 +4007,7 @@ func (x *Part) String() string {
 func (*Part) ProtoMessage() {}
 
 func (x *Part) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[45]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3719,7 +4020,7 @@ func (x *Part) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Part.ProtoReflect.Descriptor instead.
 func (*Part) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{45}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *Part) GetName() string {
@@ -3817,7 +4118,7 @@ type PartsEntry struct {
 
 func (x *PartsEntry) Reset() {
 	*x = PartsEntry{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[46]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3829,7 +4130,7 @@ func (x *PartsEntry) String() string {
 func (*PartsEntry) ProtoMessage() {}
 
 func (x *PartsEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[46]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3842,7 +4143,7 @@ func (x *PartsEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartsEntry.ProtoReflect.Descriptor instead.
 func (*PartsEntry) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{46}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *PartsEntry) GetProducer() string {
@@ -3930,7 +4231,7 @@ type PartsBuild struct {
 
 func (x *PartsBuild) Reset() {
 	*x = PartsBuild{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[47]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3942,7 +4243,7 @@ func (x *PartsBuild) String() string {
 func (*PartsBuild) ProtoMessage() {}
 
 func (x *PartsBuild) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[47]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3955,7 +4256,7 @@ func (x *PartsBuild) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartsBuild.ProtoReflect.Descriptor instead.
 func (*PartsBuild) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{47}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *PartsBuild) GetInputs() string {
@@ -4012,7 +4313,7 @@ type FreezeDesignRequest struct {
 
 func (x *FreezeDesignRequest) Reset() {
 	*x = FreezeDesignRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[48]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4024,7 +4325,7 @@ func (x *FreezeDesignRequest) String() string {
 func (*FreezeDesignRequest) ProtoMessage() {}
 
 func (x *FreezeDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[48]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4037,7 +4338,7 @@ func (x *FreezeDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FreezeDesignRequest.ProtoReflect.Descriptor instead.
 func (*FreezeDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{48}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *FreezeDesignRequest) GetName() string {
@@ -4077,7 +4378,7 @@ type GetShipDeltaRequest struct {
 
 func (x *GetShipDeltaRequest) Reset() {
 	*x = GetShipDeltaRequest{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[49]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4089,7 +4390,7 @@ func (x *GetShipDeltaRequest) String() string {
 func (*GetShipDeltaRequest) ProtoMessage() {}
 
 func (x *GetShipDeltaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[49]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4102,7 +4403,7 @@ func (x *GetShipDeltaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetShipDeltaRequest.ProtoReflect.Descriptor instead.
 func (*GetShipDeltaRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{49}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GetShipDeltaRequest) GetName() string {
@@ -4133,7 +4434,7 @@ type ShipDelta struct {
 
 func (x *ShipDelta) Reset() {
 	*x = ShipDelta{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[50]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4145,7 +4446,7 @@ func (x *ShipDelta) String() string {
 func (*ShipDelta) ProtoMessage() {}
 
 func (x *ShipDelta) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[50]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4158,7 +4459,7 @@ func (x *ShipDelta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShipDelta.ProtoReflect.Descriptor instead.
 func (*ShipDelta) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{50}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ShipDelta) GetShipReport() string {
@@ -4210,7 +4511,7 @@ type RuleSetChange struct {
 
 func (x *RuleSetChange) Reset() {
 	*x = RuleSetChange{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[51]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4222,7 +4523,7 @@ func (x *RuleSetChange) String() string {
 func (*RuleSetChange) ProtoMessage() {}
 
 func (x *RuleSetChange) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[51]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4235,7 +4536,7 @@ func (x *RuleSetChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuleSetChange.ProtoReflect.Descriptor instead.
 func (*RuleSetChange) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{51}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *RuleSetChange) GetRuleSet() string {
@@ -4272,7 +4573,7 @@ type ShipFinding struct {
 
 func (x *ShipFinding) Reset() {
 	*x = ShipFinding{}
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[52]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4284,7 +4585,7 @@ func (x *ShipFinding) String() string {
 func (*ShipFinding) ProtoMessage() {}
 
 func (x *ShipFinding) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_designs_proto_msgTypes[52]
+	mi := &file_agni_v1_webapi_designs_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4297,7 +4598,7 @@ func (x *ShipFinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShipFinding.ProtoReflect.Descriptor instead.
 func (*ShipFinding) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{52}
+	return file_agni_v1_webapi_designs_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ShipFinding) GetFinding() *checks.Finding {
@@ -4375,7 +4676,31 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x06branch\x18\x05 \x01(\tR\x06branch\"\x83\x01\n" +
 	"\x1bListDesignRevisionsResponse\x12<\n" +
 	"\trevisions\x18\x01 \x03(\v2\x1e.agni.v1.webapi.DesignRevisionR\trevisions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xea\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"{\n" +
+	"\x18ListDatasheetWorkRequest\x12#\n" +
+	"\rall_revisions\x18\x01 \x01(\bR\fallRevisions\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"|\n" +
+	"\x19ListDatasheetWorkResponse\x127\n" +
+	"\x05items\x18\x01 \x03(\v2!.agni.v1.webapi.DatasheetWorkItemR\x05items\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa7\x02\n" +
+	"\x11DatasheetWorkItem\x12\x10\n" +
+	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\"\n" +
+	"\fmanufacturer\x18\x02 \x01(\tR\fmanufacturer\x12\x1f\n" +
+	"\vspec_absent\x18\x03 \x01(\bR\n" +
+	"specAbsent\x12\x1d\n" +
+	"\n" +
+	"part_maker\x18\x04 \x01(\tR\tpartMaker\x12)\n" +
+	"\x10datasheet_makers\x18\x05 \x03(\tR\x0fdatasheetMakers\x12\x18\n" +
+	"\asymbols\x18\x06 \x03(\tR\asymbols\x12\x18\n" +
+	"\ablocked\x18\a \x03(\tR\ablocked\x12=\n" +
+	"\adesigns\x18\b \x03(\v2#.agni.v1.webapi.DatasheetWorkDesignR\adesigns\"s\n" +
+	"\x13DatasheetWorkDesign\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x16\n" +
+	"\x06series\x18\x03 \x01(\tR\x06series\x12\x1a\n" +
+	"\brevision\x18\x04 \x01(\x05R\brevision\"\xea\x01\n" +
 	"\x13CreateReportRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\treport_id\x18\x02 \x01(\tR\breportId\x12.\n" +
@@ -4665,7 +4990,7 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x17PARTS_STATE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14PARTS_STATE_BUILDING\x10\x01\x12\x14\n" +
 	"\x10PARTS_STATE_DONE\x10\x02\x12\x16\n" +
-	"\x12PARTS_STATE_FAILED\x10\x032\x9d\x11\n" +
+	"\x12PARTS_STATE_FAILED\x10\x032\x87\x12\n" +
 	"\rDesignService\x12K\n" +
 	"\fCreateDesign\x12#.agni.v1.webapi.CreateDesignRequest\x1a\x16.agni.v1.webapi.Design\x12E\n" +
 	"\tGetDesign\x12 .agni.v1.webapi.GetDesignRequest\x1a\x16.agni.v1.webapi.Design\x12V\n" +
@@ -4694,7 +5019,8 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\vListReports\x12\".agni.v1.webapi.ListReportsRequest\x1a#.agni.v1.webapi.ListReportsResponse\x12K\n" +
 	"\fDeleteReport\x12#.agni.v1.webapi.DeleteReportRequest\x1a\x16.google.protobuf.Empty\x12K\n" +
 	"\fFreezeDesign\x12#.agni.v1.webapi.FreezeDesignRequest\x1a\x16.agni.v1.webapi.Design\x12N\n" +
-	"\fGetShipDelta\x12#.agni.v1.webapi.GetShipDeltaRequest\x1a\x19.agni.v1.webapi.ShipDeltaB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\fGetShipDelta\x12#.agni.v1.webapi.GetShipDeltaRequest\x1a\x19.agni.v1.webapi.ShipDelta\x12h\n" +
+	"\x11ListDatasheetWork\x12(.agni.v1.webapi.ListDatasheetWorkRequest\x1a).agni.v1.webapi.ListDatasheetWorkResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_designs_proto_rawDescOnce sync.Once
@@ -4709,7 +5035,7 @@ func file_agni_v1_webapi_designs_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_designs_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_agni_v1_webapi_designs_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
+var file_agni_v1_webapi_designs_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
 var file_agni_v1_webapi_designs_proto_goTypes = []any{
 	(DesignRevisionSource)(0),            // 0: agni.v1.webapi.DesignRevisionSource
 	(ReportView)(0),                      // 1: agni.v1.webapi.ReportView
@@ -4721,191 +5047,199 @@ var file_agni_v1_webapi_designs_proto_goTypes = []any{
 	(*DesignRevision)(nil),               // 7: agni.v1.webapi.DesignRevision
 	(*ListDesignRevisionsRequest)(nil),   // 8: agni.v1.webapi.ListDesignRevisionsRequest
 	(*ListDesignRevisionsResponse)(nil),  // 9: agni.v1.webapi.ListDesignRevisionsResponse
-	(*CreateReportRequest)(nil),          // 10: agni.v1.webapi.CreateReportRequest
-	(*GetReportRequest)(nil),             // 11: agni.v1.webapi.GetReportRequest
-	(*ListReportsRequest)(nil),           // 12: agni.v1.webapi.ListReportsRequest
-	(*ListReportsResponse)(nil),          // 13: agni.v1.webapi.ListReportsResponse
-	(*DeleteReportRequest)(nil),          // 14: agni.v1.webapi.DeleteReportRequest
-	(*CreateDesignRequest)(nil),          // 15: agni.v1.webapi.CreateDesignRequest
-	(*GetDesignRequest)(nil),             // 16: agni.v1.webapi.GetDesignRequest
-	(*ListDesignsRequest)(nil),           // 17: agni.v1.webapi.ListDesignsRequest
-	(*ListDesignsResponse)(nil),          // 18: agni.v1.webapi.ListDesignsResponse
-	(*UpdateDesignRequest)(nil),          // 19: agni.v1.webapi.UpdateDesignRequest
-	(*DeleteDesignRequest)(nil),          // 20: agni.v1.webapi.DeleteDesignRequest
-	(*Artifact)(nil),                     // 21: agni.v1.webapi.Artifact
-	(*ArtifactSource)(nil),               // 22: agni.v1.webapi.ArtifactSource
-	(*AddDesignsRequest)(nil),            // 23: agni.v1.webapi.AddDesignsRequest
-	(*AddResult)(nil),                    // 24: agni.v1.webapi.AddResult
-	(*DesignToAdd)(nil),                  // 25: agni.v1.webapi.DesignToAdd
-	(*AddDesignsResponse)(nil),           // 26: agni.v1.webapi.AddDesignsResponse
-	(*ImportDesignRequest)(nil),          // 27: agni.v1.webapi.ImportDesignRequest
-	(*ImportDesignResponse)(nil),         // 28: agni.v1.webapi.ImportDesignResponse
-	(*ArtifactImport)(nil),               // 29: agni.v1.webapi.ArtifactImport
-	(*ConnectGitHub)(nil),                // 30: agni.v1.webapi.ConnectGitHub
-	(*GetArtifactRequest)(nil),           // 31: agni.v1.webapi.GetArtifactRequest
-	(*ListArtifactsRequest)(nil),         // 32: agni.v1.webapi.ListArtifactsRequest
-	(*ListArtifactsResponse)(nil),        // 33: agni.v1.webapi.ListArtifactsResponse
-	(*UpdateArtifactRequest)(nil),        // 34: agni.v1.webapi.UpdateArtifactRequest
-	(*BatchUpdateArtifactsRequest)(nil),  // 35: agni.v1.webapi.BatchUpdateArtifactsRequest
-	(*BatchUpdateArtifactsResponse)(nil), // 36: agni.v1.webapi.BatchUpdateArtifactsResponse
-	(*DeleteArtifactRequest)(nil),        // 37: agni.v1.webapi.DeleteArtifactRequest
-	(*LinkArtifactRequest)(nil),          // 38: agni.v1.webapi.LinkArtifactRequest
-	(*UnlinkArtifactRequest)(nil),        // 39: agni.v1.webapi.UnlinkArtifactRequest
-	(*SyncDesignRequest)(nil),            // 40: agni.v1.webapi.SyncDesignRequest
-	(*SyncDesignResponse)(nil),           // 41: agni.v1.webapi.SyncDesignResponse
-	(*ArtifactSync)(nil),                 // 42: agni.v1.webapi.ArtifactSync
-	(*ImportDesignFilesRequest)(nil),     // 43: agni.v1.webapi.ImportDesignFilesRequest
-	(*ImportDesignFilesResponse)(nil),    // 44: agni.v1.webapi.ImportDesignFilesResponse
-	(*GetPartsManifestRequest)(nil),      // 45: agni.v1.webapi.GetPartsManifestRequest
-	(*PartsManifest)(nil),                // 46: agni.v1.webapi.PartsManifest
-	(*PartName)(nil),                     // 47: agni.v1.webapi.PartName
-	(*ListPartsRequest)(nil),             // 48: agni.v1.webapi.ListPartsRequest
-	(*ListPartsResponse)(nil),            // 49: agni.v1.webapi.ListPartsResponse
-	(*GetPartRequest)(nil),               // 50: agni.v1.webapi.GetPartRequest
-	(*Part)(nil),                         // 51: agni.v1.webapi.Part
-	(*PartsEntry)(nil),                   // 52: agni.v1.webapi.PartsEntry
-	(*PartsBuild)(nil),                   // 53: agni.v1.webapi.PartsBuild
-	(*FreezeDesignRequest)(nil),          // 54: agni.v1.webapi.FreezeDesignRequest
-	(*GetShipDeltaRequest)(nil),          // 55: agni.v1.webapi.GetShipDeltaRequest
-	(*ShipDelta)(nil),                    // 56: agni.v1.webapi.ShipDelta
-	(*RuleSetChange)(nil),                // 57: agni.v1.webapi.RuleSetChange
-	(*ShipFinding)(nil),                  // 58: agni.v1.webapi.ShipFinding
-	nil,                                  // 59: agni.v1.webapi.Report.SourceVersionsEntry
-	nil,                                  // 60: agni.v1.webapi.Report.LibraryVersionsEntry
-	nil,                                  // 61: agni.v1.webapi.Report.RuleSetVersionsEntry
-	nil,                                  // 62: agni.v1.webapi.DesignRevision.SourceVersionsEntry
-	(*CheckDesignResponse)(nil),          // 63: agni.v1.webapi.CheckDesignResponse
-	(*timestamppb.Timestamp)(nil),        // 64: google.protobuf.Timestamp
-	(*Design)(nil),                       // 65: agni.v1.webapi.Design
-	(*fieldmaskpb.FieldMask)(nil),        // 66: google.protobuf.FieldMask
-	(*SnapshotFile)(nil),                 // 67: agni.v1.webapi.SnapshotFile
-	(*PartRef)(nil),                      // 68: agni.v1.webapi.PartRef
-	(*checks.Finding)(nil),               // 69: agni.v1.checks.Finding
-	(*emptypb.Empty)(nil),                // 70: google.protobuf.Empty
+	(*ListDatasheetWorkRequest)(nil),     // 10: agni.v1.webapi.ListDatasheetWorkRequest
+	(*ListDatasheetWorkResponse)(nil),    // 11: agni.v1.webapi.ListDatasheetWorkResponse
+	(*DatasheetWorkItem)(nil),            // 12: agni.v1.webapi.DatasheetWorkItem
+	(*DatasheetWorkDesign)(nil),          // 13: agni.v1.webapi.DatasheetWorkDesign
+	(*CreateReportRequest)(nil),          // 14: agni.v1.webapi.CreateReportRequest
+	(*GetReportRequest)(nil),             // 15: agni.v1.webapi.GetReportRequest
+	(*ListReportsRequest)(nil),           // 16: agni.v1.webapi.ListReportsRequest
+	(*ListReportsResponse)(nil),          // 17: agni.v1.webapi.ListReportsResponse
+	(*DeleteReportRequest)(nil),          // 18: agni.v1.webapi.DeleteReportRequest
+	(*CreateDesignRequest)(nil),          // 19: agni.v1.webapi.CreateDesignRequest
+	(*GetDesignRequest)(nil),             // 20: agni.v1.webapi.GetDesignRequest
+	(*ListDesignsRequest)(nil),           // 21: agni.v1.webapi.ListDesignsRequest
+	(*ListDesignsResponse)(nil),          // 22: agni.v1.webapi.ListDesignsResponse
+	(*UpdateDesignRequest)(nil),          // 23: agni.v1.webapi.UpdateDesignRequest
+	(*DeleteDesignRequest)(nil),          // 24: agni.v1.webapi.DeleteDesignRequest
+	(*Artifact)(nil),                     // 25: agni.v1.webapi.Artifact
+	(*ArtifactSource)(nil),               // 26: agni.v1.webapi.ArtifactSource
+	(*AddDesignsRequest)(nil),            // 27: agni.v1.webapi.AddDesignsRequest
+	(*AddResult)(nil),                    // 28: agni.v1.webapi.AddResult
+	(*DesignToAdd)(nil),                  // 29: agni.v1.webapi.DesignToAdd
+	(*AddDesignsResponse)(nil),           // 30: agni.v1.webapi.AddDesignsResponse
+	(*ImportDesignRequest)(nil),          // 31: agni.v1.webapi.ImportDesignRequest
+	(*ImportDesignResponse)(nil),         // 32: agni.v1.webapi.ImportDesignResponse
+	(*ArtifactImport)(nil),               // 33: agni.v1.webapi.ArtifactImport
+	(*ConnectGitHub)(nil),                // 34: agni.v1.webapi.ConnectGitHub
+	(*GetArtifactRequest)(nil),           // 35: agni.v1.webapi.GetArtifactRequest
+	(*ListArtifactsRequest)(nil),         // 36: agni.v1.webapi.ListArtifactsRequest
+	(*ListArtifactsResponse)(nil),        // 37: agni.v1.webapi.ListArtifactsResponse
+	(*UpdateArtifactRequest)(nil),        // 38: agni.v1.webapi.UpdateArtifactRequest
+	(*BatchUpdateArtifactsRequest)(nil),  // 39: agni.v1.webapi.BatchUpdateArtifactsRequest
+	(*BatchUpdateArtifactsResponse)(nil), // 40: agni.v1.webapi.BatchUpdateArtifactsResponse
+	(*DeleteArtifactRequest)(nil),        // 41: agni.v1.webapi.DeleteArtifactRequest
+	(*LinkArtifactRequest)(nil),          // 42: agni.v1.webapi.LinkArtifactRequest
+	(*UnlinkArtifactRequest)(nil),        // 43: agni.v1.webapi.UnlinkArtifactRequest
+	(*SyncDesignRequest)(nil),            // 44: agni.v1.webapi.SyncDesignRequest
+	(*SyncDesignResponse)(nil),           // 45: agni.v1.webapi.SyncDesignResponse
+	(*ArtifactSync)(nil),                 // 46: agni.v1.webapi.ArtifactSync
+	(*ImportDesignFilesRequest)(nil),     // 47: agni.v1.webapi.ImportDesignFilesRequest
+	(*ImportDesignFilesResponse)(nil),    // 48: agni.v1.webapi.ImportDesignFilesResponse
+	(*GetPartsManifestRequest)(nil),      // 49: agni.v1.webapi.GetPartsManifestRequest
+	(*PartsManifest)(nil),                // 50: agni.v1.webapi.PartsManifest
+	(*PartName)(nil),                     // 51: agni.v1.webapi.PartName
+	(*ListPartsRequest)(nil),             // 52: agni.v1.webapi.ListPartsRequest
+	(*ListPartsResponse)(nil),            // 53: agni.v1.webapi.ListPartsResponse
+	(*GetPartRequest)(nil),               // 54: agni.v1.webapi.GetPartRequest
+	(*Part)(nil),                         // 55: agni.v1.webapi.Part
+	(*PartsEntry)(nil),                   // 56: agni.v1.webapi.PartsEntry
+	(*PartsBuild)(nil),                   // 57: agni.v1.webapi.PartsBuild
+	(*FreezeDesignRequest)(nil),          // 58: agni.v1.webapi.FreezeDesignRequest
+	(*GetShipDeltaRequest)(nil),          // 59: agni.v1.webapi.GetShipDeltaRequest
+	(*ShipDelta)(nil),                    // 60: agni.v1.webapi.ShipDelta
+	(*RuleSetChange)(nil),                // 61: agni.v1.webapi.RuleSetChange
+	(*ShipFinding)(nil),                  // 62: agni.v1.webapi.ShipFinding
+	nil,                                  // 63: agni.v1.webapi.Report.SourceVersionsEntry
+	nil,                                  // 64: agni.v1.webapi.Report.LibraryVersionsEntry
+	nil,                                  // 65: agni.v1.webapi.Report.RuleSetVersionsEntry
+	nil,                                  // 66: agni.v1.webapi.DesignRevision.SourceVersionsEntry
+	(*CheckDesignResponse)(nil),          // 67: agni.v1.webapi.CheckDesignResponse
+	(*timestamppb.Timestamp)(nil),        // 68: google.protobuf.Timestamp
+	(*Design)(nil),                       // 69: agni.v1.webapi.Design
+	(*fieldmaskpb.FieldMask)(nil),        // 70: google.protobuf.FieldMask
+	(*SnapshotFile)(nil),                 // 71: agni.v1.webapi.SnapshotFile
+	(*PartRef)(nil),                      // 72: agni.v1.webapi.PartRef
+	(*checks.Finding)(nil),               // 73: agni.v1.checks.Finding
+	(*emptypb.Empty)(nil),                // 74: google.protobuf.Empty
 }
 var file_agni_v1_webapi_designs_proto_depIdxs = []int32{
-	63, // 0: agni.v1.webapi.Report.results:type_name -> agni.v1.webapi.CheckDesignResponse
-	64, // 1: agni.v1.webapi.Report.create_time:type_name -> google.protobuf.Timestamp
-	59, // 2: agni.v1.webapi.Report.source_versions:type_name -> agni.v1.webapi.Report.SourceVersionsEntry
-	60, // 3: agni.v1.webapi.Report.library_versions:type_name -> agni.v1.webapi.Report.LibraryVersionsEntry
-	61, // 4: agni.v1.webapi.Report.rule_set_versions:type_name -> agni.v1.webapi.Report.RuleSetVersionsEntry
-	62, // 5: agni.v1.webapi.DesignRevision.source_versions:type_name -> agni.v1.webapi.DesignRevision.SourceVersionsEntry
-	64, // 6: agni.v1.webapi.DesignRevision.create_time:type_name -> google.protobuf.Timestamp
-	64, // 7: agni.v1.webapi.DesignRevision.commit_time:type_name -> google.protobuf.Timestamp
-	29, // 8: agni.v1.webapi.DesignRevision.imports:type_name -> agni.v1.webapi.ArtifactImport
+	67, // 0: agni.v1.webapi.Report.results:type_name -> agni.v1.webapi.CheckDesignResponse
+	68, // 1: agni.v1.webapi.Report.create_time:type_name -> google.protobuf.Timestamp
+	63, // 2: agni.v1.webapi.Report.source_versions:type_name -> agni.v1.webapi.Report.SourceVersionsEntry
+	64, // 3: agni.v1.webapi.Report.library_versions:type_name -> agni.v1.webapi.Report.LibraryVersionsEntry
+	65, // 4: agni.v1.webapi.Report.rule_set_versions:type_name -> agni.v1.webapi.Report.RuleSetVersionsEntry
+	66, // 5: agni.v1.webapi.DesignRevision.source_versions:type_name -> agni.v1.webapi.DesignRevision.SourceVersionsEntry
+	68, // 6: agni.v1.webapi.DesignRevision.create_time:type_name -> google.protobuf.Timestamp
+	68, // 7: agni.v1.webapi.DesignRevision.commit_time:type_name -> google.protobuf.Timestamp
+	33, // 8: agni.v1.webapi.DesignRevision.imports:type_name -> agni.v1.webapi.ArtifactImport
 	0,  // 9: agni.v1.webapi.ListDesignRevisionsRequest.source:type_name -> agni.v1.webapi.DesignRevisionSource
 	7,  // 10: agni.v1.webapi.ListDesignRevisionsResponse.revisions:type_name -> agni.v1.webapi.DesignRevision
-	6,  // 11: agni.v1.webapi.CreateReportRequest.report:type_name -> agni.v1.webapi.Report
-	1,  // 12: agni.v1.webapi.GetReportRequest.view:type_name -> agni.v1.webapi.ReportView
-	1,  // 13: agni.v1.webapi.ListReportsRequest.view:type_name -> agni.v1.webapi.ReportView
-	6,  // 14: agni.v1.webapi.ListReportsResponse.reports:type_name -> agni.v1.webapi.Report
-	65, // 15: agni.v1.webapi.CreateDesignRequest.design:type_name -> agni.v1.webapi.Design
-	65, // 16: agni.v1.webapi.ListDesignsResponse.designs:type_name -> agni.v1.webapi.Design
-	65, // 17: agni.v1.webapi.UpdateDesignRequest.design:type_name -> agni.v1.webapi.Design
-	66, // 18: agni.v1.webapi.UpdateDesignRequest.update_mask:type_name -> google.protobuf.FieldMask
-	67, // 19: agni.v1.webapi.Artifact.files:type_name -> agni.v1.webapi.SnapshotFile
-	4,  // 20: agni.v1.webapi.Artifact.type:type_name -> agni.v1.webapi.ArtifactType
-	64, // 21: agni.v1.webapi.Artifact.update_time:type_name -> google.protobuf.Timestamp
-	22, // 22: agni.v1.webapi.Artifact.source:type_name -> agni.v1.webapi.ArtifactSource
-	64, // 23: agni.v1.webapi.ArtifactSource.read_time:type_name -> google.protobuf.Timestamp
-	64, // 24: agni.v1.webapi.ArtifactSource.newer_time:type_name -> google.protobuf.Timestamp
-	29, // 25: agni.v1.webapi.ArtifactSource.imported:type_name -> agni.v1.webapi.ArtifactImport
-	25, // 26: agni.v1.webapi.AddDesignsRequest.designs:type_name -> agni.v1.webapi.DesignToAdd
-	2,  // 27: agni.v1.webapi.AddDesignsRequest.on_exists:type_name -> agni.v1.webapi.OnExists
-	3,  // 28: agni.v1.webapi.AddResult.outcome:type_name -> agni.v1.webapi.AddOutcome
-	65, // 29: agni.v1.webapi.AddDesignsResponse.designs:type_name -> agni.v1.webapi.Design
-	24, // 30: agni.v1.webapi.AddDesignsResponse.results:type_name -> agni.v1.webapi.AddResult
-	65, // 31: agni.v1.webapi.ImportDesignResponse.design:type_name -> agni.v1.webapi.Design
-	7,  // 32: agni.v1.webapi.ImportDesignResponse.revision:type_name -> agni.v1.webapi.DesignRevision
-	3,  // 33: agni.v1.webapi.ImportDesignResponse.outcome:type_name -> agni.v1.webapi.AddOutcome
-	64, // 34: agni.v1.webapi.ArtifactImport.import_time:type_name -> google.protobuf.Timestamp
-	21, // 35: agni.v1.webapi.ListArtifactsResponse.artifacts:type_name -> agni.v1.webapi.Artifact
-	21, // 36: agni.v1.webapi.UpdateArtifactRequest.artifact:type_name -> agni.v1.webapi.Artifact
-	4,  // 37: agni.v1.webapi.UpdateArtifactRequest.expect_type:type_name -> agni.v1.webapi.ArtifactType
-	34, // 38: agni.v1.webapi.BatchUpdateArtifactsRequest.requests:type_name -> agni.v1.webapi.UpdateArtifactRequest
-	21, // 39: agni.v1.webapi.BatchUpdateArtifactsResponse.artifacts:type_name -> agni.v1.webapi.Artifact
-	22, // 40: agni.v1.webapi.LinkArtifactRequest.source:type_name -> agni.v1.webapi.ArtifactSource
-	42, // 41: agni.v1.webapi.SyncDesignResponse.artifacts:type_name -> agni.v1.webapi.ArtifactSync
-	67, // 42: agni.v1.webapi.ImportDesignFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
-	21, // 43: agni.v1.webapi.ImportDesignFilesResponse.artifacts:type_name -> agni.v1.webapi.Artifact
-	46, // 44: agni.v1.webapi.ImportDesignFilesResponse.manifest:type_name -> agni.v1.webapi.PartsManifest
-	52, // 45: agni.v1.webapi.PartsManifest.entries:type_name -> agni.v1.webapi.PartsEntry
-	64, // 46: agni.v1.webapi.PartsManifest.update_time:type_name -> google.protobuf.Timestamp
-	47, // 47: agni.v1.webapi.PartsManifest.parts:type_name -> agni.v1.webapi.PartName
-	64, // 48: agni.v1.webapi.PartName.create_time:type_name -> google.protobuf.Timestamp
-	64, // 49: agni.v1.webapi.PartName.update_time:type_name -> google.protobuf.Timestamp
-	68, // 50: agni.v1.webapi.PartName.ref:type_name -> agni.v1.webapi.PartRef
-	51, // 51: agni.v1.webapi.ListPartsResponse.parts:type_name -> agni.v1.webapi.Part
-	68, // 52: agni.v1.webapi.Part.ref:type_name -> agni.v1.webapi.PartRef
-	64, // 53: agni.v1.webapi.Part.create_time:type_name -> google.protobuf.Timestamp
-	64, // 54: agni.v1.webapi.Part.update_time:type_name -> google.protobuf.Timestamp
-	5,  // 55: agni.v1.webapi.PartsEntry.state:type_name -> agni.v1.webapi.PartsState
-	68, // 56: agni.v1.webapi.PartsEntry.catalog:type_name -> agni.v1.webapi.PartRef
-	64, // 57: agni.v1.webapi.PartsEntry.built:type_name -> google.protobuf.Timestamp
-	53, // 58: agni.v1.webapi.PartsEntry.building:type_name -> agni.v1.webapi.PartsBuild
-	5,  // 59: agni.v1.webapi.PartsBuild.state:type_name -> agni.v1.webapi.PartsState
-	64, // 60: agni.v1.webapi.PartsBuild.started:type_name -> google.protobuf.Timestamp
-	57, // 61: agni.v1.webapi.ShipDelta.rule_set_changes:type_name -> agni.v1.webapi.RuleSetChange
-	58, // 62: agni.v1.webapi.ShipDelta.new_findings:type_name -> agni.v1.webapi.ShipFinding
-	69, // 63: agni.v1.webapi.ShipDelta.resolved_findings:type_name -> agni.v1.checks.Finding
-	69, // 64: agni.v1.webapi.ShipFinding.finding:type_name -> agni.v1.checks.Finding
-	15, // 65: agni.v1.webapi.DesignService.CreateDesign:input_type -> agni.v1.webapi.CreateDesignRequest
-	16, // 66: agni.v1.webapi.DesignService.GetDesign:input_type -> agni.v1.webapi.GetDesignRequest
-	17, // 67: agni.v1.webapi.DesignService.ListDesigns:input_type -> agni.v1.webapi.ListDesignsRequest
-	19, // 68: agni.v1.webapi.DesignService.UpdateDesign:input_type -> agni.v1.webapi.UpdateDesignRequest
-	20, // 69: agni.v1.webapi.DesignService.DeleteDesign:input_type -> agni.v1.webapi.DeleteDesignRequest
-	31, // 70: agni.v1.webapi.DesignService.GetArtifact:input_type -> agni.v1.webapi.GetArtifactRequest
-	32, // 71: agni.v1.webapi.DesignService.ListArtifacts:input_type -> agni.v1.webapi.ListArtifactsRequest
-	34, // 72: agni.v1.webapi.DesignService.UpdateArtifact:input_type -> agni.v1.webapi.UpdateArtifactRequest
-	35, // 73: agni.v1.webapi.DesignService.BatchUpdateArtifacts:input_type -> agni.v1.webapi.BatchUpdateArtifactsRequest
-	43, // 74: agni.v1.webapi.DesignService.ImportDesignFiles:input_type -> agni.v1.webapi.ImportDesignFilesRequest
-	45, // 75: agni.v1.webapi.DesignService.GetPartsManifest:input_type -> agni.v1.webapi.GetPartsManifestRequest
-	48, // 76: agni.v1.webapi.DesignService.ListParts:input_type -> agni.v1.webapi.ListPartsRequest
-	50, // 77: agni.v1.webapi.DesignService.GetPart:input_type -> agni.v1.webapi.GetPartRequest
-	23, // 78: agni.v1.webapi.DesignService.AddDesigns:input_type -> agni.v1.webapi.AddDesignsRequest
-	37, // 79: agni.v1.webapi.DesignService.DeleteArtifact:input_type -> agni.v1.webapi.DeleteArtifactRequest
-	38, // 80: agni.v1.webapi.DesignService.LinkArtifact:input_type -> agni.v1.webapi.LinkArtifactRequest
-	39, // 81: agni.v1.webapi.DesignService.UnlinkArtifact:input_type -> agni.v1.webapi.UnlinkArtifactRequest
-	40, // 82: agni.v1.webapi.DesignService.SyncDesign:input_type -> agni.v1.webapi.SyncDesignRequest
-	8,  // 83: agni.v1.webapi.DesignService.ListDesignRevisions:input_type -> agni.v1.webapi.ListDesignRevisionsRequest
-	27, // 84: agni.v1.webapi.DesignService.ImportDesign:input_type -> agni.v1.webapi.ImportDesignRequest
-	10, // 85: agni.v1.webapi.DesignService.CreateReport:input_type -> agni.v1.webapi.CreateReportRequest
-	11, // 86: agni.v1.webapi.DesignService.GetReport:input_type -> agni.v1.webapi.GetReportRequest
-	12, // 87: agni.v1.webapi.DesignService.ListReports:input_type -> agni.v1.webapi.ListReportsRequest
-	14, // 88: agni.v1.webapi.DesignService.DeleteReport:input_type -> agni.v1.webapi.DeleteReportRequest
-	54, // 89: agni.v1.webapi.DesignService.FreezeDesign:input_type -> agni.v1.webapi.FreezeDesignRequest
-	55, // 90: agni.v1.webapi.DesignService.GetShipDelta:input_type -> agni.v1.webapi.GetShipDeltaRequest
-	65, // 91: agni.v1.webapi.DesignService.CreateDesign:output_type -> agni.v1.webapi.Design
-	65, // 92: agni.v1.webapi.DesignService.GetDesign:output_type -> agni.v1.webapi.Design
-	18, // 93: agni.v1.webapi.DesignService.ListDesigns:output_type -> agni.v1.webapi.ListDesignsResponse
-	65, // 94: agni.v1.webapi.DesignService.UpdateDesign:output_type -> agni.v1.webapi.Design
-	70, // 95: agni.v1.webapi.DesignService.DeleteDesign:output_type -> google.protobuf.Empty
-	21, // 96: agni.v1.webapi.DesignService.GetArtifact:output_type -> agni.v1.webapi.Artifact
-	33, // 97: agni.v1.webapi.DesignService.ListArtifacts:output_type -> agni.v1.webapi.ListArtifactsResponse
-	21, // 98: agni.v1.webapi.DesignService.UpdateArtifact:output_type -> agni.v1.webapi.Artifact
-	36, // 99: agni.v1.webapi.DesignService.BatchUpdateArtifacts:output_type -> agni.v1.webapi.BatchUpdateArtifactsResponse
-	44, // 100: agni.v1.webapi.DesignService.ImportDesignFiles:output_type -> agni.v1.webapi.ImportDesignFilesResponse
-	46, // 101: agni.v1.webapi.DesignService.GetPartsManifest:output_type -> agni.v1.webapi.PartsManifest
-	49, // 102: agni.v1.webapi.DesignService.ListParts:output_type -> agni.v1.webapi.ListPartsResponse
-	51, // 103: agni.v1.webapi.DesignService.GetPart:output_type -> agni.v1.webapi.Part
-	26, // 104: agni.v1.webapi.DesignService.AddDesigns:output_type -> agni.v1.webapi.AddDesignsResponse
-	70, // 105: agni.v1.webapi.DesignService.DeleteArtifact:output_type -> google.protobuf.Empty
-	21, // 106: agni.v1.webapi.DesignService.LinkArtifact:output_type -> agni.v1.webapi.Artifact
-	21, // 107: agni.v1.webapi.DesignService.UnlinkArtifact:output_type -> agni.v1.webapi.Artifact
-	41, // 108: agni.v1.webapi.DesignService.SyncDesign:output_type -> agni.v1.webapi.SyncDesignResponse
-	9,  // 109: agni.v1.webapi.DesignService.ListDesignRevisions:output_type -> agni.v1.webapi.ListDesignRevisionsResponse
-	28, // 110: agni.v1.webapi.DesignService.ImportDesign:output_type -> agni.v1.webapi.ImportDesignResponse
-	6,  // 111: agni.v1.webapi.DesignService.CreateReport:output_type -> agni.v1.webapi.Report
-	6,  // 112: agni.v1.webapi.DesignService.GetReport:output_type -> agni.v1.webapi.Report
-	13, // 113: agni.v1.webapi.DesignService.ListReports:output_type -> agni.v1.webapi.ListReportsResponse
-	70, // 114: agni.v1.webapi.DesignService.DeleteReport:output_type -> google.protobuf.Empty
-	65, // 115: agni.v1.webapi.DesignService.FreezeDesign:output_type -> agni.v1.webapi.Design
-	56, // 116: agni.v1.webapi.DesignService.GetShipDelta:output_type -> agni.v1.webapi.ShipDelta
-	91, // [91:117] is the sub-list for method output_type
-	65, // [65:91] is the sub-list for method input_type
-	65, // [65:65] is the sub-list for extension type_name
-	65, // [65:65] is the sub-list for extension extendee
-	0,  // [0:65] is the sub-list for field type_name
+	12, // 11: agni.v1.webapi.ListDatasheetWorkResponse.items:type_name -> agni.v1.webapi.DatasheetWorkItem
+	13, // 12: agni.v1.webapi.DatasheetWorkItem.designs:type_name -> agni.v1.webapi.DatasheetWorkDesign
+	6,  // 13: agni.v1.webapi.CreateReportRequest.report:type_name -> agni.v1.webapi.Report
+	1,  // 14: agni.v1.webapi.GetReportRequest.view:type_name -> agni.v1.webapi.ReportView
+	1,  // 15: agni.v1.webapi.ListReportsRequest.view:type_name -> agni.v1.webapi.ReportView
+	6,  // 16: agni.v1.webapi.ListReportsResponse.reports:type_name -> agni.v1.webapi.Report
+	69, // 17: agni.v1.webapi.CreateDesignRequest.design:type_name -> agni.v1.webapi.Design
+	69, // 18: agni.v1.webapi.ListDesignsResponse.designs:type_name -> agni.v1.webapi.Design
+	69, // 19: agni.v1.webapi.UpdateDesignRequest.design:type_name -> agni.v1.webapi.Design
+	70, // 20: agni.v1.webapi.UpdateDesignRequest.update_mask:type_name -> google.protobuf.FieldMask
+	71, // 21: agni.v1.webapi.Artifact.files:type_name -> agni.v1.webapi.SnapshotFile
+	4,  // 22: agni.v1.webapi.Artifact.type:type_name -> agni.v1.webapi.ArtifactType
+	68, // 23: agni.v1.webapi.Artifact.update_time:type_name -> google.protobuf.Timestamp
+	26, // 24: agni.v1.webapi.Artifact.source:type_name -> agni.v1.webapi.ArtifactSource
+	68, // 25: agni.v1.webapi.ArtifactSource.read_time:type_name -> google.protobuf.Timestamp
+	68, // 26: agni.v1.webapi.ArtifactSource.newer_time:type_name -> google.protobuf.Timestamp
+	33, // 27: agni.v1.webapi.ArtifactSource.imported:type_name -> agni.v1.webapi.ArtifactImport
+	29, // 28: agni.v1.webapi.AddDesignsRequest.designs:type_name -> agni.v1.webapi.DesignToAdd
+	2,  // 29: agni.v1.webapi.AddDesignsRequest.on_exists:type_name -> agni.v1.webapi.OnExists
+	3,  // 30: agni.v1.webapi.AddResult.outcome:type_name -> agni.v1.webapi.AddOutcome
+	69, // 31: agni.v1.webapi.AddDesignsResponse.designs:type_name -> agni.v1.webapi.Design
+	28, // 32: agni.v1.webapi.AddDesignsResponse.results:type_name -> agni.v1.webapi.AddResult
+	69, // 33: agni.v1.webapi.ImportDesignResponse.design:type_name -> agni.v1.webapi.Design
+	7,  // 34: agni.v1.webapi.ImportDesignResponse.revision:type_name -> agni.v1.webapi.DesignRevision
+	3,  // 35: agni.v1.webapi.ImportDesignResponse.outcome:type_name -> agni.v1.webapi.AddOutcome
+	68, // 36: agni.v1.webapi.ArtifactImport.import_time:type_name -> google.protobuf.Timestamp
+	25, // 37: agni.v1.webapi.ListArtifactsResponse.artifacts:type_name -> agni.v1.webapi.Artifact
+	25, // 38: agni.v1.webapi.UpdateArtifactRequest.artifact:type_name -> agni.v1.webapi.Artifact
+	4,  // 39: agni.v1.webapi.UpdateArtifactRequest.expect_type:type_name -> agni.v1.webapi.ArtifactType
+	38, // 40: agni.v1.webapi.BatchUpdateArtifactsRequest.requests:type_name -> agni.v1.webapi.UpdateArtifactRequest
+	25, // 41: agni.v1.webapi.BatchUpdateArtifactsResponse.artifacts:type_name -> agni.v1.webapi.Artifact
+	26, // 42: agni.v1.webapi.LinkArtifactRequest.source:type_name -> agni.v1.webapi.ArtifactSource
+	46, // 43: agni.v1.webapi.SyncDesignResponse.artifacts:type_name -> agni.v1.webapi.ArtifactSync
+	71, // 44: agni.v1.webapi.ImportDesignFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
+	25, // 45: agni.v1.webapi.ImportDesignFilesResponse.artifacts:type_name -> agni.v1.webapi.Artifact
+	50, // 46: agni.v1.webapi.ImportDesignFilesResponse.manifest:type_name -> agni.v1.webapi.PartsManifest
+	56, // 47: agni.v1.webapi.PartsManifest.entries:type_name -> agni.v1.webapi.PartsEntry
+	68, // 48: agni.v1.webapi.PartsManifest.update_time:type_name -> google.protobuf.Timestamp
+	51, // 49: agni.v1.webapi.PartsManifest.parts:type_name -> agni.v1.webapi.PartName
+	68, // 50: agni.v1.webapi.PartName.create_time:type_name -> google.protobuf.Timestamp
+	68, // 51: agni.v1.webapi.PartName.update_time:type_name -> google.protobuf.Timestamp
+	72, // 52: agni.v1.webapi.PartName.ref:type_name -> agni.v1.webapi.PartRef
+	55, // 53: agni.v1.webapi.ListPartsResponse.parts:type_name -> agni.v1.webapi.Part
+	72, // 54: agni.v1.webapi.Part.ref:type_name -> agni.v1.webapi.PartRef
+	68, // 55: agni.v1.webapi.Part.create_time:type_name -> google.protobuf.Timestamp
+	68, // 56: agni.v1.webapi.Part.update_time:type_name -> google.protobuf.Timestamp
+	5,  // 57: agni.v1.webapi.PartsEntry.state:type_name -> agni.v1.webapi.PartsState
+	72, // 58: agni.v1.webapi.PartsEntry.catalog:type_name -> agni.v1.webapi.PartRef
+	68, // 59: agni.v1.webapi.PartsEntry.built:type_name -> google.protobuf.Timestamp
+	57, // 60: agni.v1.webapi.PartsEntry.building:type_name -> agni.v1.webapi.PartsBuild
+	5,  // 61: agni.v1.webapi.PartsBuild.state:type_name -> agni.v1.webapi.PartsState
+	68, // 62: agni.v1.webapi.PartsBuild.started:type_name -> google.protobuf.Timestamp
+	61, // 63: agni.v1.webapi.ShipDelta.rule_set_changes:type_name -> agni.v1.webapi.RuleSetChange
+	62, // 64: agni.v1.webapi.ShipDelta.new_findings:type_name -> agni.v1.webapi.ShipFinding
+	73, // 65: agni.v1.webapi.ShipDelta.resolved_findings:type_name -> agni.v1.checks.Finding
+	73, // 66: agni.v1.webapi.ShipFinding.finding:type_name -> agni.v1.checks.Finding
+	19, // 67: agni.v1.webapi.DesignService.CreateDesign:input_type -> agni.v1.webapi.CreateDesignRequest
+	20, // 68: agni.v1.webapi.DesignService.GetDesign:input_type -> agni.v1.webapi.GetDesignRequest
+	21, // 69: agni.v1.webapi.DesignService.ListDesigns:input_type -> agni.v1.webapi.ListDesignsRequest
+	23, // 70: agni.v1.webapi.DesignService.UpdateDesign:input_type -> agni.v1.webapi.UpdateDesignRequest
+	24, // 71: agni.v1.webapi.DesignService.DeleteDesign:input_type -> agni.v1.webapi.DeleteDesignRequest
+	35, // 72: agni.v1.webapi.DesignService.GetArtifact:input_type -> agni.v1.webapi.GetArtifactRequest
+	36, // 73: agni.v1.webapi.DesignService.ListArtifacts:input_type -> agni.v1.webapi.ListArtifactsRequest
+	38, // 74: agni.v1.webapi.DesignService.UpdateArtifact:input_type -> agni.v1.webapi.UpdateArtifactRequest
+	39, // 75: agni.v1.webapi.DesignService.BatchUpdateArtifacts:input_type -> agni.v1.webapi.BatchUpdateArtifactsRequest
+	47, // 76: agni.v1.webapi.DesignService.ImportDesignFiles:input_type -> agni.v1.webapi.ImportDesignFilesRequest
+	49, // 77: agni.v1.webapi.DesignService.GetPartsManifest:input_type -> agni.v1.webapi.GetPartsManifestRequest
+	52, // 78: agni.v1.webapi.DesignService.ListParts:input_type -> agni.v1.webapi.ListPartsRequest
+	54, // 79: agni.v1.webapi.DesignService.GetPart:input_type -> agni.v1.webapi.GetPartRequest
+	27, // 80: agni.v1.webapi.DesignService.AddDesigns:input_type -> agni.v1.webapi.AddDesignsRequest
+	41, // 81: agni.v1.webapi.DesignService.DeleteArtifact:input_type -> agni.v1.webapi.DeleteArtifactRequest
+	42, // 82: agni.v1.webapi.DesignService.LinkArtifact:input_type -> agni.v1.webapi.LinkArtifactRequest
+	43, // 83: agni.v1.webapi.DesignService.UnlinkArtifact:input_type -> agni.v1.webapi.UnlinkArtifactRequest
+	44, // 84: agni.v1.webapi.DesignService.SyncDesign:input_type -> agni.v1.webapi.SyncDesignRequest
+	8,  // 85: agni.v1.webapi.DesignService.ListDesignRevisions:input_type -> agni.v1.webapi.ListDesignRevisionsRequest
+	31, // 86: agni.v1.webapi.DesignService.ImportDesign:input_type -> agni.v1.webapi.ImportDesignRequest
+	14, // 87: agni.v1.webapi.DesignService.CreateReport:input_type -> agni.v1.webapi.CreateReportRequest
+	15, // 88: agni.v1.webapi.DesignService.GetReport:input_type -> agni.v1.webapi.GetReportRequest
+	16, // 89: agni.v1.webapi.DesignService.ListReports:input_type -> agni.v1.webapi.ListReportsRequest
+	18, // 90: agni.v1.webapi.DesignService.DeleteReport:input_type -> agni.v1.webapi.DeleteReportRequest
+	58, // 91: agni.v1.webapi.DesignService.FreezeDesign:input_type -> agni.v1.webapi.FreezeDesignRequest
+	59, // 92: agni.v1.webapi.DesignService.GetShipDelta:input_type -> agni.v1.webapi.GetShipDeltaRequest
+	10, // 93: agni.v1.webapi.DesignService.ListDatasheetWork:input_type -> agni.v1.webapi.ListDatasheetWorkRequest
+	69, // 94: agni.v1.webapi.DesignService.CreateDesign:output_type -> agni.v1.webapi.Design
+	69, // 95: agni.v1.webapi.DesignService.GetDesign:output_type -> agni.v1.webapi.Design
+	22, // 96: agni.v1.webapi.DesignService.ListDesigns:output_type -> agni.v1.webapi.ListDesignsResponse
+	69, // 97: agni.v1.webapi.DesignService.UpdateDesign:output_type -> agni.v1.webapi.Design
+	74, // 98: agni.v1.webapi.DesignService.DeleteDesign:output_type -> google.protobuf.Empty
+	25, // 99: agni.v1.webapi.DesignService.GetArtifact:output_type -> agni.v1.webapi.Artifact
+	37, // 100: agni.v1.webapi.DesignService.ListArtifacts:output_type -> agni.v1.webapi.ListArtifactsResponse
+	25, // 101: agni.v1.webapi.DesignService.UpdateArtifact:output_type -> agni.v1.webapi.Artifact
+	40, // 102: agni.v1.webapi.DesignService.BatchUpdateArtifacts:output_type -> agni.v1.webapi.BatchUpdateArtifactsResponse
+	48, // 103: agni.v1.webapi.DesignService.ImportDesignFiles:output_type -> agni.v1.webapi.ImportDesignFilesResponse
+	50, // 104: agni.v1.webapi.DesignService.GetPartsManifest:output_type -> agni.v1.webapi.PartsManifest
+	53, // 105: agni.v1.webapi.DesignService.ListParts:output_type -> agni.v1.webapi.ListPartsResponse
+	55, // 106: agni.v1.webapi.DesignService.GetPart:output_type -> agni.v1.webapi.Part
+	30, // 107: agni.v1.webapi.DesignService.AddDesigns:output_type -> agni.v1.webapi.AddDesignsResponse
+	74, // 108: agni.v1.webapi.DesignService.DeleteArtifact:output_type -> google.protobuf.Empty
+	25, // 109: agni.v1.webapi.DesignService.LinkArtifact:output_type -> agni.v1.webapi.Artifact
+	25, // 110: agni.v1.webapi.DesignService.UnlinkArtifact:output_type -> agni.v1.webapi.Artifact
+	45, // 111: agni.v1.webapi.DesignService.SyncDesign:output_type -> agni.v1.webapi.SyncDesignResponse
+	9,  // 112: agni.v1.webapi.DesignService.ListDesignRevisions:output_type -> agni.v1.webapi.ListDesignRevisionsResponse
+	32, // 113: agni.v1.webapi.DesignService.ImportDesign:output_type -> agni.v1.webapi.ImportDesignResponse
+	6,  // 114: agni.v1.webapi.DesignService.CreateReport:output_type -> agni.v1.webapi.Report
+	6,  // 115: agni.v1.webapi.DesignService.GetReport:output_type -> agni.v1.webapi.Report
+	17, // 116: agni.v1.webapi.DesignService.ListReports:output_type -> agni.v1.webapi.ListReportsResponse
+	74, // 117: agni.v1.webapi.DesignService.DeleteReport:output_type -> google.protobuf.Empty
+	69, // 118: agni.v1.webapi.DesignService.FreezeDesign:output_type -> agni.v1.webapi.Design
+	60, // 119: agni.v1.webapi.DesignService.GetShipDelta:output_type -> agni.v1.webapi.ShipDelta
+	11, // 120: agni.v1.webapi.DesignService.ListDatasheetWork:output_type -> agni.v1.webapi.ListDatasheetWorkResponse
+	94, // [94:121] is the sub-list for method output_type
+	67, // [67:94] is the sub-list for method input_type
+	67, // [67:67] is the sub-list for extension type_name
+	67, // [67:67] is the sub-list for extension extendee
+	0,  // [0:67] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_designs_proto_init() }
@@ -4923,7 +5257,7 @@ func file_agni_v1_webapi_designs_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_designs_proto_rawDesc), len(file_agni_v1_webapi_designs_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   57,
+			NumMessages:   61,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

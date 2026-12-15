@@ -108,6 +108,9 @@ const (
 	// DesignServiceGetShipDeltaProcedure is the fully-qualified name of the DesignService's
 	// GetShipDelta RPC.
 	DesignServiceGetShipDeltaProcedure = "/agni.v1.webapi.DesignService/GetShipDelta"
+	// DesignServiceListDatasheetWorkProcedure is the fully-qualified name of the DesignService's
+	// ListDatasheetWork RPC.
+	DesignServiceListDatasheetWorkProcedure = "/agni.v1.webapi.DesignService/ListDatasheetWork"
 )
 
 // DesignServiceClient is a client for the agni.v1.webapi.DesignService service.
@@ -266,6 +269,16 @@ type DesignServiceClient interface {
 	// its libraries pinned, and returns the findings changed since. Each new finding names the rule set
 	// changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
 	GetShipDelta(context.Context, *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error)
+	// ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+	// so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+	// design, it runs the rules that read datasheet facts over it, under its libraries and its
+	// project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+	// records across the designs the caller may read. Only the latest revision of each series counts,
+	// unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+	// have a spec for is left out, so a published spec leaves the list on the next read. Items are
+	// ordered by how many checks each blocks, then by how many designs place it, then by part number.
+	// A server with no --store, or one that prepares no designs, lists none.
+	ListDatasheetWork(context.Context, *webapi.ListDatasheetWorkRequest) (*webapi.ListDatasheetWorkResponse, error)
 }
 
 // NewDesignServiceClient constructs a client for the agni.v1.webapi.DesignService service. By
@@ -435,6 +448,12 @@ func NewDesignServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(designServiceMethods.ByName("GetShipDelta")),
 			connect.WithClientOptions(opts...),
 		),
+		listDatasheetWork: connect.NewClient[webapi.ListDatasheetWorkRequest, webapi.ListDatasheetWorkResponse](
+			httpClient,
+			baseURL+DesignServiceListDatasheetWorkProcedure,
+			connect.WithSchema(designServiceMethods.ByName("ListDatasheetWork")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -466,6 +485,7 @@ type designServiceClient struct {
 	deleteReport         *connect.Client[webapi.DeleteReportRequest, emptypb.Empty]
 	freezeDesign         *connect.Client[webapi.FreezeDesignRequest, webapi.Design]
 	getShipDelta         *connect.Client[webapi.GetShipDeltaRequest, webapi.ShipDelta]
+	listDatasheetWork    *connect.Client[webapi.ListDatasheetWorkRequest, webapi.ListDatasheetWorkResponse]
 }
 
 // CreateDesign calls agni.v1.webapi.DesignService.CreateDesign.
@@ -702,6 +722,15 @@ func (c *designServiceClient) GetShipDelta(ctx context.Context, req *webapi.GetS
 	return nil, err
 }
 
+// ListDatasheetWork calls agni.v1.webapi.DesignService.ListDatasheetWork.
+func (c *designServiceClient) ListDatasheetWork(ctx context.Context, req *webapi.ListDatasheetWorkRequest) (*webapi.ListDatasheetWorkResponse, error) {
+	response, err := c.listDatasheetWork.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // DesignServiceHandler is an implementation of the agni.v1.webapi.DesignService service.
 type DesignServiceHandler interface {
 	// CreateDesign makes a new design with no artifacts. Its title, series, flatten_hierarchy and
@@ -858,6 +887,16 @@ type DesignServiceHandler interface {
 	// its libraries pinned, and returns the findings changed since. Each new finding names the rule set
 	// changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
 	GetShipDelta(context.Context, *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error)
+	// ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+	// so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+	// design, it runs the rules that read datasheet facts over it, under its libraries and its
+	// project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+	// records across the designs the caller may read. Only the latest revision of each series counts,
+	// unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+	// have a spec for is left out, so a published spec leaves the list on the next read. Items are
+	// ordered by how many checks each blocks, then by how many designs place it, then by part number.
+	// A server with no --store, or one that prepares no designs, lists none.
+	ListDatasheetWork(context.Context, *webapi.ListDatasheetWorkRequest) (*webapi.ListDatasheetWorkResponse, error)
 }
 
 // NewDesignServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -1023,6 +1062,12 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(designServiceMethods.ByName("GetShipDelta")),
 		connect.WithHandlerOptions(opts...),
 	)
+	designServiceListDatasheetWorkHandler := connect.NewUnaryHandlerSimple(
+		DesignServiceListDatasheetWorkProcedure,
+		svc.ListDatasheetWork,
+		connect.WithSchema(designServiceMethods.ByName("ListDatasheetWork")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.DesignService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DesignServiceCreateDesignProcedure:
@@ -1077,6 +1122,8 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 			designServiceFreezeDesignHandler.ServeHTTP(w, r)
 		case DesignServiceGetShipDeltaProcedure:
 			designServiceGetShipDeltaHandler.ServeHTTP(w, r)
+		case DesignServiceListDatasheetWorkProcedure:
+			designServiceListDatasheetWorkHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1188,4 +1235,8 @@ func (UnimplementedDesignServiceHandler) FreezeDesign(context.Context, *webapi.F
 
 func (UnimplementedDesignServiceHandler) GetShipDelta(context.Context, *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetShipDelta is not implemented"))
+}
+
+func (UnimplementedDesignServiceHandler) ListDatasheetWork(context.Context, *webapi.ListDatasheetWorkRequest) (*webapi.ListDatasheetWorkResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListDatasheetWork is not implemented"))
 }

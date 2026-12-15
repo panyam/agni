@@ -8202,6 +8202,363 @@ impl<'de> serde::Deserialize<'de> for CreateSeriesRequest {
         deserializer.deserialize_struct("agni.v1.webapi.CreateSeriesRequest", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for DatasheetWorkDesign {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.name.is_empty() {
+            len += 1;
+        }
+        if !self.title.is_empty() {
+            len += 1;
+        }
+        if !self.series.is_empty() {
+            len += 1;
+        }
+        if self.revision != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.DatasheetWorkDesign", len)?;
+        if !self.name.is_empty() {
+            struct_ser.serialize_field("name", &self.name)?;
+        }
+        if !self.title.is_empty() {
+            struct_ser.serialize_field("title", &self.title)?;
+        }
+        if !self.series.is_empty() {
+            struct_ser.serialize_field("series", &self.series)?;
+        }
+        if self.revision != 0 {
+            struct_ser.serialize_field("revision", &self.revision)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DatasheetWorkDesign {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "name",
+            "title",
+            "series",
+            "revision",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Name,
+            Title,
+            Series,
+            Revision,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "name" => Ok(GeneratedField::Name),
+                            "title" => Ok(GeneratedField::Title),
+                            "series" => Ok(GeneratedField::Series),
+                            "revision" => Ok(GeneratedField::Revision),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DatasheetWorkDesign;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.DatasheetWorkDesign")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DatasheetWorkDesign, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut name__ = None;
+                let mut title__ = None;
+                let mut series__ = None;
+                let mut revision__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Name => {
+                            if name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("name"));
+                            }
+                            name__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Title => {
+                            if title__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("title"));
+                            }
+                            title__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Series => {
+                            if series__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("series"));
+                            }
+                            series__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(DatasheetWorkDesign {
+                    name: name__.unwrap_or_default(),
+                    title: title__.unwrap_or_default(),
+                    series: series__.unwrap_or_default(),
+                    revision: revision__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.DatasheetWorkDesign", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DatasheetWorkItem {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.mpn.is_empty() {
+            len += 1;
+        }
+        if !self.manufacturer.is_empty() {
+            len += 1;
+        }
+        if self.spec_absent {
+            len += 1;
+        }
+        if !self.part_maker.is_empty() {
+            len += 1;
+        }
+        if !self.datasheet_makers.is_empty() {
+            len += 1;
+        }
+        if !self.symbols.is_empty() {
+            len += 1;
+        }
+        if !self.blocked.is_empty() {
+            len += 1;
+        }
+        if !self.designs.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.DatasheetWorkItem", len)?;
+        if !self.mpn.is_empty() {
+            struct_ser.serialize_field("mpn", &self.mpn)?;
+        }
+        if !self.manufacturer.is_empty() {
+            struct_ser.serialize_field("manufacturer", &self.manufacturer)?;
+        }
+        if self.spec_absent {
+            struct_ser.serialize_field("specAbsent", &self.spec_absent)?;
+        }
+        if !self.part_maker.is_empty() {
+            struct_ser.serialize_field("partMaker", &self.part_maker)?;
+        }
+        if !self.datasheet_makers.is_empty() {
+            struct_ser.serialize_field("datasheetMakers", &self.datasheet_makers)?;
+        }
+        if !self.symbols.is_empty() {
+            struct_ser.serialize_field("symbols", &self.symbols)?;
+        }
+        if !self.blocked.is_empty() {
+            struct_ser.serialize_field("blocked", &self.blocked)?;
+        }
+        if !self.designs.is_empty() {
+            struct_ser.serialize_field("designs", &self.designs)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DatasheetWorkItem {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "mpn",
+            "manufacturer",
+            "spec_absent",
+            "specAbsent",
+            "part_maker",
+            "partMaker",
+            "datasheet_makers",
+            "datasheetMakers",
+            "symbols",
+            "blocked",
+            "designs",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Mpn,
+            Manufacturer,
+            SpecAbsent,
+            PartMaker,
+            DatasheetMakers,
+            Symbols,
+            Blocked,
+            Designs,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "mpn" => Ok(GeneratedField::Mpn),
+                            "manufacturer" => Ok(GeneratedField::Manufacturer),
+                            "specAbsent" | "spec_absent" => Ok(GeneratedField::SpecAbsent),
+                            "partMaker" | "part_maker" => Ok(GeneratedField::PartMaker),
+                            "datasheetMakers" | "datasheet_makers" => Ok(GeneratedField::DatasheetMakers),
+                            "symbols" => Ok(GeneratedField::Symbols),
+                            "blocked" => Ok(GeneratedField::Blocked),
+                            "designs" => Ok(GeneratedField::Designs),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DatasheetWorkItem;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.DatasheetWorkItem")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DatasheetWorkItem, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut mpn__ = None;
+                let mut manufacturer__ = None;
+                let mut spec_absent__ = None;
+                let mut part_maker__ = None;
+                let mut datasheet_makers__ = None;
+                let mut symbols__ = None;
+                let mut blocked__ = None;
+                let mut designs__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Mpn => {
+                            if mpn__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mpn"));
+                            }
+                            mpn__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Manufacturer => {
+                            if manufacturer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturer"));
+                            }
+                            manufacturer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SpecAbsent => {
+                            if spec_absent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("specAbsent"));
+                            }
+                            spec_absent__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PartMaker => {
+                            if part_maker__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partMaker"));
+                            }
+                            part_maker__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DatasheetMakers => {
+                            if datasheet_makers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("datasheetMakers"));
+                            }
+                            datasheet_makers__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Symbols => {
+                            if symbols__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("symbols"));
+                            }
+                            symbols__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Blocked => {
+                            if blocked__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("blocked"));
+                            }
+                            blocked__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Designs => {
+                            if designs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("designs"));
+                            }
+                            designs__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(DatasheetWorkItem {
+                    mpn: mpn__.unwrap_or_default(),
+                    manufacturer: manufacturer__.unwrap_or_default(),
+                    spec_absent: spec_absent__.unwrap_or_default(),
+                    part_maker: part_maker__.unwrap_or_default(),
+                    datasheet_makers: datasheet_makers__.unwrap_or_default(),
+                    symbols: symbols__.unwrap_or_default(),
+                    blocked: blocked__.unwrap_or_default(),
+                    designs: designs__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.DatasheetWorkItem", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for DeclareCompanionRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -25583,6 +25940,245 @@ impl<'de> serde::Deserialize<'de> for ListConnectionsResponse {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.ListConnectionsResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDatasheetWorkRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.all_revisions {
+            len += 1;
+        }
+        if self.page_size != 0 {
+            len += 1;
+        }
+        if !self.page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ListDatasheetWorkRequest", len)?;
+        if self.all_revisions {
+            struct_ser.serialize_field("allRevisions", &self.all_revisions)?;
+        }
+        if self.page_size != 0 {
+            struct_ser.serialize_field("pageSize", &self.page_size)?;
+        }
+        if !self.page_token.is_empty() {
+            struct_ser.serialize_field("pageToken", &self.page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDatasheetWorkRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "all_revisions",
+            "allRevisions",
+            "page_size",
+            "pageSize",
+            "page_token",
+            "pageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            AllRevisions,
+            PageSize,
+            PageToken,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "allRevisions" | "all_revisions" => Ok(GeneratedField::AllRevisions),
+                            "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
+                            "pageToken" | "page_token" => Ok(GeneratedField::PageToken),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDatasheetWorkRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ListDatasheetWorkRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDatasheetWorkRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut all_revisions__ = None;
+                let mut page_size__ = None;
+                let mut page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::AllRevisions => {
+                            if all_revisions__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("allRevisions"));
+                            }
+                            all_revisions__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PageSize => {
+                            if page_size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageSize"));
+                            }
+                            page_size__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::PageToken => {
+                            if page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageToken"));
+                            }
+                            page_token__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ListDatasheetWorkRequest {
+                    all_revisions: all_revisions__.unwrap_or_default(),
+                    page_size: page_size__.unwrap_or_default(),
+                    page_token: page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ListDatasheetWorkRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ListDatasheetWorkResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.items.is_empty() {
+            len += 1;
+        }
+        if !self.next_page_token.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ListDatasheetWorkResponse", len)?;
+        if !self.items.is_empty() {
+            struct_ser.serialize_field("items", &self.items)?;
+        }
+        if !self.next_page_token.is_empty() {
+            struct_ser.serialize_field("nextPageToken", &self.next_page_token)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ListDatasheetWorkResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "items",
+            "next_page_token",
+            "nextPageToken",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Items,
+            NextPageToken,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "items" => Ok(GeneratedField::Items),
+                            "nextPageToken" | "next_page_token" => Ok(GeneratedField::NextPageToken),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ListDatasheetWorkResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ListDatasheetWorkResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ListDatasheetWorkResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut items__ = None;
+                let mut next_page_token__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Items => {
+                            if items__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("items"));
+                            }
+                            items__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NextPageToken => {
+                            if next_page_token__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextPageToken"));
+                            }
+                            next_page_token__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ListDatasheetWorkResponse {
+                    items: items__.unwrap_or_default(),
+                    next_page_token: next_page_token__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ListDatasheetWorkResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ListDesignFilesRequest {

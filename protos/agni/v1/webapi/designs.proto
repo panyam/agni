@@ -202,6 +202,17 @@ service DesignService {
   // its libraries pinned, and returns the findings changed since. Each new finding names the rule set
   // changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
   rpc GetShipDelta(GetShipDeltaRequest) returns (ShipDelta);
+
+  // ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
+  // so a person seeding the corpus starts with the parts the boards use. When the server prepares a
+  // design, it runs the rules that read datasheet facts over it, under its libraries and its
+  // project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
+  // records across the designs the caller may read. Only the latest revision of each series counts,
+  // unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
+  // have a spec for is left out, so a published spec leaves the list on the next read. Items are
+  // ordered by how many checks each blocks, then by how many designs place it, then by part number.
+  // A server with no --store, or one that prepares no designs, lists none.
+  rpc ListDatasheetWork(ListDatasheetWorkRequest) returns (ListDatasheetWorkResponse);
 }
 
 // Report is one check of a stored design against rule sets, kept under the design (agni issues 1704,
@@ -318,6 +329,56 @@ message ListDesignRevisionsRequest {
 message ListDesignRevisionsResponse {
   repeated DesignRevision revisions = 1;
   string next_page_token = 2;
+}
+
+message ListDatasheetWorkRequest {
+  // all_revisions counts every revision of each series. By default only each series' latest
+  // revision counts. An archived design counts in neither, as ListDesigns leaves it out.
+  bool all_revisions = 1;
+  // page_size is the most items to return. 0 uses the server's default.
+  int32 page_size = 2;
+  // page_token continues a previous call. An empty token starts at the first item.
+  string page_token = 3;
+}
+
+message ListDatasheetWorkResponse {
+  repeated DatasheetWorkItem items = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+// DatasheetWorkItem is one part that stored designs need datasheet facts for (agni issue 2578).
+message DatasheetWorkItem {
+  // mpn is the part number as the designs state it.
+  string mpn = 1;
+  // manufacturer is the maker a seeded spec names, empty when the corpus has no spec for the part.
+  // It is a hint, never a search key.
+  string manufacturer = 2;
+  // spec_absent is true when the corpus has no spec for the part, so a datasheet has to be found
+  // first. False means a spec exists and lacks the symbols.
+  bool spec_absent = 3;
+  // part_maker and datasheet_makers are set when the corpus has the part number from other makers
+  // than the part's, as agni.v1.checks.UnmetDependency sets them. The fix is then a lexicon entry.
+  string part_maker = 4;
+  repeated string datasheet_makers = 5;
+  // symbols are the parameter symbols the checks asked for, each as a rule asks for it, such as
+  // "VCC/VDD/VIN" for a set of aliases.
+  repeated string symbols = 6;
+  // blocked names the checks waiting on the part, ordered and deduplicated across the designs. Its
+  // length is how many checks the part blocks.
+  repeated string blocked = 7;
+  // designs are the designs that place the part, ordered by name.
+  repeated DatasheetWorkDesign designs = 8;
+}
+
+// DatasheetWorkDesign is one design that places a part on the datasheet work list.
+message DatasheetWorkDesign {
+  // name is "designs/{design}".
+  string name = 1;
+  string title = 2;
+  // series is "series/{series}", and revision the design's number in it.
+  string series = 3;
+  int32 revision = 4;
 }
 
 // ReportView is how much of a report a read returns (AIP-157). A report keeps its whole run, every
