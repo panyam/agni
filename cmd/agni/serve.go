@@ -1264,6 +1264,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		work = service.DatasheetWorkIn(storeurl.ServiceRecords{Store: recs})
 	}
+	designSvc.WithDatasheetWork(work, specs)
 	if prep != nil {
 		prep.WithDatasheetWork(work, reviewSvc.DatasheetWork, designSvc.Stored)
 	}

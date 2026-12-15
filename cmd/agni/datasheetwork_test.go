@@ -3,12 +3,16 @@ package main
 import (
 	"context"
 	"errors"
+	"net/http"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
 
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	storepb "github.com/panyam/agni/gen/go/agni/v1/store"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/service"
 )
@@ -140,5 +144,73 @@ func TestAServerListsTheDatasheetWorkOfAStoredDesignWithNone(t *testing.T) {
 	again.stop()
 	if _, queued := start(); queued == nil || len(queued) != 0 {
 		t.Errorf("a restart over a design with its work list queued %v; want nothing", queued)
+	}
+}
+
+// workList answers ListDatasheetWork over Connect, as the workbench page asks it, mapping each part
+// to the designs that place it.
+func workList(t *testing.T, url string, all bool) map[string][]string {
+	t.Helper()
+	resp, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).ListDatasheetWork(context.Background(), &webapi.ListDatasheetWorkRequest{AllRevisions: all, PageSize: 200})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string][]string{}
+	for _, it := range resp.GetItems() {
+		for _, d := range it.GetDesigns() {
+			out[it.GetMpn()] = append(out[it.GetMpn()], d.GetName())
+		}
+	}
+	return out
+}
+
+// Say a team pushes the gateway, then a second revision of it into the same series. The work list
+// counts the second revision alone unless asked for all of them. A spec published to the corpus
+// takes its part off the list at a later read, with no write to any design (agni issue 2578).
+func TestTheDatasheetWorkListFollowsTheLatestRevisionAndTheCorpus(t *testing.T) {
+	root := t.TempDir()
+	corpus := newCorpusStub(t)
+	srv := workServer(t, root, corpus, nil)
+	pushGateway(t, srv.url, "gw")
+	gw, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url).GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/gw"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The second revision's board has no stackup, so its files differ from the first's and the push
+	// appends a revision rather than finding the series' latest unchanged.
+	if out, err := runDesigns(t, srv.url, "push", filepath.Join(tutorialProject(t), "boards", "gw"), "--id", "gw2", "--series", gw.GetSeries(), "--no-project", "--yes"); err != nil {
+		t.Fatalf("push: %v\n%s", err, out)
+	}
+	recordedWork(t, root, "designs/gw")
+	recordedWork(t, root, "designs/gw2")
+
+	latest := workList(t, srv.url, false)
+	if len(latest) < 3 {
+		t.Fatalf("the work list names %d parts (%v); want the gateway's ICs", len(latest), latest)
+	}
+	for mpn, ds := range latest {
+		if !slices.Equal(ds, []string{"designs/gw2"}) {
+			t.Errorf("%s is placed by %v; want only the latest revision, designs/gw2", mpn, ds)
+		}
+	}
+	every := workList(t, srv.url, true)
+	if ds := every["ACME-MCU-G1"]; !slices.Equal(ds, []string{"designs/gw", "designs/gw2"}) {
+		t.Errorf("with all_revisions ACME-MCU-G1 is placed by %v; want both revisions", ds)
+	}
+
+	corpus.publish(&parampb.PartSpec{Mpn: "ACME-MCU-G1", Manufacturer: "Agni Tutorial Works"})
+	deadline := time.Now().Add(6 * paramsMaxAge)
+	for {
+		after := workList(t, srv.url, false)
+		if _, ok := after["ACME-MCU-G1"]; !ok {
+			if len(after) != len(latest)-1 {
+				t.Errorf("after the publish the list names %d parts (%v); want the %d before less ACME-MCU-G1", len(after), after, len(latest))
+			}
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("ACME-MCU-G1 is still on the work list %v after its spec was published", 6*paramsMaxAge)
+		}
+		time.Sleep(200 * time.Millisecond)
 	}
 }

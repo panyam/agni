@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -68,6 +69,10 @@ type DesignService struct {
 	partLinks func(refs []*webapi.PartRef) (map[string]string, error)
 	// series numbers a design created into a series (WithSeries, agni issue 2430).
 	series SeriesRecords
+	// work keeps each prepared design's datasheet work list, and workSpecs is the datasheet tier a
+	// listing checks it against (WithDatasheetWork, agni issue 2578).
+	work      *DatasheetWorkStore
+	workSpecs param.ParamProvider
 }
 
 // WithPartsManifests has the service answer GetPartsManifest from manifests, and wait_prepared on a
