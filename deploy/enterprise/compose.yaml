@@ -47,6 +47,8 @@ services:
       - --connections-key=file:/run/secrets/connections_key
       - --public-url=${AGNI_PUBLIC_URL:?set AGNI_PUBLIC_URL in .env, the URL people open, such as https://agni.example.com}
       - --github-api=${AGNI_GITHUB_API:-https://api.github.com}
+      # The workbench's address, for the landing page's Datasheets card. Empty hides the card.
+      - --workbench-url=${AGNI_WORKBENCH_URL:-}
       - --github-client-id=${AGNI_GITHUB_CLIENT_ID:?set AGNI_GITHUB_CLIENT_ID in .env, the GitHub App's client id}
       - --github-client-secret=file:/run/secrets/github_client_secret
       # Empty, the App signs no one in and only connects GitHub for an import (agni issue 2071).

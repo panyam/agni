@@ -1562,3 +1562,23 @@ func TestTheDatasheetPodsRunAsTheWorkloadIdentity(t *testing.T) {
 		}
 	}
 }
+
+// A release that runs the datasheet pods tells agni where the workbench is, so the landing page shows
+// its Datasheets card with no workbench_url written by hand (agni issue 2562). The URL is the
+// workbench's base, since agnids serves its pages under /datasheets/.
+func TestTheChartTellsAgniWhereTheWorkbenchIs(t *testing.T) {
+	for _, tc := range []struct {
+		sets []string
+		want string
+	}{
+		{[]string{"datasheets.enabled=true", "datasheets.sameHost=true"}, "https://agni.example.com"},
+		{[]string{"datasheets.enabled=true", "datasheets.host=ds.example.com"}, "https://ds.example.com"},
+		{[]string{"datasheets.enabled=true", "datasheets.sameHost=true", "serve.workbench_url=https://elsewhere.example.com"}, "https://elsewhere.example.com"},
+		{[]string{"datasheets.enabled=false"}, ""},
+	} {
+		v, _ := argValue(flagsOf(t, mustRender(t, tc.sets...), "agni"), "--workbench-url")
+		if v != tc.want {
+			t.Errorf("%v: --workbench-url = %q; want %q", tc.sets, v, tc.want)
+		}
+	}
+}

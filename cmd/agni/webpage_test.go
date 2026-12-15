@@ -301,6 +301,23 @@ func TestLandingLinksTheWorkbenchOnlyWhenConfigured(t *testing.T) {
 	}
 }
 
+// A workbench URL that names the /datasheets/ path, as a person writes the address they open, links
+// the same page as the bare host (agni issue 2562). Before, the card went to /datasheets/datasheets/.
+func TestAWorkbenchURLThatNamesItsPathLinksOnce(t *testing.T) {
+	for in, want := range map[string]string{
+		"https://agni.example.com":             "https://agni.example.com",
+		"https://agni.example.com/":            "https://agni.example.com",
+		"https://agni.example.com/datasheets":  "https://agni.example.com",
+		"https://agni.example.com/datasheets/": "https://agni.example.com",
+		"http://ds:8090":                       "http://ds:8090",
+		"":                                     "",
+	} {
+		if got := workbenchBase(in); got != want {
+			t.Errorf("workbenchBase(%q) = %q; want %q", in, got, want)
+		}
+	}
+}
+
 // TestViewerPageCarriesItsEngine checks that `--engine` reaches the shell the bundle reads, and that
 // a server given none tells the page to use its own engine (agni issue 853).
 func TestViewerPageCarriesItsEngine(t *testing.T) {
