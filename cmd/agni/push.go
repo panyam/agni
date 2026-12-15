@@ -35,6 +35,11 @@ type pushOptions struct {
 	// library, and a new series goes in the project that checks under the rule set (agni issues 2451,
 	// 2599).
 	library, ruleSet, projectID, projectTitle string
+	// keep keeps the library and the rule set. push calls it once it knows it will not refuse a new
+	// series for its project, so a refused push writes nothing (agni issue 2599). nil keeps nothing.
+	keep func() error
+	// errw is where push writes a warning, stderr. nil writes none.
+	errw io.Writer
 	// yes writes the series into design.yaml without asking, and append and newSeries answer the
 	// copy guard.
 	yes, append, newSeries bool
@@ -73,6 +78,15 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	}
 	if len(all.files) == 0 {
 		return fmt.Errorf("%s holds no files", dir)
+	}
+	// keep keeps what the design.yaml extends, once.
+	keep := func() error {
+		k := o.keep
+		o.keep = nil
+		if k == nil {
+			return nil
+		}
+		return k()
 	}
 	yamlPath := filepath.Join(dir, service.DesignDescriptorName)
 	_, statErr := os.Stat(yamlPath)
@@ -139,7 +153,11 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 				planned[path.Clean(declared.Bom)] = hashOfPath(all, path.Clean(declared.Bom))
 			}
 			if sameFiles(planned, all, arts) && sameDeclared(latest, title, declaredIntent, declared.FlattenHierarchy) {
+				if err := keep(); err != nil {
+					return err
+				}
 				fmt.Fprintf(w, "nothing changed since %s@%d (%s); nothing appended\n", s.GetName(), latest.GetRevision(), latest.GetName())
+				c.noteProject(ctx, o, s, latest.GetName())
 				return nil
 			}
 			if why := looksCopied(planned, latest, arts); why != "" && !o.append {
@@ -160,6 +178,21 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	}
 	if o.newSeries {
 		s, newTitle, record = nil, folderTitle, hasYAML
+	}
+	// A new series named into a project that doesn't apply the rule set the design is checked under
+	// is refused before anything is written, since a check of the design would not apply it (agni
+	// issue 2599).
+	project := ""
+	if s == nil && o.project != "" {
+		if project, err = resolveProject(ctx, c.projects, o.project); err != nil {
+			return err
+		}
+		if err := c.refuseNotApplying(ctx, project, o); err != nil {
+			return err
+		}
+	}
+	if err := keep(); err != nil {
+		return err
 	}
 
 	// A new series gets its id here, so the line design.yaml gains can be shown before anything is
@@ -195,13 +228,7 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 
 	made := ""
 	if s == nil {
-		project := ""
-		switch {
-		case o.project != "":
-			if project, err = resolveProject(ctx, c.projects, o.project); err != nil {
-				return err
-			}
-		case o.ruleSet != "":
+		if project == "" && o.ruleSet != "" {
 			if project, err = c.projectApplying(ctx, o.ruleSet, o.projectID, o.projectTitle); err != nil {
 				return err
 			}
@@ -235,11 +262,11 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 			id = declared.Name
 		}
 	}
-	project := s.GetProject()
-	if p, err := c.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project}); err == nil && p.GetTitle() != "" {
-		project = p.GetTitle()
+	inProject := s.GetProject()
+	if p, err := c.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: inProject}); err == nil && p.GetTitle() != "" {
+		inProject = p.GetTitle()
 	}
-	fmt.Fprintf(w, "append revision %d to %s (%s) in %s\n", s.GetLatestRevision()+1, seriesLabel(s), s.GetName(), project)
+	fmt.Fprintf(w, "append revision %d to %s (%s) in %s\n", s.GetLatestRevision()+1, seriesLabel(s), s.GetName(), inProject)
 
 	var cfg *webapi.AnalysisConfig
 	if declaredIntent != nil {
@@ -308,7 +335,75 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 		}
 	}
 	printManifest(w, m)
+	c.noteProject(ctx, o, s, name)
 	return nil
+}
+
+// refuseNotApplying refuses a new series in project when project doesn't apply o.ruleSet, the rule
+// set push keeps from the project.yaml the design extends, naming the three ways on (agni issue
+// 2599). A push with no rule set is never refused.
+func (c *designsClient) refuseNotApplying(ctx context.Context, project string, o pushOptions) error {
+	if o.ruleSet == "" {
+		return nil
+	}
+	p, err := c.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project})
+	if err != nil {
+		return err
+	}
+	if slices.Contains(p.GetDefaultRuleSets(), o.ruleSet) {
+		return nil
+	}
+	fixes := "drop --project to put the series in a project that applies it, or pass --no-project to push the design alone"
+	if add := addRuleSetCommand(p, o.ruleSet); add != "" {
+		fixes = "run " + add + ", " + fixes
+	}
+	return fmt.Errorf("%s does not apply %s, the rule set push keeps from the project.yaml the design extends, so a check of the design would not apply it, and push wrote nothing; %s", project, o.ruleSet, fixes)
+}
+
+// noteProject says on o.errw which project the series s sits in and whether it applies o.ruleSet, the
+// rule set push keeps for design (agni issue 2599). A series in a project that doesn't apply it is a
+// warning naming the fixes, and the push still stands, so a later push of the same board is never
+// blocked.
+func (c *designsClient) noteProject(ctx context.Context, o pushOptions, s *webapi.Series, design string) {
+	if o.errw == nil || o.ruleSet == "" {
+		return
+	}
+	project := s.GetProject()
+	p, err := c.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project})
+	if err == nil && slices.Contains(p.GetDefaultRuleSets(), o.ruleSet) {
+		fmt.Fprintf(o.errw, "note: the design reads under %s, and a check of it applies %s through %s, the project %s sits in\n", o.library, o.ruleSet, project, s.GetName())
+		return
+	}
+	var fixes []string
+	if add := addRuleSetCommand(p, o.ruleSet); err == nil && add != "" {
+		fixes = append(fixes, "add it with "+add)
+	}
+	if to, _ := c.applyingProject(ctx, o.ruleSet, o.projectID); to != "" {
+		fixes = append(fixes, fmt.Sprintf("move the series into %s, which applies it, with agni projects add %s %s", to, strings.TrimPrefix(to, "projects/"), design))
+	}
+	why := "which does not apply it"
+	if err != nil {
+		why = fmt.Sprintf("which push could not read (%v)", err)
+	}
+	fmt.Fprintf(o.errw, "warning: %s sits in %s, %s, so a check of the design does not apply %s", s.GetName(), project, why, o.ruleSet)
+	if len(fixes) > 0 {
+		fmt.Fprintf(o.errw, "; %s", strings.Join(fixes, ", or "))
+	}
+	fmt.Fprintln(o.errw)
+}
+
+// addRuleSetCommand is the agni projects rulesets command that adds set to p's default rule sets
+// after the ones it has, or "" for a project a mounted folder declares, which the server refuses to
+// change.
+func addRuleSetCommand(p *webapi.Project, set string) string {
+	if p == nil || p.GetUri() != "" {
+		return ""
+	}
+	args := []string{"agni projects rulesets", strings.TrimPrefix(p.GetName(), "projects/")}
+	for _, k := range append(slices.Clone(p.GetDefaultRuleSets()), set) {
+		args = append(args, strings.TrimPrefix(k, "rulesets/"))
+	}
+	return strings.Join(args, " ")
 }
 
 // seriesLabel is a series' title, or its name when it has none.

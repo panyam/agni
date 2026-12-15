@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/panyam/goapplib/storage/mounts"
@@ -155,5 +157,103 @@ func TestPushPrefersTheProjectItsProjectYAMLDeclares(t *testing.T) {
 	}
 	if p := seriesProject(t, url, "designs/gateway"); p != "projects/gateway" {
 		t.Errorf("the new series sits in %q; want projects/gateway, which its project.yaml declares, over projects/aaa", p)
+	}
+}
+
+// countDesignsAndSeries counts the designs and the series the server keeps.
+func countDesignsAndSeries(t *testing.T, url string) (designs, series int) {
+	t.Helper()
+	ctx := context.Background()
+	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).ListDesigns(ctx, &webapi.ListDesignsRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := webapiconnect.NewProjectServiceClient(http.DefaultClient, url).ListSeries(ctx, &webapi.ListSeriesRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return len(d.GetDesigns()), len(s.GetSeries())
+}
+
+// A push that would start a series in a --project that doesn't apply the rule set it keeps is refused
+// before it writes anything, naming the project, the rule set and the three ways on. The same push
+// into the folder's own project then goes through, and says where the rule set applies from (agni
+// issue 2599).
+func TestAPushIntoAProjectThatDoesNotApplyItsRuleSetIsRefused(t *testing.T) {
+	url, tut := servedTutorial(t)
+	if _, err := webapiconnect.NewProjectServiceClient(http.DefaultClient, url).CreateProject(context.Background(), &webapi.CreateProjectRequest{
+		ProjectId: "other", Project: &webapi.Project{Title: "Another team", DefaultRuleSets: []string{"rulesets/house"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	board := filepath.Join(tut, "boards", "gateway")
+	yaml := readFile(t, filepath.Join(board, "design.yaml"))
+	out, err := runDesigns(t, url, "push", board, "--project", "other", "--yes")
+	for _, want := range []string{
+		"projects/other does not apply rulesets/gateway",
+		"push wrote nothing",
+		"run agni projects rulesets other house gateway",
+		"drop --project",
+		"pass --no-project",
+	} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("push --project other = %v\n%s\nwant a refusal saying %q", err, out, want)
+		}
+	}
+	if d, s := countDesignsAndSeries(t, url); d != 0 || s != 0 {
+		t.Errorf("after the refusal the server keeps %d designs and %d series; want none", d, s)
+	}
+	if got := readFile(t, filepath.Join(board, "design.yaml")); got != yaml {
+		t.Errorf("the refusal changed design.yaml:\n%s", got)
+	}
+
+	out, err = runDesigns(t, url, "push", board, "--project", "gateway", "--yes")
+	if err != nil {
+		t.Fatalf("push --project gateway: %v\n%s", err, out)
+	}
+	if d, s := countDesignsAndSeries(t, url); d != 1 || s != 1 {
+		t.Errorf("after the push into projects/gateway the server keeps %d designs and %d series; want one of each", d, s)
+	}
+	if !regexp.MustCompile(`note: the design reads under libraries/gateway, and a check of it applies rulesets/gateway through projects/gateway, the project series/\w+ sits in`).MatchString(out) {
+		t.Errorf("push --project gateway printed\n%s\nwant a note that rulesets/gateway applies through projects/gateway", out)
+	}
+	if strings.Contains(out, "through its project with no --rule-set") {
+		t.Errorf("push printed the old note, which named no project:\n%s", out)
+	}
+}
+
+// A push that appends to a series sitting in a project that doesn't apply the rule set goes through
+// and warns, naming the series, its project, the rule set and the fixes. A later push of the same
+// board goes through too (agni issue 2599).
+func TestAnAppendToASeriesInAProjectThatDoesNotApplyItsRuleSetWarns(t *testing.T) {
+	url, tut := servedTutorial(t)
+	if _, err := webapiconnect.NewProjectServiceClient(http.DefaultClient, url).CreateProject(context.Background(), &webapi.CreateProjectRequest{
+		ProjectId: "other", Project: &webapi.Project{Title: "Another team"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runDesigns(t, url, "push", filepath.Join(tut, "boards", "gateway"), "--project", "gateway", "--yes"); err != nil {
+		t.Fatalf("push --project gateway: %v\n%s", err, out)
+	}
+	if out, err := runAgni(t, "projects", "add", "other", "designs/gateway", "--remote", url); err != nil {
+		t.Fatalf("projects add other designs/gateway: %v\n%s", err, out)
+	}
+	// gateway-rev-b's design.yaml names gateway's series, so it appends revision 2 to it.
+	board := filepath.Join(tut, "boards", "gateway-rev-b")
+	warning := regexp.MustCompile(`warning: (series/\w+) sits in projects/other, which does not apply it, so a check of the design does not apply rulesets/gateway; add it with agni projects rulesets other gateway, or move the series into projects/gateway, which applies it, with agni projects add gateway designs/[\w-]+`)
+	for _, run := range []string{"the append", "a later push of the board"} {
+		out, err := runDesigns(t, url, "push", board, "--append", "--yes")
+		if err != nil {
+			t.Fatalf("%s: push of gateway-rev-b: %v\n%s", run, err, out)
+		}
+		if !warning.MatchString(out) {
+			t.Errorf("%s printed\n%s\nwant a warning naming the series, projects/other, rulesets/gateway and the fixes", run, out)
+		}
+	}
+	if d, s := countDesignsAndSeries(t, url); d != 3 || s != 1 {
+		t.Errorf("the server keeps %d designs and %d series; want three revisions of one series", d, s)
+	}
+	if p := seriesProject(t, url, "designs/gateway-rev-b"); p != "projects/other" {
+		t.Errorf("designs/gateway-rev-b's series sits in %q; want projects/other, where the append left it", p)
 	}
 }
