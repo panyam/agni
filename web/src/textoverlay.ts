@@ -1,4 +1,5 @@
 import { DEFAULT_FONT_STACK, type Label, type Image } from "./packed.js";
+import { captionNotes, type CaptionMode } from "./cellcaption.js";
 import type { CameraView } from "./camera.js";
 import type { Turn } from "./orient.js";
 import type { Vec3 } from "./stackcamera.js";
@@ -158,6 +159,10 @@ export function turnedOverlayCss(view: CameraView, cssW: number, cssH: number, d
 // lockstep with the canvas, so a frame costs one style write and no per-node relayout.
 // pointer-events are off, so the layer never intercepts canvas input. hide() removes it in
 // non-WebGL modes.
+// CAPTION_MARK_FILL colours the ≠ after a caption that isn't its part's MPN. Amber reads on the light
+// and the dark page.
+const CAPTION_MARK_FILL = "#d97706";
+
 export class TextOverlay {
   private svg: SVGSVGElement;
   // Per-sheet divisor from bakeDivisor (see SAFE_FONT_UNITS). update() multiplies the CSS scale by it.
@@ -208,6 +213,8 @@ export class TextOverlay {
       this.svg.appendChild(el);
     }
     this.labelEls = [];
+    this.labels = labels;
+    this.marked = [];
     this.occluded = new Set();
     for (const l of labels) {
       const entry = { x: l.x, y: l.y, group: l.group ?? 0, els: [] as SVGElement[] };
@@ -378,6 +385,51 @@ export class TextOverlay {
   private applyHidden(): void {
     for (const el of this.svg.querySelectorAll<SVGElement>("[data-group]")) {
       el.style.display = this.hidden.has(Number(el.getAttribute("data-group"))) ? "none" : "";
+    }
+  }
+
+  // labels are the sheet's labels, in setContent's order, and marked the indexes of the captions
+  // markCaptions changed.
+  private labels: readonly Label[] = [];
+  private marked: number[] = [];
+
+  // markCaptions marks each Cell caption on the drawn sheet that differs from its part's MPN (agni
+  // issue 2581). The caption shows its text for the mode, a small ≠ after it, and the note's hover
+  // text, and it takes the pointer so hovering shows the part's MPN. Captions from an earlier call go
+  // back to the export's text first. A null mpnOf marks none.
+  markCaptions(mpnOf: ((refDes: string) => string | undefined) | null, mode: CaptionMode): void {
+    const notes = mpnOf ? captionNotes(this.labels, mpnOf, mode) : [];
+    for (const i of this.marked) {
+      const el = this.labelEls[i]?.els[0];
+      const l = this.labels[i];
+      if (!el || !l) continue;
+      el.textContent = "";
+      if (l.runs.length > 0) appendRuns(el, l.runs);
+      else el.textContent = l.text;
+      el.removeAttribute("data-caption-differs");
+      el.style.pointerEvents = "";
+      el.style.cursor = "";
+    }
+    this.marked = [];
+    for (const n of notes) {
+      const el = this.labelEls[n.label]?.els;
+      // A caption drawn on several lines keeps the export's text, since the note is one line.
+      if (!el || el.length !== 1) continue;
+      const t = el[0];
+      t.textContent = n.text;
+      const mark = document.createElementNS(SVGNS, "tspan");
+      mark.setAttribute("class", "caption-mark");
+      mark.setAttribute("baseline-shift", "super");
+      mark.setAttribute("font-size", "70%");
+      mark.setAttribute("fill", CAPTION_MARK_FILL);
+      mark.textContent = "\u2009\u2260";
+      const title = document.createElementNS(SVGNS, "title");
+      title.textContent = n.title;
+      t.append(mark, title);
+      t.setAttribute("data-caption-differs", n.refDes);
+      t.style.pointerEvents = "auto";
+      t.style.cursor = "help";
+      this.marked.push(n.label);
     }
   }
 

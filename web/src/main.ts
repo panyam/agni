@@ -1005,6 +1005,8 @@ class AppRoot extends BaseComponent {
       // The trace pickers list the parts and pins Properties has already read.
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));
+        // A Cell caption that names a library cell rather than its part's MPN is marked (agni 2581).
+        canvas.setCaptions(inv ? (ref) => inv.components.get(ref)?.mpn : null, "export");
         findBox.setEntries(inv ? findEntries(inv) : []);
         // A newly read design has a board of its own, so the names forget the old one's features.
         surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));

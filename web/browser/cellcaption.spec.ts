@@ -1,0 +1,50 @@
+// A part captioned by its library cell rather than its MPN is marked on the drawing (agni issue 2581).
+// The design is readers/edif/testdata/caption-vs-mpn.eds, the issue's one-part board. U1's caption
+// reads 40012345, the cell's name, and U1's MPN, TLV70033DDCR, is a hidden property. The engine packs
+// the caption as kind "cell" with U1 as its part, and the viewer joins it to the MPN Properties read.
+
+import { beforeAll, afterAll, describe, expect, it, inject } from "vitest";
+import type { Browser, Page } from "playwright-core";
+import { launch, withPage } from "./browser.js";
+
+const base = (): string => inject("baseUrl");
+
+let browser: Browser;
+beforeAll(async () => {
+  browser = await launch();
+}, 120_000);
+afterAll(async () => {
+  await browser?.close();
+});
+
+const DESIGN = "edif/caption-vs-mpn.eds";
+
+async function open(page: Page, q: string): Promise<void> {
+  await page.goto(`${base()}/mounts/${DESIGN}/view?${q}`, { waitUntil: "networkidle" });
+  await page.waitForSelector(".sheet-tile", { state: "attached", timeout: 60_000 });
+  await page.waitForFunction(() => !document.getElementById("render-busy")?.dataset.busy, null, { timeout: 60_000 });
+}
+
+// marked lists each marked caption: its part, its text with the mark, and its hover text.
+const marked = (page: Page) =>
+  page.$$eval("#text-overlay text[data-caption-differs]", (els) =>
+    els.map((el) => ({ ref: el.getAttribute("data-caption-differs"), text: el.textContent ?? "", title: el.querySelector("title")?.textContent ?? "" })),
+  );
+
+describe("a Cell caption that is not its part's MPN", () => {
+  for (const engine of ["server", "wasm"]) {
+    it(`keeps the export's caption, marks it, and names the MPN on hover (${engine} engine)`, async () => {
+      await withPage(browser, async (page) => {
+        await open(page, `mode=webgl${engine === "wasm" ? "&engine=wasm" : ""}`);
+        await expect.poll(() => marked(page).then((m) => m.length), { timeout: 30_000 }).toBe(1);
+        const [u1] = await marked(page);
+        expect(u1.ref).toBe("U1");
+        expect(u1.text.startsWith("40012345")).toBe(true);
+        expect(u1.text).toContain("≠");
+        expect(u1.title).toContain("MPN TLV70033DDCR");
+        // The caption takes the pointer, so the browser shows its title on hover.
+        expect(await page.locator("text[data-caption-differs=U1]").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("auto");
+      });
+    }, 180_000);
+  }
+});
