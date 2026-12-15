@@ -495,6 +495,12 @@ width, via drill, and layer, so a single cited query can span board, netlist, an
 once, for example finding a net routed thinner than 0.25 mm that carries a part rated for high
 current.
 
+The drawing tier works the same way (agni issue 2591). `component.sheet`, `net.sheet` and
+`pin.sheet` project the sheets a `check.Drawing` names for each entity. The service attaches one to
+the model with `check.WithDrawing`, from the sheet index a finding's badges read, and only for a
+query whose `query.Calls` names one of the three. A check run attaches none, so `check.Available`
+reports a rule reading the drawing tier not applicable there.
+
 ## What the kernel cannot do, and what is actually slow
 
 A rule body is already subgraph matching. A conjunctive query over a labelled graph is graph pattern

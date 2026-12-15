@@ -19,7 +19,18 @@ const (
 	// while any symbol is unresolved, because a placement that lost its pins is indistinguishable
 	// from one that was never wired (WS1-052).
 	TierConnectivity FactTier = "connectivity"
+	// TierDrawing is the schematic-drawing tier, the sheets that draw each entity (agni issue 2591).
+	// A host attaches it per request with WithDrawing, and only for a query that reads it.
+	TierDrawing FactTier = "drawing"
 )
+
+// drawingTierRelations names the drawing tier's relations. Their prefixes are the netlist's, so
+// only the names say which they are. The names are literals for the reason paramTierRelations gives.
+var drawingTierRelations = map[string]bool{
+	"component.sheet": true, // RelComponentSheet
+	"net.sheet":       true, // RelNetSheet
+	"pin.sheet":       true, // RelPinSheet
+}
 
 // paramTierRelations names relations that carry datasheet-joined data without a "param" prefix.
 // The prefix test misses them, and they are just as absent without a seeded set. They gate the
@@ -47,6 +58,9 @@ func TierOf(fact string) FactTier {
 	}
 	if strings.HasPrefix(fact, "board.") {
 		return TierBoard
+	}
+	if drawingTierRelations[fact] {
+		return TierDrawing
 	}
 	for _, p := range connectivityFactPrefixes {
 		if strings.HasPrefix(fact, p) {

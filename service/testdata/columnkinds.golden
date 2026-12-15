@@ -10,6 +10,8 @@ board.layer	arg0=net	kind="net"	kindVar=""	ref=-
 board.layer	arg1=layer	kind=""	kindVar=""	ref=-
 board.length	arg0=net	kind="net"	kindVar=""	ref=-
 board.length	arg1=mm	kind=""	kindVar=""	ref=-
+board.mount_layer	arg0=ref_des	kind="component"	kindVar=""	ref=-
+board.mount_layer	arg1=layer	kind=""	kindVar=""	ref=-
 board.part_distance	arg0=from	kind="component"	kindVar=""	ref=-
 board.part_distance	arg1=part	kind="component"	kindVar=""	ref=-
 board.part_distance	arg2=centre_mm	kind=""	kindVar=""	ref=-
@@ -61,6 +63,8 @@ component.property	arg1=key	kind=""	kindVar=""	ref=-
 component.property	arg2=value	kind=""	kindVar=""	ref=-
 component.property	arg3=source	kind=""	kindVar=""	ref=-
 component.property	arg4=producer	kind=""	kindVar=""	ref=-
+component.sheet	arg0=ref_des	kind="component"	kindVar=""	ref=-
+component.sheet	arg1=sheet	kind=""	kindVar=""	ref=-
 component.two_terminal	arg0=r	kind="component"	kindVar=""	ref=-
 component.two_terminal	arg1=a	kind="net"	kindVar=""	ref=-
 component.two_terminal	arg2=b	kind="net"	kindVar=""	ref=-
@@ -162,6 +166,8 @@ net.role	arg1=role	kind=""	kindVar=""	ref=-
 net.route	arg0=from	kind="net"	kindVar=""	ref=-
 net.route	arg1=net	kind="net"	kindVar=""	ref=-
 net.route	arg2=path	kind=""	kindVar=""	ref=-
+net.sheet	arg0=net	kind="net"	kindVar=""	ref=-
+net.sheet	arg1=sheet	kind=""	kindVar=""	ref=-
 net.signal_level	arg0=net	kind="net"	kindVar=""	ref=-
 net.signal_level	arg1=volts	kind=""	kindVar=""	ref=-
 net.supply_rail	arg0=net	kind="net"	kindVar=""	ref=-
@@ -271,6 +277,9 @@ pin.property	arg5=producer	kind=""	kindVar=""	ref=-
 pin.role	arg0=ref_des	kind="component"	kindVar=""	ref=-
 pin.role	arg1=pin	kind="pin"	kindVar=""	ref=?a0
 pin.role	arg2=role	kind=""	kindVar=""	ref=-
+pin.sheet	arg0=ref_des	kind="component"	kindVar=""	ref=-
+pin.sheet	arg1=pin	kind="pin"	kindVar=""	ref=?a0
+pin.sheet	arg2=sheet	kind=""	kindVar=""	ref=-
 pin.type	arg0=ref_des	kind="component"	kindVar=""	ref=-
 pin.type	arg1=pin	kind="pin"	kindVar=""	ref=?a0
 pin.type	arg2=etype	kind=""	kindVar=""	ref=-

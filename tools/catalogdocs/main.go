@@ -65,6 +65,7 @@ var ruleCategoryOrder = []string{
 // relationKindOrder is the fixed display order for the relations index, matching the picker order.
 var relationKindOrder = []string{
 	query.KindNetlist,
+	query.KindDrawing,
 	query.KindBoard,
 	query.KindDatasheet,
 	query.KindDerived,

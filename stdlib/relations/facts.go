@@ -81,6 +81,16 @@ const (
 	RelBoardLayer      = "board.layer"       // board.layer(net, layer): a layer the net's copper occupies. doc: facts/docs/board.layer.md
 	RelBoardCopper     = "board.copper"      // board.copper(net, layer, kind): the net has copper of a kind (track, via, pour) on a layer. doc: facts/docs/board.copper.md
 	RelBoardZone       = "board.zone"        // board.zone(net, layer): a zone the designer drew for the net on a layer. doc: facts/docs/board.zone.md
+	// board.mount_layer is the side a part sits on, named as the copper layer its placement names,
+	// so the board relations share board.layer's layer names (agni issue 2591).
+	RelBoardMountLayer = "board.mount_layer" // board.mount_layer(ref_des, layer): the copper layer a part is mounted on. doc: facts/docs/board.mount_layer.md
+
+	// Drawing-tier relations (agni issue 2591) name the schematic sheets that draw an entity, by the
+	// id a viewer opens the sheet with. They answer from the host's check.Drawing, so a query places
+	// an entity where its finding badges it, and they are empty on a model without one.
+	RelComponentSheet = "component.sheet" // component.sheet(ref_des, sheet): a sheet draws one of the part's units. doc: facts/docs/component.sheet.md
+	RelNetSheet       = "net.sheet"       // net.sheet(net, sheet): a sheet draws the net. doc: facts/docs/net.sheet.md
+	RelPinSheet       = "pin.sheet"       // pin.sheet(ref_des, pin, sheet): a sheet draws the pin's unit. doc: facts/docs/pin.sheet.md
 
 	// Pin-level and per-net netlist relations (WS3-038), each a projection of an existing Model
 	// method. pin.net is absent for an unconnected pin, so `not pin.net(?r,?p,?_)` reads as
@@ -352,7 +362,11 @@ var modelTiers = []struct {
 	)},
 	{facts.KindBoard, []facts.TierProjector{
 		boardFacts,
+		mountLayerFacts,
 	}},
+	{facts.KindDrawing, plain(
+		drawingFacts,
+	)},
 }
 
 // sortFacts orders fact rows by (relation, subject, object), for both Facts and SpecLibFacts.
@@ -1524,6 +1538,44 @@ func hasNetClassFacts(m check.Model) []facts.Row {
 	return nil
 }
 
+// drawingFacts projects the drawing tier (agni issue 2591). It asks the model's check.Drawing which
+// sheets draw each component, net and part-type pin, so its rows are what a finding's sheet badges
+// say. A pin answers its own unit's sheets. A net answers every sheet that draws it, a power symbol
+// included, and two nets sharing a name answer their sheets together. It is empty without a drawing.
+func drawingFacts(m check.Model) []facts.Row {
+	d := check.DrawingOf(m)
+	if d == nil {
+		return nil
+	}
+	var out []facts.Row
+	seen := map[[4]string]bool{}
+	add := func(rel, subject, object, value string) {
+		k := [4]string{rel, subject, object, value}
+		if seen[k] {
+			return
+		}
+		seen[k] = true
+		out = append(out, facts.Row{Relation: rel, Subject: subject, Object: object, Value: value, Cites: cite("sheet " + value)})
+	}
+	for _, c := range m.Components() {
+		for _, s := range d.SheetsOf(check.ComponentEntity(c.GetRefDes())) {
+			add(RelComponentSheet, c.GetRefDes(), "", s)
+		}
+	}
+	for _, n := range m.Nets() {
+		for _, s := range d.SheetsOf(check.NetEntity(n)) {
+			add(RelNetSheet, n.GetName(), "", s)
+		}
+	}
+	for _, p := range m.Pins() {
+		ref := p.Component.GetRefDes()
+		for _, s := range d.SheetsOf(check.PinEntity(ref, p.Designator)) {
+			add(RelPinSheet, ref, p.Designator, s)
+		}
+	}
+	return out
+}
+
 // boardFacts projects the board tier (WS1-006). Per net it emits the MINIMUM track width and via
 // drill, in metres with mm text, and the layers its copper occupies. It is empty without a board
 // tier. The cite names the board net, since a derived BoardNet has no file span. A board it cannot
@@ -1572,6 +1624,28 @@ func boardFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
 		}
 		seen[k] = true
 		out = append(out, facts.Row{Relation: RelBoardZone, Subject: z.Net, Object: z.Layer, Cites: cite("board zone " + z.Net + " on " + z.Layer)})
+	}
+	return out, nil
+}
+
+// mountLayerFacts projects board.mount_layer, the copper layer each placed part sits on (agni issue
+// 2591). It is the layer LocateSubjects answers for a part on the board, which reads the same
+// placement layer. A placement that names no layer gets no row. A through-hole part's pads span
+// every copper layer, so its mount layer is the one fact that says its side.
+func mountLayerFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
+	placed, err := m.Board().Placements(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []facts.Row
+	seen := map[string]bool{}
+	for _, pl := range placed {
+		ref, layer := pl.GetRefDes(), pl.GetLayer()
+		if ref == "" || layer == "" || seen[ref] {
+			continue
+		}
+		seen[ref] = true
+		out = append(out, facts.Row{Relation: RelBoardMountLayer, Subject: ref, Object: layer, Cites: cite("board placement " + ref)})
 	}
 	return out, nil
 }

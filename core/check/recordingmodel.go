@@ -97,6 +97,12 @@ func (r *RecordingModel) BoardUnitsPerMm() float64 {
 	return r.Model.BoardUnitsPerMm()
 }
 
+// Drawing reads the drawing tier. It is the drawing attached to the inner model, nil when none is.
+func (r *RecordingModel) Drawing() Drawing {
+	r.note(TierDrawing)
+	return DrawingOf(r.Model)
+}
+
 // Pins reads the connectivity tier, everything sourced from a component's pins. A placement that
 // lost its symbol has none of it.
 func (r *RecordingModel) Pins() []PinInst {

@@ -9,11 +9,18 @@ import (
 	"github.com/panyam/agni/core/param"
 )
 
-// tierModel has a row in every tier: a capacitor's datasheet rating and a board's copper.
+// tierModel has a row in every tier: a capacitor's datasheet rating, a board's copper and the
+// sheets that draw it.
 func tierModel() check.Model {
 	set := param.ParamSet{"DEMO-CAP-6V3": capSpec("DEMO-CAP-6V3", 6.3)}
-	return check.NewModel(capDesign("+10V", "DEMO-CAP-6V3"), check.WithParamProvider(set), check.WithBoard(drcBoard()))
+	m := check.NewModel(capDesign("+10V", "DEMO-CAP-6V3"), check.WithParamProvider(set), check.WithBoard(drcBoard()))
+	return check.WithDrawing(m, oneSheet("/Power"))
 }
+
+// oneSheet is a drawing that draws everything on one sheet.
+type oneSheet string
+
+func (s oneSheet) SheetsOf(check.Entity) []string { return []string{string(s)} }
 
 // TestModelTiersMatchTheCatalog holds each tier's rows to the relations the catalog files under its
 // Kind, and the tiers together to Facts. A projector filed under the wrong tier would hide its rows
@@ -25,7 +32,7 @@ func TestModelTiersMatchTheCatalog(t *testing.T) {
 		kindOf[info.Name] = info.Kind
 	}
 	var union []facts.Row
-	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard} {
+	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard, facts.KindDrawing} {
 		rows := mustTier(m, kind)
 		if len(rows) == 0 {
 			t.Errorf("tier %s projects no row on the fixture, so it proves nothing", kind)
@@ -69,7 +76,7 @@ func TestTheNetlistTierReadsNoGatedTier(t *testing.T) {
 // capacity (agni issue 2138).
 func TestAModelTierIsSizedExactly(t *testing.T) {
 	m := tierModel()
-	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard} {
+	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard, facts.KindDrawing} {
 		rows := mustTier(m, kind)
 		if len(rows) < 2 {
 			t.Fatalf("tier %s projects %d rows on the fixture, too few to regrow", kind, len(rows))

@@ -300,6 +300,7 @@ export interface EntityQueryItem {
 // them to core/facts/testdata/kind_order.json (agni issue 1045). The client owns only the labels.
 export const RELATION_KINDS: readonly { key: string; label: string }[] = [
   { key: "netlist", label: "Netlist" },
+  { key: "drawing", label: "Drawing" },
   { key: "board", label: "Board" },
   { key: "datasheet", label: "Datasheet" },
   { key: "derived", label: "Library" },

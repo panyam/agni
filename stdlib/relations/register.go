@@ -58,6 +58,9 @@ var builtinSchema = map[string][]facts.Field{
 	RelParamPinRelation: {facts.FieldSubject, facts.FieldObject, facts.FieldValue, facts.FieldQualifier, facts.FieldMin, facts.FieldNum}, // param.pin_relation(mpn, subject_pin, reference_pin, modality, min, max)
 	RelPartAudience:     {facts.FieldSubject, facts.FieldObject},                                                                         // part.audience(mpn, who)
 	RelComponentOnNet:   {facts.FieldSubject, facts.FieldObject},                                                                         // component.net(ref, net)
+	RelComponentSheet:   {facts.FieldSubject, facts.FieldValue},                                                                          // component.sheet(ref, sheet)
+	RelNetSheet:         {facts.FieldSubject, facts.FieldValue},                                                                          // net.sheet(net, sheet)
+	RelPinSheet:         {facts.FieldSubject, facts.FieldObject, facts.FieldValue},                                                       // pin.sheet(ref, pin, sheet)
 	// Pin tier (WS3-038), pin-granular relations queryable with no evaluator change.
 	RelPin:               {facts.FieldSubject, facts.FieldObject},                   // component.pin(ref, pin)
 	RelPinRole:           {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // pin.role(ref, pin, role)
@@ -129,6 +132,7 @@ var builtinSchema = map[string][]facts.Field{
 	RelBoardLayer:      {facts.FieldSubject, facts.FieldObject},                   // board.layer(net, layer)
 	RelBoardCopper:     {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // board.copper(net, layer, kind)
 	RelBoardZone:       {facts.FieldSubject, facts.FieldObject},                   // board.zone(net, layer)
+	RelBoardMountLayer: {facts.FieldSubject, facts.FieldObject},                   // board.mount_layer(ref, layer)
 }
 
 // builtinCatalog is the human-facing metadata for the built-in relations: the picker's name, arg
@@ -137,6 +141,9 @@ var builtinSchema = map[string][]facts.Field{
 // net.route in walk.go and the str.* string tests with the vocabulary itself.
 var builtinCatalog = []facts.RelationInfo{
 	{Name: "component.mpn", Args: []string{"ref_des", "mpn"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the design-side part identity (manufacturer part number)", Kind: facts.KindNetlist},
+	{Name: "component.sheet", Args: []string{"ref_des", "sheet"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a schematic sheet draws one of the part's units", Kind: facts.KindDrawing},
+	{Name: "net.sheet", Args: []string{"net", "sheet"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a schematic sheet draws the net, by a wire, a label or a power symbol", Kind: facts.KindDrawing},
+	{Name: "pin.sheet", Args: []string{"ref_des", "pin", "sheet"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}}, Summary: "a schematic sheet draws the unit the pin belongs to", Kind: facts.KindDrawing},
 	{Name: "component.net", Args: []string{"ref_des", "net"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "net": {Entity: check.KindNet}}, Summary: "a component sits on a net", Kind: facts.KindNetlist},
 	{Name: "entity", Args: []string{"name", "kind"}, ArgKinds: map[string]facts.ArgKind{"name": {KindArg: "kind"}, "kind": {ValidOptions: []string{check.KindComponent, check.KindNet, check.KindBus}}}, Summary: "a thing exists in the design under this name, with kind one of component/net/bus. The relation to start a name search from, since every other one ranges over an association and so misses whatever it does not reach (a part with no connections, a net with nothing on it)", Kind: facts.KindNetlist},
 	{Name: "net.max_voltage", Args: []string{"net", "volts"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "volts": {Unit: unitVolt}}, Summary: "a net's declared rail voltage", Kind: facts.KindNetlist},
@@ -144,6 +151,7 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "net.signal_level", Args: []string{"net", "volts"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "volts": {Unit: unitVolt}}, Summary: "the signalling level a NON-RAIL net's name declares, the other half of net.nominal_voltage. A house convention that encodes a level into a signal net's name lands here rather than being read as a rail nominal; a regulator internal is on neither relation", Kind: facts.KindNetlist},
 	{Name: "board.layer", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a net appears on a board copper layer", Kind: facts.KindBoard},
 	{Name: "board.copper", Args: []string{"net", "layer", "kind"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "kind": {ValidOptions: []string{"track", "via", "pour"}}}, Summary: "a net has copper of a kind (track, via or pour) on a board layer, as etched", Kind: facts.KindBoard},
+	{Name: "board.mount_layer", Args: []string{"ref_des", "layer"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the copper layer a part's body is mounted on, which names its side in board.layer's layer names", Kind: facts.KindBoard},
 	{Name: "board.zone", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the designer drew a zone to be filled with a net on a board layer; intent, not copper", Kind: facts.KindBoard},
 	{Name: "board.track_width", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a copper track's width on a net (metres, shown in mm)", Kind: facts.KindBoard},
 	{Name: "board.via_drill", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a via's drill diameter on a net (metres, shown in mm)", Kind: facts.KindBoard},

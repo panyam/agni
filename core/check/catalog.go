@@ -444,6 +444,11 @@ func available(r *Rule, m Model, params bool) (ok bool, reason string) {
 			// geometry-less export, and its empty tier keeps the rules silent.
 			return false, NoBoardReason
 		}
+		if TierOf(fact) == TierDrawing && m != nil && DrawingOf(m) == nil {
+			// A check run attaches no drawing, so the drawing relations answer no rows there, and a
+			// rule over them would pass on nothing (agni issue 2591).
+			return false, NoDrawingReason
+		}
 	}
 	// Source-format capability gate (WS3-096). Imagine a rule that infers a defect from the ABSENCE
 	// of a construct, on a format that cannot express the construct. It returns no findings, and a

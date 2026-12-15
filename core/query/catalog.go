@@ -18,6 +18,7 @@ type RelationInfo = facts.RelationInfo
 const (
 	KindNetlist   = facts.KindNetlist
 	KindBoard     = facts.KindBoard
+	KindDrawing   = facts.KindDrawing
 	KindDatasheet = facts.KindDatasheet
 	KindPredicate = facts.KindPredicate
 	KindDerived   = facts.KindDerived
