@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -290,5 +291,50 @@ func TestAReportReadsUnderItsProjectsDefaultLibraries(t *testing.T) {
 	}
 	if got := report(); !slices.Equal(got, []string{"libraries/gateway"}) {
 		t.Errorf("a report's libraries once the project names none = %v; want gw's own alone", got)
+	}
+}
+
+// A snapshot of a stored design's entry, named by its path, reads the design by name, so a serve
+// replica finds the parts ingest prepared for it (agni issue 2627). Another file of the design still
+// reads by its path.
+func TestIngestingADesignsEntryPathNamesTheDesign(t *testing.T) {
+	ctx := context.Background()
+	srv := designServer(t, t.TempDir(), t.TempDir())
+	project := tutorialProject(t)
+	pushProject(t, srv.URL, project)
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"); err != nil {
+		t.Fatalf("designs push: %v\n%s", err, out)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
+	d, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
+	if err != nil || d.GetEntryUri() == "" {
+		t.Fatalf("GetDesign(designs/gw) = %v, %v; want an entry", d, err)
+	}
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.URL)
+	got, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: d.GetEntryUri()}})
+	if err != nil || got.GetDesign() != "designs/gw" || got.GetUri() != "" {
+		t.Errorf("ingesting %s = design %q, uri %q, %v; want designs/gw and no uri", d.GetEntryUri(), got.GetDesign(), got.GetUri(), err)
+	}
+	// The board is another artifact of the design, beside the entry's in the design's view.
+	arts, err := designs.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/gw"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	board := ""
+	for _, a := range arts.GetArtifacts() {
+		for _, f := range a.GetFiles() {
+			if strings.HasSuffix(f.GetPath(), ".kicad_pcb") {
+				view := d.GetEntryUri()[:strings.LastIndex(d.GetEntryUri(), "/")]
+				view = view[:strings.LastIndex(view, "/")]
+				board = view + "/" + path.Base(a.GetName()) + "/" + f.GetPath()
+			}
+		}
+	}
+	if board == "" {
+		t.Fatalf("designs/gw holds no board among %v", arts.GetArtifacts())
+	}
+	got, err = snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: board}})
+	if err != nil || got.GetDesign() != "" || got.GetUri() != board {
+		t.Errorf("ingesting the design's board %s = design %q, uri %q, %v; want it read by its path", board, got.GetDesign(), got.GetUri(), err)
 	}
 }
