@@ -20,6 +20,7 @@ A comparison from a design's page works on a replicated server, the designs page
 ### Changed
 
 - New forms ask for no id, New design asks for a folder and an optional title, and a design list row has View and Details buttons (PR 2571).
+- agni builds against goapplib v0.8.36 (PR 2575).
 - An acknowledgement's reason is optional (PR 2572).
 - The viewer's top bar drops the project bar and the vocabulary picker's second label (PR 2574).
 
