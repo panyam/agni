@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -52,7 +53,7 @@ then reads its pages.`,
 			u := &upload.Uploader{Parts: sinks, Records: sinks}
 			rec, err := u.Create(cmd.Context(), upload.CreateRequest{
 				PDF: args[0], NoPDF: noPDF,
-				Datasheet: &dsapi.Datasheet{Title: title, Maker: maker, Covers: covers, Variants: mpns, SourceUrl: sourceURL},
+				Datasheet: &dsapi.Datasheet{Title: title, Maker: maker, Covers: covers, Variants: mpns, SourceUrl: sourceURL, FileName: filepath.Base(args[0])},
 			})
 			if err != nil {
 				return err

@@ -118,6 +118,22 @@ func TestCreateNeedsNoPDFAndIsIdempotent(t *testing.T) {
 	}
 }
 
+// A datasheet keeps the PDF's file name its creator picked, its base alone, so a page can print the
+// push command that sends its missing pages.
+func TestCreateKeepsThePDFsFileName(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	rec, err := f.store.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{
+		ContentHash: f.hash, PageCount: fixturePages, FileName: "downloads/../txb0104.pdf"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := f.store.GetDatasheet(ctx, &dsapi.GetDatasheetRequest{Name: rec.GetName()})
+	if err != nil || got.GetFileName() != "txb0104.pdf" {
+		t.Errorf("the datasheet's file name is %q (%v), want txb0104.pdf", got.GetFileName(), err)
+	}
+}
+
 // Pages need their datasheet, and only its PDF's pages are taken.
 func TestPagesNeedTheirDatasheetAndItsPDF(t *testing.T) {
 	ctx := signedIn("alice")

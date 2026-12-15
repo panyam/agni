@@ -102,6 +102,9 @@ message Datasheet {
   // pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
   // otherwise. Output only.
   string pdf_uri = 14;
+  // file_name is the PDF's file name as its creator picked it, such as "txb0104.pdf". It only
+  // prefills the `agnids push` command a page shows, since the server never sees the file.
+  string file_name = 15;
 }
 
 // DocumentCatalog is a doc-IR Document with its pages as parts: the Document's header and one
