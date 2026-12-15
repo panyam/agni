@@ -497,7 +497,7 @@ func writeSeriesLine(p, series string) error {
 // canWrite says whether push can write the file at p. It opens the file for writing and changes
 // nothing, so a read-only mount or a file without write permission answers false.
 func canWrite(p string) bool {
-	f, err := os.OpenFile(p, os.O_WRONLY, 0)
+	f, err := os.OpenFile(p, os.O_WRONLY, 0) // #nosec G304 -- the design.yaml in the folder the user pushed
 	if err != nil {
 		return false
 	}
