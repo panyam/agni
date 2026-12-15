@@ -97,7 +97,7 @@ func TestSheetRelationsAnswerWhatLocateSubjectsAnswersOnJetson(t *testing.T) {
 
 // The cross-probe project's where-drawn set answers every query it holds.
 func TestTheWhereDrawnSetAnswers(t *testing.T) {
-	out, err := runAgni(t, "query", "../../examples/cross-probe-project/boards/jetson-cut", "--set", "../../examples/cross-probe-project/queries/where-drawn.yaml", "--format", "markdown")
+	out, err := runAgni(t, "query", "../../examples/cross-probe-project/boards/jetson-cut", "--set", "../../examples/cross-probe-project/where-drawn.yaml", "--format", "markdown")
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}

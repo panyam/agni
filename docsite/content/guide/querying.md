@@ -786,7 +786,7 @@ drawn on `/Power`. A through-hole part's pads reach every layer, and its mount l
 the side its body is on.
 
 The engine reads the drawing only for a query that names a sheet relation, so any other query
-costs what it did. `examples/cross-probe-project/queries/where-drawn.yaml` is a query set of these
+costs what it did. `examples/cross-probe-project/where-drawn.yaml` is a query set of these
 questions.
 
 ### Follow a rail through passives (reaches)
