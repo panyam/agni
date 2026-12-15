@@ -8,6 +8,28 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.2] - 2026-12-14
+
+The release workflow publishes the Helm chart again, the Datasheets link opens the workbench, a chart install serves MCP at `/mcp`, and `regulator-output-exceeds-abs-max` no longer reads an absolute-maximum row as an output. Full write-up in [`RELEASES/v0.19.2.md`](RELEASES/v0.19.2.md).
+
+### Added
+
+- The chart serves MCP at `/mcp` by default, open to `mcp.trustedNetworks` (PR 2561).
+- `AGNI_WORKBENCH_URL` in the enterprise bundle (PR 2563).
+
+### Changed
+
+- `regulator-output-exceeds-abs-max` reads a regulator's output rows and the load's pin on the rail (PR 2560).
+- MCP links use `--public-url`, and the `designs` tool names stored designs as `designs/{design}` (PR 2561).
+- The acknowledge form requires a reason (PR 2565).
+
+### Fixed
+
+- `agni designs push` stores a design whose `design.yaml` can't be written (PR 2558).
+- The Datasheets link no longer doubles `/datasheets` (PR 2563).
+- A click under Acknowledged selects the finding (PR 2565).
+- `make team-up` links the workbench and restarts dev pods after a rebuild (PR 2564).
+
 ## [v0.19.1] - 2026-12-14
 
 A part whose maker matches no datasheet entry says so, agni's image carries `agnids`, the datasheet pods fit a platform's chart, and EDIF back-annotation in the top cell is read. Full write-up in [`RELEASES/v0.19.1.md`](RELEASES/v0.19.1.md).
