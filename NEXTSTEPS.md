@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-15, at `c20c810bf`.
+Last pruned 2026-12-15, at `b649ec72f`.
 
 ## At a glance
 
@@ -40,8 +40,10 @@ Last pruned 2026-12-15, at `c20c810bf`.
   parts boards need data for from agni's `ListDatasheetWork`, create with no upload, a datasheet's
   page with gaps and Upload pages printing the push commands). Next: #2595 (transcribe on a pushed
   datasheet), #2577 PR 2 (the same Uploader as `agnids serve --role prepare`, not in the chart),
-  #2537 (P1, specs, drafts and the listing into `--store`). #2591 (sheet and board relations) is in
-  progress.
+  #2537 (P1, specs, drafts and the listing into `--store`).
+- PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
+  drawing tier, read from LocateSubjects' sheet index and attached per query, and
+  `board.mount_layer`. Pad layers per part and pin are #2597.
 - **#2505, shared datasheet corpus** (9 of 11, active). PR 2527 (401dfe96a) closed #2523: agni
   reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
   PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
