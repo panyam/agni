@@ -42,6 +42,7 @@ func libraryConfigOf(cfg *webapi.AnalysisConfig) *webapi.LibraryConfig {
 		LibraryDocs:    cfg.GetLibraryDocs(),
 		Bom:            cfg.GetBom(),
 		Lexicon:        cfg.GetConventions().GetLexicon(),
+		ApprovedParts:  cfg.GetApprovedParts(),
 	}
 }
 
@@ -54,6 +55,7 @@ func libraryRecord(l *webapi.LibraryConfig) *storepb.KeptRecord {
 		LibraryModules: l.GetLibraryModules(),
 		LibraryDocs:    l.GetLibraryDocs(),
 		Bom:            l.GetBom(),
+		ApprovedParts:  l.GetApprovedParts(),
 	}
 	if l.GetLexicon() != nil {
 		cfg.Conventions = &configpb.NamingConvention{Lexicon: l.GetLexicon()}

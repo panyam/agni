@@ -18,6 +18,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/query"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/stdlib/profiles"
@@ -78,6 +79,10 @@ type Overlay struct {
 	// through the design and its merged config.
 	Bom        mounts.URI
 	BomMapping *configpb.BomMapping
+	// ApprovedParts are the parts the design's project, packs and request approve, each with the
+	// maker parts it may be built with (agni issue 2503). A design read under this overlay carries
+	// them. They are in the identity through the merged config, the packs and the request.
+	ApprovedParts []*ir.ApprovedPart
 	// BoardProject is the first `.kicad_pcb` among the design's declared companions, zero when there
 	// is none (agni issue 1107). A design read under this overlay takes that board's `.kicad_pro`
 	// rules and net classes when its entry declares none. It is in the identity through the design.
@@ -263,6 +268,9 @@ func (o Overlay) ReadOptions() []ReadOption {
 	}
 	if !o.Bom.IsZero() {
 		opts = append(opts, WithBom(o.Bom, o.BomMapping))
+	}
+	if len(o.ApprovedParts) > 0 {
+		opts = append(opts, WithApprovedParts(o.ApprovedParts))
 	}
 	if !o.BoardProject.IsZero() {
 		opts = append(opts, WithBoardProject(o.BoardProject))
@@ -467,6 +475,7 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 	// request proto nor the project proto holds it, so the identity names it here.
 	id.addProto("inherited-config", merged)
 	var o Overlay
+	o.ApprovedParts = merged.GetApprovedParts()
 	if resolver != nil {
 		cfg, err := resolver.ResolveConfig(ctx, merged, configNamespace(p, d))
 		if err != nil {
@@ -618,6 +627,7 @@ func mergeConfig(a, b *webapi.AnalysisConfig) *webapi.AnalysisConfig {
 		Checklists:     mergeChecklists(a.GetChecklists(), b.GetChecklists()),
 		Intent:         a.GetIntent(),
 		Bom:            a.GetBom(),
+		ApprovedParts:  layerApproved(a.GetApprovedParts(), b.GetApprovedParts(), true),
 	}
 	if b.GetConventions() != nil {
 		out.Conventions = b.GetConventions()
@@ -633,6 +643,32 @@ func mergeConfig(a, b *webapi.AnalysisConfig) *webapi.AnalysisConfig {
 	out.EdgeClasses = mergeByName(a.GetEdgeClasses(), b.GetEdgeClasses())
 	out.GroupKinds = mergeByName(a.GetGroupKinds(), b.GetGroupKinds())
 	out.Asserts = mergeAsserts(a.GetAsserts(), b.GetAsserts())
+	return out
+}
+
+// layerApproved layers add's approved parts over base's by part number. With addWins, an entry of
+// add replaces base's entry of the same part number. Without it, add only fills the part numbers base
+// lacks. base's order is kept and add's new entries follow.
+func layerApproved(base, add []*ir.ApprovedPart, addWins bool) []*ir.ApprovedPart {
+	if len(add) == 0 {
+		return base
+	}
+	out := slices.Clone(base)
+	at := map[string]int{}
+	for i, ap := range out {
+		at[param.MPNKey(ap.GetPartNumber())] = i
+	}
+	for _, ap := range add {
+		k := param.MPNKey(ap.GetPartNumber())
+		if i, ok := at[k]; ok {
+			if addWins {
+				out[i] = ap
+			}
+			continue
+		}
+		at[k] = len(out)
+		out = append(out, ap)
+	}
 	return out
 }
 
@@ -745,7 +781,7 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 	// alone.
 	if reqOv.Lexicon == nil && len(reqOv.Sources) == 0 && len(reqResolved.Sources) == 0 &&
 		reqResolved.Specs == nil && len(reqResolved.SymbolPaths) == 0 && len(reqResolved.Library) == 0 &&
-		len(reqResolved.DatasheetsLeftOut) == 0 &&
+		len(reqResolved.DatasheetsLeftOut) == 0 && len(reqCfg.GetApprovedParts()) == 0 &&
 		len(reqOv.Library) == 0 && len(reqOv.LibraryDocs) == 0 {
 		base.id = id
 		return base, nil
@@ -794,6 +830,9 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 	out.Library = append(append(append([]LibraryModule{}, out.Library...), reqResolved.Library...), reqOv.Library...)
 	out.LibraryDocs = mergeDocs(mergeDocs(out.LibraryDocs, reqResolved.LibraryDocs), reqOv.LibraryDocs)
 	out.Rules = append(slices.Clone(out.Rules), reqResolved.Rules...)
+	// A request's approved parts replace the design's of the same part number. A pack's fill only the
+	// part numbers the project and design leave, since a library is house style the project refines.
+	out.ApprovedParts = layerApproved(out.ApprovedParts, reqCfg.GetApprovedParts(), !chained)
 	out.Profiles = out.Profiles || reqResolved.Profiles
 	out.InterfaceProfiles = append(append([]profiles.Profile{}, out.InterfaceProfiles...), reqResolved.InterfaceProfiles...)
 	out.Intent = out.Intent || reqResolved.Intent || reqIntent != nil

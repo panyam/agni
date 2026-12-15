@@ -777,8 +777,12 @@ func AttachBoardProject(ctx context.Context, ld Loader, d *ir.Design, opts ...Re
 // issue 373). Every host's design read calls it after the configuration passes, the caching loader
 // inside its derive so the BOM file is among what the kept read touched. It replaces whatever BOM
 // the reader found, since a declared BOM is the team's own. Only IPC-2581 carries one in the file.
+// It also stamps the parts the design's libraries approve, with or without a BOM (agni issue 2503).
 func AttachBom(ctx context.Context, ld Loader, d *ir.Design, opts ...ReadOption) error {
 	o := ReadOpts(opts...)
+	if d != nil && len(o.ApprovedParts) > 0 {
+		d.ApprovedParts = o.ApprovedParts
+	}
 	if o.Bom == nil || d == nil {
 		return nil
 	}
