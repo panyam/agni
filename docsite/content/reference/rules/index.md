@@ -94,6 +94,7 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 | [bom-line-not-on-board](bom-line-not-on-board/) | built-in | warning | A bill of materials line orders a designator the netlist does not have. |
 | [bom-part-not-ordered](bom-part-not-ordered/) | built-in | error | A part on the board has no line in the bill of materials, so it is never ordered. |
 | [bom-quantity-mismatch](bom-quantity-mismatch/) | built-in | warning | A bill of materials line's quantity differs from the number of designators it lists. |
+| [dl/symbol-part-mismatch](dl-symbol-part-mismatch/) | datalog | info | A part's own part number differs from the one its library cell states. |
 
 ## integrity
 
