@@ -1,0 +1,41 @@
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="query-facts-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="query-facts-title">How a query answers. The schematic, the board and a datasheet are read into rows of facts, one relation each. A query joins those rows, and each answer row keeps the files its facts came from, so the answer can be checked against them.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">YOUR DESIGN</text>
+    <text x="170" y="20">FACTS</text>
+    <text x="456" y="20">THE ANSWER</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="120" height="36" rx="4"/>
+    <rect x="12" y="84" width="120" height="36" rx="4"/>
+    <rect x="12" y="138" width="120" height="36" rx="4"/>
+    <rect x="168" y="30" width="250" height="144" rx="4"/>
+    <rect x="454" y="30" width="174" height="144" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="11.5">
+    <text x="24" y="53">schematic</text>
+    <text x="24" y="107">board</text>
+    <text x="24" y="161">datasheet</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 132 48 L 166 60"/>
+    <path d="M 132 102 L 166 102"/>
+    <path d="M 132 156 L 166 146"/>
+    <path d="M 418 102 L 452 102"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="180" y="58">component.net(U1, +24V)</text>
+    <text x="180" y="80">component.mpn(U1, LM1117)</text>
+    <text x="180" y="102">net.max_voltage(+24V, 24)</text>
+    <text x="180" y="124">board.track_width(+24V, 0.2)</text>
+    <text x="180" y="146">param.max(LM1117, VIN, 20)</text>
+    <text x="466" y="58">U1  +24V  20 &lt; 24</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="466" y="84">from gateway.edn</text>
+    <text x="466" y="102">and the LM1117</text>
+    <text x="466" y="120">datasheet, page 3</text>
+  </g>
+  <text x="320" y="210" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">component.net(?r, ?n), component.mpn(?r, ?m), param.max(?m, "VIN", ?max),</text>
+  <text x="320" y="230" text-anchor="middle" font-size="11.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">net.max_voltage(?n, ?v), ?max &lt; ?v  =&gt;  ?r, ?n</text>
+</svg>

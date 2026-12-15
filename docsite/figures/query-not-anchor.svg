@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 230" role="img" aria-labelledby="query-not-anchor-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="query-not-anchor-title">An anchored not and an unanchored one. On the left, the variable ?r also appears in component.net, so not asks about each part in turn, and J1, which has no part number, is kept. On the right, ?tp appears nowhere else, so not asks whether the whole design has any test point. One test point anywhere drops every row, so agni refuses that query and names the variable.</title>
+  <g font-size="11.5" font-weight="600">
+    <text x="16" y="22" fill="var(--accent-color)">anchored: asks about each row</text>
+    <text x="336" y="22" fill="currentColor" opacity="0.8">unanchored: asks about the whole design</text>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.75">
+    <text x="16" y="44">component.net(?r, ?n),</text>
+    <text x="16" y="60">not component.mpn(?r, ?m)</text>
+    <text x="336" y="44">entity(?n, "net"),</text>
+    <text x="336" y="60">not component.class(?tp, "test_point")</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+    <rect x="12" y="72" width="296" height="120" rx="4"/>
+    <rect x="332" y="72" width="296" height="120" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="24" y="98">U1</text>
+    <text x="24" y="122">R1</text>
+    <text x="24" y="146">J1</text>
+  </g>
+  <g fill="currentColor" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.35" text-decoration="line-through">
+    <text x="344" y="98">+3V3</text>
+    <text x="344" y="122">GND</text>
+    <text x="344" y="146">USB_D+</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+    <text x="70" y="98">has LM1117, so dropped</text>
+    <text x="70" y="122">has RC0603, so dropped</text>
+    <text x="420" y="98">TP1 exists somewhere,</text>
+    <text x="420" y="122">so every row is dropped</text>
+  </g>
+  <text x="70" y="146" font-size="10.5" font-weight="600" fill="var(--accent-color)">no part number, so kept</text>
+  <text x="344" y="176" font-size="10.5" fill="var(--accent-color)" font-weight="600">agni refuses it and names ?tp</text>
+  <text x="16" y="216" font-size="10.5" fill="currentColor" opacity="0.6">A variable inside not must also appear outside it.</text>
+</svg>
