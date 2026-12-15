@@ -665,6 +665,7 @@ function fakeGl() {
     setHighlights: (specs: HighlightSpec[]) => (gl.specs = specs),
     setHiddenGroups: () => {},
     setRecolour: () => {},
+    setCaptions: () => {},
     setOrientation: (o: typeof gl.orientation) => (gl.orientation = o),
     setStrata: (rows: unknown[], fromBelow: boolean) => (gl.strata = { rows: rows.length, fromBelow }),
     showText: () => {},

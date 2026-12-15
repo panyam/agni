@@ -25,9 +25,10 @@ async function open(page: Page, q: string): Promise<void> {
   await page.waitForFunction(() => !document.getElementById("render-busy")?.dataset.busy, null, { timeout: 60_000 });
 }
 
-// marked lists each marked caption: its part, its text with the mark, and its hover text.
-const marked = (page: Page) =>
-  page.$$eval("#text-overlay text[data-caption-differs]", (els) =>
+// marked lists each marked caption: its part, its text with the mark, and its hover text. The WebGL
+// canvas draws text in #text-overlay and the SVG drawing in #svg-view.
+const marked = (page: Page, where = "#text-overlay") =>
+  page.$$eval(`${where} text[data-caption-differs]`, (els) =>
     els.map((el) => ({ ref: el.getAttribute("data-caption-differs"), text: el.textContent ?? "", title: el.querySelector("title")?.textContent ?? "" })),
   );
 
@@ -44,6 +45,42 @@ describe("a Cell caption that is not its part's MPN", () => {
         expect(u1.title).toContain("MPN TLV70033DDCR");
         // The caption takes the pointer, so the browser shows its title on hover.
         expect(await page.locator("text[data-caption-differs=U1]").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("auto");
+      });
+    }, 180_000);
+  }
+
+  it("marks the caption in the SVG drawing too, and swaps it there by the setting (agni issue 2584)", async () => {
+    await withPage(browser, async (page) => {
+      await open(page, "mode=svg");
+      await expect.poll(() => marked(page, "#svg-view").then((m) => m.length), { timeout: 30_000 }).toBe(1);
+      const [u1] = await marked(page, "#svg-view");
+      expect(u1.ref).toBe("U1");
+      expect(u1.text.startsWith("40012345")).toBe(true);
+      expect(u1.title).toContain("MPN TLV70033DDCR");
+      await page.click(".highlight-btn");
+      await page.locator(".captions-by-mpn").check();
+      await expect.poll(() => marked(page, "#svg-view").then((m) => m[0]?.text ?? ""), { timeout: 10_000 }).toMatch(/^TLV70033DDCR/);
+      await page.locator(".captions-by-mpn").uncheck();
+      await expect.poll(() => marked(page, "#svg-view").then((m) => m[0]?.text ?? ""), { timeout: 10_000 }).toMatch(/^40012345/);
+      expect(await marked(page, "#svg-view")).toHaveLength(1);
+    });
+  }, 180_000);
+
+  for (const renderer of ["svg", "webgl"]) {
+    it(`marks the caption in a sheet view beside the canvas (${renderer}, agni issue 2584)`, async () => {
+      await withPage(browser, async (page) => {
+        await open(page, "mode=svg&devpage=1");
+        await page.waitForFunction(() => "__agniViewerPage" in window, null, { timeout: 60_000 });
+        type Api = { location(): { sheet: string }; openSheetView(s: string, r: string): Promise<{ id: string }> };
+        const view = await page.evaluate(async (r) => {
+          const api = (window as unknown as { __agniViewerPage: Api }).__agniViewerPage;
+          return api.openSheetView(api.location().sheet, r);
+        }, renderer);
+        const inView = `[data-sheetview="${view.id}"]`;
+        await expect.poll(() => marked(page, inView).then((m) => m.length), { timeout: 30_000 }).toBe(1);
+        const [u1] = await marked(page, inView);
+        expect(u1.ref).toBe("U1");
+        expect(u1.title).toContain("MPN TLV70033DDCR");
       });
     }, 180_000);
   }

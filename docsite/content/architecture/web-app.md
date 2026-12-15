@@ -209,8 +209,10 @@ in the inventory Properties reads. When the caption differs from the MPN, ignori
 the caption gets a small amber ≠, and hovering it names the MPN. Highlight › Caption parts by MPN
 draws the MPN in the caption's place instead. The choice is kept in `localStorage`, and it changes
 the drawing only. A part with no MPN, or whose caption already names it, draws as the export drew
-it. The WebGL canvas marks captions. The SVG drawing and the sheet views beside the canvas do not
-yet.
+it. Every drawing marks captions: the canvas and each sheet view beside it, in WebGL and in SVG
+(agni issue 2584). The SVG drawing finds a caption through the `data-caption-ref` group
+`core/render/svg.go` wraps it in. One `CaptionState` holds the MPN lookup and the mode, and each
+drawing subscribes to it.
 
 ## The client
 

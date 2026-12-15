@@ -171,6 +171,12 @@ func drawSheetContent(c *svg.Canvas, g *geom.SchematicGeometry, sheet *geom.Shee
 			if !f.Visible || f.Origin == nil {
 				continue
 			}
+			// A Cell caption names its part, so the viewer can mark one that isn't the part's MPN (agni
+			// issue 2584).
+			cell := f.GetName() == "Cell" && pl.GetRefDes() != ""
+			if cell {
+				c.Group(svg.AEsc("data-caption-ref", pl.GetRefDes()))
+			}
 			// A field that names its own font draws in it, inside a group, so drawText keeps one form
 			// (agni issue 154).
 			if f.GetFont() != "" {
@@ -178,6 +184,9 @@ func drawSheetContent(c *svg.Canvas, g *geom.SchematicGeometry, sheet *geom.Shee
 			}
 			drawText(c, f.Value, g.GetTextMarkup(), tx(f.Origin.X), ty(f.Origin.Y), labelFont(f.Height, def, scale), f.Justify, rot+f.RotationDeg, style.Field, 0)
 			if f.GetFont() != "" {
+				c.GroupEnd()
+			}
+			if cell {
 				c.GroupEnd()
 			}
 		}

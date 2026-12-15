@@ -67,6 +67,7 @@ import { glDrawing, locatedOf, parseTurn, turnKey, type Located, type SheetPane 
 import { LayerPopover } from "./layerpopover.js";
 import { chooseSheet } from "./sheetfollow.js";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { CaptionState } from "./cellcaption.js";
 import { highlightMenu, loadCaptionMode, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
 import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageDesign, pageFlattens, withBoard, withFlatten, type ViewerLocation } from "./router.js";
 import { storedFilesControl, takeAddNote, type FilesControl } from "./designslots.js";
@@ -242,6 +243,11 @@ class AppRoot extends BaseComponent {
     });
     surface.setLayerColours(layerColours.all);
     layerColours.subscribe(() => surface.setLayerColours(layerColours.all));
+    // captions is the open design's MPN lookup and the reader's caption mode, which the canvas and
+    // every sheet view mark Cell captions by (agni issues 2581, 2584).
+    const captions = new CaptionState();
+    captions.set({ mode: loadCaptionMode(window.localStorage) });
+    captions.subscribe(() => surface.setCaptions(captions.mpnOf, captions.mode));
     // RenderView reveals whichever renderer drew the sheet. The SVG host overlays the canvas, so
     // showWebgl leaves it hidden and showSvg fills and shows it.
     const renderView: RenderView = {
@@ -974,10 +980,6 @@ class AppRoot extends BaseComponent {
     // The engine says where a selected part or net is drawn (LocateSubjects, agni issue 1325). It
     // adds the board only while the board is on screen, since this worker has read the board then, and
     // asking on a schematic would read a large board for one panel row (agni issue 943).
-    // captionMpn looks up a part's MPN in the open design, and captionMode is the reader's caption
-    // choice from the top bar's menu (agni issue 2581).
-    let captionMpn: ((ref: string) => string | undefined) | null = null;
-    let captionMode = loadCaptionMode(window.localStorage);
     const propertiesPresenter = new PropertiesPresenter(properties.view, {
       getSummary: async (uri, readMask) => designViewClient().getSummary({ snapshot: await snapshots().of(uri, presenter.overlayConfig()), readMask: { paths: readMask } }),
       drawn: () => surface.drawn(),
@@ -1014,8 +1016,7 @@ class AppRoot extends BaseComponent {
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));
         // A Cell caption that names a library cell rather than its part's MPN is marked (agni 2581).
-        captionMpn = inv ? (ref) => inv.components.get(ref)?.mpn : null;
-        canvas.setCaptions(captionMpn, captionMode);
+        captions.set({ mpnOf: inv ? (ref) => inv.components.get(ref)?.mpn : null });
         findBox.setEntries(inv ? findEntries(inv) : []);
         // A newly read design has a board of its own, so the names forget the old one's features.
         surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));
@@ -1268,6 +1269,7 @@ class AppRoot extends BaseComponent {
         },
         everyLayer,
         layerColours,
+        captions,
         // A view opens in the canvas's renderer. The native tool's pages carry no picks, so a view
         // opened beside a native canvas draws in SVG.
         renderer: () => (presenter.renderMode() === "webgl" ? "webgl" : "svg"),
@@ -1660,10 +1662,7 @@ class AppRoot extends BaseComponent {
         window.localStorage,
         (style) => presenter.setHighlightStyle(style),
         (on) => void presenter.setShowAllFindings(on),
-        (mode) => {
-          captionMode = mode;
-          canvas.setCaptions(captionMpn, mode);
-        },
+        (mode) => captions.set({ mode }),
       );
     }
 

@@ -7,6 +7,7 @@
 // own text layer. In SVG the host shows and the canvas keeps whatever it last drew underneath.
 import { SvgView, drawnOnSheet, type SvgViewState } from "./svgview.js";
 import type { CanvasComponent } from "./canvas.js";
+import { markSvgCaptions, type CaptionMode } from "./cellcaption.js";
 import type { CameraView } from "./camera.js";
 import type { HighlightSpec } from "./highlights.js";
 import { UPRIGHT, type Orientation, type Point } from "./orient.js";
@@ -156,6 +157,16 @@ export class SheetSurface {
     if (mode === "svg") this.parts.dropGl?.();
   }
 
+  // setCaptions marks the Cell captions that differ from their part's MPN, in whichever renderer draws
+  // the sheet, and again on every sheet drawn after (agni issues 2581, 2584). mpnOf is null until
+  // the design's parts are read.
+  setCaptions(mpnOf: ((refDes: string) => string | undefined) | null, mode: CaptionMode): void {
+    this.captions = { mpnOf, mode };
+    if (this.drawnBy === "webgl") this.parts.gl(false)?.setCaptions(mpnOf, mode);
+    else markSvgCaptions(this.parts.svgHost, mpnOf, mode);
+  }
+  private captions: { mpnOf: ((refDes: string) => string | undefined) | null; mode: CaptionMode } = { mpnOf: null, mode: "export" };
+
   // showPacked draws a packed sheet in WebGL. It returns false where WebGL2 is missing, and then the
   // caller draws the sheet as SVG instead. keepStack keeps a stack view open across the redraw, for
   // the same board drawn again with more of its layers (agni issue 2016).
@@ -167,6 +178,7 @@ export class SheetSurface {
     gl.setRecolour(this.recolour);
     gl.setHighlights(this.highlights);
     gl.setOrientation(this.orientation);
+    gl.setCaptions(this.captions.mpnOf, this.captions.mode);
     gl.showSheet(sheet, opts);
     gl.setStrata(this.strata, this.fromBelow);
     this.svg.hide();
@@ -185,6 +197,7 @@ export class SheetSurface {
     this.svg.show();
     const built = performance.now();
     this.svg.setSvg(markup);
+    markSvgCaptions(this.parts.svgHost, this.captions.mpnOf, this.captions.mode);
     this.applyTurn();
     this.measure.sheetChanged();
     this.netLabels.redraw();
