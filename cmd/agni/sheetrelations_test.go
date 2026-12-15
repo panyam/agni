@@ -101,7 +101,7 @@ func TestTheWhereDrawnSetAnswers(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, want := range []string{"Sheets GND crosses", "/USB Debug, PD", "C261", "U61"} {
+	for _, want := range []string{"Sheets GND crosses", "/USB Debug, PD", "C261", "U61", "Copper layers per part on the Power sheet", "TP76"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the set printed\n%s\nwithout %q", out, want)
 		}

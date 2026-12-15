@@ -129,6 +129,10 @@ func (b *eagerBoard) CopperLayers(context.Context) ([]string, error) {
 	return b.layers, nil
 }
 
+func (b *eagerBoard) LayerTable(context.Context) ([]*geom.BoardLayer, error) {
+	return b.bg.GetLayers(), nil
+}
+
 // Layer picks the layer's pieces out of every net the model holds, numbering each by its place in
 // its net, as SplitBoard numbers the parts.
 func (b *eagerBoard) Layer(ctx context.Context, name string) (Layer, bool, error) {
@@ -170,6 +174,7 @@ func (noBoard) Zones(context.Context) ([]BoardZone, error)                     {
 func (noBoard) Features(context.Context) ([]*geom.BoardFeature, error)         { return nil, nil }
 func (noBoard) Placements(context.Context) ([]*geom.ComponentPlacement, error) { return nil, nil }
 func (noBoard) CopperLayers(context.Context) ([]string, error)                 { return nil, nil }
+func (noBoard) LayerTable(context.Context) ([]*geom.BoardLayer, error)         { return nil, nil }
 func (noBoard) Layer(context.Context, string) (Layer, bool, error)             { return Layer{}, false, nil }
 
 // ReadsBoard adapts a rule body that reads the board and can fail to read it. When the body returns
@@ -276,6 +281,13 @@ func (f *failingBoard) CopperLayers(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	return f.Board.CopperLayers(ctx)
+}
+
+func (f *failingBoard) LayerTable(ctx context.Context) ([]*geom.BoardLayer, error) {
+	if err := f.fail(); err != nil {
+		return nil, err
+	}
+	return f.Board.LayerTable(ctx)
 }
 
 func (f *failingBoard) Layer(ctx context.Context, name string) (Layer, bool, error) {

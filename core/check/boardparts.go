@@ -229,6 +229,7 @@ type boardIndex struct {
 	entries []*geom.BoardNetEntry
 	rank    map[string]int // renamed net to its place in names
 	copper  []string       // the layers any net's copper sits on, in the order the board reaches each
+	table   []*geom.BoardLayer
 }
 
 func (b *partsBoard) indexOf(ctx context.Context) (*boardIndex, error) {
@@ -252,7 +253,7 @@ func (b *partsBoard) indexOf(ctx context.Context) (*boardIndex, error) {
 		}
 		return n
 	}
-	bi := &boardIndex{raw: map[string]string{}, layers: map[string][]string{}, rename: name, entries: idx.GetNets(), rank: map[string]int{}}
+	bi := &boardIndex{raw: map[string]string{}, layers: map[string][]string{}, rename: name, entries: idx.GetNets(), rank: map[string]int{}, table: idx.GetLayers()}
 	for _, e := range idx.GetNets() {
 		to := name(e.GetNet())
 		if _, seen := bi.raw[to]; !seen {
@@ -420,6 +421,14 @@ func (b *partsBoard) CopperLayers(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	return bi.copper, nil
+}
+
+func (b *partsBoard) LayerTable(ctx context.Context) ([]*geom.BoardLayer, error) {
+	bi, err := b.indexOf(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return bi.table, nil
 }
 
 // Layer decodes the one layer's part. A net the schematic renames onto another net's name keeps
