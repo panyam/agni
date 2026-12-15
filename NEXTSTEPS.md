@@ -70,6 +70,8 @@ Last pruned 2026-12-14, at `b3d49225f`.
   Datasheets link no longer doubles `/datasheets`, and the chart and enterprise bundle set the
   workbench URL. v0.19.2 tagged at `eff89f212`; its release run passed the compose check and
   published the Helm chart and agnids manifest, which v0.19.0 and v0.19.1 skipped.
+  PR 2576 (cec876299): tsappkit 0.8.36 (goapplib PR 360, v0.8.36), whose dock ⋯ menu is three
+  rows: Dock, Float, Pop out and Close; an edge picker; and that edge's drawers. Not yet released.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
