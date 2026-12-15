@@ -417,3 +417,98 @@ describe("a pushed datasheet with a gap", () => {
     await vi.waitFor(() => expect(el.querySelector('[data-region="p30.t1"]')).toBeTruthy());
   });
 });
+
+// A pushed datasheet no folder mounts opens in the workbench by its id, and every call names it as
+// datasheets/{sha256} (agni issue 2595). With no PDF kept, each page is a blank sheet from its part,
+// and proposing, accepting and saving work on it as on a mounted PDF.
+describe("a pushed datasheet no folder mounts", () => {
+  const ID = "a".repeat(64);
+  const HASH = `sha256:${ID}`;
+
+  // own counts this test's PDF loads and renders alone, since an earlier test's render can land late.
+  const own = { loaded: [] as string[], rendered: [] as number[] };
+  function openPushed(pdfUri: string) {
+    own.loaded.length = 0;
+    own.rendered.length = 0;
+    const base = stubPdf();
+    const pdf: PdfSource = {
+      ...base,
+      loadPdf: async (url) => (own.loaded.push(url), base.loadPdf(url)),
+      renderPage: async (d, n, sc) => (own.rendered.push(n), base.renderPage(d, n, sc)),
+    };
+    const buf = (b: Uint8Array): ArrayBuffer => b.slice().buffer as ArrayBuffer;
+    pushed.parts.clear();
+    pushed.fetched.length = 0;
+    const page = create(PageSchema, {
+      number: 1,
+      width: PAGE_W,
+      height: PAGE_H,
+      textBlocks: [{ id: "p1.x1", text: "Absolute Maximum Ratings", kind: "heading", bbox: { x: 72, y: 60, width: 300, height: 20 } }],
+      tables: [{ id: "p1.t1", bbox: { x: 72, y: 100, width: 300, height: 80 } }],
+    });
+    pushed.parts.set("page-1", buf(toBinary(PageSchema, page)));
+    pushed.store.getDatasheet = async () => ({ pageCount: 2, contentHash: HASH });
+    pushed.store.listDatasheetPages = async () => ({ pages: [{ number: 1, part: { hash: "page-1" } }] });
+    client.getDocument.mockClear();
+    client.listDrafts.mockClear();
+    client.getAnnotations.mockClear();
+    client.proposeCandidates.mockClear();
+    client.saveDraft.mockClear();
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      datasheet: `datasheets/${ID}`,
+      pagesPresent: 1,
+      document: create(DocumentSchema, { contentHash: HASH, title: "TXB0104", pageCount: 2 }),
+    } as never);
+    client.proposeCandidates.mockResolvedValueOnce(
+      create(ProposeCandidatesResponseSchema, {
+        extracted: true,
+        candidates: [
+          {
+            candidate: { citation: { page: 1, regionId: "p1.t1", row: 1, col: 2, quote: "4.6" }, source: "derived", confidence: 0.9 },
+            parameter: { symbol: "VCCA", limitKind: LimitKind.ABSOLUTE_MAX, value: { max: 4.6 }, unit: "V", prov: { page: 1, method: "derived" } },
+          },
+        ],
+      }) as never,
+    );
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, pdf);
+    island.activate();
+    view.loadPushed(ID, "TXB0104.pdf", pdfUri, { mpn: "TXB0104PWR", symbol: "VCCA" });
+    return el;
+  }
+
+  it("names the datasheet in every call and draws its page with no PDF", async () => {
+    const el = openPushed("");
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
+    expect(own.loaded).toEqual([]);
+    expect(own.rendered).toEqual([]);
+    expect(client.getDocument).toHaveBeenCalledWith({ datasheet: `datasheets/${ID}`, pagesFromParts: true });
+    expect(client.listDrafts).toHaveBeenCalledWith({ contentHash: HASH });
+    expect(client.getAnnotations).toHaveBeenCalledWith({ datasheet: `datasheets/${ID}` });
+    expect(el.querySelector(".ds-doc-name")?.textContent).toBe("TXB0104.pdf");
+
+    await vi.waitFor(() => expect(el.querySelector(".cd-accept-btn")).toBeTruthy());
+    const asked = client.proposeCandidates.mock.calls[0] as unknown as [Record<string, unknown>];
+    expect(asked[0]).toMatchObject({ datasheet: `datasheets/${ID}`, mpn: "TXB0104PWR", symbol: "VCCA" });
+    expect(asked[0].uri).toBeUndefined();
+    (el.querySelector(".cd-accept-btn") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(client.saveDraft.mock.calls.some((c) => (c as unknown as [{ draft: { spec: { parameters: unknown[] } } }])[0].draft.spec.parameters.length === 1)).toBe(true));
+    const saved = (client.saveDraft.mock.calls[client.saveDraft.mock.calls.length - 1] as unknown as [
+      { draft: { mpn: string; documentUris: string[]; spec: { docs: { locator: string; contentHash: string }[]; parameters: { verification?: { docContentHash: string } }[] } } },
+    ])[0].draft;
+    expect(saved.mpn).toBe("TXB0104PWR");
+    expect(saved.documentUris).toEqual([]);
+    expect(saved.spec.docs.map((d) => [d.locator, d.contentHash])).toEqual([["TXB0104.pdf", HASH]]);
+    expect(saved.spec.parameters[0].verification?.docContentHash).toBe(HASH);
+  });
+
+  it("renders the kept PDF when the server keeps one", async () => {
+    const el = openPushed(`/datasheets/pushed/${ID}/pdf`);
+    await vi.waitFor(() => expect(own.rendered).toContain(1));
+    expect(own.loaded).toEqual([`/datasheets/pushed/${ID}/pdf`]);
+    await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
+  });
+});
