@@ -120,13 +120,12 @@ Last pruned 2026-12-15, at `45318ba58`.
   sections, New and Link behind one New button on the Libraries and Rule sets lists, the projects
   using each, and a new output-only field recording the `project.yaml` a push or upload read it from.
   Whether `Parts` on a cell's view states a part number is still asked on #2584.
-- Serve-only replicas (kind demo): PR 2622 (#2621) hides Files on `--role serve`. PR 2629
-  (9dea5117d) closed #2627: `Ingest` reads a stored design's entry path as the design by name. PR
-  2630 (df913ad9e) closed #2628: a serve pod's unprepared refusal carries `PartsUnprepared`,
-  `PrepareSnapshot` goes on to ingest through `--ingest-url` and prepares from the definition, and
-  the viewer asks "Prepare it?" and asks again when it is done. Follow-ups (other clients' reader,
-  a wire fixture, a kind step) are #2631. The datasheet resolve page's message is on #2595. None of
-  these is released; v0.19.6 predates them.
+- Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
+  Follow-ups (other clients' `PartsUnprepared` reader, a wire fixture, a kind step) are #2631. The
+  datasheet resolve page's message for a pushed datasheet is on #2595.
+- Datasheets (#1711, 11 of 23): PR 2634 (66a0cacaf) closed #2633: a workbench draft started with no
+  maker takes the maker a later save names, publishing refuses a spec naming none, and Start draft
+  asks for the maker. `make -C exercises datasheets` passes whole at 66a0cacaf. Not released yet.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
