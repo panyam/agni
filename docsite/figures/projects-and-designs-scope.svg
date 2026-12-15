@@ -1,0 +1,32 @@
+<svg viewBox="0 0 640 272" role="img" aria-labelledby="projects-and-designs-scope-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="projects-and-designs-scope-title">What the CLI does with a path, decided once in cliResolveProject. A project.yaml above the path that parses roots the minted mount at the project folder, and the project's config applies. No project.yaml roots the mount at the file's own folder, and the run uses the deployment defaults, which is the ordinary case. A project.yaml that exists and fails to parse is refused and the run stops, because treating it as absent would cut the descriptor out of the tree and check against the built-in vocabulary at exit 0. A mount the store does not hold means nothing to resolve against and reports nothing.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="28" y="34">ABOVE THE PATH</text>
+    <text x="250" y="34">MINTED MOUNT ROOT</text>
+    <text x="430" y="34">THE RUN</text>
+  </g>
+  <rect x="16" y="44" width="608" height="168" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <g stroke="currentColor" stroke-width="1" opacity="0.15">
+    <line x1="16" y1="86" x2="624" y2="86"/>
+    <line x1="16" y1="128" x2="624" y2="128"/>
+    <line x1="16" y1="170" x2="624" y2="170"/>
+  </g>
+  <g font-size="10.5" fill="currentColor" opacity="0.85">
+    <text x="28" y="70">a project.yaml that parses</text>
+    <text x="250" y="70">the project folder</text>
+    <text x="430" y="70">the project's config applies</text>
+    <text x="28" y="112">no project.yaml</text>
+    <text x="250" y="112">the file's own folder</text>
+    <text x="430" y="112">deployment defaults, ordinary</text>
+    <text x="28" y="196">a mount the store lacks</text>
+    <text x="250" y="196">none</text>
+    <text x="430" y="196">nothing to resolve, no error</text>
+  </g>
+  <g font-size="10.5" font-weight="600" fill="var(--accent-color)">
+    <text x="28" y="154">a project.yaml that fails</text>
+    <text x="250" y="154">none</text>
+    <text x="430" y="154">refused, naming the file</text>
+  </g>
+  <text x="320" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">read as absent, a broken descriptor would sit outside the mount, and the run</text>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">would check against the built-in vocabulary and exit 0</text>
+</svg>

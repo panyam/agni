@@ -1,0 +1,48 @@
+<svg viewBox="0 0 640 320" role="img" aria-labelledby="projects-and-designs-add-from-mount-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="projects-and-designs-add-from-mount-title">What agni designs add keeps from a mounted folder's design.yaml. The entry and companions become artifacts whose files are copied by hash, each recording the mount and folder as its source. The intent becomes the design's own intent. A symbols folder becomes an artifact of type symbols. A bom file becomes an artifact of type BOM named bom. A bom_mapping is kept in the design's record. The project named by extends is kept as a library and a rule set, and the design's libraries name the library. A datasheets folder is not copied, because the server reads datasheet facts from its own datasheet service. The server writes nothing into the mount.</title>
+  <defs>
+    <marker id="pad-add-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="20" y="22">MOUNTED FOLDER, READ ONLY</text>
+    <text x="316" y="22">STORED DESIGN</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="16" y="30" width="200" height="236" rx="4"/>
+  </g>
+  <rect x="312" y="30" width="312" height="236" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="28" y="50" opacity="0.6">boards/gateway/design.yaml</text>
+    <text x="28" y="80">entry, companions</text>
+    <text x="28" y="108">intent:</text>
+    <text x="28" y="136">symbols:</text>
+    <text x="28" y="164">bom:</text>
+    <text x="28" y="192">bom_mapping:</text>
+    <text x="28" y="220">extends:</text>
+    <text x="28" y="248">datasheets:</text>
+  </g>
+  <text x="324" y="50" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">designs/gateway</text>
+  <g font-size="10.5" fill="currentColor" opacity="0.85">
+    <text x="324" y="80">artifacts, files copied by hash</text>
+    <text x="324" y="108">the design's own intent</text>
+    <text x="324" y="136">an artifact of type symbols</text>
+    <text x="324" y="164">an artifact of type BOM, named bom</text>
+    <text x="324" y="192">kept in the design's record</text>
+    <text x="324" y="220">kept as a library and a rule set</text>
+  </g>
+  <text x="324" y="248" font-size="10.5" fill="currentColor" opacity="0.5">not copied, read from the datasheet service</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" marker-end="url(#pad-add-arrow)">
+    <path d="M 200 76 L 318 76"/>
+    <path d="M 200 104 L 318 104"/>
+    <path d="M 200 132 L 318 132"/>
+    <path d="M 200 160 L 318 160"/>
+    <path d="M 200 188 L 318 188"/>
+    <path d="M 200 216 L 318 216"/>
+  </g>
+  <path d="M 200 244 L 318 244" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.35"/>
+  <text x="264" y="70" text-anchor="middle" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.6">agni designs add</text>
+  <text x="320" y="292" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">each artifact records its source, the mount and folder its files came from</text>
+  <text x="320" y="308" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and the server writes nothing into the mount</text>
+</svg>
