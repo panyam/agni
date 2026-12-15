@@ -1,0 +1,203 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/config/bom.proto";
+import "agni/v1/webapi/libraries.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+// This file defines a service for each section of a library a team edits on the server (agni issue
+// 2638). Each section is a resource under its library, "libraries/{library}/...", and the library
+// stays the versioned unit: one hash, one draft and one commit across its sections.
+//
+// Every write names a draft, "libraries/{library}/drafts/{draft}", in the same library. The write adds
+// one operation to the draft, creating the draft from the library as it is now when it does not
+// exist yet, and leaves the library as it is. PackDraftService tries the draft over the designs that
+// read under the library, and commits it as the library's next version. A draft naming another
+// library, or no draft, is INVALID_ARGUMENT.
+//
+// Every read takes an optional draft too. With one, it reads the library as the draft would leave it.
+// Without one, it reads the library as it is.
+//
+// A batch write applies its requests in order to one draft, and either every request applies or the
+// draft is left as it was.
+
+// BomMappingService edits the singleton "libraries/{library}/bomMapping": which of a BOM's columns
+// hold the designators, part numbers, maker and quantity.
+service BomMappingService {
+  // GetBomMapping returns a library's BOM mapping. A library that maps no BOM answers an empty mapping.
+  rpc GetBomMapping(GetBomMappingRequest) returns (LibraryBomMapping);
+  // BatchGetBomMappings returns the BOM mappings of several libraries, in the order of names. A name
+  // whose library does not exist fails the batch with NOT_FOUND.
+  rpc BatchGetBomMappings(BatchGetBomMappingsRequest) returns (BatchGetBomMappingsResponse);
+  // UpdateBomMapping writes the fields update_mask names into the draft, such as
+  // "mapping.quantity_column", and answers the mapping as the draft now leaves it. An empty mask
+  // replaces the whole mapping.
+  rpc UpdateBomMapping(UpdateBomMappingRequest) returns (LibraryBomMapping);
+}
+
+// LibraryAssignmentService edits "libraries/{library}/assignments/{assignment}": the assignments of a
+// library's lexicon, which stamp properties on the nets they select. A list keeps the lexicon's own
+// order, since an earlier assignment's claims come first.
+service LibraryAssignmentService {
+  // GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
+  rpc GetLibraryAssignment(GetLibraryAssignmentRequest) returns (LibraryAssignment);
+  // ListLibraryAssignments lists a library's assignments in its lexicon's order.
+  rpc ListLibraryAssignments(ListLibraryAssignmentsRequest) returns (ListLibraryAssignmentsResponse);
+  // BatchGetLibraryAssignments returns the assignments names lists, in that order. A name the library
+  // does not have fails the batch with NOT_FOUND.
+  rpc BatchGetLibraryAssignments(BatchGetLibraryAssignmentsRequest) returns (BatchGetLibraryAssignmentsResponse);
+  // CreateLibraryAssignment adds an assignment at the end of the lexicon, in the draft. An
+  // assignment_id the draft's library already has is ALREADY_EXISTS.
+  rpc CreateLibraryAssignment(CreateLibraryAssignmentRequest) returns (LibraryAssignment);
+  // UpdateLibraryAssignment writes the fields update_mask names, in the draft, keeping the
+  // assignment's place in the lexicon. An empty mask replaces the whole assignment. An assignment the
+  // draft's library does not have is NOT_FOUND, unless allow_missing adds it at the end.
+  rpc UpdateLibraryAssignment(UpdateLibraryAssignmentRequest) returns (LibraryAssignment);
+  // DeleteLibraryAssignment removes an assignment, in the draft. One the draft's library does not have
+  // is NOT_FOUND.
+  rpc DeleteLibraryAssignment(DeleteLibraryAssignmentRequest) returns (google.protobuf.Empty);
+  // BatchUpdateLibraryAssignments applies several updates to one draft, in order, as one write.
+  rpc BatchUpdateLibraryAssignments(BatchUpdateLibraryAssignmentsRequest) returns (BatchUpdateLibraryAssignmentsResponse);
+}
+
+// LibraryKeyService edits "libraries/{library}/keys/{key}": the property keys a library's lexicon
+// declares, which its assignments may set. A list is in key order.
+service LibraryKeyService {
+  // GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
+  rpc GetLibraryKey(GetLibraryKeyRequest) returns (LibraryKey);
+  // ListLibraryKeys lists the keys a library's lexicon declares, by name.
+  rpc ListLibraryKeys(ListLibraryKeysRequest) returns (ListLibraryKeysResponse);
+  // BatchGetLibraryKeys returns the keys names lists, in that order. A key the library does not declare
+  // fails the batch with NOT_FOUND.
+  rpc BatchGetLibraryKeys(BatchGetLibraryKeysRequest) returns (BatchGetLibraryKeysResponse);
+  // CreateLibraryKey declares a key, in the draft. A key_id the draft's library already declares is
+  // ALREADY_EXISTS.
+  rpc CreateLibraryKey(CreateLibraryKeyRequest) returns (LibraryKey);
+  // UpdateLibraryKey writes the fields update_mask names, in the draft. An empty mask replaces the
+  // whole key. A key the draft's library does not declare is NOT_FOUND, unless allow_missing declares
+  // it.
+  rpc UpdateLibraryKey(UpdateLibraryKeyRequest) returns (LibraryKey);
+  // DeleteLibraryKey removes a key, in the draft. One the draft's library does not declare is
+  // NOT_FOUND. An assignment that still sets the key makes the write INVALID_ARGUMENT.
+  rpc DeleteLibraryKey(DeleteLibraryKeyRequest) returns (google.protobuf.Empty);
+  // BatchUpdateLibraryKeys applies several updates to one draft, in order, as one write.
+  rpc BatchUpdateLibraryKeys(BatchUpdateLibraryKeysRequest) returns (BatchUpdateLibraryKeysResponse);
+}
+
+// LibraryBomMapping is a library's BOM mapping, "libraries/{library}/bomMapping".
+message LibraryBomMapping {
+  string name = 1; // "libraries/{library}/bomMapping"
+  agni.v1.config.BomMapping mapping = 2;
+}
+
+message GetBomMappingRequest {
+  string name = 1; // "libraries/{library}/bomMapping"
+  // draft reads the mapping as this draft of the library leaves it.
+  string draft = 2;
+}
+
+message BatchGetBomMappingsRequest {
+  repeated string names = 1; // each "libraries/{library}/bomMapping"
+}
+
+message BatchGetBomMappingsResponse {
+  repeated LibraryBomMapping bom_mappings = 1;
+}
+
+message UpdateBomMappingRequest {
+  LibraryBomMapping bom_mapping = 1;
+  // update_mask names fields of bom_mapping, each "mapping" or "mapping.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3; // "libraries/{library}/drafts/{draft}"
+}
+
+message BatchGetLibraryAssignmentsRequest {
+  string parent = 1; // "libraries/{library}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message BatchGetLibraryAssignmentsResponse {
+  repeated LibraryAssignment assignments = 1;
+}
+
+message CreateLibraryAssignmentRequest {
+  string parent = 1; // "libraries/{library}"
+  // assignment_id is the assignment's name in the lexicon. assignment.assignment.name may be empty, or
+  // must equal it.
+  string assignment_id = 2;
+  LibraryAssignment assignment = 3;
+  string draft = 4;
+}
+
+message UpdateLibraryAssignmentRequest {
+  // assignment.name names it, "libraries/{library}/assignments/{assignment}".
+  LibraryAssignment assignment = 1;
+  // update_mask names fields of assignment, each "assignment" or "assignment.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message DeleteLibraryAssignmentRequest {
+  string name = 1; // "libraries/{library}/assignments/{assignment}"
+  string draft = 2;
+}
+
+message BatchUpdateLibraryAssignmentsRequest {
+  string parent = 1; // "libraries/{library}"
+  // draft is the one draft every request writes into. A request's own draft may be empty, or must
+  // equal it.
+  string draft = 2;
+  repeated UpdateLibraryAssignmentRequest requests = 3;
+}
+
+message BatchUpdateLibraryAssignmentsResponse {
+  // assignments are the written assignments, in the order of the requests.
+  repeated LibraryAssignment assignments = 1;
+}
+
+message BatchGetLibraryKeysRequest {
+  string parent = 1; // "libraries/{library}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message BatchGetLibraryKeysResponse {
+  repeated LibraryKey keys = 1;
+}
+
+message CreateLibraryKeyRequest {
+  string parent = 1; // "libraries/{library}"
+  string key_id = 2;
+  LibraryKey key = 3;
+  string draft = 4;
+}
+
+message UpdateLibraryKeyRequest {
+  // key.name names it, "libraries/{library}/keys/{key}".
+  LibraryKey key = 1;
+  // update_mask names fields of key, each "spec" or "spec.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message DeleteLibraryKeyRequest {
+  string name = 1; // "libraries/{library}/keys/{key}"
+  string draft = 2;
+}
+
+message BatchUpdateLibraryKeysRequest {
+  string parent = 1; // "libraries/{library}"
+  string draft = 2;
+  repeated UpdateLibraryKeyRequest requests = 3;
+}
+
+message BatchUpdateLibraryKeysResponse {
+  repeated LibraryKey keys = 1;
+}

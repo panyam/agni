@@ -201,13 +201,14 @@ message SyncLibraryResponse {
   bool changed = 4;
 }
 
-// LibraryAssignment is one assignment of a library's lexicon.
+// LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
+// (library_sections.proto) reads and edits them.
 message LibraryAssignment {
   string name = 1; // "libraries/{library}/assignments/{assignment}"
   agni.v1.config.Assignment assignment = 2;
 }
 
-// LibraryKey is one key a library's lexicon declares.
+// LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
 message LibraryKey {
   string name = 1; // "libraries/{library}/keys/{key}"
   agni.v1.config.KeySpec spec = 2;
@@ -217,6 +218,8 @@ message ListLibraryAssignmentsRequest {
   string parent = 1; // "libraries/{library}"
   int32 page_size = 2;
   string page_token = 3;
+  // draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+  string draft = 4;
 }
 
 message ListLibraryAssignmentsResponse {
@@ -226,12 +229,16 @@ message ListLibraryAssignmentsResponse {
 
 message GetLibraryAssignmentRequest {
   string name = 1; // "libraries/{library}/assignments/{assignment}"
+  // draft reads it as this draft of the library leaves it.
+  string draft = 2;
 }
 
 message ListLibraryKeysRequest {
   string parent = 1; // "libraries/{library}"
   int32 page_size = 2;
   string page_token = 3;
+  // draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+  string draft = 4;
 }
 
 message ListLibraryKeysResponse {
@@ -241,6 +248,8 @@ message ListLibraryKeysResponse {
 
 message GetLibraryKeyRequest {
   string name = 1; // "libraries/{library}/keys/{key}"
+  // draft reads it as this draft of the library leaves it.
+  string draft = 2;
 }
 
 message RenderLibraryRequest {
