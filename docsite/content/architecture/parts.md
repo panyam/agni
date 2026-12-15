@@ -242,6 +242,14 @@ as they were. The inputs name artifacts by their file hashes and not their paths
 serves the design from a new revision's folder. Parts are named by their bytes, so a sheet that did
 not change keeps its part, and only the changed sheet's part is new.
 
+After the parts, the Preparer records the design's datasheet work list (agni issue 2578). It runs
+each rule that needs a datasheet fact over the design, under its libraries and its project's rule
+sets, as a review runs one item per rule. It keeps the facts the rules asked for and the corpus
+lacked as a `DatasheetWork` record under `--store`'s `worklist` kind, one per design, replaced on each
+preparation. A design that fails to list is logged, and its preparation stands.
+`DesignService.ListDatasheetWork` merges the records, as the
+[datasheet layer](../datasheet-layer/#the-parts-the-stored-boards-need) describes.
+
 ## Drawings, and the class layer that follows the corpus
 
 A drawing reads the design's files and its library, never a datasheet corpus. An auto-layout picks
@@ -386,8 +394,8 @@ bumps a producer's version. No write reaches those designs, so the Preparer neve
 open then packs the board on demand, and the sweep removes those parts a day later, since no manifest
 names them. With `--answers-store`, a server runs `Preparer.Backfill` as it starts (agni issue
 2274). It reads each stored design's manifest and queues a design with none, or with an entry that is
-not done or that another producer version made. It reads no design file, so a server whose
-manifests are all current does no work. Replicas sharing a store run the pass once, through a lease
+not done or that another producer version made, and a design with no datasheet work list. It reads
+no design file, so a server whose manifests and work lists are all current does no work. Replicas sharing a store run the pass once, through a lease
 in `--store`. The holder renews the lease after each design it prepares and frees it at the end.
 
 Say a customer drops a board into a blob container the server mounts. `--ingest-mount <mount>` makes

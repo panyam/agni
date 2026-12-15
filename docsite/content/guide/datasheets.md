@@ -239,6 +239,23 @@ datasheet citation says which corpus it came from: a verdict's citation carries 
 the params panel shows each spec's corpus. A project that wants a part judged only by its own
 numbers seeds that part.
 
+### The parts your boards need
+
+Say a team keeps twenty boards on a server and seeds the corpus by hand. `ListDatasheetWork` on
+`DesignService` lists the parts those boards need facts for, with the parts that block the most
+checks first (agni issue 2578). Each item names the part, the symbols the checks asked for, the
+checks it blocks and the boards that place it. Only each series' latest revision counts, unless the
+request sets `all_revisions`, and a board you can't open adds nothing. A part leaves the list at the
+next read once the corpus has a spec for it.
+
+```
+curl -X POST -H 'Content-Type: application/json' -d '{}' \
+  http://localhost:8080/agni.v1.webapi.DesignService/ListDatasheetWork
+```
+
+The server makes each board's list when it prepares the board, so a server needs `--store` to keep
+the lists and `--datasheets` to judge the parts against.
+
 ### Pushing a datasheet
 
 Say a team runs agni on a cluster, and someone downloads the TXB0104's datasheet. They create it on

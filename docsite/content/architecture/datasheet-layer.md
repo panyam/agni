@@ -891,6 +891,27 @@ for the same part.
 `param.Remote` keeps a resolution until the corpus generation moves, so a new row reaches a running
 server at the next publish.
 
+### The parts the stored boards need
+
+Say a team keeps twenty boards on a server, and a person seeding the corpus wants the parts that
+block the most checks first (agni issue 2578). When the Preparer prepares a stored design, it runs
+the rules that need a datasheet fact over the design, under its libraries and its project's rule
+sets. A rule needs one when it reads the datasheet tier other than to exempt a finding, or declares
+`ParamSymbols`. Each rule is one review item, so `review.WorkList` gives one `WorkItem` per part and
+symbol, blocking the rules that asked. The server keeps them as a `DatasheetWork` record per design
+([parts](../parts/#preparing-a-design-when-it-is-written)).
+
+`DesignService.ListDatasheetWork` reads the designs the caller may read, through the access guard
+`ListDesigns` uses. It keeps each series' latest revision that is not archived, or every revision
+with `all_revisions`, and merges their records with `review.WorkListAcross`. It answers one item per
+part: the part, the maker the spec names, the symbols, the checks it blocks and the designs that
+place it. The order is checks blocked, then designs, then part number. A part recorded with no spec
+leaves the list once the server's own `--datasheets` service has a spec for it, so a publish takes
+it off at the next read. A part whose spec lacked a symbol stays until the design is prepared
+again, since only its rule can say whether a new spec answers it. A publish moves the corpus
+generation. Ingest then prepares each design with a board again for its class layer, and that pass
+records the design's work list again. The rpc is a read, so serve replicas answer it.
+
 ### Where a corpus's facts reach
 
 A check, a query, `explain` and the Properties panel read the corpus on every request. A model
