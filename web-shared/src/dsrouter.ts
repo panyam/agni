@@ -102,3 +102,16 @@ export function pushedToUrl(idOrName: string): string {
 export function parsePushedUrl(pathname: string): string | null {
   return DS_PUSHED.exec(pathname)?.[1] ?? null;
 }
+
+const DS_TRANSCRIBE = /^\/datasheets\/([0-9a-f]{64})\/transcribe\/?$/;
+
+// transcribeToUrl is the URL of the workbench over a pushed datasheet, where a person transcribes its
+// values with no folder mounting its PDF (agni issue 2595).
+export function transcribeToUrl(idOrName: string): string {
+  return pushedToUrl(idOrName) + "/transcribe";
+}
+
+// parseTranscribeUrl reads the pushed datasheet's id back out of a transcribe URL, or null.
+export function parseTranscribeUrl(pathname: string): string | null {
+  return DS_TRANSCRIBE.exec(pathname)?.[1] ?? null;
+}

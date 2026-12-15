@@ -33,6 +33,13 @@ vi.mock("./paramspanel.js", () => ({
 }));
 vi.mock("./api.js", () => ({
   datasheetClient: () => ({}),
+  // The listing opens the document, so the pushed datasheets are never asked.
+  datasheetStoreClient: () => ({
+    listDatasheets: async () => {
+      throw new Error("the pushed datasheets were asked though the listing opened one");
+    },
+  }),
+  workspaceClient: () => ({ listMounts: async () => ({ mounts: [{ name: "ds" }] }) }),
   listingClient: () => ({
     listDatasheets: async (r: { variant: string }) => {
       calls.asked.push(r.variant);

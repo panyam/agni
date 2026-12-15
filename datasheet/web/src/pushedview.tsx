@@ -43,6 +43,9 @@ export interface PushedDeps {
   origin: string;
   // copy puts a push command on the clipboard.
   copy(text: string): Promise<void>;
+  // transcribe opens the workbench over this datasheet, where a person proposes, accepts and drafts
+  // values, as on a mounted PDF (agni issue 2595).
+  transcribe(rec: PushedRecord): void;
 }
 
 // PrepareOp is what the page reads of a datasheet's prepare-datasheet operation.
@@ -332,6 +335,13 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
             <>
               <header class="pv-head">
                 <h2 class="pv-title">{d().rec.title || d().rec.name}</h2>
+                <div class="pv-actions">
+                  <Show when={d().rec.pdfStored || d().pages.present > 0}>
+                    <button class="pv-transcribe" type="button" onClick={() => props.deps.transcribe(d().rec)}>
+                      Transcribe values
+                    </button>
+                  </Show>
+                </div>
                 <div class="pv-meta">
                   <Show when={partsText(d().rec)}>
                     <span class="pv-parts">{partsText(d().rec)}</span>

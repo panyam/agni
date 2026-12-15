@@ -47,13 +47,14 @@ interface Fake {
   // ops is what listOperations answers, newest first, and opCalls counts its calls.
   ops: PrepareOp[];
   opCalls: number;
+  transcribed: string[];
   specs: PartSpec[];
   drafts: { mpn: string; spec?: PartSpec }[];
   copied: string[];
 }
 
 function fake(rec: PushedRecord = record()): Fake {
-  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], ops: [], opCalls: 0, specs: [], drafts: [], copied: [], deps: undefined as never };
+  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], ops: [], opCalls: 0, transcribed: [], specs: [], drafts: [], copied: [], deps: undefined as never };
   const parts = new Map<string, ArrayBuffer>();
   for (const n of READ) {
     const page = create(PageSchema, {
@@ -107,6 +108,9 @@ function fake(rec: PushedRecord = record()): Fake {
     origin: "https://agni.example.com",
     copy: async (text) => {
       f.copied.push(text);
+    },
+    transcribe: (rec) => {
+      f.transcribed.push(rec.name);
     },
   };
   return f;
@@ -396,6 +400,27 @@ describe("a pushed datasheet whose PDF is not stored", () => {
     open(h);
     await new Promise((r) => setTimeout(r, 20));
     expect(h.opCalls).toBe(0);
+  });
+
+  // A pushed datasheet is transcribed in the workbench, as a mounted PDF is (agni issue 2595).
+  it("opens the workbench over the datasheet from Transcribe values", async () => {
+    const f = fake();
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-transcribe")).toBeTruthy());
+    (el.querySelector(".pv-transcribe") as HTMLButtonElement).click();
+    expect(f.transcribed).toEqual([`datasheets/${ID}`]);
+  });
+
+  it("offers no transcribing with no PDF and no page read", async () => {
+    const el = open(fake(record({ pdfStored: false, pdfUri: "" })));
+    await vi.waitFor(() => expect(el.querySelector(".pv-title")).toBeTruthy());
+    expect(el.querySelector(".pv-transcribe")).toBeTruthy();
+    document.body.replaceChildren();
+    const g = fake(record({ pdfStored: false, pdfUri: "", pagesPresent: 0 }));
+    g.deps.store.listDatasheetPages = async () => ({ pages: [] });
+    const bare = open(g);
+    await vi.waitFor(() => expect(bare.querySelector(".pv-title")).toBeTruthy());
+    expect(bare.querySelector(".pv-transcribe")).toBeNull();
   });
 
   it("shows the server's refusal of the PDF", async () => {
