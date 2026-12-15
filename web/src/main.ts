@@ -1444,11 +1444,9 @@ class AppRoot extends BaseComponent {
         if (pair) await diffPresenter.open(pair.a, pair.b); // a comparison open now reads under it too
       },
     });
-    // The project bar (agni issue 175) names the project whose config produced what is on screen, and
-    // offers an opt-out that re-runs the design under the built-in catalog so the difference shows.
-    const projectBar = projectBarIsland(projectEl, this._eventBus, {
-      onPlain: (plain) => void presenter.setPlainCatalog(plain),
-    });
+    // The project bar (agni issue 175) shows a failure to resolve the design's project, and nothing
+    // else (agni issue 2573).
+    const projectBar = projectBarIsland(projectEl, this._eventBus);
     // The review panel (WS9-052) shows the project's checklist verdict over the stored runs. A
     // finding under an item opens the sheet it is drawn on, as a Checks finding does (agni issue 1132).
     const review = reviewPanelIsland(reviewEl, this._eventBus, {

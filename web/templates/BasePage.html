@@ -1345,9 +1345,7 @@
     .convbar { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 0 6px; }
     .convbar-label { color: var(--fg-888); text-transform: uppercase; letter-spacing: 0.04em; font-size: 9px; }
     .convbar-pick { font: inherit; font-size: 11px; padding: 2px 4px; max-width: 170px; }
-    .convbar-active { color: var(--fg-666); }
     .convbar-overridden { background: var(--bg-fffbeb); border: 1px solid var(--line-fde68a); border-radius: 4px; }
-    .convbar-overridden .convbar-active { color: var(--fg-b45309); font-weight: 600; }
     /* The message is the server's own and can run long (a YAML error names a file, a line, and a
        field), so it is bounded and ellipsised here rather than truncated in the code: the title
        carries the full text, and clipping in CSS keeps every character available to a hover while
@@ -1358,16 +1356,9 @@
        is styled for the same reason the vocabulary bar's is, one level up: with the built-in catalog
        chosen, a project's rules are not running, and rules that do not run leave no trace to notice. */
     .projbar { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 0 6px; }
-    .projbar-label { color: var(--fg-888); text-transform: uppercase; letter-spacing: 0.04em; font-size: 9px; }
-    .projbar-name { color: var(--fg-444); font-weight: 600; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .projbar-plain { display: flex; align-items: center; gap: 3px; color: var(--fg-666); cursor: pointer; }
-    .projbar-plain-box { margin: 0; }
-    .projbar-overridden { background: var(--bg-fffbeb); border: 1px solid var(--line-fde68a); border-radius: 4px; }
-    .projbar-overridden .projbar-name { color: var(--fg-b45309); }
     /* The companion notice names another file and is the one line here a reader must not miss, so it
        gets the same bounded-and-ellipsised treatment the convention error gets: full text on hover,
        fixed top-bar height regardless of how long a design's entry name runs. */
-    .projbar-entry { color: var(--fg-b45309); max-width: 44ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .projbar-error { color: var(--fg-b91c1c); font-weight: 600; max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     /* WS9-052 review panel: the project's checklist verdict over the stored runs (WS9-053). */

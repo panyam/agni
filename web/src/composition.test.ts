@@ -306,13 +306,6 @@ describe("a deep-link open reaches every service the page needs", () => {
       .map(([client]) => client);
     expect(missing, "clients the composition root never gave the presenter").toEqual([]);
   });
-
-  // End to end through the real root, a stubbed resolution reaches the real bar and renders. This
-  // assertion fails if the project bar is ever unwired again, and it does not depend on how the
-  // wiring is spelled.
-  it("renders the resolved project into the bar", () => {
-    expect(document.querySelector(".projbar")?.textContent ?? "").toContain("Demo project");
-  });
 });
 
 // The landing page's Recent list is written by the viewer, not by the landing page, so the wiring

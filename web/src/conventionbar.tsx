@@ -12,8 +12,8 @@ import {
   isOverridden,
 } from "./conventions.js";
 
-// ConventionBar is the top-bar control that chooses the naming vocabulary a run is answered under,
-// and says which one is in effect.
+// ConventionBar is the top-bar control that chooses the naming vocabulary a run is answered under.
+// The picker shows the one in effect, and its tooltip names it.
 //
 // A request convention REPLACES the server's rather than adding to it, so choosing one can stop the
 // deployment's rules running. A rule that stops running produces no findings, which in a findings
@@ -25,8 +25,11 @@ function ConventionBar(props: { state: () => ConventionState; onSelect: (ref: st
       <span class="convbar-label" title="the naming vocabulary these answers were computed under">
         vocabulary
       </span>
+      {/* The picker's tooltip names the convention in effect, which its findings carry as their
+          namespace. The bar shows no second label beside the picker (agni issue 2573). */}
       <select
         class="convbar-pick"
+        title={activeLabel(props.state(), props.staticHost)}
         value={props.state().active}
         disabled={props.state().busy}
         onChange={(e) => props.onSelect(e.currentTarget.value)}
@@ -37,7 +40,6 @@ function ConventionBar(props: { state: () => ConventionState; onSelect: (ref: st
           <option value={EDITED_REF}>edited in Lexicon</option>
         </Show>
       </select>
-      <span class="convbar-active">{activeLabel(props.state(), props.staticHost)}</span>
       <Show when={props.state().error}>
         <span class="convbar-error" role="alert" title={props.state().error}>
           {conventionError(props.state().error)}
