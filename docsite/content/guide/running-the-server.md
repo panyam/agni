@@ -276,7 +276,8 @@ agni designs replace memory_unit schematic ./memory_unit-fixed/ --type schematic
 1 to B200 (series/s4qd2m7x) in Global`. Its schematic, with its sheets, and its board are two
 artifacts of the revision. A push with no `--series` makes a series titled after the design and
 writes `series: series/<id>` into the folder's `design.yaml`, after asking, or with `--yes`, so each
-later push and each clone appends to it. A folder whose files match the latest revision appends
+later push and each clone appends to it. When it can't write `design.yaml`, as in a read-only folder,
+it stores the design anyway and prints the `--series` to pass next time. A folder whose files match the latest revision appends
 nothing. A copied folder, whose entry file is gone or most of whose files are new, stops and asks
 whether to append or to start a new series, which `--append` and `--new-series` answer.
 `replace` later replaces the schematic in place, every sheet in one write, and leaves the board alone. With
