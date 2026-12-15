@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-15, at `c7449b0fc`.
+Last pruned 2026-12-15, at `45318ba58`.
 
 ## At a glance
 
@@ -72,7 +72,17 @@ Last pruned 2026-12-15, at `c7449b0fc`.
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
   cache split. Next: time a narrow PR from push to result against the 3-minute target, then decide
-  on step 3 (local PR CI through devci).
+  on step 3 (local PR CI through devci). PR 2623 (45318ba58) took `docsite/**` and `deploy/**` off
+  the stores group, so a docs PR skips it.
+- **Docs readability pass** (no mission). Merged: PR 2618 (code blocks scroll past ~25 lines), 2619
+  (querying), 2620 (naming conventions), 2623 (ten guide pages), each shorter with figures. Next:
+  split `guide/running-the-server.md` (18k words) into four pages, generate `guide/cli-reference.md`
+  from the CLI's help, then the architecture, build, learn and tutorial sections in waves. The check
+  report and its method are in the session's `/tmp/agni-docs-pass/REPORT.md` notes, not tracked.
+- **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
+  cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
+  `kicad-models` tarball; no docs run has passed since. Cloudflare Pages and R2 are #2624, and CDN
+  blobs are panyam/goapplib#361.
 - Mission #2409 (properties) closed 2026-12-14: its exercise passes whole at `c9c0c20e3`. #2419,
   #193 and #2500 moved to #1709, #2426 and #2473 to #2399, and #2473's MCP item became #2521 on #2276.
 - This run (demo prep): PR 2560 (ac3c36932) closed #2559: `regulator-output-exceeds-abs-max`
