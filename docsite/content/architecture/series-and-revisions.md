@@ -206,7 +206,8 @@ params, and adds profiles, symbols and part libraries.
 
 1. The design's own intent.
 2. The design's libraries.
-3. The project's rule sets: the default rule sets of the project the design's series names.
+3. The project's rule sets: the default rule sets of the project the design's series names. A
+   project a mounted folder declares lists the rule sets linked from that folder (agni issue 2599).
 4. The rule sets the request names.
 
 A rule set named in two layers applies once, at its first place. A snapshot or a report that sets

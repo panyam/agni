@@ -411,7 +411,9 @@ name, across a restart, and a stored design is that place.
 
 A design is named `designs/{design}`. It sits in one series, and the series names its project (agni
 issue 2441). A stored project is a title and its default rule sets, and its designs are the ones in its
-series. `DesignService` creates, reads, changes and deletes designs, and
+series. A mounted project's default rule sets are the rule sets linked from its folder, the same
+mount and folder at any ref, in name order (agni issue 2599). `ProjectService` adds them on each
+`GetProject` and `ListProjects` and writes nothing, so a link or an unlink shows at the next read. `DesignService` creates, reads, changes and deletes designs, and
 `ProjectService` does the same for stored projects. `agni serve --store` keeps both as records, and
 `--uploads` keeps a stored design's files.
 
@@ -580,9 +582,12 @@ covers only the files the read touched, and a sync whose files hash the same kee
 `agni designs push` reads the `extends` of the folder's `design.yaml` too. When it names a
 `project.yaml`, push keeps that project as a library and a rule set under the project's name before
 it pushes the design, and leaves one the server holds with the same hash alone. The design reads
-under the library. A new series goes in the stored project whose default rule sets list the rule
-set, made when the server has none, so a check of the design by name runs the project's rules.
-`AddDesigns` does the same. `--no-project` skips both.
+under the library. A new series goes in the project whose default rule sets list the rule set,
+preferring the one whose id the `project.yaml` declares, and push makes one only when none lists it.
+So a check of the design by name runs the project's rules. A `--project` whose default rule sets
+leave the rule set out is refused for a new series before push writes anything, and an append to a
+series in such a project warns (agni issue 2599). `AddDesigns` makes its new series' project from
+the stored projects alone. `--no-project` skips both.
 
 A snapshot reads a stored design under its libraries, then its project's default rule sets, then
 the rule sets it names on `Snapshot.rule_sets`, and each read looks them up again. They layer between
