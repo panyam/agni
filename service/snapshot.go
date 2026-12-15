@@ -395,6 +395,8 @@ type SnapshotService struct {
 	boardAsParts bool
 	// prepare makes a design's parts before Ingest answers (PreparesWith).
 	prepare func(ctx context.Context, name string) error
+	// onRequest runs PrepareSnapshot's work (PreparesOnRequest).
+	onRequest *snapshotPrep
 }
 
 // PreparesWith has Ingest call prepare with the snapshot's name before it answers, so the design's

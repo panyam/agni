@@ -43,6 +43,16 @@ func ConnectError(err error) *connect.Error {
 		}
 		return ce
 	}
+	// A serve replica's refusal of an unprepared snapshot says which, so the client can offer to
+	// prepare it (agni issue 2628).
+	var pu *service.PartsUnpreparedError
+	if errors.As(err, &pu) {
+		ce := connect.NewError(connect.CodeFailedPrecondition, err)
+		if d, derr := connect.NewErrorDetail(pu.Detail()); derr == nil {
+			ce.AddDetail(d)
+		}
+		return ce
+	}
 	// An ingest naming files whose contents were not sent says which, so the client sends those.
 	var bm *service.BlobsMissingError
 	if errors.As(err, &bm) {

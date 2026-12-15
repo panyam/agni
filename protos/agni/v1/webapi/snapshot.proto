@@ -5,6 +5,7 @@ package agni.v1.webapi;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/operations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 
@@ -53,6 +54,30 @@ service SnapshotService {
   // drop a blob that no snapshot holds, so a client sends a blob only when an Ingest reports it
   // missing.
   rpc UploadBlobs(UploadBlobsRequest) returns (UploadBlobsResponse);
+  // PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+  // answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+  // with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+  // FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+  // it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+  // parts into the answers store the replicas share, and the serve replica then finds them by the
+  // snapshot's content. A definition already queued or being prepared answers that operation.
+  rpc PrepareSnapshot(PrepareSnapshotRequest) returns (Operation);
+}
+
+// PrepareSnapshotRequest names what to prepare by its definition, as an Ingest does, since the
+// replica that asks may not be the one that holds the snapshot.
+message PrepareSnapshotRequest {
+  Snapshot snapshot = 1;
+}
+
+// PartsUnprepared is the detail on the FAILED_PRECONDITION a --role serve replica answers for a
+// snapshot whose parts nobody prepared (agni issue 2628). A client that finds it may offer to
+// prepare the snapshot with PrepareSnapshot, and ask again once its operation is DONE.
+message PartsUnprepared {
+  // snapshot is the snapshot asked about, "snapshots/{snapshot}".
+  string snapshot = 1;
+  // producer names the parts it lacked, such as "sheets" or "board".
+  string producer = 2;
 }
 
 // Snapshot is one loaded design. The fields up to overlay are its DEFINITION, which a client sets on

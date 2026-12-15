@@ -27,6 +27,7 @@ import { SnapshotService } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot
 import { ServerService } from "@panyam/agni-client/gen/agni/v1/webapi/server_pb";
 import { OperationService } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { SnapshotRegistry, recoveringInterceptor } from "./snapshots.js";
+import { preparingInterceptor, promptView } from "./prepareprompt.js";
 import { pageBoard, pageDesign, pageFlattens } from "./router.js";
 import { routingInterceptor } from "./routing.js";
 import { countingFetch } from "./bytemeter.js";
@@ -103,7 +104,7 @@ export function newTransport(baseUrl = "/", recover = true) {
   const interceptors = mode ? [timingInterceptor(mode)] : [];
   // Every request names the page's design to a router in front of several servers (agni issue 1827).
   interceptors.push(routingInterceptor());
-  if (recover) interceptors.push(recoveringInterceptor(() => registry));
+  if (recover) interceptors.push(recoveringInterceptor(() => registry), preparing());
   // Binary Connect (agni issue 1502). A board's packed geometry is mostly an int32 blob, which JSON
   // sends as base64 and decodes twice. A page-side reader of request bodies goes through wirecodec.ts.
   // A method with no side effects goes as an HTTP GET, which a browser may cache. GetBoardLayers marks
@@ -127,6 +128,26 @@ export function partsFetch(): typeof globalThis.fetch | null {
 
 let registry: SnapshotRegistry | undefined;
 
+let preparingOne: Interceptor | undefined;
+
+// preparing is the page's one interceptor that offers to prepare a view a --role serve host refused
+// as unprepared (agni issue 2628). Every client shares it, so a snapshot is offered once however many
+// questions wait on it. It asks the host on first need whether it lists prepare_on_demand.
+function preparing(): Interceptor {
+  if (!preparingOne) {
+    let offered: Promise<boolean> | undefined;
+    preparingOne = preparingInterceptor({
+      offered: () => (offered ??= serverClient().getServerInfo({}).then((info) => info.features.includes("prepare_on_demand"))),
+      definitionOf: (name) => registry?.definitionOf(name),
+      prepare: (req) => createClient(SnapshotService, newTransport("/", false)).prepareSnapshot(req),
+      // Its own clients go without the page's interceptors, since one of them is this.
+      ops: createClient(OperationService, newTransport("/", false)),
+      view: () => promptView(),
+    });
+  }
+  return preparingOne;
+}
+
 // snapshots is the page's one SnapshotRegistry, made on first use over the engine the page chose,
 // so every client asks about the same snapshots.
 export function snapshots(): SnapshotRegistry {
@@ -142,6 +163,7 @@ export function snapshots(): SnapshotRegistry {
 // resetSnapshots forgets the page's registry, for a test that changes the engine between pages.
 export function resetSnapshots(): void {
   registry = undefined;
+  preparingOne = undefined;
 }
 
 // workspaceClient returns a typed client for WorkspaceService (mounts and their contents).

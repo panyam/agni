@@ -4,12 +4,13 @@
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { describe, expect, test } from "vitest";
-import { AgniClient, IncompatibleServerError, blobsMissing, interceptorsFor, snapshotUnavailable, textPosition } from "../src/index.js";
+import { AgniClient, IncompatibleServerError, blobsMissing, interceptorsFor, partsUnprepared, snapshotUnavailable, textPosition } from "../src/index.js";
 import { DesignViewService } from "../src/gen/agni/v1/webapi/design_view_pb.js";
 import { TextPositionSchema } from "../src/gen/agni/v1/webapi/query_pb.js";
 import { ServerService } from "../src/gen/agni/v1/webapi/server_pb.js";
 import {
   BlobsMissingSchema,
+  PartsUnpreparedSchema,
   SnapshotUnavailableSchema,
   SnapshotUnavailable_Reason,
 } from "../src/gen/agni/v1/webapi/snapshot_pb.js";
@@ -108,6 +109,17 @@ describe("error details", () => {
       ]),
     );
     expect(blobsMissing(blobs)?.sha256).toEqual(["sha256:ab"]);
+    expect(partsUnprepared(blobs)).toBeUndefined();
+
+    // agni issue 2628
+    const unprepared = await failing(
+      new ConnectError("unprepared", Code.FailedPrecondition, undefined, [
+        { desc: PartsUnpreparedSchema, value: create(PartsUnpreparedSchema, { snapshot: "snapshots/x", producer: "board" }) },
+      ]),
+    );
+    expect(partsUnprepared(unprepared)?.snapshot).toBe("snapshots/x");
+    expect(partsUnprepared(unprepared)?.producer).toBe("board");
+    expect(blobsMissing(unprepared)).toBeUndefined();
   });
 
   test("an error that is not a ConnectError has no details", () => {

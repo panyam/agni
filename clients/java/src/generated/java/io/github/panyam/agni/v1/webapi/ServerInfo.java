@@ -169,6 +169,8 @@ private static final long serialVersionUID = 0L;
    * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
    * and LinkArtifact write them (--store and --uploads)
    * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+   * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+   * (--ingest-url), so a client may offer to prepare a view it refused
    * A client tests for a name rather than comparing versions, so a feature can be turned off by
    * configuration without a client mistaking the host's age.
    * </pre>
@@ -190,6 +192,8 @@ private static final long serialVersionUID = 0L;
    * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
    * and LinkArtifact write them (--store and --uploads)
    * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+   * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+   * (--ingest-url), so a client may offer to prepare a view it refused
    * A client tests for a name rather than comparing versions, so a feature can be turned off by
    * configuration without a client mistaking the host's age.
    * </pre>
@@ -210,6 +214,8 @@ private static final long serialVersionUID = 0L;
    * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
    * and LinkArtifact write them (--store and --uploads)
    * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+   * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+   * (--ingest-url), so a client may offer to prepare a view it refused
    * A client tests for a name rather than comparing versions, so a feature can be turned off by
    * configuration without a client mistaking the host's age.
    * </pre>
@@ -231,6 +237,8 @@ private static final long serialVersionUID = 0L;
    * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
    * and LinkArtifact write them (--store and --uploads)
    * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+   * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+   * (--ingest-url), so a client may offer to prepare a view it refused
    * A client tests for a name rather than comparing versions, so a feature can be turned off by
    * configuration without a client mistaking the host's age.
    * </pre>
@@ -893,6 +901,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -915,6 +925,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -935,6 +947,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -956,6 +970,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -978,6 +994,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -1006,6 +1024,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -1033,6 +1053,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -1060,6 +1082,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>
@@ -1084,6 +1108,8 @@ private static final long serialVersionUID = 0L;
      * design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
      * and LinkArtifact write them (--store and --uploads)
      * design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
+     * prepare_on_demand  a --role serve host passes SnapshotService.PrepareSnapshot on to ingest
+     * (--ingest-url), so a client may offer to prepare a view it refused
      * A client tests for a name rather than comparing versions, so a feature can be turned off by
      * configuration without a client mistaking the host's age.
      * </pre>

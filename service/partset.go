@@ -152,7 +152,32 @@ func (s *DesignViewService) mayBuild(snap Snap, p partProducer) error {
 	if snap.Name != "" {
 		what = snap.Name
 	}
-	return fmt.Errorf("%w: %s's %s parts aren't prepared yet, and this replica serves only prepared designs; its operations say how preparing it stands", ErrFailedPrecondition, what, p.name())
+	return &PartsUnpreparedError{What: what, Snapshot: snap.Name, Producer: p.name()}
+}
+
+// PartsUnpreparedError is a --role serve replica's refusal of a question whose snapshot has no
+// prepared parts of one kind (agni issue 2628). It wraps ErrFailedPrecondition, and a transport
+// carries it as a webapi.PartsUnprepared detail, so a client can offer to prepare the snapshot with
+// PrepareSnapshot and ask again.
+type PartsUnpreparedError struct {
+	// What names what was asked about: the snapshot's name, or its design's URI when the question
+	// named no snapshot.
+	What string
+	// Snapshot is the snapshot's name, "snapshots/{snapshot}", or "".
+	Snapshot string
+	// Producer names the parts it lacked, such as "sheets" or "board".
+	Producer string
+}
+
+func (e *PartsUnpreparedError) Error() string {
+	return fmt.Sprintf("%s: %s's %s parts aren't prepared yet, and this replica serves only prepared designs; its operations say how preparing it stands", ErrFailedPrecondition, e.What, e.Producer)
+}
+
+func (e *PartsUnpreparedError) Unwrap() error { return ErrFailedPrecondition }
+
+// Detail is the error as the wire carries it.
+func (e *PartsUnpreparedError) Detail() *webapi.PartsUnprepared {
+	return &webapi.PartsUnprepared{Snapshot: e.Snapshot, Producer: e.Producer}
 }
 
 // partKey is a part's hash, as PartRef.hash and goapplib's blobs.HashOf give it.

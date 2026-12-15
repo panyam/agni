@@ -6,6 +6,8 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { OverlayConfig } from "./config_pb";
 import { file_agni_v1_webapi_config } from "./config_pb";
+import type { OperationSchema } from "./operations_pb";
+import { file_agni_v1_webapi_operations } from "./operations_pb";
 import type { EmptySchema, FieldMask } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_empty, file_google_protobuf_field_mask } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -14,7 +16,57 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/snapshot.proto.
  */
 export const file_agni_v1_webapi_snapshot: GenFile = /*@__PURE__*/
-  fileDesc("Ch1hZ25pL3YxL3dlYmFwaS9zbmFwc2hvdC5wcm90bxIOYWduaS52MS53ZWJhcGki+wMKCFNuYXBzaG90EgwKBG5hbWUYASABKAkSEwoLcmV2aXNpb25faWQYAiABKAkSCwoDdXJpGAMgASgJEhEKCWJvYXJkX3VyaRgEIAEoCRIUCgxnZW9tZXRyeV91cmkYBSABKAkSEAoIYXNfbmFtZWQYBiABKAgSLgoHb3ZlcmxheRgHIAEoCzIdLmFnbmkudjEud2ViYXBpLk92ZXJsYXlDb25maWcSLAoFdGllcnMYCCABKAsyHS5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdFRpZXJzEjgKC2NvbnNpc3RlbmN5GAkgASgLMiMuYWduaS52MS53ZWJhcGkuU25hcHNob3RDb25zaXN0ZW5jeRIPCgdwcm9qZWN0GAogASgJEisKBWZpbGVzGAsgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEhkKEWZsYXR0ZW5faGllcmFyY2h5GAwgASgIEg8KB3JlZnJlc2gYDSABKAgSDgoGZGVzaWduGA4gASgJEhEKCXJ1bGVfc2V0cxgSIAMoCRIgChhpZ25vcmVfZGVmYXVsdF9ydWxlX3NldHMYEyABKAgSEwoLcm91dGluZ19rZXkYECABKAlKBAgPEBBKBAgREBJSBXBhY2tzUhVpZ25vcmVfYXR0YWNoZWRfcGFja3MiOgoMU25hcHNob3RGaWxlEgwKBHBhdGgYASABKAkSDgoGc2hhMjU2GAIgASgJEgwKBHNpemUYAyABKAMiegoNU25hcHNob3RUaWVycxITCgtuZXRsaXN0X3VyaRgBIAEoCRIRCglib2FyZF91cmkYAiABKAkSFAoMZ2VvbWV0cnlfdXJpGAMgASgJEhIKCmJvYXJkX3JlYWQYBCABKAgSFwoPYm9hcmRfcGVyc2lzdGVkGAUgASgIInUKE1NuYXBzaG90Q29uc2lzdGVuY3kSEgoKYm9hcmRfb25seRgBIAMoCRIYChBib2FyZF9vbmx5X2NvdW50GAIgASgFEhQKDG5ldGxpc3Rfb25seRgDIAMoCRIaChJuZXRsaXN0X29ubHlfY291bnQYBCABKAUiZAoNSW5nZXN0UmVxdWVzdBIqCghzbmFwc2hvdBgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlNuYXBzaG90EhMKC3NuYXBzaG90X2lkGAIgASgJEhIKCnJlYWRfYm9hcmQYAyABKAgiIgoSR2V0U25hcHNob3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiTQoUTGlzdFNuYXBzaG90c1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDgoGZmlsdGVyGAMgASgJIl0KFUxpc3RTbmFwc2hvdHNSZXNwb25zZRIrCglzbmFwc2hvdHMYASADKAsyGC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiiAEKFVVwZGF0ZVNuYXBzaG90UmVxdWVzdBIqCghzbmFwc2hvdBgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlNuYXBzaG90Ei8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzaxISCgpyZWFkX2JvYXJkGAMgASgIIiUKFURlbGV0ZVNuYXBzaG90UmVxdWVzdBIMCgRuYW1lGAEgASgJIi4KDEJsb2JzTWlzc2luZxIOCgZzaGEyNTYYASADKAkSDgoGdW5yZWFkGAIgAygJIiYKElVwbG9hZEJsb2JzUmVxdWVzdBIQCghjb250ZW50cxgBIAMoDCIlChNVcGxvYWRCbG9ic1Jlc3BvbnNlEg4KBnNoYTI1NhgBIAMoCSK4AQoTU25hcHNob3RVbmF2YWlsYWJsZRIMCgRuYW1lGAEgASgJEjoKBnJlYXNvbhgCIAEoDjIqLmFnbmkudjEud2ViYXBpLlNuYXBzaG90VW5hdmFpbGFibGUuUmVhc29uEg8KB2NoYW5nZWQYAyADKAkiRgoGUmVhc29uEhYKElJFQVNPTl9VTlNQRUNJRklFRBAAEhIKDlJFQVNPTl9NSVNTSU5HEAESEAoMUkVBU09OX1NUQUxFEAIy+wMKD1NuYXBzaG90U2VydmljZRJBCgZJbmdlc3QSHS5hZ25pLnYxLndlYmFwaS5Jbmdlc3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuU25hcHNob3QSSwoLR2V0U25hcHNob3QSIi5hZ25pLnYxLndlYmFwaS5HZXRTbmFwc2hvdFJlcXVlc3QaGC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdBJcCg1MaXN0U25hcHNob3RzEiQuYWduaS52MS53ZWJhcGkuTGlzdFNuYXBzaG90c1JlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5MaXN0U25hcHNob3RzUmVzcG9uc2USUQoOVXBkYXRlU25hcHNob3QSJS5hZ25pLnYxLndlYmFwaS5VcGRhdGVTbmFwc2hvdFJlcXVlc3QaGC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdBJPCg5EZWxldGVTbmFwc2hvdBIlLmFnbmkudjEud2ViYXBpLkRlbGV0ZVNuYXBzaG90UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJWCgtVcGxvYWRCbG9icxIiLmFnbmkudjEud2ViYXBpLlVwbG9hZEJsb2JzUmVxdWVzdBojLmFnbmkudjEud2ViYXBpLlVwbG9hZEJsb2JzUmVzcG9uc2VCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_webapi_config, file_google_protobuf_empty, file_google_protobuf_field_mask]);
+  fileDesc("Ch1hZ25pL3YxL3dlYmFwaS9zbmFwc2hvdC5wcm90bxIOYWduaS52MS53ZWJhcGkiRAoWUHJlcGFyZVNuYXBzaG90UmVxdWVzdBIqCghzbmFwc2hvdBgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlNuYXBzaG90IjUKD1BhcnRzVW5wcmVwYXJlZBIQCghzbmFwc2hvdBgBIAEoCRIQCghwcm9kdWNlchgCIAEoCSL7AwoIU25hcHNob3QSDAoEbmFtZRgBIAEoCRITCgtyZXZpc2lvbl9pZBgCIAEoCRILCgN1cmkYAyABKAkSEQoJYm9hcmRfdXJpGAQgASgJEhQKDGdlb21ldHJ5X3VyaRgFIAEoCRIQCghhc19uYW1lZBgGIAEoCBIuCgdvdmVybGF5GAcgASgLMh0uYWduaS52MS53ZWJhcGkuT3ZlcmxheUNvbmZpZxIsCgV0aWVycxgIIAEoCzIdLmFnbmkudjEud2ViYXBpLlNuYXBzaG90VGllcnMSOAoLY29uc2lzdGVuY3kYCSABKAsyIy5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdENvbnNpc3RlbmN5Eg8KB3Byb2plY3QYCiABKAkSKwoFZmlsZXMYCyADKAsyHC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdEZpbGUSGQoRZmxhdHRlbl9oaWVyYXJjaHkYDCABKAgSDwoHcmVmcmVzaBgNIAEoCBIOCgZkZXNpZ24YDiABKAkSEQoJcnVsZV9zZXRzGBIgAygJEiAKGGlnbm9yZV9kZWZhdWx0X3J1bGVfc2V0cxgTIAEoCBITCgtyb3V0aW5nX2tleRgQIAEoCUoECA8QEEoECBEQElIFcGFja3NSFWlnbm9yZV9hdHRhY2hlZF9wYWNrcyI6CgxTbmFwc2hvdEZpbGUSDAoEcGF0aBgBIAEoCRIOCgZzaGEyNTYYAiABKAkSDAoEc2l6ZRgDIAEoAyJ6Cg1TbmFwc2hvdFRpZXJzEhMKC25ldGxpc3RfdXJpGAEgASgJEhEKCWJvYXJkX3VyaRgCIAEoCRIUCgxnZW9tZXRyeV91cmkYAyABKAkSEgoKYm9hcmRfcmVhZBgEIAEoCBIXCg9ib2FyZF9wZXJzaXN0ZWQYBSABKAgidQoTU25hcHNob3RDb25zaXN0ZW5jeRISCgpib2FyZF9vbmx5GAEgAygJEhgKEGJvYXJkX29ubHlfY291bnQYAiABKAUSFAoMbmV0bGlzdF9vbmx5GAMgAygJEhoKEm5ldGxpc3Rfb25seV9jb3VudBgEIAEoBSJkCg1Jbmdlc3RSZXF1ZXN0EioKCHNuYXBzaG90GAEgASgLMhguYWduaS52MS53ZWJhcGkuU25hcHNob3QSEwoLc25hcHNob3RfaWQYAiABKAkSEgoKcmVhZF9ib2FyZBgDIAEoCCIiChJHZXRTbmFwc2hvdFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJNChRMaXN0U25hcHNob3RzUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSEgoKcGFnZV90b2tlbhgCIAEoCRIOCgZmaWx0ZXIYAyABKAkiXQoVTGlzdFNuYXBzaG90c1Jlc3BvbnNlEisKCXNuYXBzaG90cxgBIAMoCzIYLmFnbmkudjEud2ViYXBpLlNuYXBzaG90EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKIAQoVVXBkYXRlU25hcHNob3RSZXF1ZXN0EioKCHNuYXBzaG90GAEgASgLMhguYWduaS52MS53ZWJhcGkuU25hcHNob3QSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrEhIKCnJlYWRfYm9hcmQYAyABKAgiJQoVRGVsZXRlU25hcHNob3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiLgoMQmxvYnNNaXNzaW5nEg4KBnNoYTI1NhgBIAMoCRIOCgZ1bnJlYWQYAiADKAkiJgoSVXBsb2FkQmxvYnNSZXF1ZXN0EhAKCGNvbnRlbnRzGAEgAygMIiUKE1VwbG9hZEJsb2JzUmVzcG9uc2USDgoGc2hhMjU2GAEgAygJIrgBChNTbmFwc2hvdFVuYXZhaWxhYmxlEgwKBG5hbWUYASABKAkSOgoGcmVhc29uGAIgASgOMiouYWduaS52MS53ZWJhcGkuU25hcHNob3RVbmF2YWlsYWJsZS5SZWFzb24SDwoHY2hhbmdlZBgDIAMoCSJGCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASEgoOUkVBU09OX01JU1NJTkcQARIQCgxSRUFTT05fU1RBTEUQAjLRBAoPU25hcHNob3RTZXJ2aWNlEkEKBkluZ2VzdBIdLmFnbmkudjEud2ViYXBpLkluZ2VzdFJlcXVlc3QaGC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdBJLCgtHZXRTbmFwc2hvdBIiLmFnbmkudjEud2ViYXBpLkdldFNuYXBzaG90UmVxdWVzdBoYLmFnbmkudjEud2ViYXBpLlNuYXBzaG90ElwKDUxpc3RTbmFwc2hvdHMSJC5hZ25pLnYxLndlYmFwaS5MaXN0U25hcHNob3RzUmVxdWVzdBolLmFnbmkudjEud2ViYXBpLkxpc3RTbmFwc2hvdHNSZXNwb25zZRJRCg5VcGRhdGVTbmFwc2hvdBIlLmFnbmkudjEud2ViYXBpLlVwZGF0ZVNuYXBzaG90UmVxdWVzdBoYLmFnbmkudjEud2ViYXBpLlNuYXBzaG90Ek8KDkRlbGV0ZVNuYXBzaG90EiUuYWduaS52MS53ZWJhcGkuRGVsZXRlU25hcHNob3RSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5ElYKC1VwbG9hZEJsb2JzEiIuYWduaS52MS53ZWJhcGkuVXBsb2FkQmxvYnNSZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuVXBsb2FkQmxvYnNSZXNwb25zZRJUCg9QcmVwYXJlU25hcHNob3QSJi5hZ25pLnYxLndlYmFwaS5QcmVwYXJlU25hcHNob3RSZXF1ZXN0GhkuYWduaS52MS53ZWJhcGkuT3BlcmF0aW9uQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_webapi_config, file_agni_v1_webapi_operations, file_google_protobuf_empty, file_google_protobuf_field_mask]);
+
+/**
+ * PrepareSnapshotRequest names what to prepare by its definition, as an Ingest does, since the
+ * replica that asks may not be the one that holds the snapshot.
+ *
+ * @generated from message agni.v1.webapi.PrepareSnapshotRequest
+ */
+export type PrepareSnapshotRequest = Message<"agni.v1.webapi.PrepareSnapshotRequest"> & {
+  /**
+   * @generated from field: agni.v1.webapi.Snapshot snapshot = 1;
+   */
+  snapshot?: Snapshot | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.PrepareSnapshotRequest.
+ * Use `create(PrepareSnapshotRequestSchema)` to create a new message.
+ */
+export const PrepareSnapshotRequestSchema: GenMessage<PrepareSnapshotRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_snapshot, 0);
+
+/**
+ * PartsUnprepared is the detail on the FAILED_PRECONDITION a --role serve replica answers for a
+ * snapshot whose parts nobody prepared (agni issue 2628). A client that finds it may offer to
+ * prepare the snapshot with PrepareSnapshot, and ask again once its operation is DONE.
+ *
+ * @generated from message agni.v1.webapi.PartsUnprepared
+ */
+export type PartsUnprepared = Message<"agni.v1.webapi.PartsUnprepared"> & {
+  /**
+   * snapshot is the snapshot asked about, "snapshots/{snapshot}".
+   *
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+
+  /**
+   * producer names the parts it lacked, such as "sheets" or "board".
+   *
+   * @generated from field: string producer = 2;
+   */
+  producer: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.PartsUnprepared.
+ * Use `create(PartsUnpreparedSchema)` to create a new message.
+ */
+export const PartsUnpreparedSchema: GenMessage<PartsUnprepared> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_snapshot, 1);
 
 /**
  * Snapshot is one loaded design. The fields up to overlay are its DEFINITION, which a client sets on
@@ -188,7 +240,7 @@ export type Snapshot = Message<"agni.v1.webapi.Snapshot"> & {
  * Use `create(SnapshotSchema)` to create a new message.
  */
 export const SnapshotSchema: GenMessage<Snapshot> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 0);
+  messageDesc(file_agni_v1_webapi_snapshot, 2);
 
 /**
  * SnapshotFile is one file of a design that a client sends, named within its mount.
@@ -219,7 +271,7 @@ export type SnapshotFile = Message<"agni.v1.webapi.SnapshotFile"> & {
  * Use `create(SnapshotFileSchema)` to create a new message.
  */
 export const SnapshotFileSchema: GenMessage<SnapshotFile> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 1);
+  messageDesc(file_agni_v1_webapi_snapshot, 3);
 
 /**
  * SnapshotTiers are the artifacts that a snapshot's definition resolved to (C32's ResolveSources).
@@ -270,7 +322,7 @@ export type SnapshotTiers = Message<"agni.v1.webapi.SnapshotTiers"> & {
  * Use `create(SnapshotTiersSchema)` to create a new message.
  */
 export const SnapshotTiersSchema: GenMessage<SnapshotTiers> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 2);
+  messageDesc(file_agni_v1_webapi_snapshot, 4);
 
 /**
  * SnapshotConsistency compares a snapshot's tiers by reference designator. A difference is reported
@@ -309,7 +361,7 @@ export type SnapshotConsistency = Message<"agni.v1.webapi.SnapshotConsistency"> 
  * Use `create(SnapshotConsistencySchema)` to create a new message.
  */
 export const SnapshotConsistencySchema: GenMessage<SnapshotConsistency> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 3);
+  messageDesc(file_agni_v1_webapi_snapshot, 5);
 
 /**
  * @generated from message agni.v1.webapi.IngestRequest
@@ -350,7 +402,7 @@ export type IngestRequest = Message<"agni.v1.webapi.IngestRequest"> & {
  * Use `create(IngestRequestSchema)` to create a new message.
  */
 export const IngestRequestSchema: GenMessage<IngestRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 4);
+  messageDesc(file_agni_v1_webapi_snapshot, 6);
 
 /**
  * @generated from message agni.v1.webapi.GetSnapshotRequest
@@ -367,7 +419,7 @@ export type GetSnapshotRequest = Message<"agni.v1.webapi.GetSnapshotRequest"> & 
  * Use `create(GetSnapshotRequestSchema)` to create a new message.
  */
 export const GetSnapshotRequestSchema: GenMessage<GetSnapshotRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 5);
+  messageDesc(file_agni_v1_webapi_snapshot, 7);
 
 /**
  * @generated from message agni.v1.webapi.ListSnapshotsRequest
@@ -397,7 +449,7 @@ export type ListSnapshotsRequest = Message<"agni.v1.webapi.ListSnapshotsRequest"
  * Use `create(ListSnapshotsRequestSchema)` to create a new message.
  */
 export const ListSnapshotsRequestSchema: GenMessage<ListSnapshotsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 6);
+  messageDesc(file_agni_v1_webapi_snapshot, 8);
 
 /**
  * @generated from message agni.v1.webapi.ListSnapshotsResponse
@@ -421,7 +473,7 @@ export type ListSnapshotsResponse = Message<"agni.v1.webapi.ListSnapshotsRespons
  * Use `create(ListSnapshotsResponseSchema)` to create a new message.
  */
 export const ListSnapshotsResponseSchema: GenMessage<ListSnapshotsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 7);
+  messageDesc(file_agni_v1_webapi_snapshot, 9);
 
 /**
  * @generated from message agni.v1.webapi.UpdateSnapshotRequest
@@ -456,7 +508,7 @@ export type UpdateSnapshotRequest = Message<"agni.v1.webapi.UpdateSnapshotReques
  * Use `create(UpdateSnapshotRequestSchema)` to create a new message.
  */
 export const UpdateSnapshotRequestSchema: GenMessage<UpdateSnapshotRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 8);
+  messageDesc(file_agni_v1_webapi_snapshot, 10);
 
 /**
  * @generated from message agni.v1.webapi.DeleteSnapshotRequest
@@ -473,7 +525,7 @@ export type DeleteSnapshotRequest = Message<"agni.v1.webapi.DeleteSnapshotReques
  * Use `create(DeleteSnapshotRequestSchema)` to create a new message.
  */
 export const DeleteSnapshotRequestSchema: GenMessage<DeleteSnapshotRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 9);
+  messageDesc(file_agni_v1_webapi_snapshot, 11);
 
 /**
  * BlobsMissing is the error detail when an Ingest or UpdateSnapshot names files whose contents the
@@ -503,7 +555,7 @@ export type BlobsMissing = Message<"agni.v1.webapi.BlobsMissing"> & {
  * Use `create(BlobsMissingSchema)` to create a new message.
  */
 export const BlobsMissingSchema: GenMessage<BlobsMissing> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 10);
+  messageDesc(file_agni_v1_webapi_snapshot, 12);
 
 /**
  * @generated from message agni.v1.webapi.UploadBlobsRequest
@@ -520,7 +572,7 @@ export type UploadBlobsRequest = Message<"agni.v1.webapi.UploadBlobsRequest"> & 
  * Use `create(UploadBlobsRequestSchema)` to create a new message.
  */
 export const UploadBlobsRequestSchema: GenMessage<UploadBlobsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 11);
+  messageDesc(file_agni_v1_webapi_snapshot, 13);
 
 /**
  * @generated from message agni.v1.webapi.UploadBlobsResponse
@@ -539,7 +591,7 @@ export type UploadBlobsResponse = Message<"agni.v1.webapi.UploadBlobsResponse"> 
  * Use `create(UploadBlobsResponseSchema)` to create a new message.
  */
 export const UploadBlobsResponseSchema: GenMessage<UploadBlobsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 12);
+  messageDesc(file_agni_v1_webapi_snapshot, 14);
 
 /**
  * SnapshotUnavailable is the error detail when a question's snapshot cannot answer it. Either the
@@ -577,7 +629,7 @@ export type SnapshotUnavailable = Message<"agni.v1.webapi.SnapshotUnavailable"> 
  * Use `create(SnapshotUnavailableSchema)` to create a new message.
  */
 export const SnapshotUnavailableSchema: GenMessage<SnapshotUnavailable> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_snapshot, 13);
+  messageDesc(file_agni_v1_webapi_snapshot, 15);
 
 /**
  * @generated from enum agni.v1.webapi.SnapshotUnavailable.Reason
@@ -603,7 +655,7 @@ export enum SnapshotUnavailable_Reason {
  * Describes the enum agni.v1.webapi.SnapshotUnavailable.Reason.
  */
 export const SnapshotUnavailable_ReasonSchema: GenEnum<SnapshotUnavailable_Reason> = /*@__PURE__*/
-  enumDesc(file_agni_v1_webapi_snapshot, 13, 0);
+  enumDesc(file_agni_v1_webapi_snapshot, 15, 0);
 
 /**
  * This file defines SnapshotService. A snapshot is a design loaded once and asked many questions
@@ -698,6 +750,22 @@ export const SnapshotService: GenService<{
     methodKind: "unary";
     input: typeof UploadBlobsRequestSchema;
     output: typeof UploadBlobsResponseSchema;
+  },
+  /**
+   * PrepareSnapshot makes the parts a viewer reads for a snapshot definition, in the background, and
+   * answers the operation that does it, of kind "prepare-snapshot" (agni issue 2628). A replica run
+   * with --role serve builds no parts, and a question about a snapshot nobody prepared there is
+   * FAILED_PRECONDITION with a PartsUnprepared detail. This call is a write, so such a replica passes
+   * it on to the ingest role through --ingest-url. The ingest role ingests the definition, builds its
+   * parts into the answers store the replicas share, and the serve replica then finds them by the
+   * snapshot's content. A definition already queued or being prepared answers that operation.
+   *
+   * @generated from rpc agni.v1.webapi.SnapshotService.PrepareSnapshot
+   */
+  prepareSnapshot: {
+    methodKind: "unary";
+    input: typeof PrepareSnapshotRequestSchema;
+    output: typeof OperationSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_webapi_snapshot, 0);

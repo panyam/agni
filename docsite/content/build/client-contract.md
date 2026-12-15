@@ -63,6 +63,7 @@ the code into its language's error and keeps the details, since they say what to
 | `agni.v1.webapi.TextPosition` | `invalid_argument` from a query or a rule | Where in the text it stopped parsing: a byte `offset`, and a 1-based `line` and `column`. |
 | `agni.v1.webapi.SnapshotUnavailable` | `not_found` or `failed_precondition` | Which snapshot, whether it is missing or stale, and the tiers that changed. |
 | `agni.v1.webapi.BlobsMissing` | `failed_precondition` from an ingest of uploaded files | Which file contents to upload before ingesting again. |
+| `agni.v1.webapi.PartsUnprepared` | `failed_precondition` from a `--role serve` host | Which snapshot nobody prepared, and which parts it lacked. A host listing `prepare_on_demand` takes `SnapshotService.PrepareSnapshot` for it. |
 
 ## Proving it with the wire fixtures
 

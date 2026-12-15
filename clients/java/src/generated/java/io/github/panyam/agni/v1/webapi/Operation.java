@@ -40,6 +40,7 @@ private static final long serialVersionUID = 0L;
     state_ = 0;
     error_ = "";
     draft_ = "";
+    snapshot_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -160,7 +161,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object kind_ = "";
   /**
    * <pre>
-   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -181,7 +183,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -448,6 +451,57 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int SNAPSHOT_FIELD_NUMBER = 13;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object snapshot_ = "";
+  /**
+   * <pre>
+   * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+   * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+   * the definition names one.
+   * </pre>
+   *
+   * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+   * @return The snapshot.
+   */
+  @java.lang.Override
+  public java.lang.String getSnapshot() {
+    java.lang.Object ref = snapshot_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      snapshot_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+   * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+   * the definition names one.
+   * </pre>
+   *
+   * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+   * @return The bytes for snapshot.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSnapshotBytes() {
+    java.lang.Object ref = snapshot_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      snapshot_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -498,6 +552,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(draft_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 12, draft_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 13, snapshot_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -544,6 +601,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(draft_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(12, draft_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(13, snapshot_);
     }
     return size;
   }
@@ -601,6 +661,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getDraft()
         .equals(other.getDraft())) return false;
+    if (!getSnapshot()
+        .equals(other.getSnapshot())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -643,6 +705,8 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + DRAFT_FIELD_NUMBER;
     hash = (53 * hash) + getDraft().hashCode();
+    hash = (37 * hash) + SNAPSHOT_FIELD_NUMBER;
+    hash = (53 * hash) + getSnapshot().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -812,6 +876,7 @@ private static final long serialVersionUID = 0L;
         doneTimeBuilder_ = null;
       }
       draft_ = "";
+      snapshot_ = "";
       return this;
     }
 
@@ -891,6 +956,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000800) != 0)) {
         result.draft_ = draft_;
       }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.snapshot_ = snapshot_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -950,6 +1018,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getDraft().isEmpty()) {
         draft_ = other.draft_;
         bitField0_ |= 0x00000800;
+        onChanged();
+      }
+      if (!other.getSnapshot().isEmpty()) {
+        snapshot_ = other.snapshot_;
+        bitField0_ |= 0x00001000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1042,6 +1115,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000800;
               break;
             } // case 98
+            case 106: {
+              snapshot_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 106
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1246,7 +1324,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object kind_ = "";
     /**
      * <pre>
-     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1266,7 +1345,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1287,7 +1367,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1304,7 +1385,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -1318,7 +1400,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+     * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+     * SnapshotService.PrepareSnapshot.
      * </pre>
      *
      * <code>string kind = 3 [json_name = "kind"];</code>
@@ -2088,6 +2171,108 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       draft_ = value;
       bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object snapshot_ = "";
+    /**
+     * <pre>
+     * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+     * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+     * the definition names one.
+     * </pre>
+     *
+     * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+     * @return The snapshot.
+     */
+    public java.lang.String getSnapshot() {
+      java.lang.Object ref = snapshot_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        snapshot_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+     * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+     * the definition names one.
+     * </pre>
+     *
+     * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+     * @return The bytes for snapshot.
+     */
+    public com.google.protobuf.ByteString
+        getSnapshotBytes() {
+      java.lang.Object ref = snapshot_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        snapshot_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+     * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+     * the definition names one.
+     * </pre>
+     *
+     * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+     * @param value The snapshot to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSnapshot(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      snapshot_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+     * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+     * the definition names one.
+     * </pre>
+     *
+     * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSnapshot() {
+      snapshot_ = getDefaultInstance().getSnapshot();
+      bitField0_ = (bitField0_ & ~0x00001000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+     * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+     * the definition names one.
+     * </pre>
+     *
+     * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+     * @param value The bytes for snapshot to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSnapshotBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      snapshot_ = value;
+      bitField0_ |= 0x00001000;
       onChanged();
       return this;
     }

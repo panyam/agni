@@ -52,7 +52,8 @@ public interface OperationOrBuilder extends
 
   /**
    * <pre>
-   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -61,7 +62,8 @@ public interface OperationOrBuilder extends
   java.lang.String getKind();
   /**
    * <pre>
-   * kind says what the work is: "prepare", or "try-draft" for TryPackDraft.
+   * kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
+   * SnapshotService.PrepareSnapshot.
    * </pre>
    *
    * <code>string kind = 3 [json_name = "kind"];</code>
@@ -206,4 +208,28 @@ public interface OperationOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDraftBytes();
+
+  /**
+   * <pre>
+   * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+   * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+   * the definition names one.
+   * </pre>
+   *
+   * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+   * @return The snapshot.
+   */
+  java.lang.String getSnapshot();
+  /**
+   * <pre>
+   * snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
+   * host that runs it named its ingest of the definition (agni issue 2628). design is set too when
+   * the definition names one.
+   * </pre>
+   *
+   * <code>string snapshot = 13 [json_name = "snapshot"];</code>
+   * @return The bytes for snapshot.
+   */
+  com.google.protobuf.ByteString
+      getSnapshotBytes();
 }

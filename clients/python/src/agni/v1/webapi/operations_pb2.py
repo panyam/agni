@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1f\x61gni/v1/webapi/operations.proto\x12\x0e\x61gni.v1.webapi\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\x03\n\tOperation\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n\x06\x64\x65sign\x18\x02 \x01(\tR\x06\x64\x65sign\x12\x12\n\x04kind\x18\x03 \x01(\tR\x04kind\x12\x34\n\x05state\x18\x04 \x01(\x0e\x32\x1e.agni.v1.webapi.OperationStateR\x05state\x12%\n\x0eproducers_done\x18\x05 \x01(\x05R\rproducersDone\x12\x1c\n\tproducers\x18\x06 \x01(\x05R\tproducers\x12\x14\n\x05\x65rror\x18\x07 \x01(\tR\x05\x65rror\x12\x1e\n\ngeneration\x18\x08 \x01(\x03R\ngeneration\x12;\n\x0b\x63reate_time\x18\t \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12;\n\x0bupdate_time\x18\n \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x37\n\tdone_time\x18\x0b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08\x64oneTime\x12\x14\n\x05\x64raft\x18\x0c \x01(\tR\x05\x64raft\")\n\x13GetOperationRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"k\n\x15ListOperationsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"{\n\x16ListOperationsResponse\x12\x39\n\noperations\x18\x01 \x03(\x0b\x32\x19.agni.v1.webapi.OperationR\noperations\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"I\n\x14WaitOperationRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n\ntimeout_ms\x18\x02 \x01(\x03R\ttimeoutMs*\xa0\x01\n\x0eOperationState\x12\x1f\n\x1bOPERATION_STATE_UNSPECIFIED\x10\x00\x12\x1a\n\x16OPERATION_STATE_QUEUED\x10\x01\x12\x1b\n\x17OPERATION_STATE_RUNNING\x10\x02\x12\x18\n\x14OPERATION_STATE_DONE\x10\x03\x12\x1a\n\x16OPERATION_STATE_FAILED\x10\x04\x32\x95\x02\n\x10OperationService\x12N\n\x0cGetOperation\x12#.agni.v1.webapi.GetOperationRequest\x1a\x19.agni.v1.webapi.Operation\x12_\n\x0eListOperations\x12%.agni.v1.webapi.ListOperationsRequest\x1a&.agni.v1.webapi.ListOperationsResponse\x12P\n\rWaitOperation\x12$.agni.v1.webapi.WaitOperationRequest\x1a\x19.agni.v1.webapi.OperationB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1f\x61gni/v1/webapi/operations.proto\x12\x0e\x61gni.v1.webapi\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe1\x03\n\tOperation\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n\x06\x64\x65sign\x18\x02 \x01(\tR\x06\x64\x65sign\x12\x12\n\x04kind\x18\x03 \x01(\tR\x04kind\x12\x34\n\x05state\x18\x04 \x01(\x0e\x32\x1e.agni.v1.webapi.OperationStateR\x05state\x12%\n\x0eproducers_done\x18\x05 \x01(\x05R\rproducersDone\x12\x1c\n\tproducers\x18\x06 \x01(\x05R\tproducers\x12\x14\n\x05\x65rror\x18\x07 \x01(\tR\x05\x65rror\x12\x1e\n\ngeneration\x18\x08 \x01(\x03R\ngeneration\x12;\n\x0b\x63reate_time\x18\t \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12;\n\x0bupdate_time\x18\n \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12\x37\n\tdone_time\x18\x0b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x08\x64oneTime\x12\x14\n\x05\x64raft\x18\x0c \x01(\tR\x05\x64raft\x12\x1a\n\x08snapshot\x18\r \x01(\tR\x08snapshot\")\n\x13GetOperationRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"k\n\x15ListOperationsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\x12\x16\n\x06\x66ilter\x18\x03 \x01(\tR\x06\x66ilter\"{\n\x16ListOperationsResponse\x12\x39\n\noperations\x18\x01 \x03(\x0b\x32\x19.agni.v1.webapi.OperationR\noperations\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"I\n\x14WaitOperationRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n\ntimeout_ms\x18\x02 \x01(\x03R\ttimeoutMs*\xa0\x01\n\x0eOperationState\x12\x1f\n\x1bOPERATION_STATE_UNSPECIFIED\x10\x00\x12\x1a\n\x16OPERATION_STATE_QUEUED\x10\x01\x12\x1b\n\x17OPERATION_STATE_RUNNING\x10\x02\x12\x18\n\x14OPERATION_STATE_DONE\x10\x03\x12\x1a\n\x16OPERATION_STATE_FAILED\x10\x04\x32\x95\x02\n\x10OperationService\x12N\n\x0cGetOperation\x12#.agni.v1.webapi.GetOperationRequest\x1a\x19.agni.v1.webapi.Operation\x12_\n\x0eListOperations\x12%.agni.v1.webapi.ListOperationsRequest\x1a&.agni.v1.webapi.ListOperationsResponse\x12P\n\rWaitOperation\x12$.agni.v1.webapi.WaitOperationRequest\x1a\x19.agni.v1.webapi.OperationB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,18 +33,18 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'agni.v1.webapi.operations_p
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/webapi'
-  _globals['_OPERATIONSTATE']._serialized_start=893
-  _globals['_OPERATIONSTATE']._serialized_end=1053
+  _globals['_OPERATIONSTATE']._serialized_start=921
+  _globals['_OPERATIONSTATE']._serialized_end=1081
   _globals['_OPERATION']._serialized_start=85
-  _globals['_OPERATION']._serialized_end=538
-  _globals['_GETOPERATIONREQUEST']._serialized_start=540
-  _globals['_GETOPERATIONREQUEST']._serialized_end=581
-  _globals['_LISTOPERATIONSREQUEST']._serialized_start=583
-  _globals['_LISTOPERATIONSREQUEST']._serialized_end=690
-  _globals['_LISTOPERATIONSRESPONSE']._serialized_start=692
-  _globals['_LISTOPERATIONSRESPONSE']._serialized_end=815
-  _globals['_WAITOPERATIONREQUEST']._serialized_start=817
-  _globals['_WAITOPERATIONREQUEST']._serialized_end=890
-  _globals['_OPERATIONSERVICE']._serialized_start=1056
-  _globals['_OPERATIONSERVICE']._serialized_end=1333
+  _globals['_OPERATION']._serialized_end=566
+  _globals['_GETOPERATIONREQUEST']._serialized_start=568
+  _globals['_GETOPERATIONREQUEST']._serialized_end=609
+  _globals['_LISTOPERATIONSREQUEST']._serialized_start=611
+  _globals['_LISTOPERATIONSREQUEST']._serialized_end=718
+  _globals['_LISTOPERATIONSRESPONSE']._serialized_start=720
+  _globals['_LISTOPERATIONSRESPONSE']._serialized_end=843
+  _globals['_WAITOPERATIONREQUEST']._serialized_start=845
+  _globals['_WAITOPERATIONREQUEST']._serialized_end=918
+  _globals['_OPERATIONSERVICE']._serialized_start=1084
+  _globals['_OPERATIONSERVICE']._serialized_end=1361
 # @@protoc_insertion_point(module_scope)

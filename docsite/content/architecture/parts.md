@@ -365,6 +365,16 @@ stored design is settled for its build, each manifest entry done by this build's
 so a rolling upgrade keeps the old replicas serving while ingest prepares. A design with no files
 doesn't hold it, and `--ready-wait`, 10 minutes by default, bounds it (agni issue 2373).
 
+A view nobody prepared, such as an older saved revision or a file opened from a mount, refuses on a
+serve replica with a `PartsUnprepared` detail naming the snapshot and the parts it lacked (agni
+issue 2628). `SnapshotService.PrepareSnapshot` takes the snapshot's definition. It is a write, so a
+serve replica passes it on to ingest through `--ingest-url`. The ingest role ingests the definition
+and builds its parts in the background, one definition at a time, under a `prepare-snapshot`
+operation that any replica answers from `--store`. Parts are keyed by the snapshot's content, so the
+serve replica then finds them for its own snapshot of the same definition. A serve replica with
+`--ingest-url` lists `prepare_on_demand` in `GetServerInfo`. The viewer then asks the person whether
+to prepare the view, follows the operation, and asks the refused question again.
+
 A serve process reads a catalog from the cache's persisted tier, which the answers store keys by
 build. After an upgrade the new build finds nothing there, so it reads the catalog the design's
 manifest names from the parts store, when the manifest's entry is done at the producer's current

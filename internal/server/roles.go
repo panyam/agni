@@ -66,6 +66,8 @@ var WriteProcedures = []string{
 	webapiconnect.SnapshotServiceUploadBlobsProcedure,
 	webapiconnect.SnapshotServiceUpdateSnapshotProcedure,
 	webapiconnect.SnapshotServiceDeleteSnapshotProcedure,
+	// PrepareSnapshot makes parts, which a serve replica never does (agni issue 2628).
+	webapiconnect.SnapshotServicePrepareSnapshotProcedure,
 }
 
 // HookPaths are where the sources a server follows tell it they changed: GitHub's push webhooks,

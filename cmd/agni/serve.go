@@ -1256,6 +1256,16 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	operationSvc := service.NewOperationService(ops)
 	spawn(func() { expireOperations(life, ops, lines) })
+	if o.parts && o.role != roleServe {
+		// A serve replica passes PrepareSnapshot on to this role, which ingests the definition and
+		// makes its parts in the background (agni issue 2628).
+		snapshots.PreparesOnRequest(life, ops, budget.Log)
+	}
+	// A serve replica that can pass PrepareSnapshot on to ingest says so, and a viewer then offers to
+	// prepare a view nobody prepared (agni issue 2628). Every other role builds parts as it reads.
+	if o.role == roleServe && o.ingestURL != "" {
+		features = append(features, "prepare_on_demand")
+	}
 	var prep *service.Preparer
 	if (o.answers != nil || o.parts) && o.role != roleServe {
 		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log).WithOperations(ops)

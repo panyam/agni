@@ -144,6 +144,8 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
 - A serve pod opens the designs the store keeps, from Designs, and offers no Files, since ingest
   prepared nothing a mount's path opens (agni issue 2621). `agni designs add` adds a mounted folder's
   boards as designs.
+- A view ingest never prepared, such as an older saved revision, asks "Prepare it?" in the viewer,
+  and the serve pod passes the request on to ingest (agni issue 2628).
 - `make exercise-multi-replica` installs and checks this on kind, with two serve pods and one ingest
   pod.
 
