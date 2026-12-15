@@ -7,6 +7,7 @@
 #              | allegro (Allegro boards with an extract Allegro wrote from each)
 #              | altium (the foxBMS boards as Altium saved them)
 #              | cadence-exports (Allegro's ODB++ jobs, an Allegro IPC-2581 and its ODB++X twin, an OrCAD EDIF)
+#              | kicad-models (KiCad's 3D models the boards name, stamped, so fetch_remote downloads none)
 #              | remote-boards (remote/remote.pin alone; the boards it names come from their publishers)
 #              | revisions (later revisions of the boards, both views, for comparing two; agni issue 1559)
 #

@@ -287,10 +287,11 @@ samples:
 #
 # remote-boards adds the boards the corpus may not redistribute, fetched from their publishers' repos
 # through a cache in ~/.cache/agni/samples, so each file is downloaded once per machine (agni 1446).
-# remote-boards also carries remote/kicad-models.pin, the KiCad library models the sample boards name,
-# fetched the same way so a KiCad board's parts read their heights (agni 1652).
+# kicad-models carries the KiCad library models the sample boards name, so a KiCad board's parts read
+# their heights (agni 1652), in one download rather than 132 from gitlab.com, which rate-limited the
+# docs build (agni 2625). remote/kicad-models.pin then finds each model in place.
 samples-oracle:
-	./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards
+	./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium kicad-models remote-boards
 
 # The later revisions of the corpus's boards, such as Jetson rev 1.1.2 (agni issue 1559). Not in the
 # gate: each revision is about the size of its board's entry in the oracle corpus, and only the demo
