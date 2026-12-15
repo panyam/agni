@@ -24,6 +24,17 @@
   .lb-refused { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--fg-888); background: var(--bg-f1f5f9); }
   .lb-open { font-size: 12px; color: var(--fg-2563eb); }
   .lb-details { font-size: 12px; color: var(--fg-2563eb); }
+  /* A design's page leads with the viewer (agni issue 2568). */
+  .lb-open-main { display: inline-block; margin: 6px 0 8px; padding: 7px 16px; border-radius: 6px; background: var(--bg-2563eb); color: var(--fg-fff); font-weight: 600; text-decoration: none; }
+  .lb-open-main:hover { filter: brightness(1.1); }
+  .lb-add { margin: 10px 0; }
+  .lb-add > summary { cursor: pointer; font-weight: 600; color: var(--fg-222); padding: 4px 0; }
+  .lb-add[open] > summary { margin-bottom: 8px; }
+  .lb-row-actions { white-space: nowrap; }
+  .lb-replace { display: inline-block; vertical-align: top; }
+  .lb-replace > summary { display: inline-block; cursor: pointer; color: var(--fg-2563eb); font-size: 12px; list-style: none; }
+  .lb-replace > summary::-webkit-details-marker { display: none; }
+  .lb-replace[open] { display: block; margin-bottom: 4px; }
   .lb-row .lb-note { margin: 0; }
   .lb-note { color: var(--fg-888); font-size: 12px; margin: 6px 0; }
   .lb-status { color: var(--fg-555); min-height: 1.2em; }

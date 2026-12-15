@@ -378,28 +378,33 @@ revision in that series.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
 every design the server holds, by series with each design's revision number. A click on a design
-opens it in the viewer, and its **details** link opens the design's page (agni issue 2568). Its **New** button opens a
-dialog on the new-design form (agni issues 2186, 2203, 2568). The form asks for a design's folder and
-a title, and both may be left empty. The server picks the design's id. An empty title takes the
-folder's name. With no folder, the design has no artifacts, and its page adds them. A series and a
-predecessor wait under **More**. With no series, the design gets a series of its own. When an upload
-leaves out files no reader opens, the form names them and waits for **Open the design**, since the
-design's page cannot know (agni issue 2212). **Import from GitHub instead** swaps in a form that
-copies one commit of a repo. It names the design after the repo and the folder, so an import of the
-same folder again adds a revision. A design's page, `/designs/<id>`, lists
-its artifacts and replaces or deletes one. Its **Add artifact** block adds one more, uploaded or
-linked from a mount, and each artifact records where it came from. The folder browser is at
-`/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
+opens it in the viewer, and its **details** link opens the design's page (agni issue 2568).
 
-A design reads one netlist, one schematic and one board (agni issue 2218). So **Add artifact** shows
-a slot for each. An empty slot adds an artifact named for it, and a slot that holds one replaces that
-artifact's files whole, under the same name. A linked artifact's slot offers no upload until it is
-unlinked. The page sends `UpdateArtifact` with `expect_type`. The server reads the files the way it
-reads any artifact, and refuses them when they read as another type, naming the file it read and the
-type it found (agni issue 2205). So a `.kicad_pcb` picked alone, or with its `.kicad_pro`, fills the
-board slot. The netlist and other files take files only, and the others take a folder too. Under
-**Supporting files** a person adds a symbol library or files no reader opens, any number of each.
-"Whole design folder" is the one choice that groups, as New from folder does.
+The list's **New** button opens a dialog on the new-design form (agni issues 2186, 2203, 2568). The
+form asks for a design's folder and a title, and both may be left empty. The server picks the
+design's id. An empty title takes the folder's name. With no folder, the design has no artifacts,
+and its page adds them. A series and a predecessor wait under **More**. With no series, the design
+gets a series of its own. When an upload leaves out files no reader opens, the form names them and
+waits for **Open the design**, since the design's page cannot know (agni issue 2212). **Import from
+GitHub instead** swaps in a form that copies one commit of a repo. It names the design after the
+repo and the folder, so an import of the same folder again adds a revision.
+
+A design's page, `/designs/<id>`, leads with an **Open in viewer** button. It lists the design's
+artifacts, and each row has a **Replace…** control and a **Delete** button. **Add files…** adds one
+more artifact, uploaded or linked from a mount, and each artifact records where it came from. It
+starts closed, unless the design has no artifacts yet. The folder browser is at `/mounts/`, and an
+older `/designs/<mount>/<path>/view` link redirects there.
+
+**Add files…** asks what the files hold, then for the files (agni issue 2568). A design reads one
+netlist, one schematic and one board (agni issue 2218). An upload of one the design lacks adds an
+artifact named for it. An upload of one it holds replaces that artifact's files whole, under the
+same name. A linked artifact offers no upload until it is unlinked. The page sends `UpdateArtifact`
+with `expect_type`. The server reads the files the way it reads any artifact, and refuses them when
+they read as another type, naming the file it read and the type it found (agni issue 2205). So a
+`.kicad_pcb` picked alone, or with its `.kicad_pro`, is a board. The netlist and other files take
+files only, and the others take a folder too. A symbol library and files no reader opens may be
+added any number of times. "Whole design folder" is the one choice that groups, as an upload through
+New does.
 
 The viewer shows the same three slots for a stored design, at the top of its Sheets drawer (agni
 issue 2219). They appear when the page reads a design by name, as `/designs/<id>/view` opens it, and
@@ -691,7 +696,7 @@ it to 1.1.3, syncs, and reads it all back after a restart. A private repo links 
 way, through the connection its mount names.
 
 The designs page does the same from a browser (agni issue 1727). A design's page links an artifact
-from its **Add artifact** block, on an empty design or one with artifacts (agni issue 2203). Linking
+from its **Add files…** control, on an empty design or one with artifacts (agni issue 2203). Linking
 picks a mount, or adds one over a GitHub repo in place. Then it walks the mount's folders to a file,
 takes a ref, and names the artifact by the file's kind, such as `schematic`. Each linked artifact has three
 controls on its row. Sync shows when the artifact follows a branch. Move reads the same path at

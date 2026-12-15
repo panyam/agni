@@ -357,6 +357,31 @@ describe("a design's page", () => {
     const add = el.querySelector('[data-testid="add-artifact"]')!;
     expect(add.querySelector('[data-testid="import-files"]')).not.toBeNull();
     expect(add.querySelector('[data-testid="link-artifact"]')).not.toBeNull();
+    // agni issue 2568: an empty design has nothing else to do, so Add files starts open.
+    expect((add as HTMLDetailsElement).open).toBe(true);
+  });
+
+  // agni issue 2568: the page leads with Open in viewer. Add files is one closed control, and each
+  // artifact's row replaces or deletes it with two small controls.
+  it("leads with Open in viewer, keeps Add files closed, and replaces an artifact from its row", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb", title: "Baseboard", entryUri: "mount://store/bb/schematic/bb.kicad_sch" });
+    fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/schematic", type: ArtifactType.SCHEMATIC, entry: "bb.kicad_sch", files: [{ path: "bb.kicad_sch" }] })];
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelectorAll("tr[data-artifact]").length).toBe(1));
+    const open = el.querySelector(".lb-title + .lb-open-main") as HTMLAnchorElement;
+    expect(open?.textContent).toBe("Open in viewer");
+    expect(open.getAttribute("href")).toBe("/designs/bb/view");
+    expect(el.querySelector('[data-testid="slots"]')).toBeNull();
+    const add = el.querySelector('details[data-testid="add-artifact"]') as HTMLDetailsElement;
+    expect(add.open).toBe(false);
+    expect(add.querySelector("summary")?.textContent).toBe("Add files…");
+    const replace = el.querySelector('tr[data-artifact="schematic"] details.lb-replace') as HTMLDetailsElement;
+    expect(replace.open).toBe(false);
+    expect(replace.querySelector("summary")?.textContent).toBe("Replace…");
+    const input = replace.querySelector('[data-testid="replace-schematic-files"]') as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new File(["x"], "bb2.kicad_sch")], configurable: true });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(fake.updated).toEqual([{ name: "designs/bb/artifacts/schematic", paths: ["bb2.kicad_sch"], allowMissing: true, expectType: undefined }]));
   });
 
   // agni issues 2205 and 2218: a design reads one netlist, schematic and board, so each is a slot. An
@@ -383,48 +408,55 @@ describe("a design's page", () => {
     expect(el.querySelector('[data-testid="preparing"]')).toBeNull();
   });
 
-  it("adds into an empty slot, and replaces in place in a full one", async () => {
+  // agni issues 2205 and 2218: a design reads one netlist, schematic and board. Add files into a kind
+  // the design holds replaces that artifact, and into one it lacks adds an artifact named for it.
+  it("adds a kind the design lacks, and replaces in place a kind it holds", async () => {
     fake.design = create(DesignSchema, { name: "designs/bb", artifacts: ["designs/bb/artifacts/pcb"] });
     fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/pcb", type: ArtifactType.BOARD, entry: "bb.kicad_pcb", files: [{ path: "bb.kicad_pcb" }] })];
     const el = mount((e) => designIsland(e, null, "bb"));
     await vi.waitFor(() => expect(el.querySelectorAll("tr[data-artifact]").length).toBe(1));
-    const slot = (k: string) => el.querySelector(`[data-testid="slot-${k}"]`)!;
-    expect(slot("board").getAttribute("data-held")).toBe("pcb");
-    expect(slot("board").textContent).toContain("Replace with");
-    expect(slot("schematic").textContent).toContain("none yet");
+    const hint = () => el.querySelector('[data-testid="artifact-kind-hint"]')?.textContent;
     const pick = (k: string, name: string) => {
-      const input = el.querySelector(`[data-testid="slot-${k}-pick-files"]`) as HTMLInputElement;
+      set(el.querySelector('[data-testid="artifact-kind"]'), k, "change");
+      const input = el.querySelector('[data-testid="add-files-files"]') as HTMLInputElement;
       Object.defineProperty(input, "files", { value: [new File(["x"], name)], configurable: true });
       input.dispatchEvent(new Event("change"));
     };
+    set(el.querySelector('[data-testid="artifact-kind"]'), "board", "change");
+    await vi.waitFor(() => expect(hint()).toMatch(/It replaces pcb\.$/));
     pick("board", "glasgow.kicad_pcb");
     await vi.waitFor(() => expect(fake.updated).toEqual([{ name: "designs/bb/artifacts/pcb", paths: ["glasgow.kicad_pcb"], allowMissing: true, expectType: ArtifactType.BOARD }]));
+    set(el.querySelector('[data-testid="artifact-kind"]'), "schematic", "change");
+    await vi.waitFor(() => expect(hint()).toMatch(/It is added as schematic\.$/));
     pick("schematic", "glasgow.kicad_sch");
     await vi.waitFor(() => expect(fake.updated[1]).toEqual({ name: "designs/bb/artifacts/schematic", paths: ["glasgow.kicad_sch"], allowMissing: true, expectType: ArtifactType.SCHEMATIC }));
   });
 
-  it("offers a folder only for a kind that can be one, and no slot under supporting files", async () => {
+  it("offers a folder only for a kind that can be one", async () => {
     fake.design = create(DesignSchema, { name: "designs/bb" });
     const el = mount((e) => designIsland(e, null, "bb"));
     await vi.waitFor(() => expect(el.querySelector('[data-testid="artifact-kind"]')).not.toBeNull());
-    expect(el.querySelector('[data-testid="slot-netlist-pick-choose-folder"]')).toBeNull();
-    expect(el.querySelector('[data-testid="slot-board-pick-choose-folder"]')).not.toBeNull();
     const kinds = [...el.querySelectorAll('[data-testid="artifact-kind"] option')].map((o) => (o as HTMLOptionElement).value);
-    expect(kinds).toEqual(["symbols", "other", "folder"]);
+    expect(kinds).toEqual(["folder", "schematic", "board", "netlist", "symbols", "other"]);
     const folder = () => el.querySelector('[data-testid="add-files-choose-folder"]');
     expect(folder()).not.toBeNull();
+    set(el.querySelector('[data-testid="artifact-kind"]'), "netlist", "change");
+    await vi.waitFor(() => expect(folder()).toBeNull());
     set(el.querySelector('[data-testid="artifact-kind"]'), "other", "change");
     await vi.waitFor(() => expect(folder()).toBeNull());
-    set(el.querySelector('[data-testid="artifact-kind"]'), "folder", "change");
+    set(el.querySelector('[data-testid="artifact-kind"]'), "board", "change");
     await vi.waitFor(() => expect(folder()).not.toBeNull());
   });
 
-  it("offers no picker in a slot that holds a linked artifact", async () => {
+  it("offers no picker for a kind the design holds as a linked artifact", async () => {
     fake.design = create(DesignSchema, { name: "designs/bb", artifacts: ["designs/bb/artifacts/schematic"] });
     fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/schematic", type: ArtifactType.SCHEMATIC, entry: "bb.kicad_sch", files: [{ path: "bb.kicad_sch" }], source: { mount: "board", path: "hw", readHash: "sha256:ab" } })];
     const el = mount((e) => designIsland(e, null, "bb"));
-    await vi.waitFor(() => expect(el.querySelector('[data-testid="slot-schematic"]')?.textContent).toContain("Unlink it"));
-    expect(el.querySelector('[data-testid="slot-schematic-pick-files"]')).toBeNull();
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="artifact-kind"]')).not.toBeNull());
+    set(el.querySelector('[data-testid="artifact-kind"]'), "schematic", "change");
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="import-files"]')?.textContent).toContain("Unlink it"));
+    expect(el.querySelector('[data-testid="add-files-files"]')).toBeNull();
+    expect(el.querySelector('tr[data-artifact="schematic"] [data-testid="replace-schematic-files"]')).toBeNull();
   });
 
   it("says a store with no uploads adds no artifacts, and offers no replace", async () => {

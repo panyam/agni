@@ -17,9 +17,9 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
-import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
+import { designFeatures, FilePicker, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { operationWords } from "./preparing.js";
 import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
@@ -84,18 +84,6 @@ export function typeWord(t: ArtifactType): string {
 export function when(d: { updateTime?: { seconds: bigint } }): string {
   const s = d.updateTime?.seconds;
   return s === undefined ? "" : new Date(Number(s) * 1000).toLocaleString();
-}
-
-// viewerLink opens a design's entry in the viewer, by its mount path, or nothing for a design no
-// reader can open yet.
-function viewerLink(d: Design): JSX.Element {
-  return (
-    <Show when={d.entryUri} fallback={<span class="lb-note">nothing to open yet</span>}>
-      <a class="lb-open" href={designViewUrl(d.name, [])}>
-        Open in viewer
-      </a>
-    </Show>
-  );
 }
 
 // listAll pages through every design the server holds, or those filter keeps. Archived designs come
@@ -225,25 +213,40 @@ export function DesignList(props: { designs: Design[]; titles?: Map<string, stri
   );
 }
 
+// ADD_KINDS are Add files' choices, the whole design folder first, as the common case.
+const ADD_KINDS: ArtifactKind[] = ["folder", ...ARTIFACT_KINDS.map((c) => c.kind).filter((k) => k !== "folder")];
+
+// shortName is an artifact's id, the last segment of its name.
+const shortName = (name: string) => name.slice(name.lastIndexOf("/") + 1);
+
 // AddUpload adds one artifact from picked files. The person says what the artifact holds, so the
 // server checks the files rather than grouping them (agni issue 2205), and a folder can be picked only
-// for a kind that is one. "A whole design folder" still sends a folder for the server to sort.
-function AddUpload(props: { taken: () => string[]; onPick: (kind: ArtifactKind, id: string, files: Picked) => void }) {
-  const [kind, setKind] = createSignal<ArtifactKind>(SUPPORT_KINDS[0]);
+// for a kind that is one. "Whole design folder" still sends a folder for the server to sort. A design
+// reads one netlist, schematic and board (agni issue 2218), so an upload of one it holds replaces
+// that artifact, and one held as a link offers no picker until it is unlinked.
+function AddUpload(props: { artifacts: () => Artifact[]; onPick: (kind: ArtifactKind, id: string, files: Picked) => void }) {
+  const [kind, setKind] = createSignal<ArtifactKind>(ADD_KINDS[0]);
   const choice = () => kindChoice(kind());
+  const held = () => (SLOT_KINDS.includes(kind()) ? slotArtifact(kind(), props.artifacts()) : undefined);
+  const id = () => (SLOT_KINDS.includes(kind()) ? slotId(kind(), props.artifacts()) : nextArtifactId(kind(), props.artifacts().map((a) => shortName(a.name))));
+  const placed = () => (kind() === "folder" ? "" : held() ? `. It replaces ${id()}.` : `. It is added as ${id()}.`);
   return (
     <div class="lb-add-upload" data-testid="import-files">
       <label>
         Upload as{" "}
         <select data-testid="artifact-kind" value={kind()} onChange={(ev) => setKind(ev.currentTarget.value as ArtifactKind)}>
-          <For each={SUPPORT_KINDS}>{(k) => <option value={k}>{kindChoice(k).label}</option>}</For>
+          <For each={ADD_KINDS}>{(k) => <option value={k}>{kindChoice(k).label}</option>}</For>
         </select>
       </label>
-      <p class="lb-note" data-testid="artifact-kind-hint">
-        {`Pick ${choice().hint}`}
-        <Show when={kind() !== "folder"}>{`. It is added as ${nextArtifactId(kind(), props.taken())}.`}</Show>
-      </p>
-      <FilePicker label="" testid="add-files" folder={choice().folder} onPick={(files) => props.onPick(kind(), nextArtifactId(kind(), props.taken()), files)} />
+      <Show
+        when={!held()?.source?.readHash}
+        fallback={<p class="lb-note">{`${id()} is linked from a mount. Unlink it to replace it with an upload.`}</p>}
+      >
+        <p class="lb-note" data-testid="artifact-kind-hint">
+          {`Pick ${choice().hint}${placed()}`}
+        </p>
+        <FilePicker label="" testid="add-files" folder={choice().folder} onPick={(files) => props.onPick(kind(), id(), files)} />
+      </Show>
     </div>
   );
 }
@@ -1068,6 +1071,12 @@ function DesignPage(props: { id: string }) {
         {(d) => (
           <>
             <h2 class="lb-title">{d().title || props.id}</h2>
+            {/* The page leads with the viewer, the one thing most visits come for (agni issue 2568). */}
+            <Show when={d().entryUri} fallback={<p class="lb-note">Nothing to open yet. Add the design's files below.</p>}>
+              <a class="lb-open-main" data-testid="open-viewer" href={designViewUrl(d().name, [])}>
+                Open in viewer
+              </a>
+            </Show>
             <p class="lb-meta">
               {designId(d().name)}
               <Show when={d().series}>
@@ -1091,7 +1100,6 @@ function DesignPage(props: { id: string }) {
               {" · updated "}
               {when(d())}
             </p>
-            <p>{viewerLink(d())}</p>
             <Show when={!d().readOnly}>
               <DesignInfo design={d()} onSaved={setDesign} />
               <DesignLife design={d()} onChanged={setDesign} onDeleted={() => window.location.assign(DESIGNS_PREFIX)} />
@@ -1146,21 +1154,26 @@ function DesignPage(props: { id: string }) {
                       </Show>
                     </td>
                     <td>{when(a)}</td>
-                    <td>
-                      <Show when={keepsFiles()}>
-                        <FilePicker
-                          label="Replace with"
-                          testid={`replace-${short}`}
-                          onPick={(files) =>
-                            act(`Replacing ${short}…`, async () => {
-                              setLeftOut("");
-                              const rounds = leftOutOf(setStatus);
-                              await replaceArtifact(designClient(), uploadsClient(), a.name, files, rounds.onRound);
-                              setLeftOut(unreadWords(rounds.unread()));
-                              await prepared();
-                            })
-                          }
-                        />
+                    <td class="lb-row-actions">
+                      {/* A linked artifact is replaced at its source, so it offers no upload. */}
+                      <Show when={keepsFiles() && !a.source?.readHash}>
+                        <details class="lb-replace">
+                          <summary>Replace…</summary>
+                          <FilePicker
+                            label=""
+                            testid={`replace-${short}`}
+                            folder={ARTIFACT_KINDS.find((c) => c.type === a.type)?.folder ?? true}
+                            onPick={(files) =>
+                              act(`Replacing ${short}…`, async () => {
+                                setLeftOut("");
+                                const rounds = leftOutOf(setStatus);
+                                await replaceArtifact(designClient(), uploadsClient(), a.name, files, rounds.onRound);
+                                setLeftOut(unreadWords(rounds.unread()));
+                                await prepared();
+                              })
+                            }
+                          />
+                        </details>
                       </Show>
                       <button type="button" class="lb-delete" onClick={() => act(`Deleting ${short}…`, () => designClient().deleteArtifact({ name: a.name }))}>
                         Delete
@@ -1178,34 +1191,13 @@ function DesignPage(props: { id: string }) {
           </p>
         </Show>
         {/* Each artifact is added from its own source, an upload or a link, and records where it came
-            from (agni issue 2203). */}
-        <section class="lb-add" data-testid="add-artifact">
-          <h3>Add artifact</h3>
+            from (agni issue 2203). One closed control holds both, so the page leads with the viewer
+            (agni issue 2568). An empty design has nothing else to do, so it starts open. */}
+        <details class="lb-add" data-testid="add-artifact" open={design() !== null && artifacts().length === 0}>
+          <summary>Add files…</summary>
           <Show when={keepsFiles()} fallback={<p class="lb-note">{noFiles}</p>}>
-            <h4>Netlist, schematic and board</h4>
-            <p class="lb-note">A design reads one of each. An upload into a slot that holds one replaces it.</p>
-            <div class="lb-slots" data-testid="slots">
-              <For each={SLOT_KINDS}>
-                {(kind) => (
-                  <Slot
-                    kind={kind}
-                    held={slotArtifact(kind, artifacts())}
-                    onPick={(files) =>
-                      act(`Sending the ${kind}…`, async () => {
-                        setLeftOut("");
-                        const rounds = leftOutOf(setStatus);
-                        await addArtifact(designClient(), uploadsClient(), name, slotId(kind, artifacts()), kind, files, rounds.onRound);
-                        setLeftOut(unreadWords(rounds.unread()));
-                        await prepared();
-                      })
-                    }
-                  />
-                )}
-              </For>
-            </div>
-            <h4>Supporting files</h4>
             <AddUpload
-              taken={() => artifacts().map((a) => a.name.slice(a.name.lastIndexOf("/") + 1))}
+              artifacts={artifacts}
               onPick={(kind, id, files) =>
                 act("Sending files…", async () => {
                   setLeftOut("");
@@ -1213,7 +1205,9 @@ function DesignPage(props: { id: string }) {
                     const r = await importFolder(designClient(), uploadsClient(), name, files, setStatus);
                     setLeftOut(unreadWords(r.unread));
                   } else {
-                    await addArtifact(designClient(), uploadsClient(), name, id, kind, files);
+                    const rounds = leftOutOf(setStatus);
+                    await addArtifact(designClient(), uploadsClient(), name, id, kind, files, rounds.onRound);
+                    setLeftOut(unreadWords(rounds.unread()));
                   }
                   await prepared();
                 })
@@ -1221,7 +1215,7 @@ function DesignPage(props: { id: string }) {
             />
             <LinkArtifact design={name} onLinked={reload} />
           </Show>
-        </section>
+        </details>
       </Show>
       <p class="lb-status" data-testid="design-status">
         {status()}

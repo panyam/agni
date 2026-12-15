@@ -80,6 +80,15 @@ async function makeEmpty(page: Page, title: string): Promise<string> {
   return openedId(page);
 }
 
+// addFiles sends files to the design page's Add files control as kind, opening it first when the
+// design holds artifacts and so shows it closed (agni issue 2568).
+async function addFiles(page: Page, kind: string, files: string[]): Promise<void> {
+  const add = page.getByTestId("add-artifact");
+  if ((await add.getAttribute("open")) === null) await add.locator("summary").first().click();
+  await page.getByTestId("artifact-kind").selectOption(kind);
+  await page.getByTestId("add-files-files").setInputFiles(files);
+}
+
 // upload makes a design through the list page's form from a folder, and returns the id the server
 // picked. The design takes the folder's name as its title.
 async function upload(page: Page, folder: string): Promise<string> {
@@ -334,8 +343,8 @@ describe("the designs page", () => {
     expect(existsSync(blob(leftPad)), "node_modules stayed behind").toBe(false);
   }, 300_000);
 
-  // agni issues 2205, 2206 and 2218: a board added in the board slot, alone or with its .kicad_pro, is
-  // one board artifact, and a schematic picked into that slot is refused with what it reads as.
+  // agni issues 2205, 2206 and 2218: a board added as a board, alone or with its .kicad_pro, is
+  // one board artifact, and a schematic added as a board is refused with what it reads as.
   it("adds a board on its own as a board, and refuses a schematic picked as one", async () => {
     const pcb = join(older, "jetson-agx-thor-baseboard.kicad_pcb");
     const pro = join(older, "jetson-agx-thor-baseboard.kicad_pro");
@@ -344,7 +353,7 @@ describe("the designs page", () => {
       const addBoard = async (title: string, files: string[]) => {
         await makeEmpty(page, title);
         await page.getByTestId("no-artifacts").waitFor();
-        await page.getByTestId("slot-board-pick-files").setInputFiles(files);
+        await addFiles(page, "board", files);
         await page.locator('tr[data-artifact="board"]').waitFor({ timeout: 120_000 });
         expect(await page.locator("tr[data-artifact] td:nth-child(2)").allTextContents()).toEqual(["board"]);
       };
@@ -352,7 +361,7 @@ describe("the designs page", () => {
       await shot(page, "board-alone.png");
       await addBoard("bb-board-pro", [pcb, pro]);
 
-      await page.getByTestId("slot-board-pick-files").setInputFiles([sch]);
+      await addFiles(page, "board", [sch]);
       await expect.poll(() => page.getByTestId("design-status").textContent(), { timeout: 120_000 }).toMatch(/read as a schematic, from jetson-agx-thor-baseboard\.kicad_sch, not a board/);
       expect(await page.locator("tr[data-artifact]").count()).toBe(1);
       await shot(page, "board-refused.png");
@@ -365,10 +374,11 @@ describe("the designs page", () => {
     const gateway = join(repoRoot, "examples", "tutorial-project", "boards", "gateway");
     await withPage(browser, async (page) => {
       const id = await makeEmpty(page, "Jetson, viewer slots");
-      await page.getByTestId("slot-schematic-pick-files").setInputFiles([join(gateway, "gateway.kicad_sch")]);
+      await addFiles(page, "schematic", [join(gateway, "gateway.kicad_sch")]);
       await page.locator('tr[data-artifact="schematic"]').waitFor({ timeout: 120_000 });
 
-      await page.locator("a.lb-open").first().click();
+      // The page leads with Open in viewer (agni issue 2568).
+      await page.getByTestId("open-viewer").click();
       await page.waitForURL(new RegExp(`/mounts/uploads/${id}/[0-9a-f]{12}/schematic/gateway\\.kicad_sch/view\\?.*design=designs%2F${id}`), { timeout: 60_000 });
       const before = new URL(page.url()).pathname;
       await showPanel(page, "overview");
