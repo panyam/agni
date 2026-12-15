@@ -12,13 +12,14 @@
 # run `make samples`. A checksum that does not match is a hard failure, never a warning, because a
 # fixture that silently fails to arrive turns every test that reads it into a test that proves
 # nothing.
-VERSION v0.1.26
+VERSION v0.1.27
 c90689477d6c21a0a48ab56fe4ce1ad0ca5e5ec35cae9d323ef1974b862e4021  tutorial-board
-c5bd0668a7c0f76786e02db0bf6feada2bb04916a7c2e0b8ef537ab8fbff4604  oracle-corpus
+3bcdc937d3fd0c0e877982d0adb62724e76e40e604386c8f284c93fc7e81e28e  oracle-corpus
 998818096ba3547348a1b8e95a1db47f33365828e1241988d7493ccafb44b772  odb-altium
 e66efc1db5c5c4e173d4be0c3ee5f7bf74bc6fda14faf2199a2d81008a83dbdb  odb-kicad
 4f7ec7671eb415a8916e30752047969ba6b11af632b6c2777f6b8a179b0ec99d  allegro
 92e74127fa65aafaf6a6515e3a0ccc16dc0ff864631109a5d95fef4547585f11  cadence-exports
 2855cb9f7e7bb14e42bfa3511700e143f044900ffd8a23b1b4387e6f88d1d05b  altium
-ac366836b8d733f1445bc1f3d7b07677fde5c79b95ba6184e90c94006906d5a0  remote-boards
+5aac3ad0584b886ffa8692f172f837a7f4379dc52168537d9afee08e643033bf  remote-boards
+1386593ced69366beab964dd3f146a9007dc92fb6b7309c75da70c9c2d1f760b  kicad-models
 414ad623b3f5d0021160a6778bbb3b08410af743e04adc364902401250aea122  revisions

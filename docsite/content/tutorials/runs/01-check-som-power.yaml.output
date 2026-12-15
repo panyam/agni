@@ -1,13 +1,13 @@
-#agni-run 2733ade3bc5cf6f7
+#agni-run d6f8d217a8b9041b
 findings by rule:
   intent/exposure-declared 9
+  intent/voltage-domain-mismatch 1
   unconnected-pin        372
 
 first 50:
   [warning] intent/exposure-declared: J10 (J10 is declared internal, and the design has no component J10)
-  [warning] intent/exposure-declared: J11 (J11 is declared internal, and the design has no component J11)
   [warning] intent/exposure-declared: J10 (J10 is declared internal, and the design has no component J10)
   [warning] intent/exposure-declared: J11 (J11 is declared internal, and the design has no component J11)
   [warning] intent/exposure-declared: J13 (J13 is declared internal, and the design has no component J13)
 ...
-381 finding(s) total
+382 finding(s) total

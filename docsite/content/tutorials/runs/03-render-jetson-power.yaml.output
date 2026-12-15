@@ -1,3 +1,3 @@
-#agni-run 87962f25136840d5
+#agni-run 8d24352d32269b2b
 note: reading jetson-agx-thor-baseboard.kicad_sch (the entry design.yaml declares), with jetson-agx-thor-baseboard.kicad_pcb as its board where the command reads one.
 wrote power.svg (sheet "Power", 137 placements, 241 wires)

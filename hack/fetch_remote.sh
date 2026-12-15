@@ -59,7 +59,9 @@ fetch_one() {
   # GitHub's six-hour limit, as two jobs did on the first fetch of the RP2040 datasheet (agni issue
   # 1715). Under 1 KB/s for a minute is an error, which --retry retries, and a last failure names the
   # URL.
-  curl -sSfL --retry 5 --retry-delay 3 --retry-all-errors \
+  # A host that rate-limits answers 429. curl's own backoff doubles its wait between tries and
+  # honours a Retry-After, where a fixed delay asked again too soon (agni issue 2625).
+  curl -sSfL --retry 8 --retry-max-time 600 --retry-all-errors \
     --connect-timeout 30 --speed-limit 1024 --speed-time 60 -o "$part" "$url" || {
     rm -f "$part"; echo "fetch_remote: download failed: $url" >&2; return 1; }
   local got
@@ -77,6 +79,10 @@ fetch_one() {
 }
 export -f fetch_one shasum 2>/dev/null || export -f fetch_one
 export cache
+
+# placed says whether a file with this checksum is already in its board's folder, stamped, as a
+# samples tarball delivers KiCad's models (agni issue 2625). Such a file needs no download.
+placed() { compgen -G "$dest/$1/.fetched-$2-*" >/dev/null; }
 
 # Every line is read and checked first, so a bad line fails before anything downloads.
 n=0
@@ -96,7 +102,7 @@ done < "$pin"
 # its command once on empty input, so a run with everything cached would call fetch_one with no
 # arguments, and the guard skips that call.
 awk '{print $1, $2, $3}' "$tmp/lines" | sort -u -k1,1 | while read -r sum board url; do
-  [ -f "$cache/$sum" ] || printf '%s\0%s\0%s\0' "$sum" "$board" "$url"
+  [ -f "$cache/$sum" ] || placed "$board" "$sum" || printf '%s\0%s\0%s\0' "$sum" "$board" "$url"
 done | xargs -0 -n 3 -P "${FETCH_JOBS:-8}" bash -c '[ $# -eq 3 ] || exit 0; fetch_one "$@"' fetch_one || {
   echo "fetch_remote: some downloads failed; see above" >&2; exit 1; }
 
@@ -104,16 +110,15 @@ i=0
 while read -r sum board url action; do
   i=$((i + 1))
   cached="$cache/$sum"
-  [ -f "$cached" ] || { echo "fetch_remote: $cached is missing after the downloads" >&2; exit 1; }
-  # The cache file's time records its last use, which clean_remote.sh reads.
-  touch "$cached"
-
   # A board's folder is filled once per pinned file. The stamp names the file's checksum and its
   # name, so a pin that moves fills the folder again, and two files with the same bytes both land.
   name=$(basename "${url%%\?*}")
   name=$(printf '%b' "${name//%/\\x}")
   stamp="$dest/$board/.fetched-$sum-$(printf '%s' "$name" | cksum | cut -d' ' -f1)"
   [ -f "$stamp" ] && continue
+  [ -f "$cached" ] || { echo "fetch_remote: $cached is missing after the downloads" >&2; exit 1; }
+  # The cache file's time records its last use, which clean_remote.sh reads.
+  touch "$cached"
   mkdir -p "$dest/$board"
   if [ "${action:-}" = unzip ]; then
     staged="$tmp/staged-$i"
