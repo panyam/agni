@@ -77,6 +77,9 @@ SiC437, on rev 1.1.3, has no spec, so a review names Vishay's SiC437 datasheet a
 workbench reaches both serve pods, and the board's class layer, with no restart and no board packed
 again.
 
+`deploy/team/publish_specs.sh <spec>...` publishes spec files the same way to any server, given
+`DS_URL`, such as `https://<host>/datasheets/api`, and an `AGNI_TOKEN` that may publish.
+
 ## Change it and look again
 
 At `AGNI_VERSION=dev`, the default, the pods run a binary and web assets from `TEAM_DATA/node/dev`
