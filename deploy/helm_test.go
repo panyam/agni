@@ -1562,3 +1562,23 @@ func TestTheDatasheetPodsRunAsTheWorkloadIdentity(t *testing.T) {
 		}
 	}
 }
+
+// The chart serves MCP open by default, to the networks it names, and signs clients in when asked.
+func TestTheChartServesMCP(t *testing.T) {
+	for _, c := range []struct {
+		sets               []string
+		mcp, auth, network string
+	}{
+		{nil, "true", "none", "0.0.0.0/0"},
+		{[]string{"mcp.trustedNetworks={10.0.0.0/8}"}, "true", "none", "10.0.0.0/8"},
+		{[]string{"mcp.auth=oauth"}, "true", "oauth", ""},
+		{[]string{"mcp.enabled=false"}, "", "", ""},
+	} {
+		flags := flagsOf(t, mustRender(t, c.sets...), "agni")
+		for flag, want := range map[string]string{"--mcp": c.mcp, "--mcp-auth": c.auth, "--trusted-network": c.network} {
+			if v, _ := argValue(flags, flag); v != want {
+				t.Errorf("with %v, %s = %q; want %q", c.sets, flag, v, want)
+			}
+		}
+	}
+}
