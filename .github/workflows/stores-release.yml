@@ -62,5 +62,6 @@ jobs:
         with:
           path: ~/.cache/agni/samples
           key: remote-boards-${{ hashFiles('hack/samples.pin') }}
+          enableCrossOsArchive: true
 
       - run: make ci-stores

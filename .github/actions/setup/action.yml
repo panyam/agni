@@ -49,7 +49,12 @@ runs:
     # a download happens once per corpus bump instead of once per CI run. A miss still fetches and
     # still fails loudly, so this changes how often the network is touched and not what happens when
     # it is unreachable.
+    #
+    # enableCrossOsArchive lets the Windows job restore the corpus a Linux job saved, since it is the
+    # same files on both (agni issue 2585). Every samples and remote-boards cache sets it, since the
+    # flag is part of a cache's version.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: tools/samples
         key: samples-${{ hashFiles('hack/samples.pin') }}
+        enableCrossOsArchive: true
