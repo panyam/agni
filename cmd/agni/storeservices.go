@@ -438,7 +438,7 @@ func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, lo
 // through its host path, or through live, puts the files' contents in the uploads, and imports each
 // part the server lacks with the same hash.
 func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore) service.ProjectPacker {
-	return func(ctx context.Context, project mounts.URI, live service.ProjectFiles) (string, string, string, error) {
+	return func(ctx context.Context, project mounts.URI, live service.ProjectFiles) (service.ProjectPack, error) {
 		var p localProject
 		var err error
 		if live != nil {
@@ -446,18 +446,18 @@ func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore)
 		} else {
 			host, rerr := ms.Resolve(project)
 			if rerr != nil {
-				return "", "", "", rerr
+				return service.ProjectPack{}, rerr
 			}
 			if p, err = readLocalProject(host); err != nil {
 				err = fmt.Errorf("%w: %v", service.ErrInvalidArgument, err)
 			}
 		}
 		if err != nil {
-			return "", "", "", err
+			return service.ProjectPack{}, err
 		}
 		lib, set, err := service.ProjectParts(p.id, p.record)
 		if err != nil {
-			return "", "", "", err
+			return service.ProjectPack{}, err
 		}
 		put := false
 		for _, part := range []struct {
@@ -470,16 +470,16 @@ func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore)
 			if !put {
 				for _, b := range p.files.byHash {
 					if _, err := blobs.Put(b); err != nil {
-						return "", "", "", err
+						return service.ProjectPack{}, err
 					}
 				}
 				put = true
 			}
 			if _, err := part.keeper.ImportFiles(ctx, p.id, p.title, p.files.files); err != nil {
-				return "", "", "", err
+				return service.ProjectPack{}, err
 			}
 		}
-		return lib.GetName(), set.GetName(), orDefault(p.title, p.id), nil
+		return service.ProjectPack{Library: lib.GetName(), RuleSet: set.GetName(), ID: p.id, Title: orDefault(p.title, p.id)}, nil
 	}
 }
 

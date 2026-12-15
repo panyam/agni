@@ -26,13 +26,19 @@ type DesignProposer interface {
 	ListDir(ctx context.Context, req *webapi.ListDirRequest) (*webapi.ListDirResponse, error)
 }
 
-// ProjectPacker keeps the project a mounted design.yaml extends as a library and a rule set, and
-// returns their names, "libraries/{library}" and "rulesets/{rule_set}", as `agni designs push` does
-// from a folder (agni issues 1756, 2451). project is the project.yaml's URI, and title is its title.
-// One the server holds with the same hash is left as it is. files reads the project's folder from the
+// ProjectPacker keeps the project a mounted design.yaml extends as a library and a rule set, as `agni
+// designs push` does from a folder (agni issues 1756, 2451). project is the project.yaml's URI. One
+// the server holds with the same hash is left as it is. files reads the project's folder from the
 // source as it is now, as IngestMount reads a drop (agni issue 2293). Nil files reads the mount's own
 // view.
-type ProjectPacker func(ctx context.Context, project mounts.URI, files ProjectFiles) (library, ruleSet, title string, err error)
+type ProjectPacker func(ctx context.Context, project mounts.URI, files ProjectFiles) (ProjectPack, error)
+
+// ProjectPack is what a ProjectPacker kept from a project.yaml. Library and RuleSet are their names,
+// "libraries/{library}" and "rulesets/{rule_set}". ID is the id the project.yaml declares, and Title
+// is its title.
+type ProjectPack struct {
+	Library, RuleSet, ID, Title string
+}
 
 // ProjectFiles reads a design's folders from somewhere other than its mount's own view, such as a
 // bucket's source as it is now, where a view is pinned when the mount is made (agni issue 2293).
@@ -82,8 +88,8 @@ type addedDesign struct {
 	// projectFiles reads project's folder, nil for the mount's own view.
 	projectFiles ProjectFiles
 	// seriesProject is the project a new series for the design goes in, "" for the global one. It
-	// is the stored project that applies the rule set the design's project.yaml makes (agni issue
-	// 2451).
+	// is a project that applies the rule set the design's project.yaml makes (agni issues 2451,
+	// 2603).
 	seriesProject string
 	// uncopied are the symbol folders no_symbol_copy left out.
 	uncopied []string
@@ -226,11 +232,11 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		if p.update || p.add.project.IsZero() || s.packer == nil {
 			continue
 		}
-		lib, set, title, err := s.packer(ctx, p.add.project, p.add.projectFiles)
+		pack, err := s.packer(ctx, p.add.project, p.add.projectFiles)
 		// A design added into a new series checks under its project's rule set, since its series goes
-		// in the stored project that applies that rule set by default.
-		if err == nil && p.add.record.Series == "" && set != "" && s.projects != nil {
-			plans[i].add.seriesProject, err = s.projects.ProjectApplying(ctx, set, title)
+		// in a project that applies that rule set by default, the one push picks (agni issue 2603).
+		if err == nil && p.add.record.Series == "" && pack.RuleSet != "" && s.projects != nil {
+			plans[i].add.seriesProject, err = s.projects.ProjectApplying(ctx, pack.RuleSet, pack.ID, pack.Title)
 		}
 		if err != nil {
 			err = fmt.Errorf("%s: keeping its project %s as a library and a rule set: %w", StandaloneDesignName(p.add.id), p.add.project, err)
@@ -240,7 +246,7 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 			p.result.Outcome, p.result.Reason = webapi.AddOutcome_ADD_OUTCOME_REFUSED, err.Error()
 			continue
 		}
-		plans[i].add.record.Libraries = []string{lib}
+		plans[i].add.record.Libraries = []string{pack.Library}
 	}
 	var written []planned
 	for _, p := range plans {
@@ -285,11 +291,11 @@ func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
 		return nil
 	}
 	name := StandaloneDesignName(a.id)
-	lib, _, _, err := s.packer(ctx, a.project, a.projectFiles)
+	pack, err := s.packer(ctx, a.project, a.projectFiles)
 	if err != nil {
 		return fmt.Errorf("%s: keeping its project %s as a library and a rule set: %w", name, a.project, err)
 	}
-	a.record.Libraries = []string{lib}
+	a.record.Libraries = []string{pack.Library}
 	d, err := s.catalog.Design(ctx, name)
 	if err != nil || slices.Equal(d.GetLibraries(), a.record.Libraries) {
 		return err

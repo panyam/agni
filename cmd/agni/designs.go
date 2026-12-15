@@ -421,7 +421,11 @@ when its files changed. Either one makes the command safe to run on every start.
 A design keeps the symbol folders its design.yaml names as an artifact of its own, so it reads
 alone, and --no-symbol-copy leaves them out. When the design.yaml extends a project, the server
 keeps that project as a pack and the design reads under it, so the project's own symbol folders are
-shared by every design added from it rather than copied.`,
+shared by every design added from it rather than copied.
+
+A new series goes in the project agni designs push picks for it. That is the project whose id the
+project.yaml declares when it applies the project's rule set, else the first project that applies
+it, mounted projects included. add makes a project only when none applies it (agni issue 2603).`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if addSkipExisting && addUpdate {
@@ -846,30 +850,20 @@ func (c *designsClient) projectApplying(ctx context.Context, ruleSet, id, title 
 	return p.GetName(), nil
 }
 
-// applyingProject returns the project id, the one a project.yaml declares, when that project applies
-// ruleSet, else the first listed that applies it, else "". After agni issue 2599 a mounted folder's
-// project applies the rule sets linked from its folder, so a push from that folder finds it and makes
-// no second project of the same title.
+// applyingProject returns service.ApplyingProject's answer over every project the server lists, so
+// push picks the project AddDesigns picks (agni issues 2599, 2603). After agni issue 2599 a mounted
+// folder's project applies the rule sets linked from its folder, so a push from that folder finds it
+// and makes no second project of the same title.
 func (c *designsClient) applyingProject(ctx context.Context, ruleSet, id string) (string, error) {
-	first := ""
+	var all []*webapi.Project
 	for token, pages := "", 0; ; pages++ {
 		resp, err := c.projects.ListProjects(ctx, &webapi.ListProjectsRequest{PageToken: token})
 		if err != nil {
 			return "", err
 		}
-		for _, p := range resp.GetProjects() {
-			if !slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
-				continue
-			}
-			if p.GetName() == service.ProjectName(id) {
-				return p.GetName(), nil
-			}
-			if first == "" {
-				first = p.GetName()
-			}
-		}
+		all = append(all, resp.GetProjects()...)
 		if token = resp.GetNextPageToken(); token == "" || pages > 10000 {
-			return first, nil
+			return service.ApplyingProject(all, ruleSet, id), nil
 		}
 	}
 }
