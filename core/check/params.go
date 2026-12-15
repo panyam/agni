@@ -724,9 +724,12 @@ var outputSymbols = map[string]bool{
 	"VOUT": true, "VO": true, "VOUT1": true, "VOUT2": true, "VOUTA": true, "VOUTB": true,
 }
 
-// OutputVoltageLimits selects a spec's OUTPUT-voltage rows, in volts, any limit kind (a regulator
-// states its output as a recommended-operating or characteristic row). A downstream part is exposed
-// to the max, and a compatibility check needs that number.
+// OutputVoltageLimits selects a spec's OUTPUT-voltage rows, in volts, of a recommended-operating,
+// characteristic or unlabelled kind, since a regulator states its output as one of those. A
+// downstream part is exposed to the max, and a compatibility check needs that number.
+//
+// An absolute-maximum row is left out. It says what the VOUT pin withstands, and a buck's VOUT sense
+// pin rated to 22 V does not put 22 V on the rail (agni issue 2559).
 //
 // SupplyAbsMaxLimits reads what a part can WITHSTAND, and this counterpart reads what it DELIVERS. A
 // connection-aware rule joins one of each across the net between two parts (WS3-028).
@@ -735,6 +738,9 @@ func OutputVoltageLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 	for _, p := range spec.Parameters {
 		sym := strings.ToUpper(strings.ReplaceAll(p.Symbol, " ", ""))
 		if !outputSymbols[sym] {
+			continue
+		}
+		if p.GetLimitKind() == parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX {
 			continue
 		}
 		q, ok := param.InBaseUnit(p)
