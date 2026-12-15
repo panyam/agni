@@ -51,6 +51,7 @@ type irModel struct {
 	specs      param.ParamProvider         // params tier, set only by WithParamProvider
 	mpn        map[string]string           // ref_des -> design-side MPN (BomLine, else attribute)
 	maker      map[string]string           // ref_des -> the maker named beside that MPN (PartMakers), agni 2503
+	cellMPN    map[string]string           // ref_des -> the part number its library cell states (CellNumbers), agni 2584
 	candidate  int                         // which of a part's datasheet entries this model gives it (evalCandidates)
 	passNets   map[string][]*ir.Net        // pass-element ref_des -> the distinct nets it touches
 	lex        *classify.Lexicon           // naming vocabulary the design was READ with (nil = process defaults)

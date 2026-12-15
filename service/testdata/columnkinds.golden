@@ -44,6 +44,8 @@ coalesce	arg2=result	kind=""	kindVar=""	ref=-
 component.attr	arg0=ref_des	kind="component"	kindVar=""	ref=-
 component.attr	arg1=key	kind=""	kindVar=""	ref=-
 component.attr	arg2=value	kind=""	kindVar=""	ref=-
+component.cell_mpn	arg0=ref_des	kind="component"	kindVar=""	ref=-
+component.cell_mpn	arg1=mpn	kind=""	kindVar=""	ref=-
 component.class	arg0=ref_des	kind="component"	kindVar=""	ref=-
 component.class	arg1=class	kind=""	kindVar=""	ref=-
 component.device_class	arg0=ref_des	kind="component"	kindVar=""	ref=-

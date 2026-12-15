@@ -47,14 +47,24 @@ func (l *Lexicon) StampMPN(d *ir.Design) {
 			c.Mpn = m
 			continue
 		}
-		if p := FirstPart(index, c); p != nil {
-			if m := p.GetMpn(); m != "" {
-				c.Mpn = m
-			} else if m := attrValue(p.GetAttributes(), v.attrs.mpn); m != "" {
-				c.Mpn = m
-			}
+		if m := l.PartMPN(FirstPart(index, c)); m != "" {
+			c.Mpn = m
 		}
 	}
+}
+
+// PartMPN is the part number a part type states for itself: its typed mpn, else an attribute under
+// one of the lexicon's MPN keys, else "" (sources 2 and 3 of StampMPN). A nil part states none. For
+// an EDIF cell it is the number the cell carries, which a placement's own number can differ from
+// when the part was swapped and the symbol kept (agni issue 2584).
+func (l *Lexicon) PartMPN(p *ir.PartType) string {
+	if p == nil {
+		return ""
+	}
+	if m := p.GetMpn(); m != "" {
+		return m
+	}
+	return attrValue(p.GetAttributes(), l.role().attrs.mpn)
 }
 
 // StampMPN is the process-level form of (*Lexicon).StampMPN.

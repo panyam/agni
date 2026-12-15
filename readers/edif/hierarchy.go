@@ -152,7 +152,7 @@ func (ix *cellIndex) resolve(in, holder *node) *node {
 	if cr == nil {
 		return nil
 	}
-	name := strings.TrimPrefix(atom(cr.Arg(1)), "&")
+	name := strings.TrimPrefix(cellRefName(cr), "&")
 	lib := ix.libOf[holder]
 	if lr := cr.Child("libraryRef"); lr != nil {
 		lib = strings.TrimPrefix(atom(lr.Arg(1)), "&")

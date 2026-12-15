@@ -331,6 +331,11 @@ type Model interface {
 	// the model has no provider (check.WithParamProvider) or the part is unseeded, so datasheet-backed
 	// rules skip rather than false-pass; see params.go.
 	ComponentMPN(refDes string) string
+	// CellMPN is the part number the component's library cell states for itself, its part type's mpn
+	// or MPN attribute, or "" when the cell states none (agni issue 2584). It differs from
+	// ComponentMPN when a placement carries its own number, such as after a part swap that kept the
+	// symbol.
+	CellMPN(refDes string) string
 	PartSpec(refDes string) *parampb.PartSpec
 	// ParamResolution reports how the datasheet tier answered a part's symbol when the run asked for
 	// it, such as derived by a recipe, or waiting on a person with the part's document named (agni
