@@ -966,14 +966,16 @@ volume until you delete runs yourself.
 
 With `--store`, the Checks panel offers **acknowledge** beside each finding. Picture `bulk-cap` on a
 rail whose load capacitor is fitted at assembly. You type "load cap fitted at assembly" and press
-Enter. The finding moves into an Acknowledged section under the failing ones, with your reason, your
+Enter or **ack**. An acknowledgement needs a reason, so an empty one keeps nothing, and **cancel**
+closes the form. The finding moves into an Acknowledged section under the failing ones, with your reason, your
 name on a server with sign-in, and the date. Counts of failing findings leave it out. Its verdict
 stays the same, so a results document or a kept review run still records the finding.
 
 The acknowledgement holds on the design's later revisions in the same series. It records what the
 check judged, such as the capacitors on the rail and their values. When one of those changes, the
 finding goes back to the failing list and says what changed, for example "C38 value C_100n_0402 to
-C_220n_0402". **take back** removes an acknowledgement.
+C_220n_0402". Click an acknowledged finding to select its subject on the sheet, as a failing one
+does. **take back** removes an acknowledgement.
 
 The server keeps each acknowledgement as one record in the store's `marks/` folder. A server with no
 `--store`, and the browser engine, offer no acknowledge. Personal acknowledgements, seen only by
