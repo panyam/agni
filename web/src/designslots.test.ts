@@ -129,16 +129,16 @@ describe("adding from the viewer", () => {
     const rounds: string[] = [];
     const c = await storedFilesControl("designs/g", [], go, { ...client(false), listArtifacts: async () => ({ artifacts: [], nextPageToken: "" }) });
     const out = await c!.upload("board", { "g.kicad_pcb": new Uint8Array([1]), "notes.txt": new Uint8Array([2]) }, (s) => rounds.push(s));
-    expect(out).toEqual({ failed: false, words: "Added the board in g. Left out 1 file no reader opens: notes.txt." });
+    expect(out).toEqual({ failed: false, words: "Added the board. Left out 1 file no reader opens: notes.txt." });
     expect(rounds).toEqual(["Sending 2 files, 2 bytes. 1 file no reader opens stays behind…"]);
     expect(go).toHaveBeenCalledWith("/designs/g/view");
-    expect(takeAddNote("designs/g")).toBe("Added the board in g. Left out 1 file no reader opens: notes.txt.");
+    expect(takeAddNote("designs/g")).toBe("Added the board. Left out 1 file no reader opens: notes.txt.");
     expect(takeAddNote("designs/g")).toBe("");
   });
 
   it("says it replaced a slot the design held", async () => {
     const c = await storedFilesControl("designs/g", [], vi.fn(), client(false));
-    expect((await c!.upload("board", { "g.kicad_pcb": new Uint8Array([1]) })).words).toBe("Replaced the board in g.");
+    expect((await c!.upload("board", { "g.kicad_pcb": new Uint8Array([1]) })).words).toBe("Replaced the board.");
   });
 
   it("answers why preparing failed, and keeps no note", async () => {
@@ -156,7 +156,7 @@ describe("adding from the viewer", () => {
 
   it("gives a note only to the page of the design it names", () => {
     const store = memoryNotes();
-    keepAddNote("designs/g", "Added the board in g.", store);
+    keepAddNote("designs/g", "Added the board.", store);
     expect(takeAddNote("designs/h", store)).toBe("");
     expect(store.items.size).toBe(0);
   });

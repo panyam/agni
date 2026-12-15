@@ -9,7 +9,7 @@ import { designClient, operationsClient, serverClient, uploadsClient } from "./a
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { operationWords, type OperationsClient } from "./preparing.js";
 import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
-import { addArtifact, addId, designId, kindChoice, leftOutOf, SLOT_KINDS, slotArtifact, unreadWords, type ArtifactKind, type Picked } from "./libraryupload.js";
+import { addArtifact, addId, kindChoice, leftOutOf, SLOT_KINDS, slotArtifact, unreadWords, type ArtifactKind, type Picked } from "./libraryupload.js";
 import { designViewUrl } from "./storepages.js";
 
 // DesignFeatures are the design features a server has on, from GetServerInfo (agni issue 2202).
@@ -266,7 +266,7 @@ export async function storedFilesControl(
       // A failed preparation keeps the page, and the preparing line says why.
       const op = await preparing.afterWrite();
       if (op?.state === OperationState.FAILED) return { failed: true, words: `The server took the ${kindWords(kind)}. ${operationWords(op)}` };
-      const words = [`${replaced ? "Replaced" : "Added"} the ${kindWords(kind)} in ${designId(name)}.`, unreadWords(left.unread())].filter(Boolean).join(" ");
+      const words = [`${replaced ? "Replaced" : "Added"} the ${kindWords(kind)}.`, unreadWords(left.unread())].filter(Boolean).join(" ");
       keepAddNote(name, words);
       go(designViewUrl(name, ruleSets));
       return { failed: false, words };

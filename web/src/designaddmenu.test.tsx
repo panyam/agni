@@ -63,11 +63,11 @@ describe("the viewer's Add menu", () => {
     const upload = async (kind: string, files: Record<string, Uint8Array>, status?: (s: string) => void): Promise<AddOutcome> => {
       sent.push([kind, Object.keys(files)]);
       status?.("Sending 1 file, 11 bytes…");
-      return { failed: false, words: "Added the board in g." };
+      return { failed: false, words: "Added the board." };
     };
     const { el, notes } = mount({ artifacts: async () => held, upload });
     await pick(el, "board", [new File(["(kicad_pcb)"], "g.kicad_pcb")]);
-    await vi.waitFor(() => expect(notes).toEqual(["Sending the board…", "Sending 1 file, 11 bytes…", "Added the board in g."]));
+    await vi.waitFor(() => expect(notes).toEqual(["Sending the board…", "Sending 1 file, 11 bytes…", "Added the board."]));
     expect(sent).toEqual([["board", ["g.kicad_pcb"]]]);
     expect(el.querySelector('[data-testid="design-add-list"]')).toBeNull();
   });
