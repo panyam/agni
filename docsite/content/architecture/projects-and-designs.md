@@ -548,7 +548,7 @@ two jobs: a new revision copied a team's rules forward with its symbols, and a c
 rules without also naming how to read the design. Libraries and rule sets split the two (agni issue
 2451).
 
-A **library**, `libraries/{library}`, says how to read a design. It holds four parts:
+A **library**, `libraries/{library}`, says how to read a design. It holds five parts:
 
 - the symbol folders, `symbols:`, which draw a schematic that carries no symbols of its own.
 - the derived relations, `lib:`, files of Datalog whose members register under a module path such
@@ -558,6 +558,8 @@ A **library**, `libraries/{library}`, says how to read a design. It holds four p
 - the naming lexicon, whose patterns say which nets are rails or grounds, which attributes hold a
   part number, and which maker names are one maker. Its assignments stamp properties on nets at
   ingestion (C20).
+- the approved parts, `approved_parts:`, each a team part number with the maker parts it may be
+  built with, so a check judges a placement against each one (agni issue 2503).
 
 The design reads wrong without them. A design names its own libraries on `Design.libraries`, and a
 new revision copies them from its predecessor. A project names the libraries every one of its
@@ -570,6 +572,29 @@ A **rule set**, `rulesets/{rule_set}`, says what to check a design for. It holds
 interface profiles, datasheet parameters, review checklists and naming rules. A design needs none of
 them to read, so a design names no rule set. A project names its defaults on
 `Project.default_rule_sets`, and a check, a snapshot, a review or a report names more.
+
+### The server keeps a library, and a team edits it there
+
+Say a team adds a quantity column to its BOM mapping and a bus assignment to its lexicon. Someone
+writes each change through its section's service, tries the result against the boards that read
+under the library, and commits it. The next check reads both changes (agni issue 2638).
+
+Each section is a resource under its library with a service of its own. `BomMappingService` holds
+`libraries/{library}/bomMapping`, `LibraryAssignmentService` holds
+`libraries/{library}/assignments/{assignment}`, and `LibraryKeyService` holds
+`libraries/{library}/keys/{key}`. The library is still the versioned unit, since its sections depend on
+each other. The approved parts read a BOM line by the mapping's `part_number_column`, and an
+assignment may set only a key the lexicon declares. So every write names a draft of the library and
+adds an operation to it, and `PackDraftService` tries the draft and commits it as one new version. A
+read that names the draft shows the library as the draft leaves it. Each collection has BatchGet and
+BatchUpdate, and a batch goes into its draft whole or not at all.
+
+Yaml is how a library comes in from a repo or goes out to one. `agni libraries export` writes a
+stored library's `project.yaml`. `agni libraries import` reads one and writes its BOM mapping, keys
+and assignments into a draft through the batch RPCs, and `--commit` commits it. `agni libraries
+push` still replaces a library whole, and it is the only way in for symbol folders, derived
+relations and approved parts until their services exist (agni issues 2644, 2645). The library page
+edits through the same services in agni issue 2646.
 
 Neither holds intent. Intent describes one board, so it stays in the design's own `design.yaml`, and
 a `project.yaml` that declares `intent:` is refused.

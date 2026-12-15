@@ -120,7 +120,7 @@ A stored design keeps four keys of `design.yaml` and nothing else:
 A project goes up in two parts (agni issue 2451):
 
 - A library, `libraries/<id>`, says how to read a design. It holds symbol folders, derived relations
-  (`lib:`), `bom_mapping:` and the naming lexicon.
+  (`lib:`), `bom_mapping:`, the naming lexicon and `approved_parts:`.
 - A rule set, `rulesets/<id>`, says what to check. It holds profiles, params, query sets, rules,
   checklists and naming rules.
 
@@ -142,6 +142,23 @@ agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
   is left alone, and `--no-project` skips both.
 - On a stored design the server's catalog decides the rules. `--rule` names go as written, `--tag` is
   refused, and each repeated `--rule-set` layers over the one before.
+
+After the first push, the server keeps the library and a team edits it there (agni issue 2638).
+`export` writes its `project.yaml`, and `import` stages a changed one as a draft of the library:
+
+```bash
+agni libraries export b200 ./b200-lib --remote http://localhost:8080
+agni libraries import b200 ./b200-lib --remote http://localhost:8080
+agni libraries import b200 ./b200-lib --remote http://localhost:8080 --commit
+```
+
+- `import` updates the BOM mapping, keys and assignments the yaml names, adds the missing ones and
+  removes the ones it leaves out. Without `--commit` it prints the draft, which the Pack panel or
+  `TryPackDraft` tries against every design under the library before it commits.
+- A yaml whose `symbols:`, `lib:` or `approved_parts:` differ from the library's is refused. `push`
+  replaces the library whole.
+- `export` writes the `project.yaml` alone, and leaves the library's own files, such as a symbols
+  folder, on the server.
 
 A check reads the design under these, in order (agni issues 2433, 2451, 2607):
 
