@@ -23,6 +23,7 @@ import (
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/internal/wasmengine"
@@ -88,7 +89,7 @@ func folderSpecs(t *testing.T, dir string) param.ParamProvider {
 	if err != nil {
 		t.Fatal(err)
 	}
-	specs, err := datasheetPool().Open(t.Context(), "file://"+filepath.ToSlash(abs))
+	specs, err := datasheetPool().Open(t.Context(), fileurl.FromPath(abs))
 	if err != nil {
 		t.Fatal(err)
 	}

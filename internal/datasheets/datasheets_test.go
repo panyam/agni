@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/internal/datasheets/agnidstest"
+	"github.com/panyam/agni/internal/fileurl"
 )
 
 // agnids is the binary TestMain builds from the datasheet module, so these tests run the real child.
@@ -66,7 +68,7 @@ func lookup(t *testing.T, p param.ParamProvider, mpn string) string {
 func TestAFileURIStartsALocalServiceAndReadsItAsAClient(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
 	t.Cleanup(func() { _ = pool.Close() })
-	r, err := pool.Open(context.Background(), "file://"+folder(t, "ldo"))
+	r, err := pool.Open(context.Background(), fileurl.FromPath(folder(t, "ldo")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +83,7 @@ func TestAFileURIStartsALocalServiceAndReadsItAsAClient(t *testing.T) {
 func TestOnlyAFoldersServiceAnswersOnLookup(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
 	t.Cleanup(func() { _ = pool.Close() })
-	r, err := pool.Open(context.Background(), "file://"+folder(t, "ldo"))
+	r, err := pool.Open(context.Background(), fileurl.FromPath(folder(t, "ldo")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,11 +109,11 @@ func TestOneFolderNamedTwiceSharesOneChild(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
 	t.Cleanup(func() { _ = pool.Close() })
 	dir := folder(t, "ldo")
-	a, err := pool.Open(context.Background(), "file://"+dir)
+	a, err := pool.Open(context.Background(), fileurl.FromPath(dir))
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := pool.Open(context.Background(), "file://"+dir+"/")
+	b, err := pool.Open(context.Background(), fileurl.FromPath(dir)+"/")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +139,7 @@ func TestTheFirstServiceThatSeedsAPartAnswersForIt(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
 	t.Cleanup(func() { _ = pool.Close() })
 	over, under := folder(t, "regulator"), folder(t, "ldo")
-	p, err := pool.Layer(context.Background(), param.CorpusProject, []string{"file://" + over, "file://" + under})
+	p, err := pool.Layer(context.Background(), param.CorpusProject, []string{fileurl.FromPath(over), fileurl.FromPath(under)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +153,7 @@ func TestTheFirstServiceThatSeedsAPartAnswersForIt(t *testing.T) {
 
 func TestCloseStopsTheLocalService(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
-	if _, err := pool.Open(context.Background(), "file://"+folder(t, "ldo")); err != nil {
+	if _, err := pool.Open(context.Background(), fileurl.FromPath(folder(t, "ldo"))); err != nil {
 		t.Fatal(err)
 	}
 	url := pool.children[0].url
@@ -173,7 +175,7 @@ func TestCloseStopsTheLocalService(t *testing.T) {
 		_ = resp.Body.Close()
 		t.Fatalf("%s still answers after Close", url)
 	}
-	if _, err := pool.Open(context.Background(), "file://"+folder(t, "ldo")); err == nil {
+	if _, err := pool.Open(context.Background(), fileurl.FromPath(folder(t, "ldo"))); err == nil {
 		t.Fatal("a closed pool opened a service")
 	}
 }
@@ -185,7 +187,7 @@ func TestAFolderThatDoesNotLoadFailsAtOpenNamingTheFile(t *testing.T) {
 	}
 	pool := NewPool(Options{Agnids: agnids})
 	t.Cleanup(func() { _ = pool.Close() })
-	_, err := pool.Open(context.Background(), "file://"+dir)
+	_, err := pool.Open(context.Background(), fileurl.FromPath(dir))
 	if err == nil || !strings.Contains(err.Error(), "broken.textproto") {
 		t.Fatalf("err = %v, want one naming broken.textproto", err)
 	}
@@ -193,7 +195,7 @@ func TestAFolderThatDoesNotLoadFailsAtOpenNamingTheFile(t *testing.T) {
 
 func TestAURIThatIsNotAServiceIsRefused(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
-	for _, uri := range []string{"params", "s3://bucket/corpus", "http://", "file://" + filepath.Join(t.TempDir(), "absent")} {
+	for _, uri := range []string{"params", "s3://bucket/corpus", "http://", fileurl.FromPath(filepath.Join(t.TempDir(), "absent"))} {
 		if _, err := pool.Open(context.Background(), uri); err == nil {
 			t.Errorf("Open(%q) succeeded", uri)
 		}
@@ -202,7 +204,7 @@ func TestAURIThatIsNotAServiceIsRefused(t *testing.T) {
 
 func TestFindAgnidsTriesTheFlagThenTheEnvironmentThenThePath(t *testing.T) {
 	exe := func(dir string) string {
-		p := filepath.Join(dir, "agnids")
+		p := filepath.Join(dir, ExeName("agnids", runtime.GOOS))
 		if err := os.WriteFile(p, []byte("#!/bin/sh\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -228,41 +230,24 @@ func TestFindAgnidsTriesTheFlagThenTheEnvironmentThenThePath(t *testing.T) {
 }
 
 // Windows runs agnids.exe and never a bare agnids, and Go reports no execute bit for either (agni
-// issue 2582). Elsewhere the execute bit decides.
+// issue 2582). Elsewhere the execute bit decides. The modes are given, not read off a file, so every
+// case runs on every OS (agni issue 2585).
 func TestAWindowsExecutableIsKnownByItsExeSuffix(t *testing.T) {
-	dir := t.TempDir()
-	file := func(name string, mode os.FileMode) (string, os.FileInfo) {
-		p := filepath.Join(dir, name)
-		if err := os.WriteFile(p, nil, mode); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.Chmod(p, mode); err != nil {
-			t.Fatal(err)
-		}
-		info, err := os.Stat(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return p, info
-	}
-	exe, exeInfo := file("agnids.exe", 0o644)
-	bare, bareInfo := file("agnids", 0o644)
-	run, runInfo := file("agnids-run", 0o755)
 	cases := []struct {
-		p    string
+		name string
 		info os.FileInfo
 		goos string
 		want bool
 	}{
-		{exe, exeInfo, "windows", true},
-		{bare, bareInfo, "windows", false},
-		{run, runInfo, "linux", true},
-		{bare, bareInfo, "linux", false},
-		{dir, mustStat(t, dir), "windows", false},
+		{"agnids.exe", fakeInfo{mode: 0o666}, "windows", true},
+		{"agnids", fakeInfo{mode: 0o666}, "windows", false},
+		{"agnids", fakeInfo{mode: 0o755}, "linux", true},
+		{"agnids", fakeInfo{mode: 0o644}, "linux", false},
+		{"bin.exe", fakeInfo{mode: 0o777 | os.ModeDir}, "windows", false},
 	}
 	for _, c := range cases {
-		if got := executable(c.p, c.info, c.goos); got != c.want {
-			t.Errorf("executable(%s) on %s = %v, want %v", filepath.Base(c.p), c.goos, got, c.want)
+		if got := executable(c.name, c.info, c.goos); got != c.want {
+			t.Errorf("executable(%s, %v) on %s = %v, want %v", c.name, c.info.Mode(), c.goos, got, c.want)
 		}
 	}
 	if len(cases) != 5 {
@@ -276,14 +261,15 @@ func TestAWindowsExecutableIsKnownByItsExeSuffix(t *testing.T) {
 	}
 }
 
-func mustStat(t *testing.T, p string) os.FileInfo {
-	t.Helper()
-	info, err := os.Stat(p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return info
-}
+// fakeInfo is an os.FileInfo with a mode, for executable's cases.
+type fakeInfo struct{ mode os.FileMode }
+
+func (f fakeInfo) Name() string       { return "" }
+func (f fakeInfo) Size() int64        { return 0 }
+func (f fakeInfo) Mode() os.FileMode  { return f.mode }
+func (f fakeInfo) ModTime() time.Time { return time.Time{} }
+func (f fakeInfo) IsDir() bool        { return f.mode.IsDir() }
+func (f fakeInfo) Sys() any           { return nil }
 
 // A folder's service answers every maker's entry for a part number it was not told to prefetch, as its
 // Lookup answers the first (agni issue 2503). Its embedded Remote alone answers none.

@@ -17,6 +17,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
@@ -43,7 +44,7 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 // the server the same facts this way.
 func designServerReading(t *testing.T, store, uploads, params string, mounted ...mounts.Mount) *httptest.Server {
 	t.Helper()
-	specs, err := datasheetPool().Open(t.Context(), "file://"+filepath.ToSlash(params))
+	specs, err := datasheetPool().Open(t.Context(), fileurl.FromPath(params))
 	if err != nil {
 		t.Fatal(err)
 	}

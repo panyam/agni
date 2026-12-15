@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/panyam/oneauth/core"
 
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/fileurl"
 )
 
 // agnids behind a proxy that ends TLS gives a browser that signs in through the proxy a Secure
@@ -58,7 +58,7 @@ func TestAgnidsBehindATrustedProxySetsASecureSession(t *testing.T) {
 }
 
 func TestAgnidsServeRefusesABadTrustedProxyByName(t *testing.T) {
-	store := "file://" + filepath.ToSlash(t.TempDir())
+	store := fileurl.FromPath(t.TempDir())
 	c := serveCmd()
 	c.SetOut(io.Discard)
 	c.SetErr(io.Discard)

@@ -24,6 +24,7 @@ import (
 	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
 	"github.com/panyam/goapplib/storage/mounts"
 
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/service"
 )
 
@@ -60,7 +61,7 @@ func roundTrip(t *testing.T, a Answers) {
 // --answers-store over a folder keeps each entry as a file under it (agni issue 2045).
 func TestAnswersKeepToAFolder(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "not-yet")
-	a, err := OpenAnswers(context.Background(), fileURL(dir))
+	a, err := OpenAnswers(context.Background(), fileurl.FromPath(dir))
 	if err != nil {
 		t.Fatal(err)
 	}

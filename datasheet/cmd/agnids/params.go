@@ -20,6 +20,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/param/paramconnect"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/service"
@@ -116,11 +117,11 @@ func partSpecHandler(ctx context.Context, source string, opts ...storeurl.Option
 		if !isFile {
 			dir = source
 		}
-		abs, err := filepath.Abs(filepath.FromSlash(dir))
+		abs, err := filepath.Abs(fileurl.Path(dir))
 		if err != nil {
 			return nil, "", err
 		}
-		source = "file://" + filepath.ToSlash(abs)
+		source = fileurl.FromPath(abs)
 	}
 	corpus, err := storeurl.OpenCorpus(ctx, "corpus", source, opts...)
 	if err != nil {

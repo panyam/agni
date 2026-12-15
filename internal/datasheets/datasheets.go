@@ -24,6 +24,7 @@ import (
 
 	"github.com/panyam/agni/core/param"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/paramclient"
 )
 
@@ -281,7 +282,7 @@ func (p *Pool) normalize(uri string) (key, local string, err error) {
 		if !info.IsDir() {
 			return "", "", fmt.Errorf("datasheets %q is not a folder", uri)
 		}
-		return "file://" + filepath.ToSlash(dir), dir, nil
+		return fileurl.FromPath(dir), dir, nil
 	}
 	return "", "", fmt.Errorf("datasheets %q: want an http://, https:// or file:// URI", uri)
 }
@@ -289,11 +290,11 @@ func (p *Pool) normalize(uri string) (key, local string, err error) {
 // FilePath is the folder a file:// URI names, relative when the URI is, as in file://./params. It
 // returns "" for any other URI.
 func FilePath(uri string) string {
-	rest, ok := strings.CutPrefix(strings.TrimSpace(uri), "file://")
+	rest, ok := strings.CutPrefix(strings.TrimSpace(uri), fileurl.Scheme)
 	if !ok {
 		return ""
 	}
-	return filepath.FromSlash(rest)
+	return fileurl.Path(rest)
 }
 
 // IsFile reports whether uri names a folder on this machine.
