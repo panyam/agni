@@ -41,12 +41,16 @@ function clients(): PackClients & { calls: Record<string, unknown[]> } {
     },
     library: {
       listLibraries: async () => ({ libraries: [{ name: "libraries/house", title: "House" }] }),
-      listLibraryAssignments: async () => ({ assignments: [{ name: "libraries/house/assignments/zone", assignment: create(AssignmentSchema, { name: "zone", match: ["^Z"], sets: { role: "rail" } }) }] }),
-      listLibraryKeys: async () => ({ keys: [{ name: "libraries/house/keys/zone", spec: { type: "enum", values: ["a", "b"] } as never }] }),
       renderLibrary: async (req) => {
         log("render", req);
         return { filename: "project.yaml", contentType: "application/yaml", content: new Uint8Array([1]) } as never;
       },
+    },
+    libraryAssignment: {
+      listLibraryAssignments: async () => ({ assignments: [{ name: "libraries/house/assignments/zone", assignment: create(AssignmentSchema, { name: "zone", match: ["^Z"], sets: { role: "rail" } }) }] }),
+    },
+    libraryKey: {
+      listLibraryKeys: async () => ({ keys: [{ name: "libraries/house/keys/zone", spec: { type: "enum", values: ["a", "b"] } as never }] }),
     },
     drafts: {
       createPackDraft: async (req) => {

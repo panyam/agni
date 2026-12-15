@@ -79,9 +79,13 @@ export interface PackClients {
   };
   library?: {
     listLibraries(req: { pageSize?: number }): Promise<{ libraries: { name: string; title: string }[] }>;
-    listLibraryAssignments(req: { parent: string; pageSize?: number }): Promise<{ assignments: { name: string; assignment?: Assignment }[] }>;
-    listLibraryKeys(req: { parent: string; pageSize?: number }): Promise<{ keys: { name: string; spec?: KeySpec }[] }>;
     renderLibrary(req: { name?: string; config?: { lexicon?: NamingConvention["lexicon"] }; title?: string }): Promise<RenderedPack>;
+  };
+  libraryAssignment?: {
+    listLibraryAssignments(req: { parent: string; pageSize?: number }): Promise<{ assignments: { name: string; assignment?: Assignment }[] }>;
+  };
+  libraryKey?: {
+    listLibraryKeys(req: { parent: string; pageSize?: number }): Promise<{ keys: { name: string; spec?: KeySpec }[] }>;
   };
   ruleSet?: {
     listRuleSets(req: { pageSize?: number }): Promise<{ ruleSets: { name: string; title: string }[] }>;
@@ -206,9 +210,10 @@ export class PackPresenter {
         });
       }
       case "library": {
-        const lib = this.clients.library;
-        if (!lib) return [];
-        const [as, ks] = await Promise.all([lib.listLibraryAssignments({ parent: pack.name, pageSize: 1000 }), lib.listLibraryKeys({ parent: pack.name, pageSize: 1000 })]);
+        const assigns = this.clients.libraryAssignment;
+        const keys = this.clients.libraryKey;
+        if (!assigns || !keys) return [];
+        const [as, ks] = await Promise.all([assigns.listLibraryAssignments({ parent: pack.name, pageSize: 1000 }), keys.listLibraryKeys({ parent: pack.name, pageSize: 1000 })]);
         const rows = as.assignments.map((x) => {
           const a = x.assignment;
           if (a) this.assignments.set(a.name, a);

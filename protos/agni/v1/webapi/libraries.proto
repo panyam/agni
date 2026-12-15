@@ -65,17 +65,6 @@ service LibraryService {
   // whose source hasn't moved, is left as it is. An uploaded library is INVALID_ARGUMENT.
   rpc SyncLibrary(SyncLibraryRequest) returns (SyncLibraryResponse);
 
-  // ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
-  // a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
-  // name. An edit goes through a draft.
-  rpc ListLibraryAssignments(ListLibraryAssignmentsRequest) returns (ListLibraryAssignmentsResponse);
-  // GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
-  rpc GetLibraryAssignment(GetLibraryAssignmentRequest) returns (LibraryAssignment);
-  // ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
-  // "libraries/{library}/keys/{key}".
-  rpc ListLibraryKeys(ListLibraryKeysRequest) returns (ListLibraryKeysResponse);
-  // GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
-  rpc GetLibraryKey(GetLibraryKeyRequest) returns (LibraryKey);
   // RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
   // config given as a value. It takes over from LexiconService.RenderConvention.
   rpc RenderLibrary(RenderLibraryRequest) returns (RenderedPack);

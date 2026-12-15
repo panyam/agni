@@ -28,6 +28,8 @@ breaking:
   # agni 2451 removed packs.proto, Snapshot's, Report's and CreateReportRequest's pack fields, and
   # renamed LEXICON_SOURCE_PACK to LEXICON_SOURCE_LIBRARY, since libraries and rule sets replace
   # packs. Remove its entries at the first release tag after v0.18.4.
+  # agni 2638 moved LibraryService's assignment and key reads to LibraryAssignmentService and
+  # LibraryKeyService. Remove its entry at the first release tag after v0.19.7.
   # agni 1734 removed DatasheetService's ListMounts and ListDir, since agnids now serves the
   # engine's WorkspaceService. Remove its entry at the first release tag after v0.8.0.
   ignore_only:
@@ -44,6 +46,7 @@ breaking:
       - protos/agni/v1/webapi/project.proto
       - protos/agni/v1/webapi/designs.proto
     RPC_NO_DELETE:
+      - protos/agni/v1/webapi/libraries.proto
       - protos/agni/v1/webapi/project.proto
       - protos/agni/v1/webapi/designs.proto
       - datasheet/protos/agni/v1/dsapi/datasheet.proto

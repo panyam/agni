@@ -52,7 +52,7 @@ import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
 import { designViewClient, checksClient, marksClient, lexiconClient, propertyClient, diffClient, queryClient, reviewClient, workspaceClient,
-  projectClient, tableClient, snapshots, libraryClient, ruleSetClient, packDraftClient, operationsClient,
+  projectClient, tableClient, snapshots, libraryClient, libraryAssignmentClient, libraryKeyClient, ruleSetClient, packDraftClient, operationsClient,
 } from "./api.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
 import type { WasmEngine } from "./wasm/client.js";
@@ -1474,7 +1474,7 @@ class AppRoot extends BaseComponent {
       },
     });
     const packPresenter = new PackPresenter(
-      { property: propertyClient(), library: libraryClient(), ruleSet: ruleSetClient(), drafts: packDraftClient(), operations: operationsClient() },
+      { property: propertyClient(), library: libraryClient(), libraryAssignment: libraryAssignmentClient(), libraryKey: libraryKeyClient(), ruleSet: ruleSetClient(), drafts: packDraftClient(), operations: operationsClient() },
       pack.view,
       {
         snapshot: () => presenter.checkedSnapshot(),

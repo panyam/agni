@@ -228,7 +228,7 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
       "e\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005draft\"w\n\024R" +
       "enderLibraryRequest\022\022\n\004name\030\001 \001(\tR\004name\022" +
       "5\n\006config\030\002 \001(\0132\035.agni.v1.webapi.Library" +
-      "ConfigR\006config\022\024\n\005title\030\003 \001(\tR\005title2\342\t\n" +
+      "ConfigR\006config\022\024\n\005title\030\003 \001(\tR\005title2\312\006\n" +
       "\016LibraryService\022N\n\rCreateLibrary\022$.agni." +
       "v1.webapi.CreateLibraryRequest\032\027.agni.v1" +
       ".webapi.Library\022H\n\nGetLibrary\022!.agni.v1." +
@@ -247,25 +247,14 @@ public final class LibrariesProto extends com.google.protobuf.GeneratedFile {
       "brary\022$.agni.v1.webapi.UnlinkLibraryRequ" +
       "est\032\027.agni.v1.webapi.Library\022V\n\013SyncLibr" +
       "ary\022\".agni.v1.webapi.SyncLibraryRequest\032" +
-      "#.agni.v1.webapi.SyncLibraryResponse\022w\n\026" +
-      "ListLibraryAssignments\022-.agni.v1.webapi." +
-      "ListLibraryAssignmentsRequest\032..agni.v1." +
-      "webapi.ListLibraryAssignmentsResponse\022f\n" +
-      "\024GetLibraryAssignment\022+.agni.v1.webapi.G" +
-      "etLibraryAssignmentRequest\032!.agni.v1.web" +
-      "api.LibraryAssignment\022b\n\017ListLibraryKeys" +
-      "\022&.agni.v1.webapi.ListLibraryKeysRequest" +
-      "\032\'.agni.v1.webapi.ListLibraryKeysRespons" +
-      "e\022Q\n\rGetLibraryKey\022$.agni.v1.webapi.GetL" +
-      "ibraryKeyRequest\032\032.agni.v1.webapi.Librar" +
-      "yKey\022S\n\rRenderLibrary\022$.agni.v1.webapi.R" +
-      "enderLibraryRequest\032\034.agni.v1.webapi.Ren" +
-      "deredPackB\271\001\n\037io.github.panyam.agni.v1.w" +
-      "ebapiB\016LibrariesProtoP\001Z,github.com/pany" +
-      "am/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Ag" +
-      "ni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\" +
-      "Webapi\\GPBMetadata\352\002\020Agni::V1::Webapib\006p" +
-      "roto3"
+      "#.agni.v1.webapi.SyncLibraryResponse\022S\n\r" +
+      "RenderLibrary\022$.agni.v1.webapi.RenderLib" +
+      "raryRequest\032\034.agni.v1.webapi.RenderedPac" +
+      "kB\271\001\n\037io.github.panyam.agni.v1.webapiB\016L" +
+      "ibrariesProtoP\001Z,github.com/panyam/agni/" +
+      "gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.We" +
+      "bapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\G" +
+      "PBMetadata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
