@@ -62,14 +62,18 @@ describe("a pushed datasheet's pages", () => {
     await expect(pages.page(1)).rejects.toThrow(/holds page 2/);
   });
 
-  it("opens a datasheet by its record's catalog", async () => {
-    const { catalog, fetchPart } = pushed(3);
-    const cat = toBinary(DocumentCatalogSchema, catalog);
-    const fetch = vi.fn(async (ref: PartRef) => (ref.hash === "cat" ? (cat.slice().buffer as ArrayBuffer) : fetchPart(ref)));
-    const getDatasheet = vi.fn(async () => ({ catalog: { hash: "cat" } as PartRef }));
-    const pages = await openPushedPages("datasheets/abc", { getDatasheet }, fetch);
-    expect(getDatasheet).toHaveBeenCalledWith({ name: "datasheets/abc" });
-    expect(pages.pageCount).toBe(3);
+  it("opens a datasheet from the pages read so far, and reads nothing for a page not read", async () => {
+    const { catalog, fetchPart } = pushed(5);
+    const getDatasheet = vi.fn(async () => ({ pageCount: 5, contentHash: "sha256:abc" }));
+    const listDatasheetPages = vi.fn(async () => ({ pages: catalog.pages.slice(1, 3).map((p) => ({ number: p.number, part: p.part })) }));
+    const pages = await openPushedPages("datasheets/abc", { getDatasheet, listDatasheetPages }, fetchPart);
+    expect(listDatasheetPages).toHaveBeenCalledWith({ parent: "datasheets/abc" });
+    expect([pages.present, pages.pageCount]).toEqual([2, 5]);
     expect((await pages.page(3))?.textBlocks[0].text).toBe("page 3");
+    expect(await pages.page(1)).toBeUndefined();
+    const doc = create(DocumentSchema, { pageCount: 5 });
+    expect(await pages.around(1, doc)).toBe(false);
+    await vi.waitFor(() => expect(doc.pages.map((p) => p.number)).toEqual([2]));
+    expect(fetchPart).toHaveBeenCalledTimes(2);
   });
 });

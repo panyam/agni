@@ -6,7 +6,6 @@ import { fitInto } from "@agni/web-shared/panzoom.js";
 import { emptySpec } from "./bank.js";
 import { create, toBinary } from "@bufbuild/protobuf";
 import { DocumentSchema, PageSchema } from "./gen/agni/v1/doc/doc_pb.js";
-import { DocumentCatalogSchema } from "./gen/agni/v1/dsapi/datasheets_pb.js";
 import { ProposeCandidatesResponseSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import { LimitKind } from "./gen/agni/v1/param/param_pb.js";
 
@@ -32,7 +31,12 @@ const client = vi.hoisted(() => ({
 const pushed = vi.hoisted(() => ({
   parts: new Map<string, ArrayBuffer>(),
   fetched: [] as string[],
-  store: { getDatasheet: async () => ({ catalog: { hash: "catalog" } }) },
+  // listed are the pages the datasheet has read so far, by number.
+  listed: [] as number[],
+  store: {
+    getDatasheet: async () => ({ pageCount: 5, contentHash: "sha256:txb" }),
+    listDatasheetPages: async () => ({ pages: [] as { number: number; part: { hash: string } }[] }),
+  },
 }));
 vi.mock("./api.js", () => ({
   datasheetClient: () => client,
@@ -313,39 +317,42 @@ describe("locating a region", () => {
 });
 
 // A pushed datasheet opens from its header, and each page's regions come from its part when the
-// person reaches the page, with the pages beside it fetched ahead (agni issue 2577).
+// person reaches the page, with the pages beside it fetched ahead. A page not read yet shows the PDF
+// with no regions, and the toolbar says how many pages are read (agni issue 2577).
 describe("a pushed datasheet", () => {
   it("reads each page's regions from its part as the person reaches it", async () => {
     const buf = (b: Uint8Array): ArrayBuffer => b.slice().buffer as ArrayBuffer;
     pushed.parts.clear();
     pushed.fetched.length = 0;
-    const n = 5;
-    for (let i = 1; i <= n; i++) {
+    // Pages 1 and 3 of 5 are read. Page 2 is not.
+    const read = [1, 3];
+    for (const i of read) {
       const page = create(PageSchema, { number: i, width: PAGE_W, height: PAGE_H, tables: [{ id: `p${i}.t1`, bbox: { x: 72, y: 100, width: 300, height: 80 } }] });
       pushed.parts.set(`page-${i}`, buf(toBinary(PageSchema, page)));
     }
-    const catalog = create(DocumentCatalogSchema, {
-      contentHash: "sha256:txb",
-      pageCount: n,
-      pages: Array.from({ length: n }, (_, i) => ({ number: i + 1, part: { hash: `page-${i + 1}` } })),
-    });
-    pushed.parts.set("catalog", buf(toBinary(DocumentCatalogSchema, catalog)));
+    pushed.store.listDatasheetPages = async () => ({ pages: read.map((n) => ({ number: n, part: { hash: `page-${n}` } })) });
     client.getDocument.mockResolvedValueOnce({
       extracted: true,
       extractAvailable: false,
       datasheet: "datasheets/txb",
-      document: create(DocumentSchema, { contentHash: "sha256:txb", title: "TXB0104", pageCount: n }),
+      pagesPresent: 2,
+      document: create(DocumentSchema, { contentHash: "sha256:txb", title: "TXB0104", pageCount: 5 }),
     } as never);
     const { el, view } = openWorkbench();
 
     await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
     expect(client.getDocument).toHaveBeenLastCalledWith(expect.objectContaining({ pagesFromParts: true }));
-    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["catalog", "page-1", "page-2"]));
+    expect(el.querySelector(".ds-pushed")?.textContent).toContain("Pages 2 of 5 extracted");
+    // Page 1's neighbour, page 2, has no part, so only page 1's was fetched.
+    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["page-1"]));
 
-    // The stub PDF has 3 pages, so page 3 is its last, and the catalog's page 4 is fetched ahead.
+    view.locate(2, "");
+    await vi.waitFor(() => expect(renders.some((r) => r.page === 2)).toBe(true));
+    expect(el.querySelector("[data-region]")).toBeNull();
+    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["page-1", "page-3"]));
+
     view.locate(3, "p3.t1");
     await vi.waitFor(() => expect(el.querySelector('[data-region="p3.t1"]')).toBeTruthy());
-    await vi.waitFor(() => expect([...pushed.fetched].sort()).toEqual(["catalog", "page-1", "page-2", "page-3", "page-4"]));
     expect(el.querySelector('[data-region="p1.t1"]')).toBeNull();
   });
 });

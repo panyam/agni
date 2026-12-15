@@ -1,9 +1,9 @@
-// A pushed datasheet's pages, read from its parts (agni issue 2577). The workbench fetches the
-// datasheet's catalog once, then each page's part as the person reaches it, with the pages either
-// side fetched ahead. A page is one agni.v1.doc.Page's bytes, named by their SHA-256, and tsappkit's
+// A pushed datasheet's pages, read from its parts (agni issue 2577). The workbench lists the pages
+// read so far once, then fetches each page's part as the person reaches it, with the pages either
+// side fetched ahead. A page not read yet has no part, and shows with no regions. A page is one agni.v1.doc.Page's bytes, named by their SHA-256, and tsappkit's
 // fetchBlob checks the bytes against the name and the size. A datasheet in a corpus's derived folder
 // still loads whole through GetDocument.
-import { fromBinary } from "@bufbuild/protobuf";
+import { create, fromBinary } from "@bufbuild/protobuf";
 import { fetchBlob } from "@panyam/tsappkit";
 import { PageSchema, type Document, type Page } from "./gen/agni/v1/doc/doc_pb.js";
 import { DocumentCatalogSchema, type DocumentCatalog } from "./gen/agni/v1/dsapi/datasheets_pb.js";
@@ -18,21 +18,21 @@ export type FetchPart = (ref: PartRef) => Promise<ArrayBuffer>;
 // fetchDatasheetPart is FetchPart over agnids' parts path, checking each part's hash and size.
 export const fetchDatasheetPart: FetchPart = (ref) => fetchBlob(ref, { base: PARTS_BASE });
 
-// readCatalog fetches and decodes a datasheet's catalog part.
-export async function readCatalog(ref: PartRef, fetchPart: FetchPart = fetchDatasheetPart): Promise<DocumentCatalog> {
-  return fromBinary(DocumentCatalogSchema, new Uint8Array(await fetchPart(ref)));
-}
-
 // StoreClient is the part of DatasheetStoreService opening a pushed datasheet needs.
 export interface StoreClient {
-  getDatasheet(req: { name: string }): Promise<{ catalog?: PartRef }>;
+  getDatasheet(req: { name: string }): Promise<{ pageCount: number; contentHash: string }>;
+  listDatasheetPages(req: { parent: string }): Promise<{ pages: { number: number; part?: PartRef }[] }>;
 }
 
-// openPushedPages reads the catalog of the pushed datasheet name and answers its pages to read.
+// openPushedPages lists the pages of the pushed datasheet name read so far, and answers them to read.
 export async function openPushedPages(name: string, client: StoreClient, fetchPart: FetchPart = fetchDatasheetPart): Promise<PartPages> {
-  const rec = await client.getDatasheet({ name });
-  if (!rec.catalog) throw new Error(`${name} names no catalog`);
-  return new PartPages(await readCatalog(rec.catalog, fetchPart), fetchPart);
+  const [rec, list] = await Promise.all([client.getDatasheet({ name }), client.listDatasheetPages({ parent: name })]);
+  const catalog = create(DocumentCatalogSchema, {
+    contentHash: rec.contentHash,
+    pageCount: rec.pageCount,
+    pages: list.pages.filter((p) => p.part).map((p) => ({ number: p.number, part: p.part })),
+  });
+  return new PartPages(catalog, fetchPart);
 }
 
 // PartPages reads a catalog's pages on demand and keeps each it read.
@@ -47,6 +47,11 @@ export class PartPages {
 
   get pageCount(): number {
     return this.catalog.pageCount;
+  }
+
+  // present is how many pages have been read, of pageCount.
+  get present(): number {
+    return this.catalog.pages.length;
   }
 
   // page reads page n, once however often it is asked for. A number the catalog lacks answers

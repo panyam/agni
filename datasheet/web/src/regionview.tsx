@@ -272,7 +272,9 @@ function Workbench(props: {
       needsFit = true;
       setSelected("");
       setNote(loadNote);
-      return { extracted: docResp.extracted, doc: docIR, extractAvailable: docResp.extractAvailable };
+      // A pushed datasheet may have some pages read, and says how many of how many.
+      const pushed = partPages ? { present: docResp.pagesPresent, total: partPages.pageCount } : null;
+      return { extracted: docResp.extracted, doc: docIR, extractAvailable: docResp.extractAvailable, pushed };
     },
   );
 
@@ -1020,6 +1022,14 @@ function Workbench(props: {
                     ▭ Draw
                   </button>
                   <Show
+                    when={!d().pushed}
+                    fallback={
+                      <span class="ds-extracted ds-pushed">
+                        Pages {d().pushed?.present} of {d().pushed?.total} extracted
+                      </span>
+                    }
+                  >
+                  <Show
                     when={d().extracted}
                     fallback={
                       <span class="ds-notextracted">
@@ -1033,6 +1043,7 @@ function Workbench(props: {
                     }
                   >
                     <span class="ds-extracted">Extracted</span>
+                  </Show>
                   </Show>
                   <span class="ds-cov">{paramCount()} params · {coverage().done}/{coverage().total} regions</span>
                   <Show when={note()}><span class="ds-note">{note()}</span></Show>
