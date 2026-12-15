@@ -38,6 +38,22 @@ func WithParamProvider(specs param.ParamProvider) ModelOption {
 func (m *irModel) buildMPN() {
 	m.mpn = PartNumbers(m.d)
 	m.maker = PartMakers(m.d)
+	m.cellMPN = m.cellNumbers()
+}
+
+// cellNumbers maps each placement to the part number its library cell states for itself, read the
+// way StampMPN reads a part type's (classify.Lexicon.PartMPN). A placement whose cell states none is
+// absent (agni issue 2584).
+func (m *irModel) cellNumbers() map[string]string {
+	out := map[string]string{}
+	index := classify.PartIndex(m.d)
+	lex := m.lexicon()
+	for _, c := range m.d.GetComponents() {
+		if v := lex.PartMPN(classify.FirstPart(index, c)); v != "" && c.GetRefDes() != "" {
+			out[c.GetRefDes()] = v
+		}
+	}
+	return out
 }
 
 // Unnumbered lists the designators of the placements PartNumbers has no part number for, in
@@ -476,6 +492,9 @@ func (m *irModel) stampClassesFromParams() {
 // BOM covers the ref_des, else the component's mpn field, else "". It never guesses (no Value-field
 // parsing).
 func (m *irModel) ComponentMPN(refDes string) string { return m.mpn[refDes] }
+
+// CellMPN is the part number refDes's library cell states, or "" (agni issue 2584).
+func (m *irModel) CellMPN(refDes string) string { return m.cellMPN[refDes] }
 
 // PartSpec returns the seeded datasheet spec joined to a component, or nil when the component has no
 // MPN, the MPN is unseeded, or the model was built without a provider. Rules treat nil as skip, never
