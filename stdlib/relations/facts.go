@@ -306,6 +306,7 @@ var modelTiers = []struct {
 		netNominalVoltageFacts,
 		netSignalLevelFacts,
 		componentMPNFacts,
+		componentCellMPNFacts,
 		entityFacts,
 		componentOnNetFacts,
 		pinFacts,
@@ -467,6 +468,23 @@ func componentMPNFacts(m check.Model) []facts.Row {
 			where = fromBom[c.RefDes]
 		}
 		out = append(out, facts.Row{Relation: RelComponentMPN, Subject: c.RefDes, Value: mpn, Cites: cite(where)})
+	}
+	return out
+}
+
+// RelComponentCellMPN is component.cell_mpn(ref_des, mpn), the part number the component's library cell
+// states for itself (agni issue 2584). doc: facts/docs/component.cell_mpn.md
+const RelComponentCellMPN = "component.cell_mpn"
+
+// componentCellMPNFacts emits component.cell_mpn(ref, mpn), the part number each placement's library
+// cell states for itself (agni issue 2584). A row cites the placement. A placement whose cell states
+// none has no row.
+func componentCellMPNFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, c := range m.Components() {
+		if mpn := m.CellMPN(c.RefDes); mpn != "" {
+			out = append(out, facts.Row{Relation: RelComponentCellMPN, Subject: c.RefDes, Value: mpn, Cites: cite(irCite(c.Prov))})
+		}
 	}
 	return out
 }

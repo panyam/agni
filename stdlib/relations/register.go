@@ -41,6 +41,7 @@ var builtinSchema = map[string][]facts.Field{
 	RelNetNominalVoltage: {facts.FieldSubject, facts.FieldNum},                                                                   // net.nominal_voltage(net, volts)
 	RelNetSignalLevel:    {facts.FieldSubject, facts.FieldNum},                                                                   // net.signal_level(net, volts)
 	RelComponentMPN:      {facts.FieldSubject, facts.FieldValue},                                                                 // component.mpn(ref, mpn)
+	RelComponentCellMPN:  {facts.FieldSubject, facts.FieldValue},                                                                 // component.cell_mpn(ref, mpn)
 	RelParam:             {facts.FieldSubject, facts.FieldObject, facts.FieldNum},                                                // param.max(mpn, symbol, max)
 	RelParamRange:        {facts.FieldSubject, facts.FieldObject, facts.FieldValue, facts.FieldMin, facts.FieldNum},              // param.range(mpn, symbol, kind, min, max)
 	RelParamTyp:          {facts.FieldSubject, facts.FieldObject, facts.FieldNum},                                                // param.typ(mpn, symbol, typ)
@@ -141,6 +142,7 @@ var builtinSchema = map[string][]facts.Field{
 // net.route in walk.go and the str.* string tests with the vocabulary itself.
 var builtinCatalog = []facts.RelationInfo{
 	{Name: "component.mpn", Args: []string{"ref_des", "mpn"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the design-side part identity (manufacturer part number)", Kind: facts.KindNetlist},
+	{Name: "component.cell_mpn", Args: []string{"ref_des", "mpn"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the part number the component's library cell states for itself", Kind: facts.KindNetlist},
 	{Name: "component.sheet", Args: []string{"ref_des", "sheet"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a schematic sheet draws one of the part's units", Kind: facts.KindDrawing},
 	{Name: "net.sheet", Args: []string{"net", "sheet"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a schematic sheet draws the net, by a wire, a label or a power symbol", Kind: facts.KindDrawing},
 	{Name: "pin.sheet", Args: []string{"ref_des", "pin", "sheet"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}}, Summary: "a schematic sheet draws the unit the pin belongs to", Kind: facts.KindDrawing},
