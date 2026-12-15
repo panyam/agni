@@ -7,9 +7,9 @@ import { filesFromDrop, filesFromFileList } from "@panyam/tsappkit/wasmhost";
 import type { Artifact } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { designClient, operationsClient, serverClient, uploadsClient } from "./api.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
-import type { OperationsClient } from "./preparing.js";
+import { operationWords, type OperationsClient } from "./preparing.js";
 import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
-import { addArtifact, kindChoice, SLOT_KINDS, slotArtifact, slotId, type ArtifactKind, type Picked } from "./libraryupload.js";
+import { addArtifact, addId, designId, kindChoice, leftOutOf, SLOT_KINDS, slotArtifact, unreadWords, type ArtifactKind, type Picked } from "./libraryupload.js";
 import { designViewUrl } from "./storepages.js";
 
 // DesignFeatures are the design features a server has on, from GetServerInfo (agni issue 2202).
@@ -125,15 +125,66 @@ export function Slot(props: { kind: ArtifactKind; held: Artifact | undefined; on
   );
 }
 
-// FilesControl is what the viewer's Sheets panel needs to show a stored design's slots: the design's
-// artifacts, and an upload into one slot. The page supplies both, so the panel makes no call itself.
-// upload resolves once the server took the files and prepared the design, and the page then opens
-// the new version. preparing, when set, says how the design's preparation stands, an upload's or
-// one still running when the page opened (agni issue 2318).
+// AddOutcome says what an upload did once the server answered. words names what was added and any
+// file the server left out, or why preparing the design failed. failed is true for a failed
+// preparation, where the page stays.
+export interface AddOutcome {
+  words: string;
+  failed: boolean;
+}
+
+// FilesControl is what the viewer needs to change a stored design's files, in the Sheets panel's
+// slots and the top bar's Add menu: the design's artifacts, and an upload of one kind. The page
+// supplies both, so neither makes a call itself. upload resolves once the server took the files and
+// prepared the design, and the page then opens the new version. status hears each round of the
+// upload. preparing, when set, says how the design's preparation stands, an upload's or one still
+// running when the page opened (agni issue 2318).
 export interface FilesControl {
   artifacts: () => Promise<Artifact[]>;
-  upload: (kind: ArtifactKind, files: Picked) => Promise<void>;
+  upload: (kind: ArtifactKind, files: Picked, status?: (s: string) => void) => Promise<AddOutcome>;
   preparing?: Preparing;
+}
+
+// ADD_NOTE_KEY holds what an add did across the reload that opens the design's new version (agni
+// issue 2569).
+const ADD_NOTE_KEY = "agni.design-add-note";
+
+// NoteStorage is the part of sessionStorage the add note uses.
+export interface NoteStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function sessionStore(): NoteStorage | undefined {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+// keepAddNote keeps words for the next page that opens design.
+export function keepAddNote(design: string, words: string, store: NoteStorage | undefined = sessionStore()): void {
+  store?.setItem(ADD_NOTE_KEY, JSON.stringify({ design, words }));
+}
+
+// takeAddNote answers the words kept for design and forgets them, or "" when none were kept for it.
+export function takeAddNote(design: string, store: NoteStorage | undefined = sessionStore()): string {
+  const raw = store?.getItem(ADD_NOTE_KEY);
+  if (!raw) return "";
+  store?.removeItem(ADD_NOTE_KEY);
+  try {
+    const kept = JSON.parse(raw) as { design?: string; words?: string };
+    return kept.design === design ? (kept.words ?? "") : "";
+  } catch {
+    return "";
+  }
+}
+
+// kindWords is a kind as a sentence names it, such as "symbol library".
+export function kindWords(kind: ArtifactKind): string {
+  return kindChoice(kind).label.toLowerCase();
 }
 
 // errorText is the server's own message for a Connect error, and the error's text otherwise.
@@ -151,7 +202,7 @@ export function SlotsStrip(props: { control: FilesControl }) {
   const send = (kind: ArtifactKind, files: Picked) => {
     setStatus(`Sending the ${kind}…`);
     props.control
-      .upload(kind, files)
+      .upload(kind, files, setStatus)
       .then(() => setStatus(""))
       .catch((err) => setStatus(errorText(err)));
   };
@@ -170,15 +221,16 @@ export function SlotsStrip(props: { control: FilesControl }) {
 
 // StoredClient is the part of DesignService that storedFilesControl calls.
 export interface StoredClient {
-  getDesign(req: { name: string }): Promise<{ readOnly: boolean }>;
+  getDesign(req: { name: string }): Promise<{ readOnly: boolean; freezeTime?: unknown }>;
   listArtifacts(req: { parent: string; pageToken: string }): Promise<{ artifacts: Artifact[]; nextPageToken: string }>;
 }
 
-// storedFilesControl is the Sheets panel's slots for the stored design name, "designs/<id>", read
-// under rule sets, or undefined when the viewer may not change it. That is a revision, named
-// "designs/<id>@<ref>", a design declared in a mounted folder, or a server that keeps no files. An
-// upload waits until the server prepared the design, then opens its current version through
-// /designs/<id>/view, which redirects to it. A preparation that failed stays on the page and says why.
+// storedFilesControl is the viewer's control over the files of the stored design name,
+// "designs/<id>", read under rule sets, or undefined when the viewer may not change it. That is a
+// revision, named "designs/<id>@<ref>", a design declared in a mounted folder, a frozen design, or a
+// server that keeps no files. An upload waits until the server prepared the design. It then keeps a
+// note of what it added and opens the design's current version through /designs/<id>/view, which
+// redirects to it. A preparation that failed stays on the page and says why.
 export async function storedFilesControl(
   name: string,
   ruleSets: string[],
@@ -188,7 +240,9 @@ export async function storedFilesControl(
 ): Promise<FilesControl | undefined> {
   if (!name.startsWith("designs/") || name.includes("@")) return undefined;
   if (!(await designFeatures()).files) return undefined;
-  if ((await c.getDesign({ name })).readOnly) return undefined;
+  const d = await c.getDesign({ name });
+  // A frozen revision takes no artifact write (agni issue 2434).
+  if (d.readOnly || d.freezeTime) return undefined;
   const artifacts = async (): Promise<Artifact[]> => {
     const out: Artifact[] = [];
     let pageToken = "";
@@ -204,11 +258,18 @@ export async function storedFilesControl(
   return {
     artifacts,
     preparing,
-    upload: async (kind, files) => {
-      await addArtifact(designClient(), uploadsClient(), name, slotId(kind, await artifacts()), kind, files);
+    upload: async (kind, files, status = () => undefined) => {
+      const held = await artifacts();
+      const replaced = SLOT_KINDS.includes(kind) && slotArtifact(kind, held) !== undefined;
+      const left = leftOutOf(status);
+      await addArtifact(designClient(), uploadsClient(), name, addId(kind, held), kind, files, left.onRound);
       // A failed preparation keeps the page, and the preparing line says why.
       const op = await preparing.afterWrite();
-      if (op?.state !== OperationState.FAILED) go(designViewUrl(name, ruleSets));
+      if (op?.state === OperationState.FAILED) return { failed: true, words: `The server took the ${kindWords(kind)}. ${operationWords(op)}` };
+      const words = [`${replaced ? "Replaced" : "Added"} the ${kindWords(kind)} in ${designId(name)}.`, unreadWords(left.unread())].filter(Boolean).join(" ");
+      keepAddNote(name, words);
+      go(designViewUrl(name, ruleSets));
+      return { failed: false, words };
     },
   };
 }

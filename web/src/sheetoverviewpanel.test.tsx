@@ -316,6 +316,7 @@ describe("a stored design's slots in the Sheets panel", () => {
       artifacts: async () => held,
       upload: async (kind, files) => {
         sent.push([kind, Object.keys(files)]);
+        return { failed: false, words: "" };
       },
     });
     expect(el.querySelector(".sheet-board-pick")).toBeNull();
