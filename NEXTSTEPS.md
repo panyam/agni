@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-15, at `a9d3e7439`.
+Last pruned 2026-12-15, at `c7449b0fc`.
 
 ## At a glance
 
@@ -39,8 +39,11 @@ Last pruned 2026-12-15, at `a9d3e7439`.
   sweeps. #2578 closed: PRs 2589, 2592 and 2596 give the workbench a landing page (search, the
   parts boards need data for from agni's `ListDatasheetWork`, create with no upload, a datasheet's
   page with gaps and Upload pages printing the push commands). Next: #2595 (transcribe on a pushed
-  datasheet), #2577 PR 2 (the same Uploader as `agnids serve --role prepare`, not in the chart),
-  #2537 (P1, specs, drafts and the listing into `--store`).
+  datasheet) and #2577 PR 2 (the same Uploader as `agnids serve --role prepare`, not in the chart).
+  #2537 closed by PRs 2610 (211c0c6f8) and 2615 (c7449b0fc): the corpus is records in `--store`
+  (`datasheet/corpusdb`), `agnids corpus import|export|delete`, and a chart on Postgres keeps it
+  there, loading `datasheets.corpus` once with `--import-corpus`. A doc-IR is a part in
+  `--answers-store`, never a record. The in-memory doc-IR shard for shared editing is #2617.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
@@ -49,7 +52,10 @@ Last pruned 2026-12-15, at `a9d3e7439`.
   that folder, push files a new series in the project its project.yaml declares, refuses a new series
   into a project that doesn't apply the rule set and warns on such an append. `agni designs add` is
   #2603, closed by PR 2606 (f880cf85c). v0.19.5 released with all of it.
-- **#2505, shared datasheet corpus** (9 of 11, active). PR 2527 (401dfe96a) closed #2523: agni
+- **#2505, shared datasheet corpus** (11 of 13, active). PR 2613 (2b32624e7) closed #2612: a rail
+  voltage declared in intent reaches `pin-exceeds-abs-max`, and agni-samples 48 declares Jetson's
+  `VCC_IN` at 24 V and adds the NTS0102/NTS0104 specs. The corpus exercise passes 25, waits 1
+  (#2503's alternates), fails 0 on PR 2615's branch. Left: #2503, #2577 PR 2, #2542. PR 2527 (401dfe96a) closed #2523: agni
   reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
   PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
   holds an entry per maker, and a part is judged against its maker's entry or each maker's. The
