@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 190" role="img" aria-labelledby="query-optional-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="query-optional-title">What optional keeps. Asking for every resistor with its part number drops R2, which has none, so the answer reads as if R2 were not there. Wrapping the part number in optional keeps R2, with its part number absent.</title>
+  <g font-size="11.5" font-weight="600">
+    <text x="16" y="22" fill="currentColor" opacity="0.8">without optional</text>
+    <text x="336" y="22" fill="var(--accent-color)">with optional</text>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.75">
+    <text x="16" y="44">component.class(?r, "resistor"),</text>
+    <text x="16" y="60">component.mpn(?r, ?m)</text>
+    <text x="336" y="44">component.class(?r, "resistor"),</text>
+    <text x="336" y="60">optional { component.mpn(?r, ?m) }</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+    <rect x="12" y="72" width="296" height="80" rx="4"/>
+    <rect x="332" y="72" width="296" height="80" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <text x="24" y="98">R1</text>
+    <text x="80" y="98">RC0603FR-0710KL</text>
+    <text x="344" y="98">R1</text>
+    <text x="400" y="98">RC0603FR-0710KL</text>
+    <text x="344" y="122">R2</text>
+  </g>
+  <text x="400" y="122" font-size="11" fill="var(--accent-color)" font-weight="600">absent</text>
+  <g fill="currentColor" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.35">
+    <text x="24" y="122" text-decoration="line-through">R2</text>
+  </g>
+  <text x="80" y="122" font-size="10.5" fill="currentColor" opacity="0.6">dropped, as if R2 were not there</text>
+  <text x="16" y="176" font-size="10.5" fill="currentColor" opacity="0.6">A variable bound only inside the braces is absent where they do not match.</text>
+</svg>
