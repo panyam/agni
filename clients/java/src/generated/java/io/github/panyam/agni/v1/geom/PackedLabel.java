@@ -34,6 +34,7 @@ private static final long serialVersionUID = 0L;
     runs_ = java.util.Collections.emptyList();
     fontFamily_ = "";
     kind_ = "";
+    refDes_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -438,8 +439,10 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-   * label, and for a board text its reader gave no kind.
+   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+   * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+   * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+   * other schematic label has none.
    * </pre>
    *
    * <code>string kind = 14 [json_name = "kind"];</code>
@@ -461,8 +464,10 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-   * label, and for a board text its reader gave no kind.
+   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+   * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+   * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+   * other schematic label has none.
    * </pre>
    *
    * <code>string kind = 14 [json_name = "kind"];</code>
@@ -477,6 +482,55 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
       kind_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int REF_DES_FIELD_NUMBER = 15;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object refDes_ = "";
+  /**
+   * <pre>
+   * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+   * can join the text to the part (agni issue 2581). Empty for any other label.
+   * </pre>
+   *
+   * <code>string ref_des = 15 [json_name = "refDes"];</code>
+   * @return The refDes.
+   */
+  @java.lang.Override
+  public java.lang.String getRefDes() {
+    java.lang.Object ref = refDes_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      refDes_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+   * can join the text to the part (agni issue 2581). Empty for any other label.
+   * </pre>
+   *
+   * <code>string ref_des = 15 [json_name = "refDes"];</code>
+   * @return The bytes for refDes.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getRefDesBytes() {
+    java.lang.Object ref = refDes_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      refDes_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -539,6 +593,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(kind_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, kind_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(refDes_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 15, refDes_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -599,6 +656,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(kind_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(14, kind_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(refDes_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(15, refDes_);
+    }
     return size;
   }
   @java.lang.Override
@@ -651,6 +711,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getFontFamily())) return false;
     if (!getKind()
         .equals(other.getKind())) return false;
+    if (!getRefDes()
+        .equals(other.getRefDes())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -693,6 +755,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getFontFamily().hashCode();
     hash = (37 * hash) + KIND_FIELD_NUMBER;
     hash = (53 * hash) + getKind().hashCode();
+    hash = (37 * hash) + REF_DES_FIELD_NUMBER;
+    hash = (53 * hash) + getRefDes().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -844,6 +908,7 @@ private static final long serialVersionUID = 0L;
       width_ = 0;
       fontFamily_ = "";
       kind_ = "";
+      refDes_ = "";
       return this;
     }
 
@@ -928,6 +993,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00002000) != 0)) {
         result.kind_ = kind_;
+      }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.refDes_ = refDes_;
       }
     }
 
@@ -1016,6 +1084,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getKind().isEmpty()) {
         kind_ = other.kind_;
         bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      if (!other.getRefDes().isEmpty()) {
+        refDes_ = other.refDes_;
+        bitField0_ |= 0x00004000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1120,6 +1193,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00002000;
               break;
             } // case 114
+            case 122: {
+              refDes_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 122
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2206,8 +2284,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-     * label, and for a board text its reader gave no kind.
+     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+     * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+     * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+     * other schematic label has none.
      * </pre>
      *
      * <code>string kind = 14 [json_name = "kind"];</code>
@@ -2228,8 +2308,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-     * label, and for a board text its reader gave no kind.
+     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+     * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+     * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+     * other schematic label has none.
      * </pre>
      *
      * <code>string kind = 14 [json_name = "kind"];</code>
@@ -2251,8 +2333,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-     * label, and for a board text its reader gave no kind.
+     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+     * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+     * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+     * other schematic label has none.
      * </pre>
      *
      * <code>string kind = 14 [json_name = "kind"];</code>
@@ -2270,8 +2354,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-     * label, and for a board text its reader gave no kind.
+     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+     * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+     * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+     * other schematic label has none.
      * </pre>
      *
      * <code>string kind = 14 [json_name = "kind"];</code>
@@ -2286,8 +2372,10 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-     * label, and for a board text its reader gave no kind.
+     * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+     * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+     * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+     * other schematic label has none.
      * </pre>
      *
      * <code>string kind = 14 [json_name = "kind"];</code>
@@ -2300,6 +2388,103 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       kind_ = value;
       bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object refDes_ = "";
+    /**
+     * <pre>
+     * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+     * can join the text to the part (agni issue 2581). Empty for any other label.
+     * </pre>
+     *
+     * <code>string ref_des = 15 [json_name = "refDes"];</code>
+     * @return The refDes.
+     */
+    public java.lang.String getRefDes() {
+      java.lang.Object ref = refDes_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        refDes_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+     * can join the text to the part (agni issue 2581). Empty for any other label.
+     * </pre>
+     *
+     * <code>string ref_des = 15 [json_name = "refDes"];</code>
+     * @return The bytes for refDes.
+     */
+    public com.google.protobuf.ByteString
+        getRefDesBytes() {
+      java.lang.Object ref = refDes_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        refDes_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+     * can join the text to the part (agni issue 2581). Empty for any other label.
+     * </pre>
+     *
+     * <code>string ref_des = 15 [json_name = "refDes"];</code>
+     * @param value The refDes to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRefDes(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      refDes_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+     * can join the text to the part (agni issue 2581). Empty for any other label.
+     * </pre>
+     *
+     * <code>string ref_des = 15 [json_name = "refDes"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRefDes() {
+      refDes_ = getDefaultInstance().getRefDes();
+      bitField0_ = (bitField0_ & ~0x00004000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+     * can join the text to the part (agni issue 2581). Empty for any other label.
+     * </pre>
+     *
+     * <code>string ref_des = 15 [json_name = "refDes"];</code>
+     * @param value The bytes for refDes to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRefDesBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      refDes_ = value;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }

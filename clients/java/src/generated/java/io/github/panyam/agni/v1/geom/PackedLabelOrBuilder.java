@@ -226,8 +226,10 @@ public interface PackedLabelOrBuilder extends
   /**
    * <pre>
    * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-   * label, and for a board text its reader gave no kind.
+   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+   * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+   * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+   * other schematic label has none.
    * </pre>
    *
    * <code>string kind = 14 [json_name = "kind"];</code>
@@ -237,8 +239,10 @@ public interface PackedLabelOrBuilder extends
   /**
    * <pre>
    * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-   * label, and for a board text its reader gave no kind.
+   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+   * reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+   * draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+   * other schematic label has none.
    * </pre>
    *
    * <code>string kind = 14 [json_name = "kind"];</code>
@@ -246,4 +250,26 @@ public interface PackedLabelOrBuilder extends
    */
   com.google.protobuf.ByteString
       getKindBytes();
+
+  /**
+   * <pre>
+   * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+   * can join the text to the part (agni issue 2581). Empty for any other label.
+   * </pre>
+   *
+   * <code>string ref_des = 15 [json_name = "refDes"];</code>
+   * @return The refDes.
+   */
+  java.lang.String getRefDes();
+  /**
+   * <pre>
+   * ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+   * can join the text to the part (agni issue 2581). Empty for any other label.
+   * </pre>
+   *
+   * <code>string ref_des = 15 [json_name = "refDes"];</code>
+   * @return The bytes for refDes.
+   */
+  com.google.protobuf.ByteString
+      getRefDesBytes();
 }

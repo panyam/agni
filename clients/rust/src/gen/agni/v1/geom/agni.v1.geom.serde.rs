@@ -7886,6 +7886,9 @@ impl serde::Serialize for PackedLabel {
         if !self.kind.is_empty() {
             len += 1;
         }
+        if !self.ref_des.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedLabel", len)?;
         if self.x != 0 {
             struct_ser.serialize_field("x", &self.x)?;
@@ -7929,6 +7932,9 @@ impl serde::Serialize for PackedLabel {
         if !self.kind.is_empty() {
             struct_ser.serialize_field("kind", &self.kind)?;
         }
+        if !self.ref_des.is_empty() {
+            struct_ser.serialize_field("refDes", &self.ref_des)?;
+        }
         struct_ser.end()
     }
 }
@@ -7956,6 +7962,8 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
             "font_family",
             "fontFamily",
             "kind",
+            "ref_des",
+            "refDes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7974,6 +7982,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
             Width,
             FontFamily,
             Kind,
+            RefDes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8009,6 +8018,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                             "width" => Ok(GeneratedField::Width),
                             "fontFamily" | "font_family" => Ok(GeneratedField::FontFamily),
                             "kind" => Ok(GeneratedField::Kind),
+                            "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8042,6 +8052,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                 let mut width__ = None;
                 let mut font_family__ = None;
                 let mut kind__ = None;
+                let mut ref_des__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::X => {
@@ -8142,6 +8153,12 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                             }
                             kind__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::RefDes => {
+                            if ref_des__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDes"));
+                            }
+                            ref_des__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(PackedLabel {
@@ -8159,6 +8176,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                     width: width__.unwrap_or_default(),
                     font_family: font_family__.unwrap_or_default(),
                     kind: kind__.unwrap_or_default(),
+                    ref_des: ref_des__.unwrap_or_default(),
                 })
             }
         }
@@ -8409,6 +8427,9 @@ impl serde::Serialize for PackedLabels {
         if !self.kinds.is_empty() {
             len += 1;
         }
+        if !self.ref_des.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedLabels", len)?;
         if !self.strings.is_empty() {
             struct_ser.serialize_field("strings", &self.strings)?;
@@ -8427,6 +8448,9 @@ impl serde::Serialize for PackedLabels {
         if !self.kinds.is_empty() {
             struct_ser.serialize_field("kinds", &self.kinds)?;
         }
+        if !self.ref_des.is_empty() {
+            struct_ser.serialize_field("refDes", &self.ref_des)?;
+        }
         struct_ser.end()
     }
 }
@@ -8442,6 +8466,8 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
             "runs",
             "fonts",
             "kinds",
+            "ref_des",
+            "refDes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8451,6 +8477,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
             Runs,
             Fonts,
             Kinds,
+            RefDes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8477,6 +8504,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                             "runs" => Ok(GeneratedField::Runs),
                             "fonts" => Ok(GeneratedField::Fonts),
                             "kinds" => Ok(GeneratedField::Kinds),
+                            "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8501,6 +8529,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                 let mut runs__ = None;
                 let mut fonts__ = None;
                 let mut kinds__ = None;
+                let mut ref_des__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Strings => {
@@ -8538,6 +8567,15 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                                     .into_iter().map(|x| x.0).collect())
                             ;
                         }
+                        GeneratedField::RefDes => {
+                            if ref_des__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDes"));
+                            }
+                            ref_des__ = 
+                                Some(map_.next_value::<Vec<::pbjson::private::NumberDeserialize<_>>>()?
+                                    .into_iter().map(|x| x.0).collect())
+                            ;
+                        }
                     }
                 }
                 Ok(PackedLabels {
@@ -8546,6 +8584,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                     runs: runs__.unwrap_or_default(),
                     fonts: fonts__.unwrap_or_default(),
                     kinds: kinds__.unwrap_or_default(),
+                    ref_des: ref_des__.unwrap_or_default(),
                 })
             }
         }

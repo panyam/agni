@@ -270,6 +270,7 @@ func PackedLabelToLean(src *geom.PackedLabel) *lean.PackedLabel {
 	dst.Width = src.Width
 	dst.FontFamily = src.FontFamily
 	dst.Kind = src.Kind
+	dst.RefDes = src.RefDes
 	return dst
 }
 
@@ -299,6 +300,7 @@ func PackedLabelFromLean(src *lean.PackedLabel) *geom.PackedLabel {
 	dst.Width = src.Width
 	dst.FontFamily = src.FontFamily
 	dst.Kind = src.Kind
+	dst.RefDes = src.RefDes
 	return dst
 }
 
@@ -747,6 +749,12 @@ func PackedLabelsToLean(src *geom.PackedLabels) *lean.PackedLabels {
 			dst.Kinds[i] = v
 		}
 	}
+	if len(src.RefDes) > 0 {
+		dst.RefDes = make([]uint32, len(src.RefDes))
+		for i, v := range src.RefDes {
+			dst.RefDes[i] = v
+		}
+	}
 	return dst
 }
 
@@ -782,6 +790,12 @@ func PackedLabelsFromLean(src *lean.PackedLabels) *geom.PackedLabels {
 		dst.Kinds = make([]uint32, len(src.Kinds))
 		for i, v := range src.Kinds {
 			dst.Kinds[i] = v
+		}
+	}
+	if len(src.RefDes) > 0 {
+		dst.RefDes = make([]uint32, len(src.RefDes))
+		for i, v := range src.RefDes {
+			dst.RefDes[i] = v
 		}
 	}
 	return dst

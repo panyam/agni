@@ -1313,9 +1313,14 @@ type PackedLabel struct {
 	// the sheet's PackedSheet.font_family.
 	FontFamily string
 	// kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-	// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-	// label, and for a board text its reader gave no kind.
+	// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+	// reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+	// draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+	// other schematic label has none.
 	Kind string
+	// ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+	// can join the text to the part (agni issue 2581). Empty for any other label.
+	RefDes string
 }
 
 // ProtoSize returns the length of m's protobuf encoding. A nil m has size 0.
@@ -1364,6 +1369,9 @@ func (m *PackedLabel) ProtoSize() (n int) {
 	}
 	if len(m.Kind) > 0 {
 		n += 1 + rt.SizeBytes(len(m.Kind))
+	}
+	if len(m.RefDes) > 0 {
+		n += 1 + rt.SizeBytes(len(m.RefDes))
 	}
 	return n
 }
@@ -1430,6 +1438,10 @@ func (m *PackedLabel) MarshalAppend(b []byte) []byte {
 	if len(m.Kind) > 0 {
 		b = append(b, 0x72)
 		b = rt.AppendString(b, m.Kind)
+	}
+	if len(m.RefDes) > 0 {
+		b = append(b, 0x7a)
+		b = rt.AppendString(b, m.RefDes)
 	}
 	return b
 }
@@ -1601,6 +1613,16 @@ func (m *PackedLabel) UnmarshalMerge(b []byte) error {
 				b = b[l:]
 				continue
 			}
+		case 15:
+			if typ == rt.BytesType {
+				x, l := rt.ConsumeString(b)
+				if l < 0 {
+					return rt.ParseError(l)
+				}
+				m.RefDes = x
+				b = b[l:]
+				continue
+			}
 		}
 		l = rt.ConsumeFieldValue(num, typ, b)
 		if l < 0 {
@@ -1679,6 +1701,9 @@ func (m *PackedLabel) Equal(o *PackedLabel) bool {
 		return false
 	}
 	if !(m.Kind == o.Kind) {
+		return false
+	}
+	if !(m.RefDes == o.RefDes) {
 		return false
 	}
 	return true
@@ -3681,8 +3706,11 @@ type PackedLabels struct {
 	Fonts []*PackedLabelFont
 	// kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
 	// records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
-	// It is empty when no label has a kind, as on a schematic.
+	// It is empty when no label has a kind.
 	Kinds []uint32
+	// ref_des holds each label's PackedLabel.ref_des as an index into strings, in record order, as
+	// kinds does (agni issue 2581). It is empty when no label belongs to a part.
+	RefDes []uint32
 }
 
 // ProtoSize returns the length of m's protobuf encoding. A nil m has size 0.
@@ -3705,6 +3733,13 @@ func (m *PackedLabels) ProtoSize() (n int) {
 	if len(m.Kinds) > 0 {
 		l := 0
 		for _, v := range m.Kinds {
+			l += rt.SizeVarint(uint64(v))
+		}
+		n += 1 + rt.SizeBytes(l)
+	}
+	if len(m.RefDes) > 0 {
+		l := 0
+		for _, v := range m.RefDes {
 			l += rt.SizeVarint(uint64(v))
 		}
 		n += 1 + rt.SizeBytes(l)
@@ -3744,6 +3779,17 @@ func (m *PackedLabels) MarshalAppend(b []byte) []byte {
 		b = append(b, 0x2a)
 		b = rt.AppendLength(b, l)
 		for _, v := range m.Kinds {
+			b = rt.AppendVarint(b, uint64(v))
+		}
+	}
+	if len(m.RefDes) > 0 {
+		l := 0
+		for _, v := range m.RefDes {
+			l += rt.SizeVarint(uint64(v))
+		}
+		b = append(b, 0x32)
+		b = rt.AppendLength(b, l)
+		for _, v := range m.RefDes {
 			b = rt.AppendVarint(b, uint64(v))
 		}
 	}
@@ -3858,6 +3904,41 @@ func (m *PackedLabels) UnmarshalMerge(b []byte) error {
 				m.Kinds = append(m.Kinds, e)
 				continue
 			}
+		case 6:
+			if typ == rt.BytesType {
+				x, l := rt.ConsumeBytes(b)
+				if l < 0 {
+					return rt.ParseError(l)
+				}
+				b = b[l:]
+				if err := func(b []byte) error {
+					for len(b) > 0 {
+						var e uint32
+						x, l := rt.ConsumeVarint(b)
+						if l < 0 {
+							return rt.ParseError(l)
+						}
+						e = rt.DecodeUint32(x)
+						b = b[l:]
+						m.RefDes = append(m.RefDes, e)
+					}
+					return nil
+				}(x); err != nil {
+					return err
+				}
+				continue
+			}
+			if typ == rt.VarintType {
+				var e uint32
+				x, l := rt.ConsumeVarint(b)
+				if l < 0 {
+					return rt.ParseError(l)
+				}
+				e = rt.DecodeUint32(x)
+				b = b[l:]
+				m.RefDes = append(m.RefDes, e)
+				continue
+			}
 		}
 		l = rt.ConsumeFieldValue(num, typ, b)
 		if l < 0 {
@@ -3897,6 +3978,10 @@ func (m *PackedLabels) Clone() *PackedLabels {
 	if m.Kinds != nil {
 		c.Kinds = make([]uint32, len(m.Kinds))
 		copy(c.Kinds, m.Kinds)
+	}
+	if m.RefDes != nil {
+		c.RefDes = make([]uint32, len(m.RefDes))
+		copy(c.RefDes, m.RefDes)
 	}
 	return &c
 }
@@ -3940,6 +4025,14 @@ func (m *PackedLabels) Equal(o *PackedLabels) bool {
 	}
 	for i := range m.Kinds {
 		if !(m.Kinds[i] == o.Kinds[i]) {
+			return false
+		}
+	}
+	if len(m.RefDes) != len(o.RefDes) {
+		return false
+	}
+	for i := range m.RefDes {
+		if !(m.RefDes[i] == o.RefDes[i]) {
 			return false
 		}
 	}
