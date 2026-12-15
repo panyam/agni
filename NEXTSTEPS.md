@@ -77,8 +77,7 @@ Last pruned 2026-12-15, at `45318ba58`.
 - **Docs readability pass** (no mission). Merged: PR 2618 (code blocks scroll past ~25 lines), 2619
   (querying), 2620 (naming conventions), 2623 (ten guide pages), each shorter with figures. Next:
   split `guide/running-the-server.md` (18k words) into four pages, generate `guide/cli-reference.md`
-  from the CLI's help, then the architecture, build, learn and tutorial sections in waves. The check
-  report and its method are in the session's `/tmp/agni-docs-pass/REPORT.md` notes, not tracked.
+  from the CLI's help, then the architecture, build, learn and tutorial sections in waves.
 - **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
   cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
   `kicad-models` tarball; no docs run has passed since. Cloudflare Pages and R2 are #2624, and CDN
