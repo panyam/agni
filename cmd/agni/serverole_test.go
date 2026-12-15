@@ -99,6 +99,11 @@ func TestTheServeRoleReadsWhatTheIngestRolePrepared(t *testing.T) {
 	if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition || !strings.Contains(err.Error(), "aren't prepared") {
 		t.Errorf("a fresh serve role opening a design whose parts are gone = %v; want FAILED_PRECONDITION saying they aren't prepared", err)
 	}
+	// The refusal names the snapshot and the parts it lacked, so a viewer can offer to prepare it
+	// (agni issue 2628).
+	if !hasPartsUnprepared(ce, snap.GetName(), "board") {
+		t.Errorf("the refusal's details = %v; want PartsUnprepared for %s's board", ce.Details(), snap.GetName())
+	}
 	start(roleBoth).openBoard(t, gateway)
 }
 
@@ -563,4 +568,15 @@ func (l *lab) checkFinds(t *testing.T, rule string) {
 	if !slices.ContainsFunc(check.GetFindings(), func(f *checkspb.Finding) bool { return strings.HasPrefix(f.GetRule(), rule) }) {
 		t.Errorf("the check's %d findings hold none from %s; want the project's rule set applied", len(check.GetFindings()), rule)
 	}
+}
+
+// hasPartsUnprepared says whether ce carries a PartsUnprepared detail for snapshot's producer parts.
+func hasPartsUnprepared(ce *connect.Error, snapshot, producer string) bool {
+	for _, d := range ce.Details() {
+		v, err := d.Value()
+		if pu, ok := v.(*webapi.PartsUnprepared); err == nil && ok && pu.GetSnapshot() == snapshot && pu.GetProducer() == producer {
+			return true
+		}
+	}
+	return false
 }
