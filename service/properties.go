@@ -462,7 +462,9 @@ func compareUnder(ctx context.Context, checks *CheckService, snap Snap, cand *co
 		cfg.Config = &webapi.AnalysisConfig{}
 	}
 	cfg.Config.Conventions = cand
-	after, err := snap.ProjectsOr(checks.projects).Overlay(ctx, snap.Design, cfg, checks.baseConvention)
+	// The libraries and rule sets the snapshot read under layer again, so the second read differs
+	// from the first in its convention alone (agni issue 2638).
+	after, err := snap.ProjectsOr(checks.projects).OverlayUnder(ctx, snap.Design, snap.Packs, cfg, checks.baseConvention)
 	if err != nil {
 		return readComparison{}, err
 	}

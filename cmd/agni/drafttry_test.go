@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -15,9 +16,39 @@ import (
 // A draft of the gateway library is tried over every stored design that attaches it: the operation
 // finishes, and the draft keeps the claims its new assignment adds on gw (agni issue 2422).
 func TestTryPackDraftReadsEveryAttachedDesign(t *testing.T) {
+	tryProbe(t, tutorialProject(t))
+}
+
+// A design whose BOM reads under its library's mapping is tried under that mapping too. The second
+// read once dropped the design's libraries, so it read the BOM with no designator column and the
+// try failed (agni issue 2638).
+func TestTryPackDraftKeepsTheLibrarysBomMapping(t *testing.T) {
+	project := tutorialProject(t)
+	add := func(path, text string) {
+		t.Helper()
+		f, err := os.OpenFile(filepath.Join(project, path), os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0o600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.WriteString(text); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	add("project.yaml", "\nbom_mapping:\n  ref_des_column: Ref\n  mpn_column: MPN\n")
+	add("boards/gw/bom.csv", "Ref,MPN\nU1,TCAN1042\n")
+	add("boards/gw/design.yaml", "bom: bom.csv\n")
+	tryProbe(t, project)
+}
+
+// tryProbe pushes project's library and its board gw, then tries a draft adding assignment probe
+// over gw.
+func tryProbe(t *testing.T, project string) {
+	t.Helper()
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
-	project := tutorialProject(t)
 	pushProject(t, srv.URL, project)
 	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
