@@ -105,6 +105,9 @@ service DatasheetService {
 message GetDocumentRequest {
   // uri names the datasheet document.
   string uri = 1;
+  // datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+  // mounts (agni issue 2595). Give one of the two.
+  string datasheet = 3;
   // pages_from_parts says the caller reads a pushed datasheet's pages from their parts (agni issue
   // 2577). When the doc-IR is a pushed datasheet's, the answer then carries its header with no pages
   // and names the datasheet, and the caller fetches its catalog and pages. Without it, the answer
@@ -175,6 +178,10 @@ message ListDraftsRequest {
   // document_uri names a datasheet; every draft citing it is returned. Empty returns every draft, as
   // the workbench's landing page lists them (agni issue 2578).
   string document_uri = 1;
+  // content_hash, "sha256:{hex}", returns every draft one of whose SourceDocs has that content hash,
+  // so a pushed datasheet finds the drafts transcribed from it, through a mount or not (agni issue
+  // 2595). Not with document_uri.
+  string content_hash = 2;
 }
 
 message ListDraftsResponse {
@@ -300,6 +307,9 @@ message AnnotationSet {
 message GetAnnotationsRequest {
   // uri names the document the annotations belong to.
   string uri = 1;
+  // datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+  // mounts (agni issue 2595). Give one of the two.
+  string datasheet = 2;
 }
 
 message GetAnnotationsResponse {
@@ -314,6 +324,9 @@ message SaveAnnotationsRequest {
   AnnotationSet set = 1;
   // uri names the document the annotations belong to.
   string uri = 2;
+  // datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+  // mounts (agni issue 2595). Give one of the two.
+  string datasheet = 3;
 }
 
 message SaveAnnotationsResponse {}
@@ -327,6 +340,9 @@ message ProposeCandidatesRequest {
   // doc_ref is the id of this datasheet among the draft's SourceDocs, which each candidate's
   // parameter cites. Empty is "src".
   string doc_ref = 4;
+  // datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri, for one no folder
+  // mounts (agni issue 2595). Give one of the two.
+  string datasheet = 5;
 }
 
 message ProposeCandidatesResponse {
