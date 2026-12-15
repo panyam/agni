@@ -543,6 +543,11 @@ func apply(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
 			return packConfig{}, err
 		}
 		cfg.Lexicon = conv.GetLexicon()
+		for _, op := range ops {
+			if m := op.GetPutBomMapping(); m != nil {
+				cfg.Bom = proto.Clone(m).(*configpb.BomMapping)
+			}
+		}
 		if _, err := classify.BuildRoleVocab(cfg.GetLexicon()); err != nil {
 			return packConfig{}, fmt.Errorf("%w: with the draft applied, %s does not load: %s", ErrInvalidArgument, p.name, err)
 		}
@@ -576,8 +581,9 @@ func orRuleSet(c *webapi.RuleSetConfig) *webapi.RuleSetConfig {
 	return c
 }
 
-// applyLexiconOps returns conv with a library draft's assignment and key operations applied. A rule
-// set's operation in a library's draft is INVALID_ARGUMENT.
+// applyLexiconOps returns conv with a library draft's assignment and key operations applied, passing
+// over its BOM mapping, which the lexicon does not hold. A rule set's operation in a library's draft
+// is INVALID_ARGUMENT.
 func applyLexiconOps(conv *configpb.NamingConvention, ops []*webapi.PackOperation) (*configpb.NamingConvention, error) {
 	var assigns []*webapi.AssignmentOperation
 	keyOps := []*webapi.PackOperation{}
@@ -589,6 +595,7 @@ func applyLexiconOps(conv *configpb.NamingConvention, ops []*webapi.PackOperatio
 			assigns = append(assigns, &webapi.AssignmentOperation{Op: &webapi.AssignmentOperation_Remove{Remove: v.RemoveAssignment}})
 		case *webapi.PackOperation_PutKey, *webapi.PackOperation_RemoveKey:
 			keyOps = append(keyOps, op)
+		case *webapi.PackOperation_PutBomMapping:
 		default:
 			kind, id := opPart(op)
 			return nil, fmt.Errorf("%w: a library's draft changes assignments and keys, not %s %s", ErrInvalidArgument, kind, id)
@@ -695,6 +702,8 @@ func opPart(op *webapi.PackOperation) (kind, id string) {
 		return "assert", v.PutAssert.GetName()
 	case *webapi.PackOperation_RemoveAssert:
 		return "assert", v.RemoveAssert
+	case *webapi.PackOperation_PutBomMapping:
+		return "bom mapping", "bomMapping"
 	}
 	return "operation", ""
 }
@@ -713,6 +722,10 @@ func partOf(p packConfig, kind, id string) proto.Message {
 	case "key":
 		if k, ok := lex.GetKeys()[id]; ok {
 			return k
+		}
+	case "bom mapping":
+		if m := p.library.GetBom(); m != nil {
+			return m
 		}
 	case "edge class":
 		if e, ok := p.ruleSet.GetEdgeClasses()[id]; ok {
