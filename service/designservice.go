@@ -804,7 +804,7 @@ func (s *DesignService) importDesignFiles(ctx context.Context, req *webapi.Impor
 	}); err != nil {
 		return nil, err
 	}
-	resp := &webapi.ImportDesignFilesResponse{Artifacts: arts, Unread: plan.Unread}
+	resp := &webapi.ImportDesignFilesResponse{Artifacts: arts, Unread: plan.Unread, ExtendsLeftOut: decl.extendsLeftOut(paths)}
 	if req.GetWaitPrepared() {
 		s.waitPrepared(ctx, true, req.GetParent())
 		if s.manifests != nil {

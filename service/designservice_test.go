@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -478,5 +479,35 @@ func TestImportDesignFilesKeepsTheDesignItsDescriptorNames(t *testing.T) {
 	delete(folder, "design.yaml")
 	if _, err := svc.ImportDesignFiles(ctx, &webapi.ImportDesignFilesRequest{Parent: "designs/bb", Files: b.files(folder)}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("the same folder with no design.yaml = %v, want ErrInvalidArgument naming both designs", err)
+	}
+}
+
+// An upload whose design.yaml extends a project the upload does not hold says so, since the design
+// then reads without that project's config. An upload holding the project, and one naming no
+// extends, say nothing (agni issue 2607).
+func TestImportDesignFilesNamesAnExtendsTheUploadLeftOut(t *testing.T) {
+	ctx := context.Background()
+	svc, b, _ := designService(t)
+	for i, tc := range []struct {
+		descriptor string
+		more       map[string]string
+		want       string
+	}{
+		{"entry: bb.kicad_sch\nextends: ../../project.yaml\n", nil, "../../project.yaml"},
+		{"entry: bb.kicad_sch\nextends: team/project.yaml\n", map[string]string{"team/project.yaml": "name: team\n"}, ""},
+		{"entry: bb.kicad_sch\n", nil, ""},
+	} {
+		id := fmt.Sprintf("bb%d", i)
+		if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: id}); err != nil {
+			t.Fatal(err)
+		}
+		folder := map[string]string{"design.yaml": tc.descriptor, "bb.kicad_sch": "(kicad_sch)"}
+		for k, v := range tc.more {
+			folder[k] = v
+		}
+		resp, err := svc.ImportDesignFiles(ctx, &webapi.ImportDesignFilesRequest{Parent: "designs/" + id, Files: b.files(folder)})
+		if err != nil || resp.GetExtendsLeftOut() != tc.want {
+			t.Errorf("importing a design.yaml of %q = extends_left_out %q, %v; want %q", tc.descriptor, resp.GetExtendsLeftOut(), err, tc.want)
+		}
 	}
 }

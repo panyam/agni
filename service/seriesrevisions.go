@@ -189,9 +189,18 @@ func (s *DesignService) inherit(ctx context.Context, rec *DesignRecord) error {
 			return fmt.Errorf("reading the predecessor %s: %w", rec.Predecessor, err)
 		}
 		// A frozen predecessor reads pinned versions, and its next revision follows the latest ones
-		// again (agni issue 2434).
+		// again (agni issue 2434). Its pins hold the libraries its project supplied, and the next
+		// revision reads those from the project again rather than naming them itself (agni issue
+		// 2607).
 		if len(rec.Libraries) == 0 {
 			rec.Libraries = unpinned(pred.GetLibraries())
+			if pred.GetShipReport() != "" {
+				supplied, err := s.projectLibraries(ctx, pred)
+				if err != nil {
+					return err
+				}
+				rec.Libraries = slices.DeleteFunc(rec.Libraries, func(n string) bool { return slices.Contains(supplied, n) })
+			}
 		}
 		if rec.Intent == nil {
 			rec.Intent = pred.GetConfig().GetIntent()
@@ -279,4 +288,23 @@ func (s *DesignService) checkNoCycle(ctx context.Context, self, predecessor stri
 		at = d.GetPredecessor()
 	}
 	return nil
+}
+
+// projectLibraries is the libraries d's project supplies to a read of d, the server's default ones
+// when its project names none or it is in no project.
+func (s *DesignService) projectLibraries(ctx context.Context, d *webapi.Design) ([]string, error) {
+	if s.projects == nil {
+		return nil, nil
+	}
+	project, err := s.projectOf(ctx, d)
+	if err != nil {
+		return nil, err
+	}
+	var p *webapi.Project
+	if project != "" {
+		if p, err = s.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project}); err != nil && !errors.Is(err, ErrNotFound) {
+			return nil, err
+		}
+	}
+	return s.projects.LibrariesFor(p), nil
 }
