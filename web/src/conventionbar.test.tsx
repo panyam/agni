@@ -19,11 +19,17 @@ const choices = [
 ];
 
 describe("conventionBar", () => {
-  it("names no server on a static page, in the picker or the active label", () => {
+  // The picker shows the convention in effect, so the bar has no second label (agni issue 2573).
+  it("shows no label beside the picker", () => {
+    const { el } = mount({ choices, active: "proj/acme.yaml", name: "acme" });
+    expect(el.querySelector(".convbar-active")).toBeNull();
+  });
+
+  it("names no server on a static page, in the picker or its tooltip", () => {
     const { el } = mount({ choices }, true);
     const pick = el.querySelector(".convbar-pick") as HTMLSelectElement;
     expect(pick.options[0].text).toBe(STATIC_DEFAULT_LABEL);
-    expect(el.querySelector(".convbar-active")?.textContent).toBe(STATIC_DEFAULT_LABEL);
+    expect((el.querySelector(".convbar-pick") as HTMLSelectElement).title).toBe(STATIC_DEFAULT_LABEL);
     expect(el.textContent).not.toMatch(/server/i);
   });
 
@@ -57,11 +63,11 @@ describe("conventionBar", () => {
   it("marks the bar when a request convention is in effect, and not when it is not", () => {
     const { el: plain } = mount({ choices });
     expect(plain.querySelector(".convbar")?.classList.contains("convbar-overridden")).toBe(false);
-    expect(plain.querySelector(".convbar-active")?.textContent).toBe(SERVER_DEFAULT_LABEL);
+    expect((plain.querySelector(".convbar-pick") as HTMLSelectElement).title).toBe(SERVER_DEFAULT_LABEL);
 
     const { el: over } = mount({ choices, active: "proj/acme.yaml", name: "acme" });
     expect(over.querySelector(".convbar")?.classList.contains("convbar-overridden")).toBe(true);
-    expect(over.querySelector(".convbar-active")?.textContent).toBe("acme");
+    expect((over.querySelector(".convbar-pick") as HTMLSelectElement).title).toBe("acme");
   });
 
   it("names the convention, which is also the namespace its findings carry", () => {
@@ -73,13 +79,13 @@ describe("conventionBar", () => {
   it("disables the picker while a convention is resolving", () => {
     const { el } = mount({ choices, active: "proj/acme.yaml", busy: true });
     expect((el.querySelector(".convbar-pick") as HTMLSelectElement).disabled).toBe(true);
-    expect(el.querySelector(".convbar-active")?.textContent).toBe("resolving…");
+    expect((el.querySelector(".convbar-pick") as HTMLSelectElement).title).toBe("resolving…");
   });
 
   it("flags a resolve failure without claiming the convention is applied", () => {
     const { el } = mount({ choices, active: "", error: 'pattern "^(" does not compile' });
     expect(el.querySelector(".convbar-error")).not.toBeNull();
     expect(el.querySelector(".convbar")?.classList.contains("convbar-overridden")).toBe(false);
-    expect(el.querySelector(".convbar-active")?.textContent).toBe(SERVER_DEFAULT_LABEL);
+    expect((el.querySelector(".convbar-pick") as HTMLSelectElement).title).toBe(SERVER_DEFAULT_LABEL);
   });
 });

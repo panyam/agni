@@ -78,7 +78,7 @@ describe("the Lexicon panel", () => {
 
       // Apply reaches the bar and Properties, whose roles are read under the convention on screen.
       await page.click(".lex-apply");
-      await expect.poll(() => page.locator(".convbar-active").textContent(), { timeout: 60_000 }).toBe("exercise-naming");
+      await expect.poll(() => page.locator(".convbar-pick").getAttribute("title"), { timeout: 60_000 }).toBe("exercise-naming");
       await expect.poll(() => page.locator("#properties-panel").textContent(), { timeout: 60_000 }).toContain("the name matches the rail pattern ^USBH_3V3$");
     });
   }, 300_000);
