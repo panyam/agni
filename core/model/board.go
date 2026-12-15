@@ -43,6 +43,10 @@ type Board interface {
 	// CopperLayers lists the layers that hold any net's tracks or pours, in the order the board first
 	// reaches each. It reads the board's index and decodes no layer.
 	CopperLayers(ctx context.Context) ([]string, error)
+	// LayerTable returns the board's layer table, BoardGeometry.layers, in the file's order (agni
+	// issue 2598). It lists a copper layer that holds no copper too, so a through-hole pad's "*.Cu"
+	// reaches every layer of the stack. It reads the board's index and decodes no layer.
+	LayerTable(ctx context.Context) ([]*geom.BoardLayer, error)
 	// Layer returns one layer's copper, read from that layer alone, so a rule that sweeps the board a
 	// layer at a time never holds two layers' copper of its own. ok is false for a layer
 	// CopperLayers does not list.
