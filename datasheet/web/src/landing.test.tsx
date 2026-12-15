@@ -5,6 +5,9 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { Landing, type LandingDeps } from "./landing.jsx";
 import type { CatalogClients, ListedDs, StoredDs } from "./landingdata.js";
+import type { CreateCall } from "./adddatasheet.js";
+import { makePdf } from "./testpdf.js";
+import { createHash } from "node:crypto";
 
 // The landing page over fake sources (agni issue 2578). Each source names parts its own way, and the
 // search merges them into one row per part with the part's state in words.
@@ -51,7 +54,19 @@ function sources(): CatalogClients {
 function mount(over: Partial<LandingDeps> = {}): HTMLElement {
   const el = document.createElement("div");
   document.body.appendChild(el);
-  render(() => <Landing deps={{ browse: () => {}, catalog: sources(), needs: null, ...over }} />, el);
+  const deps: LandingDeps = {
+    browse: () => {},
+    catalog: sources(),
+    needs: null,
+    countPages: async () => 0,
+    create: async () => {
+      throw new Error("no create in this test");
+    },
+    origin: "https://ds.example",
+    copy: async () => {},
+    ...over,
+  };
+  render(() => <Landing deps={deps} />, el);
   return el;
 }
 
@@ -266,5 +281,92 @@ describe("the drafts and datasheets lists", () => {
     const el = mount({ catalog: c });
     await vi.waitFor(() => expect(el.querySelectorAll(".ld-ds").length).toBe(3));
     expect(tokens).toEqual(["", "t1", "t2"]);
+  });
+});
+
+// pickFile sets a file input's file, as a person picking one does.
+function pickFile(input: HTMLInputElement, file: File): void {
+  Object.defineProperty(input, "files", { configurable: true, value: [file] });
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function type(el: HTMLElement, sel: string, value: string): void {
+  (el.querySelector(sel) as HTMLInputElement).value = value;
+}
+
+describe("adding a datasheet", () => {
+  const pdf = makePdf(3);
+  const sha = createHash("sha256").update(pdf).digest("hex");
+
+  it("hashes and counts the picked PDF, creates the datasheet, and prints the push command", async () => {
+    const counted: number[] = [];
+    const calls: Parameters<CreateCall>[0][] = [];
+    const copied: string[] = [];
+    const el = mount({
+      countPages: async (bytes) => {
+        counted.push(bytes.byteLength);
+        return 3;
+      },
+      create: async (req) => {
+        calls.push(req);
+        return stored({ name: `datasheets/${sha}`, pageCount: req.datasheet.pageCount, pagesPresent: 0, title: req.datasheet.title });
+      },
+      copy: async (t) => {
+        copied.push(t);
+      },
+    });
+    pickFile(el.querySelector(".ld-file") as HTMLInputElement, new File([pdf as BlobPart], "SYNTH0104 rev A.pdf", { type: "application/pdf" }));
+    await vi.waitFor(() => expect(el.querySelector(".ld-picked")?.textContent).toBe(`SYNTH0104 rev A.pdf: 3 pages, sha256 ${sha}`));
+    expect(counted).toEqual([pdf.byteLength]);
+
+    type(el, ".ld-parts", "SYNTH0104PWR, SYNTH0104RUTR");
+    type(el, ".ld-maker-in", "Synthetic Parts");
+    type(el, ".ld-title-in", "SYNTH0104 translator");
+    type(el, ".ld-source-in", "https://example.com/synth0104.pdf");
+    (el.querySelector(".ld-create") as HTMLButtonElement).click();
+
+    await vi.waitFor(() => expect(el.querySelector(".ld-created")).toBeTruthy());
+    expect(calls).toEqual([
+      {
+        datasheet: {
+          contentHash: `sha256:${sha}`,
+          pageCount: 3,
+          title: "SYNTH0104 translator",
+          maker: "Synthetic Parts",
+          variants: ["SYNTH0104PWR", "SYNTH0104RUTR"],
+          sourceUrl: "https://example.com/synth0104.pdf",
+        },
+      },
+    ]);
+    const url = `https://ds.example/datasheets/${sha}`;
+    expect(el.querySelector(".ld-created-url")?.getAttribute("href")).toBe(url);
+    expect(el.querySelector(".ld-created")?.textContent).toContain("pages 0 of 3 extracted");
+    const cmd = `agnids push ${url} 'SYNTH0104 rev A.pdf' --remote https://ds.example --pages 1-3`;
+    expect(el.querySelector(".ld-cmd")?.textContent).toBe(cmd);
+    (el.querySelector(".ld-copy") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(copied).toEqual([cmd]));
+    expect(el.querySelector(".ld-copy")?.textContent).toBe("Copied");
+  });
+
+  it("shows the server's refusal", async () => {
+    const el = mount({
+      countPages: async () => 3,
+      create: async () => {
+        throw new ConnectError("writing a datasheet needs a signed-in caller, as publishing a spec does", Code.PermissionDenied);
+      },
+    });
+    pickFile(el.querySelector(".ld-file") as HTMLInputElement, new File([pdf as BlobPart], "synth.pdf"));
+    await vi.waitFor(() => expect(el.querySelector(".ld-picked")).toBeTruthy());
+    (el.querySelector(".ld-create") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector(".ld-error")).toBeTruthy());
+    expect(el.querySelector(".ld-error")?.textContent).toBe(
+      "The server refused to create the datasheet: writing a datasheet needs a signed-in caller, as publishing a spec does. Creating a datasheet needs the permission publishing a spec does.",
+    );
+    expect(el.querySelector(".ld-created")).toBeNull();
+  });
+
+  it("creates nothing until a PDF is read", () => {
+    const el = mount();
+    expect((el.querySelector(".ld-create") as HTMLButtonElement).disabled).toBe(true);
   });
 });

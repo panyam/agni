@@ -13,7 +13,7 @@ import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
 import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
 import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
 import { findDocument } from "./resolve.js";
-import { catalogClients, listingClient, needsCall } from "./api.js";
+import { catalogClients, datasheetStoreClient, listingClient, needsCall } from "./api.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { landingIsland } from "./landing.js";
 
@@ -103,7 +103,19 @@ class DatasheetsRoot extends BaseComponent {
     }
     // The landing page is optional too, so an older page shell still opens datasheets.
     const landingEl = document.getElementById("ds-landing");
-    if (landingEl) children.push(landingIsland(landingEl, this._eventBus, { browse: openBrowse, catalog: catalogClients(), needs: needsCall() }).island);
+    if (landingEl) {
+      const store = datasheetStoreClient();
+      const landing = landingIsland(landingEl, this._eventBus, {
+        browse: openBrowse,
+        catalog: catalogClients(),
+        needs: needsCall(),
+        countPages: (bytes) => realPdfSource.countPages(bytes),
+        create: (req) => store.createDatasheet(req),
+        origin: window.location.origin,
+        copy: (text) => navigator.clipboard.writeText(text),
+      });
+      children.push(landing.island);
+    }
     return children;
   }
 }

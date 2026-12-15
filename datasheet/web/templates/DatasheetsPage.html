@@ -50,6 +50,19 @@
   .ld-toggle { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
   .ld-symbols { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
   .ld-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .ld-add-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .ld-field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ds-muted); }
+  .ld-field input { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--ds-border); border-radius: 4px; color: var(--ds-fg); }
+  .ld-field-wide, .ld-picked { grid-column: 1 / -1; }
+  .ld-picked { font-size: 12px; color: var(--ds-fg); }
+  .ld-sha { font-size: 11px; word-break: break-all; }
+  .ld-create, .ld-copy { border: 1px solid var(--ds-accent); background: var(--ds-accent); color: var(--ds-accent-fg); border-radius: 4px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 12px; }
+  .ld-create:disabled { opacity: 0.5; cursor: default; }
+  .ld-hint { color: var(--ds-faint); font-size: 12px; }
+  .ld-error { margin-top: 8px; padding: 6px 8px; border: 1px solid var(--ds-bad); background: var(--ds-bad-wash); color: var(--ds-bad); border-radius: 4px; font-size: 12px; }
+  .ld-created { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--ds-ok); background: var(--ds-ok-wash); border-radius: 4px; display: flex; flex-direction: column; gap: 6px; }
+  .ld-cmd-row { display: flex; gap: 8px; align-items: flex-start; }
+  .ld-cmd { flex: 1 1 auto; font-size: 12px; background: var(--ds-code); border: 1px solid var(--ds-border); border-radius: 4px; padding: 6px 8px; word-break: break-all; }
   .ds-browse > summary { cursor: pointer; font-size: 12px; color: var(--ds-muted); padding: 4px 0; }
   .ds-app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
   .ds-sidebar { flex: 0 0 300px; border-right: 1px solid #ddd; overflow: auto; padding: 8px; background: #fafafa; display: flex; flex-direction: column; }
