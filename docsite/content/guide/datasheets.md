@@ -226,6 +226,32 @@ workbench and publish it, and the next check judges the part. A server with no P
 `agnids params serve`, derives nothing and names each part's `source_url`.
 `examples/datasheet-resolve` walks this case end to end.
 
+### Approved alternates
+
+Say Jetson's 100 nF cap is Murata's GRM155R61H104KE14D, and the team also approves Samsung's
+CL05B104KB5NNNC for it. A check then judges the cap against both makers' entries, and passes it
+only when both pass (agni issue 2503):
+
+```yaml
+approved_parts:
+  - part_number: GRM155R61H104KE14D
+    sources:
+      - {mpn: GRM155R61H104KE14D, manufacturer: Murata}
+      - {mpn: CL05B104KB5NNNC, manufacturer: Samsung}
+```
+
+- A placement takes the entry whose `part_number` is its BOM line's team number, read from the
+  mapping's `part_number_column`, or its own part number.
+- List the part the design names among `sources` too, since the placement is judged against the
+  sources alone.
+- A failure names the alternate whose figures fail. An alternate the corpus has no entry for is
+  listed as a part to seed.
+- A BOM line that names only the team number is judged against its approved part.
+- The class a part reads as comes from the number checks join on, the BOM's before the schematic's.
+
+A project's entry replaces its library's for one part number. project.yaml imports the list, and
+the server keeps it with the library (`LibraryConfig.approved_parts`).
+
 ### The parts your boards need
 
 Say a team keeps twenty boards on a server and seeds the corpus by hand. `ListDatasheetWork` on
