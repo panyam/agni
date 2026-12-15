@@ -92,8 +92,16 @@ Last pruned 2026-12-15, at `2c83c6f37`.
   rows: Dock, Float, Pop out and Close; an edge picker; and that edge's drawers. Released in v0.19.4.
   PR 2583 (fd23e6fca) closed #2581 and #2582: an EDIF Cell caption that isn't its part's MPN draws
   with an amber ≠ and names the MPN on hover, and Highlight › Caption parts by MPN swaps the text.
-  The Windows fixes (agnids.exe, `stable_mtimes.py` symlinks) are unproven until the next main
-  `windows` run. The SVG drawing, sheet views and the part-swap rule are #2584. Not yet released.
+  Not yet released.
+- This run (viewer, rules, Windows CI): PR 2590 (6515634e5) closed #2586: an agent names a stored
+  design `designs/<id>` or `designs/<id>@<rev>` and reaches its tab's room; the empty `list_pages`
+  message is panyam/mcpkit#1777. PR 2593 (e85e4c9c3) closed #2587: locating an entity opens a sheet
+  that draws it and frames it; Datalog sheet relations are #2591. PR 2597 (1e1fa4196) marks captions
+  in the SVG drawing and sheet views. PR 2601 (db106127c) closed #2584: `component.cell_mpn`, the
+  `symbol-part-mismatch` rule, and an EDIF fix linking parts to cells when the export draws the cell
+  name. Whether `Parts` on a cell's view states a part number is asked on #2584. None released yet.
+  PR 2605 (open, replaces 2588) fixes Windows CI for #2585: drive-letter file URLs, the corpus cache
+  shared with Linux, remote-boards skipped on Windows. 11 Windows tests left are #2604.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
