@@ -19,8 +19,9 @@ service OperationService {
   rpc GetOperation(GetOperationRequest) returns (Operation);
 
   // ListOperations lists the operations the server keeps, newest first. filter narrows it (AIP-160):
-  // `design = "designs/gateway"` keeps one design's, and `state = RUNNING` (or QUEUED, DONE, FAILED)
-  // keeps one state's. The two join with AND. Any other filter is INVALID_ARGUMENT.
+  // `design = "designs/gateway"` keeps one design's, `datasheet = "datasheets/{sha256}"` one
+  // datasheet's, and `state = RUNNING` (or QUEUED, DONE, FAILED) one state's. Clauses join with AND.
+  // Any other filter is INVALID_ARGUMENT.
   rpc ListOperations(ListOperationsRequest) returns (ListOperationsResponse);
 
   // WaitOperation answers the operation once it is done or failed, or as it stands when timeout
@@ -28,16 +29,17 @@ service OperationService {
   rpc WaitOperation(WaitOperationRequest) returns (Operation);
 }
 
-// Operation is one piece of the server's long-running work on a design, today the preparation a
-// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+// Operation is one piece of the server's long-running work on a design, such as the preparation a
+// write starts, making the design's parts (agni issue 2318), or on a datasheet, reading a PDF
+// uploaded alone into page parts (agni issue 2577). Writes that arrive while their design
 // is still queued share its next preparation, so each finishes with it.
 message Operation {
   // name is "operations/{operation}", minted by the server. Output only.
   string name = 1;
   // design is the design the work is on, "designs/{design}".
   string design = 2;
-  // kind says what the work is: "prepare", "try-draft" for TryPackDraft, or "prepare-snapshot" for
-  // SnapshotService.PrepareSnapshot.
+  // kind says what the work is: "prepare", "try-draft" for TryPackDraft, "prepare-snapshot" for
+  // SnapshotService.PrepareSnapshot, or "prepare-datasheet" for a datasheet's PDF read into pages.
   string kind = 3;
   OperationState state = 4;
   // producers_done and producers count the design's producers, such as the board and the sheets,
@@ -59,12 +61,19 @@ message Operation {
   // host that runs it named its ingest of the definition (agni issue 2628). design is set too when
   // the definition names one.
   string snapshot = 13;
+  // datasheet is the datasheet a "prepare-datasheet" operation reads, "datasheets/{sha256}" (agni
+  // issue 2577).
+  string datasheet = 14;
+  // pages_done and pages count the datasheet's pages read so far, out of how many this operation
+  // reads: the ones the datasheet lacked when it started.
+  int32 pages_done = 15;
+  int32 pages = 16;
 }
 
 // OperationState is where an operation stands.
 enum OperationState {
   OPERATION_STATE_UNSPECIFIED = 0;
-  // QUEUED: waiting for its design's turn.
+  // QUEUED: waiting for its design's turn, or for a preparer to take its datasheet.
   OPERATION_STATE_QUEUED = 1;
   OPERATION_STATE_RUNNING = 2;
   OPERATION_STATE_DONE = 3;
