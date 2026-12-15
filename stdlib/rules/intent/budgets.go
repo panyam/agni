@@ -104,6 +104,10 @@ func evalRailBudgets(m check.Model, budgets []RailBudget, factor float64, msg fu
 		if p == nil {
 			v.Outcome = check.NotConsidered
 			v.Reason = "no seeded part reaching this rail states an output-current rating, so there is nothing to compare the declared draw against"
+			if reg := unratedSupply(m, n); reg != "" {
+				missing := check.MissingParams(m, reg, check.OutputCurrentSymbols())
+				v.Missing = &missing
+			}
 			out = append(out, v)
 			continue
 		}
@@ -182,6 +186,21 @@ func bestSupply(m check.Model, rail *ir.Net) (string, *parampb.PartSpec, *paramp
 		}
 	}
 	return bestRef, bestSpec, best
+}
+
+// unratedSupply names the first part, in the design's order, reaching rail whose datasheet states an output
+// voltage and no output current: a regulator by its own datasheet, lacking the rating the budget
+// rules compare (agni issue 2507). It answers "" when no part's datasheet says it supplies the rail,
+// since naming a part on a guess would send someone to seed the wrong one.
+func unratedSupply(m check.Model, rail *ir.Net) string {
+	for _, c := range m.Components() {
+		spec := m.PartSpec(c.RefDes)
+		if spec == nil || m.ComponentMPN(c.RefDes) == "" || len(check.OutputVoltageLimits(spec)) == 0 || len(check.OutputCurrentLimits(spec)) > 0 || !reaches(m, c, rail) {
+			continue
+		}
+		return c.RefDes
+	}
+	return ""
 }
 
 // reaches reports whether c sits on rail or within check.SupplyPathReachHops of it.

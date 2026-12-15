@@ -2,6 +2,7 @@ package check
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -683,6 +684,12 @@ var drainCurrentSymbols = map[string]bool{
 	"ID": true, "IDMAX": true, "ID(MAX)": true, "IDCONT": true, "ID(CONT)": true, "IDC": true,
 }
 
+// DrainCurrentSymbols returns the continuous drain-current alias set, sorted, for a rule to declare in
+// Rule.ParamSymbols and to name in an unmet dependency (agni issue 2507).
+func DrainCurrentSymbols() []string {
+	return slices.Sorted(maps.Keys(drainCurrentSymbols))
+}
+
 // DrainCurrentLimits selects a spec's continuous drain-current rows, kind ABSOLUTE_MAX, in amps.
 //
 // The vendor states the rating at a case or ambient temperature, which the conditions record. A
@@ -1163,6 +1170,12 @@ func RecommendedOperatingLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 // capRatedVoltageSymbols is the alias set for a capacitor's rated voltage.
 var capRatedVoltageSymbols = map[string]bool{
 	"VDC": true, "WV": true, "VR": true, "VRATED": true,
+}
+
+// CapRatedVoltageSymbols returns a capacitor's rated-voltage alias set, sorted, for a rule to declare
+// in Rule.ParamSymbols and to name in an unmet dependency (agni issue 2507).
+func CapRatedVoltageSymbols() []string {
+	return slices.Sorted(maps.Keys(capRatedVoltageSymbols))
 }
 
 // CapRatedVoltageLimits selects a cap spec's rated-voltage rows, in volts. A row matches on the alias
