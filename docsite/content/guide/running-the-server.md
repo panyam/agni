@@ -404,6 +404,16 @@ mounted folder show the "Use a board…" strip instead, since neither can change
 design's new version through `/designs/<id>/view`, keeping the page's `ruleset=`, so the viewer reopens
 on its first sheet. A refused upload leaves the page where it is and shows the server's message.
 
+The viewer's top bar has an **Add** menu beside "Open files…" on the same designs (agni issue 2569).
+Say a design has a schematic and no board yet. **Add board…** opens a picker, and the reader picks the
+`.kicad_pcb` with its `.kicad_pro`, or the board's folder. The menu offers a schematic, board, netlist
+and symbol library. A slot the design already holds reads **Replace** in place of **Add**. A symbol
+library goes in beside any the design holds. The upload goes up as the design page's does, and the
+viewer waits until the server has prepared the design. It then reopens on the new version, and the top
+bar's notice line says what was added and names any file the server left out. A refusal or a failed
+preparation shows in the same line, and the page stays. A frozen revision shows no menu, since it takes
+no artifact write.
+
 The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names
 `design_store` when the server has `--store`, `design_files` when it also has `--uploads`, and
 `design_import` when it imports from GitHub. A server with no store says so in place of "No designs
