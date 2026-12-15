@@ -7,6 +7,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/param"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
@@ -140,5 +141,29 @@ func TestNotConsideredProjectsToNoFinding(t *testing.T) {
 	}
 	if got := pinOutOfRecommended.Findings(context.Background(), m); len(got) != 0 {
 		t.Errorf("Eval must be unchanged by the considered set, want 0 findings, got %d", len(got))
+	}
+}
+
+// A rail whose name states no voltage, such as a board's VCC_IN, is judged at the voltage the
+// design's intent declares for it. A declaration under the rating passes with its citation, one over
+// it fails, and with no declaration the terminal is not considered, as before.
+func TestADeclaredRailVoltageIsJudgedAgainstThePinsRating(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	modelAt := func(declared *float64) check.Model {
+		opts := []check.ModelOption{check.WithParamProvider(param.ParamSet{"ACME-XLAT": absMaxSpec("ACME-XLAT", f(25))})}
+		if declared != nil {
+			opts = append(opts, check.WithIntent(&configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{"VCC_IN": {Nominal: declared}}}))
+		}
+		return check.NewModel(xlatDesign("ACME-XLAT", "+3V3", "VCC_IN"), opts...)
+	}
+	if v := verdictFor(t, pinAbsMaxVerdicts(context.Background(), modelAt(nil)), "14"); v.Outcome != check.NotConsidered {
+		t.Errorf("with no declaration VCC_IN's terminal = %v, want not considered (the control)", v.Outcome)
+	}
+	pass := verdictFor(t, pinAbsMaxVerdicts(context.Background(), modelAt(f(24))), "14")
+	if pass.Outcome != check.Pass || pass.Witness == nil || len(pass.Witness.Datasheet) == 0 {
+		t.Errorf("VCC_IN declared 24 V against a 25 V rating = %v with witness %+v, want a cited pass", pass.Outcome, pass.Witness)
+	}
+	if fail := verdictFor(t, pinAbsMaxVerdicts(context.Background(), modelAt(f(26))), "14"); fail.Outcome != check.Fail {
+		t.Errorf("VCC_IN declared 26 V against a 25 V rating = %v, want a fail", fail.Outcome)
 	}
 }
