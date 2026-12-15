@@ -346,8 +346,10 @@ func (c *Corpus) locateDraft(ctx context.Context, mpn, maker string) (string, *d
 		if d, err := c.readDraft(ctx, own); d != nil || err != nil {
 			return own, d, err
 		}
+		// A draft under the MPN alone is the maker's when it names that maker, or names none yet,
+		// as Start draft leaves it, so the maker a later save names lands in it (agni issue 2633).
 		d, err := c.readDraft(ctx, plain)
-		if d != nil && param.SameMaker(d.GetSpec().GetManufacturer(), maker) {
+		if have := d.GetSpec().GetManufacturer(); d != nil && (strings.TrimSpace(have) == "" || param.SameMaker(have, maker)) {
 			return plain, d, nil
 		}
 		return own, nil, err

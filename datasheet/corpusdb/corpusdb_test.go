@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/panyam/goapplib/storage/blobs"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/dsservice"
@@ -350,4 +351,38 @@ func TestADocIRIsAPartAndItsRecordHoldsOnlyTheHash(t *testing.T) {
 	if err := bare.WriteDerived(ctx, "derived/0123abcd/other.txtpb", docIR); !errors.Is(err, ErrNoParts) {
 		t.Errorf("a doc-IR with no parts store = %v, want ErrNoParts", err)
 	}
+}
+
+// A draft started with no maker takes the maker a later save names, against its own version, and
+// stays at its key. A draft naming another maker stays that maker's (agni issue 2633).
+func TestADraftStartedWithNoMakerTakesTheMakerItIsGiven(t *testing.T) {
+	backends(t, func(t *testing.T, open func() records.Store) {
+		ctx := t.Context()
+		c := openCorpus(t, open())
+		spec := fixture(t, "lm1117.textproto")
+		spec.Manufacturer = ""
+		v1, err := c.Save(ctx, &dsapi.Draft{Mpn: "LM1117", Spec: spec}, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		named := proto.Clone(spec).(*parampb.PartSpec)
+		named.Manufacturer = "Texas Instruments"
+		v2, err := c.Save(ctx, &dsapi.Draft{Mpn: "LM1117", Spec: named}, v1)
+		if err != nil {
+			t.Fatalf("saving the maker onto the draft = %v; want it saved", err)
+		}
+		if _, err := c.Save(ctx, &dsapi.Draft{Mpn: "LM1117", Spec: named}, v2); err != nil {
+			t.Fatalf("the next save naming the maker = %v; want it saved", err)
+		}
+		for _, maker := range []string{"", "Texas Instruments"} {
+			if d, found, err := c.Get(ctx, "LM1117", maker); err != nil || !found || d.GetSpec().GetManufacturer() != "Texas Instruments" {
+				t.Errorf("Get(LM1117, %q) = %v, %v, %v; want the draft naming Texas Instruments", maker, d.GetSpec().GetManufacturer(), found, err)
+			}
+		}
+		other := proto.Clone(spec).(*parampb.PartSpec)
+		other.Manufacturer = "Diodes Inc."
+		if _, err := c.Save(ctx, &dsapi.Draft{Mpn: "LM1117", Spec: other}, ""); err != nil {
+			t.Fatalf("another maker's first save = %v; want a draft of its own", err)
+		}
+	})
 }
