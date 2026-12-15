@@ -34,7 +34,10 @@ func walkCmd() *cobra.Command {
 			"  pin      the series route to the pin --to names, as agni trace walks it\n" +
 			"  pull-up  every pull-up resistor that takes the net to a rail\n" +
 			"  rail     the series route to the nearest rail\n" +
-			"Each route runs from the start along the walk to --at, then on to the goal.",
+			"Each route runs from the start along the walk to --at, then on to the goal.\n\n" +
+			"A start that names nothing in the design fails and exits non-zero, and so does a goal that\n" +
+			"names nothing, such as a net outside the walk. A goal with no route within its radius\n" +
+			"is an answer and exits 0.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if format != "text" && format != "json" && format != "csv" {
@@ -138,11 +141,11 @@ func walkCmd() *cobra.Command {
 	cmd.Flags().IntVar(&hops, "hops", check.DefaultWalkHops, "how many hops to walk, hop 1 being the start's own nets")
 	cmd.Flags().StringSliceVar(&through, "through", nil, "parts to cross whatever --kind says, e.g. --through U7")
 	cmd.Flags().StringVar(&goal, "goal", "", "ask a goal question from the walk: pin, pull-up or rail")
-	cmd.Flags().StringVar(&at, "at", "", "with --goal, the reached net to ask from (default the start's own net)")
+	cmd.Flags().StringVar(&at, "at", "", "with --goal, the reached net to ask from. The default is a pin start's own net, or a part start's first own net that is not a rail, a ground or a global net")
 	cmd.Flags().StringVar(&to, "to", "", "with --goal pin, the pin to route to, e.g. --to J4.2")
 	cmd.Flags().IntVar(&goalHops, "goal-hops", 0, fmt.Sprintf("with --goal pin or rail, the crossings to search from --at (default %d)", check.DefaultTraceHops))
-	cmd.Flags().StringVar(&format, "format", "text", "text|json|csv")
-	cmd.Flags().StringVar(&table, "table", "walk", "with --format csv, which table: walk, walk_boundary or walk_goal")
+	cmd.Flags().StringVar(&format, "format", "text", "text|json|csv. json is the WalkDesign rpc's Walk message in protojson, and csv writes one of a walk's Tabulate tables (see --table)")
+	cmd.Flags().StringVar(&table, "table", "walk", "with --format csv, which table: walk, walk_boundary, or walk_goal (one row per net of each goal route, and one row with the outcome and reason when there is no route)")
 	cmd.Flags().StringSliceVar(&orderBy, "order-by", nil, "with --format csv, sort by these columns (prefix - to reverse)")
 	outFileFlag(cmd, &outPath)
 	remoteFlag(cmd, &remoteURL)

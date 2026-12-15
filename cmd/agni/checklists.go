@@ -22,7 +22,9 @@ func checklistsCmd() *cobra.Command {
 		Use:   "checklists <design folder> | checklists rulesets/<id> --remote <url>",
 		Short: "List the review checklists a design's project or a server's rule set declares",
 		Long: "List the review checklists a design's project declares, in the order the project writes " +
-			"them, inherited ones first, so the first is the one `agni review` runs by default. " +
+			"them, inherited ones first, so the first is the one `agni review` runs by default. The viewer's " +
+			"checklist picker offers the same list. A design in no project and a project that declares no " +
+			"checklist each print a different note, since the fix differs. " +
 			"With --remote, name a rule set, rulesets/<id>, and it lists the rule set's checklists, the ones " +
 			"`agni review designs/<d> --rule-set <id>` runs. A design on a server holds no checklists of its " +
 			"own, since they belong to the rule sets it is reviewed under. --format json is the " +

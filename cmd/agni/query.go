@@ -59,7 +59,14 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 --examples prints a set of starter queries (the same set the web panel shows).
 
   agni query board.kicad_sch --datasheets seed/ \
-    'component.mpn(?r,?m), param.max(?m,"VIN",?vmax), component.net(?r,?n), net.max_voltage(?n,?rail), ?vmax < ?rail => ?r, ?vmax, ?n, ?rail'`,
+    'component.mpn(?r,?m), param.max(?m,"VIN",?vmax), component.net(?r,?n), net.max_voltage(?n,?rail), ?vmax < ?rail => ?r, ?vmax, ?n, ?rail'
+
+With --server, the command prints a link to stderr that asks the query again in the viewer's query
+panel, with its --bind values and --title. A query from a project's set is linked by the set's name
+and the query's. --server is refused with --speclib, --relations and --examples, which read no
+design.
+
+With --remote, --datasheets and --why-not are refused, and --relations and --speclib run here.`,
 		// --examples takes no arguments, --relations an optional path, --speclib and --set take one,
 		// and a design query takes <file> and <query>.
 		Args: func(cmd *cobra.Command, args []string) error {
@@ -254,18 +261,18 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 	c.Flags().StringVar(&boardPath, "board-path", "", "a separate board-geometry export (.kicad_pcb / IPC-2581) to attach, so the board.* relations have facts to range over; without it they are empty")
 	c.Flags().BoolVar(&specLib, "speclib", false, "query the whole corpus of the datasheet services --datasheets names, with no <file>: the param/part.audience relations range over the whole spec library, not one design's parts")
 	c.Flags().BoolVar(&showExamples, "examples", false, "print starter queries (the concept ladder the web panel shows) and exit")
-	c.Flags().BoolVar(&showRelations, "relations", false, "print the namespace tree of everything a query can call and exit. A path argument narrows it: a module (`net`) lists its members, a member (`net.has_test_point`) prints its signature, kind, doc and, for a derived relation, its definition")
-	c.Flags().StringVar(&format, "format", "text", "output format: text (the aligned terminal table), csv (spreadsheet-safe, header row, table only), json (rows with their citations kept apart), markdown or html (a VIEW: the question above its answer, ready to hand to someone). markdown and html carry the query; csv does not, because its first row has to be the header")
+	c.Flags().BoolVar(&showRelations, "relations", false, "print the namespace tree of everything a query can call and exit. A path argument narrows it. A module such as net lists its members, and a member such as net.has_test_point prints its signature, kind, doc and, for a derived relation, its definition")
+	c.Flags().StringVar(&format, "format", "text", "output format: text (the aligned terminal table), csv (spreadsheet-safe, header row, table only), json (protojson of the RunQuery rpc's RunQueryResponse: rows with their citations kept apart, the column kinds, and the query and design echoed), markdown or html (a VIEW: the question above its answer, ready to hand to someone). markdown and html carry the query; csv does not, because its first row has to be the header")
 	outFileFlag(c, &outPath)
-	c.Flags().Int32Var(&queryLimit, "limit", 0, "answer only the first N rows and say how many were left out (agni issue 896); where the query writes its own limit, the smaller applies. Not taken with --set")
-	c.Flags().BoolVar(&witnesses, "witnesses", false, "say how each row was derived: under each row, the fact or rule behind every clause of the query, a library member's own rule with its body facts filled in, and a `not` that held as an absence (agni issue 794). text and html print the tree under its row, markdown after the table, json in each row's witnesses; csv refuses it. Off by default, since recording derivations costs the evaluation memory")
+	c.Flags().Int32Var(&queryLimit, "limit", 0, "answer only the first N rows and say how many were left out (agni issue 896); where the query writes its own limit, the smaller applies. --format json reports the full count as total. Not taken with --set")
+	c.Flags().BoolVar(&witnesses, "witnesses", false, "say how each row was derived: under each row, the fact or rule behind every clause of the query, a library member's own rule with its body facts filled in, and a not clause that held as an absence (agni issue 794). text and html print the tree under its row, markdown after the table, json in each row's witnesses; csv refuses it. Off by default, since recording derivations costs the evaluation memory")
 	c.Flags().BoolVar(&queryOmitLocations, "omit-locations", false, "leave out where each answer cell is drawn (its sheets and locate reason) and skip loading the drawing; for a script that draws nothing, this is most of a large json answer's size")
-	c.Flags().StringVar(&setPath, "set", "", "a query set (a .yaml file, - for stdin, or the name of a set in the design's project queries/ directory): named queries sharing a preamble of rules, all answered over ONE read of the design. Takes the design alone, no query argument. Every query's answer is written, and the command exits non-zero if any could not be answered")
+	c.Flags().StringVar(&setPath, "set", "", "a query set (a .yaml file, - for stdin, or the name of a set in the design's project queries/ directory): named queries sharing a preamble of rules, all answered over ONE read of the design. Takes the design alone, no query argument. Every query's answer is written, and the command exits non-zero if any could not be answered. json is the RunQueriesResponse, and markdown, html and text are one document with a section per query. csv is refused")
 	c.Flags().StringSliceVar(&orderBy, "order-by", nil, "order the csv rows by these columns, comma-separated, a leading - for descending: --order-by=rule,-subject. A column sorts by its type, so a net or part column puts R2 before R10. csv only, since it orders the projected table the TableService serves (agni issue 862)")
-	c.Flags().StringVar(&title, "title", "", "name this view, shown as the heading in --format markdown and html. A saved question is a view; without a title it renders under its own query")
-	c.Flags().StringArrayVar(&bindArgs, "bind", nil, "give a query variable a value, as name=value (repeatable): `--bind n=GND` asks the query with ?n bound to GND, exactly as if \"GND\" were written in its place. A value that parses as a number binds a number; quote it (n=\"3\") to bind text. Naming a variable twice binds it to both values, and the query answers for each (`--bind n=I2C_SDA --bind n=I2C_SCL`). A name the query does not use is an error")
-	c.Flags().Int64Var(&budget, "budget", 0, "stop a query past this much work, in the units a fact base counts (comparisons, generator rows and the connections a circuit walk examines), as `agni serve --query-budget` does. 0, the default, sets none")
-	c.Flags().StringArrayVar(&libDirs, "lib", nil, "a directory of derived-relation modules (<module.path>.dl, optional docs/<member.path>.md) sent with the query, beside any the design's project carries. Repeatable")
+	c.Flags().StringVar(&title, "title", "", "name this view, or replace a set's title, shown as the heading in --format markdown and html. A saved question is a view; without a title it renders under its own query")
+	c.Flags().StringArrayVar(&bindArgs, "bind", nil, "give a query variable a value, as `name=value` (repeatable). `--bind n=GND` asks the query with ?n bound to GND, exactly as if \"GND\" were written in its place. A position the schema types reads the value as that type, so a count takes 3 or \"3\" alike and refuses abc. Where nothing types the variable, a value that parses as a number binds a number; quote it (n=\"3\") to bind text. Naming a variable twice binds it to both values, and the query answers for each (`--bind n=I2C_SDA --bind n=I2C_SCL`). A name the query does not use is an error. Refused with --set, whose queries carry their own bind:")
+	c.Flags().Int64Var(&budget, "budget", 0, "stop a query past this much `work`, in the units a fact base counts (comparisons, generator rows and the connections a circuit walk examines), as `agni serve --query-budget` does. 0, the default, sets none. --format json reports an answer's cost as work, so a budget can be chosen from it")
+	c.Flags().StringArrayVar(&libDirs, "lib", nil, "a directory of derived-relation modules (<module.path>.dl, optional docs/<member.path>.md) sent with the query, beside any the design's project carries. --relations reads it too, so the catalog lists the modules' members. Repeatable")
 	remoteFlag(c, &remoteURL)
 	serverFlag(c, &serverVal)
 	withSelfServer(c, &srvSpec)

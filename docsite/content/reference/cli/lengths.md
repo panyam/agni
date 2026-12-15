@@ -9,16 +9,20 @@ lengths measures each net `--net` names along its copper, from pad centre to pad
 
 `--ref` names the net skew is measured against. delay\_ps estimates the chain's delay from the board's stack, and is blank where the stack lacks a thickness or dielectric constant. barrel adds each via's span through the stack, apart from the length, and reads unknown where the stack lacks a thickness. `--pair` adds each named net's differential partner. board.length and board.via\_count answer the same numbers in a query or a rule.
 
+Each row also gives the net's length on each layer. A chain stops at a ground, a supply, or a net a third part joins, unless that part is classed as a test point. The length columns leave the via barrels out, as KiCad's length tuner does. A via's barrel runs from the middle of its from-layer's copper to the middle of its to-layer's copper, and an unknown barrel leaves the csv cell empty.
+
+A pattern that names no net is listed after the table. A run that measures no net, or a design with no board, exits non-zero.
+
 `agni lengths <file> [flags]`
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--format` string | `text` | text\|json\|csv |
+| `--format` string | `text` | text\|json\|csv. json is the MeasureNetLengths rpc's response in protojson, and csv is Tabulate's lengths table |
 | `--net` stringSlice |  | a net name or pattern to measure, such as USBC\*\_D\*; repeat for more |
 | `--order-by` stringSlice |  | with `--format` csv, sort by these columns (prefix - to reverse) |
-| `-o`, `--out` string | `-` | write the `--format` output to this file (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
-| `--pair` |  | also measure each named net's differential-pair partner |
-| `--ref` string |  | the net each row's skew is measured against |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
+| `--pair` |  | also measure each named net's differential-pair partner, from a declared pair or the naming convention's suffixes (such as \_P and \_N), and list a net that has none |
+| `--ref` string |  | the net each row's skew is measured against, compared without case when no name matches exactly |
 | `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
 | `--timing` |  | print where the run's time went to stderr: each stage, which cache tier answered each read, and the slowest rules |
 | `--timing-memory` |  | `--timing`, with the process's memory as each stage ended (Sys and the heap), to find which stage raised the peak |

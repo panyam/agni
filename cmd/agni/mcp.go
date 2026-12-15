@@ -32,7 +32,7 @@ func mcpCmd() *cobra.Command {
 			})
 		},
 	}
-	c.Flags().StringVar(&serverURL, "server", "", "a running `agni serve` (http://localhost:8080) that mounts the same names, for each answer to link to in the viewer; empty withholds links and each answer says so")
+	c.Flags().StringVar(&serverURL, "server", "", "the URL of a running agni serve, such as http://localhost:8080, that mounts the same names, for each answer to link to in the viewer; empty withholds links and each answer says so")
 	c.Flags().StringArrayVar(&sheets, "datasheets", nil, "a datasheet service to read part facts from, as serve takes it (repeatable)")
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations, as serve takes it")
 	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML), as serve takes it")

@@ -7,18 +7,22 @@ description: "Structural diff between two revisions of a design, or between one 
 
 With two arguments, diff compares two revisions of a design over the IR.
 
-With one, it compares the design's schematic with its board (agni issue 1590). Parts match by ref-des. Nets match by name, then by identical pins when the names differ. Pins match by ref-des and pin number. It prints how many of each the two views share, then the lists of what did not match. A design with no board, or one that is its board alone, reads "Not compared".
+With one, it compares the design's schematic with its board (agni issue 1590). Parts match by ref-des. Nets match by name, then by identical pins when the names differ. Pins match by ref-des and pin number. It prints how many of each the two views share, then the lists of what did not match. A design with no board, or one that is its board alone, reads "Not compared". Its `--format` json is the DiffDesignsResponse with the counts in views. `--format` csv, `--rename-approx`, `--include-equal` and `--order-by` apply to two revisions only.
+
+With `--remote`, the server computes the diff, and only `--format` json or csv is written. Each side is a path here, whose files go with the request, or `designs/<id>`, a design the server keeps.
+
+With `--server`, a diff of two revisions prints a "look at it:" link to stderr in every format, so stdout holds only the diff. The link opens `<old>` in the viewer with Compare started against `<new>`. It is printed only when both revisions can be linked on that server.
 
 `agni diff <old> <new> | diff <design> [flags]`
 
 | Flag | Default | What it does |
 |---|---|---|
 | `--conventions` string |  | read the design under this naming-convention config (YAML) as check does, for a convention not yet in the project |
-| `--format` string | `text` | output format: text (human summary), json (the DiffDesignsResponse wire shape the web API serves), or csv (one row per change) |
+| `--format` string | `text` | output format: text (human summary), json (the DiffDesignsResponse wire shape the web API serves), or csv (one row per change, with a change\_class column naming its kind) |
 | `--include-equal` |  | also report the nets that did not change: as kind equal in `--format` json, as net-equal rows in csv, and as a count in text. Off by default |
 | `--order-by` stringSlice |  | order the csv rows by these columns, comma-separated, a leading - for descending: `--order-by=change_class`,subject. A column sorts by its type, so subject puts R2 before R10. csv only (agni issue 862) |
 | `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
 | `--rename-approx` |  | also pair a net that was renamed AND changed slightly, reported as renamed-approx with the evidence behind each pairing. Off by default: this ASSIGNS a best match among candidates rather than recovering a fact, so a gate reading the output should opt in |
-| `--server` string |  | where the links this run mints should point. Empty (the default) mints none, which is what a pipeline wants. `self` starts a viewer on a free port, serves this run's own mount table, and blocks until Ctrl-C, so the links cannot disagree with what was read. `self:PORT` does the same on that port and fails if it is taken. A URL names a server someone else is running, which is asked whether it serves the same mounts from the same roots |
+| `--server` string |  | where the links this run mints should point, as a `URL`, self or self:PORT. Empty (the default) mints none, which is what a pipeline wants. `self` starts a viewer on a free port, serves this run's own mount table, and blocks until Ctrl-C, so the links cannot disagree with what was read. `self:PORT` does the same on that port and fails if it is taken. A URL names a server someone else is running, which is asked whether it serves the same mounts from the same roots |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).

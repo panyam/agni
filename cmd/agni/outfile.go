@@ -13,7 +13,7 @@ import (
 // The spelling is `render`'s. `-o -` and an omitted flag both mean stdout, so adding the flag
 // changes no existing invocation and no committed capture.
 func outFileFlag(cmd *cobra.Command, out *string) {
-	cmd.Flags().StringVarP(out, "out", "o", "-", "write the --format output to this file (- for stdout). "+
+	cmd.Flags().StringVarP(out, "out", "o", "-", "write this command's output to this `file` (- for stdout). "+
 		"Distinct from --results-out, which writes the self-contained check-result DOCUMENT that "+
 		"`agni results` re-renders later; this writes what you would otherwise have redirected")
 }

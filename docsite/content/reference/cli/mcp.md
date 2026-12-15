@@ -15,6 +15,6 @@ mcp serves queries, checks, traces, diffs and reviews as MCP tools on stdin and 
 | `--datasheets` stringArray |  | a datasheet service to read part facts from, as serve takes it (repeatable) |
 | `--profile-path` string |  | directory of YAML interface-profile declarations, as serve takes it |
 | `--query-budget` int64 |  | cap each query's work, as serve's `--query-budget` does; 0 enforces nothing |
-| `--server` string |  | a running `agni serve` (http://localhost:8080) that mounts the same names, for each answer to link to in the viewer; empty withholds links and each answer says so |
+| `--server` string |  | the URL of a running agni serve, such as http://localhost:8080, that mounts the same names, for each answer to link to in the viewer; empty withholds links and each answer says so |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).

@@ -7,6 +7,10 @@ description: "Say what a net, a pin or a part is claimed to be, by which source,
 
 explain lists every claim on one entity of a design: `--net` by name, `--pin` as REF.PIN with the pin's designator or its datasheet name, or `--component` by ref-des. Each claim shows its source (name, declared or datasheet), its producer, the layer that made it, and whether it counts. Claims of different kinds about one key are compared, and a disagreement is printed with both sources. `--claims` lists every claim in the design instead, filtered by an AIP-160 expression such as 'key = "volts" AND disagrees' (agni issue 2420).
 
+Each claim also gives its key and value, with a datasheet's range. A claim beaten by an override says so, and so does a claim in an unresolved overlap. Below the claims, agreement compares the claims of different kinds about each key, as the volts-agreement rule does.
+
+The `--claims` filter takes the fields subject\_kind, subject, pin, key, value, num, source, producer, layer, counts, overridden, conflicting and disagrees. A bare name tests one of the last four. Text fields compare without case and take =, != and : (a substring), and num takes the ordering operators too. Quote a value holding : or \*, as in 'producer = "intent:\*"'. A quoted value may start or end with \* for a suffix or prefix match. agni lexicon `--net` shows a net's roles and the patterns its name matches.
+
 `agni explain <design> [flags]`
 
 | Flag | Default | What it does |
@@ -15,7 +19,7 @@ explain lists every claim on one entity of a design: `--net` by name, `--pin` as
 | `--component` string |  | explain this part, by its ref-des |
 | `--format` string | `text` | text \| json (the wire message) \| csv (`--claims` only) |
 | `--net` string |  | explain this net, by its name or a hierarchy leaf only one net has |
-| `-o`, `--out` string | `-` | write the `--format` output to this file (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
 | `--pin` string |  | explain this pin, as REF.PIN, such as U3.VOUT or U3.5 |
 | `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
 

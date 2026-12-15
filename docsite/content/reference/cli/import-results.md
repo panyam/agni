@@ -16,6 +16,6 @@ The result is a WEAKER artifact than an `agni check` run: a vendor report is a f
 | Flag | Default | What it does |
 |---|---|---|
 | `--design` string |  | the design the report is about; attaches findings to its components, pins and nets |
-| `-o`, `--out` string |  | write the check-result document here (render it later with `agni results`) |
+| `-o`, `--out` string |  | write the check-result document to this `file`, and render it later with `agni results` |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).

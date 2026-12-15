@@ -20,6 +20,8 @@ func operationsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "operations",
 		Short: "List and wait on the work an agni server does on its designs, such as preparing a write",
+		Long: `operations lists and waits on the work an agni serve does on its designs, such as preparing a
+write (agni issue 2318). Each one is named operations/<id>.`,
 		Example: `  agni operations list --remote http://localhost:8080
   agni operations list --design gateway --state failed --remote http://localhost:8080
   agni operations wait operations/1765370000000000000-abcdefgh --remote http://localhost:8080`,
@@ -90,7 +92,9 @@ func operationsCmd() *cobra.Command {
 	wait := &cobra.Command{
 		Use:   "wait <operation>",
 		Short: "Wait until an operation is done or failed, and say which",
-		Args:  cobra.ExactArgs(1),
+		Long: `wait waits until an operation is done or failed. While it runs, wait prints how many kinds of
+parts it has made. It ends with the operation's line, and exits 1 when the operation failed.`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {

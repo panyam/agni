@@ -7,12 +7,14 @@ description: "Serve one design and print the URL that shows it"
 
 open starts the viewer for a single design and prints its URL, so a board can be looked at from the directory it lives in. It binds loopback on a free port unless `--addr` says otherwise, and it serves ONLY the design named (and its project, where it has one). Ctrl-C stops it.
 
+It also prints ready-made agni check and agni trace lines against this server. Each carries `--mount`, because each process mints its own mounts and a second agni would not know this one's. agni check `<design>` `--server` self reads and serves a design in one process.
+
 `agni open <design> [flags]`
 
 | Flag | Default | What it does |
 |---|---|---|
 | `--addr` string |  | address to listen on; empty picks a free port on loopback, which is what keeps two open runs from colliding and keeps a design directory off the network |
 | `--marks-dir` string |  | folder to keep this design's marks and acknowledgements in. Defaults to one folder per project under your user state folder ($XDG\_STATE\_HOME/agni/marks, ~/.local/state/agni/marks on Linux, the user config folder's agni/marks elsewhere), so marks survive a restart with no setup |
-| `--web-dir` string |  | directory holding the viewer's own assets; see `agni serve --help`. Defaults to web, then web\_dir in the nearest agni.yaml, then AGNI\_WEB\_DIR |
+| `--web-dir` string |  | directory holding the viewer's own assets; see agni serve `--help`. Defaults to web, then web\_dir in the nearest agni.yaml, then AGNI\_WEB\_DIR |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).

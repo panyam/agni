@@ -88,7 +88,7 @@ func cliDocPages(root *cobra.Command) map[string]string {
 	index.WriteString("description: \"Every agni command and its flags, generated from the CLI's own help.\"\n---\n\n")
 	index.WriteString("This page and the pages under it are generated from `agni <command> --help` by `make cli-docs`, ")
 	index.WriteString("so they match the CLI they were built with. [CLI reference]({{.Site.PathPrefix}}/guide/cli-reference/) ")
-	index.WriteString("groups the commands by task and lists the global flags every command takes.\n\n")
+	index.WriteString("lists the global flags every command takes, the `agni.yaml` file and the formats agni reads.\n\n")
 	index.WriteString("| Command | What it does |\n|---|---|\n")
 	for _, c := range root.Commands() {
 		if !documented(c) {
@@ -289,4 +289,30 @@ func plainMarkdown(s string) string {
 		b.WriteString(part)
 	}
 	return b.String()
+}
+
+// TestFlagValueNamesAreOneWord guards terminal help. pflag shows a flag's first backticked word as
+// its value name, so a usage string quoting a command first prints `--out agni results`. Name the
+// value deliberately, as in "to this `file`", or quote nothing before it.
+func TestFlagValueNamesAreOneWord(t *testing.T) {
+	word := regexp.MustCompile(`^[A-Za-z][A-Za-z0-9=_.:-]*$`)
+	var bad []string
+	var walk func(*cobra.Command)
+	walk = func(c *cobra.Command) {
+		c.Flags().VisitAll(func(f *pflag.Flag) {
+			if !strings.Contains(f.Usage, "`") {
+				return
+			}
+			if name, _ := pflag.UnquoteUsage(f); !word.MatchString(name) {
+				bad = append(bad, fmt.Sprintf("%s --%s shows %q", c.CommandPath(), f.Name, name))
+			}
+		})
+		for _, s := range c.Commands() {
+			walk(s)
+		}
+	}
+	walk(rootCmd())
+	if len(bad) > 0 {
+		t.Errorf("these flags show a phrase as their value name in --help:\n  %s", strings.Join(bad, "\n  "))
+	}
 }

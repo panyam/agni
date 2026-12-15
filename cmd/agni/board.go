@@ -27,7 +27,11 @@ func boardCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "board <design>",
 		Short: "Write a board's geometry: counts, or the whole message in JSON or binary protobuf",
-		Args:  cobra.ExactArgs(1),
+		Long: "board writes a board's geometry, the BoardGeometry message served by GetBoardGeometry. The text\n" +
+			"form counts the board's layers, parts, nets with copper, tracks, vias and zones, and gives its\n" +
+			"unit in nanometres. Tracks count every routed segment, arcs included. --format json writes the\n" +
+			"whole message as JSON, and --format binary -o board.pb writes it as protobuf bytes.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if format != "text" && format != "json" && format != "binary" {
 				return fmt.Errorf("--format %s: want text, json or binary", format)

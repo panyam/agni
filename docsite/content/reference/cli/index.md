@@ -3,7 +3,7 @@ title: "Command reference"
 description: "Every agni command and its flags, generated from the CLI's own help."
 ---
 
-This page and the pages under it are generated from `agni <command> --help` by `make cli-docs`, so they match the CLI they were built with. [CLI reference]({{.Site.PathPrefix}}/guide/cli-reference/) groups the commands by task and lists the global flags every command takes.
+This page and the pages under it are generated from `agni <command> --help` by `make cli-docs`, so they match the CLI they were built with. [CLI reference]({{.Site.PathPrefix}}/guide/cli-reference/) lists the global flags every command takes, the `agni.yaml` file and the formats agni reads.
 
 | Command | What it does |
 |---|---|

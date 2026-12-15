@@ -34,7 +34,12 @@ func traceCmd() *cobra.Command {
 			"With --reachable and no --to, it lists every pin a trace from --from routes to within\n" +
 			"--hops crossings instead, nearest first, and names the rails reached with their pin counts.\n\n" +
 			"A capacitor is a DC block and is never crossed, and a rail or plane may be the END of a\n" +
-			"route but is never passed through.",
+			"route but is never passed through, so a trace onto a supply reports the supply and stops.\n\n" +
+			"An endpoint is <ref-des>.<pin>, where the pin is its package designator (U2.1) or its\n" +
+			"functional name from the part type (U2.MDIO). A name several pins carry (U2.GND) is refused,\n" +
+			"and the error lists their designators. So is a name that matches a pin only loosely. An\n" +
+			"endpoint that names nothing in the design fails and exits non-zero. A no-route is an answer\n" +
+			"and exits 0.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Before redirectOut, so a --server this process cannot honour refuses the run before the
@@ -156,13 +161,13 @@ func traceCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&from, "from", "", "start pin, as <ref-des>.<pin> (e.g. U7.3)")
+	cmd.Flags().StringVar(&from, "from", "", "start pin, as <ref-des>.<pin> (e.g. U7.3 or U7.SDA)")
 	cmd.Flags().StringVar(&to, "to", "", "end pin, as <ref-des>.<pin> (e.g. U12.4)")
 	cmd.Flags().IntVar(&hops, "hops", check.DefaultTraceHops,
 		"how many series crossings to search through. Unlike the protection radii this is a search "+
 			"budget rather than an electrical claim, and the answer states the value it rests on, so a "+
 			"no-route can be re-asked wider.")
-	cmd.Flags().StringVar(&format, "format", "text", "text|json")
+	cmd.Flags().StringVar(&format, "format", "text", "text|json. json is the TraceDesign rpc's Trace message in protojson")
 	outFileFlag(cmd, &traceOutPath)
 	serverFlag(cmd, &serverVal)
 	withSelfServer(cmd, &srvSpec)

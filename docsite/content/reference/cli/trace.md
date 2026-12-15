@@ -9,20 +9,22 @@ trace walks from one pin to another through series pass elements (resistors, ind
 
 With `--reachable` and no `--to`, it lists every pin a trace from `--from` routes to within `--hops` crossings instead, nearest first, and names the rails reached with their pin counts.
 
-A capacitor is a DC block and is never crossed, and a rail or plane may be the END of a route but is never passed through.
+A capacitor is a DC block and is never crossed, and a rail or plane may be the END of a route but is never passed through, so a trace onto a supply reports the supply and stops.
+
+An endpoint is `<ref-des>.<pin>`, where the pin is its package designator (U2.1) or its functional name from the part type (U2.MDIO). A name several pins carry (U2.GND) is refused, and the error lists their designators. So is a name that matches a pin only loosely. An endpoint that names nothing in the design fails and exits non-zero. A no-route is an answer and exits 0.
 
 `agni trace <file> [flags]`
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--format` string | `text` | text\|json |
-| `--from` string |  | start pin, as `<ref-des>.<pin>` (e.g. U7.3) |
+| `--format` string | `text` | text\|json. json is the TraceDesign rpc's Trace message in protojson |
+| `--from` string |  | start pin, as `<ref-des>.<pin>` (e.g. U7.3 or U7.SDA) |
 | `--hops` int | `6` | how many series crossings to search through. Unlike the protection radii this is a search budget rather than an electrical claim, and the answer states the value it rests on, so a no-route can be re-asked wider. |
-| `-o`, `--out` string | `-` | write the `--format` output to this file (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
 | `--reachable` |  | list every pin a trace from `--from` routes to within `--hops`, nearest first, instead of tracing to `--to` |
 | `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
 | `--render` string |  | also draw the answer to this .svg file: the route's nets and the parts crossed, on the design's own schematic where it has one and on an auto-layout of its netlist where it does not. Works for a no-route too, marking the two nets that fail to join. |
-| `--server` string |  | where the links this run mints should point. Empty (the default) mints none, which is what a pipeline wants. `self` starts a viewer on a free port, serves this run's own mount table, and blocks until Ctrl-C, so the links cannot disagree with what was read. `self:PORT` does the same on that port and fails if it is taken. A URL names a server someone else is running, which is asked whether it serves the same mounts from the same roots |
+| `--server` string |  | where the links this run mints should point, as a `URL`, self or self:PORT. Empty (the default) mints none, which is what a pipeline wants. `self` starts a viewer on a free port, serves this run's own mount table, and blocks until Ctrl-C, so the links cannot disagree with what was read. `self:PORT` does the same on that port and fails if it is taken. A URL names a server someone else is running, which is asked whether it serves the same mounts from the same roots |
 | `--timing` |  | print where the run's time went to stderr: each stage, which cache tier answered each read, and the slowest rules |
 | `--timing-memory` |  | `--timing`, with the process's memory as each stage ended (Sys and the heap), to find which stage raised the peak |
 | `--to` string |  | end pin, as `<ref-des>.<pin>` (e.g. U12.4) |

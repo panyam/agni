@@ -7,15 +7,19 @@ description: "Show the naming vocabulary a design is read with, why a net has it
 
 lexicon prints the effective naming lexicon of a design's read: every pattern of every vocabulary, and where it came from (built-in, the server's `--conventions`, the project, the design, or the request). `--net` explains one net's roles, each with its reason, and lists every pattern its name matches, exclusions included. `--try` reads the design again with a candidate conventions file in place of the one it uses, runs the checks under both, and lists the nets whose roles change and the findings that appear or disappear (agni issue 1266). `--makers` lists the makers the design names for a part number that the datasheets have only from other makers, and the manufacturer entries that would join them (agni issue 2551).
 
+The listing covers every pattern, exclusion, ref-des prefix and part-number family, under its vocabulary (net.rail, pin.supply, class.tvs). When a convention switches a built-in off with replace: true, the built-in is still listed, marked replaced. `--net` looks a name up by its hierarchy leaf when no net carries it exactly, so SCL finds /SCL when only one net ends that way.
+
+A `--try` file stating no lexicon: reads names with the built-ins alone. `--try` writes each role with its evidence, as rail (convention), so a rail with datasheet backing too does not change when its name pattern goes.
+
 `agni lexicon <design> [flags]`
 
 | Flag | Default | What it does |
 |---|---|---|
 | `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first. `--makers` compares the design's makers with theirs |
-| `--format` string | `text` | text \| json (the wire message) \| yaml (the effective lexicon as a conventions file a project can carry) |
+| `--format` string | `text` | text \| json (the wire message) \| yaml (the effective lexicon as a conventions file, every list stated whole with replace: true, so a project carrying it reads the design as this run did) |
 | `--makers` |  | list the makers the design names for a part number the datasheets have only from other makers, with the lexicon entry that joins each pair |
 | `--net` string |  | explain this net's roles, by its name or a hierarchy leaf only one net has |
-| `-o`, `--out` string | `-` | write the `--format` output to this file (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
 | `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
 | `--try` string |  | a conventions YAML to compare against the one the design is read with |
 

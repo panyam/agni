@@ -19,7 +19,8 @@ func tabulateCmd() *cobra.Command {
 		Use:   "tabulate <request.json|->",
 		Short: "Project an answer agni returned into tables, the rows every csv and workbook carries",
 		Long: "Project an answer into tables. The input is a TabulateRequest as protojson, carrying the " +
-			"answer an analysis command printed with --format json (a check run, a query, a query set) " +
+			"answer an analysis command printed with --format json (a check run, a query, a query set, " +
+			"a diff, a review, a walk or a lengths answer). An argument of - reads the request from stdin. tabulate reads no design. " +
 			"and optionally order_by and column_types. The output is the TabulateResponse, the same " +
 			"tables `check --format csv` and `query --format csv` encode, so a client writing a " +
 			"spreadsheet carries the engine's rows and columns rather than deriving its own.",

@@ -60,7 +60,7 @@ func importResultsCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&design, "design", "", "the design the report is about; attaches findings to its components, pins and nets")
-	cmd.Flags().StringVarP(&out, "out", "o", "", "write the check-result document here (render it later with `agni results`)")
+	cmd.Flags().StringVarP(&out, "out", "o", "", "write the check-result document to this `file`, and render it later with `agni results`")
 	return cmd
 }
 

@@ -7,6 +7,8 @@ description: "Create, list and change the designs an agni server keeps, and put 
 
 designs manages the designs an agni serve started with `--store` and `--uploads` keeps. A design is named `designs/<id>` and holds artifacts. An artifact is one source of the design: a schematic with its sheets, a netlist, a board, or files no reader opens, such as a BOM. The server reads each artifact to find its type, and reads the design from its netlist, else its schematic, else its board.
 
+A command names a design by its id, as `designs/<id>`, or as `series/<id>@<n>`, the series' revision n.
+
 ```bash
 agni designs create bb-1.1.3 --series series/jetson --remote http://localhost:8080
 agni designs replace bb-1.1.3 schematic ./kicad/ --remote http://localhost:8080
@@ -75,7 +77,7 @@ Hide a design from listings, keeping it and every link to it; it changes nothing
 
 ## agni designs artifacts
 
-List a design's artifacts, each with its type, entry and files
+artifacts prints one line per artifact. A line gives the artifact's name, its type, its entry, its file count, and a short digest of its paths and contents, so two listings show whether its files changed. A linked artifact's line adds its source, the version read, and whether it is followed or pinned. An imported one names the repo and commit it was copied from.
 
 `agni designs artifacts <id>`
 
@@ -151,7 +153,7 @@ agni designs link bb schematic jetson/jetson-agx-thor-baseboard.kicad_sch@341108
 
 ## agni designs list
 
-List the designs the server holds, stored and mounted
+list prints one line per design the server holds, stored and mounted. A line gives the design's name, its title, its series as `series/<id>@<n>`, "after" its predecessor, whether it is archived or frozen, when it was updated, and the file it reads. A name two mounted folders declare is listed as unreachable. `--series` and `--project` cannot be given together.
 
 `agni designs list [flags]`
 
@@ -191,6 +193,8 @@ The revision's id is `--id`, else design.yaml's name while no design holds it, e
 When the design.yaml extends a project.yaml, push keeps that project as a library and a rule set, the way agni libraries push and agni rulesets push do, under the project's name (agni issue 2451). One the server already holds with the same hash is left alone. The design then reads under the library, so its symbols, bom\_mapping and lexicon apply. A check of the design applies the rule set when the project its series sits in lists it among its default rule sets. A project a mounted folder's project.yaml declares lists the rule sets linked from that folder (agni issue 2599).
 
 Without `--project`, a new series goes in the project whose id the project.yaml declares when that project applies the rule set, else in the first project that applies it. push makes a project only when none applies it. A new series with a `--project` that doesn't apply the rule set is refused before push writes anything. A push appending to a series whose project doesn't apply it goes through and warns, naming agni projects rulesets and agni projects add as the fixes. push ends with a note naming the project the series sits in. `--no-project` skips all of it.
+
+The server's write waits up to its `--prepare-wait` for the design's parts. When preparing takes longer, push waits on the write's operation until it is done or failed. It then prints each kind of part the design has, ready or failed (agni issue 2318).
 
 `agni designs push <folder> [flags]`
 
@@ -252,7 +256,13 @@ rm deletes a design, or one of its artifacts. A design another design names as i
 
 ## agni designs since-shipped
 
-Check a frozen revision under its rule sets as they are now, and list what changed since its ship report
+since-shipped checks a frozen revision under its rule sets as they are now, and compares the result with its ship report. It prints the summary, then one tab-separated line per change:
+
+```text
+changed   <rule set>  <shipped version> -> <current version, or gone>
+new       <rule>  <kind>:<ref>  <message>  from <the rule sets that brought it>
+resolved  <rule>  <kind>:<ref>  <message>
+```
 
 `agni designs since-shipped <design>`
 

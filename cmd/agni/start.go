@@ -34,8 +34,15 @@ func startCmd() *cobra.Command {
 			"then copies the design and its companions in. After it, `agni check <dir>` and `agni review <dir>` " +
 			"resolve the project's config with no flags at all.\n\n" +
 			"[dir] defaults to the current directory. Pointing it at a folder that already holds a " +
-			"project.yaml ADDS the design to that project instead of creating a second one. Nothing is " +
-			"overwritten: an existing file stops the command and is named.",
+			"project.yaml ADDS the design to that project instead of creating a second one. The design's files go " +
+			"in designs/<stem>/, after the design file's name.\n\n" +
+			"The project owns its copy, so edits to the original do not reach it. The command prints what it " +
+			"copied and from where, and the design.yaml records the origin in a comment.\n\n" +
+			"A sibling file becomes a companion only when it shares the design's stem and carries schematic " +
+			"geometry or a board. A later revision (gateway-rev-b.edn) and a second netlist encoding " +
+			"(gateway.edf) stay out. Check the generated design.yaml and edit it.\n\n" +
+			"Nothing is overwritten. An existing file stops the command and is named. Every planned write is " +
+			"checked before any write happens, so a refusal leaves nothing half-created.",
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			design := args[0]

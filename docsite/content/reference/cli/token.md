@@ -15,6 +15,8 @@ agni token revoke oa_3f2c... --store file:///srv/agni/meta
 
 create prints the token once. The store keeps only its hash. A revoked token stops working within a minute, since the server trusts a token it checked for that long.
 
+A command with `--remote` sends the token in AGNI\_TOKEN. Without it, the command sends the token agni login kept for that server.
+
 | Subcommand | What it does |
 |---|---|
 | [create](#agni-token-create) | Make a token for a person or a tool, and print it once |

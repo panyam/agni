@@ -18,6 +18,10 @@ func projectsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "projects",
 		Short: "Create projects on an agni server, and move series into them",
+		Long: `projects creates projects on an agni serve started with --store, and moves series into them. A
+project holds series, and each series names its project (agni issue 2441). Every subcommand takes a
+project by its name, projects/<id>, by its id, or by its title (agni issue 2432). A title two
+projects hold is refused, naming both.`,
 	}
 	cmd.PersistentFlags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps the projects, such as http://localhost:8080 (required)")
 	dial := func(cmd *cobra.Command) (*remoteServer, error) {

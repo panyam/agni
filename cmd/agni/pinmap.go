@@ -32,7 +32,8 @@ func pinmapCmd() *cobra.Command {
 			"far end.\n\n" +
 			"A pin reaching exactly one device pin gets it as `to`. A pin reaching several lists them in a\n" +
 			"comment, since the netlist cannot say which one the signal is for, and a pin on ground or a\n" +
-			"supply rail is not walked. The draft agrees with the netlist it came from, so review each row\n" +
+			"supply rail is not walked, since every part reaches it. The draft agrees with the netlist it\n" +
+			"came from, so a check against it passes by construction. Review each row\n" +
 			"against the datasheet or the interface before relying on it.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

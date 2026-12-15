@@ -13,21 +13,23 @@ A part the walk does not cross is listed with the reason. `--through` crosses it
 
 `--goal` asks a goal question from a net the walk reached (`--at`, default the start's own net): pin      the series route to the pin `--to` names, as agni trace walks it pull-up  every pull-up resistor that takes the net to a rail rail     the series route to the nearest rail Each route runs from the start along the walk to `--at`, then on to the goal.
 
+A start that names nothing in the design fails and exits non-zero, and so does a goal that names nothing, such as a net outside the walk. A goal with no route within its radius is an answer and exits 0.
+
 `agni walk <file> [flags]`
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--at` string |  | with `--goal`, the reached net to ask from (default the start's own net) |
-| `--format` string | `text` | text\|json\|csv |
+| `--at` string |  | with `--goal`, the reached net to ask from. The default is a pin start's own net, or a part start's first own net that is not a rail, a ground or a global net |
+| `--format` string | `text` | text\|json\|csv. json is the WalkDesign rpc's Walk message in protojson, and csv writes one of a walk's Tabulate tables (see `--table`) |
 | `--from` string |  | the part (R1) or pin (U7.3) to start from |
 | `--goal` string |  | ask a goal question from the walk: pin, pull-up or rail |
 | `--goal-hops` int |  | with `--goal` pin or rail, the crossings to search from `--at` (default 6) |
 | `--hops` int | `2` | how many hops to walk, hop 1 being the start's own nets |
 | `--kind` string | `series` | which parts a hop crosses (see above) |
 | `--order-by` stringSlice |  | with `--format` csv, sort by these columns (prefix - to reverse) |
-| `-o`, `--out` string | `-` | write the `--format` output to this file (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
+| `-o`, `--out` string | `-` | write this command's output to this `file` (- for stdout). Distinct from `--results-out`, which writes the self-contained check-result DOCUMENT that `agni results` re-renders later; this writes what you would otherwise have redirected |
 | `--remote` string |  | send this command's request to the agni serve at this URL instead of reading the design here. The design's files go with it, those the server does not already hold, so the server needs no copy of them, and one that kept what it read answers from that. The output is the same; only where the engine ran changes. An argument `designs/<id>` that names no path here names a design the server keeps, and nothing is sent |
-| `--table` string | `walk` | with `--format` csv, which table: walk, walk\_boundary or walk\_goal |
+| `--table` string | `walk` | with `--format` csv, which table: walk, walk\_boundary, or walk\_goal (one row per net of each goal route, and one row with the outcome and reason when there is no route) |
 | `--through` stringSlice |  | parts to cross whatever `--kind` says, e.g. `--through` U7 |
 | `--timing` |  | print where the run's time went to stderr: each stage, which cache tier answered each read, and the slowest rules |
 | `--timing-memory` |  | `--timing`, with the process's memory as each stage ended (Sys and the heap), to find which stage raised the peak |

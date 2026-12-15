@@ -80,7 +80,7 @@ agni connections add sp --entra-tenant contoso.onmicrosoft.com --entra-client <a
 
 ## agni connections ls
 
-List the server's connections, each with its kind and where its secret is
+ls prints one tab-separated line per connection. A line gives the connection's id, its kind, where its secret is, its status, and its last error when it has one. A sealed secret shows as sealed, and a person's own connection names whose it is.
 
 `agni connections ls`
 

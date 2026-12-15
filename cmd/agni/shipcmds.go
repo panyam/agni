@@ -54,7 +54,13 @@ rulesets/<id>@<version>. Save a change as the next revision.`,
 	since := &cobra.Command{
 		Use:   "since-shipped <design>",
 		Short: "Check a frozen revision under its rule sets as they are now, and list what changed since its ship report",
-		Args:  cobra.ExactArgs(1),
+		Long: `since-shipped checks a frozen revision under its rule sets as they are now, and compares the
+result with its ship report. It prints the summary, then one tab-separated line per change:
+
+  changed   <rule set>  <shipped version> -> <current version, or gone>
+  new       <rule>  <kind>:<ref>  <message>  from <the rule sets that brought it>
+  resolved  <rule>  <kind>:<ref>  <message>`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
 			if err != nil {
